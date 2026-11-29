@@ -74,22 +74,30 @@ def _normalize(src: Path, dst: Path, kind: str, klass: str) -> dict:
     return {"duration": round(len(x) / A.SR, 3)}
 
 
-def import_files(cfg: Config, code: str, srcs: list[Path], source_note: str = "") -> int:
+def import_files(cfg: Config, code: str, srcs: list[Path], source_note: str | list[str] = "", *,
+                 metas: list[dict] | None = None) -> int:
+    """Chuẩn hóa + nhập file vào thư viện. source_note: một chuỗi chung hoặc danh sách theo từng file;
+    metas: thông tin nguồn từng file (provider, url, license, license_url, creator…) ghi vào sources.json."""
     meta = cfg.sfx["codes"].get(code) or {}
     if not meta:
         raise TitiError(f"Mã '{code}' không có trong manifest")
     d = code_dir(cfg, code)
     d.mkdir(parents=True, exist_ok=True)
     cat = read_json(d / "sources.json", default={})
-    n0 = len(files(cfg, code))
-    k = 0
-    for s in srcs:
+    slot = len(files(cfg, code))   # số thứ tự tên file kế tiếp (bỏ qua tên đã có)
+    k = 0                          # số file đã nhập
+    for i, s in enumerate(srcs):
         s = Path(s)
         if s.suffix.lower() not in EXTS:
             continue
-        name = f"{code}_{n0 + k + 1:02d}.wav"
+        slot += 1
+        while (d / f"{code}_{slot:02d}.wav").exists():
+            slot += 1
+        name = f"{code}_{slot:02d}.wav"
         info = _normalize(s, d / name, meta["kind"], meta.get("class", "accent"))
-        cat[name] = {"from": s.name, "source": source_note, **info}
+        note = source_note[i] if isinstance(source_note, list) else source_note
+        extra = {k2: v for k2, v in ((metas or [])[i] if metas and i < len(metas) else {}).items() if v not in (None, "")}
+        cat[name] = {"from": s.name, "source": note, **extra, **info}
         k += 1
         log(f"  + {code}/{name} ← {s.name} ({info['duration']}s)")
     write_json(d / "sources.json", cat)

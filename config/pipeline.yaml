@@ -133,3 +133,15 @@ rules:                         # docs/RULES.md
   ad_break_min_gap_min: 6
   short_lengths_s: [[10, 18], [40, 62]]
   shorts_min: 3
+
+sfx_fetch:                    # titi sfx fetch: CHỈ CC0 (docs/SFX.md)
+  env_min_s: 30               # ENV ngắn hơn → loại
+  fx_min_s: 0.2
+  fx_max_s: 6                 # FX dài hơn → loại
+  max_file_mb: 200
+  per_keyword: 6              # số kết quả tìm mỗi từ khóa × nguồn
+  providers_env: [openverse, freesound, archive]
+  providers_fx: [openverse, freesound]
+  rate_delay_s: 0.6
+  review_clip_env_s: 12       # độ dài nghe thử mỗi ứng viên trong review.wav
+  review_clip_fx_s: 6

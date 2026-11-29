@@ -224,6 +224,24 @@ def cmd_sfx(cfg, a):
         if not a.code:
             raise TitiError("dùng: titi sfx import-legacy <thư mục sfx/ của edit-bds>")
         sfxlib.import_legacy(cfg, Path(a.code))
+    elif a.action == "fetch":
+        from . import sfxfetch
+        codes = [c for c, m in cfg.sfx["codes"].items() if len(sfxlib.files(cfg, c)) < int(m.get("variants", cfg.sfx.get("variants_default", 4)))]             if a.code in (None, "all") else [a.code]
+        for c in codes:
+            log(f"── {c} ──")
+            sfxfetch.fetch(cfg, c, a.n)
+    elif a.action in ("review", "accept", "reject"):
+        from . import sfxfetch
+        if not a.code:
+            raise TitiError(f"dùng: titi sfx {a.action} <mã>" + (" 1,3,5" if a.action == "accept" else ""))
+        if a.action == "review":
+            sfxfetch.review(cfg, a.code)
+        elif a.action == "accept":
+            if not a.files:
+                raise TitiError("dùng: titi sfx accept <mã> 1,3,5")
+            sfxfetch.accept(cfg, a.code, ",".join(a.files))
+        else:
+            log(f"✔ bỏ {sfxfetch.reject_rest(cfg, a.code)} ứng viên chưa chọn của {a.code}")
 
 
 def cmd_assets(cfg, a):
@@ -390,7 +408,7 @@ def main(argv=None):
     s = sp.add_parser("status", help="trạng thái"); s.add_argument("id", nargs="?"); s.set_defaults(fn=cmd_status)
     s = sp.add_parser("tts-calibrate", help="đo âm tiết/phút của giọng dẫn"); s.add_argument("--text"); s.set_defaults(fn=cmd_tts)
     s = sp.add_parser("voices", help="giọng: list (preset VieNeu) | preview (đọc thử từng slot × cảm xúc)"); s.add_argument("action", choices=["list", "preview"]); s.add_argument("--slot", action="append", help="chỉ slot này (lặp được)"); s.add_argument("--emotion", action="append", help="chỉ cảm xúc này (lặp được)"); s.add_argument("--out"); s.set_defaults(fn=cmd_voices)
-    s = sp.add_parser("sfx",help="thư viện âm: status | import <mã> <file…> | import-legacy <dir>"); s.add_argument("action", choices=["status", "import", "import-legacy"]); s.add_argument("code", nargs="?"); s.add_argument("files", nargs="*"); s.add_argument("--source"); s.set_defaults(fn=cmd_sfx)
+    s = sp.add_parser("sfx", help="thư viện âm: status | import <mã> <file…> | import-legacy <dir> | fetch <mã|all> | review <mã> | accept <mã> 1,3 | reject <mã>"); s.add_argument("action", choices=["status", "import", "import-legacy", "fetch", "review", "accept", "reject"]); s.add_argument("code", nargs="?"); s.add_argument("files", nargs="*"); s.add_argument("--source"); s.add_argument("-n", type=int, default=8, help="fetch: số ứng viên mỗi mã"); s.set_defaults(fn=cmd_sfx)
     s = sp.add_parser("assets", help="thư viện hình: status | gen-bg <cảnh|all> | gen-char <nguyên mẫu|all>"); s.add_argument("action", choices=["status", "gen-bg", "gen-char"]); s.add_argument("target", nargs="?", default="all"); s.add_argument("-n", type=int, default=3); s.set_defaults(fn=cmd_assets)
     s = sp.add_parser("doctor", help="kiểm tra cài đặt"); s.set_defaults(fn=cmd_doctor)
     a = p.parse_args(argv)

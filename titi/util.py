@@ -116,6 +116,21 @@ def chunks(xs: list, n: int) -> Iterable[list]:
         yield xs[i : i + n]
 
 
+def env_value(name: str) -> str:
+    """Biến môi trường, hoặc dòng NAME=... trong .env ở gốc repo (đã gitignore). Không bao giờ in/ghi giá trị ra."""
+    if not name:
+        return ""
+    if os.environ.get(name):
+        return os.environ[name]
+    envf = ROOT / ".env"
+    if envf.exists():
+        for line in envf.read_text(encoding="utf-8-sig").splitlines():
+            k, _, v = line.partition("=")
+            if k.strip() == name:
+                return v.strip().strip('"').strip("'")
+    return ""
+
+
 _DLL_HANDLES: list = []
 
 

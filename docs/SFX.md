@@ -3,7 +3,27 @@
 Cấu trúc: `assets/sfx/env/<mã>/*.wav` (nền, stereo, ≥ 60 s) và `assets/sfx/fx/<mã>/*.wav` (điểm nhấn, mono, ≤ 2–6 s).
 Danh mục mã + mô tả + từ khóa tìm: `config/sfx_manifest.yaml`. `titi sfx status` liệt kê mã còn thiếu kèm từ khóa.
 
-## Quy trình thêm âm
+## Lấy âm tự động (CC0) → nghe → chọn
+```powershell
+titi sfx fetch lobby -n 8        # hoặc: titi sfx fetch all  (chỉ các mã còn thiếu biến thể)
+titi sfx review lobby            # → assets/sfx/_inbox/lobby/review.wav: giọng đọc "Số 1" rồi ứng viên 1, "Số 2"…
+titi sfx accept lobby 1,3,5      # nhập ứng viên đã chọn (dạng 2-4 cũng được)
+titi sfx reject lobby            # bỏ phần còn lại (giữ dấu để lần sau không tải lại)
+```
+- Dùng [soundfetch](https://github.com/Losera/soundfetch) (MIT, beta, cài từ git, ghim commit `ea25a14`):
+  `pip install "soundfetch @ git+https://github.com/Losera/soundfetch@ea25a1483b4ca386b1c2b65f4208db1ce2f96034"`.
+- Nguồn: Openverse + Freesound (FX và ENV) + Internet Archive (chỉ ENV). **Chỉ giấy phép CC0**: lọc ở bước tìm và kiểm lại
+  `license`/`license_url` từng kết quả trước khi tải.
+- Freesound cần `FREESOUND_API_KEY=...` trong `.env` (xin ở freesound.org/apiv2/apply). Không có key thì bỏ qua Freesound;
+  link Freesound mà Openverse trả về thường bị CDN chặn (403), có key thì tải qua API Freesound được.
+- Lọc độ dài: ENV ≥ 30 s, FX 0,2–6 s (`pipeline.yaml → sfx_fetch`). Internet Archive không cho biết độ dài → đo sau khi tải,
+  sai thì xóa. Trùng URL với hàng chờ hoặc thư viện → bỏ.
+- Hàng chờ: `assets/sfx/_inbox/<mã>/cand_NN.*` + `manifest.json` (nguồn, tác giả, giấy phép, độ dài, từ khóa). Không commit.
+- `accept` chạy qua `sfxlib.import_files` (lọc trầm, cắt lặng, chuẩn mức) và ghi `provider`, `url`, `license`, `license_url`,
+  `creator` vào `sources.json` của mã — đủ để truy nguồn khi bị khiếu nại bản quyền.
+- Internet Archive hay trả cả bộ sưu tập lớn; file lấy ra có khi không đúng cảnh → luôn nghe `review.wav` trước khi chọn.
+
+## Quy trình thêm âm (thủ công)
 1. Tìm theo từ khóa trong manifest trên Freesound (**lọc License = Creative Commons 0**), Pixabay Sound Effects, hoặc bộ Sonniss GDC.
 2. Tải về một thư mục, nghe lọc (bỏ file có nhạc, có giọng nói rõ chữ, có tiếng ồn lạ).
 3. `titi sfx import <mã> <file hoặc thư mục> --source "Freesound CC0 #id"` — máy lọc trầm < 40 Hz, cắt lặng đầu/cuối, cắt độ dài

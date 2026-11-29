@@ -19,21 +19,11 @@ from datetime import datetime
 from pathlib import Path
 
 from .config import Config
-from .util import ROOT, TitiError, log
+from .util import ROOT, TitiError, env_value, log
 
 
 def _env(name: str) -> str:
-    if not name:
-        return ""
-    if os.environ.get(name):
-        return os.environ[name]
-    envf = ROOT / ".env"
-    if envf.exists():
-        for line in envf.read_text(encoding="utf-8").splitlines():
-            k, _, v = line.partition("=")
-            if k.strip() == name:
-                return v.strip().strip('"').strip("'")
-    return ""
+    return env_value(name)
 
 
 def _post(url: str, body: dict, headers: dict, timeout: int = 600) -> dict:
