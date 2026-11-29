@@ -30,6 +30,10 @@ Luật GSAP rút từ edit-bds (đã áp trong template): không đặt tween �
 3. Trong file JSON: thay chữ prompt dương bằng `%PROMPT%`, âm bằng `%NEG%`; thay giá trị seed bằng `"%SEED%"`, rộng/cao bằng `"%W%"`/`"%H%"`
    (giữ ngoặc kép, code tự đổi sang số). Lưu thành `config/comfy_workflow.json`.
 4. `titi assets gen-bg villa_living -n 4`, `titi assets gen-char me_chong_quyen_quy -n 1`, hoặc `all`.
-Mẫu SDXL tối giản: `config/comfy_workflow.example.json` (đổi `ckpt_name` theo model bạn có).
+Mẫu SDXL (đã chạy trên RTX 2060 6 GB): `config/comfy_workflow.example.json` — sinh ở `%GW%×%GH%` (~1 MP cùng tỉ lệ, code tự tính
+theo `comfy.base_pixels`), phóng Lanczos lên `%W%×%H%`, chạy lại denoise 0,4 (hires fix), giải mã VAE theo ô. Nền 1920×1088 ≈ 75 s,
+chân dung 1024² ≈ 50 s. Không phóng ở không gian latent (bislerp) — ra sọc nhòe ngang.
+Bật ComfyUI: `start_comfy.bat` (mặc định `D:\ComfyUI\ComfyUI_windows_portable`, đổi bằng biến `COMFY_DIR`).
+Thử phong cách: `python tools/comfy_try.py --tag _v5` → `samples/comfy_try/` (không đụng thư viện). Phong cách đứng đầu prompt.
 
 Muốn nhân vật nhất quán hơn: thêm IP-Adapter/LoRA nhân vật vào workflow; code không cần đổi.

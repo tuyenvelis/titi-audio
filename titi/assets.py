@@ -74,6 +74,13 @@ def _req(url: str, data: dict | None = None, timeout: int = 60):
         return r.read()
 
 
+def gen_size(w: int, h: int, base_pixels: int = 1024 * 1024, mult: int = 64) -> tuple[int, int]:
+    """Kích thước sinh gốc (%GW%×%GH%): cùng tỉ lệ với w×h, ~base_pixels điểm ảnh (SDXL ~1 MP), bội số 64, không vượt w×h.
+    Workflow sinh ở cỡ này rồi phóng lên w×h (hires fix) — tránh bố cục lặp khi sinh thẳng 2 MP."""
+    s = min(1.0, (base_pixels / (w * h)) ** 0.5)
+    return max(mult, round(w * s / mult) * mult), max(mult, round(h * s / mult) * mult)
+
+
 def comfy_generate(cfg: Config, prompt: str, out: Path, w: int, h: int, seed: int) -> Path:
     C = cfg.pipeline["comfy"]
     wf_path = Path(C["workflow"])
@@ -83,7 +90,9 @@ def comfy_generate(cfg: Config, prompt: str, out: Path, w: int, h: int, seed: in
     neg = cfg.characters.get("negative_prompt", "")
     txt = wf_path.read_text(encoding="utf-8")
     txt = txt.replace("%PROMPT%", json.dumps(prompt)[1:-1]).replace("%NEG%", json.dumps(neg)[1:-1])
+    gw, gh = gen_size(w, h, int(C.get("base_pixels", 1024 * 1024)))
     txt = txt.replace('"%SEED%"', str(seed)).replace('"%W%"', str(w)).replace('"%H%"', str(h))
+    txt = txt.replace('"%GW%"', str(gw)).replace('"%GH%"', str(gh))
     wf = json.loads(txt)
     base = C["url"].rstrip("/")
     try:
@@ -105,16 +114,40 @@ def comfy_generate(cfg: Config, prompt: str, out: Path, w: int, h: int, seed: in
     raise TitiError("ComfyUI quá thời gian chờ")
 
 
-def gen_backgrounds(cfg: Config, scene: str, n: int) -> list[Path]:
+EMO_EN = {"bình_thường": "neutral calm expression", "giận": "angry furious expression", "khóc": "crying with tears",
+          "lạnh_lùng": "cold disdainful expression", "sợ": "frightened expression", "vui": "gentle smile",
+          "mỉa_mai": "sarcastic smirk", "thì_thầm": "secretive whispering look"}
+
+
+def _style(cfg: Config, extra: str) -> str:
+    """Phong cách đứng ĐẦU prompt (SDXL coi trọng từ đầu câu) — giữ một phong cách cho cả nền lẫn chân dung."""
+    return f"{cfg.characters['style_prompt']}, {extra}"
+
+
+def bg_prompt(cfg: Config, scene: str) -> str:
     sc = cfg.scenes["scenes"].get(scene)
     if not sc:
         raise TitiError(f"Mã cảnh '{scene}' không có trong scenes.yaml")
-    style = cfg.characters["style_prompt"]
+    return _style(cfg, f"{sc['prompt']}, wide establishing shot, no people in foreground")
+
+
+def portrait_prompt(cfg: Config, archetype: str, emotion: str) -> str:
+    a = cfg.characters["archetypes"].get(archetype)
+    if not a:
+        raise TitiError(f"Nguyên mẫu '{archetype}' không có trong characters.yaml")
+    return _style(cfg, f"portrait of {a['prompt']}, {EMO_EN.get(emotion, emotion)}, head and shoulders, plain dark background")
+
+
+def thumb_prompt(cfg: Config, scene_text: str) -> str:
+    return _style(cfg, f"{scene_text}, dramatic composition, strong facial emotion")
+
+
+def gen_backgrounds(cfg: Config, scene: str, n: int) -> list[Path]:
+    p = bg_prompt(cfg, scene)
     d = cfg.visual_root / "bg" / scene
     k0 = len(bg_files(cfg, scene))
     out = []
     for k in range(n):
-        p = f"{sc['prompt']}, wide establishing shot, no people in foreground, {style}"
         f = comfy_generate(cfg, p, d / f"{scene}_{k0 + k + 1:02d}.png", 1920, 1088, seed=int(time.time() * 1000) % 2**31 + k)
         log(f"  + {f.relative_to(cfg.visual_root)}")
         out.append(f)
@@ -122,18 +155,12 @@ def gen_backgrounds(cfg: Config, scene: str, n: int) -> list[Path]:
 
 
 def gen_portraits(cfg: Config, archetype: str, n: int, emotions: list[str] | None = None) -> list[Path]:
-    a = cfg.characters["archetypes"].get(archetype)
-    if not a:
-        raise TitiError(f"Nguyên mẫu '{archetype}' không có trong characters.yaml")
-    emo_en = {"bình_thường": "neutral calm expression", "giận": "angry furious expression", "khóc": "crying with tears",
-              "lạnh_lùng": "cold disdainful expression", "sợ": "frightened expression", "vui": "gentle smile",
-              "mỉa_mai": "sarcastic smirk", "thì_thầm": "secretive whispering look"}
-    style = cfg.characters["style_prompt"]
+    portrait_prompt(cfg, archetype, "bình_thường")  # kiểm tra nguyên mẫu trước khi gọi ComfyUI
     out = []
     for emo in emotions or cfg.characters["emotions_for_portraits"]:
         k0 = len([p for p in char_files(cfg, archetype) if p.stem.startswith(emo)])
         for k in range(n):
-            p = f"portrait of {a['prompt']}, {emo_en.get(emo, emo)}, head and shoulders, plain dark background, {style}"
+            p = portrait_prompt(cfg, archetype, emo)
             f = comfy_generate(cfg, p, cfg.visual_root / "char" / archetype / f"{emo}_{k0 + k + 1:02d}.png", 1024, 1024,
                                seed=int(time.time() * 1000) % 2**31 + k)
             log(f"  + {f.relative_to(cfg.visual_root)}")

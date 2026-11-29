@@ -1,10 +1,15 @@
 {
   "4": {"class_type": "CheckpointLoaderSimple", "inputs": {"ckpt_name": "sd_xl_base_1.0.safetensors"}},
-  "5": {"class_type": "EmptyLatentImage", "inputs": {"width": "%W%", "height": "%H%", "batch_size": 1}},
+  "5": {"class_type": "EmptyLatentImage", "inputs": {"width": "%GW%", "height": "%GH%", "batch_size": 1}},
   "6": {"class_type": "CLIPTextEncode", "inputs": {"text": "%PROMPT%", "clip": ["4", 1]}},
   "7": {"class_type": "CLIPTextEncode", "inputs": {"text": "%NEG%", "clip": ["4", 1]}},
   "3": {"class_type": "KSampler", "inputs": {"seed": "%SEED%", "steps": 30, "cfg": 6.5, "sampler_name": "dpmpp_2m", "scheduler": "karras",
         "denoise": 1.0, "model": ["4", 0], "positive": ["6", 0], "negative": ["7", 0], "latent_image": ["5", 0]}},
-  "8": {"class_type": "VAEDecode", "inputs": {"samples": ["3", 0], "vae": ["4", 2]}},
+  "12": {"class_type": "VAEDecode", "inputs": {"samples": ["3", 0], "vae": ["4", 2]}},
+  "13": {"class_type": "ImageScale", "inputs": {"upscale_method": "lanczos", "width": "%W%", "height": "%H%", "crop": "disabled", "image": ["12", 0]}},
+  "14": {"class_type": "VAEEncodeTiled", "inputs": {"pixels": ["13", 0], "vae": ["4", 2], "tile_size": 768, "overlap": 64, "temporal_size": 64, "temporal_overlap": 8}},
+  "11": {"class_type": "KSampler", "inputs": {"seed": "%SEED%", "steps": 18, "cfg": 6.0, "sampler_name": "dpmpp_2m", "scheduler": "karras",
+         "denoise": 0.4, "model": ["4", 0], "positive": ["6", 0], "negative": ["7", 0], "latent_image": ["14", 0]}},
+  "8": {"class_type": "VAEDecodeTiled", "inputs": {"samples": ["11", 0], "vae": ["4", 2], "tile_size": 768, "overlap": 64, "temporal_size": 64, "temporal_overlap": 8}},
   "9": {"class_type": "SaveImage", "inputs": {"filename_prefix": "titi", "images": ["8", 0]}}
 }

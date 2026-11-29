@@ -34,7 +34,7 @@ def make(cfg: Config, st: Story, *, use_comfy: bool = True) -> list:
     base = None
     if use_comfy and draft.get("thumbnail_scene"):
         try:
-            p = f"{draft['thumbnail_scene']}, dramatic composition, strong facial emotion, {cfg.characters['style_prompt']}"
+            p = AS.thumb_prompt(cfg, draft["thumbnail_scene"])
             base = AS.comfy_generate(cfg, p, up / "thumb_base.png", 1344, 768, seed=int(time.time()) % 2**31)
         except TitiError as e:
             log(f"  ⚠ không sinh được ảnh thumbnail bằng ComfyUI ({e}); dùng nền thư viện + chân dung")

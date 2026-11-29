@@ -105,7 +105,8 @@ visual:
 
 comfy:
   url: http://127.0.0.1:8188
-  workflow: config/comfy_workflow.json   # workflow API-format có các chỗ %PROMPT% %NEG% %SEED% %W% %H%
+  workflow: config/comfy_workflow.json   # workflow API-format có các chỗ %PROMPT% %NEG% %SEED% %W% %H% (+ %GW% %GH%)
+  base_pixels: 1048576        # %GW%×%GH%: cỡ sinh gốc cùng tỉ lệ (~1 MP cho SDXL), workflow phóng lên %W%×%H%
   timeout_s: 600
 
 rules:                         # docs/RULES.md
