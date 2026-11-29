@@ -81,9 +81,19 @@ def guess_handles(name: str) -> list[str]:
     return list(dict.fromkeys(["".join(w), ".".join(w), "".join(w[:-1]) + "audio" if w and w[-1] != "audio" else "".join(w)]))[:1]
 
 
+def exact_name(s: str) -> str:
+    """Tên kênh để so khớp CHÍNH XÁC: giữ nguyên dấu tiếng Việt, chỉ bỏ qua hoa/thường và khoảng trắng thừa.
+    ("Quýt mỏ giãn Audio" == "Quýt mỏ giãn audio", nhưng != "Quýt Mỏ Hỗn Audio")."""
+    import unicodedata
+    return " ".join(unicodedata.normalize("NFC", s or "").casefold().split())
+
+
 def name_match(name: str, title: str) -> bool:
-    a, b = fold(name).replace(" ", ""), fold(title).replace(" ", "")
-    return bool(a) and (a == b or a in b or b in a)
+    return bool(exact_name(name)) and exact_name(name) == exact_name(title)
+
+
+class NameMismatch(TitiError):
+    """Không có kênh nào khớp tên chính xác — KHÔNG tự chọn kênh gần giống; báo chủ kênh kèm ứng viên."""
 
 
 def resolve(yt: YT, c: dict, min_videos: int = 20) -> None:
@@ -112,10 +122,12 @@ def resolve(yt: YT, c: dict, min_videos: int = 20) -> None:
     def subs(i):
         return int((info.get(i, {}).get("statistics") or {}).get("subscriberCount", 0) or 0)
     match = [i for i in ids if i in info and name_match(c["name"], info[i]["snippet"]["title"])]
-    if match:
-        best, how = max(match, key=subs), "search type=channel (khớp tên, nhiều đăng ký nhất)"
-    else:
-        best, how = ids[0], "search — kết quả đầu, KHÔNG khớp tên: kiểm lại"
+    if not match:
+        cands = ", ".join(f"«{info[i]['snippet']['title']}» ({i}, {subs(i):,} sub)" for i in ids if i in info)
+        c["resolved_by"] = "CHƯA XÁC ĐỊNH: không kênh nào khớp tên chính xác"
+        raise NameMismatch(f"không có kênh nào tên đúng «{c['name']}» — ứng viên: {cands or '(không có)'}. "
+                           f"Điền channel_id cho kênh này trong data/iq/rivals.json (hoặc `titi iq rivals add <channel_id>`).")
+    best, how = max(match, key=subs), "search type=channel (khớp tên chính xác" + (", nhiều đăng ký nhất)" if len(match) > 1 else ")")
     c.update(channel_id=best, title=info.get(best, {}).get("snippet", {}).get("title", ""), resolved_by=how,
              handle=info.get(best, {}).get("snippet", {}).get("customUrl", "").lstrip("@"))
 

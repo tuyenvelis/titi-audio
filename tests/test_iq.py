@@ -253,5 +253,30 @@ class DiscoverHot(unittest.TestCase):
         self.assertIsNone(D.iq_hot({"motif_tags": ["tổng_tài"], "keywords_vi": ["sủng vợ"]}, hot, 5))
 
 
+class ExactChannelName(unittest.TestCase):
+    def test_match(self):
+        self.assertTrue(R.name_match("Quýt mỏ giãn Audio", "Quýt mỏ giãn audio"))
+        self.assertTrue(R.name_match("Khoai Tây Audio", "KHOAI TÂY  AUDIO"))
+        self.assertFalse(R.name_match("Quýt mỏ giãn Audio", "Quýt Mỏ Hỗn Audio"))    # khác dấu = khác kênh
+        self.assertFalse(R.name_match("Trạm Audio", "Trạm Audio Số 1"))             # không nhận "gần giống"
+
+    def test_no_exact_match_reports_instead_of_guessing(self):
+        class FakeYT:
+            def get(self, res, params):
+                if res == "channels":
+                    return {"items": []}
+                return {"items": [{"snippet": {"channelId": "UC_hon"}}, {"snippet": {"channelId": "UC_other"}}]}
+
+            def channels(self, ids, part=""):
+                t = {"UC_hon": "Quýt Mỏ Hỗn Audio", "UC_other": "Quýt Audio"}
+                return [{"id": i, "snippet": {"title": t[i]}, "statistics": {"subscriberCount": "2700"}} for i in ids]
+
+        c = {"name": "Quýt mỏ giãn Audio", "handle": "", "channel_id": ""}
+        with self.assertRaises(R.NameMismatch) as cm:
+            R.resolve(FakeYT(), c)
+        self.assertEqual(c["channel_id"], "")                                        # không tự chọn
+        self.assertIn("Quýt Mỏ Hỗn Audio", str(cm.exception))                       # báo ứng viên
+
+
 if __name__ == "__main__":
     unittest.main()

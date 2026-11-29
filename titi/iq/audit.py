@@ -104,6 +104,8 @@ def fetch_own(yt: YT, ref: dict, n: int) -> tuple[dict, list[dict]]:
     ch = (yt.get("channels", q).get("items") or [None])[0]
     if not ch:
         raise NoKey(f"không thấy kênh {ref['id'] or '@' + ref['handle']} — kiểm youtube_channel_id / youtube_handle trong config/channel.yaml")
+    if int((ch.get("statistics") or {}).get("videoCount", 0) or 0) == 0:
+        return ch, []   # kênh mới chưa đăng gì: YouTube chưa tạo playlist uploads (gọi sẽ lỗi 404)
     vids = yt.videos(yt.uploads(ch["contentDetails"]["relatedPlaylists"]["uploads"], n))
     return ch, vids
 
