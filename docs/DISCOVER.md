@@ -1,40 +1,111 @@
 # Tự săn truyện — `titi discover`
 
+**Mục đích:** Bilibili là thị trường thử key. Tìm truyện **mới đăng** ở Bilibili nhưng **đã nổ**, mang về remake cho người Việt.
+Chỉ dựa vào Bilibili để chọn. Phía Việt Nam **không** tham gia chọn, xếp hạng hay loại. Bản mình làm ra đã đổi sự kiện, lời
+thoại, bối cảnh và thêm twist nên không trùng ai. `discover` mặc định **không gọi YouTube API**.
+
 ```powershell
-titi discover                         # mọi từ khóa trong pipeline.yaml → discover.keywords
-titi discover --keywords "豪门,婆媳"    # chỉ vài từ khóa
-titi discover --auto 1                # chạy luôn `titi go` cho truyện cao nhất (dừng ở DUYỆT 1)
-titi discover --no-yt --no-llm        # bỏ đo YouTube VN / bỏ gọi LLM
+titi discover                                   # mọi từ khóa trong pipeline.yaml → discover.keywords, cửa sổ 4 ngày
+titi discover --keywords "婆媳,豪门"              # chỉ vài từ khóa
+titi discover --window-days 3                   # cửa sổ 3–5 ngày
+titi discover --auto 1                          # chạy luôn `titi go` cho truyện điểm cao nhất (dừng ở DUYỆT 1)
+titi discover --no-llm                          # bỏ Claude: KEY = từ khóa; thể loại / đã kết / chữ ký ghi "chưa kiểm" (không loại)
+titi discover --vn                              # tham khảo: tìm bản Việt cho top 5 SAU khi xếp hạng (tốn hạn mức YouTube)
+titi discover used                              # liệt kê sổ truyện đã dùng
+titi discover unuse BV1xxxxxxxxx                # gỡ truyện khỏi sổ khi ghi nhầm (cả cụm)
 ```
 
-Luồng: tìm Bilibili (theo lượt xem + theo ngày đăng, ≥ 15 phút) + video mới của kênh trong `data/discover/sources.json`
-+ bảng xếp hạng → bỏ BV đã có (`data/scout_log.json`, registry, stories, đã lên báo cáo ngày trước) → chấm điểm
-`bilibili.score` cho top 40 → LLM (một lần gọi) tóm motif + 3 từ khóa tiếng Việt cho top 20, bỏ truyện không hợp ngách và
-truyện trùng ≥ 2 motif với 10 truyện gần nhất → YouTube VN theo từng từ khóa (regionCode=VN, relevanceLanguage=vi):
-số kênh khác nhau + trung vị view của 20 video đầu → nhãn **còn đất / đông / bão hòa** → điểm tổng
-= 0,6 × Bilibili + 0,4 × VN → `data/discover/YYYY-MM-DD.md` (top 10) và `.json`.
+Khi `titi/cli.py` chưa có các lệnh trên (bản vá `tools/patches/cli_discover.py`), gọi thẳng module:
+`python -m titi.discover run --keywords 婆媳,豪门 [--no-llm] [--vn] [--auto N]`, `python -m titi.discover used`,
+`python -m titi.discover unuse <BV>`.
 
-- Kênh có video đạt WIN tự được thêm vào `data/discover/sources.json` (sửa tay được).
-- Cache trong ngày: `data/discover/cache/YYYY-MM-DD.json` — chạy lại trong ngày không gọi lại API/LLM đã có.
-- Bilibili chặn tạm thời (-412/-352): tự chờ 30 s → 90 s → 180 s rồi thử lại; vẫn bị thì báo cần cookie mới.
-- YouTube: cần `YOUTUBE_API_KEY=...` trong `.env` (docs/YOUTUBE-API.md mục 2). Mỗi từ khóa = 1 `search.list` (100 đơn vị)
-  + 1 `videos.list` (1 đơn vị); hạn mức 10.000 đơn vị/ngày; trần `discover.yt_max_queries` (30). Từ khóa trùng chỉ tra một lần.
-  Không có key → bỏ phần VN, điểm tổng = điểm Bilibili.
+## Nguyên tắc
+- Đơn vị tìm kiếm là **từ khóa → video**. Không lấy kênh làm nguồn tìm, không resolve kênh theo tên ở bất kỳ đâu. Kênh chỉ là
+  thuộc tính của video (mid lấy từ video; số theo dõi và trung vị view của kênh lấy qua API, có cache).
+- Đo key bằng **trung vị** của nhiều video — không bằng video nổi nhất, không bằng số sub.
+- Không xếp theo tổng view mọi thời đại. Không có sàn tổng view. Tổng view không cộng điểm.
+
+## Luồng
+1. **Thu thập** (`collect`). Mỗi từ khóa: API tìm kiếm với `pubtime_begin_s/pubtime_end_s` = cửa sổ `window_days`, rồi lọc lại
+   theo `pubdate` (video cũ lọt vào → "quá cũ"). Sắp theo ngày đăng, đọc hết trang (tối đa `pubdate_max_pages`), cộng
+   `hot_pages` trang sắp theo độ nóng trong cửa sổ. Tách theo dải thời lượng của API (`durations`: 10–30, 30–60, > 60 phút)
+   để không chạm trần 1.000 kết quả. Mục tiêu ≥ 40 video ≥ 10 phút / từ khóa; thiếu → từ khóa ghi "thiếu dữ liệu".
+   Kết quả tìm kiếm cache theo giờ: `data/discover/cache/search_YYYYMMDD_HH.json`.
+2. **Độ nóng** (`titi/discover_heat.py`).
+   - Tuổi giờ = now − pubdate. **< 12 giờ → danh sách theo dõi** (`data/discover/watch.json`), chấm lại lần sau, không bỏ.
+   - Tốc độ = view / max(tuổi giờ, 6).
+   - (a) so với **trung vị tốc độ của đúng nhóm tuổi** (12–24h, 24–48h, 48–72h, 72h+) trong cùng key; nhóm < 5 video gộp nhóm
+     liền kề; (b) so với **trung vị view của chính kênh** (kênh có ≥ 10 video); (c) tỉ lệ lưu / thích / xu **co về mức nền**
+     của key theo cỡ mẫu (Bayesian shrinkage, `prior_views`). Mỗi phần có trần (`cap_*`).
+   - Độ tin cậy: < 12 giờ hoặc < 1.000 view → **thấp** (không vào top trừ khi ≥ 5× nhóm tuổi); < 24 giờ hoặc < 5.000 view →
+     **vừa**; còn lại **cao**. Điểm độ nóng nhân `conf_factor`.
+   - Vượt ngưỡng = tốc độ ≥ `hot_x` (2×) trung vị nhóm tuổi.
+3. **KEY.** Claude gắn một key (motif trong `discover.motifs`) cho ~50 tiêu đề / lần gọi (cache vĩnh viễn theo BV,
+   `motif_model: haiku`). Mỗi key: số video, trung vị tốc độ, p75, % vượt ngưỡng, số kênh khác nhau, % video vượt ngưỡng đến từ
+   kênh nhỏ (< 50 nghìn theo dõi). Trạng thái: **thiếu dữ liệu** (< `key_min_videos`, không chấm) / **không đạt** (cờ
+   **một cú nổ**: video đầu > 10× trung vị và < 3 video vượt ngưỡng; hoặc < `key_min_hot` video vượt ngưỡng) / **đạt**.
+   Chỉ chọn truyện từ key đạt. `--no-llm`: KEY = từ khóa tìm kiếm.
+4. **Cổng Bilibili** (loại, ghi đúng lý do):
+   - Độ dài 15–120 phút; tiêu đề có 完结/全集/全文 được tới 180 phút.
+   - Kiểm sâu `gate_top` video nóng nhất: số liệu đầy đủ, kênh, phụ đề qua API phụ đề (~40 dòng đầu của P đầu, ~40 dòng cuối
+     của P cuối — không tải audio), rồi **một lần gọi Claude cho cả lô** (`prompts/discover_gate.md`): thể loại, đã kết, chữ ký
+     truyện, cờ Việt hóa.
+   - Thể loại: `story_audio` đi tiếp; `manga_video` chỉ khi phụ đề là lời kể liền mạch; `short_drama`, `clip_skit`,
+     `commentary`, `compilation`, `series` → loại. "Clip / thông tin hạn chế" là **cổng chặn**.
+   - **Truyện phải có kết**: đoạn cuối chưa kết → loại; không đọc được đoạn cuối → loại ("không xác định đã kết").
+     抢先版 / 第N季 / 合集 chỉ còn nếu qua kiểm đoạn cuối.
+   - **Mới thật**: tìm lại trên Bilibili bằng tiêu đề lõi của truyện (`tieu_de_loi` do Claude rút, kèm tên nhân vật), **không
+     giới hạn thời gian**. Có bản cùng truyện (phụ đề giống, hoặc tiêu đề/nhân vật giống khi không có phụ đề) đăng sớm hơn
+     > `max_prior_days` (7) ngày → "truyện cũ đăng lại", loại.
+   - **Việt hóa 1–5 chỉ là cờ ghi chú** (vd "gắn chặt văn hóa Ấn Độ"): không loại, không trừ điểm. Người duyệt quyết.
+5. **Chống trùng** (`titi/discover_store.py`):
+   - `data/discover/used.json` — ghi **ngay** khi `titi go` / `titi new --source` / `titi ingest` chạy (trong `titi/ingest.py`,
+     trước mọi bước mạng; kể cả truyện bỏ dở): id truyện, mọi bvid cùng truyện, ngày, dấu vân tay. Nạp sẵn từ `stories/*/state.json`
+     + `source.txt` mỗi lần chạy.
+   - Dấu vân tay: (1) tiêu đề chuẩn hóa (bỏ 【完结】, 合集, số tập, tên kênh); (2) simhash ~40 dòng phụ đề đầu; (3) chữ ký Claude
+     (tên nhân vật chính + 1 câu tiền đề). **Cùng truyện** khi (2) lệch ≤ `simhash_max_bits`, hoặc (3) khớp kèm (1) giống.
+   - Truyện đã dùng: mọi video cùng cụm (đăng lại, hợp tập, từng tập) bị loại vĩnh viễn — bvid mới nhận ra được thêm vào cụm.
+   - Trong một lần chạy: gom video cùng truyện, giữ 1 bản tốt nhất (ưu tiên tiêu đề 完结, rồi độ nóng); bản khác ghi
+     "cùng truyện với <BV>".
+   - `shown.json`: video đã vào báo cáo → ẩn tới khi rớt khỏi cửa sổ; chỉ hiện lại nếu tốc độ tăng > 2×.
+   - `rejected.json`: video bị loại ở cổng (thể loại, chưa kết, độ dài, đăng lại, đã dùng) → không chấm lại trong 7 ngày.
+6. **Xếp hạng**: chỉ truyện qua toàn bộ cổng. Điểm = độ nóng (0–100: so nhóm tuổi + so kênh + tương tác, co theo độ tin cậy)
+   + thưởng truyện hoàn chỉnh (tiêu đề 完结/全集/全文 +6, Claude xác nhận đã kết +4) + thưởng tuổi nhỏ (< 24 giờ +6, < 48 giờ +3).
+   Không có thành phần nào từ phía Việt Nam.
+7. **`--vn`** (mặc định TẮT): chỉ tham khảo, chạy SAU khi đã xếp hạng, chỉ cho top 5: tìm YouTube (regionCode=VN) theo cụm tiếng
+   Việt mô tả truyện, thêm cột (bản Việt, link, view). Không ảnh hưởng lọc, điểm hay thứ tự. Tốn ~101 đơn vị / truyện.
+
+## Báo cáo
+`data/discover/YYYY-MM-DD_HHMM.md` + `.json` (tên có giờ, không ghi đè):
+- Thu thập: số video mỗi từ khóa, trạng thái đủ / thiếu dữ liệu.
+- **Bảng KEY**: motif, số video, trung vị tốc độ, p75, % vượt ngưỡng, số kênh, % vượt ngưỡng từ kênh nhỏ, cờ một cú nổ, trạng thái.
+- **Bảng TRUYỆN**: tuổi giờ, tốc độ, so nhóm tuổi, so kênh, tương tác, độ tin cậy, đã kết, cờ Việt hóa, thể loại, key, link.
+- Danh sách theo dõi (< 12 giờ).
+- **Bị loại**: mỗi video kèm lý do thật — quá cũ / đã dùng / cùng truyện với X / truyện cũ đăng lại / thể loại X / chưa kết /
+  quá dài / quá ngắn / một cú nổ / thiếu mẫu / key không đạt / độ tin cậy thấp / đã hiện. Không có lý do nào về thị trường Việt Nam.
+  Video chưa vượt ngưỡng chỉ đếm, không liệt kê.
+
+## Hạn mức
+- Bilibili: giãn cách `bilibili.request_delay_s`; bị chặn (-412/-352/-799) chờ 30 → 90 → 180 giây rồi thử lại
+  (`bilibili.block_waits_s`). API danh sách video kênh (phụ, cho phần so với kênh) không chờ: bị chặn thì bỏ phần đó lần này.
+- Claude (`claude -p`): gắn key ~50 tiêu đề / lần (chỉ tiêu đề chưa có trong cache), kiểm cổng `gate_batch` video / lần.
+  Báo cáo ghi số lần gọi.
+- YouTube: 0 đơn vị (trừ khi `--vn`).
 - Mọi ngưỡng ở `config/pipeline.yaml → discover`.
 
 ## Chạy mỗi sáng bằng Windows Task Scheduler
-1. Mở **Task Scheduler** (gõ "Task Scheduler" ở Start) → **Create Task…** (không dùng "Basic Task").
-2. Tab **General**: Name `Ti Ti Audio discover`; chọn **Run only when user is logged on** (cần cùng tài khoản đã đăng
-   nhập Claude Code và có cookie Bilibili).
-3. Tab **Triggers** → New → **Daily**, giờ ví dụ 07:00 → OK.
-4. Tab **Actions** → New → Program/script: `D:\TI TI AUDIO\titi-audio\discover_daily.bat`;
-   Start in: `D:\TI TI AUDIO\titi-audio`. (Muốn tự làm 1 truyện: Add arguments `--auto 1`.)
-5. Tab **Conditions**: bỏ chọn "Start the task only if the computer is on AC power" nếu dùng laptop; chọn
-   "Wake the computer to run this task" nếu muốn máy tự thức.
+`discover_daily.bat` chạy `python -m titi.discover run` rồi `titi iq daily`. Log: `data\discover\logs\<ngày>_<giờ>.log`.
+1. Mở **Task Scheduler** → **Create Task…** (không dùng "Basic Task").
+2. Tab **General**: Name `Ti Ti Audio discover`; chọn **Run only when user is logged on** (cần cùng tài khoản đã đăng nhập
+   Claude Code và có cookie Bilibili).
+3. Tab **Triggers** → New → **Daily**, ví dụ 07:00 (có thể thêm 19:00 — báo cáo có giờ trong tên, không ghi đè).
+4. Tab **Actions** → New → Program/script: `D:\TI TI AUDIO\titi-audio\discover_daily.bat`; Start in: `D:\TI TI AUDIO\titi-audio`.
+   (Muốn tự làm 1 truyện: Add arguments `--auto 1`.)
+5. Tab **Conditions**: bỏ "Start the task only if the computer is on AC power" nếu dùng laptop.
 6. Tab **Settings**: "Run task as soon as possible after a scheduled start is missed" → OK.
-7. Thử ngay: chuột phải task → **Run**; xem `data\discover\<ngày>.md` và log `data\discover\logs\<ngày>.log`.
+7. Thử ngay: chuột phải task → **Run**; xem `data\discover\<ngày>_<giờ>.md`.
 
-Hoặc tạo bằng một lệnh PowerShell (chạy trong PowerShell thường, không cần quyền admin):
+Hoặc một lệnh PowerShell:
 ```powershell
 schtasks /Create /TN "Ti Ti Audio discover" /TR "\"D:\TI TI AUDIO\titi-audio\discover_daily.bat\"" /SC DAILY /ST 07:00
 ```

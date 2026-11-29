@@ -1,5 +1,7 @@
 """titi iq: chấm điểm từ khóa, gom n-gram, chọn tiêu đề, audit, giờ đăng — dữ liệu giả, không gọi mạng."""
 import unittest
+from pathlib import Path
+from unittest import mock
 from datetime import datetime, timedelta, timezone
 
 from titi import config as C
@@ -245,61 +247,27 @@ class Track(unittest.TestCase):
         self.assertNotIn("10:00", txt)                    # rơi nhỏ bỏ qua
 
 
-class DiscoverHot(unittest.TestCase):
-    def test_hot_bonus(self):
-        from titi import discover as D
-        hot = [{"ngram": "me chong duoi", "display": "mẹ chồng đuổi"}]
-        self.assertEqual(D.iq_hot({"motif_tags": ["mẹ_chồng_đuổi"], "keywords_vi": []}, hot, 5)["bonus"], 5)
-        self.assertIsNone(D.iq_hot({"motif_tags": ["tổng_tài"], "keywords_vi": ["sủng vợ"]}, hot, 5))
+class NoNameResolution(unittest.TestCase):
+    """Đối thủ chỉ là channelId lấy từ video top của từ khóa theo dõi — không ghim, không danh sách tên, không resolve tên."""
 
+    def test_no_pin_or_name_api(self):
+        for name in ("pin", "exclude", "unlist", "migrate_legacy", "name_match", "exact_name", "channel_from_ref", "load_rivals"):
+            self.assertFalse(hasattr(R, name), name)
+        src = (Path(R.__file__)).read_text(encoding="utf-8")
+        self.assertNotIn('"q": name', src)
 
-class ExactChannelName(unittest.TestCase):
-    def test_match(self):
-        self.assertTrue(R.name_match("Quýt mỏ giãn Audio", "Quýt mỏ giãn audio"))
-        self.assertTrue(R.name_match("Khoai Tây Audio", "KHOAI TÂY  AUDIO"))
-        self.assertFalse(R.name_match("Quýt mỏ giãn Audio", "Quýt Mỏ Hỗn Audio"))    # khác dấu = khác kênh
-        self.assertFalse(R.name_match("Trạm Audio", "Trạm Audio Số 1"))             # không nhận "gần giống"
-
-    def test_legacy_migration_no_guess(self):
-        """Danh sách tên cũ → ghim chỉ khi có VIDEO mà channelTitle khớp chính xác; không chắc → bỏ, không đoán."""
+    def test_exclude_only_channel_ids(self):
         import tempfile
-        from pathlib import Path
-
         from titi.util import write_json
+        with tempfile.TemporaryDirectory() as td, mock.patch.object(R, "iq_dir", lambda: Path(td)):
+            write_json(Path(td) / "rivals.json", {"exclude_channel_ids": ["UC2bAObEVwDsqwpm06ulTjiw", "Trạm Audio", "@tramaudio"]})
+            self.assertEqual(R.load_exclude(), {"UC2bAObEVwDsqwpm06ulTjiw"})
 
-        class FakeYT:
-            ok = True
-
-            def get(self, res, params):
-                assert res == "search" and params["type"] == "video"
-                if params["q"] == "Quýt mỏ giãn Audio":
-                    return {"items": [{"id": {"videoId": "v_hon"}, "snippet": {"channelId": "UC_hon", "channelTitle": "Quýt Mỏ Hỗn Audio", "title": "x"}},
-                                      {"id": {"videoId": "v_gian"}, "snippet": {"channelId": "UC_gian", "channelTitle": "Quýt mỏ giãn audio", "title": "Mẹ chồng"}}]}
-                return {"items": [{"id": {"videoId": "v1"}, "snippet": {"channelId": "UC_x", "channelTitle": "Túi Mù Audio Official", "title": "y"}}]}
-
-            def videos(self, ids, part=""):
-                return [{"id": ids[0], "snippet": {"channelId": "UC_tram", "channelTitle": "Trạm Audio", "title": "z"}}]
-
-        with tempfile.TemporaryDirectory() as td:
-            write_json(Path(td) / "UC_old.json", {"videos": {"vid1": {}}})
-            d = {"pin": [], "exclude": [], "legacy": [{"name": "Trạm Audio", "channel_id": "UC_old"},
-                                                      {"name": "Quýt mỏ giãn Audio", "channel_id": ""},
-                                                      {"name": "Túi Mù Audio", "channel_id": ""}]}
-            log = R.migrate_legacy(FakeYT(), d, snap_dir=Path(td))
-        self.assertEqual([x["channel_id"] for x in d["pin"]], ["UC_tram", "UC_gian"])   # id lấy từ video của chính kênh
-        self.assertTrue(log[0]["changed"])                                              # id cũ khác → báo
-        self.assertEqual(log[2]["status"], "bỏ")                                        # "Túi Mù Audio Official" ≠ tên → bỏ
-        self.assertIn("Túi Mù Audio Official", log[2]["reason"])
-        self.assertNotIn("legacy", d)
-
-    def test_parse_ref_rejects_names(self):
-        self.assertEqual(R.parse_ref("https://www.youtube.com/channel/UC2bAObEVwDsqwpm06ulTjiw"), {"channel_id": "UC2bAObEVwDsqwpm06ulTjiw"})
-        self.assertEqual(R.parse_ref("https://youtu.be/ddvRXl1RX-U"), {"video_id": "ddvRXl1RX-U"})
+    def test_cli_rejects_pin(self):
+        from titi.iq import cli as IC
         from titi.util import TitiError
         with self.assertRaises(TitiError):
-            R.parse_ref("Trạm Audio")
-        with self.assertRaises(TitiError):
-            R.parse_ref("@tramaudio")
+            IC.main(C.load(), mock.Mock(action="rivals", args=["pin", "Trạm Audio"], limit=None))
 
 
 def vrow(i, title, views, days, sec=2400, desc="", tags=None):
@@ -347,11 +315,10 @@ class RivalDiscovery(unittest.TestCase):
         sr = {"truyện mẹ chồng": [{"id": "a", "ch": "UC1", "cht": "Kênh Một", "title": "t1", "views": 9},
                                  {"id": "b", "ch": "UC2", "cht": "Kênh Hai", "title": "t2", "views": 9}],
               "truyện hào môn": [{"id": "c", "ch": "UC1", "cht": "Kênh Một (đổi tên)", "title": "t3", "views": 9}]}
-        c = R.gather(sr, [{"ch": "UC3", "cht": "Ba", "keyword": "kw", "x": 3.1, "title": "vượt trội"}])
-        self.assertEqual(set(c), {"UC1", "UC2", "UC3"})
+        c = R.gather(sr)
+        self.assertEqual(set(c), {"UC1", "UC2"})                                      # nhóm theo channelId của video
         self.assertEqual(c["UC1"]["hits"], 2)
         self.assertEqual(c["UC1"]["keywords"], {"truyện mẹ chồng": 1, "truyện hào môn": 1})
-        self.assertIn("discover", c["UC3"]["sources"][0])
 
     def test_top_state_keep_and_drop(self):
         S = {**self.S, "rival_top": 2, "rival_keep_days": 30}
@@ -360,19 +327,16 @@ class RivalDiscovery(unittest.TestCase):
             return {"channel_id": cid, "name": cid, "label": lab, "format": "chưa rõ", "score": sc}
 
         state: dict = {}
-        top, drop = R.update_state(state, [ev("A", 90), ev("B", 80), ev("C", 70), ev("X", 99, None)], {"P"}, "2026-11-01", S)
+        top, drop = R.update_state(state, [ev("A", 90), ev("B", 80), ev("C", 70), ev("X", 99, None)], "2026-11-01", S)
         self.assertEqual([t["channel_id"] for t in top], ["A", "B"])                  # X không đúng ngách, C ngoài top
         self.assertNotIn("C", state["channels"])
-        top, drop = R.update_state(state, [ev("A", 50), ev("B", 80), ev("C", 70)], {"P"}, "2026-11-02", S)
+        top, drop = R.update_state(state, [ev("A", 50), ev("B", 80), ev("C", 70)], "2026-11-02", S)
         self.assertEqual([t["channel_id"] for t in top], ["B", "C"])
         self.assertEqual([d["channel_id"] for d in drop], ["A"])
         self.assertEqual(state["channels"]["A"]["status"], "dropped")                 # giữ lịch sử
         self.assertEqual(len(state["channels"]["A"]["history"]), 2)
-        R.update_state(state, [ev("B", 80), ev("C", 70)], set(), "2026-12-05", S)     # > 30 ngày sau lần cuối trong top
+        R.update_state(state, [ev("B", 80), ev("C", 70)], "2026-12-05", S)            # > 30 ngày sau lần cuối trong top
         self.assertNotIn("A", state["channels"])
-        pinned = ev("P", 10, "ghim (ngoài ngách)")
-        top, _ = R.update_state(state, [ev("B", 80), ev("C", 70), pinned], {"P"}, "2026-12-06", S)
-        self.assertEqual([t["channel_id"] for t in top], ["B", "C", "P"])             # ghim luôn theo dõi, không chiếm chỗ top
 
 
 if __name__ == "__main__":

@@ -187,26 +187,72 @@ sfx_gen:                      # titi sfx gen: Stable Audio Open 1.0 qua ComfyUI 
   env_seconds: 45             # tối đa 47 s
   fx_seconds: 4
 
-discover:                     # titi discover (titi/discover.py)
+discover:                     # titi discover (titi/discover.py, docs/DISCOVER.md) — CHỈ dựa vào Bilibili, không có cổng thị trường VN
   keywords: [豪门, 总裁, 霸总, 婆媳, 家族恩怨, 赘婿, 真假千金, 逆袭, 重生, 闪婚, 有声小说, 情感故事]
-  min_minutes: 15             # bỏ video ngắn hơn
-  orders: [click, pubdate]    # sắp theo lượt xem và theo ngày đăng
-  search_pages: 1             # mỗi trang ~20 kết quả
-  max_age_days: 365
-  pre_top: 40                 # chỉ chấm điểm đầy đủ (3 request/video) top N theo lượt xem/ngày
-  llm_top: 20                 # LLM tóm motif + 3 từ khóa Việt (một lần gọi cho cả lô)
+  # thu thập: từ khóa → video (không lấy kênh làm nguồn)
+  window_days: 4              # chỉ video đăng trong N ngày (giới hạn 3–5)
+  durations: [2, 3, 4]        # dải thời lượng của API tìm kiếm: 2 = 10–30 phút, 3 = 30–60, 4 = > 60 (tách để không chạm trần 1.000 kết quả)
+  pubdate_max_pages: 20       # sắp theo ngày đăng: đọc tối đa N trang × 50 mỗi dải
+  hot_pages: 1                # + N trang sắp theo độ nóng (trong cửa sổ)
+  page_size: 50
+  target_per_keyword: 40      # < N video ≥ sample_min_minutes trong cửa sổ → từ khóa "thiếu dữ liệu"
+  sample_min_minutes: 10      # mẫu đo key: video ≥ 10 phút
+  # độ nóng (tương đối, có trần; tổng view không cộng điểm)
+  watch_hours: 12             # < 12 giờ tuổi → danh sách theo dõi, chấm lại lần sau
+  age_edges: [12, 24, 48, 72] # nhóm tuổi 12–24h, 24–48h, 48–72h, 72h+
+  min_group: 5                # nhóm < 5 video gộp nhóm liền kề
+  velocity_floor_h: 6         # tốc độ = view / max(tuổi giờ, 6)
+  hot_x: 2.0                  # vượt ngưỡng = tốc độ ≥ 2× trung vị nhóm tuổi trong key
+  cap_age: 8                  # trần so sánh nhóm tuổi (8×)
+  cap_channel: 8              # trần so với trung vị kênh (kênh có ≥ channel_min_videos video)
+  cap_engagement: 3
+  channel_min_videos: 10
+  w_age: 0.55
+  w_channel: 0.25
+  w_engagement: 0.2
+  prior_views: 3000           # tỉ lệ lưu/thích/xu co về nền của key với độ mạnh ~3.000 view
+  low_conf_views: 1000        # < 1.000 view (hoặc < 12 giờ) → độ tin cậy thấp: không vào top trừ khi ≥ low_conf_override_x
+  low_conf_override_x: 5.0
+  mid_conf_hours: 24          # < 24 giờ hoặc < 5.000 view → độ tin cậy vừa
+  mid_conf_views: 5000
+  conf_factor: {cao: 1.0, vừa: 0.85, thấp: 0.6}
+  small_channel_followers: 50000
+  # KEY: LLM gắn motif theo lô tiêu đề; key đo bằng trung vị nhiều video
+  motifs: [mẹ chồng nàng dâu, hào môn thân phận ẩn, tổng tài sủng vợ, thật giả thiên kim, ở rể phản công, trọng sinh báo thù,
+           hôn nhân chớp nhoáng, ly hôn chồng tệ, ngoại tình tiểu tam, gia đình tranh tài sản, cha mẹ con cái bất hiếu,
+           nghịch tập công sở, manh bảo con nhỏ, tình cảm đời thường, cổ đại cung đấu, huyền huyễn tu tiên]
+  motif_batch: 50             # ~50 tiêu đề / lần gọi LLM (cache vĩnh viễn theo BV)
+  motif_model: haiku          # gắn key chỉ đọc tiêu đề → model nhẹ cho đỡ hạn mức ("" = llm.model)
+  key_min_videos: 15          # key < N video → "thiếu dữ liệu", không chấm
+  key_min_hot: 2              # key cần ≥ N video vượt ngưỡng
+  one_shot_x: 10              # cờ "một cú nổ": video đầu > 10× trung vị key …
+  one_shot_min_hot: 3         # … và < 3 video vượt ngưỡng → key không đạt
+  # cổng Bilibili
+  min_minutes: 15
+  max_minutes: 120
+  complete_max_minutes: 180   # tiêu đề có 完结/全集/全文 được tới 180 phút
+  complete_words: [完结, 全集, 全文]
+  gate_top: 24                # kiểm sâu (số liệu đủ, kênh, phụ đề, LLM, bản sớm hơn) N video nóng nhất mỗi lần
+  gate_batch: 6               # số video / lần gọi LLM kiểm cổng (thể loại + đã kết + chữ ký + Việt hóa gộp một lần)
+  gate_model: ""
+  allowed_genres: [story_audio]   # + manga_video khi phụ đề là lời kể liền mạch
+  manga_needs_narration: true
+  max_prior_days: 7           # có bản cùng truyện đăng sớm hơn > 7 ngày → truyện cũ đăng lại, loại
+  prior_title_sim: 0.5
+  prior_title_sim_strong: 0.6
+  prior_verify: 2             # kiểm phụ đề tối đa N bản sớm hơn
+  # chống trùng (data/discover/used.json, shown.json, rejected.json)
+  simhash_max_bits: 12        # phụ đề 40 dòng đầu lệch ≤ 12/64 bit → cùng truyện
+  sig_title_sim: 0.3          # chữ ký (nhân vật) khớp + tiêu đề giống ≥ 0.3 → cùng truyện
+  cluster_title_sim: 0.8      # gom bản cùng tiêu đề trước khi kiểm sâu
+  reject_memory_days: 7       # video bị loại ở cổng: không chấm lại trong 7 ngày
+  reshow_factor: 2.0          # video đã hiện chỉ hiện lại khi tốc độ tăng > 2×
+  # xếp hạng
+  bonus_complete_title: 6     # tiêu đề 完结/全集/全文
+  bonus_ended: 4              # LLM xác nhận đoạn cuối đã kết
+  bonus_young: [[24, 6], [48, 3]]   # tuổi < 24h +6, < 48h +3
   report_top: 10
-  channel_videos: 10          # video mới mỗi kênh trong data/discover/sources.json
-  ranking_rids: [0]           # bảng xếp hạng phân mục; 0 = toàn trang (chỉ giữ tiêu đề có từ khóa)
-  min_motif_overlap: 2        # trùng ≥ N motif với 10 truyện gần nhất → bỏ
-  w_bilibili: 0.6             # điểm tổng = w_bilibili × điểm Bilibili + w_vn × điểm thị trường VN
-  w_vn: 0.4
-  yt_max_queries: 30          # search.list = 100 đơn vị/lần; hạn mức ngày 10.000
-  yt_results: 20
-  vn_demand_good: 200000      # trung vị view 20 video đầu đạt mức này = nhu cầu tối đa
-  vn_open_demand: 0.6         # "còn đất": nhu cầu ≥ 0.6 và tỉ lệ kênh khác nhau ≤ 0.5
-  vn_open_competition: 0.5
-  vn_saturated_competition: 0.75   # "bão hòa": kênh khác nhau ≥ 0.75 và nhu cầu < 0.6
+  vn_top: 5                   # --vn (mặc định tắt): cột tham khảo cho top 5, không ảnh hưởng lọc/điểm/thứ tự
 
 proof:                        # gói bằng chứng chống reup (titi/proof.py)
   auto: true                  # tạo khi QA tổng đạt
@@ -238,7 +284,6 @@ iq:                           # titi iq (titi/iq/, docs/IQ.md) — nhu cầu là
   hook_zone: 45               # từ khóa chính phải nằm trong 45 ký tự đầu tiêu đề
   similar_max: 0.6            # giống tiêu đề cũ/đối thủ ≥ 0.6 → không cộng điểm khác biệt
   post_windows: 3             # số khung giờ đăng đề xuất
-  discover_bonus: 5           # discover: truyện trùng motif đối thủ VN đang thắng → +5 điểm
   ctr_low: 4.0                # track: CTR < 4 % → gợi ý đổi thumbnail/tiêu đề
   hold30_low: 70              # track: giữ ở 0:30 < 70 % → sửa hook
   drop_big: 8                 # track: điểm rơi ≥ 8 % → chỉ ra câu thoại/nhịp

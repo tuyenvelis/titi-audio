@@ -69,8 +69,9 @@ Clip giọng mẫu theo cảm xúc là tùy chọn: [`assets/voices/README.md`](
 ```powershell
 titi scout https://www.bilibili.com/video/BV1... https://www.bilibili.com/video/BV1...   # chấm điểm, xếp hạng
 titi go https://www.bilibili.com/video/BV1...   # đạt WIN → tạo truyện → lấy phụ đề → remake → dừng ở DUYỆT 1
-titi discover                                   # tự săn: tìm + chấm điểm + LLM tóm motif + đo YouTube VN → data/discover/<ngày>.md
+titi discover                                   # săn truyện MỚI ĐĂNG đã nổ trên Bilibili (chỉ dựa vào Bilibili) → data/discover/<ngày>_<giờ>.md
 titi discover --auto 1                          # … và làm luôn truyện cao điểm nhất (dừng ở DUYỆT 1); lịch hằng ngày: docs/DISCOVER.md
+titi discover used | unuse BV1...               # sổ truyện đã dùng (ghi ngay khi go/new --source/ingest) / gỡ khi nhầm
 ```
 
 - Điểm 0–100 dựa trên lượt xem so với trung vị 30 video gần nhất của kênh, lượt xem/người theo dõi, tỉ lệ lưu (nghe lại),

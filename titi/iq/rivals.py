@@ -1,23 +1,22 @@
-"""Đối thủ TỰ PHÁT HIỆN — `titi iq rivals` (+ `list | pin | unpin | exclude | unexclude <UC…|video>`).
+"""Đối thủ — `titi iq rivals` (+ `list`). CHỈ ĐỂ BÁO CÁO: không ảnh hưởng `titi discover` (chọn truyện chỉ dựa vào Bilibili).
 
-Kênh luôn được xác định bằng channelId của VIDEO trả về (kết quả tìm kiếm VN của từ khóa đang theo dõi, video vượt trội
-trong cache YouTube VN của discover). KHÔNG tìm kênh theo tên ở bất kỳ đâu.
+"Đối thủ" = nhóm channelId xuất hiện trong video top kết quả tìm kiếm VN của các từ khóa đang theo dõi. Kênh luôn là
+channelId của VIDEO trả về. Không có danh sách tên gõ tay, không ghim, không tìm/resolve kênh theo tên ở bất kỳ đâu.
 
 1. Nguồn: kết quả search (regionCode=VN, relevanceLanguage=vi) của data/iq/watch.json + iq.rival_extra_keywords + vài cụm
    "còn đất" mới nhất của kho từ khóa — dùng lại cache của `titi iq keywords` (data/iq/cache/competition.json → items),
-   thiếu mới search (trần iq.rival_search_per_day); + video vượt trội (≥ 2× trung vị kết quả) trong data/discover/cache/.
+   thiếu mới search (trần iq.rival_search_per_day).
 2. Lọc đúng ngách (classify): ≥ N video dài (> 20 phút) trong 30 ngày, phần lớn có dấu hiệu truyện audio, tiêu đề/mô tả/tag
    khớp motif kênh mình → "đối thủ trực tiếp"; motif khác nhưng cùng khán giả → "đối thủ gần". Định dạng hình đoán bằng chữ
    (nền game / minh họa / MC kể / chưa rõ).
 3. Xếp hạng (rank_score): trung vị view 30 ngày, tần suất video vượt trội, tốc độ tăng (view/ngày + xu hướng 7 ngày).
    Giữ top 20 (data/iq/rivals_auto.json); kênh tụt khỏi top giữ lịch sử 30 ngày rồi bỏ.
-4. data/iq/rivals.json chỉ là danh sách GHIM / LOẠI thủ công, theo channelId.
+4. data/iq/rivals.json: chỉ `exclude_channel_ids` (sửa tay, theo channelId) để bỏ kênh lạc ngách khỏi báo cáo.
 Hạn mức: search 100 đơn vị (ưu tiên cache), mỗi kênh đọc video ≈ 2 đơn vị (playlistItems + videos), channels.list 1/50 kênh.
-Kết quả cho bước khác: data/iq/rivals_latest.json (R3, seo, giờ đăng), data/iq/hot_motifs.json (discover).
+Kết quả cho bước khác: data/iq/rivals_latest.json (R3 tham chiếu cấu trúc tiêu đề, seo, giờ đăng), data/iq/hot_motifs.json.
 """
 from __future__ import annotations
 
-import html
 import math
 import re
 import time
@@ -25,17 +24,17 @@ from collections import Counter
 from datetime import datetime, timedelta, timezone
 
 from ..config import Config
-from ..util import ROOT, TitiError, log, nfc, read_json, write_json
+from ..util import TitiError, log, nfc, read_json, write_json
 from .common import (VN_TZ, contains_phrase, fold, iq_dir, median, now_vn, parse_time, quota_day, settings, watch_list)
 from .titles import best_hours, fmt_window, structure_stats, winning_ngrams
 from .yt import YT, NoKey, QuotaBudget, iso_dur
 
 NICHE = ("đối thủ trực tiếp", "đối thủ gần")
-LIST_NOTE = ("Danh sách GHIM / LOẠI thủ công cho `titi iq rivals` — chỉ theo channelId (lấy từ video của chính kênh). "
-             "Đối thủ còn lại do máy tự phát hiện từ kết quả tìm kiếm (data/iq/rivals_auto.json).")
+LIST_NOTE = ("Đối thủ chỉ để báo cáo: nhóm channelId xuất hiện trong video top kết quả tìm kiếm VN của từ khóa đang theo dõi "
+             "(data/iq/rivals_auto.json). Không ghim, không danh sách tên. exclude_channel_ids: channelId (UC…) bỏ khỏi báo cáo.")
 
 
-# ---------------- danh sách ghim / loại ----------------
+# ---------------- đường dẫn ----------------
 def rivals_path():
     return iq_dir() / "rivals.json"
 
@@ -44,129 +43,10 @@ def auto_path():
     return iq_dir() / "rivals_auto.json"
 
 
-def load_rivals() -> dict:
-    """{"pin": [{channel_id, name, evidence, added}], "exclude": [{channel_id, name, reason, added}]}.
-    File dạng cũ (danh sách tên) → trả kèm "legacy" để run() chuyển đổi bằng video (không đoán)."""
+def load_exclude() -> set[str]:
+    """channelId (UC…) bỏ khỏi báo cáo — sửa tay data/iq/rivals.json → exclude_channel_ids. Chỉ nhận channelId."""
     d = read_json(rivals_path(), default={}) or {}
-    out = {"note": LIST_NOTE, "pin": list(d.get("pin") or []), "exclude": list(d.get("exclude") or []),
-           "dropped": list(d.get("dropped") or [])}
-    if d.get("channels"):
-        out["legacy"] = d["channels"]
-    return out
-
-
-def save_rivals(d: dict) -> None:
-    write_json(rivals_path(), {k: d[k] for k in ("note", "pin", "exclude", "dropped") if k in d})
-
-
-def exact_name(s: str) -> str:
-    """Tên kênh để so khớp CHÍNH XÁC: giữ nguyên dấu tiếng Việt, chỉ bỏ qua hoa/thường và khoảng trắng thừa.
-    ("Quýt mỏ giãn Audio" == "Quýt mỏ giãn audio", nhưng != "Quýt Mỏ Hỗn Audio")."""
-    import unicodedata
-    return " ".join(unicodedata.normalize("NFC", s or "").casefold().split())
-
-
-def name_match(name: str, title: str) -> bool:
-    return bool(exact_name(name)) and exact_name(name) == exact_name(title)
-
-
-def parse_ref(raw: str) -> dict:
-    """UC… / link kênh /channel/UC… → channel_id; id/link video → video_id. Tên và @handle KHÔNG nhận."""
-    raw = raw.strip()
-    m = re.search(r"(UC[\w-]{22})", raw)
-    if m:
-        return {"channel_id": m.group(1)}
-    m = re.search(r"(?:v=|youtu\.be/|shorts/|live/)([\w-]{11})", raw) or re.fullmatch(r"([\w-]{11})", raw)
-    if m:
-        return {"video_id": m.group(1)}
-    raise TitiError(f"«{raw}»: chỉ nhận channelId (UC…) hoặc id/link một video của kênh — không tìm kênh theo tên/handle")
-
-
-def channel_from_ref(yt: YT | None, raw: str) -> tuple[str, str, str]:
-    """(channel_id, tên kênh, bằng chứng). Video → snippet.channelId của chính video đó (1 đơn vị)."""
-    r = parse_ref(raw)
-    if r.get("channel_id"):
-        return r["channel_id"], "", "nhập tay channelId"
-    if not yt or not yt.ok:
-        raise NoKey("cần YOUTUBE_API_KEY để đọc channelId từ video")
-    it = (yt.videos([r["video_id"]], part="snippet") or [None])[0]
-    if not it:
-        raise TitiError(f"không thấy video {r['video_id']}")
-    sn = it["snippet"]
-    return sn["channelId"], sn.get("channelTitle", ""), f"video {r['video_id']} «{sn.get('title', '')[:60]}»"
-
-
-def _set(lst: list[dict], cid: str, **kw) -> bool:
-    if any(x["channel_id"] == cid for x in lst):
-        return False
-    lst.append({"channel_id": cid, **kw, "added": now_vn().date().isoformat()})
-    return True
-
-
-def pin(cfg: Config, raw: str, yt: YT | None = None) -> str:
-    d = load_rivals()
-    cid, name, ev = channel_from_ref(yt or YT(), raw)
-    d["exclude"] = [x for x in d["exclude"] if x["channel_id"] != cid]
-    ok = _set(d["pin"], cid, name=name, evidence=ev)
-    save_rivals(d)
-    return f"{'đã ghim' if ok else 'đã ghim từ trước'} {name or cid} ({cid})"
-
-
-def exclude(cfg: Config, raw: str, reason: str = "loại thủ công", yt: YT | None = None) -> str:
-    d = load_rivals()
-    cid, name, _ = channel_from_ref(yt or YT(), raw)
-    d["pin"] = [x for x in d["pin"] if x["channel_id"] != cid]
-    ok = _set(d["exclude"], cid, name=name, reason=reason)
-    save_rivals(d)
-    return f"{'đã loại' if ok else 'đã loại từ trước'} {name or cid} ({cid})"
-
-
-def unlist(cfg: Config, raw: str, which: str) -> str:
-    d = load_rivals()
-    cid = parse_ref(raw).get("channel_id")
-    if not cid:
-        raise TitiError("bỏ ghim/bỏ loại: truyền channelId (UC…)")
-    n = len(d[which])
-    d[which] = [x for x in d[which] if x["channel_id"] != cid]
-    save_rivals(d)
-    return f"đã bỏ {cid} khỏi danh sách {'ghim' if which == 'pin' else 'loại'}" if len(d[which]) < n else f"{cid} không có trong danh sách"
-
-
-def migrate_legacy(yt: YT, d: dict, snap_dir=None) -> list[dict]:
-    """Danh sách tên cũ → ghim theo channelId lấy từ VIDEO của chính kênh: video (ảnh chụp sẵn có ở data/iq/rivals/<id>.json,
-    hoặc search type=video theo tên) có snippet.channelTitle KHỚP CHÍNH XÁC tên. Không chắc → bỏ, ghi lý do. Không đoán."""
-    snap_dir = snap_dir or (iq_dir() / "rivals")
-    log_rows = []
-    for c in d.pop("legacy", []) or []:
-        name = c.get("name") or ""
-        found = None
-        seen: list[str] = []
-        cid_old = c.get("channel_id") or ""
-        snap = read_json(snap_dir / f"{cid_old}.json", default={}) if cid_old else {}
-        vids = list((snap or {}).get("videos") or {})[:3]
-        if vids:
-            for it in yt.videos(vids[:1], part="snippet"):
-                seen.append(it["snippet"].get("channelTitle", ""))
-                if name_match(name, it["snippet"].get("channelTitle", "")):
-                    found = (it["snippet"]["channelId"], it["snippet"]["channelTitle"], f"video {it['id']} «{it['snippet']['title'][:60]}»")
-        if not found and name:
-            s = yt.get("search", {"part": "snippet", "q": name, "type": "video", "regionCode": "VN", "relevanceLanguage": "vi", "maxResults": 25})
-            for it in s.get("items", []):
-                sn = it.get("snippet") or {}
-                seen.append(sn.get("channelTitle", ""))
-                if (it.get("id") or {}).get("videoId") and name_match(name, sn.get("channelTitle", "")):
-                    found = (sn["channelId"], sn["channelTitle"], f"video {it['id']['videoId']} «{html.unescape(sn.get('title', ''))[:60]}» (search theo tên, kênh khớp chính xác)")
-                    break
-        if found:
-            _set(d["pin"], found[0], name=found[1], evidence=found[2])
-            log_rows.append({"name": name, "status": "ghim", "channel_id": found[0], "evidence": found[2],
-                             "changed": bool(cid_old) and cid_old != found[0], "old_id": cid_old})
-        else:
-            near = ", ".join(sorted({t for t in seen if t})[:6]) or "(không có)"
-            why = f"không có video nào mà tên kênh khớp chính xác «{name}» — kênh thấy được: {near}"
-            d.setdefault("dropped", []).append({"name": name, "old_id": cid_old, "reason": why, "date": now_vn().date().isoformat()})
-            log_rows.append({"name": name, "status": "bỏ", "reason": why, "old_id": cid_old})
-    return log_rows
+    return {x for x in d.get("exclude_channel_ids") or [] if re.fullmatch(r"UC[\w-]{22}", str(x))}
 
 
 # ---------------- video / kênh ----------------
@@ -284,39 +164,19 @@ def rank_score(m: dict, S: dict) -> float:
 
 
 # ---------------- nguồn ứng viên ----------------
-def gather(search_results: dict[str, list[dict]], discover_items: list[dict] | None = None) -> dict[str, dict]:
-    """{từ khóa: [items (id, ch, cht, title, views)]} + video vượt trội discover → {channelId: {name, keywords, best_rank,
-    videos, sources}}. Kênh = channelId của video, tên chỉ để hiển thị."""
+def gather(search_results: dict[str, list[dict]]) -> dict[str, dict]:
+    """{từ khóa: [items (id, ch, cht, title, views)]} → {channelId: {name, keywords, best_rank, videos, hits}}.
+    Kênh = channelId của video trong kết quả, tên chỉ để hiển thị."""
     cands: dict[str, dict] = {}
     for kw, items in search_results.items():
         for rank, it in enumerate(items):
-            c = cands.setdefault(it["ch"], {"channel_id": it["ch"], "name": it.get("cht", ""), "keywords": {}, "videos": [], "sources": []})
+            c = cands.setdefault(it["ch"], {"channel_id": it["ch"], "name": it.get("cht", ""), "keywords": {}, "videos": []})
             c["keywords"].setdefault(kw, rank + 1)
             c["videos"].append(it.get("title", ""))
-    for it in discover_items or []:
-        c = cands.setdefault(it["ch"], {"channel_id": it["ch"], "name": it.get("cht", ""), "keywords": {}, "videos": [], "sources": []})
-        c["sources"].append(f"discover «{it.get('keyword', '')}»: video vượt trội {it.get('x', '?')}× «{it.get('title', '')[:50]}»")
-        c["videos"].append(it.get("title", ""))
     for c in cands.values():
-        c["hits"] = len(c["keywords"]) + len(c["sources"])
+        c["hits"] = len(c["keywords"])
         c["best_rank"] = min(c["keywords"].values(), default=99)
     return cands
-
-
-def discover_outliers(S: dict, x: float = 2.0) -> list[dict]:
-    """Video vượt trội (≥ 2× trung vị top kết quả) trong cache YouTube VN của `titi discover` N ngày gần nhất."""
-    out = []
-    d0 = (datetime.now() - timedelta(days=int(S["rival_discover_days"]))).date().isoformat()
-    for f in sorted((ROOT / "data" / "discover" / "cache").glob("*.json")):
-        if f.stem < d0:
-            continue
-        for kw, m in ((read_json(f, default={}) or {}).get("yt") or {}).items():
-            top = m.get("top") or []
-            med = median([t["views"] for t in top])
-            for t in top:
-                if med and t["views"] >= x * med:
-                    out.append(t | {"keyword": kw, "x": round(t["views"] / med, 1)})
-    return out
 
 
 def source_keywords(S: dict) -> list[str]:
@@ -366,17 +226,17 @@ def search_results(yt: YT, kws: list[str], S: dict, notes: list[str]) -> tuple[d
 
 
 # ---------------- top 20 ----------------
-def update_state(state: dict, evaluated: list[dict], pins: set[str], today: str, S: dict) -> tuple[list[dict], list[dict]]:
+def update_state(state: dict, evaluated: list[dict], today: str, S: dict) -> tuple[list[dict], list[dict]]:
     """evaluated: [{channel_id, name, label, format, score, metrics, reasons, …}] (đã bỏ kênh bị loại).
-    Top N theo điểm trong các kênh đúng ngách; kênh ghim luôn theo dõi. Kênh rời top → "dropped" (giữ lịch sử rival_keep_days
-    ngày tính từ lần cuối trong top) rồi bỏ. Trả (đang theo dõi theo hạng, vừa rời top)."""
+    Top N theo điểm trong các kênh đúng ngách. Kênh rời top → "dropped" (giữ lịch sử rival_keep_days ngày tính từ lần cuối
+    trong top) rồi bỏ. Trả (top theo hạng, vừa rời top)."""
     chans = state.setdefault("channels", {})
     ranked = sorted([e for e in evaluated if e.get("label") in NICHE], key=lambda e: -e["score"])
     top_ids = [e["channel_id"] for e in ranked[: int(S["rival_top"])]]
     rank_of = {e["channel_id"]: i + 1 for i, e in enumerate(ranked)}
     for e in evaluated:
         cid = e["channel_id"]
-        if cid not in top_ids and cid not in pins and cid not in chans:
+        if cid not in top_ids and cid not in chans:
             continue   # ứng viên ngoài top chưa từng theo dõi: không lưu
         s = chans.setdefault(cid, {"first_seen": today, "history": []})
         s.update({k: e[k] for k in ("name", "label", "format", "score", "metrics", "reasons") if k in e})
@@ -387,11 +247,8 @@ def update_state(state: dict, evaluated: list[dict], pins: set[str], today: str,
     keep_from = (datetime.fromisoformat(today) - timedelta(days=int(S["rival_keep_days"]))).date().isoformat()
     for cid in list(chans):
         s = chans[cid]
-        s["pinned"] = cid in pins
         if cid in top_ids:
             s["status"], s["last_in_top"] = "top", today
-        elif cid in pins:
-            s["status"] = "ghim"
         else:
             if s.get("status") == "top":
                 dropped.append(s | {"channel_id": cid})
@@ -399,17 +256,15 @@ def update_state(state: dict, evaluated: list[dict], pins: set[str], today: str,
             if (s.get("last_in_top") or s.get("first_seen", today)) < keep_from:
                 del chans[cid]
     state["updated"] = today
-    tracked = [chans[c] | {"channel_id": c} for c in top_ids] + [chans[c] | {"channel_id": c} for c in pins if c in chans and c not in top_ids]
+    tracked = [chans[c] | {"channel_id": c} for c in top_ids]
     return tracked, dropped
 
 
 def reasons(c: dict, cls: dict, m: dict) -> str:
-    src = [f"«{k}» #{r}" for k, r in sorted(c.get("keywords", {}).items(), key=lambda x: x[1])[:4]] + c.get("sources", [])[:2]
+    src = [f"«{k}» #{r}" for k, r in sorted(c.get("keywords", {}).items(), key=lambda x: x[1])[:4]]
     parts = []
     if src:
         parts.append("tìm thấy qua " + ", ".join(src))
-    if c.get("pinned"):
-        parts.append("ghim thủ công")
     parts.append(f"{cls['long30']} video dài/30 ngày, {round(100 * cls['story_share'])} % dạng truyện audio")
     if cls["motifs"]:
         parts.append(f"motif {', '.join(cls['motifs'])} ({round(100 * (cls['direct_share'] if cls['label'] == 'đối thủ trực tiếp' else cls['near_share']))} % video)")
@@ -481,10 +336,9 @@ def fetch_channel_rows(yt: YT, ch: dict, now: datetime, S: dict) -> list[dict]:
 
 def run(cfg: Config, *, limit: int | None = None) -> dict:
     S = settings(cfg)
-    d = load_rivals()
     today = now_vn().date().isoformat()
     yt = YT(budget=int(S["daily_quota_budget"]))
-    res: dict = {"date": today, "channels": [], "discovered": [], "dropped": [], "rejected": [], "notes": [], "migration": [],
+    res: dict = {"date": today, "channels": [], "discovered": [], "dropped": [], "rejected": [], "notes": [],
                  "yt_units": 0, "has_key": yt.ok, "sources": {}}
     if not yt.ok:
         res["notes"].append("chưa có YOUTUBE_API_KEY trong .env → không phát hiện/đọc được kênh đối thủ (docs/YOUTUBE-API.md mục 2)")
@@ -495,26 +349,14 @@ def run(cfg: Config, *, limit: int | None = None) -> dict:
     now = datetime.now(timezone.utc)
     state = read_json(auto_path(), default={}) or {}
     try:
-        if d.get("legacy"):
-            log("  chuyển danh sách tên cũ → ghim theo channelId (từ video của chính kênh) …")
-            res["migration"] = migrate_legacy(yt, d)
-            save_rivals(d)
-        pins = {x["channel_id"] for x in d["pin"]}
-        excl = {x["channel_id"] for x in d["exclude"]} | ({own_id} if own_id else set())
+        excl = load_exclude() | ({own_id} if own_id else set())
         kws = source_keywords(S)
         sr, new_searches = search_results(yt, kws, S, res["notes"])
-        disc = discover_outliers(S, float(S["outlier_x"]))
-        cands = gather(sr, disc)
-        res["sources"] = {"keywords": list(sr), "new_searches": new_searches, "discover_outliers": len(disc), "channels_seen": len(cands)}
-        for x in d["pin"]:
-            cands.setdefault(x["channel_id"], {"channel_id": x["channel_id"], "name": x.get("name", ""), "keywords": {}, "videos": [], "sources": [],
-                                               "hits": 0, "best_rank": 99})["pinned"] = True
+        cands = gather(sr)
+        res["sources"] = {"keywords": list(sr), "new_searches": new_searches, "channels_seen": len(cands)}
         prev = set((state.get("channels") or {}).keys())
-        for cid in prev:
-            cands.setdefault(cid, {"channel_id": cid, "name": state["channels"][cid].get("name", ""), "keywords": {}, "videos": [], "sources": [],
-                                   "hits": 0, "best_rank": 99})
         order = sorted((c for c in cands.values() if c["channel_id"] not in excl),
-                       key=lambda c: (not c.get("pinned"), c["channel_id"] not in prev, -c["hits"], c["best_rank"]))
+                       key=lambda c: (c["channel_id"] not in prev, -c["hits"], c["best_rank"]))
         cap = limit or int(S["rival_eval_max"])
         todo = order[:cap]
         if len(order) > cap:
@@ -538,11 +380,11 @@ def run(cfg: Config, *, limit: int | None = None) -> dict:
             cls = classify(rows, S)
             m = rank_metrics(rows, S)
             name = ch["snippet"]["title"]
-            if not cls["label"] and not c.get("pinned"):
+            if not cls["label"]:
                 res["rejected"].append({"channel_id": ch["id"], "name": name, "why": cls["why"]})
                 continue
             st = ch.get("statistics") or {}
-            e = {"channel_id": ch["id"], "name": name, "handle": ch["snippet"].get("customUrl", ""), "label": cls["label"] or "ghim (ngoài ngách)",
+            e = {"channel_id": ch["id"], "name": name, "handle": ch["snippet"].get("customUrl", ""), "label": cls["label"],
                  "format": cls["format"], "score": rank_score(m, S), "metrics": m | {"subs": None if st.get("hiddenSubscriberCount") else int(st.get("subscriberCount", 0) or 0)},
                  "reasons": reasons(c, cls, m)}
             evaluated.append(e)
@@ -550,7 +392,7 @@ def run(cfg: Config, *, limit: int | None = None) -> dict:
                 r.pop("desc", None)
             summ = analyze_channel(rows, S)
             res["channels"].append({"name": name, "title": name, "id": ch["id"], "handle": e["handle"], "subs": e["metrics"]["subs"], **summ, "videos": rows})
-        tracked, dropped = update_state(state, evaluated, pins, today, S)
+        tracked, dropped = update_state(state, evaluated, today, S)
         write_json(auto_path(), state)
         res["discovered"] = [t | {"rank": t.get("rank")} for t in tracked]
         res["dropped"] = dropped
@@ -574,7 +416,7 @@ def run(cfg: Config, *, limit: int | None = None) -> dict:
 
 
 def render_md(res: dict) -> list[str]:
-    L = ["## Đối thủ (tự phát hiện)", ""]
+    L = ["## Đối thủ (channelId từ video top của từ khóa theo dõi — chỉ để báo cáo)", ""]
     for n in res.get("notes") or []:
         L.append(f"> ⚠ {n}")
     if res.get("notes"):
@@ -582,19 +424,13 @@ def render_md(res: dict) -> list[str]:
     src = res.get("sources") or {}
     if src:
         L += [f"Nguồn: kết quả tìm kiếm VN của {len(src.get('keywords', []))} từ khóa ({', '.join(src.get('keywords', []))}) — "
-              f"{src.get('new_searches', 0)} search mới, còn lại dùng cache · {src.get('discover_outliers', 0)} video vượt trội từ discover · "
-              f"{src.get('channels_seen', 0)} kênh xuất hiện · YouTube API {res.get('yt_units', 0)} đơn vị", ""]
-    if res.get("migration"):
-        L += ["### Chuyển danh sách tên cũ", ""]
-        for m in res["migration"]:
-            L.append(f"- {m['name']}: " + (f"**ghim** {m['channel_id']} — {m['evidence']}" + (f" (id cũ {m['old_id']} khác!)" if m.get("changed") else "")
-                                           if m["status"] == "ghim" else f"**bỏ** — {m['reason']}"))
-        L.append("")
+              f"{src.get('new_searches', 0)} search mới, còn lại dùng cache · "
+              f"{src.get('channels_seen', 0)} kênh xuất hiện · YouTube API {res.get('yt_units', 0)} đơn vị · chỉ để báo cáo", ""]
     if res.get("discovered"):
         L += ["| Hạng | Kênh | Nhãn | Định dạng | Điểm | Trung vị 30 ngày | Vượt trội | View/ngày | Lý do vào danh sách |", "|---|---|---|---|---|---|---|---|---|"]
         for t in res["discovered"]:
             m = t.get("metrics") or {}
-            L.append(f"| {t.get('rank') or '–'}{' 📌' if t.get('pinned') else ''} | {t['name']} ({t['channel_id']}) | {t.get('label')} | {t.get('format')} | "
+            L.append(f"| {t.get('rank') or '–'} | {t['name']} ({t['channel_id']}) | {t.get('label')} | {t.get('format')} | "
                      f"{t.get('score')} | {m.get('median30', 0):,} | {round(100 * m.get('outlier_rate', 0))} % | {m.get('vpd30', 0):,} | "
                      f"{str(t.get('reasons', '')).replace('|', '/')} |")
         L.append("")

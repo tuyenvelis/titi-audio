@@ -32,7 +32,7 @@ DEFAULTS: dict = {
     "yt_results": 20,
     "max_competition_per_day": 12,          # search.list = 100 đơn vị → tối đa N từ khóa chấm cạnh tranh mỗi ngày
     "competition_per_seed": 3,              # mỗi từ khóa gốc: chấm gốc + (N-1) cụm gợi ý hạng cao nhất
-    "daily_quota_budget": 6000,             # iq không dùng quá chừng này đơn vị/ngày (chừa cho discover và tools/yt)
+    "daily_quota_budget": 6000,             # iq không dùng quá chừng này đơn vị/ngày (chừa cho tools/yt; discover mặc định không dùng)
     "small_channel_subs": 50000,            # kênh < 50 nghìn đăng ký = cơ hội
     "vpd_good": 5000,                       # trung vị view/ngày của top 20 đạt mức này = nhu cầu tối đa (phần đo bằng API)
     "fresh_days": 30,                       # video < 30 ngày trong top 20 nhiều → thị trường đông người làm
@@ -42,14 +42,13 @@ DEFAULTS: dict = {
     "saturated_competition": 0.7,           # "bão hòa": cạnh tranh ≥ 0.7
     # đối thủ
     "rival_videos": 50,                     # số video gần nhất mỗi kênh (playlist uploads: 1 đơn vị / 50 video)
-    # đối thủ tự phát hiện (kênh = channelId của video trong kết quả tìm kiếm; KHÔNG tìm kênh theo tên)
+    # đối thủ: CHỈ BÁO CÁO (kênh = channelId của video trong kết quả tìm kiếm; KHÔNG tìm kênh theo tên, không ghim)
     "rival_top": 20,                        # giữ top N
     "rival_keep_days": 30,                  # kênh tụt khỏi top: giữ lịch sử N ngày rồi bỏ
     "rival_eval_max": 40,                   # tối đa N kênh được đọc video mỗi lần chạy (~2 đơn vị/kênh)
     "rival_search_per_day": 8,              # search mới (100 đơn vị) cho phần phát hiện mỗi ngày; ưu tiên cache của iq keywords
     "rival_new_keywords": 2,                # thêm N cụm "còn đất" điểm cao nhất của kho từ khóa làm nguồn
     "rival_extra_keywords": ["truyện audio full"],
-    "rival_discover_days": 7,               # đọc cache YouTube VN của discover N ngày gần nhất
     "niche_min_sec": 1200,                  # video dài = > 20 phút
     "niche_days": 30,
     "niche_min_long": 4,                    # ≥ N video dài dạng truyện audio trong 30 ngày
@@ -82,8 +81,6 @@ DEFAULTS: dict = {
     # giờ đăng
     "post_windows": 3,
     "own_weight": 2.0,                      # dữ liệu kênh mình nặng gấp N lần dữ liệu đối thủ
-    # discover: motif đối thủ đang thắng
-    "discover_bonus": 5.0,
     # theo dõi sau khi đăng
     "track_hours": 48,
     "ctr_low": 4.0,                         # CTR < 4 % → đổi thumbnail/tiêu đề (Test & Compare)

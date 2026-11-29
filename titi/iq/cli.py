@@ -45,29 +45,16 @@ def main(cfg: Config, a) -> None:
         do_keywords(cfg, a.args, offline=getattr(a, "offline", False))
     elif act == "rivals":
         from . import rivals as R
-        acts = {"pin": lambda x: R.pin(cfg, x), "add": lambda x: R.pin(cfg, x), "exclude": lambda x: R.exclude(cfg, x),
-                "unpin": lambda x: R.unlist(cfg, x, "pin"), "remove": lambda x: R.unlist(cfg, x, "pin"),
-                "unexclude": lambda x: R.unlist(cfg, x, "exclude")}
-        if a.args and a.args[0] in acts:
-            if len(a.args) < 2:
-                raise TitiError(f"dùng: titi iq rivals {a.args[0]} <UC… | id/link một video của kênh>")
-            for x in a.args[1:]:
-                log("  " + acts[a.args[0]](x))
-            return
+        if a.args and a.args[0] in ("pin", "add", "exclude", "unpin", "remove", "unexclude"):
+            raise TitiError("Đã bỏ ghim/danh sách tên: đối thủ = channelId xuất hiện trong video top của từ khóa đang theo dõi "
+                            "(chỉ để báo cáo). Bỏ kênh lạc ngách: sửa data/iq/rivals.json → exclude_channel_ids (UC…).")
         if a.args and a.args[0] == "list":
-            d = R.load_rivals()
             st = (R.read_json(R.auto_path(), default={}) or {}).get("channels") or {}
-            print("Ghim:")
-            for c in d["pin"]:
-                print(f"  📌 {c['channel_id']}  {c.get('name', '')}  ({c.get('evidence', '')})")
-            print("Loại:")
-            for c in d["exclude"]:
-                print(f"  ✘ {c['channel_id']}  {c.get('name', '')}  ({c.get('reason', '')})")
-            print("Tự phát hiện:")
+            ex = R.load_exclude()
+            if ex:
+                print("Bỏ khỏi báo cáo (exclude_channel_ids): " + ", ".join(sorted(ex)))
             for cid, c in sorted(st.items(), key=lambda kv: (kv[1].get("status") != "top", kv[1].get("rank") or 99)):
                 print(f"  {c.get('status', ''):<8} #{c.get('rank') or '–':<3} {cid}  {c.get('name', '')}  · {c.get('label')} · {c.get('format')} · {c.get('score')}")
-            if d.get("legacy"):
-                print("  (rivals.json còn dạng tên cũ — lần chạy `titi iq rivals` tới sẽ chuyển sang channelId)")
             return
         do_rivals(cfg, limit=a.limit)
     elif act == "track":

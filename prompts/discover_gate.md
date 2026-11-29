@@ -1,0 +1,34 @@
+Bạn kiểm video truyện trên Bilibili trước khi kênh truyện audio tiếng Việt mang về làm lại (remake). Mỗi video có tiêu đề,
+mô tả, thời lượng, số phần (P), ~40 dòng phụ đề ĐẦU và ~40 dòng phụ đề CUỐI (phụ đề có thể do AI nhận dạng, có lỗi chữ).
+
+<items>
+{{ITEMS_JSON}}
+</items>
+
+Với MỖI video trả về:
+- "the_loai": đúng một trong
+  - "story_audio": một (hoặc vài) người kể/đọc liền mạch MỘT truyện (有声小说, 推文, 故事, 小说解说), hình tĩnh/minh họa;
+  - "manga_video": 漫剧 / 动态漫 / 漫画 có lồng tiếng;
+  - "short_drama": phim ngắn người đóng (短剧), lời thoại giữa diễn viên;
+  - "clip_skit": clip ngắn, tiểu phẩm, vlog, livestream/直播回放, tin tức, show truyền hình;
+  - "commentary": bình luận/phân tích/review phim, kể lại vụ việc có thật kèm nhận xét;
+  - "compilation": hợp tập nhiều truyện/clip KHÁC NHAU trong một video;
+  - "series": một tập/một mùa của chuỗi nhiều mùa, không tự trọn vẹn.
+- "loi_ke_lien_mach": true nếu phụ đề là lời kể liền mạch một truyện (người kể dẫn truyện, không phải chỉ thoại rời rạc).
+- "du_thong_tin": false nếu phụ đề trống/quá ít/không đọc ra được truyện gì (chỉ đoán được từ tiêu đề) hoặc là clip vụn;
+  true nếu đọc ra được một truyện cụ thể.
+- "da_ket": true nếu đoạn CUỐI cho thấy truyện đã kết (xung đột chính được giải quyết, 全文完/结局, lời chào kết thúc
+  truyện); false nếu dừng lửng (未完待续, 下集/下期/关注看后续, đang giữa cao trào, "后面更精彩"); null nếu không có
+  phụ đề cuối hoặc không phán đoán được.
+- "bang_chung_ket": ≤ 20 chữ: câu/ý ở đoạn cuối làm căn cứ.
+- "nhan_vat": 1–3 tên nhân vật chính, chữ Hán đúng như trong phụ đề (không có tên → []).
+- "tien_de": 1 câu tiếng Việt: tiền đề truyện (ai, xung đột gì).
+- "tieu_de_loi": tiêu đề lõi tiếng Trung ≤ 16 chữ dùng để tìm các bản đăng khác của CÙNG truyện (bỏ 【完结】, số tập,
+  tên kênh, từ quảng cáo; ưu tiên cụm đặc trưng nhất của truyện).
+- "viet_hoa": 1–5, chuyển sang bối cảnh Việt Nam dễ đến đâu (5 = dễ: gia đình, công sở, hào môn hiện đại; 1 = gắn chặt văn
+  hóa/thể chế riêng không có ở Việt Nam). "ghi_chu_viet_hoa": ≤ 15 chữ, chỉ khi ≤ 3 (vd "gắn chặt văn hóa Ấn Độ").
+- "tu_khoa_vn": 3–6 chữ tiếng Việt mô tả truyện (dùng để tra tham khảo, không ảnh hưởng gì).
+
+XUẤT RA DUY NHẤT một mảng JSON, mỗi phần tử:
+{"bvid": "...", "the_loai": "...", "loi_ke_lien_mach": true, "du_thong_tin": true, "da_ket": true, "bang_chung_ket": "...",
+ "nhan_vat": ["..."], "tien_de": "...", "tieu_de_loi": "...", "viet_hoa": 4, "ghi_chu_viet_hoa": "", "tu_khoa_vn": "..."}
