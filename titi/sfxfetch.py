@@ -290,3 +290,64 @@ def reject_rest(cfg: Config, code: str) -> int:
             n += 1
     save_manifest(cfg, code, items)
     return n
+
+
+# ---------------- gen: Stable Audio Open qua ComfyUI ----------------
+def gen_prompt(cfg: Config, code: str) -> tuple[str, str, float]:
+    """Prompt tiếng Anh từ keywords (+ desc) của manifest → (prompt, negative, giây). Stable Audio Open chỉ hiểu tiếng Anh."""
+    G = gen_settings(cfg)
+    meta = cfg.sfx["codes"][code]
+    kws = [k.strip() for k in meta.get("keywords", []) if k.strip()]
+    if not kws:
+        raise TitiError(f"Mã {code} không có keywords tiếng Anh trong sfx_manifest.yaml")
+    kind = meta["kind"]
+    style = G["env_style"] if kind == "env" else G["fx_style"]
+    prompt = f"{kws[0]}, {', '.join(kws[1:3])}, {style}".replace(", ,", ",").strip(", ")
+    secs = float(meta.get("gen_seconds") or (G["env_seconds"] if kind == "env" else G["fx_seconds"]))
+    return prompt, G["negative"], min(secs, 47.0)
+
+
+def gen_settings(cfg: Config) -> dict:
+    d = {"workflow": "config/comfy_audio_workflow.json", "env_seconds": 45, "fx_seconds": 4,
+         "env_style": "ambient field recording, continuous background ambience, realistic, stereo, high quality",
+         "fx_style": "single isolated sound effect, close mic, clean, realistic, high quality",
+         "negative": "music, melody, speech, voice, singing, low quality, distortion, noise, clipping"}
+    d.update(cfg.pipeline.get("sfx_gen") or {})
+    return d
+
+
+def gen(cfg: Config, code: str, n: int = 4, seed: int | None = None) -> list[dict]:
+    """Sinh n biến thể bằng Stable Audio Open (ComfyUI) vào _inbox/<mã>/ để duyệt như ứng viên tải về."""
+    import random
+    import time
+    from .assets import comfy_free, comfy_run, fill_workflow
+    from .util import ROOT
+    G = gen_settings(cfg)
+    wf_path = Path(G["workflow"])
+    wf_path = wf_path if wf_path.is_absolute() else ROOT / wf_path
+    prompt, neg, secs = gen_prompt(cfg, code)
+    kind = cfg.sfx["codes"][code]["kind"]
+    d = inbox(cfg, code)
+    d.mkdir(parents=True, exist_ok=True)
+    items = load_manifest(cfg, code)
+    nxt = max([x["n"] for x in items], default=0) + 1
+    rng = random.Random(seed)
+    log(f"Sinh {n} biến thể {code} ({secs:.0f}s): {prompt}")
+    for i in range(n):
+        s = rng.randrange(2**31)
+        t = time.time()
+        wf = fill_workflow(wf_path, {"PROMPT": prompt, "NEG": neg, "SEED": s, "SECONDS": secs})
+        raw = comfy_run(cfg, wf, d / f"_gen_{nxt:02d}.flac", ("audio",))
+        f = d / f"cand_{nxt:02d}.flac"
+        raw.replace(f)
+        dur = probe_duration(f)
+        items.append({"n": nxt, "file": f.name, "status": "new", "provider": "stable_audio_open", "provider_id": f"seed{s}",
+                      "title": prompt[:80], "url": "", "download_url": "", "license": "output (Stability AI Community License)",
+                      "license_url": "https://stability.ai/community-license-agreement", "creator": "Stable Audio Open 1.0 (máy)",
+                      "duration": round(dur, 2), "keyword": prompt, "gen": {"seed": s, "seconds": secs, "negative": neg}})
+        save_manifest(cfg, code, items)
+        log(f"  + {nxt:>2}. {dur:5.1f}s  seed {s}  ({time.time() - t:.0f} s)")
+        nxt += 1
+    comfy_free(cfg)
+    log(f"✔ {code}: {n} bản sinh trong {d} → `titi sfx review {code}`")
+    return items

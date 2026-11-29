@@ -230,6 +230,11 @@ def cmd_sfx(cfg, a):
         for c in codes:
             log(f"── {c} ──")
             sfxfetch.fetch(cfg, c, a.n)
+    elif a.action == "gen":
+        from . import sfxfetch
+        if not a.code:
+            raise TitiError("dùng: titi sfx gen <mã> [-n 4]")
+        sfxfetch.gen(cfg, a.code, a.n if a.n != 8 else 4)
     elif a.action in ("review", "accept", "reject"):
         from . import sfxfetch
         if not a.code:
@@ -408,7 +413,7 @@ def main(argv=None):
     s = sp.add_parser("status", help="trạng thái"); s.add_argument("id", nargs="?"); s.set_defaults(fn=cmd_status)
     s = sp.add_parser("tts-calibrate", help="đo âm tiết/phút của giọng dẫn"); s.add_argument("--text"); s.set_defaults(fn=cmd_tts)
     s = sp.add_parser("voices", help="giọng: list (preset VieNeu) | preview (đọc thử từng slot × cảm xúc)"); s.add_argument("action", choices=["list", "preview"]); s.add_argument("--slot", action="append", help="chỉ slot này (lặp được)"); s.add_argument("--emotion", action="append", help="chỉ cảm xúc này (lặp được)"); s.add_argument("--out"); s.set_defaults(fn=cmd_voices)
-    s = sp.add_parser("sfx", help="thư viện âm: status | import <mã> <file…> | import-legacy <dir> | fetch <mã|all> | review <mã> | accept <mã> 1,3 | reject <mã>"); s.add_argument("action", choices=["status", "import", "import-legacy", "fetch", "review", "accept", "reject"]); s.add_argument("code", nargs="?"); s.add_argument("files", nargs="*"); s.add_argument("--source"); s.add_argument("-n", type=int, default=8, help="fetch: số ứng viên mỗi mã"); s.set_defaults(fn=cmd_sfx)
+    s = sp.add_parser("sfx", help="thư viện âm: status | import <mã> <file…> | import-legacy <dir> | fetch <mã|all> | gen <mã> | review <mã> | accept <mã> 1,3 | reject <mã>"); s.add_argument("action", choices=["status", "import", "import-legacy", "fetch", "gen", "review", "accept", "reject"]); s.add_argument("code", nargs="?"); s.add_argument("files", nargs="*"); s.add_argument("--source"); s.add_argument("-n", type=int, default=8, help="fetch: số ứng viên mỗi mã (mặc định 8); gen: số bản sinh (mặc định 4)"); s.set_defaults(fn=cmd_sfx)
     s = sp.add_parser("assets", help="thư viện hình: status | gen-bg <cảnh|all> | gen-char <nguyên mẫu|all>"); s.add_argument("action", choices=["status", "gen-bg", "gen-char"]); s.add_argument("target", nargs="?", default="all"); s.add_argument("-n", type=int, default=3); s.set_defaults(fn=cmd_assets)
     s = sp.add_parser("doctor", help="kiểm tra cài đặt"); s.set_defaults(fn=cmd_doctor)
     a = p.parse_args(argv)

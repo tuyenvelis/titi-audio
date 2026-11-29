@@ -23,6 +23,28 @@ titi sfx reject lobby            # bỏ phần còn lại (giữ dấu để l�
   `creator` vào `sources.json` của mã — đủ để truy nguồn khi bị khiếu nại bản quyền.
 - Internet Archive hay trả cả bộ sưu tập lớn; file lấy ra có khi không đúng cảnh → luôn nghe `review.wav` trước khi chọn.
 
+## Sinh âm bằng Stable Audio Open (ComfyUI, chạy trên máy)
+```powershell
+start_comfy.bat
+titi sfx gen lobby -n 4          # → _inbox/lobby/cand_NN.flac, rồi review / accept như trên
+```
+- Model: `ComfyUI/models/checkpoints/stable-audio-open-1.0.safetensors` (4,85 GB) + bộ mã hóa chữ
+  `ComfyUI/models/text_encoders/t5-base.safetensors` (892 MB, google-t5/t5-base). Workflow node chuẩn:
+  `config/comfy_audio_workflow.json` (CheckpointLoaderSimple, CLIPLoader `stable_audio`, ConditioningStableAudio,
+  EmptyLatentAudio, KSampler 50 bước, VAEDecodeAudio, SaveAudio) với chỗ thay `%PROMPT%` `%NEG%` `"%SEED%"` `"%SECONDS%"`.
+- Prompt tiếng Anh tự tạo từ `keywords` của mã trong `sfx_manifest.yaml` + kiểu âm (ENV: field recording liên tục ~45 s;
+  FX: một tiếng rời ~4 s; đổi riêng từng mã bằng `gen_seconds`). Negative: không nhạc, không giọng nói. Tối đa 47 s.
+- Model giỏi hiệu ứng/âm nền, kém nhạc và giọng hát; chỉ hiểu tiếng Anh. Luôn nghe `review.wav` trước khi nhận.
+
+**Giấy phép**
+- **Stable Audio Open 1.0: Stability AI Community License.** Dùng thương mại được khi doanh thu năm (gộp cả công ty liên kết)
+  **< 1 triệu USD**; dùng cho mục đích thương mại thì **phải đăng ký** tại stability.ai/community-license (chủ kênh tự đăng ký).
+  Vượt ngưỡng → giấy phép chấm dứt, cần bản Enterprise. Âm sinh ra thuộc về người dùng (đầu ra không phải "sản phẩm phái sinh");
+  ghi "Powered by Stability AI" chỉ bắt buộc khi phân phối lại model/dịch vụ dùng model. Chính sách sử dụng cấm vi phạm quyền
+  sở hữu trí tuệ, mạo danh và đánh lừa người xem rằng nội dung do người làm.
+- **t5-base: Apache 2.0.**
+- `sources.json` ghi `provider: stable_audio_open`, seed, prompt và đường dẫn giấy phép cho mỗi file nhận vào.
+
 ## Quy trình thêm âm (thủ công)
 1. Tìm theo từ khóa trong manifest trên Freesound (**lọc License = Creative Commons 0**), Pixabay Sound Effects, hoặc bộ Sonniss GDC.
 2. Tải về một thư mục, nghe lọc (bỏ file có nhạc, có giọng nói rõ chữ, có tiếng ồn lạ).

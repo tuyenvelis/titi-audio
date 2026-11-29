@@ -11,6 +11,7 @@ Model nào cũng được (SDXL, Flux…): workflow quyết định, code không
 from __future__ import annotations
 
 import json
+import re
 import time
 import urllib.parse
 import urllib.request
@@ -90,37 +91,58 @@ def gen_size(w: int, h: int, base_pixels: int = 1024 * 1024, mult: int = 64) -> 
     return max(mult, round(w * s / mult) * mult), max(mult, round(h * s / mult) * mult)
 
 
+def fill_workflow(path: Path, values: dict) -> dict:
+    """Workflow API-format + chỗ thay: chuỗi %KEY% (trong văn bản) và "%KEY%" (cả ngoặc kép → số)."""
+    if not path.exists():
+        raise TitiError(f"Chưa có workflow ComfyUI ở {path}")
+    txt = path.read_text(encoding="utf-8")
+    for k, v in values.items():
+        if isinstance(v, str):
+            txt = txt.replace(f"%{k}%", json.dumps(v)[1:-1])
+        else:
+            txt = txt.replace(f'"%{k}%"', json.dumps(v))
+    left = sorted(set(re.findall(r"%([A-Z]{1,12})%", txt)))
+    if left:
+        raise TitiError(f"Workflow {path.name} còn chỗ chưa thay: {', '.join(left)}")
+    return json.loads(txt)
+
+
+def comfy_run(cfg: Config, wf: dict, out: Path, kinds: tuple[str, ...] = ("images",)) -> Path:
+    """Gửi workflow, chờ xong, tải file đầu ra đầu tiên thuộc `kinds` (images | audio) về `out`. Xong thì nhả VRAM nếu cấu hình."""
+    C = cfg.pipeline["comfy"]
+    base = C["url"].rstrip("/")
+    try:
+        pid = json.loads(_req(f"{base}/prompt", {"prompt": wf}))["prompt_id"]
+    except Exception as e:  # noqa: BLE001
+        raise TitiError(f"Không gửi được tới ComfyUI {base} (chạy start_comfy.bat?): {e}") from None
+    t0 = time.time()
+    while time.time() - t0 < C.get("timeout_s", 600):
+        hist = json.loads(_req(f"{base}/history/{pid}"))
+        if pid in hist:
+            status = hist[pid].get("status") or {}
+            for node in hist[pid]["outputs"].values():
+                for kind in kinds:
+                    for im in node.get(kind, []):
+                        q = urllib.parse.urlencode({"filename": im["filename"], "subfolder": im.get("subfolder", ""), "type": im.get("type", "output")})
+                        out.parent.mkdir(parents=True, exist_ok=True)
+                        out.write_bytes(_req(f"{base}/view?{q}", timeout=300))
+                        return out
+            msg = next((m[1].get("exception_message", "") for m in status.get("messages", []) if m and m[0] == "execution_error"), "")
+            raise TitiError(f"ComfyUI chạy xong nhưng không có đầu ra {kinds}" + (f": {msg[:300]}" if msg else ""))
+        time.sleep(1.5)
+    raise TitiError("ComfyUI quá thời gian chờ")
+
+
 def comfy_generate(cfg: Config, prompt: str, out: Path, w: int, h: int, seed: int) -> Path:
     C = cfg.pipeline["comfy"]
     wf_path = Path(C["workflow"])
     wf_path = wf_path if wf_path.is_absolute() else ROOT / wf_path
     if not wf_path.exists():
         raise TitiError(f"Chưa có workflow ComfyUI ở {wf_path} (xem docs/VISUAL.md)")
-    neg = cfg.characters.get("negative_prompt", "")
-    txt = wf_path.read_text(encoding="utf-8")
-    txt = txt.replace("%PROMPT%", json.dumps(prompt)[1:-1]).replace("%NEG%", json.dumps(neg)[1:-1])
     gw, gh = gen_size(w, h, int(C.get("base_pixels", 1024 * 1024)))
-    txt = txt.replace('"%SEED%"', str(seed)).replace('"%W%"', str(w)).replace('"%H%"', str(h))
-    txt = txt.replace('"%GW%"', str(gw)).replace('"%GH%"', str(gh))
-    wf = json.loads(txt)
-    base = C["url"].rstrip("/")
-    try:
-        pid = json.loads(_req(f"{base}/prompt", {"prompt": wf}))["prompt_id"]
-    except Exception as e:  # noqa: BLE001
-        raise TitiError(f"Không gửi được tới ComfyUI {base}: {e}") from None
-    t0 = time.time()
-    while time.time() - t0 < C.get("timeout_s", 600):
-        hist = json.loads(_req(f"{base}/history/{pid}"))
-        if pid in hist:
-            for node in hist[pid]["outputs"].values():
-                for im in node.get("images", []):
-                    q = urllib.parse.urlencode({"filename": im["filename"], "subfolder": im.get("subfolder", ""), "type": im.get("type", "output")})
-                    out.parent.mkdir(parents=True, exist_ok=True)
-                    out.write_bytes(_req(f"{base}/view?{q}", timeout=120))
-                    return out
-            raise TitiError("ComfyUI chạy xong nhưng không có ảnh đầu ra")
-        time.sleep(1.5)
-    raise TitiError("ComfyUI quá thời gian chờ")
+    wf = fill_workflow(wf_path, {"PROMPT": prompt, "NEG": cfg.characters.get("negative_prompt", ""), "SEED": seed,
+                                 "W": w, "H": h, "GW": gw, "GH": gh})
+    return comfy_run(cfg, wf, out, ("images",))
 
 
 EMO_EN = {"bình_thường": "neutral calm expression", "giận": "angry furious expression", "khóc": "crying with tears",
