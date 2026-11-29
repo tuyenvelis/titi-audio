@@ -18,3 +18,4 @@ assets/visual/usage_log.json
 .venv/
 *.egg-info/
 samples/
+assets/sfx/**/sources.json

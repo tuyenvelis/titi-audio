@@ -252,6 +252,52 @@ def cmd_assets(cfg, a):
             AS.gen_portraits(cfg, ar, a.n)
 
 
+def _doctor_runtime(cfg) -> list[tuple[str, bool | None, str]]:
+    """GPU, model Whisper, trình duyệt dựng hình, ComfyUI, file bí mật (chỉ kiểm có file, không đọc). None = chỉ thông tin."""
+    import json
+    import os
+    import urllib.request
+    out: list[tuple[str, bool | None, str]] = []
+    T = cfg.pipeline["tts"]
+    if T["engine"] != "dummy" or T.get("asr_device") == "cuda":
+        try:
+            import torch
+            ok = torch.cuda.is_available()
+            out.append((f"GPU: {torch.cuda.get_device_name(0) if ok else 'không thấy CUDA'} · torch {torch.__version__}", ok,
+                        "cài torch bản CUDA (README bước 3)"))
+        except ImportError:
+            out.append(("GPU: chưa cài torch", False, "cài torch bản CUDA (README bước 3)"))
+    hub = Path(os.environ.get("HF_HOME", Path.home() / ".cache" / "huggingface")) / "hub"
+    for label, model in (("kiểm tra giọng", T.get("asr_model", "large-v3")), ("nhận diện tiếng Trung", cfg.pipeline["ingest"].get("asr_model", "large-v3"))):
+        have = (hub / f"models--Systran--faster-whisper-{model}").exists() or Path(model).exists()
+        out.append((f"Whisper {model} ({label}) " + ("đã tải" if have else "chưa tải — tự tải lần chạy đầu"), None if not have else True,
+                    "large-v3 ≈ 3 GB; máy 6 GB VRAM có thể dùng large-v3-turbo (≈ 1,6 GB)" if not have else ""))
+    br = cfg.pipeline["visual"].get("hyperframes_browser")
+    if br:
+        out.append((f"Chrome cho HyperFrames: {br}", Path(br).exists(), "sửa visual.hyperframes_browser"))
+    else:
+        out.append(("Chrome cho HyperFrames: để HyperFrames tự tìm", None, "đặt visual.hyperframes_browser nếu render báo thiếu Chrome"))
+    C = cfg.pipeline["comfy"]
+    wf = Path(C["workflow"]) if Path(C["workflow"]).is_absolute() else ROOT / C["workflow"]
+    out.append((f"workflow ComfyUI: {C['workflow']}", wf.exists(), "chép config/comfy_workflow.example.json rồi sửa ckpt_name"))
+    try:
+        with urllib.request.urlopen(C["url"].rstrip("/") + "/object_info/CheckpointLoaderSimple", timeout=3) as r:
+            ckpts = json.loads(r.read())["CheckpointLoaderSimple"]["input"]["required"]["ckpt_name"][0]
+        out.append((f"ComfyUI chạy ở {C['url']}", True, ""))
+        if wf.exists():
+            names = {n["inputs"]["ckpt_name"] for n in json.loads(wf.read_text(encoding="utf-8")).values()
+                     if n.get("class_type") == "CheckpointLoaderSimple"}
+            for n in names:
+                out.append((f"model ComfyUI: {n}", n in ckpts, f"có: {', '.join(ckpts) or '(trống)'}"))
+    except Exception:  # noqa: BLE001
+        out.append((f"ComfyUI không chạy ở {C['url']}", False, "chạy start_comfy.bat (chỉ cần khi sinh ảnh/thumbnail)"))
+    env_ok = (ROOT / ".env").exists() or bool(os.environ.get(cfg.pipeline["llm"].get("api_key_env", "ANTHROPIC_API_KEY")))
+    out.append((".env / key LLM (chỉ kiểm có file)", env_ok, "tạo .env ở gốc repo (README bước 5) — cần cho remake/go"))
+    ck = Path(os.path.expanduser(cfg.pipeline["bilibili"]["cookie_file"]))
+    out.append((f"cookie Bilibili {'có' if ck.exists() else 'chưa có'} ({ck})", None, "" if ck.exists() else "cần để lấy phụ đề AI (README)"))
+    return out
+
+
 def cmd_doctor(cfg, a):
     ok = True
 
@@ -278,6 +324,11 @@ def cmd_doctor(cfg, a):
     if clips:
         have = [f"{s}/{e}" for s, e, ok in clips if ok]
         print(f"ℹ clip mẫu tùy chọn: {len(have)}/{len(clips)} có file" + (f" ({', '.join(have)})" if have else "") + " — thiếu thì dùng giọng preset")
+    for name, cond, hint in _doctor_runtime(cfg):
+        if cond is None:
+            print(f"ℹ {name}" + (f"  → {hint}" if hint else ""))
+        else:
+            chk(name, cond, hint)
     from . import sfxlib, assets as AS
     miss = [r["code"] for r in sfxlib.status(cfg) if r["have"] == 0]
     chk(f"SFX/ENV: {len(miss)} mã chưa có file", not miss, "titi sfx status")
