@@ -1,8 +1,11 @@
 """Sinh ảnh theo [SHOT] của chính truyện (chạy sau DUYỆT 1): `titi shots <id>`.
 
 - Chân dung gốc mỗi nhân vật chính (seed cố định theo truyện) → visual/shots/cast/<key>.png: thẻ nhân vật + tham chiếu khuôn mặt.
-- Mỗi SHOT → prompt tiếng Anh = style chung + góc máy + mô tả SHOT (LLM dịch, một lần cả truyện) + appearance nhân vật có mặt
-  + scene.look + đồ vật. Khung 16:9; SHOT nằm trong đoạn SHORT có thêm bản 9:16.
+- Mỗi SHOT → prompt tiếng Anh = chất liệu (style_preset) + góc máy + mô tả SHOT (LLM dịch, một lần cả truyện) + appearance
+  nhân vật có mặt + người Việt + mỏ neo Việt Nam (scenes.yaml → vn_anchors) + scene.look. Negative chung: config/vn_guard.yaml.
+  Khung 16:9; SHOT nằm trong đoạn SHORT có thêm bản 9:16.
+- Tự duyệt ảnh (shots.self_review, titi/shot_review.py): không đạt → seed khác tối đa review_retries lần → cờ DUYỆT 2 (review.json).
+- Biến thể tuổi trong bible (variant_of) có chân dung gốc riêng; IP-Adapter dùng đúng mặt của key gắn trong SHOT.
 - IP-Adapter (khuôn mặt) cho SHOT có nhân vật, lấy chân dung gốc của nhân vật đầu tiên; trang phục/vóc dáng vẫn theo appearance.
   Lỗi/thiếu node → sinh lại không IP-Adapter; Lightning lỗi → SDXL base (comfy.workflow).
 - Cache theo nội dung prompt + workflow: sửa một SHOT chỉ sinh lại SHOT đó. GPU 6 GB: khóa GPU dùng chung với bước giọng, /free khi xong.
@@ -29,24 +32,122 @@ def settings(cfg: Config) -> dict:
          "size": [1920, 1088], "size_vertical": [1088, 1920], "cast_size": 1024,
          # CFG > 1 thì negative mới có tác dụng (CFG 1 = bỏ qua negative); Lightning 8 bước chịu được tới ~2
          "cfg": 1.5,
-         "negative": NEGATIVE}
+         "self_review": False, "review_retries": 2}
     d.update(cfg.pipeline.get("shots") or {})
+    d["negative"] = negative_prompt(cfg, d.get("negative_extra") or "")
     return d
 
 
-NEGATIVE = ("text, letters, words, writing, caption, chinese characters, kanji, hanzi, calligraphy, couplets, hanging scroll, "
-            "banner, sign, signage, signature, artist signature, watermark, logo, "
-            "kimono, japanese, chinese lantern, red lantern, hanfu, qipao, "
-            "scar, scratch, wound, cut, blood, bruise, rash, blemish, skin spots, freckles, red marks on face, dirty skin, "
-            "pale skin, grey skin, ghostly, horror, zombie, gloomy, gritty, grainy, rough messy brush strokes, "
-            "duplicate person, twins, clone, "
-            "photo, photograph, photorealistic, 3d render, deformed hands, extra fingers, blurry")
+# ---------------- Việt hóa: chất liệu, negative, mỏ neo (config/vn_guard.yaml, config/scenes.yaml) ----------------
+_GUARD: dict | None = None
+
+
+def guard() -> dict:
+    """config/vn_guard.yaml (đọc một lần): từ cấm/cảnh báo cho lint, negative chung, thay cụm rủi ro, câu chèn người Việt."""
+    global _GUARD
+    if _GUARD is None:
+        from .util import read_yaml
+        _GUARD = read_yaml(ROOT / "config" / "vn_guard.yaml")
+    return _GUARD
+
+
+def style_presets(cfg: Config) -> dict[str, str]:
+    """Chất liệu ảnh: characters.yaml → style_presets (A, B, …) + "current" = style_prompt hiện tại."""
+    p = {"current": cfg.characters.get("style_prompt", "")}
+    p.update({str(k): str(v) for k, v in (cfg.characters.get("style_presets") or {}).items()})
+    return p
+
+
+def style_key(cfg: Config) -> str:
+    return str((cfg.pipeline.get("shots") or {}).get("style_preset") or cfg.characters.get("style_preset") or "current")
+
+
+def style_text(cfg: Config, style: str | None = None) -> str:
+    """style None → preset đang chọn; style là khóa preset ("A") → chuỗi preset; còn lại coi là chuỗi chất liệu."""
+    p = style_presets(cfg)
+    if style is None:
+        style = style_key(cfg)
+    return p.get(style, style) if style in p else style
+
+
+_PAINTED = re.compile(r"paint|illustrat|brush|watercolou?r|anime|cartoon|sketch|drawing|concept art", re.I)
+
+
+def is_painted(style: str) -> bool:
+    return bool(_PAINTED.search(style or ""))
+
+
+def negative_prompt(cfg: Config, extra: str = "", style: str | None = None) -> str:
+    """Negative chung (vn_guard.yaml → negative: chữ + Trung/Nhật/cổ trang + chống "ma quỷ"/biến dạng) + phần theo chất liệu:
+    tranh vẽ → chặn ảnh chụp; điện ảnh/chân thật (A, B) → chặn nét vẽ. `style` như style_text (None = preset đang chọn)."""
+    N = guard().get("negative") or {}
+    parts = [*N.get("text", []), *N.get("china", []), *N.get("horror", [])]
+    parts += N.get("painted", []) if is_painted(style_text(cfg, style)) else N.get("realistic", [])
+    if extra:
+        parts.append(extra.strip().strip(","))
+    seen, out = set(), []
+    for x in parts:
+        if x and x.lower() not in seen:
+            seen.add(x.lower())
+            out.append(x)
+    return ", ".join(out)
+
 
 # Bối cảnh Việt: mô tả LLM hay chỉ ghi "ao dai" → SDXL vẽ thành kimono; ghi rõ dáng áo.
 VN_TERMS = {
-    "ao dai": "Vietnamese ao dai (long fitted tunic with high mandarin collar and side slits over loose trousers)",
+    "ao dai": "Vietnamese ao dai (long fitted tunic with high stand-up collar and side slits over loose trousers)",
 }
-VN_CONTEXT = "set in modern-day Vietnam, Vietnamese people and Vietnamese interior"
+
+
+def _wb(term: str) -> str:
+    return rf"(?<!\w){re.escape(term)}(?!\w)"
+
+
+def scrub_en(text: str) -> str:
+    """Thay cụm tiếng Anh rủi ro (lantern, pagoda…) bằng chi tiết Việt hiện đại; bàn thờ → bàn thờ Việt có ảnh thờ, không chữ."""
+    G = guard()
+    for k, v in sorted((G.get("replace_en") or {}).items(), key=lambda kv: -len(kv[0])):
+        text = re.sub(_wb(k), v, text, flags=re.I)
+    alt = G.get("altar_en", "")
+    if alt and re.search(r"\baltar\b", text, re.I) and not re.search(r"photo|portrait", text, re.I):
+        text = re.sub(r"(?:(?:vietnamese|ancestral|family|wooden|small|the|an?) )*altar\b", alt, text, count=1, flags=re.I)
+    return text
+
+
+def vn_anchors(cfg: Config, scene: str | None, seed: int, text: str = "", n: int = 2) -> list[str]:
+    """2 chi tiết Việt Nam hiện đại của mã cảnh (scenes.yaml → vn_anchors) + 1 chi tiết chủ đề (vn_topics: mâm cơm, Tết, cưới,
+    bàn thờ) nếu mô tả nhắc tới. Chọn xác định theo seed của SHOT. Mỏ neo lấy đúng loại trong nhà / ngoài trời (is_exterior);
+    bàn thờ chỉ ở cảnh giỗ/tang hoặc khi mô tả nhắc bàn thờ/giỗ."""
+    import random
+    rnd = random.Random(seed)
+    sc = (cfg.scenes.get("scenes") or {}).get(scene or "", {}) or {}
+    va = sc.get("vn_anchors") or []
+    if isinstance(va, dict):
+        kind = "exterior" if is_exterior(cfg, scene, text) else "interior"
+        pool = list(va.get(kind) or va.get("interior" if kind == "exterior" else "exterior") or [])
+    else:
+        pool = list(va)
+    low = (text or "").lower()
+    topic = []
+    for t in (cfg.scenes.get("vn_topics") or {}).values():
+        if any(re.search(_wb(w.lower()), low) for w in t.get("when", [])):
+            topic.append(rnd.choice(list(t.get("anchors") or [""])))
+    out = rnd.sample(pool, min(n, len(pool))) + topic[:1]
+    return [a for a in dict.fromkeys(out) if a]
+
+
+def is_exterior(cfg: Config, scene: str | None, text: str = "") -> bool:
+    """Khung hình ngoài trời? Từ trong mô tả SHOT/bản dịch (scenes.yaml → exterior_words / interior_words) thắng cờ outdoor của cảnh."""
+    low = (text or "").lower()
+    ext = sum(1 for w in cfg.scenes.get("exterior_words") or [] if re.search(_wb(w.lower()), low))
+    inn = sum(1 for w in cfg.scenes.get("interior_words") or [] if re.search(_wb(w.lower()), low))
+    if ext != inn:
+        return ext > inn
+    return bool(((cfg.scenes.get("scenes") or {}).get(scene or "", {}) or {}).get("outdoor"))
+
+
+def shot_seed(st, s: dict) -> int:
+    return int(sha1(st.id, "shot", s.get("desc", ""), s.get("props", ""))[:8], 16) % 2**31
 
 
 def _wf(path: str) -> Path:
@@ -109,6 +210,7 @@ def translate(cfg: Config, st: Story, shots: list[dict]) -> dict[str, str]:
 
 
 def _vn(text: str) -> str:
+    text = re.sub(r"áo dài", "ao dai", text or "", flags=re.I)
     for k, v in VN_TERMS.items():
         if v not in text:
             text = re.sub(rf"\b{re.escape(k)}\b", v, text, flags=re.I)
@@ -131,37 +233,71 @@ def age_hint(c: dict) -> str:
     except (TypeError, ValueError):
         return ""
     w = "woman" if _female(c) else "man"
-    if age >= 65:
-        return f"elderly {w} about {age} years old, deeply wrinkled aged face, grey white hair"
+    if 0 < age <= 12:
+        k = "girl" if _female(c) else "boy"
+        return f"Vietnamese {k} child about {age} years old, small child body, childlike round face"
+    if 0 < age <= 17:
+        k = "girl" if _female(c) else "boy"
+        return f"Vietnamese teenage {k} about {age} years old, youthful teenage face"
+    # vừa đủ để model không vẽ trẻ đi, không quá tay (Z-Image vẽ bà 56 tuổi thành 65–70 với "deeply wrinkled")
+    pro = "her" if w == "woman" else "his"
+    dec = {4: "forties", 5: "fifties", 6: "sixties", 7: "seventies"}.get(age // 10, "")
+    part = "early" if age % 10 <= 3 else ("mid" if age % 10 <= 6 else "late")
+    if age >= 80:
+        return f"elderly {w} in {pro} eighties, white hair, wrinkled face"
+    if age >= 70:
+        return f"elderly {w} in {pro} {part} {dec}, grey white hair, wrinkled face"
+    if age >= 60:
+        return f"{w} in {pro} {part} {dec}, greying hair, some wrinkles"
     if age >= 45:
-        return f"middle-aged {w} about {age} years old, mature aged face with visible wrinkles and crow's feet, greying hair"
+        return f"{w} in {pro} {part} {dec}, a few grey strands, faint smile lines"
     return ""
 
 
 def appearance(c: dict) -> str:
-    return ", ".join(x for x in (age_hint(c), _vn(c.get("appearance") or c.get("role", ""))) if x)
+    return ", ".join(x for x in (age_hint(c), scrub_en(_vn(c.get("appearance") or c.get("role", "")))) if x)
 
 
-def shot_prompt(cfg: Config, st: Story, s: dict, en: str) -> str:
-    """Không ghi "no text" vào prompt dương: chữ "text/letters" trong prompt dương lại gợi chữ; chặn chữ bằng negative (CFG > 1)."""
+def char_index(b: dict) -> dict[str, dict]:
+    """key → nhân vật. Biến thể tuổi ({"key": "Vy_10tuoi", "variant_of": "Vy", "age": 10, "appearance": …}) kế thừa các trường
+    còn thiếu (tên, giọng, giới) từ nhân vật gốc; appearance/tuổi là của riêng biến thể."""
+    chars = {c["key"]: c for c in b.get("characters", []) if isinstance(c, dict) and c.get("key")}
+    out = {}
+    for k, c in chars.items():
+        base = chars.get(str(c.get("variant_of") or ""), {})
+        out[k] = {**base, **c} if base else c
+    return out
+
+
+def shot_prompt(cfg: Config, st: Story, s: dict, en: str, style: str | None = None) -> str:
+    """style + góc máy + mô tả SHOT (tiếng Anh) + appearance (+ tuổi bằng hình) + người Việt + mỏ neo Việt Nam + look.
+    Không ghi "no text" vào prompt dương: chữ "text/letters" trong prompt dương lại gợi chữ; chặn chữ bằng negative (CFG > 1)."""
     b = st.bible()
-    style = cfg.characters["style_prompt"]
-    look = {x.get("code"): x.get("look", "") for x in b.get("scenes", [])}.get(s["scene"]) \
-        or cfg.scenes["scenes"].get(s["scene"] or "", {}).get("prompt", "")
-    chars = {c["key"]: c for c in b.get("characters", [])}
-    people = [appearance(chars[k]) for k in s["chars"] if k in chars]
-    parts = [style, ANGLE_EN.get(s["angle"], ANGLE_EN[""]), en]
+    G = guard()
+    look = {x.get("code"): x.get("look", "") for x in b.get("scenes", [])}.get(s.get("scene")) \
+        or (cfg.scenes.get("scenes") or {}).get(s.get("scene") or "", {}).get("prompt", "")
+    chars = char_index(b)
+    people = [appearance(chars[k]) for k in s.get("chars") or [] if k in chars]
+    parts = [style_text(cfg, style), ANGLE_EN.get(s.get("angle", ""), ANGLE_EN[""]), scrub_en(_vn(en))]
     if people:
         parts.append(("solo, one person: " if len(people) == 1 else f"{len(people)} people: ") + "; ".join(people))
+        parts.append(G.get("people_en", ""))
     else:
         parts.append("no people")
-    parts += [_vn(look), VN_CONTEXT]
+    seed = int(s["seed"]) if s.get("seed") is not None else shot_seed(st, s)
+    anchors = vn_anchors(cfg, s.get("scene"), seed, " ".join([s.get("desc", ""), s.get("props", ""), en]))
+    if re.search(r"\baltar\b", f"{en} {look}", re.I):   # bàn thờ đã có trong mô tả/look → không nhắc lần hai
+        anchors = [a for a in anchors if "altar" not in a.lower()]
+    parts += [_vn(a) for a in anchors]
+    parts += [scrub_en(_vn(look)), G.get("context_en", "")]
     return ", ".join(p.strip().rstrip(",.") for p in parts if p and p.strip())
 
 
-def cast_prompt(cfg: Config, c: dict) -> str:
-    return (f"{cfg.characters['style_prompt']}, solo, single person, head and shoulders portrait of {appearance(c)}, gentle calm expression, "
-            "clean smooth warm healthy skin, bright lively eyes, looking at viewer, soft warm light, plain warm beige background")
+def cast_prompt(cfg: Config, c: dict, style: str | None = None) -> str:
+    # bán thân tự nhiên, nghiêng 3/4: chân dung thẻ nhìn thẳng nền trơn làm IP-Adapter kéo cả tư thế nhìn thẳng vào SHOT
+    return (f"{style_text(cfg, style)}, solo, single person, natural half-body portrait of {appearance(c)}, "
+            f"{guard().get('people_en', '')}, three-quarter view, neutral but relaxed expression, "
+            "clean healthy skin, soft natural light, simple softly blurred indoor background")
 
 
 # ---------------- GPU ----------------
@@ -237,11 +373,16 @@ def run(cfg: Config, st: Story, *, only: list[int] | None = None, ipadapter: boo
     (d / "cast").mkdir(parents=True, exist_ok=True)
     b = st.bible()
     used = {k for s in shots for k in s["chars"]}
-    cast = [c for c in b.get("characters", []) if c["key"] in used]
+    cidx = char_index(b)
+    cast = [cidx[k] for k in cidx if k in used]   # gồm cả biến thể tuổi (chân dung gốc riêng, IP-Adapter dùng đúng mặt)
     en = translate(cfg, st, shots)
     stats: dict = {}
     t0 = time.time()
     made = 0
+    rv_path = d / "review.json"
+    rv_data = read_json(rv_path, default={}) or {}
+    rv_files: dict = rv_data.get("files") or {}
+    rv_rows: list = []
     with gpu_lock(cfg, "shots"), VramPeak() as vram:
         portraits: dict[str, Path] = {}
         for c in cast:   # chân dung gốc, seed cố định theo truyện + nhân vật
@@ -256,17 +397,21 @@ def run(cfg: Config, st: Story, *, only: list[int] | None = None, ipadapter: boo
         refs: dict[str, str] = {}
         rows = []
         for s in shots:
-            prompt = shot_prompt(cfg, st, s, en[sha1(s["desc"], s["props"])])
-            seed = int(sha1(st.id, "shot", s["desc"], s["props"])[:8], 16) % 2**31
+            seed0 = shot_seed(st, s)
+            prompt = shot_prompt(cfg, st, {**s, "seed": seed0}, en[sha1(s["desc"], s["props"])])
             key0 = s["chars"][0] if s["chars"] and s["chars"][0] in portraits else None
-            row = {**s, "prompt": prompt, "seed": seed, "ref": key0}
-            for tag, (w, h) in (("h", S["size"]), ("v", S["size_vertical"])):
-                if tag == "v" and not s["in_short"]:
-                    continue
+            row = {**s, "prompt": prompt, "seed": seed0, "ref": key0}
+            want = only is None or s["n"] in only
+
+            def fname(tag: str, w: int, h: int, seed: int) -> Path:
                 wf_sig = (Path(_wf(S["workflow_ipa"] if key0 and S["ipadapter"] else S["workflow"])).read_text(encoding="utf-8")
                           if _wf(S["workflow"]).exists() else "")
-                f = d / f"shot_{s['n']:03d}_{tag}_{sha1(prompt, w, h, seed, key0, S['ipadapter'], S['ip_weight'], S['cfg'], S['negative'], wf_sig)[:10]}.png"
-                if (only is None or s["n"] in only) and not f.exists():
+                return d / f"shot_{s['n']:03d}_{tag}_{sha1(prompt, w, h, seed, key0, S['ipadapter'], S['ip_weight'], S['cfg'], S['negative'], wf_sig)[:10]}.png"
+
+            def make(tag: str, w: int, h: int, seed: int) -> Path:
+                nonlocal made
+                f = fname(tag, w, h, seed)
+                if want and not f.exists():
                     ref = None
                     if key0 and S["ipadapter"]:
                         if key0 not in refs:
@@ -276,9 +421,51 @@ def run(cfg: Config, st: Story, *, only: list[int] | None = None, ipadapter: boo
                     generate(cfg, prompt, f, w, h, seed, ref, S, stats)
                     row.setdefault("mode", {})[tag] = stats.get("last_mode")
                     made += 1
-                row["file_" + tag] = f.name
+                return f
+
+            # 16:9 — tự duyệt (shots.self_review): không đạt → seed khác, tối đa review_retries lần; vẫn không đạt → cờ DUYỆT 2
+            tries = int(S.get("review_retries", 2)) if S.get("self_review") else 0
+            seed, f, attempts = seed0, None, []
+            for k in range(tries + 1):
+                seed = seed0 if k == 0 else (seed0 + 7919 * k) % 2**31
+                f = make("h", *S["size"], seed)
+                if not S.get("self_review") or not f.exists():
+                    break
+                rv = rv_files.get(f.name)
+                if rv is None:
+                    from .shot_review import review_image
+                    people = [f"{k} ({'nữ' if _female(cidx[k]) else 'nam'}, {cidx[k].get('age', '?')} tuổi)"
+                              for k in s["chars"] if k in cidx]
+                    rv = review_image(cfg, f, s["desc"] + (f" (đồ vật: {s['props']})" if s["props"] else ""), s["chars"],
+                                      people=people)
+                    rv_files[f.name] = rv
+                    write_json(rv_path, {**rv_data, "files": rv_files})
+                attempts.append({"file": f.name, "seed": seed, **{x: rv.get(x) for x in ("ok", "issues", "error")}})
+                if rv.get("ok") or rv.get("error"):
+                    break
+            if attempts:
+                last = attempts[-1]
+                flag = not last.get("ok") or bool(last.get("error"))
+                rv_rows.append({"n": s["n"], "lineno": s["lineno"], "desc": s["desc"], "chars": s["chars"], "file": f.name,
+                                "ok": bool(last.get("ok")) and not last.get("error"), "flag": flag, "attempts": attempts})
+                row["review"] = {"ok": not flag, "attempts": len(attempts), "issues": last.get("issues") or [],
+                                 "error": last.get("error")}
+                if flag:
+                    row["flag"] = True
+            row["seed_used"] = seed
+            row["file_h"] = f.name
+            if s["in_short"]:   # 9:16 dùng seed đã đạt của bản ngang
+                row["file_v"] = make("v", *S["size_vertical"], seed).name
             rows.append(row)
         comfy_free(cfg)
+    if rv_rows:
+        flagged = [r for r in rv_rows if r["flag"]]
+        write_json(rv_path, {"summary": {"reviewed": len(rv_rows), "pass": len(rv_rows) - len(flagged), "flagged": len(flagged),
+                                         "calls": sum(len(r["attempts"]) for r in rv_rows)},
+                             "flagged": [{"n": r["n"], "lineno": r["lineno"], "file": r["file"], "desc": r["desc"],
+                                          "issues": r["attempts"][-1].get("issues") or [r["attempts"][-1].get("error")]} for r in flagged],
+                             "shots": rv_rows, "files": rv_files})
+        log(f"  tự duyệt ảnh: {len(rv_rows) - len(flagged)}/{len(rv_rows)} đạt · {len(flagged)} gắn cờ DUYỆT 2 → visual/shots/review.json")
     gpu_s = round(time.time() - t0, 1)
     times = {k: {"n": len(v), "avg_s": round(sum(v) / len(v), 1)} for k, v in stats.get("times", {}).items()}
     res = {"shots": len(shots), "vertical": sum(1 for s in shots if s["in_short"]), "cast": {k: str(v.name) for k, v in portraits.items()},
@@ -309,7 +496,7 @@ def climax_image(cfg: Config, st: Story, out: Path) -> Path | None:
     if r.get("ref") and S["ipadapter"] and r["ref"] in cast:
         ref = comfy_upload(cfg, st.p("visual", "shots", "cast", cast[r["ref"]]))
     with gpu_lock(cfg, "thumb"):
-        generate(cfg, prompt, out, 1344, 768, int(r["seed"]) + 1, ref, S, {})
+        generate(cfg, prompt, out, 1344, 768, int(r.get("seed_used", r["seed"])) + 1, ref, S, {})
         comfy_free(cfg)
     log(f"  thumbnail từ SHOT {r['n']} (beat {r.get('beat')}): {r['desc'][:60]}")
     return out

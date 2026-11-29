@@ -119,22 +119,28 @@ def classify_cc(res: dict | None, stdout: str, stderr: str) -> tuple[str, str]:
     return "error", text or json.dumps(res, ensure_ascii=False)[:500]
 
 
-def _claude_code(cfg: Config, prompt: str, system: str) -> str:
+def _claude_code(cfg: Config, prompt: str, system: str, *, read_dir: Path | None = None, model: str = "",
+                 timeout_s: int | None = None, tries: int | None = None) -> str:
+    """Mặc định TẮT mọi công cụ. read_dir: bật DUY NHẤT công cụ Read, cwd = read_dir (tự duyệt ảnh — shot_review.py)."""
     L = cfg.pipeline["llm"]
     exe = claude_bin(cfg)
     if not exe:
         raise TitiError("Không tìm thấy lệnh `claude` (Claude Code). Cài Claude Code hoặc đặt llm.claude_bin — xem README.")
-    cmd = [exe, "-p", "--output-format", "json", "--tools", "", "--strict-mcp-config", "--disable-slash-commands",
+    tools = ["--tools", "Read", "--allowedTools", "Read"] if read_dir else ["--tools", ""]
+    cmd = [exe, "-p", "--output-format", "json", *tools, "--strict-mcp-config", "--disable-slash-commands",
            "--no-session-persistence", "--system-prompt", system or CC_SYSTEM]
-    if L.get("model"):
-        cmd += ["--model", str(L["model"])]
-    cwd = Path(tempfile.gettempdir()) / "titi-llm"   # ngoài repo: không nạp CLAUDE.md, không đụng file dự án
-    cwd.mkdir(exist_ok=True)
-    tries = int(L.get("retries", 6))
+    if model or L.get("model"):
+        cmd += ["--model", str(model or L["model"])]
+    if read_dir:
+        cwd = Path(read_dir)
+    else:
+        cwd = Path(tempfile.gettempdir()) / "titi-llm"   # ngoài repo: không nạp CLAUDE.md, không đụng file dự án
+        cwd.mkdir(exist_ok=True)
+    tries = int(L.get("retries", 6)) if tries is None else tries
     for attempt in range(tries + 1):
         try:
             r = subprocess.run(cmd, input=prompt.encode("utf-8"), capture_output=True, cwd=cwd,
-                               timeout=int(L.get("timeout_s", 1200)))
+                               timeout=int(timeout_s or L.get("timeout_s", 1200)))
             out, err = r.stdout.decode("utf-8", "replace"), r.stderr.decode("utf-8", "replace")
         except subprocess.TimeoutExpired:
             out, err = "", "timed out"
@@ -161,6 +167,15 @@ def _claude_code(cfg: Config, prompt: str, system: str) -> str:
             raise LLMQuotaError(f"Claude lỗi tạm thời kéo dài: {text[:200]}", "vài phút nữa")
         raise TitiError(f"Claude Code lỗi: {text[:300]}")
     raise TitiError("Claude Code không trả lời")
+
+
+def complete_with_image_read(cfg: Config, prompt: str, image_dir: Path, *, system: str = "", model: str = "",
+                             timeout_s: int = 300, tries: int = 2) -> str:
+    """Gọi `claude -p` với DUY NHẤT công cụ Read, cwd = thư mục ảnh (để model mở file ảnh trong đó). Chỉ provider claude_code.
+    Mọi lần gọi LLM khác (complete) vẫn tắt công cụ."""
+    if cfg.pipeline["llm"]["provider"] != "claude_code":
+        raise TitiError("Tự duyệt ảnh cần llm.provider = claude_code")
+    return _claude_code(cfg, prompt, system, read_dir=Path(image_dir), model=model, timeout_s=timeout_s, tries=tries)
 
 
 def complete(cfg: Config, prompt: str, *, system: str = "", max_tokens: int | None = None, temperature: float | None = None) -> str:

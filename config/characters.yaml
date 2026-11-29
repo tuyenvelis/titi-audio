@@ -17,4 +17,9 @@ archetypes:
   ke_phan_boi:        {gender: NAM, age: 35, prompt: "scheming Vietnamese man, slick hair, expensive watch, sly smile"}
 emotions_for_portraits: [bình_thường, giận, khóc, lạnh_lùng]
 style_prompt: "digital painting, painterly concept art illustration of a Vietnamese contemporary drama, semi-realistic, visible brush strokes, soft cinematic lighting, muted warm palette"
-negative_prompt: "photo, photograph, photography, photorealistic, hyperrealistic, dslr, 3d render, cgi, text, watermark, logo, deformed hands, extra fingers, blurry"
+# Chất liệu ảnh (đứng ĐẦU mọi prompt ảnh). `style_preset` chọn một khóa trong style_presets; "current" = style_prompt ở trên.
+# Ghi đè theo máy/thử nghiệm: pipeline.yaml → shots.style_preset. Negative dùng chung ở config/vn_guard.yaml → negative.
+style_preset: current
+style_presets:
+  A: "cinematic film still, Korean drama key visual, realistic lighting, detailed skin and fabric texture, natural expression, shallow depth of field, 35mm, color graded, polished 3D-rendered realism"
+  B: "photorealistic, candid film still, natural skin texture, realistic lighting"

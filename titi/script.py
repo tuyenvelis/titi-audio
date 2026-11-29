@@ -5,6 +5,7 @@ Mỗi dòng không rỗng là một tag hoặc một lời nói:
     [NL:TĂNG]
     [DẪN] lời dẫn
     [NỮ:Lan|khóc] lời thoại
+    [NỮ:Lan|khóc @bà_Hồng] lời thoại nói với bà_Hồng (người nghe tùy chọn; bắt buộc khi câu có danh xưng họ hàng không kèm tên)
     [SHOT: cận | Lan | Lan quỳ trước cổng sắt dưới mưa, mắt đỏ hoe | chiếc vali cũ]
 """
 from __future__ import annotations
@@ -25,7 +26,7 @@ ANGLES = {"cận": "close", "trung": "medium", "toàn": "wide"}   # góc máy c�
 SPEAKERS = {"DẪN", "NAM", "NỮ"}
 
 _TAG = re.compile(r"^\[([A-ZÀ-Ỹ_]+)(?::([^\]]*))?\]\s*$")
-_SPEECH = re.compile(r"^\[(DẪN|NAM|NỮ)(?::([^|\]]+?)\s*(?:\|\s*([^\]]+?))?)?\s*\]\s*(.+)$")
+_SPEECH = re.compile(r"^\[(DẪN|NAM|NỮ)(?::([^|\]@]+?)\s*(?:\|\s*([^\]@]+?))?)?\s*(?:@\s*([^\]\s]+))?\s*\]\s*(.+)$")
 
 
 @dataclass
@@ -37,6 +38,7 @@ class Event:
     key: str = ""              # khóa nhân vật trong bible
     emotion: str = ""
     text: str = ""
+    listener: str = ""         # người nghe (key) — [NỮ:Lan|khóc @bà_Hồng]; TTS không đọc phần này
 
     @property
     def is_speech(self) -> bool:
@@ -78,7 +80,8 @@ def render_event(e: Event) -> str:
     if e.is_speech:
         if e.speaker == "DẪN":
             return f"[DẪN] {e.text}"
-        return f"[{e.speaker}:{e.key}|{e.emotion}] {e.text}"
+        to = f" @{e.listener}" if e.listener else ""
+        return f"[{e.speaker}:{e.key}|{e.emotion}{to}] {e.text}"
     return f"[{e.kind}:{e.value}]" if e.kind in NEEDS_VALUE else f"[{e.kind}]"
 
 
@@ -102,12 +105,13 @@ def parse(text: str) -> Script:
             continue
         m = _SPEECH.match(line)
         if m:
-            spk, key, emo, body = m[1], (m[2] or "").strip(), (m[3] or "").strip(), m[4].strip()
-            if spk == "DẪN" and (key or emo):
-                s.errors.append(ParseError(n, "[DẪN] không có khóa nhân vật/cảm xúc", line))
+            spk, key, emo, to, body = m[1], (m[2] or "").strip(), (m[3] or "").strip(), (m[4] or "").strip(), m[5].strip()
+            if spk == "DẪN" and (key or emo or to):
+                s.errors.append(ParseError(n, "[DẪN] không có khóa nhân vật/cảm xúc/người nghe", line))
             if spk != "DẪN" and not key:
                 s.errors.append(ParseError(n, f"[{spk}] thiếu khóa nhân vật, dạng [{spk}:Tên|cảm_xúc]", line))
-            s.events.append(Event("speech", n, speaker=spk, key=key, emotion=(emo or "bình_thường").replace(" ", "_"), text=body))
+            s.events.append(Event("speech", n, speaker=spk, key=key, emotion=(emo or "bình_thường").replace(" ", "_"), text=body,
+                                  listener=to))
             continue
         m = _TAG.match(line)
         if m:

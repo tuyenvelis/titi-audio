@@ -13,6 +13,10 @@
 <lint>
 {{LINT_REPORT}}
 </lint>
+- Bảng xưng hô (code tính từ cây gia phả bible.family):
+<kinship>
+{{KINSHIP_TABLE}}
+</kinship>
 - Tiêu đề đang thắng của kênh cùng ngách (chỉ tham chiếu cấu trúc, KHÔNG chép nguyên văn):
 <title_refs>
 {{TITLE_REFS}}
@@ -31,6 +35,8 @@ KIỂM TRA (mỗi mục đạt/không đạt, kèm số BEAT nếu lỗi)
 10. Đoạn kết: gọi lại hook, đóng L0, bài học ngắn, câu hỏi bình luận, câu nhãn?
 11. Shorts: mỗi đoạn SHORT tự đứng được, câu đầu gây sốc trong 2 giây, kết ở cao trào?
 12. Sáo ngữ cấm, câu quá dài, số chưa viết thành chữ.
+13. Gia phả & xưng hô: người nghe (chỉ nghe, không nhìn) có hình dung được ai bên nội, ai bên ngoại, ai là con ai, ai là dâu/rể
+    không? Danh xưng có đúng bảng xưng hô không? Lần đầu một người họ hàng xuất hiện có câu giới thiệu quan hệ không?
 
 XUẤT RA DUY NHẤT MỘT JSON:
 {

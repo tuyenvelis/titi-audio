@@ -1,0 +1,212 @@
+"""Cây gia phả → danh xưng (titi/kinship.py) và lint danh xưng/họ/tuổi/cấu trúc. Dữ liệu giả, không gọi LLM."""
+import copy
+import unittest
+
+from titi import config as C
+from titi.kinship import Family, family_md
+from titi.lint import lint
+from titi.script import parse, render_event
+
+CFG = C.load()
+
+
+def P(key, ten, gioi, tuoi, thu=""):
+    return {"key": key, "ho_ten": ten, "gioi": gioi, "tuoi": tuoi, **({"thu": thu} if thu else {})}
+
+
+FAMILY = {
+    "vung": "nam", "goi_bo_me": "ba/má", "goc_nhin": "ngôi thứ ba",
+    "persons": [
+        P("ông_Phúc", "Trịnh Văn Phúc", "nam", 70), P("bà_Hồng", "Phạm Thị Hồng", "nữ", 66),
+        P("Khải", "Trịnh Minh Khải", "nam", 45, "Hai"), P("Tâm", "Trịnh Minh Tâm", "nam", 40, "Ba"),
+        P("Hạnh", "Trịnh Thị Hạnh", "nữ", 38, "Tư"), P("Hoa", "Nguyễn Thị Hoa", "nữ", 37),
+        P("ông_Lộc", "Lê Văn Lộc", "nam", 72), P("bà_Thu", "Võ Thị Thu", "nữ", 68),
+        P("Quang", "Lê Minh Quang", "nam", 46, "Hai"), P("Mai", "Lê Thị Mai", "nữ", 43, "Ba"), P("Liên", "Lê Thị Liên", "nữ", 40, "Tư"),
+        P("Ngọc", "Đặng Thị Ngọc", "nữ", 44), P("Nam", "Lê Hoàng Nam", "nam", 22),
+        P("Vy", "Trịnh Hạ Vy", "nữ", 20, "Hai"),
+        P("ông_Dũng", "Đỗ Văn Dũng", "nam", 55), P("bà_Sen", "Cao Thị Sen", "nữ", 50),
+        P("Minh", "Đỗ Quốc Minh", "nam", 26), P("Thảo", "Đỗ Thu Thảo", "nữ", 19),
+    ],
+    "parents": [
+        {"con": "Khải", "bo": "ông_Phúc", "me": "bà_Hồng"}, {"con": "Tâm", "bo": "ông_Phúc", "me": "bà_Hồng"},
+        {"con": "Hạnh", "bo": "ông_Phúc", "me": "bà_Hồng"},
+        {"con": "Quang", "bo": "ông_Lộc", "me": "bà_Thu"}, {"con": "Mai", "bo": "ông_Lộc", "me": "bà_Thu"},
+        {"con": "Liên", "bo": "ông_Lộc", "me": "bà_Thu"},
+        {"con": "Vy", "bo": "Khải", "me": "Mai"}, {"con": "Nam", "bo": "Quang", "me": "Ngọc"},
+        {"con": "Minh", "bo": "ông_Dũng", "me": "bà_Sen"}, {"con": "Thảo", "bo": "ông_Dũng", "me": "bà_Sen"},
+    ],
+    "marriages": [{"chong": "ông_Phúc", "vo": "bà_Hồng"}, {"chong": "ông_Lộc", "vo": "bà_Thu"}, {"chong": "Khải", "vo": "Mai"},
+                  {"chong": "Tâm", "vo": "Hoa"}, {"chong": "Quang", "vo": "Ngọc"}, {"chong": "ông_Dũng", "vo": "bà_Sen"},
+                  {"chong": "Minh", "vo": "Vy"}],
+}
+
+
+def bible(fam=None, extra_chars=()):
+    fam = fam or FAMILY
+    chars = [{"key": p["key"], "name": p["ho_ten"], "age": p["tuoi"], "voice": "NỮ_trẻ" if p["gioi"] == "nữ" else "NAM_trẻ",
+              "appearance": "Vietnamese person, modern clothes, neat hair"} for p in fam["persons"]]
+    chars += [{"key": "Vy_10tuoi", "variant_of": "Vy", "age": 10, "appearance": "Vietnamese girl, 10, pigtails, school uniform"}]
+    chars += list(extra_chars)
+    return {"family": fam, "characters": chars}
+
+
+def kin_errors(body: str, b=None):
+    text = "[PART:1]\n[BEAT:1]\n[SCENE:villa_living]\n[SHOT: trung | Vy | Vy ngồi | ]\n" + body + "\n"
+    rep = lint(parse(text), CFG, b or bible(), index=1)
+    return [i for i in rep.issues if i.rule in ("danh_xưng", "gia_phả") and i.level == "error"]
+
+
+class Relations(unittest.TestCase):
+    def setUp(self):
+        self.f = Family.from_bible(bible())
+
+    def rel(self, x, y):
+        r = self.f.relation(x, y)
+        return (r.label, r.address, r.self_term, r.side) if r else None
+
+    def test_noi_ngoai(self):
+        f = self.rel
+        self.assertEqual(f("Vy", "ông_Phúc")[:2], ("ông nội", "ông"))
+        self.assertEqual(f("Vy", "bà_Thu")[:2], ("bà ngoại", "bà"))
+        self.assertEqual(f("Vy", "Tâm"), ("chú", "chú", "cháu", "nội"))          # em trai của bố
+        self.assertEqual(f("Vy", "Hoa")[:2], ("thiếm", "thiếm"))                  # vợ chú (miền Nam)
+        self.assertEqual(f("Vy", "Hạnh")[:2], ("cô", "cô"))                       # em gái của bố
+        self.assertEqual(f("Vy", "Quang"), ("cậu", "cậu", "cháu", "ngoại"))       # anh trai của mẹ
+        self.assertEqual(f("Vy", "Ngọc")[:2], ("mợ", "mợ"))
+        self.assertEqual(f("Vy", "Liên")[:2], ("dì", "dì"))
+        self.assertEqual(f("Vy", "Nam")[:2], ("anh họ (con cậu)", "anh"))
+        self.assertEqual(self.f.relation("Quang", "Vy").self_term, "cậu")        # cậu xưng "cậu" với cháu
+        self.assertEqual(f("Khải", "Tâm")[:2], ("em trai", "em"))
+
+    def test_in_laws(self):
+        f = self.rel
+        self.assertEqual(f("Vy", "bà_Sen"), ("mẹ chồng", "má", "con", "nhà chồng"))
+        self.assertEqual(f("Vy", "Thảo")[:2], ("em chồng", "em"))
+        self.assertEqual(f("bà_Sen", "Vy")[:2], ("con dâu", "con"))
+        self.assertEqual(f("Minh", "Quang")[:2], ("cậu (nhà vợ)", "cậu"))        # gọi theo cách vợ gọi
+        self.assertEqual(f("Mai", "Hoa")[:2], ("em (chị em dâu)", "em"))
+        self.assertEqual(f("Tâm", "Mai")[:2], ("chị dâu", "chị"))
+        self.assertEqual(f("Mai", "bà_Sen")[0], "sui gia")
+        self.assertIsNone(self.f.relation("Vy", "Vy_10tuoi"))                    # biến thể = cùng người
+
+    def test_bac_region(self):
+        fam = copy.deepcopy(FAMILY)
+        fam["vung"], fam["goi_bo_me"] = "bac", ""
+        f = Family.from_bible(bible(fam))
+        self.assertEqual(f.relation("Vy", "Hoa").address, "thím")
+        self.assertEqual(f.relation("Vy", "Khải").address, "bố")
+        self.assertEqual(f.relation("Mai", "bà_Sen").label, "thông gia")
+
+    def test_family_md(self):
+        md = family_md(bible(), "thử")
+        self.assertIn("Trịnh Văn Phúc [ông_Phúc]", md)
+        self.assertIn("| Vy | Quang | cậu | cậu | cháu |", md)
+        self.assertIn("- Đạt", md)
+
+
+class TreeChecks(unittest.TestCase):
+    def errs(self, fam, extra=()):
+        return Family.from_bible(bible(fam, extra)).check((CFG.pipeline["rules"].get("kinship") or {}),
+                                                          [c["key"] for c in bible(fam, extra)["characters"]])
+
+    def test_clean(self):
+        self.assertEqual(self.errs(FAMILY), [])
+
+    def test_mother_in_law_takes_husband_surname(self):
+        fam = copy.deepcopy(FAMILY)
+        next(p for p in fam["persons"] if p["key"] == "bà_Sen")["ho_ten"] = "Đỗ Thị Sen"
+        self.assertTrue(any("bà_Sen" in e and "giữ họ khai sinh" in e for e in self.errs(fam)))
+
+    def test_child_surname_and_ages(self):
+        fam = copy.deepcopy(FAMILY)
+        next(p for p in fam["persons"] if p["key"] == "Nam")["ho_ten"] = "Trịnh Hoàng Nam"   # con cậu mà mang họ nội
+        next(p for p in fam["persons"] if p["key"] == "Vy")["tuoi"] = 33                     # mẹ chỉ hơn 10 tuổi
+        fam["marriages"].append({"chong": "ông_Dũng", "vo": "Thảo"})                          # chênh 36, không lý do
+        e = " | ".join(self.errs(fam))
+        self.assertIn("'Nam' họ Trịnh khác họ bố", e)
+        self.assertIn("chỉ hơn con 'Vy'", e)
+        self.assertIn("chênh 36 tuổi", e)
+
+    def test_structure(self):
+        fam = copy.deepcopy(FAMILY)
+        fam["parents"].append({"con": "ông_Phúc", "bo": "Khải"})                              # tổ tiên của chính mình
+        fam["parents"].append({"con": "Vy", "bo": "Tâm"})                                     # hai bố
+        e = " | ".join(self.errs(fam, [{"key": "Như_Yên", "appearance": "x y z w v u"}]))
+        self.assertIn("tổ tiên của chính mình", e)
+        self.assertIn("có hai bố", e)
+        self.assertIn("'Như_Yên' không có trong cây", e)
+
+    def test_thu_and_double(self):
+        fam = copy.deepcopy(FAMILY)
+        next(p for p in fam["persons"] if p["key"] == "Tâm")["thu"] = "Hai"
+        self.assertTrue(any("thứ trùng" in x for x in self.errs(fam)))
+        fam = copy.deepcopy(FAMILY)
+        fam["parents"].append({"con": "Mai", "bo": "ông_Lộc", "me": "bà_Hồng"})              # bà nội cũng là bà ngoại
+        self.assertTrue(any("vừa là họ nội vừa là họ ngoại" in x or "hai mẹ" in x for x in self.errs(fam)))
+
+
+class ScriptTerms(unittest.TestCase):
+    def test_listener_syntax(self):
+        sc = parse("[NỮ:Vy|khóc @Quang] Cậu ơi.\n[NỮ:Vy @Quang] Cậu.\n")
+        self.assertFalse(sc.errors)
+        e = sc.events[0]
+        self.assertEqual((e.key, e.emotion, e.listener, e.text), ("Vy", "khóc", "Quang", "Cậu ơi."))
+        self.assertEqual(render_event(e), "[NỮ:Vy|khóc @Quang] Cậu ơi.")
+        self.assertEqual(sc.events[1].emotion, "bình_thường")
+
+    def test_wrong_terms(self):
+        for line in ("[NỮ:Vy|bình_thường] Cậu Tâm ơi, con về rồi.",        # chú ↔ cậu
+                     "[NỮ:Vy|bình_thường] Thiếm Ngọc khỏe không?",          # mợ ↔ thiếm
+                     "[NỮ:Vy|bình_thường] Dì Hạnh đợi con với.",            # cô ↔ dì
+                     "[NỮ:Vy|bình_thường] Bác Quang ngồi đi.",              # cậu (anh của mẹ) ↔ bác
+                     "[NỮ:Vy|bình_thường] Chú Hai tới rồi.",                # thứ Hai bên ngoại là cậu
+                     "[NỮ:Vy|bình_thường] Bác Tâm uống trà.",               # Tâm nhỏ hơn bố → chú
+                     "[NỮ:Vy|bình_thường] Cậu Phong đâu rồi?",              # người ngoài cây
+                     "[NỮ:Vy|bình_thường] Cậu ơi, con xin lỗi.",            # danh xưng trần, thiếu @
+                     "[NỮ:Vy|bình_thường @Tâm] Cậu ơi, con xin lỗi.",       # người nghe là chú
+                     "[DẪN] Cậu bước vào, mặt lạnh tanh."):                 # dẫn ngôi thứ ba, danh xưng trần
+            with self.subTest(line=line):
+                self.assertTrue(kin_errors(line), line)
+
+    def test_right_terms(self):
+        body = "\n".join([
+            "[NỮ:Vy|bình_thường] Chú Tâm ơi, con về rồi.", "[NỮ:Vy|bình_thường] Mợ Ngọc khỏe không?",
+            "[NỮ:Vy|bình_thường] Cô Hạnh đợi con với.", "[NỮ:Vy|bình_thường] Cậu Hai tới rồi.",
+            "[NỮ:Vy|bình_thường @Quang] Cậu ơi, con xin lỗi.", "[NAM:Quang|bình_thường @Vy] Cậu không giận con đâu.",
+            "[DẪN] Cậu Quang bước vào, mặt lạnh tanh.", "[DẪN] Cậu của Vy không nói gì.",
+            "[DẪN] Cô ấy quay đi. Bác sĩ gật đầu. Chú ý: cô gái nhỏ vẫn đứng đó.",
+            "[NỮ:Vy|bình_thường @bà_Sen] Má ơi, con mời má ăn cơm.",
+        ])
+        self.assertEqual([str(i) for i in kin_errors(body)], [])
+
+    def test_first_person_narration(self):
+        fam = copy.deepcopy(FAMILY)
+        fam["goc_nhin"] = "ngôi thứ nhất:Vy"
+        self.assertEqual(kin_errors("[DẪN] Cậu bước vào, mặt lạnh tanh.", bible(fam)), [])
+        self.assertTrue(kin_errors("[DẪN] Bác Quang bước vào.", bible(fam)))
+
+    def test_child_shot_adult_face(self):
+        text = "[PART:1]\n[BEAT:1]\n[SCENE:villa_living]\n[SHOT: toàn | Vy | Cô bé đạp xe trên đường đất | ]\n[DẪN] x.\n"
+        rep = lint(parse(text), CFG, bible(), index=1)
+        self.assertTrue(any(i.rule == "shot_tuổi" for i in rep.errors))
+        text = text.replace("| Vy |", "| Vy_10tuoi |")
+        self.assertFalse(any(i.rule == "shot_tuổi" for i in lint(parse(text), CFG, bible(), index=1).errors))
+
+
+class RemakeHooks(unittest.TestCase):
+    def test_family_required_and_checked(self):
+        from titi import remake
+        with self.assertRaises(AssertionError):
+            remake._family_ok(CFG, {"characters": []})
+        b = bible(extra_chars=[{"key": "Như_Yên", "appearance": "x y z w v u"}])
+        with self.assertRaises(AssertionError) as cm:
+            remake._family_ok(CFG, b)
+        self.assertIn("Như_Yên", str(cm.exception))
+        remake._family_ok(CFG, bible())
+        tab = remake.kinship_table(bible(), ["Vy", "Quang"])
+        self.assertIn('Vy gọi "cậu", xưng "cháu"', tab)
+        self.assertIn("ngôi thứ ba", tab)
+
+
+if __name__ == "__main__":
+    unittest.main()

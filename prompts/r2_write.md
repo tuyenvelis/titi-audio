@@ -11,14 +11,19 @@
 <tail>
 {{PREVIOUS_TAIL}}
 </tail>
-- Độ dài phần này: khoảng {{TARGET_SYLLABLES}} âm tiết
+- Độ dài phần được viết (các nhịp được giao): {{TARGET_SYLLABLES}} âm tiết lời nói (BẮT BUỘC trong ±15%: tổng âm tiết của mọi câu [DẪN]/[NAM]/[NỮ])
 - Mã ENV hợp lệ: {{ENV_CODES}}
 - Mã SFX hợp lệ: {{SFX_CODES}}
 - Mã SCENE hợp lệ: {{SCENE_CODES}}
 - Cảm xúc hợp lệ: {{EMOTIONS}}
+- BẢNG XƯNG HÔ (code tính từ cây gia phả — dùng ĐÚNG, không tự đặt danh xưng khác):
+<kinship>
+{{KINSHIP_TABLE}}
+</kinship>
 
 LUẬT VIẾT
-1. Chỉ viết các nhịp được giao, đúng sự kiện trong bible. Không thêm nhân vật mới. Khóa nhân vật dùng đúng "key" trong bible.
+1. Chỉ viết các nhịp được giao, đúng sự kiện trong bible. CẤM thêm nhân vật ngoài bible.characters — cả trong thoại lẫn
+   trong SHOT (không tả "ông X", "cậu Y" nào không có trong bible). Khóa nhân vật dùng đúng "key" trong bible.
 2. Mỗi nhịp nối nhịp trước bằng quan hệ nhân quả ("nhưng", "vì vậy") — có thể ngầm.
 3. Thoại chiếm 40–60%. Không đoạn DẪN nào dài quá khoảng 90 giây liền mà không có thoại.
 4. Câu DẪN tối đa khoảng 35 âm tiết; câu thoại tối đa khoảng 25 âm tiết. Câu dài phải tách thành nhiều dòng.
@@ -36,18 +41,30 @@ LUẬT VIẾT
     nhân vật mới xuất hiện, cú lật / tiết lộ, đồ vật then chốt hiện ra, đỉnh cảm xúc, đổi địa điểm hoặc mốc thời gian.
     Không quá 90 giây không có SHOT (chèn theo diễn biến nhỏ, không cắt bừa); hai SHOT không gần nhau dưới 8 giây.
     Mô tả SHOT bằng tiếng Việt: ai, đang làm gì, biểu cảm, góc máy, đồ vật nổi bật. Không chữ, không biển hiệu đọc được.
+13. SHOT NHẤT QUÁN (lint chặn):
+    - Ai được tả trong mô tả SHOT thì key của người đó PHẢI có trong cột nhân vật; cột "-" thì mô tả KHÔNG có người nào
+      (chỉ đồ vật, cảnh). Người chỉ là đám đông chung ("họ hàng", "khách") thì được, nhưng không tả người cụ thể ngoài bible.
+    - Hồi tưởng tuổi nhỏ: gắn đúng BIẾN THỂ TUỔI có trong bible (key có "variant_of", vd "Vy_10tuoi"), KHÔNG gắn key người lớn
+      cho cô bé/cậu bé. Bible không có biến thể thì tả người lớn đang nhớ lại hoặc tả đồ vật kỷ niệm.
+14. VIỆT NAM HIỆN ĐẠI trong SHOT: đồ vật, món ăn, trang phục, kiến trúc Việt hôm nay. CẤM: {{VN_BANNED}}.
+    Bàn thờ ghi "bàn thờ gia tiên có ảnh thờ, hương, hoa quả". Tránh tả sẹo, vết bỏng, vết thương, mặt tái nhợt.
+15. DANH XƯNG (lint chặn): X gọi Y và X xưng đúng như bảng xưng hô. Danh xưng họ hàng kèm tên hoặc thứ ("cậu Quang", "dì Út")
+    phải khớp bảng. Câu thoại có danh xưng họ hàng KHÔNG kèm tên ("Cậu ơi", "Má ơi", "dì thương con") → BẮT BUỘC ghi người nghe
+    trong tag: [NỮ:Lan|khóc @bà_Hồng]. Lời dẫn ngôi thứ ba luôn kèm tên ("cậu Quang") hoặc "cậu của Vy", không dùng "cậu" trần;
+    lời dẫn ngôi thứ nhất dùng danh xưng theo góc nhìn người kể. Người lạ gọi lịch sự "cô/chú/bác + tên" theo tuổi.
 
 CÚ PHÁP TAG (bắt buộc đúng 100%, mỗi tag hoặc lời nói trên một dòng riêng)
 [PART:n]  [BEAT:n]  [SCENE:mã_cảnh]  [ENV:mã]  [NL:CAO|VỪA|TRẦM|TĂNG]
 [DẪN] lời dẫn
 [NAM:key|cảm_xúc] lời thoại
 [NỮ:key|cảm_xúc] lời thoại
+[NỮ:key|cảm_xúc @key_người_nghe] lời thoại có danh xưng không kèm tên (người nghe không được đọc thành tiếng)
 [SFX:mã]  (ở khoảng nghỉ)   [NGẮT:giây] (0.5–2, trước cú lật)   [IM_LẶNG:giây] (1–3, cả nền cũng lặng)
 [LOOP_OPEN:Lx] ngay sau câu mở vòng · [LOOP_CLOSE:Lx] ngay sau câu đóng vòng
 [REHOOK] ngay trước câu re-hook · [AD_BREAK] ở điểm chuyển cảnh được đánh dấu
 [SHORT_START:k] … [SHORT_END:k] bao quanh đoạn ứng viên Shorts (40–60 giây hoặc 10–15 giây)
-[SHOT: góc | nhân vật | mô tả | đồ vật]  góc = cận / trung / toàn; nhân vật = key trong bible, cách nhau dấu phẩy, "-" nếu không có
-                                          người; đồ vật có thể bỏ trống. Khung hình kéo dài tới SHOT kế tiếp.
+[SHOT: góc | nhân vật | mô tả | đồ vật]  góc = cận / trung / toàn; nhân vật = key trong bible (kể cả key biến thể tuổi), cách nhau
+                                          dấu phẩy, "-" nếu không có người; đồ vật có thể bỏ trống. Khung hình kéo dài tới SHOT kế tiếp.
 
 Ví dụ:
 [BEAT:7]

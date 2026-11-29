@@ -168,7 +168,8 @@ def comfy_generate(cfg: Config, prompt: str, out: Path, w: int, h: int, seed: in
     if not wf_path.exists():
         raise TitiError(f"Chưa có workflow ComfyUI ở {wf_path} (xem docs/VISUAL.md)")
     gw, gh = gen_size(w, h, int(C.get("base_pixels", 1024 * 1024)))
-    wf = fill_workflow(wf_path, {"PROMPT": prompt, "NEG": cfg.characters.get("negative_prompt", ""), "SEED": seed,
+    from .shots import negative_prompt   # negative chung (config/vn_guard.yaml): chữ, Trung/Nhật/cổ trang, chống "ma quỷ"
+    wf = fill_workflow(wf_path, {"PROMPT": prompt, "NEG": negative_prompt(cfg), "SEED": seed,
                                  "W": w, "H": h, "GW": gw, "GH": gh})
     return comfy_run(cfg, wf, out, ("images",))
 
@@ -179,26 +180,33 @@ EMO_EN = {"bình_thường": "neutral calm expression", "giận": "angry furious
 
 
 def _style(cfg: Config, extra: str) -> str:
-    """Phong cách đứng ĐẦU prompt (SDXL coi trọng từ đầu câu) — giữ một phong cách cho cả nền lẫn chân dung."""
-    return f"{cfg.characters['style_prompt']}, {extra}"
+    """Phong cách đứng ĐẦU prompt (SDXL coi trọng từ đầu câu) — chất liệu theo preset đang chọn (shots.style_text);
+    cuối prompt luôn có bối cảnh Việt Nam hiện đại (config/vn_guard.yaml)."""
+    from .shots import _vn, guard, scrub_en, style_text
+    return f"{style_text(cfg)}, {scrub_en(_vn(extra))}, {guard().get('context_en', '')}"
 
 
 def bg_prompt(cfg: Config, scene: str) -> str:
     sc = cfg.scenes["scenes"].get(scene)
     if not sc:
         raise TitiError(f"Mã cảnh '{scene}' không có trong scenes.yaml")
-    return _style(cfg, f"{sc['prompt']}, wide establishing shot, no people in foreground")
+    from .shots import vn_anchors
+    anchors = ", ".join(vn_anchors(cfg, scene, 0, "", n=3))
+    return _style(cfg, f"{sc['prompt']}, {anchors}, wide establishing shot, no people in foreground")
 
 
 def portrait_prompt(cfg: Config, archetype: str, emotion: str) -> str:
     a = cfg.characters["archetypes"].get(archetype)
     if not a:
         raise TitiError(f"Nguyên mẫu '{archetype}' không có trong characters.yaml")
-    return _style(cfg, f"portrait of {a['prompt']}, {EMO_EN.get(emotion, emotion)}, head and shoulders, plain dark background")
+    from .shots import guard
+    return _style(cfg, f"portrait of {a['prompt']}, {guard().get('people_en', '')}, {EMO_EN.get(emotion, emotion)}, "
+                       "head and shoulders, plain dark background")
 
 
 def thumb_prompt(cfg: Config, scene_text: str) -> str:
-    return _style(cfg, f"{scene_text}, dramatic composition, strong facial emotion")
+    from .shots import guard
+    return _style(cfg, f"{scene_text}, {guard().get('people_en', '')}, dramatic composition, strong facial emotion")
 
 
 def gen_backgrounds(cfg: Config, scene: str, n: int) -> list[Path]:
