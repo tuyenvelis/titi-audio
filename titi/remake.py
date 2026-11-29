@@ -1,4 +1,8 @@
-"""REMAKE 3 giai đoạn (prompts/r1_bible.md, r2_write.md, r3_qa.md) và vòng tự sửa trước DUYỆT 1."""
+"""REMAKE 3 giai đoạn (prompts/r1_bible.md, r2_write.md, r3_qa.md) và vòng tự sửa trước DUYỆT 1.
+
+Chạy tiếp được: bible.json, từng phần R2 (remake/part_XX.txt), kết quả R3 (qa_llm.json + remake/progress.json) được lưu
+ngay sau mỗi lần gọi LLM. Hết hạn mức giữa chừng → chạy lại `titi remake N` là đi tiếp từ chỗ dừng, không gọi lại phần đã có.
+"""
 from __future__ import annotations
 
 import json
@@ -9,7 +13,7 @@ from .lint import lint
 from .project import Registry, Story
 from .script import parse, replace_beats
 from .textnorm import read_int
-from .util import ROOT, TitiError, log, read_text, write_json, write_text
+from .util import ROOT, TitiError, log, read_json, read_text, sha1, write_json, write_text
 
 ENERGY = {"CAO", "VỪA", "TRẦM", "TĂNG"}
 
@@ -87,9 +91,18 @@ def _clean(txt: str) -> str:
     return "\n".join(lines).strip() + "\n"
 
 
+def part_file(st: Story, n: int):
+    return st.p("remake", f"part_{int(n):02d}.txt")
+
+
 def run_write(cfg: Config, st: Story, b: dict) -> str:
     out = ""
     for part in b["parts"]:
+        f = part_file(st, part["part"])
+        if f.exists() and f.read_text(encoding="utf-8").strip():
+            log(f"R2 · phần {part['part']}/{len(b['parts'])}: đã có ({f.name}), bỏ qua")
+            out += read_text(f)
+            continue
         tail = "\n".join(out.strip().splitlines()[-15:])
         log(f"R2 · phần {part['part']}/{len(b['parts'])} (nhịp {part['beats'][0]}–{part['beats'][-1]}) …")
         txt = _clean(llm.complete(cfg, _part_prompt(cfg, st, b, part, tail)))
@@ -98,6 +111,7 @@ def run_write(cfg: Config, st: Story, b: dict) -> str:
             errs = "; ".join(f"dòng {e.lineno}: {e.message}" for e in sc.errors[:10])
             log(f"  sai cú pháp ({len(sc.errors)}), viết lại phần này")
             txt = _clean(llm.complete(cfg, _part_prompt(cfg, st, b, part, tail) + f"\n\nBẢN TRƯỚC SAI CÚ PHÁP: {errs}"))
+        write_text(f, txt)   # lưu ngay: hết hạn mức ở phần sau thì phần này không mất
         out += txt
     write_text(st.p("script.txt"), out)
     return out
@@ -112,9 +126,15 @@ def run_qa(cfg: Config, st: Story, b: dict, script_text: str) -> tuple[dict, dic
         _tpl("r3_qa"), COMMON=_common(cfg), BIBLE_JSON=json.dumps(b, ensure_ascii=False), FULL_SCRIPT=script_text,
         LINT_REPORT=rep.text(), LABEL_FORMAT=cfg.channel["title"]["label_format"].format(n=st.index),
     )
+    h = sha1(script_text, json.dumps(b, ensure_ascii=False, sort_keys=True))
+    prog = read_json(st.p("remake", "progress.json"), default={}) or {}
+    if prog.get("qa_for") == h and st.p("qa_llm.json").exists():
+        log("R3 · QA: đã có cho bản kịch bản này, dùng lại")
+        return rep.to_dict(), read_json(st.p("qa_llm.json"))
     log("R3 · QA …")
     qa = llm.complete_json(cfg, prompt, validate=lambda d: (d["pass"], d["issues"], d["title_options"]), temperature=0.3)
     write_json(st.p("qa_llm.json"), qa)
+    write_json(st.p("remake", "progress.json"), {**prog, "qa_for": h})
     return rep.to_dict(), qa
 
 
@@ -135,14 +155,45 @@ def run_fix(cfg: Config, st: Story, b: dict, script_text: str, qa: dict, lint_re
         note = "\n\nCHỈ VIẾT LẠI các nhịp " + ", ".join(map(str, ns)) + " (mỗi nhịp mở đầu bằng [BEAT:n]), sửa theo:\n" + "\n".join(notes)
         new = _clean(llm.complete(cfg, _part_prompt(cfg, st, b, part, "", beats=ns, fix_note=note)))
         script_text = replace_beats(script_text, new)
-    write_text(st.p("script.txt"), script_text)
+        write_text(st.p("script.txt"), script_text)   # lưu ngay sau mỗi phần sửa
     return script_text
 
 
-def remake(cfg: Config, st: Story, *, from_step: str = "bible") -> dict:
+def reset_from(st: Story, from_step: str) -> None:
+    """Xóa tiến độ từ bước `from_step` trở đi (auto = giữ hết, đi tiếp từ chỗ dừng)."""
+    drop: list = []
+    if from_step == "bible":
+        drop = [st.p("bible.json"), st.p("script.txt"), st.p("qa_llm.json"), st.p("remake")]
+    elif from_step == "write":
+        drop = [st.p("script.txt"), st.p("qa_llm.json"), st.p("remake")]
+    elif from_step == "qa":
+        drop = [st.p("qa_llm.json"), st.p("remake", "progress.json")]
+    for f in drop:
+        if f.is_dir():
+            import shutil
+            shutil.rmtree(f)
+        else:
+            f.unlink(missing_ok=True)
+
+
+def remake(cfg: Config, st: Story, *, from_step: str = "auto") -> dict:
     st.require("remake")
-    b = run_bible(cfg, st) if from_step == "bible" or not st.p("bible.json").exists() else st.bible()
-    text = run_write(cfg, st, b) if from_step in ("bible", "write") or not st.p("script.txt").exists() else read_text(st.p("script.txt"))
+    try:
+        return _remake(cfg, st, from_step)
+    except llm.LLMQuotaError as e:
+        done = sorted(p.name for p in st.p("remake").glob("part_*.txt")) if st.p("remake").exists() else []
+        saved = ["bible.json"] * st.p("bible.json").exists() + done + ["qa_llm.json"] * st.p("qa_llm.json").exists()
+        when = f"sau {e.reset_at}" if e.reset_at else "sau"
+        raise llm.LLMQuotaError(f"{e}\n⏸ Hết hạn mức — đã lưu: {', '.join(saved) or '(chưa có gì)'}. "
+                                f"Chạy lại {when} bằng `titi remake {st.index}` (đi tiếp từ chỗ dừng).", e.reset_at) from None
+
+
+def _remake(cfg: Config, st: Story, from_step: str) -> dict:
+    reset_from(st, from_step)
+    b = st.bible() if st.p("bible.json").exists() else run_bible(cfg, st)
+    prog = read_json(st.p("remake", "progress.json"), default={}) or {}
+    text = read_text(st.p("script.txt")) if st.p("script.txt").exists() and prog.get("write_done") else run_write(cfg, st, b)
+    write_json(st.p("remake", "progress.json"), {**(read_json(st.p("remake", "progress.json"), default={}) or {}), "write_done": True})
     lint_rep, qa = run_qa(cfg, st, b, text)
     for rnd in range(int(cfg.pipeline["remake"]["max_fix_rounds"])):
         if qa.get("pass") and lint_rep["ok"]:

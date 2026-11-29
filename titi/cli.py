@@ -153,7 +153,7 @@ def cmd_run(cfg, a):
     """Chạy tiếp các bước còn thiếu cho tới điểm duyệt kế tiếp."""
     st = _story(cfg, a.id)
     if not st.done("remake"):
-        cmd_remake(cfg, argparse.Namespace(id=a.id, from_step="bible"))
+        cmd_remake(cfg, argparse.Namespace(id=a.id, from_step="auto"))
         log(f"→ dừng ở DUYỆT 1: đọc script.txt, qa_llm.json rồi `titi approve {st.index} 1`")
         return
     if not st.done("gate1"):
@@ -252,6 +252,32 @@ def cmd_assets(cfg, a):
             AS.gen_portraits(cfg, ar, a.n)
 
 
+def _doctor_llm(cfg) -> list[tuple[str, bool | None, str]]:
+    """LLM: claude_code → lệnh `claude` chạy được + đã đăng nhập (`claude auth status`, không tốn hạn mức).
+    anthropic/openai_compat → chỉ kiểm có key (không đọc nội dung .env)."""
+    import json
+    import os
+    import subprocess
+    L = cfg.pipeline["llm"]
+    if L["provider"] != "claude_code":
+        env_ok = (ROOT / ".env").exists() or bool(os.environ.get(L.get("api_key_env") or "ANTHROPIC_API_KEY"))
+        return [(f"LLM {L['provider']}: .env / key (chỉ kiểm có file)", env_ok, "tạo .env ở gốc repo — cần cho remake/go")]
+    from .llm import claude_bin
+    exe = claude_bin(cfg)
+    if not exe:
+        return [("LLM claude_code: không thấy lệnh `claude`", False, "cài Claude Code hoặc đặt llm.claude_bin (README)")]
+    try:
+        v = subprocess.run([exe, "--version"], capture_output=True, text=True, timeout=30).stdout.strip()
+        st = json.loads(subprocess.run([exe, "auth", "status"], capture_output=True, text=True, timeout=30).stdout or "{}")
+    except Exception as e:  # noqa: BLE001
+        return [(f"LLM claude_code: `{exe}` không chạy được ({e})", False, "kiểm tra llm.claude_bin")]
+    out = [(f"LLM claude_code: {v or exe}", True, "")]
+    ok = bool(st.get("loggedIn"))
+    out.append((f"Claude Code đăng nhập: {st.get('authMethod', '?') if ok else 'chưa'}", ok,
+                f"chạy \"{exe}\" rồi gõ /login (README bước 5) — cần cho remake/go"))
+    return out
+
+
 def _doctor_runtime(cfg) -> list[tuple[str, bool | None, str]]:
     """GPU, model Whisper, trình duyệt dựng hình, ComfyUI, file bí mật (chỉ kiểm có file, không đọc). None = chỉ thông tin."""
     import json
@@ -298,8 +324,7 @@ def _doctor_runtime(cfg) -> list[tuple[str, bool | None, str]]:
                 out.append((f"model ComfyUI: {n}", n in ckpts, f"có: {', '.join(ckpts) or '(trống)'}"))
     except Exception:  # noqa: BLE001
         out.append((f"ComfyUI không chạy ở {C['url']}", False, "chạy start_comfy.bat (chỉ cần khi sinh ảnh/thumbnail)"))
-    env_ok = (ROOT / ".env").exists() or bool(os.environ.get(cfg.pipeline["llm"].get("api_key_env", "ANTHROPIC_API_KEY")))
-    out.append((".env / key LLM (chỉ kiểm có file)", env_ok, "tạo .env ở gốc repo (README bước 5) — cần cho remake/go"))
+    out += _doctor_llm(cfg)
     ck = Path(os.path.expanduser(cfg.pipeline["bilibili"]["cookie_file"]))
     out.append((f"cookie Bilibili {'có' if ck.exists() else 'chưa có'} ({ck})", None, "" if ck.exists() else "cần để lấy phụ đề AI (README)"))
     return out
@@ -351,7 +376,7 @@ def main(argv=None):
     s = sp.add_parser("scout", help="chấm điểm độ win link Bilibili (nhiều link → xếp hạng)"); s.add_argument("links", nargs="+"); s.set_defaults(fn=cmd_scout)
     s = sp.add_parser("go", help="chấm điểm → tạo truyện → lấy phụ đề → remake (dừng ở DUYỆT 1)"); s.add_argument("link"); s.add_argument("--title"); s.add_argument("--yes", action="store_true", help="làm cả khi điểm ở mức cân nhắc"); s.add_argument("--force", action="store_true"); s.set_defaults(fn=cmd_go)
     s = sp.add_parser("ingest", help="lấy truyện gốc từ link Bilibili hoặc file text"); s.add_argument("id"); s.add_argument("source"); s.set_defaults(fn=cmd_ingest)
-    s = sp.add_parser("remake", help="R1 bible → R2 viết → R3 QA + tự sửa"); s.add_argument("id"); s.add_argument("--from", dest="from_step", choices=["bible", "write", "qa"], default="bible"); s.set_defaults(fn=cmd_remake)
+    s = sp.add_parser("remake", help="R1 bible → R2 viết → R3 QA + tự sửa"); s.add_argument("id"); s.add_argument("--from", dest="from_step", choices=["auto", "bible", "write", "qa"], default="auto", help="auto = đi tiếp từ chỗ dừng; bible|write|qa = làm lại từ bước đó"); s.set_defaults(fn=cmd_remake)
     s = sp.add_parser("lint", help="kiểm tra kịch bản (không gọi LLM)"); s.add_argument("id"); s.set_defaults(fn=cmd_lint)
     s = sp.add_parser("approve", help="duyệt (1: kịch bản, 2: thành phẩm)"); s.add_argument("id"); s.add_argument("gate", choices=["1", "2"]); s.add_argument("--note"); s.add_argument("--force", action="store_true"); s.set_defaults(fn=cmd_approve)
     s = sp.add_parser("voice", help="đọc giọng từng câu (VieNeu)"); s.add_argument("id"); s.add_argument("--flagged", action="store_true", help="chỉ đọc lại câu nghi lỗi"); s.set_defaults(fn=cmd_voice)

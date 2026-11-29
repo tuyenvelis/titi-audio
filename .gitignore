@@ -19,3 +19,4 @@ assets/visual/usage_log.json
 *.egg-info/
 samples/
 assets/sfx/**/sources.json
+data/scout_log.json

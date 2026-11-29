@@ -1,15 +1,22 @@
-"""Gọi LLM: Anthropic Messages API hoặc API kiểu OpenAI (LLM chạy trên máy: vLLM, Ollama, LM Studio).
+"""Gọi LLM. Mặc định: Claude Code (`claude -p`, dùng gói Claude đã đăng nhập, không cần API key).
+Dự phòng: Anthropic Messages API hoặc API kiểu OpenAI (LLM chạy trên máy: vLLM, Ollama, LM Studio).
 
-Chỉ dùng thư viện chuẩn (urllib). Key lấy từ biến môi trường hoặc file .env ở gốc repo (đã gitignore), không bao giờ ghi ra file.
+Chỉ dùng thư viện chuẩn. Provider API (dự phòng): key lấy từ biến môi trường hoặc file .env ở gốc repo (đã gitignore),
+không bao giờ ghi ra file. Hết hạn mức gói Claude → LLMQuotaError (remake đã lưu tiến độ, chạy lại sau là đi tiếp).
 """
 from __future__ import annotations
 
 import json
 import os
 import re
+import shutil
+import subprocess
+import tempfile
 import time
 import urllib.error
 import urllib.request
+from datetime import datetime
+from pathlib import Path
 
 from .config import Config
 from .util import ROOT, TitiError, log
@@ -51,10 +58,124 @@ def _post(url: str, body: dict, headers: dict, timeout: int = 600) -> dict:
     raise TitiError("LLM không trả lời")
 
 
+# ---------------- Claude Code (`claude -p`) ----------------
+class LLMQuotaError(TitiError):
+    """Hết hạn mức gói Claude (hoặc lỗi tạm thời kéo dài): dừng sạch, tiến độ đã lưu, chạy lại sau."""
+
+    def __init__(self, msg: str, reset_at: str = ""):
+        super().__init__(msg)
+        self.reset_at = reset_at
+
+
+CC_SYSTEM = ("Bạn là biên kịch truyện audio tiếng Việt. Chỉ trả lời bằng văn bản theo đúng yêu cầu trong tin nhắn; "
+             "không dùng công cụ, không hỏi lại, không giải thích thêm.")
+_QUOTA = re.compile(r"usage limit|limit reached|hit your (?:usage |session |weekly )?limit|out of (?:extra )?usage|"
+                    r"rate[_ ]limit|quota|credit balance is too low", re.I)
+_TRANSIENT = re.compile(r"overloaded|api error: ?5\d\d|internal server error|timed? ?out|connection (?:error|reset)|"
+                        r"\b(?:500|502|503|504|529)\b", re.I)
+_LOGIN = re.compile(r"not logged in|please run /login|invalid api key|oauth token (?:has )?expired|authentication", re.I)
+
+
+def _ver_key(p: Path) -> tuple:
+    for part in reversed(p.parts):
+        if re.fullmatch(r"\d+(?:\.\d+)+", part):
+            return tuple(int(x) for x in part.split("."))
+    return ()
+
+
+def claude_bin(cfg: Config) -> str | None:
+    """llm.claude_bin → lệnh `claude` trên PATH → bản Claude Code đi kèm app Claude Desktop (mới nhất)."""
+    b = (cfg.pipeline["llm"].get("claude_bin") or "").strip()
+    if b:
+        return b if Path(b).exists() or shutil.which(b) else None
+    w = shutil.which("claude")
+    if w:
+        return w
+    base = Path(os.environ.get("LOCALAPPDATA", "")) / "Claude-Data"
+    cands = sorted(base.glob("*/claude-code/*/*/claude.exe"), key=_ver_key) if base.exists() else []
+    return str(cands[-1]) if cands else None
+
+
+def quota_reset(text: str) -> str:
+    """Giờ hết hạn mức nếu thông báo có ("…|1764412800" hoặc "resets 3pm …")."""
+    m = re.search(r"\|(\d{10})\b", text)
+    if m:
+        return datetime.fromtimestamp(int(m.group(1))).strftime("%H:%M %d/%m")
+    m = re.search(r"resets? (?:at )?([^.\n·|]{1,40})", text, re.I)
+    return m.group(1).strip() if m else ""
+
+
+def classify_cc(res: dict | None, stdout: str, stderr: str) -> tuple[str, str]:
+    """Kết quả `claude -p --output-format json` → (loại, nội dung). loại: ok | quota | transient | login | error."""
+    if res is None:
+        blob = (stdout + "\n" + stderr).strip()
+        for kind, rx in (("login", _LOGIN), ("quota", _QUOTA), ("transient", _TRANSIENT)):
+            if rx.search(blob):
+                return kind, blob[-500:]
+        return "error", blob[-500:] or "claude không trả gì"
+    text = str(res.get("result") or "")
+    status = res.get("api_error_status")
+    if not res.get("is_error") and res.get("terminal_reason") not in ("api_error",):
+        return "ok", text
+    if _LOGIN.search(text):
+        return "login", text
+    if status == 429 or _QUOTA.search(text):
+        return "quota", text
+    if status in (500, 502, 503, 504, 529) or _TRANSIENT.search(text):
+        return "transient", text
+    return "error", text or json.dumps(res, ensure_ascii=False)[:500]
+
+
+def _claude_code(cfg: Config, prompt: str, system: str) -> str:
+    L = cfg.pipeline["llm"]
+    exe = claude_bin(cfg)
+    if not exe:
+        raise TitiError("Không tìm thấy lệnh `claude` (Claude Code). Cài Claude Code hoặc đặt llm.claude_bin — xem README.")
+    cmd = [exe, "-p", "--output-format", "json", "--tools", "", "--strict-mcp-config", "--disable-slash-commands",
+           "--no-session-persistence", "--system-prompt", system or CC_SYSTEM]
+    if L.get("model"):
+        cmd += ["--model", str(L["model"])]
+    cwd = Path(tempfile.gettempdir()) / "titi-llm"   # ngoài repo: không nạp CLAUDE.md, không đụng file dự án
+    cwd.mkdir(exist_ok=True)
+    tries = int(L.get("retries", 6))
+    for attempt in range(tries + 1):
+        try:
+            r = subprocess.run(cmd, input=prompt.encode("utf-8"), capture_output=True, cwd=cwd,
+                               timeout=int(L.get("timeout_s", 1200)))
+            out, err = r.stdout.decode("utf-8", "replace"), r.stderr.decode("utf-8", "replace")
+        except subprocess.TimeoutExpired:
+            out, err = "", "timed out"
+        try:
+            res = json.loads(out) if out.strip() else None
+        except json.JSONDecodeError:
+            res = None
+        kind, text = classify_cc(res, out, err)
+        if kind == "ok":
+            if res and res.get("stop_reason") == "max_tokens":
+                log("  ⚠ Claude dừng vì chạm giới hạn độ dài; nội dung có thể thiếu")
+            return text
+        if kind == "login":
+            raise TitiError(f"Claude Code chưa đăng nhập ({text[:120]}). Mở terminal, chạy `\"{exe}\"` rồi gõ /login — xem README.")
+        if kind == "quota":
+            when = quota_reset(text)
+            raise LLMQuotaError(f"Hết hạn mức Claude: {text[:200]}", when)
+        if kind == "transient" and attempt < tries:
+            wait = min(120, 10 * 2 ** attempt)
+            log(f"  Claude bận/lỗi tạm thời ({text[:80]}), thử lại sau {wait}s ({attempt + 1}/{tries})")
+            time.sleep(wait)
+            continue
+        if kind == "transient":
+            raise LLMQuotaError(f"Claude lỗi tạm thời kéo dài: {text[:200]}", "vài phút nữa")
+        raise TitiError(f"Claude Code lỗi: {text[:300]}")
+    raise TitiError("Claude Code không trả lời")
+
+
 def complete(cfg: Config, prompt: str, *, system: str = "", max_tokens: int | None = None, temperature: float | None = None) -> str:
     L = cfg.pipeline["llm"]
     mt = max_tokens or L.get("max_tokens", 16000)
     temp = L.get("temperature", 0.8) if temperature is None else temperature
+    if L["provider"] == "claude_code":  # max_tokens/temperature do Claude Code tự quản
+        return _claude_code(cfg, prompt, system)
     if L["provider"] == "anthropic":
         key = _env(L.get("api_key_env") or "ANTHROPIC_API_KEY")
         if not key:

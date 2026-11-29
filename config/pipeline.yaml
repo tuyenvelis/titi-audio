@@ -10,13 +10,16 @@ paths:
   registry: data/registry.json
 
 llm:
-  provider: anthropic         # anthropic | openai_compat
-  model: claude-sonnet-4-6
-  max_tokens: 16000
-  temperature: 0.8
-  # openai_compat: dùng cho LLM chạy trên máy (vLLM, Ollama, LM Studio)
-  base_url: http://127.0.0.1:8000/v1
-  api_key_env: ANTHROPIC_API_KEY   # tên biến môi trường chứa key (openai_compat: thường bỏ trống được)
+  provider: claude_code       # claude_code (mặc định, gói Claude đã đăng nhập, không cần key) | anthropic | openai_compat
+  model: sonnet               # claude_code: bí danh (sonnet, opus) hoặc mã model đầy đủ; anthropic: mã model đầy đủ
+  claude_bin: ""              # đường dẫn claude.exe; trống = lệnh `claude` trên PATH, rồi bản đi kèm app Claude Desktop
+  timeout_s: 1200             # mỗi lần gọi `claude -p`
+  retries: 6                  # lỗi tạm thời (quá tải/5xx): chờ tăng dần 10 s → 2 phút. Hết hạn mức gói: dừng ngay, lưu tiến độ
+  # Dự phòng, không bắt buộc:
+  max_tokens: 16000           # anthropic / openai_compat
+  temperature: 0.8            # anthropic / openai_compat
+  base_url: http://127.0.0.1:8000/v1   # openai_compat: LLM chạy trên máy (vLLM, Ollama, LM Studio)
+  api_key_env: ANTHROPIC_API_KEY       # anthropic / openai_compat: tên biến môi trường chứa key
 
 remake:
   target_minutes: 40
@@ -51,6 +54,8 @@ ingest:
   device: cuda
   compute_type: float16
   ytdlp_cookies: ""           # file cookies.txt nếu Bilibili đòi đăng nhập
+  ytdlp_format: "ba/w"        # luồng audio; chưa đăng nhập Bilibili chỉ có mp4 gộp → lấy bản nhỏ nhất rồi tách tiếng
+  min_duration_ratio: 0.97    # audio tải về ngắn hơn video gốc quá mức này → lỗi (Bilibili cắt bản chưa đăng nhập)
 
 tts:
   engine: vieneu              # vieneu | dummy (dummy: sinh tiếng giả để chạy thử pipeline không cần GPU)

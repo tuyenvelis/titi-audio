@@ -32,11 +32,14 @@ Luật nội dung và luật kỹ thuật: [`docs/RULES.md`](docs/RULES.md). Chi
    ```
    Nếu HyperFrames báo không tìm thấy Chrome: chạy `npx hyperframes browser ensure` trong `render/`, hoặc khai đường dẫn Chrome ở
    `visual.hyperframes_browser`.
-5. **Key LLM**: tạo file `.env` ở gốc repo (đã gitignore):
-   ```
-   ANTHROPIC_API_KEY=...
-   ```
-   Muốn dùng LLM chạy trên máy: đặt `llm.provider: openai_compat` và `llm.base_url` trong `config/pipeline.local.yaml`.
+5. **LLM = Claude Code** (mặc định `llm.provider: claude_code`, dùng gói Claude đã đăng nhập, **không cần API key**):
+   pipeline gọi `claude -p` (không dùng tool, không sửa file), prompt qua stdin. Cần lệnh `claude` đã đăng nhập:
+   - Có Claude Code CLI: `claude` rồi gõ `/login` một lần.
+   - Chỉ có app Claude Desktop: dùng bản đi kèm (`titi doctor` in đường dẫn `claude.exe`), chạy nó trong terminal rồi `/login`.
+   - Đổi model: `llm.model` (`sonnet`, `opus` hoặc mã đầy đủ). Hết hạn mức giữa chừng: `titi remake N` báo giờ chạy lại,
+     phần đã viết lưu ở `stories/<id>/remake/`, chạy lại là đi tiếp.
+   Dự phòng (không bắt buộc): `llm.provider: anthropic` + `ANTHROPIC_API_KEY` trong `.env`, hoặc `openai_compat` + `llm.base_url`
+   cho LLM chạy trên máy, đặt trong `config/pipeline.local.yaml`.
 6. **ComfyUI** (sinh ảnh nền / chân dung): mở ComfyUI, dựng workflow với model bạn dùng, xuất "Save (API Format)", thay prompt bằng
    `%PROMPT%`/`%NEG%` và seed/kích thước bằng `"%SEED%"`, `"%W%"`, `"%H%"`, lưu thành `config/comfy_workflow.json`.
    Mẫu SDXL: `config/comfy_workflow.example.json`. Xem [`docs/VISUAL.md`](docs/VISUAL.md).

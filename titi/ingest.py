@@ -1,12 +1,11 @@
 """Lấy truyện gốc: link Bilibili (tải audio bằng yt-dlp, nhận diện tiếng Trung bằng faster-whisper) hoặc file text."""
 from __future__ import annotations
 
-import shutil
 from pathlib import Path
 
 from .config import Config
 from .project import Story
-from .util import TitiError, cuda_dlls, log, nfc, run, whisper_model, write_json, write_text
+from .util import TitiError, cuda_dlls, log, nfc, whisper_model, write_json, write_text
 
 
 def ingest(cfg: Config, st: Story, source: str) -> None:
@@ -60,21 +59,71 @@ def _from_bilibili(cfg: Config, st: Story, source: str, out: Path) -> None:
 
 
 def _download(cfg: Config, st: Story, url: str, name: str = "audio") -> Path:
-    if not shutil.which("yt-dlp"):
-        raise TitiError("Thiếu yt-dlp (pip install yt-dlp)")
+    """Tải audio bằng yt-dlp (thư viện, trong tiến trình). Cookie Bilibili (bilibili.cookie_file) gửi qua header,
+    không ghi ra file/dòng lệnh. Chưa đăng nhập Bilibili chỉ trả một phần video dài → kiểm thời lượng sau khi tải."""
+    try:
+        import yt_dlp
+    except ImportError:
+        raise TitiError("Thiếu yt-dlp (pip install yt-dlp)") from None
     d = st.p("source")
     d.mkdir(exist_ok=True)
-    cmd = ["yt-dlp", "--no-playlist", "-f", "bestaudio", "-x", "--audio-format", "wav", "-o", str(d / f"{name}.%(ext)s"), url]
-    if cfg.pipeline["ingest"].get("ytdlp_cookies"):
-        cmd[1:1] = ["--cookies", cfg.pipeline["ingest"]["ytdlp_cookies"]]
+    I = cfg.pipeline["ingest"]
+    opts: dict = {"format": I.get("ytdlp_format", "ba/w"), "outtmpl": str(d / f"{name}.%(ext)s"), "noplaylist": True,
+                  "quiet": True, "no_warnings": True, "noprogress": True,
+                  "postprocessors": [{"key": "FFmpegExtractAudio", "preferredcodec": "wav"}]}
+    if I.get("ytdlp_cookies"):
+        opts["cookiefile"] = I["ytdlp_cookies"]
     elif cfg.pipeline.get("bilibili", {}).get("browser_for_cookies"):
-        cmd[1:1] = ["--cookies-from-browser", cfg.pipeline["bilibili"]["browser_for_cookies"]]
-    log("Tải audio …")
-    run(cmd)
+        opts["cookiesfrombrowser"] = (cfg.pipeline["bilibili"]["browser_for_cookies"],)
+    cookie = ""
+    if "cookiefile" not in opts and "cookiesfrombrowser" not in opts and "bilibili.com" in url:
+        from .bilibili import Client
+        cookie = Client(cfg).cookie
+    log("Tải audio …" + (" (đã đăng nhập Bilibili)" if cookie or "cookiefile" in opts else ""))
+    try:
+        with yt_dlp.YoutubeDL(opts) as y:
+            if cookie:  # nạp vào cookiejar trong bộ nhớ (extractor Bilibili kiểm đăng nhập qua jar, không qua header)
+                load_cookie_string(y.cookiejar, cookie, ".bilibili.com")
+            info = y.extract_info(url, download=True) or {}
+    except Exception as e:  # noqa: BLE001
+        raise TitiError(f"yt-dlp lỗi: {str(e)[-300:]}") from None
     wav = d / f"{name}.wav"
     if not wav.exists():
         raise TitiError("yt-dlp không tạo được audio.wav")
+    check_duration(wav, info.get("duration"), float(I.get("min_duration_ratio", 0.97)))
     return wav
+
+
+def load_cookie_string(jar, cookie: str, domain: str) -> int:
+    """Chuỗi "a=1; b=2" (chép từ trình duyệt) → cookie trong jar (http.cookiejar), chỉ trong bộ nhớ."""
+    from http.cookiejar import Cookie
+    n = 0
+    for part in cookie.split(";"):
+        k, sep, v = part.strip().partition("=")
+        if not sep or not k:
+            continue
+        jar.set_cookie(Cookie(0, k.strip(), v.strip(), None, False, domain, True, domain.startswith("."), "/", True,
+                              True, None, False, None, None, {}))
+        n += 1
+    return n
+
+
+def check_duration(wav: Path, expected: float | None, min_ratio: float = 0.97) -> float:
+    """Audio tải về ngắn hơn video gốc (Bilibili cắt bản xem thử khi chưa đăng nhập) → báo lỗi thay vì âm thầm mất truyện."""
+    got = _probe_duration(wav)
+    if expected and got < expected * min_ratio:
+        raise TitiError(f"Audio tải về chỉ {got / 60:.1f}/{expected / 60:.1f} phút — Bilibili cắt bản chưa đăng nhập. "
+                        "Kiểm tra cookie (bilibili.cookie_file, `titi doctor`) rồi chạy lại.")
+    return got
+
+
+def _probe_duration(p: Path) -> float:
+    import subprocess
+    r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(p)], capture_output=True, text=True)
+    try:
+        return float(r.stdout.strip())
+    except ValueError:
+        return 0.0
 
 
 def _asr_zh(cfg: Config, audio: Path) -> list[dict]:
