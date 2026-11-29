@@ -5,11 +5,14 @@ Máy làm hết các bước; người chỉ duyệt ở **2 điểm**: kịch b
 
 ```
 ingest → remake (R1 bible → R2 viết → R3 QA + tự sửa) → ✅ DUYỆT 1
-→ voice (VieNeu, kiểm tra Whisper) → audio (timeline + trộn) → visual (HyperFrames) → shorts → seo → thumb → qa → ✅ DUYỆT 2
+→ shots (ảnh theo [SHOT] của truyện, ComfyUI) → voice (VieNeu, kiểm tra Whisper) → audio (timeline + trộn)
+→ visual (HyperFrames, đổi ảnh theo mốc SHOT, chữ trôi chống reup) → shorts → seo → thumb → qa (+ gói bằng chứng) → ✅ DUYỆT 2
 → bạn tự đăng
 ```
 
 Luật nội dung và luật kỹ thuật: [`docs/RULES.md`](docs/RULES.md). Chi tiết từng bước: [`docs/PIPELINE.md`](docs/PIPELINE.md).
+Hình: [`docs/VISUAL.md`](docs/VISUAL.md) · Âm: [`docs/SFX.md`](docs/SFX.md) · Săn truyện: [`docs/DISCOVER.md`](docs/DISCOVER.md) ·
+Giấy phép model: [`docs/LICENSES.md`](docs/LICENSES.md) · Chỉnh Windows cho lần chạy dài: [`docs/WINDOWS.md`](docs/WINDOWS.md).
 
 ## Cài đặt (Windows, có GPU NVIDIA)
 
@@ -51,9 +54,10 @@ Luật nội dung và luật kỹ thuật: [`docs/RULES.md`](docs/RULES.md). Chi
 titi sfx status                                   # mã âm nào thiếu + từ khóa đi tìm
 titi sfx import-legacy D:\edit-bds\sfx            # lấy lại ~25 tiếng dùng được từ thư viện cũ
 titi sfx import door_slam D:\tai-ve\door*.wav --source "Freesound CC0 #12345"
-titi assets gen-bg all -n 4                       # ảnh nền cho mọi mã cảnh (ComfyUI)
-titi assets gen-char all -n 1                     # chân dung mỗi nguyên mẫu × cảm xúc
-titi assets status
+titi sfx fetch lobby -n 8                         # tự tìm âm CC0 (Openverse/Freesound/Internet Archive) → hàng chờ
+titi sfx gen lobby -n 4                           # hoặc sinh bằng Stable Audio Open (ComfyUI) → hàng chờ
+titi sfx review lobby                             # nghe review.wav (giọng đọc số thứ tự) rồi
+titi sfx accept lobby 1,3                         # nhập ứng viên đã chọn (ghi nguồn + giấy phép)
 titi tts-calibrate                                # đo âm tiết/phút của giọng dẫn → ghi vào pipeline.local.yaml
 ```
 
@@ -65,6 +69,8 @@ Clip giọng mẫu theo cảm xúc là tùy chọn: [`assets/voices/README.md`](
 ```powershell
 titi scout https://www.bilibili.com/video/BV1... https://www.bilibili.com/video/BV1...   # chấm điểm, xếp hạng
 titi go https://www.bilibili.com/video/BV1...   # đạt WIN → tạo truyện → lấy phụ đề → remake → dừng ở DUYỆT 1
+titi discover                                   # tự săn: tìm + chấm điểm + LLM tóm motif + đo YouTube VN → data/discover/<ngày>.md
+titi discover --auto 1                          # … và làm luôn truyện cao điểm nhất (dừng ở DUYỆT 1); lịch hằng ngày: docs/DISCOVER.md
 ```
 
 - Điểm 0–100 dựa trên lượt xem so với trung vị 30 video gần nhất của kênh, lượt xem/người theo dõi, tỉ lệ lưu (nghe lại),
@@ -80,7 +86,7 @@ titi new "Con dâu bị đuổi giữa đêm mưa" --source https://www.bilibili
 titi run 1          # remake → dừng ở DUYỆT 1
 #   đọc stories/001-…/script.txt, qa_llm.json, lint.json; sửa tay nếu cần rồi `titi lint 1`
 titi approve 1 1
-titi run 1          # voice → audio → visual → shorts → seo → thumb → qa → dừng ở DUYỆT 2
+titi run 1          # kiểm tra trước → shots → voice → audio → visual → shorts → seo → thumb → qa → dừng ở DUYỆT 2
 #   mở stories/001-…/REVIEW.md, nghe/xem đúng các mốc, chọn tiêu đề/thumbnail
 titi approve 1 2
 ```
@@ -88,8 +94,10 @@ titi approve 1 2
 Đăng: `final.mp4`, `upload/metadata.md` (tiêu đề, mô tả, tag, hashtag, mốc quảng cáo), `upload/thumbnail_*.png`,
 `upload/captions.srt` (tải làm phụ đề, không hiện trên hình), `shorts/*.mp4`.
 
-Làm lại một bước: chạy đúng lệnh bước đó (`titi voice 1 --flagged` chỉ đọc lại câu nghi lỗi; `titi seo 1 --title 2` đổi tiêu đề).
-Các bước phía sau tự đánh dấu cần chạy lại (↻ trong `titi status`).
+Làm lại một bước: chạy đúng lệnh bước đó (`titi voice 1 --flagged` chỉ đọc lại câu nghi lỗi; `titi shots 1 --only 3,7` sinh lại
+2 SHOT; `titi seo 1 --title 2` đổi tiêu đề). Các bước phía sau tự đánh dấu cần chạy lại (↻ trong `titi status`).
+Đứt giữa chừng: xem `stories/<id>/run.log`, chạy lại `titi run 1`. Hết hạn mức Claude ở remake: `titi remake 1` đi tiếp từ chỗ dừng.
+Bằng chứng chống reup: QA đạt thì tự đóng gói `stories/<id>/proof/` (băm SHA-256) và commit riêng; làm lại `titi proof 1`.
 
 ## Số liệu kênh
 
@@ -99,5 +107,6 @@ Hướng dẫn key/OAuth: [`docs/YOUTUBE-API.md`](docs/YOUTUBE-API.md).
 
 ## Thử nhanh không cần GPU
 
-`python -m unittest discover tests` kiểm tra phần lõi. Đặt `tts.engine: dummy`, chép thư viện mẫu bất kỳ, rồi chạy các bước từ
-`voice` để xem cả pipeline chạy ra `final.mp4`.
+`python -m unittest discover tests` kiểm tra phần lõi. `python tools/e2e_smoke.py --engine dummy` chạy cả pipeline trên kịch bản
+mẫu (môi trường riêng `.cache/e2e/`, không tốn số truyện); `--engine vieneu` dùng giọng thật; `--source <link> --minutes 5` chạy
+thật từ Bilibili qua remake bằng Claude.

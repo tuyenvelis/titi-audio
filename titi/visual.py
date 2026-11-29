@@ -166,6 +166,7 @@ def attach_watermark(cfg: Config, st: Story, specs: list[dict], fmt: str, w0: fl
         off = sp["start"] - w0
         busy += WM.busy_from_cards(sp["vars"].get("cards", []), sp["vars"].get("texts", []), W, fmt, off)
     traj = WM.trajectory(W, fmt, w1 - w0, busy, seed=f"{st.id}|{tag}|{fmt}")
+    traj["nums"] = WM.fit_nums(traj["nums"], [(sp["start"] - w0, sp["start"] - w0 + sp["duration"]) for sp in specs])
     num_text = f"Số {st.index}"
     for sp in specs:
         a = sp["start"] - w0

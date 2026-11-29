@@ -111,6 +111,35 @@ class Watermark(unittest.TestCase):
         self.assertAlmostEqual(w1["points"][-1]["x"], w2["points"][0]["x"], places=2)   # liền mạch qua ranh giới cảnh
         self.assertAlmostEqual(w1["points"][-1]["y"], w2["points"][0]["y"], places=2)
 
+    def test_long_time_card_widens_avoid_box(self):
+        short = self.WM.tcard_box("Ba tháng sau", self.W, "ngang")
+        long = self.WM.tcard_box("Mười lăm năm sau, ở Sài Gòn hoa lệ", self.W, "ngang")
+        self.assertEqual(tuple(short), tuple(self.W["avoid"]["ngang"]["tcard"]))
+        self.assertLess(long[0], short[0])
+        self.assertGreater(long[1], short[1])
+        self.assertAlmostEqual((long[0] + long[1]) / 2, 960, delta=1)       # thẻ căn giữa khung
+
+    def test_nums_fit_inside_one_scene(self):
+        bounds = [(0, 39.5), (39.5, 63.6), (63.6, 86)]
+        got = self.WM.fit_nums([{"at": 37.0, "hold": 4}, {"at": 63.9, "hold": 4}, {"at": 64.5, "hold": 4}], bounds)
+        self.assertEqual(len(got), 2)                                          # lần thứ 3 quá sát lần 2 → bỏ
+        for n in got:
+            self.assertTrue(any(a + 1.0 - 1e-6 <= n["at"] and n["at"] + n["hold"] <= b - 1.3 + 1e-6 for a, b in bounds), n)
+        self.assertEqual(self.WM.fit_nums([{"at": 2, "hold": 4}], [(0, 5)]), [])   # cảnh quá ngắn → không hiện
+
+    def test_template_has_watermark_layer(self):
+        import re
+        from titi.util import ROOT
+        html = (ROOT / "render" / "templates" / "scene.html").read_text(encoding="utf-8")
+        self.assertIn('<div id="wm">', html)
+        self.assertLess(html.index('id="cards"'), html.index('<div id="wm">'))      # trên thẻ …
+        self.assertLess(html.index('<div id="wm">'), html.index('<div id="fade">'))  # … dưới lớp fade
+        css = re.search(r"#wm \{[^}]*\}", html).group(0)
+        self.assertNotIn("transform", css)                                      # GSAP giữ toàn bộ transform
+        block = html[html.index("const WM = V.watermark"):html.index("// Vào/ra cảnh.")]
+        self.assertNotIn("tl.to(", block)                                       # chỉ fromTo tuyệt đối → tua khung nào cũng đúng
+        self.assertEqual(block.count("immediateRender: false"), block.count("tl.fromTo("))
+
 
 class Proof(unittest.TestCase):
     def test_pack(self):

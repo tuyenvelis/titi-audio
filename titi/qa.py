@@ -155,7 +155,7 @@ def safe_zone(cfg: Config, st: Story) -> dict:
                 sp.write_text(json.dumps(spec, ensure_ascii=False), encoding="utf-8")
                 subprocess.run(["node", str(ROOT / "render" / "build-scene.mjs"), str(sp), str(d)], capture_output=True, check=True)
                 r = subprocess.run(["node", str(ROOT / "render" / "qa" / "safe-zone.cjs"), str(d / "index.html"), "--step", str(step), "--json"],
-                                   capture_output=True, text=True, env=env)
+                                   capture_output=True, text=True, encoding="utf-8", errors="replace", env=env)
                 out["scenes"] += 1
                 try:
                     res = json.loads(r.stdout.strip().splitlines()[-1])
@@ -163,6 +163,8 @@ def safe_zone(cfg: Config, st: Story) -> dict:
                     out["errors"].append(f"vùng an toàn {name} cảnh {i}: không chạy được ({(r.stderr or r.stdout)[-200:]})")
                     continue
                 t0 = spec.get("start", 0)
+                if (spec.get("vars") or {}).get("watermark") and not res.get("wm_visible"):
+                    out["errors"].append(f"vùng an toàn {name} cảnh {i}: chữ trôi chống reup không hiện (template thiếu #wm?)")
                 for it in res["issues"]:
                     msg = f"vùng an toàn {name} ~{mmss(t0 + it['at'])}: {it['msg']}"
                     (out["errors"] if it["level"] == "error" else out["warnings"]).append(msg)

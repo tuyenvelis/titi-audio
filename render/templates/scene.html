@@ -30,6 +30,12 @@
       .tcard { position: absolute; left: 0; right: 0; text-align: center; opacity: 0; }
       .tcard span { display: inline-block; font-family: var(--disp); font-weight: 700; font-size: 64px; letter-spacing: 1px;
         padding: 14px 40px 18px; background: rgba(0,0,0,.55); border-top: 2px solid var(--accent); border-bottom: 2px solid var(--accent); white-space: nowrap; }
+      /* Chữ "Ti Ti Audio" trôi chống reup: vị trí/xoay/scale/opacity do GSAP giữ hoàn toàn (không transform CSS). */
+      #wm { position: absolute; left: 0; top: 0; opacity: 0; text-align: center; white-space: nowrap; pointer-events: none;
+        font-family: var(--disp); font-weight: 700; color: #fff; line-height: 1.05;
+        /* Chạm nổi (bóng tối + viền sáng): với soft-light ở opacity ~0,2 chữ trắng trơn gần như tàng hình trên nền sáng. */
+        text-shadow: 2px 2px 0 rgba(0,0,0,.95), -1px -1px 0 rgba(255,255,255,.9); }
+      #wm .num { font-family: var(--body); font-weight: 700; letter-spacing: 2px; opacity: 0; }
       #fade { position: absolute; inset: 0; background: #000; opacity: 0; }
     </style>
   </head>
@@ -43,6 +49,7 @@
           <div id="fx"></div>
         </div>
         <div class="layer" id="cards"></div>
+        <div id="wm"><div class="t"></div><div class="num"></div></div>
         <div id="fade"></div>
       </div>
     </div>
@@ -83,7 +90,7 @@
         el.querySelector(".nm").textContent = c.name;
         if (c.role) el.querySelector(".rl").textContent = c.role;
         if (PORTRAIT) { el.style.left = "70px"; el.style.top = "300px"; }
-        else { el.style.left = "90px"; el.style.bottom = "110px"; }
+        else { el.style.left = "120px"; el.style.bottom = "110px"; }   // trong title-safe (x ≥ 96) kể cả lúc trượt vào
         cardsEl.appendChild(el);
       });
       (V.texts || []).forEach((t, i) => {
@@ -147,7 +154,7 @@
 
       // Thẻ nhân vật & chữ mốc thời gian: hiện lúc nhân vật xuất hiện lần đầu, giữ 3,5 s.
       (V.cards || []).forEach((c, i) => {
-        const hold = c.hold || 3.5, dx = PORTRAIT ? -40 : -60;
+        const hold = c.hold || 3.5, dx = PORTRAIT ? -40 : -24;
         tl.fromTo("#card" + i, { opacity: 0, x: dx }, { opacity: 1, x: 0, duration: 0.5, ease: "power3.out", immediateRender: false }, c.at);
         tl.to("#card" + i, { opacity: 0, x: dx / 2, duration: 0.4, ease: "power2.in" }, c.at + hold);
       });
@@ -156,6 +163,31 @@
         tl.fromTo("#tc" + i, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out", immediateRender: false }, t.at);
         tl.to("#tc" + i, { opacity: 0, duration: 0.5 }, t.at + hold);
       });
+
+      // Chữ trôi chống reup: các mốc đã tính sẵn (titi/watermark.py) theo giây TUYỆT ĐỐI trong cảnh, nối bằng sine.inOut.
+      // Mốc đầu luôn ở 0 (không tween mốc âm); mọi tween fromTo với giá trị tuyệt đối để tua khung nào cũng đúng.
+      const WM = V.watermark;
+      if (WM && WM.points && WM.points.length) {
+        const el = document.getElementById("wm");
+        el.querySelector(".t").textContent = WM.text || "Ti Ti Audio";
+        el.querySelector(".num").textContent = WM.num || "";
+        el.style.fontSize = (WM.font || 46) + "px";
+        el.querySelector(".num").style.fontSize = Math.round((WM.font || 46) * 0.62) + "px";
+        el.style.mixBlendMode = WM.blend || "soft-light";
+        const P = WM.points;
+        const st = (q) => ({ x: q.x, y: q.y, rotation: q.rot, scale: q.sc, opacity: q.op, xPercent: -50, yPercent: -50 });
+        tl.set("#wm", st(P[0]), 0);
+        for (let i = 0; i + 1 < P.length; i++) {
+          const a = P[i], b = P[i + 1];
+          if (b.at <= a.at) continue;
+          tl.fromTo("#wm", st(a), { ...st(b), duration: b.at - a.at, ease: "sine.inOut", immediateRender: false }, a.at);
+        }
+        (WM.nums || []).forEach((n) => {
+          const h = n.hold || 4;
+          tl.fromTo("#wm .num", { opacity: 0 }, { opacity: 1, duration: 0.8, ease: "sine.inOut", immediateRender: false }, n.at);
+          tl.fromTo("#wm .num", { opacity: 1 }, { opacity: 0, duration: 0.8, ease: "sine.inOut", immediateRender: false }, n.at + h);
+        });
+      }
 
       // Vào/ra cảnh.
       if (V.fadeIn) tl.fromTo("#fade", { opacity: 1 }, { opacity: 0, duration: V.fadeIn, ease: "none" }, 0);
