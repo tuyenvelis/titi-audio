@@ -111,9 +111,14 @@ def chapters(tl: dict, draft: dict) -> list[dict]:
     return clean
 
 
-def build_tags(cfg: Config, n: int, motifs: list[str], keywords: list[str]) -> list[str]:
-    """Tag: biến thể nhãn số (bắt lỗi gõ) + từ khóa search intent của tiêu đề + motif của truyện + tag chung. ≤ 480 ký tự."""
+def build_tags(cfg: Config, n: int, motifs: list[str], keywords: list[str], seo_keywords: list[str] | None = None) -> list[str]:
+    """Tag: biến thể nhãn số (bắt lỗi gõ) + cụm từ khóa thật của titi iq (chính + phụ, có dấu + không dấu)
+    + từ khóa search intent của tiêu đề + motif của truyện + tag chung. ≤ 480 ký tự (bỏ từ cuối)."""
     tags = [t.format(n=n) for t in cfg.channel["label_tag_variants"]]
+    for k in seo_keywords or []:
+        k = nfc(k).strip().lower()
+        if k:
+            tags += [k, ascii_fold(k)]
     tags += [k.strip().lower() for k in keywords if k.strip()]
     tags += [m.replace("_", " ").strip().lower() for m in motifs if m.strip()]
     tags += list(cfg.channel.get("tags_base") or [])
@@ -123,7 +128,8 @@ def build_tags(cfg: Config, n: int, motifs: list[str], keywords: list[str]) -> l
     return tags
 
 
-def build(cfg: Config, st: Story, choose: int = 0) -> dict:
+def build(cfg: Config, st: Story, choose: int | None = None) -> dict:
+    """choose = None → phương án tiêu đề điểm titi iq cao nhất; số → đúng phương án đó (DUYỆT 2)."""
     st.require("seo")
     tl = read_json(st.p("timeline.json"))
     draft = read_json(st.p("seo_draft.json"), default={})
@@ -134,6 +140,15 @@ def build(cfg: Config, st: Story, choose: int = 0) -> dict:
     checked = [{"title": o["title"], "type": o.get("type", ""), "keyword": o.get("keyword", ""), "errors": check_title(cfg, o["title"], n)}
                for o in opts]
     valid = [c for c in checked if not c["errors"]]
+    motifs = [str(m) for m in (st.bible().get("motif_tags") or [])]
+    iq = None
+    try:
+        from .iq import seo_iq
+        iq = seo_iq.analyze(cfg, n, checked, motifs)
+    except Exception as e:  # noqa: BLE001 — iq chỉ là phần thêm, lỗi thì gói đăng vẫn ra như cũ
+        log(f"  ⚠ titi iq không chấm được tiêu đề: {str(e)[:120]}")
+    if choose is None:
+        choose = iq["best"] if iq else checked.index((valid or checked)[0])
     pick = checked[choose] if choose < len(checked) else (valid or checked)[0]
     title = pick["title"]
     if pick["errors"]:  # sửa nhanh phần nhãn nếu LLM viết lệch
@@ -146,20 +161,31 @@ def build(cfg: Config, st: Story, choose: int = 0) -> dict:
     chs = chapters(tl, draft)
     if len(chs) < 3:
         log("  ⚠ ít hơn 3 chương hợp lệ — YouTube sẽ không hiện chapters")
-    motifs = [str(m) for m in (st.bible().get("motif_tags") or [])]
     keywords = [str(c.get("keyword") or "") for c in checked if c.get("keyword")]
-    hashtags = build_hashtags(cfg, draft.get("hashtags") or [], motifs, keywords)
+    seo_kw = [k for k in ([iq["primary"]] + iq["secondary"] if iq else []) if k]
+    hashtags = build_hashtags(cfg, draft.get("hashtags") or [], motifs, keywords + seo_kw)
     label = cfg.channel["label"]
     hook = re.sub(r"\|\s*ti\s*ti\s*audio.*$", "", title, flags=re.I).strip()
     banned = cfg.channel.get("description_banned") or []
     summary, dropped = strip_banned(draft.get("summary", ""), banned)
-    line1, dropped1 = strip_banned(description_line1(hook, pick.get("keyword", ""), draft.get("description_line1", "")), banned)
+    primary = iq["primary"] if iq and iq["primary"] else pick.get("keyword", "")
+    line1, dropped1 = strip_banned(description_line1(hook, primary, draft.get("description_line1", "")), banned)
+    desc_warn: list[str] = []
+    if iq and primary:
+        from .iq.common import contains_phrase
+        from .iq.titles import check_description
+        if line1 and not contains_phrase(line1, primary):   # dòng đầu phải chứa từ khóa chính
+            line1 = f"{line1.rstrip(' .')} – {primary[0].upper() + primary[1:]}"
+            log(f"  dòng đầu mô tả thêm từ khóa chính «{primary}»")
+        desc_warn = check_description(line1, summary, primary, iq["secondary"])
+        for w in desc_warn:
+            log(f"  ⚠ {w}")
     if dropped or dropped1:
         log(f"  bỏ {len(dropped) + len(dropped1)} câu kiểu hướng dẫn kênh khỏi mô tả")
     desc = cfg.channel["description_template"].format(
         label=label, n=n, hook=hook, line1=line1 or hook, summary=summary,
         chapters="\n".join(f"{mmss(c['at'])} {c['label']}" for c in chs), hashtags=" ".join(hashtags))
-    tags = build_tags(cfg, n, motifs, keywords)
+    tags = build_tags(cfg, n, motifs, keywords, seo_kw)
     thumb_texts = [{"text": t, "warnings": check_thumb_text(title, t)} for t in (draft.get("thumbnail_text_options") or [])]
 
     up = st.p("upload")
@@ -177,6 +203,8 @@ def build(cfg: Config, st: Story, choose: int = 0) -> dict:
           "## Tiêu đề (đã chọn)", title, "", "### Các phương án"]
     md += [f"- [{c['type']}] {c['title']}" + (f"  · từ khóa: {c['keyword']}" if c.get("keyword") else "")
            + (f"  ⚠ {'; '.join(c['errors'])}" if c["errors"] else "") for c in checked]
+    if iq:
+        md += [""] + seo_iq.md_section(iq, checked.index(pick), desc_warn)
     md += ["", "## Mô tả", "```", desc.strip(), "```", "", "## Tag", ", ".join(tags), "", "## Hashtag", " ".join(hashtags), "",
            "## Chữ thumbnail"] + [f"- {t['text']}" + (f"  ⚠ {'; '.join(t['warnings'])}" if t["warnings"] else "") for t in thumb_texts]
     md += ["", "## Mốc quảng cáo giữa video (dán vào YouTube Studio)", *[f"- {mmss(t)}" for t in tl["ad_breaks"]], "",
@@ -186,6 +214,10 @@ def build(cfg: Config, st: Story, choose: int = 0) -> dict:
     write_text(up / "metadata.md", "\n".join(md) + "\n")
     pkg = {"title": title, "title_errors": pick["errors"], "description": desc, "tags": tags, "hashtags": hashtags,
            "chapters": chs, "thumb_texts": thumb_texts, "ad_breaks": tl["ad_breaks"]}
+    if iq:
+        pkg |= {"seo_keywords": {"primary": iq["primary"], "secondary": iq["secondary"]}, "title_choice": checked.index(pick),
+                "title_scores": [{k: s[k] for k in ("i", "title", "score", "reasons")} for s in iq["scores"]],
+                "post_windows": iq["post_windows"], "description_warnings": desc_warn}
     write_json(up / "metadata.json", pkg)
     Registry(cfg).set(n, title=title, status="packaged")
     log(f"✔ upload/metadata.md · {title}")

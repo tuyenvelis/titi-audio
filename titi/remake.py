@@ -121,6 +121,15 @@ def run_write(cfg: Config, st: Story, b: dict) -> str:
     return out
 
 
+def _title_refs(cfg: Config, b: dict) -> str:
+    """{{TITLE_REFS}} cho R3: tiêu đề vượt trội gần nhất của đối thủ (titi iq rivals) — chỉ tham chiếu cấu trúc."""
+    try:
+        from .iq.refs import title_refs
+        return title_refs(cfg, [str(m) for m in b.get("motif_tags") or []])
+    except Exception:  # noqa: BLE001
+        return "(chưa có dữ liệu đối thủ)"
+
+
 def run_qa(cfg: Config, st: Story, b: dict, script_text: str) -> tuple[dict, dict]:
     sc = parse(script_text)
     rep = lint(sc, cfg, b, index=st.index)
@@ -129,6 +138,7 @@ def run_qa(cfg: Config, st: Story, b: dict, script_text: str) -> tuple[dict, dic
     prompt = _fill(
         _tpl("r3_qa"), COMMON=_common(cfg), BIBLE_JSON=json.dumps(b, ensure_ascii=False), FULL_SCRIPT=script_text,
         LINT_REPORT=rep.text(), LABEL_FORMAT=cfg.channel["title"]["label_format"].format(n=st.index),
+        TITLE_REFS=_title_refs(cfg, b),
     )
     h = sha1(script_text, json.dumps(b, ensure_ascii=False, sort_keys=True))
     prog = read_json(st.p("remake", "progress.json"), default={}) or {}

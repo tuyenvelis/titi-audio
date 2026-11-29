@@ -215,3 +215,30 @@ proof:                        # gói bằng chứng chống reup (titi/proof.py)
 qa:
   safe_zone: true             # titi qa dựng lại từng cảnh, soát chữ trôi/thẻ với vùng an toàn (render/qa/safe-zone.cjs)
   safe_zone_step_s: 0.5
+
+iq:                           # titi iq (titi/iq/, docs/IQ.md) — nhu cầu là ƯỚC LƯỢNG từ gợi ý tìm kiếm, không phải lượng tìm kiếm thật
+  suggest_client: youtube     # youtube (JSONP, ~14 gợi ý) | firefox (JSON, ~9); lỗi thì tự thử cái còn lại
+  suggest_delay_s: 0.35       # giãn cách request gợi ý
+  suggest_cache_days: 7       # cache gợi ý + kết quả đo cạnh tranh (data/iq/cache/)
+  suffixes: [full, trọn bộ, đêm khuya, hay nhất, mới nhất]
+  prefixes: []
+  depth2_top: 8               # độ sâu 2: tra tiếp N gợi ý hạng cao nhất
+  trends: true                # Google Trends VN 90 ngày nếu đã cài pytrends (tùy chọn)
+  max_competition_per_day: 12 # search.list 100 đơn vị → tối đa N cụm đo cạnh tranh/ngày
+  competition_per_seed: 3     # mỗi từ khóa gốc: gốc + 2 cụm gợi ý hạng cao nhất
+  daily_quota_budget: 6000    # iq không dùng quá N đơn vị/ngày (hạn mức project 10.000; chừa cho discover + tools/yt)
+  small_channel_subs: 50000   # kênh < 50 nghìn đăng ký = cơ hội
+  open_demand: 0.55           # "còn đất": nhu cầu ≥ 0.55 và cạnh tranh ≤ 0.45
+  open_competition: 0.45
+  saturated_competition: 0.7  # "bão hòa": cạnh tranh ≥ 0.7
+  rival_videos: 30            # video gần nhất mỗi kênh đối thủ
+  outlier_x: 2.0              # vượt trội: view ≥ 2× trung vị kênh …
+  outlier_days: 7             # … trong 7 ngày
+  pattern_days: 30            # motif / mẫu tiêu đề thắng: video vượt trội trong 30 ngày
+  hook_zone: 45               # từ khóa chính phải nằm trong 45 ký tự đầu tiêu đề
+  similar_max: 0.6            # giống tiêu đề cũ/đối thủ ≥ 0.6 → không cộng điểm khác biệt
+  post_windows: 3             # số khung giờ đăng đề xuất
+  discover_bonus: 5           # discover: truyện trùng motif đối thủ VN đang thắng → +5 điểm
+  ctr_low: 4.0                # track: CTR < 4 % → gợi ý đổi thumbnail/tiêu đề
+  hold30_low: 70              # track: giữ ở 0:30 < 70 % → sửa hook
+  drop_big: 8                 # track: điểm rơi ≥ 8 % → chỉ ra câu thoại/nhịp

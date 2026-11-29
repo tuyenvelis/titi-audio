@@ -23,3 +23,6 @@ assets/sfx/**/sources.json
 data/scout_log.json
 assets/sfx/_inbox/
 data/discover/
+data/iq/*
+!data/iq/rivals.json
+!data/iq/watch.json

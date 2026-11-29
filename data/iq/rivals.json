@@ -1,0 +1,70 @@
+{
+  "note": "Danh sách kênh đối thủ cho `titi iq rivals`. channel_id tìm một lần rồi giữ; sửa tay handle/channel_id nếu tìm sai.",
+  "channels": [
+    {
+      "name": "Trạm Audio",
+      "handle": "tramaudioso1",
+      "channel_id": "UC2bAObEVwDsqwpm06ulTjiw",
+      "resolved_by": "search type=channel (khớp tên, nhiều đăng ký nhất)",
+      "title": "Trạm Audio"
+    },
+    {
+      "name": "Khoai Tây Audio",
+      "handle": "khoaitayne8",
+      "channel_id": "UCQ1yAvmttXlsEigsdDxE0JQ",
+      "resolved_by": "search type=channel (khớp tên, nhiều đăng ký nhất)",
+      "title": "KHOAI TÂY AUDIO"
+    },
+    {
+      "name": "Bắp Nhỏ Audio",
+      "handle": "bone-88",
+      "channel_id": "UCHXkEbckN75rfZS_6mxYcFw",
+      "resolved_by": "search type=channel (khớp tên, nhiều đăng ký nhất)",
+      "title": "BẮP NHỎ AUDIO"
+    },
+    {
+      "name": "Ví Dày Audio",
+      "handle": "",
+      "channel_id": "UCtA2iT07Hg_SrPafluwW6Pw",
+      "resolved_by": "search type=channel",
+      "title": "Ví Dày Audio"
+    },
+    {
+      "name": "Quýt mỏ giãn Audio",
+      "handle": "",
+      "channel_id": "UCCfj3RFK4DJgwEV7cAKIYDg",
+      "resolved_by": "search — kết quả đầu, KHÔNG khớp tên: kiểm lại",
+      "title": "Quýt Mỏ Hỗn Audio"
+    },
+    {
+      "name": "Túi Mù Audio",
+      "handle": "",
+      "channel_id": "",
+      "resolved_by": ""
+    },
+    {
+      "name": "Trà Xanh Audio",
+      "handle": "",
+      "channel_id": "",
+      "resolved_by": ""
+    },
+    {
+      "name": "Thạch Anh Tím Audio",
+      "handle": "",
+      "channel_id": "",
+      "resolved_by": ""
+    },
+    {
+      "name": "Kẹo Bông Gòn Audio",
+      "handle": "",
+      "channel_id": "",
+      "resolved_by": ""
+    },
+    {
+      "name": "Bít Tết Audio",
+      "handle": "",
+      "channel_id": "",
+      "resolved_by": ""
+    }
+  ]
+}

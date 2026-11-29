@@ -59,6 +59,7 @@ class Cand:
     vn: dict | None = None
     total: float | None = None
     note: str = ""
+    iq: dict | None = None   # motif đối thủ VN đang thắng (titi iq rivals → data/iq/hot_motifs.json)
 
     @property
     def link(self) -> str:
@@ -161,6 +162,25 @@ def combine_vn(markets: list[dict]) -> dict | None:
     return {"score": sc, "label": label, "by_keyword": markets}
 
 
+def iq_hot(llm: dict | None, hot: list[dict], bonus: float) -> dict | None:
+    """Motif/từ khóa Việt của truyện trùng cụm đang thắng ở kênh đối thủ VN (n-gram bỏ dấu) → cộng điểm + nhãn."""
+    if not llm or not hot:
+        return None
+    from .iq.common import contains_phrase
+    terms = [str(m).replace("_", " ") for m in llm.get("motif_tags") or []] + list(llm.get("keywords_vi") or [])
+    terms = [t for t in terms if len(t.split()) >= 2]
+    hit = [h["display"] for h in hot if any(contains_phrase(t, h["ngram"]) or contains_phrase(h["ngram"], t) for t in terms)]
+    if not hit:
+        return None
+    return {"bonus": bonus, "motifs": list(dict.fromkeys(hit))[:4]}
+
+
+def load_hot_motifs(cfg: Config) -> tuple[list[dict], float]:
+    from .iq.common import iq_dir, settings as iq_settings
+    d = read_json(iq_dir() / "hot_motifs.json", default={}) or {}
+    return list(d.get("motifs") or []), float(iq_settings(cfg)["discover_bonus"])
+
+
 def total_score(bili: float, vn: float | None, S: dict) -> float:
     if vn is None:
         return round(bili, 1)
@@ -174,9 +194,11 @@ class YouTube:
         self.key = env_value("YOUTUBE_API_KEY")
         self.cache = cache.setdefault("yt", {})
         self.used = 0
+        self.units = 0   # đơn vị hạn mức (search 100, list 1) — ghi vào sổ data/iq/quota.json
 
     def get(self, resource: str, params: dict) -> dict:
         q = urllib.parse.urlencode({**params, "key": self.key})
+        self.units += 100 if resource == "search" else 1
         try:
             with urllib.request.urlopen(f"https://www.googleapis.com/youtube/v3/{resource}?{q}", timeout=30) as r:
                 return json.loads(r.read().decode("utf-8"))
@@ -370,6 +392,7 @@ def run(cfg: Config, *, keywords: list[str] | None = None, use_yt: bool = True, 
         yt_note = "không có YOUTUBE_API_KEY trong .env → bỏ đo thị trường VN"
         use_yt = False
     yt = YouTube(cache) if use_yt else None
+    hot, hot_bonus = load_hot_motifs(cfg)
     for c in kept:
         markets = []
         if yt:
@@ -382,7 +405,13 @@ def run(cfg: Config, *, keywords: list[str] | None = None, use_yt: bool = True, 
             write_json(cpath, cache)
         c.vn = combine_vn(markets)
         c.total = total_score(c.score["score"], (c.vn or {}).get("score"), S)
+        c.iq = iq_hot(c.llm, hot, hot_bonus)
+        if c.iq:
+            c.total = round(c.total + c.iq["bonus"], 1)
     kept.sort(key=lambda c: -(c.total or 0))
+    if yt and yt.units:
+        from .iq.common import QuotaLedger
+        QuotaLedger().add(yt.units, "discover")
 
     # 5) kênh có video WIN → thêm vào nguồn
     added = [s["owner"] for c in scored if c.score["verdict"] == "WIN"
@@ -411,7 +440,8 @@ def render(res: dict) -> str:
     for i, c in enumerate(res["top"], 1):
         llm = c.get("llm") or {}
         vn = c.get("vn") or {}
-        L.append(f"| {i} | **{c.get('total')}** | {c['score']['score']} {c['score']['verdict']} | {vn.get('score', '–')} | {vn.get('label', '–')} | "
+        hot = " · motif thắng" if c.get("iq") else ""
+        L.append(f"| {i} | **{c.get('total')}** | {c['score']['score']} {c['score']['verdict']} | {vn.get('score', '–')} | {vn.get('label', '–')}{hot} | "
                  f"{', '.join(llm.get('motif_tags', [])) or '–'} | {', '.join(llm.get('keywords_vi', [])) or '–'} | "
                  f"[{c['bvid']}]({c['link']}) |")
     L += [""]
@@ -422,6 +452,8 @@ def render(res: dict) -> str:
             L.append(f"- Tóm tắt: {llm['tom_tat']}")
         for m in ((c.get("vn") or {}).get("by_keyword") or []):
             L.append(f"- YouTube VN «{m['keyword']}»: {m['label']} · trung vị {m['median_views']:,} view · {m['channels']}/{m['videos']} kênh")
+        if c.get("iq"):
+            L.append(f"- Đối thủ VN đang thắng motif: {', '.join(c['iq']['motifs'])} (+{c['iq']['bonus']} điểm, titi iq rivals)")
         L.append(f"- Làm: `titi go {c['link']}`")
         L.append("")
     if res.get("dropped_motif"):

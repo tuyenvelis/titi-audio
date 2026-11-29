@@ -96,6 +96,11 @@ def cmd_seo(cfg, a):
     build(cfg, _story(cfg, a.id), choose=a.title)
 
 
+def cmd_iq(cfg, a):
+    from .iq.cli import main as iq_main
+    iq_main(cfg, a)
+
+
 def cmd_thumb(cfg, a):
     from .thumb import make
     make(cfg, _story(cfg, a.id), use_comfy=not a.no_comfy)
@@ -202,7 +207,7 @@ def cmd_run(cfg, a):
     for s in AUTO:
         st = _story(cfg, a.id)
         if not st.done(s):
-            ns = argparse.Namespace(id=a.id, flagged=False, title=0, no_comfy=a.no_comfy, only=None, no_ipadapter=False)
+            ns = argparse.Namespace(id=a.id, flagged=False, title=None, no_comfy=a.no_comfy, only=None, no_ipadapter=False)
             with run_log(st, s):
                 fns[s](cfg, ns)
     log(f"→ dừng ở DUYỆT 2: mở {st.p('REVIEW.md')}")
@@ -469,7 +474,7 @@ def main(argv=None):
     s = sp.add_parser("audio", help="dựng timeline + trộn âm"); s.add_argument("id"); s.set_defaults(fn=cmd_audio)
     s = sp.add_parser("visual", help="dựng hình + ghép final.mp4"); s.add_argument("id"); s.set_defaults(fn=cmd_visual)
     s = sp.add_parser("shorts", help="cắt Shorts/TikTok"); s.add_argument("id"); s.set_defaults(fn=cmd_shorts)
-    s = sp.add_parser("seo", help="gói đăng: tiêu đề, mô tả, chương, tag, srt"); s.add_argument("id"); s.add_argument("--title", type=int, default=0, help="chọn phương án tiêu đề (0,1,2…)"); s.set_defaults(fn=cmd_seo)
+    s = sp.add_parser("seo", help="gói đăng: tiêu đề, mô tả, chương, tag, srt"); s.add_argument("id"); s.add_argument("--title", type=int, default=None, help="chọn phương án tiêu đề (0,1,2…); bỏ trống = điểm titi iq cao nhất"); s.set_defaults(fn=cmd_seo)
     s = sp.add_parser("thumb", help="3 thumbnail"); s.add_argument("id"); s.add_argument("--no-comfy", action="store_true"); s.set_defaults(fn=cmd_thumb)
     s = sp.add_parser("qa", help="QA tổng + REVIEW.md"); s.add_argument("id"); s.set_defaults(fn=cmd_qa)
     s = sp.add_parser("run", help="chạy tiếp tới điểm duyệt kế tiếp"); s.add_argument("id"); s.add_argument("--no-comfy", action="store_true"); s.add_argument("--skip-check", action="store_true", help="bỏ kiểm tra trước khi chạy"); s.set_defaults(fn=cmd_run)
@@ -479,6 +484,10 @@ def main(argv=None):
     s = sp.add_parser("sfx", help="thư viện âm: status | import <mã> <file…> | import-legacy <dir> | fetch <mã|all> | gen <mã> | review <mã> | accept <mã> 1,3 | reject <mã>"); s.add_argument("action", choices=["status", "import", "import-legacy", "fetch", "gen", "review", "accept", "reject"]); s.add_argument("code", nargs="?"); s.add_argument("files", nargs="*"); s.add_argument("--source"); s.add_argument("-n", type=int, default=8, help="fetch: số ứng viên mỗi mã (mặc định 8); gen: số bản sinh (mặc định 4)"); s.set_defaults(fn=cmd_sfx)
     s = sp.add_parser("assets", help="thư viện hình: status | gen-bg <cảnh|all> | gen-char <nguyên mẫu|all>"); s.add_argument("action", choices=["status", "gen-bg", "gen-char"]); s.add_argument("target", nargs="?", default="all"); s.add_argument("-n", type=int, default=3); s.set_defaults(fn=cmd_assets)
     s = sp.add_parser("doctor", help="kiểm tra cài đặt"); s.set_defaults(fn=cmd_doctor)
+    s = sp.add_parser("iq", help="SEO kiểu vidIQ: keywords \"<từ khóa>\" | rivals [add|remove|list <kênh>] | track <video|truyện> | audit | daily (docs/IQ.md)")
+    s.add_argument("action", choices=["keywords", "rivals", "track", "audit", "daily"]); s.add_argument("args", nargs="*")
+    s.add_argument("--limit", type=int, help="rivals/daily: chỉ N kênh đầu danh sách"); s.add_argument("--video", help="track: gắn video id cho truyện")
+    s.add_argument("--offline", action="store_true", help="keywords: chỉ dùng cache gợi ý, không gọi mạng"); s.set_defaults(fn=cmd_iq)
     a = p.parse_args(argv)
     try:
         cfg = C.load()
