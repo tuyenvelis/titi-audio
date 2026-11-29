@@ -37,24 +37,24 @@ def issues(text: str, bible=None, rules=("việt_hóa", "shot_tuổi", "shot_nh�
 
 class Guard(unittest.TestCase):
     def test_negative_shared(self):
-        neg = shots.negative_prompt(CFG, style="current")
+        neg = shots.negative_prompt(CFG, style="digital painting, painterly illustration")
         for w in ("chinese characters", "hanzi", "kanji", "calligraphy", "couplets", "scroll painting", "red lanterns", "chinese architecture",
                   "curved roof", "pagoda", "temple", "hanfu", "qipao", "cheongsam", "kimono", "chinese palace", "ancient china", "japanese",
                   "korean hanbok", "oriental", "imperial", "dim sum", "pale skin", "ghostly", "horror", "creepy", "zombie", "scars", "wounds",
                   "blemishes", "red marks", "dirty skin", "gloomy", "deformed", "extra fingers", "distorted face"):
             self.assertIn(w, neg)
         self.assertIn("photorealistic", neg)                       # chất liệu tranh: chặn ảnh chụp
-        a = shots.negative_prompt(CFG, "extra thing", style="A")
+        a = shots.negative_prompt(CFG, "extra thing")                # chất liệu duy nhất: chân thật → chặn nét vẽ
         for w in ("painting", "sketch", "brush strokes", "drawing", "cartoon", "flat colors", "extra thing"):
             self.assertIn(w, a)
         self.assertNotIn("photorealistic", a)
 
-    def test_presets(self):
-        p = shots.style_presets(CFG)
-        self.assertTrue(p["A"].startswith("cinematic film still, Korean drama key visual"))
-        self.assertEqual(p["B"], "photorealistic, candid film still, natural skin texture, realistic lighting")
-        self.assertEqual(p["current"], CFG.characters["style_prompt"])
-        self.assertEqual(shots.style_text(CFG, "B"), p["B"])
+    def test_single_style(self):
+        self.assertEqual(shots.style_text(CFG), "photorealistic, candid film still, natural skin texture, realistic lighting")
+        self.assertEqual(shots.style_text(CFG), CFG.characters["style_prompt"])
+        self.assertEqual(shots.style_text(CFG, "x style"), "x style")      # chất liệu truyền tường minh (tools/material_grid.py)
+        self.assertFalse(hasattr(shots, "style_presets"))
+        self.assertNotIn("style_presets", CFG.characters)
 
     def test_no_hardcoded_painterly(self):
         for f in ("titi/shots.py", "titi/assets.py", "titi/thumb.py"):
@@ -79,14 +79,14 @@ class Prompt(unittest.TestCase):
     def test_shot_prompt(self):
         st = self.St()
         s = {"scene": "villa_living", "angle": "trung", "chars": ["Lan"], "desc": "Lan ngồi một mình", "props": ""}
-        p = shots.shot_prompt(CFG, st, {**s, "seed": 5}, "the young woman sits alone under warm lantern light", style="A")
-        self.assertTrue(p.startswith(shots.style_presets(CFG)["A"]))
+        p = shots.shot_prompt(CFG, st, {**s, "seed": 5}, "the young woman sits alone under warm lantern light")
+        self.assertTrue(p.startswith(shots.style_text(CFG)))
         self.assertIn("Southeast Asian facial features", p)
         self.assertNotIn("lantern", p.lower())
         anchors = [a for a in CFG.scenes["scenes"]["villa_living"]["vn_anchors"]["interior"] if a in p]
         self.assertGreaterEqual(len(anchors), 2)
         self.assertNotIn("altar", p)                                       # phòng khách thường: không tự chèn bàn thờ
-        self.assertEqual(p, shots.shot_prompt(CFG, st, {**s, "seed": 5}, "the young woman sits alone under warm lantern light", style="A"))
+        self.assertEqual(p, shots.shot_prompt(CFG, st, {**s, "seed": 5}, "the young woman sits alone under warm lantern light"))
         empty = shots.shot_prompt(CFG, st, {"scene": "family_feast", "angle": "toàn", "chars": [], "desc": "mâm cỗ trước bàn thờ", "props": ""},
                                   "a feast tray in front of the altar")
         self.assertIn("no people", empty)
@@ -96,8 +96,8 @@ class Prompt(unittest.TestCase):
     def test_variant_and_child_age(self):
         idx = shots.char_index(BIBLE)
         self.assertEqual(idx["Lan_8tuoi"]["voice"], "NỮ_trẻ")       # kế thừa từ nhân vật gốc
-        self.assertIn("child about 8", shots.appearance(idx["Lan_8tuoi"]))
-        self.assertIn("woman in her late fifties", shots.cast_prompt(CFG, idx["bà_Hồng"], style="B"))
+        self.assertIn("eight year old Vietnamese girl", shots.appearance(idx["Lan_8tuoi"]))
+        self.assertIn("fifty-eight year old woman", shots.cast_prompt(CFG, idx["bà_Hồng"]))
 
     def test_anchors_interior_exterior(self):
         for seed in range(6):
@@ -111,11 +111,11 @@ class Prompt(unittest.TestCase):
 
     def test_cast_and_age(self):
         c = {"key": "bà_Lan", "age": 56, "voice": "NỮ_trung_niên", "appearance": "gentle Vietnamese woman, short wavy hair"}
-        p = shots.cast_prompt(CFG, c, style="B")
+        p = shots.cast_prompt(CFG, c)
         self.assertIn("three-quarter view", p)
         self.assertNotIn("looking at viewer", p)
         self.assertNotIn("beige", p)
-        self.assertIn("woman in her mid fifties, a few grey strands", p)
+        self.assertIn("fifty-six year old woman, black hair with few grey strands, smooth skin", p)
         self.assertNotIn("deeply wrinkled", shots.age_hint({**c, "age": 72}))
 
     def test_anchors_topic(self):
@@ -243,7 +243,7 @@ class ShotsSelfReview(TmpStory):
         self.cfg.pipeline["shots"] = {**self.cfg.pipeline.get("shots", {}), "self_review": True, "review_retries": 2, "ipadapter": False}
         made = []
 
-        def gen(cfg, prompt, out, w, h, seed, ref, S, stats):
+        def gen(cfg, prompt, out, w, h, seed, ref, S, stats, **kw):
             out.parent.mkdir(parents=True, exist_ok=True)
             out.write_bytes(b"png")
             made.append((out.name, seed))
@@ -251,7 +251,7 @@ class ShotsSelfReview(TmpStory):
 
         verdicts = {"Lan khóc": [False, True], "phòng khách vắng": [False, False, False]}
 
-        def rv(cfg, path, desc, chars=None, people=None):
+        def rv(cfg, path, desc, chars=None, people=None, **kw):
             self.assertTrue(people is None or all("tuổi" in x for x in people))
             ok = verdicts[desc.split(" (")[0]].pop(0)
             return {"ok": ok, "issues": [] if ok else ["có chữ trong ảnh"], "chinese_japanese": False, "text": not ok,
@@ -314,8 +314,9 @@ class RemakeRules(TmpStory):
 
     def test_fix_targets_lint_beats(self):
         b = {"beats": [{"n": 1}, {"n": 2}], "parts": [{"part": 1, "beats": [1, 2], "target_min": 1}], "characters": BIBLE["characters"]}
-        text = "[PART:1]\n[BEAT:1]\n[SCENE:villa_living]\n[DẪN] a.\n[BEAT:2]\n[SHOT: cận | Minh | Minh cười | ]\n[DẪN] b.\n"
-        lint_rep = {"issues": [{"level": "error", "rule": "shot", "message": "SHOT có nhân vật 'Minh' không có trong bible", "lineno": 6}]}
+        text = ("[PART:1]\n[BEAT:1]\n[SCENE:villa_living]\n[SHOT: toàn | - | phòng khách | ]\n[DẪN] a.\n[BEAT:2]\n"
+                "[SHOT: cận | Minh | Minh cười | ]\n[DẪN] b.\n")
+        lint_rep = {"issues": [{"level": "error", "rule": "shot", "message": "SHOT có nhân vật 'Minh' không có trong bible", "lineno": 7}]}
         asked = []
 
         def comp(cfg, prompt, **kw):

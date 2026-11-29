@@ -30,7 +30,9 @@ Số ngưỡng nằm ở `config/pipeline.yaml` mục `rules`, đổi ở đó c
 | Cây gia phả `bible.family` (persons, parents, marriages, vùng, cách gọi bố mẹ, góc nhìn kể): LLM chỉ khai cây, **code tính quan hệ + danh xưng** (`titi/kinship.py`, `config/kinship.yaml`); `titi kinship N` → `family.md` xem ở DUYỆT 1 | R1 (kiểm schema) |
 | Cây đúng: mỗi người 1 bố 1 mẹ, không vòng tổ tiên, vợ giữ họ khai sinh, con theo họ bố, bố mẹ hơn con ≥ 16, ông bà hơn cháu ≥ 36, vợ chồng chênh > 15 phải có lý do, thứ nhất quán, không vừa nội vừa ngoại, không ai ngoài cây | R1 + lint (lỗi chặn, `rules.kinship`) |
 | Danh xưng đúng bảng xưng hô (cậu ≠ chú, mợ ≠ thiếm, dì ≠ cô, bác/chú theo tuổi so với bố); câu có danh xưng không kèm tên phải ghi người nghe `[NỮ:Lan\|khóc @bà_Hồng]`; lời dẫn ngôi thứ ba không dùng danh xưng trần | lint (lỗi chặn) + R3 |
-| Vòng sửa (tối đa 3) xử lý mọi lỗi chặn của lint; còn lỗi chặn → dừng ở DUYỆT 1, `titi approve N 1` / `titi run` không cho đi tiếp | remake + cli |
+| Anh chị em ruột phải rõ ai lớn hơn (tuổi khác nhau, hoặc cùng tuổi thì khai `thu` cho cả nhà) để xưng anh/chị/em đúng | R1 + lint (lỗi chặn) |
+| Vòng sửa (tối đa 3) xử lý mọi lỗi chặn của lint: sửa tất định trước (`titi/autofix.py`), chỉ gọi LLM cho phần còn lại, kèm lỗi chính xác + vòng lặp + tag bắt buộc + bảng xưng hô của nhịp; bản viết lại làm TĂNG lỗi chặn thì bỏ; còn lỗi chặn → dừng ở DUYỆT 1, `titi approve N 1` / `titi run` không cho đi tiếp | remake + cli |
+| SHOT góc "cận" ≤ 35% tổng SHOT (`rules.max_closeup_ratio`); xen toàn cảnh, đồ vật, bàn tay, bóng lưng; thừa → tự đổi cận ít tín hiệu cảm xúc sang trung | lint (lỗi chặn) + autofix |
 | `[SHOT: góc \| nhân vật \| mô tả \| đồ vật]`: mỗi BEAT ≥ 1; thêm khi nhân vật mới, cú lật, đồ vật then chốt, đỉnh cảm xúc, đổi địa điểm/thời gian; ≤ 90 s không SHOT; hai SHOT ≥ 8 s | lint |
 | SHOT nhất quán: người được tả phải nằm trong cột nhân vật, cột "-" thì không tả người; tả trẻ em phải gắn biến thể tuổi | lint (lỗi chặn) |
 | SHOT / look / appearance không có chi tiết Trung/Nhật/cổ trang (`vn_guard.yaml → banned`); chi tiết dễ ra ảnh u ám (`warn`), bàn thờ thiếu ảnh thờ | lint (lỗi / cảnh báo) |
@@ -60,7 +62,9 @@ Cú pháp tag: `prompts/r2_write.md`.
 - **Hình đi theo câu chuyện**: mỗi truyện có bộ hình riêng sinh từ `[SHOT]` của kịch bản (`titi shots`, sau DUYỆT 1), đổi hình
   đúng tại diễn biến, không cắt theo đồng hồ. **Không ảnh nào dùng lại giữa các truyện.** Ảnh là chất liệu, motion graphics
   là cách trình bày.
-- Chất liệu theo `style_preset` (tranh minh họa hiện tại; A điện ảnh bán thực / B chân thật đang thử), **không chữ trong ảnh
+- Chất liệu duy nhất: chân thật điện ảnh (`characters.yaml → style_prompt`); SHOT có người → Z-Image Turbo, SHOT không
+  người → RealVisXL Lightning (+ IP-Adapter 0,5 khi có người); tuổi ghi rõ trong prompt, Claude tự duyệt tuổi (±8) và
+  "cùng một người" (≥ 6/10), không đạt → sinh lại (docs/VISUAL.md). **Không chữ trong ảnh
   sinh**, **không phụ đề** (cả video dài lẫn Shorts).
 - **Việt Nam hiện đại tận gốc**: mô tả nguồn sạch (lint), mỏ neo Việt Nam theo cảnh (`scenes.yaml → vn_anchors`), negative chung
   (`vn_guard.yaml`, CFG 1,5), tự duyệt từng ảnh bằng `claude -p` (Read): dính Trung/Nhật/cổ trang, chữ, vẻ kinh dị/vết, biến dạng,

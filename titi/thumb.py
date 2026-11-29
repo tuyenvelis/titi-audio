@@ -1,5 +1,5 @@
-"""Thumbnail 1280×720: 3 phương án = ảnh từ SHOT cao trào của chính truyện (khung rộng, chừa chỗ chữ; phương án chữ trái
-dùng ảnh lật ngang), dự phòng: ComfyUI theo thumbnail_scene, rồi nền thư viện + chân dung nhân vật
+"""Thumbnail 1280×720: 3 phương án = ảnh từ SHOT có người, cảm xúc mạnh nhất ở beat cao trào của chính truyện, sinh bằng
+Z-Image (shots.climax_image; khung rộng, chừa chỗ chữ; phương án chữ trái dùng ảnh lật ngang), dự phòng: ComfyUI theo thumbnail_scene, rồi nền thư viện + chân dung nhân vật
 + chữ 3–6 từ chia 2–3 dòng, chữ cuối màu nhấn. Chữ không trùng tiêu đề (seo.check_thumb_text). Render bằng HyperFrames."""
 from __future__ import annotations
 

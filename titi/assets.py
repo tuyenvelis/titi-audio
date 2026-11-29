@@ -180,7 +180,7 @@ EMO_EN = {"bình_thường": "neutral calm expression", "giận": "angry furious
 
 
 def _style(cfg: Config, extra: str) -> str:
-    """Phong cách đứng ĐẦU prompt (SDXL coi trọng từ đầu câu) — chất liệu theo preset đang chọn (shots.style_text);
+    """Phong cách đứng ĐẦU prompt (SDXL coi trọng từ đầu câu) — chất liệu duy nhất (shots.style_text = characters.yaml → style_prompt);
     cuối prompt luôn có bối cảnh Việt Nam hiện đại (config/vn_guard.yaml)."""
     from .shots import _vn, guard, scrub_en, style_text
     return f"{style_text(cfg)}, {scrub_en(_vn(extra))}, {guard().get('context_en', '')}"

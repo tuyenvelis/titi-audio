@@ -1,14 +1,15 @@
 """Lưới thử CHẤT LIỆU ẢNH: cùng SHOT, cùng seed, đổi model × chất liệu — để chủ kênh chọn trước khi đổi workflow mặc định.
 
     python tools/material_grid.py [--out samples/material_grid] [--seed 20261129] [--zsize 1536x864] [--reuse] [--no-review]
-                                  [--models zimage,realvis,lightning] [--styles A,B] [--ipa-style B] [--no-ipa]
+                                  [--models zimage,realvis,lightning] [--styles B] [--ipa-style B] [--no-ipa]
 
 - 3 SHOT cố định: (1) Lan cận mặt khóc ở phòng khách biệt thự; (2) mẹ chồng Hồng trung cảnh lạnh lùng ở bàn tiệc;
   (3) cảnh toàn biệt thự Thảo Điền ban đêm, không người. Appearance lấy từ bible truyện thử (Việt hóa trang phục hiện đại).
-- Ma trận: SHOT × (Z-Image Turbo GGUF, RealVisXL V5 Lightning, SDXL-Lightning 8 bước — mốc) × chất liệu (A, B), CÙNG SEED.
+- Ma trận: SHOT × (Z-Image Turbo GGUF, RealVisXL V5 Lightning, SDXL-Lightning 8 bước — mốc) × chất liệu, CÙNG SEED.
+  Chủ kênh đã chốt chất liệu B (chân thật = characters.yaml → style_prompt, chất liệu duy nhất của titi.shots); A chỉ còn là
+  chuỗi so sánh trong file này (FALLBACK_STYLES) — chuỗi chất liệu luôn được truyền TƯỜNG MINH vào titi.shots.
 - Hàng giữ mặt: chân dung gốc Lan (RealVisXL) → RealVisXL + IP-Adapter ở 2 SHOT có Lan, cạnh Z-Image cùng 2 SHOT (không IP-Adapter).
-- Prompt: dùng titi.shots.style_presets / negative_prompt / shot_prompt / cast_prompt nếu có (agent Việt hóa), không thì
-  chuỗi chất liệu tạm (ghi `prompt_source` trong grid.json). Chấm từng ô bằng titi.shot_review.review_image nếu có.
+- Prompt: titi.shots.shot_prompt / cast_prompt / negative_prompt với style=<chuỗi chất liệu> (ghi `prompt_source` trong grid.json). Chấm từng ô bằng titi.shot_review.review_image nếu có.
 - Xuất: <out>/cells/*.png (ảnh gốc từng ô), <out>/grid.png (có nhãn), <out>/grid.json (prompt, giây/ảnh, VRAM đỉnh, chấm).
   --reuse: ô đã có ảnh với cùng prompt + seed + workflow thì không sinh lại.
 """
@@ -41,7 +42,7 @@ MODELS = {
 }
 WF_IPA = "config/comfy_workflow_realvis_ipa.json"
 
-# Chuỗi chất liệu tạm — chỉ dùng khi titi.shots chưa có style_presets (agent Việt hóa chưa xong)
+# Chuỗi chất liệu để so sánh. "B" luôn lấy từ characters.yaml → style_prompt (chất liệu đã chốt) trong styles().
 FALLBACK_STYLES = {
     "A": ("điện ảnh bán thực", "cinematic film still, Korean drama key visual, realistic lighting, detailed skin and fabric texture, "
           "natural expression, shallow depth of field, 35mm, color graded, polished 3D-rendered realism"),
@@ -117,18 +118,18 @@ class StubStory:
 
 # ---------------- prompt ----------------
 def has_api() -> bool:
-    return all(hasattr(SH, f) for f in ("style_presets", "negative_prompt", "shot_prompt", "cast_prompt"))
+    return all(hasattr(SH, f) for f in ("style_text", "negative_prompt", "shot_prompt", "cast_prompt"))
 
 
 def styles(cfg) -> dict[str, str]:
+    out = {k: v[1] for k, v in FALLBACK_STYLES.items()}
     if has_api():
-        p = SH.style_presets(cfg)
-        return {k: (v if isinstance(v, str) else v.get("prompt") or v.get("style") or json.dumps(v)) for k, v in p.items()}
-    return {k: v[1] for k, v in FALLBACK_STYLES.items()}
+        out["B"] = SH.style_text(cfg)          # chất liệu đã chốt
+    return out
 
 
 def negative(cfg, style_key: str) -> str:
-    return SH.negative_prompt(cfg, style=style_key) if has_api() else FALLBACK_NEG
+    return SH.negative_prompt(cfg, style=styles(cfg)[style_key]) if has_api() else FALLBACK_NEG
 
 
 def fallback_shot_prompt(b: dict, s: dict, style: str) -> str:
@@ -143,13 +144,13 @@ def fallback_shot_prompt(b: dict, s: dict, style: str) -> str:
 
 def shot_prompt(cfg, st: StubStory, s: dict, style_key: str, style: str) -> str:
     if has_api():
-        return SH.shot_prompt(cfg, st, s, s["en"], style=style_key)
+        return SH.shot_prompt(cfg, st, s, s["en"], style=style)
     return fallback_shot_prompt(st.bible(), s, style)
 
 
 def cast_prompt(cfg, c: dict, style_key: str, style: str) -> str:
     if has_api():
-        return SH.cast_prompt(cfg, c, style=style_key)
+        return SH.cast_prompt(cfg, c, style=style)
     return (f"{style}, solo, single person, head and shoulders portrait of {SH.appearance(c)}, calm neutral expression, "
             "looking at viewer, soft window light, plain neutral background")
 
@@ -259,7 +260,7 @@ def main() -> None:
     ap.add_argument("--seed", type=int, default=20261129)
     ap.add_argument("--zsize", default="1536x864", help="cỡ sinh gốc Z-Image (bội 16) trước khi phóng lên 1920×1088")
     ap.add_argument("--models", default="zimage,realvis,lightning")
-    ap.add_argument("--styles", default="A,B")
+    ap.add_argument("--styles", default="B")
     ap.add_argument("--ipa-style", default="B")
     ap.add_argument("--no-ipa", action="store_true")
     ap.add_argument("--no-review", action="store_true")
@@ -277,7 +278,7 @@ def main() -> None:
     chars = {c["key"]: c for c in b["characters"]}
     sty = styles(cfg)
     negs = {sk: negative(cfg, sk) for sk in sty}
-    src = "titi.shots (Việt hóa)" if has_api() else "chuỗi tạm (titi.shots chưa có style_presets)"
+    src = "titi.shots (Việt hóa, chất liệu truyền tường minh)" if has_api() else "chuỗi tạm (titi.shots thiếu API prompt)"
     log(f"Prompt: {src}")
     models = [m for m in a.models.split(",") if m]
     style_keys = [s for s in a.styles.split(",") if s]

@@ -16,10 +16,14 @@ archetypes:
   thu_ky:             {gender: NỮ, age: 28, prompt: "professional Vietnamese secretary, office attire, glasses"}
   ke_phan_boi:        {gender: NAM, age: 35, prompt: "scheming Vietnamese man, slick hair, expensive watch, sly smile"}
 emotions_for_portraits: [bình_thường, giận, khóc, lạnh_lùng]
-style_prompt: "digital painting, painterly concept art illustration of a Vietnamese contemporary drama, semi-realistic, visible brush strokes, soft cinematic lighting, muted warm palette"
-# Chất liệu ảnh (đứng ĐẦU mọi prompt ảnh). `style_preset` chọn một khóa trong style_presets; "current" = style_prompt ở trên.
-# Ghi đè theo máy/thử nghiệm: pipeline.yaml → shots.style_preset. Negative dùng chung ở config/vn_guard.yaml → negative.
-style_preset: current
-style_presets:
-  A: "cinematic film still, Korean drama key visual, realistic lighting, detailed skin and fabric texture, natural expression, shallow depth of field, 35mm, color graded, polished 3D-rendered realism"
-  B: "photorealistic, candid film still, natural skin texture, realistic lighting"
+# Chất liệu ảnh DUY NHẤT (chủ kênh chốt 30/11/2026: điện ảnh chân thật, phương án B cũ), đứng ĐẦU mọi prompt ảnh.
+# Negative dùng chung ở config/vn_guard.yaml → negative (chống chữ, Trung/Nhật/cổ trang, "ma quỷ").
+style_prompt: "photorealistic, candid film still, natural skin texture, realistic lighting"
+# Nét mặt cố định theo nhân vật (Z-Image không có IP-Adapter): bible có "face" thì dùng; không thì chọn xác định theo key
+# nhân vật gốc (biến thể tuổi dùng chung) mỗi nhóm một nét — cùng chữ trong mọi SHOT giúp mặt nhất quán hơn.
+face_traits:
+  shape: [oval face, round face, heart-shaped face, defined jawline, long narrow face, soft angular face]
+  eyes: [monolid almond eyes, double-lidded almond eyes, narrow hooded eyes, large round dark eyes, slightly downturned eyes]
+  brows: [straight thick eyebrows, softly arched eyebrows, thin straight eyebrows, full natural eyebrows]
+  nose: [small flat nose, short straight nose, wide soft nose, slightly upturned nose]
+  lips: [full lips, thin lips, wide mouth, small mouth with defined cupid's bow]
