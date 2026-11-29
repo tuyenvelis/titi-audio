@@ -74,6 +74,11 @@ def run_qa(cfg: Config, st: Story) -> dict:
             err(f"ENV mở đầu trùng truyện trước ({b0['name']})")
 
     meta = read_json(st.p("upload", "metadata.json"), default={})
+    if meta and cfg.channel.get("synthetic_disclosure", True):
+        if not meta.get("synthetic_disclosure"):
+            warn("metadata thiếu cờ khai báo nội dung tổng hợp (synthetic_disclosure) — chạy lại `titi seo`")
+        if "được tạo bằng AI" not in meta.get("description", ""):
+            warn("Mô tả thiếu dòng \"Lồng tiếng và hình ảnh được tạo bằng AI.\"")
     if meta:
         te = check_title(cfg, meta["title"], st.index)
         if te:
@@ -124,7 +129,8 @@ def _review_md(cfg: Config, st: Story, tl: dict, flagged: list, res: dict, meta:
             L.append(f"- [ ] {mmss(t)} · CER {f['cer']} · {f['text'][:70]}")
     L += ["", "## SFX", "- [ ] Không lấn giọng, không đặt sai chỗ (nghe các mốc trong audio/mix.json)", "",
           "## Gói đăng", f"- [ ] Chọn tiêu đề: {meta.get('title', '—')}", "- [ ] Chọn 1 trong 3 thumbnail (upload/thumbnail_*.png)",
-          "- [ ] Xem lướt Shorts (shorts/)", "- [ ] Bật nhãn nội dung tổng hợp khi đăng", "",
+          "- [ ] Xem lướt Shorts (shorts/)",
+          "- [ ] Đã bật nhãn **nội dung đã thay đổi/tổng hợp** trong YouTube Studio (giọng AI + hình ảnh chân thật do AI tạo)", "",
           f"Xong thì chạy: `titi approve {st.index} 2`"]
     return "\n".join(L) + "\n"
 

@@ -111,6 +111,15 @@ def chapters(tl: dict, draft: dict) -> list[dict]:
     return clean
 
 
+def disclosure_lines(cfg: Config) -> list[str]:
+    """Mục "Khai báo" của metadata.md. Hình chân thật + giọng AI → phải bật nhãn nội dung đã thay đổi/tổng hợp."""
+    if cfg.channel.get("synthetic_disclosure", True):
+        return ["- ✅ **CỜ KHAI BÁO: BẬT** — YouTube Studio → Chi tiết → \"Nội dung đã thay đổi hoặc tổng hợp\" → **Có** "
+                "(giọng đọc AI + hình ảnh chân thật do AI tạo).",
+                "- Mô tả đã có dòng \"Lồng tiếng và hình ảnh được tạo bằng AI.\""]
+    return ["- Bật **nội dung đã chỉnh sửa/tổng hợp** (giọng AI)."]
+
+
 def build_tags(cfg: Config, n: int, motifs: list[str], keywords: list[str], seo_keywords: list[str] | None = None) -> list[str]:
     """Tag: biến thể nhãn số (bắt lỗi gõ) + cụm từ khóa thật của titi iq (chính + phụ, có dấu + không dấu)
     + từ khóa search intent của tiêu đề + motif của truyện + tag chung. ≤ 480 ký tự (bỏ từ cuối)."""
@@ -208,12 +217,13 @@ def build(cfg: Config, st: Story, choose: int | None = None) -> dict:
     md += ["", "## Mô tả", "```", desc.strip(), "```", "", "## Tag", ", ".join(tags), "", "## Hashtag", " ".join(hashtags), "",
            "## Chữ thumbnail"] + [f"- {t['text']}" + (f"  ⚠ {'; '.join(t['warnings'])}" if t["warnings"] else "") for t in thumb_texts]
     md += ["", "## Mốc quảng cáo giữa video (dán vào YouTube Studio)", *[f"- {mmss(t)}" for t in tl["ad_breaks"]], "",
-           "## Khai báo", "- Bật **nội dung đã chỉnh sửa/tổng hợp** (giọng AI).", "- Tải `captions.srt` làm phụ đề (không đốt vào hình).", ""]
+           "## Khai báo", *disclosure_lines(cfg), "- Tải `captions.srt` làm phụ đề (không đốt vào hình).", ""]
     if shorts:
         md += ["## Shorts / TikTok"] + [f"- `{s['file']}` ({s['duration']}s): {s['title']}" for s in shorts]
     write_text(up / "metadata.md", "\n".join(md) + "\n")
     pkg = {"title": title, "title_errors": pick["errors"], "description": desc, "tags": tags, "hashtags": hashtags,
-           "chapters": chs, "thumb_texts": thumb_texts, "ad_breaks": tl["ad_breaks"]}
+           "chapters": chs, "thumb_texts": thumb_texts, "ad_breaks": tl["ad_breaks"],
+           "synthetic_disclosure": bool(cfg.channel.get("synthetic_disclosure", True))}
     if iq:
         pkg |= {"seo_keywords": {"primary": iq["primary"], "secondary": iq["secondary"]}, "title_choice": checked.index(pick),
                 "title_scores": [{k: s[k] for k in ("i", "title", "score", "reasons")} for s in iq["scores"]],

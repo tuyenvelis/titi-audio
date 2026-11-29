@@ -114,7 +114,7 @@ class Seo(unittest.TestCase):
         self.assertNotEqual(description_line1(hook, "", hook), hook)                       # không lặp nguyên văn tiêu đề
         self.assertEqual(description_line1(hook, "x", "Truyện mẹ chồng độc ác trọn bộ."), "Truyện mẹ chồng độc ác trọn bộ.")
         d = cfg.channel["description_template"]
-        self.assertIn("Lồng tiếng AI.", d)
+        self.assertIn("Lồng tiếng và hình ảnh được tạo bằng AI.", d)
         self.assertNotIn("{label} {n}", d)
 
     def test_tags(self):
