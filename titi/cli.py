@@ -140,12 +140,31 @@ def cmd_go(cfg, a):
         raise TitiError("Điểm ở mức cân nhắc → thêm --yes để làm tiếp")
     st = Story.create(cfg, a.title or f"bilibili {v.bvid}")
     write_json(st.p("scout.json"), {"bvid": v.bvid, "title": v.title, **sc})
+    from .project import Registry
+    Registry(cfg).set(st.index, source_bvid=v.bvid)   # titi discover bỏ BV đã làm
     log(f"✔ tạo {st.id} (số {st.index})")
     ingest(cfg, st, a.link)
     remake(cfg, st)
     log(f"→ dừng ở DUYỆT 1: đọc {st.p('script.txt')} rồi `titi approve {st.index} 1`")
 
 
+def cmd_discover(cfg, a):
+    from . import discover as D
+    kws = [k.strip() for k in a.keywords.split(",") if k.strip()] if a.keywords else None
+    res = D.run(cfg, keywords=kws, use_yt=not a.no_yt, use_llm=not a.no_llm)
+    for i, c in enumerate(res["top"], 1):
+        vn = c.get("vn") or {}
+        print(f"  {i:>2}. {c.get('total'):>5}  {c['score']['verdict']:<9} {vn.get('label', '–'):<8} {c['bvid']}  {c['title'][:50]}")
+    if a.auto:
+        for c in res["top"][: a.auto]:
+            log(f"── titi go {c['link']} ──")
+            try:
+                cmd_go(cfg, argparse.Namespace(link=c["link"], title=None, yes=True, force=False))
+            except TitiError as e:
+                log(f"  ✘ {c['bvid']}: {e}")
+
+
+LOGGED = {"ingest", "remake", "voice", "audio", "visual", "shorts", "seo", "thumb", "qa", "shots"}   # ghi run.log
 AUTO = ["voice", "audio", "visual", "shorts", "seo", "thumb", "qa"]
 
 
@@ -160,11 +179,20 @@ def cmd_run(cfg, a):
         log(f"→ đang chờ DUYỆT 1 (`titi approve {st.index} 1`)")
         return
     fns = {"voice": cmd_voice, "audio": cmd_audio, "visual": cmd_visual, "shorts": cmd_shorts, "seo": cmd_seo, "thumb": cmd_thumb, "qa": cmd_qa}
+    if not getattr(a, "skip_check", False):
+        from .preflight import check
+        errs, warns = check(cfg, st)
+        for w in warns:
+            log(f"  ℹ {w}")
+        if errs:
+            raise TitiError("Chưa chạy được — xử lý trước (hoặc --skip-check):\n  " + "\n  ".join(errs))
+    from .project import run_log
     for s in AUTO:
         st = _story(cfg, a.id)
         if not st.done(s):
             ns = argparse.Namespace(id=a.id, flagged=False, title=0, no_comfy=a.no_comfy)
-            fns[s](cfg, ns)
+            with run_log(st, s):
+                fns[s](cfg, ns)
     log(f"→ dừng ở DUYỆT 2: mở {st.p('REVIEW.md')}")
 
 
@@ -398,6 +426,7 @@ def main(argv=None):
     s = sp.add_parser("new", help="tạo truyện mới (cấp số Ti Ti Audio)"); s.add_argument("title"); s.add_argument("--source"); s.set_defaults(fn=cmd_new)
     s = sp.add_parser("scout", help="chấm điểm độ win link Bilibili (nhiều link → xếp hạng)"); s.add_argument("links", nargs="+"); s.set_defaults(fn=cmd_scout)
     s = sp.add_parser("go", help="chấm điểm → tạo truyện → lấy phụ đề → remake (dừng ở DUYỆT 1)"); s.add_argument("link"); s.add_argument("--title"); s.add_argument("--yes", action="store_true", help="làm cả khi điểm ở mức cân nhắc"); s.add_argument("--force", action="store_true"); s.set_defaults(fn=cmd_go)
+    s = sp.add_parser("discover", help="tự săn truyện Bilibili + đo thị trường YouTube VN → data/discover/<ngày>.md"); s.add_argument("--keywords", help="danh sách từ khóa, phân cách bằng dấu phẩy (mặc định discover.keywords)"); s.add_argument("--auto", type=int, default=0, help="chạy titi go cho N truyện cao nhất (dừng ở DUYỆT 1)"); s.add_argument("--no-yt", action="store_true"); s.add_argument("--no-llm", action="store_true"); s.set_defaults(fn=cmd_discover)
     s = sp.add_parser("ingest", help="lấy truyện gốc từ link Bilibili hoặc file text"); s.add_argument("id"); s.add_argument("source"); s.set_defaults(fn=cmd_ingest)
     s = sp.add_parser("remake", help="R1 bible → R2 viết → R3 QA + tự sửa"); s.add_argument("id"); s.add_argument("--from", dest="from_step", choices=["auto", "bible", "write", "qa"], default="auto", help="auto = đi tiếp từ chỗ dừng; bible|write|qa = làm lại từ bước đó"); s.set_defaults(fn=cmd_remake)
     s = sp.add_parser("lint", help="kiểm tra kịch bản (không gọi LLM)"); s.add_argument("id"); s.set_defaults(fn=cmd_lint)
@@ -409,7 +438,7 @@ def main(argv=None):
     s = sp.add_parser("seo", help="gói đăng: tiêu đề, mô tả, chương, tag, srt"); s.add_argument("id"); s.add_argument("--title", type=int, default=0, help="chọn phương án tiêu đề (0,1,2…)"); s.set_defaults(fn=cmd_seo)
     s = sp.add_parser("thumb", help="3 thumbnail"); s.add_argument("id"); s.add_argument("--no-comfy", action="store_true"); s.set_defaults(fn=cmd_thumb)
     s = sp.add_parser("qa", help="QA tổng + REVIEW.md"); s.add_argument("id"); s.set_defaults(fn=cmd_qa)
-    s = sp.add_parser("run", help="chạy tiếp tới điểm duyệt kế tiếp"); s.add_argument("id"); s.add_argument("--no-comfy", action="store_true"); s.set_defaults(fn=cmd_run)
+    s = sp.add_parser("run", help="chạy tiếp tới điểm duyệt kế tiếp"); s.add_argument("id"); s.add_argument("--no-comfy", action="store_true"); s.add_argument("--skip-check", action="store_true", help="bỏ kiểm tra trước khi chạy"); s.set_defaults(fn=cmd_run)
     s = sp.add_parser("status", help="trạng thái"); s.add_argument("id", nargs="?"); s.set_defaults(fn=cmd_status)
     s = sp.add_parser("tts-calibrate", help="đo âm tiết/phút của giọng dẫn"); s.add_argument("--text"); s.set_defaults(fn=cmd_tts)
     s = sp.add_parser("voices", help="giọng: list (preset VieNeu) | preview (đọc thử từng slot × cảm xúc)"); s.add_argument("action", choices=["list", "preview"]); s.add_argument("--slot", action="append", help="chỉ slot này (lặp được)"); s.add_argument("--emotion", action="append", help="chỉ cảm xúc này (lặp được)"); s.add_argument("--out"); s.set_defaults(fn=cmd_voices)
@@ -418,7 +447,13 @@ def main(argv=None):
     s = sp.add_parser("doctor", help="kiểm tra cài đặt"); s.set_defaults(fn=cmd_doctor)
     a = p.parse_args(argv)
     try:
-        a.fn(C.load(), a)
+        cfg = C.load()
+        if a.cmd in LOGGED and getattr(a, "id", None):
+            from .project import run_log
+            with run_log(_story(cfg, a.id), a.cmd):
+                a.fn(cfg, a)
+        else:
+            a.fn(cfg, a)
     except TitiError as e:
         print(f"✘ {e}", file=sys.stderr)
         sys.exit(1)

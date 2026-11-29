@@ -61,10 +61,30 @@ class Client:
             p = ROOT / p
         self.cookie = p.read_text(encoding="utf-8").strip() if p and p.exists() else ""
         self.delay = float(B.get("request_delay_s", 0.6))
+        self.block_waits = [int(x) for x in B.get("block_waits_s", [30, 90, 180])]
         self._mixin: str | None = None
         self._last = 0.0
 
+    BLOCK_CODES = (-412, -352, -799)   # bị chặn tạm thời / cần xác minh / quá nhiều yêu cầu
+
     def get(self, url: str, params: dict | None = None, *, wbi: bool = False, raw: bool = False):
+        """Gọi API; bị chặn tạm thời (-412/-352/HTTP 412) thì chờ tăng dần (bilibili.block_waits_s) rồi thử lại."""
+        waits = list(self.block_waits)
+        while True:
+            try:
+                return self._get_once(url, dict(params) if params else None, wbi=wbi, raw=raw)
+            except TitiError as e:
+                blocked = any(str(c) in str(e) for c in self.BLOCK_CODES) or "HTTP Error 412" in str(e)
+                if not blocked:
+                    raise
+                if not waits:
+                    raise TitiError(f"{e}\nBilibili đang chặn tạm thời — chờ vài phút rồi chạy lại, hoặc cập nhật cookie "
+                                    "(bilibili.cookie_file, `titi doctor`).") from None
+                w = waits.pop(0)
+                log(f"  Bilibili chặn tạm thời, chờ {w}s rồi thử lại …")
+                time.sleep(w)
+
+    def _get_once(self, url: str, params: dict | None = None, *, wbi: bool = False, raw: bool = False):
         if wbi:
             params = self.sign(dict(params or {}))
         if params:

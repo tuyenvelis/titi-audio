@@ -251,6 +251,10 @@ class VieneuEngine:
         self.tts.add_voice(self._clip_name(v), v.ref)
         self.registered.add(self._clip_name(v))
 
+    def close(self) -> None:
+        """Giải phóng VieNeu khỏi GPU (để Whisper/ComfyUI dùng VRAM)."""
+        self.tts = None
+
     def _voice_arg(self, v: Voice) -> str:
         return v.ref.split(":", 1)[1] if v.is_preset else self._clip_name(v)
 
@@ -279,7 +283,12 @@ class Checker:
                 log("  ⚠ thiếu faster-whisper → bỏ kiểm tra ASR")
                 self.on = False
                 return
-            self.model = WhisperModel(whisper_model(T.get("asr_model", "large-v3")), device=T.get("asr_device", "cuda"), compute_type="float16" if T.get("asr_device", "cuda") == "cuda" else "int8")
+            dev = T.get("asr_device", "cuda")
+            self.model = WhisperModel(whisper_model(T.get("asr_model", "large-v3")), device=dev,
+                                      compute_type="float16" if dev == "cuda" else "int8", cpu_threads=int(T.get("asr_cpu_threads", 8)))
+
+    def close(self) -> None:
+        self.model = None
 
     def cer(self, wav: Path, expected: str) -> float | None:
         if not self.on:
@@ -309,6 +318,126 @@ def cer_text(expected: str, got: str, aliases: dict[str, str] | None = None, fol
 
 
 # ---------------- Chạy ----------------
+SPLIT_AT = re.compile(r"(?<=[,;:])\s+|\s+(?=(?:nhưng|rồi|vì vậy|vì thế|cho nên|nên|và|mà|thì|khi|để|bởi vì|còn)\s)", re.I)
+
+
+def split_for_tts(text: str, max_syl: int) -> list[str]:
+    """Câu > max_syl âm tiết → tách tại dấu phẩy/chấm phẩy rồi tại liên từ; vẫn dài thì cắt đều theo âm tiết.
+    Gộp mảnh quá ngắn vào mảnh bên cạnh để không đọc rời rạc."""
+    if syllables(text) <= max_syl:
+        return [text]
+    pieces = [p.strip() for p in SPLIT_AT.split(text) if p and p.strip()]
+    out: list[str] = []
+    for p in pieces:
+        if syllables(p) <= max_syl:
+            out.append(p)
+            continue
+        words = p.split()
+        n = -(-syllables(p) // max_syl)                    # số mảnh cần
+        step = -(-len(words) // n)
+        out += [" ".join(words[k : k + step]) for k in range(0, len(words), step)]
+    merged: list[str] = []
+    for p in out:
+        if merged and syllables(merged[-1]) + syllables(p) <= max_syl:
+            merged[-1] = f"{merged[-1]} {p}"
+        else:
+            merged.append(p)
+    return merged
+
+
+def _is_oom(e: BaseException) -> bool:
+    return "out of memory" in str(e).lower() or type(e).__name__ == "OutOfMemoryError"
+
+
+def free_cuda() -> None:
+    import gc
+    gc.collect()
+    try:
+        import torch
+        if torch.cuda.is_available():
+            torch.cuda.empty_cache()
+    except ImportError:
+        pass
+
+
+def infer_adaptive(eng, texts: list[str], v: Voice, bs: int, ladder: list[int]) -> tuple[list[np.ndarray], int]:
+    """infer_batch theo lô; CUDA OOM → giảm batch theo ladder (16 → 8 → 4 → 1) thay vì dừng. Trả (audio, batch đang dùng)."""
+    out: list[np.ndarray] = []
+    k = 0
+    while k < len(texts):
+        chunk = texts[k : k + bs]
+        try:
+            out += eng.infer_batch(chunk, v)
+            k += len(chunk)
+        except (RuntimeError, MemoryError) as e:
+            if not _is_oom(e):
+                raise
+            free_cuda()
+            smaller = [b for b in ladder if b < bs]
+            if not smaller:
+                raise TitiError("Hết VRAM cả khi đọc từng câu một — đóng ComfyUI/trình duyệt nặng rồi chạy lại "
+                                "(hoặc đặt tts.asr_device: cpu)") from None
+            log(f"  ⚠ hết VRAM ở batch {bs} → giảm còn {smaller[0]}")
+            bs = smaller[0]
+    return out, bs
+
+
+def _read_round(cfg: Config, jobs: list[dict], d: Path) -> None:
+    """Pha 1: VieNeu đọc hết các câu (theo giọng), ghép mảnh của câu dài, hậu kỳ → wav. Xong thì giải phóng VieNeu."""
+    T = cfg.pipeline["tts"]
+    ladder = [int(x) for x in T.get("batch_ladder", [16, 8, 4, 1])]
+    bs = int(T.get("batch_size", 16))
+    gap = float(T.get("split_gap_s", 0.18))
+    eng = make_engine(cfg)
+    try:
+        by_voice: dict[str, list[dict]] = {}
+        for j in jobs:
+            by_voice.setdefault(j["voice"].group, []).append(j)
+        done = 0
+        for _, js in by_voice.items():
+            v = js[0]["voice"]
+            eng.register(v)
+            flat = [(j, p) for j in js for p in j["parts"]]
+            auds, bs = infer_adaptive(eng, [p for _, p in flat], v, bs, ladder)
+            pos = 0
+            for j in js:
+                segs = auds[pos : pos + len(j["parts"])]
+                pos += len(j["parts"])
+                sil = np.zeros(int(gap * eng.sample_rate), np.float32)
+                a = segs[0] if len(segs) == 1 else np.concatenate([x for s in segs for x in (s, sil)][:-1])
+                _post(cfg, a, eng.sample_rate, v, d / f"{j['hash']}.wav")
+            done += len(js)
+            log(f"  đọc {done}/{len(jobs)}")
+    finally:
+        if hasattr(eng, "close"):
+            eng.close()
+        del eng
+        free_cuda()
+
+
+def _check_round(cfg: Config, jobs: list[dict], d: Path) -> list[dict]:
+    """Pha 2: Whisper kiểm từng câu (VieNeu đã rời GPU). Giữ bản tốt nhất; trả các câu còn vượt max_cer."""
+    T = cfg.pipeline["tts"]
+    chk = Checker(cfg)
+    try:
+        retry = []
+        for j in jobs:
+            out = d / f"{j['hash']}.wav"
+            c = chk.cer(out, j["norm"])
+            if c is None:
+                continue
+            if j.get("best") is None or c < j["best"]:
+                j["best"] = c
+                _keep_best(out, j)
+            j["cer"] = j["best"]
+            if c > T["max_cer"]:
+                retry.append(j)
+        return retry
+    finally:
+        chk.close()
+        free_cuda()
+
+
 def synth(cfg: Config, st: Story, *, only_flagged: bool = False) -> dict:
     st.require("voice")
     T = cfg.pipeline["tts"]
@@ -320,6 +449,7 @@ def synth(cfg: Config, st: Story, *, only_flagged: bool = False) -> dict:
     d = st.p("voice", "lines")
     d.mkdir(parents=True, exist_ok=True)
     prev = {x["hash"]: x for x in read_json(st.p("voice", "lines.json"), default={"lines": []})["lines"]}
+    max_syl = int(T.get("max_syllables_tts", 40))
 
     jobs = []
     for i, e in enumerate(sc.events):
@@ -328,60 +458,43 @@ def synth(cfg: Config, st: Story, *, only_flagged: bool = False) -> dict:
         v = vm.for_event(e)
         norm = normalize_for_tts(e.text, lex)
         say = v.text_for_engine(norm)   # + tín hiệu [thở dài]/[cười] theo cảm xúc
-        h = sha1(say, v.ref, v.pitch, v.speed, v.gain_db, T.get("engine"), T.get("vieneu_mode"))
+        parts = split_for_tts(norm, max_syl)
+        if say != norm:                  # tín hiệu đầu/cuối gắn vào mảnh đầu/cuối
+            if v.cue_start and say.startswith(v.cue_start):
+                parts[0] = f"{v.cue_start} {parts[0]}"
+            if v.cue_end and say.endswith(v.cue_end):
+                parts[-1] = f"{parts[-1]} {v.cue_end}"
+        h = sha1(say, v.ref, v.pitch, v.speed, v.gain_db, T.get("engine"), T.get("vieneu_mode"),
+                 parts if len(parts) > 1 else "")
         jobs.append({"i": i, "lineno": e.lineno, "speaker": e.speaker, "key": e.key, "emotion": e.emotion, "text": e.text,
-                     "norm": norm, "say": say, "voice": v, "hash": h, "file": f"lines/{h}.wav"})
+                     "norm": norm, "say": say, "parts": parts, "voice": v, "hash": h, "file": f"lines/{h}.wav"})
 
     todo = [j for j in jobs if not (d / f"{j['hash']}.wav").exists()]
     if only_flagged:
         todo = [j for j in jobs if prev.get(j["hash"], {}).get("flag")]
-    log(f"Giọng: {len(jobs)} câu, cần đọc {len(todo)}")
+    split_n = sum(1 for j in jobs if len(j["parts"]) > 1)
+    log(f"Giọng: {len(jobs)} câu, cần đọc {len(todo)}" + (f" · {split_n} câu dài được tách" if split_n else ""))
     if todo and T["engine"] != "dummy":
         from .assets import comfy_free
         if comfy_free(cfg):
             log("  (đã bảo ComfyUI nhả VRAM)")
-    eng = make_engine(cfg) if todo else None
-    chk = Checker(cfg) if todo else None
-    by_voice: dict[str, list[dict]] = {}
+    pending = todo
+    for rnd in range(int(T.get("max_retakes", 3))):
+        if not pending:
+            break
+        if rnd:
+            log(f"  đọc lại {len(pending)} câu nghi lỗi (vòng {rnd + 1})")
+        _read_round(cfg, pending, d)
+        pending = _check_round(cfg, pending, d)
     for j in todo:
-        by_voice.setdefault(j["voice"].group, []).append(j)
-    bs = int(T.get("batch_size", 16))
-    done = 0
-    for _, js in by_voice.items():
-        v = js[0]["voice"]
-        eng.register(v)
-        for k in range(0, len(js), bs):
-            batch = js[k : k + bs]
-            for j in batch:
-                j["cer"] = None
-            pending = batch
-            for attempt in range(int(T.get("max_retakes", 3))):
-                auds = eng.infer_batch([j["say"] for j in pending], v)
-                retry = []
-                for j, a in zip(pending, auds):
-                    out = d / f"{j['hash']}.wav"
-                    _post(cfg, a, eng.sample_rate, v, out)
-                    c = chk.cer(out, j["norm"])
-                    if c is not None and (j.get("best") is None or c < j["best"]):
-                        j["best"] = c
-                        _keep_best(out, j)
-                    j["cer"] = j.get("best", c)
-                    if c is not None and c > T["max_cer"]:
-                        retry.append(j)
-                if not retry:
-                    break
-                pending = retry
-            for j in batch:
-                _restore_best(d / f"{j['hash']}.wav", j)
-            done += len(batch)
-            log(f"  {done}/{len(todo)}")
+        _restore_best(d / f"{j['hash']}.wav", j)
 
     lines = []
     for j in jobs:
         f = d / f"{j['hash']}.wav"
         cer = j.get("cer", prev.get(j["hash"], {}).get("cer"))
         lines.append({k: j[k] for k in ("i", "lineno", "speaker", "key", "emotion", "text", "norm", "hash", "file")} |
-                     {"say": j["say"], "voice": j["voice"].name, "ref": j["voice"].ref, "pitch": j["voice"].pitch,
+                     {"say": j["say"], "parts": len(j["parts"]), "voice": j["voice"].name, "ref": j["voice"].ref, "pitch": j["voice"].pitch,
                       "speed": j["voice"].speed, "gain_db": j["voice"].gain_db, "duration": round(A.load(f).shape[0] / A.SR, 3),
                       "cer": cer, "flag": bool(cer is not None and cer > T["max_cer"])})
     flagged = [l for l in lines if l["flag"]]

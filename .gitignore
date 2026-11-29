@@ -21,3 +21,4 @@ samples/
 assets/sfx/**/sources.json
 data/scout_log.json
 assets/sfx/_inbox/
+data/discover/

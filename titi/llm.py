@@ -26,23 +26,37 @@ def _env(name: str) -> str:
     return env_value(name)
 
 
-def _post(url: str, body: dict, headers: dict, timeout: int = 600) -> dict:
+def retry_wait(attempt: int, retry_after: str | None, cap: float = 120.0) -> float:
+    """Thời gian chờ trước lần thử lại: tôn trọng header retry-after (giây), không thì 5 → 10 → 20 → 40 → 80 → 120 s."""
+    if retry_after:
+        try:
+            return min(cap, max(1.0, float(retry_after)))
+        except ValueError:
+            pass
+    return min(cap, 5.0 * 2 ** attempt)
+
+
+def _post(url: str, body: dict, headers: dict, timeout: int = 600, tries: int = 6) -> dict:
+    """POST JSON; 429/5xx/529/overloaded → chờ (retry-after hoặc tăng dần) tối đa `tries` lần (~2 phút/lần)."""
     req = urllib.request.Request(url, data=json.dumps(body).encode("utf-8"), headers={"content-type": "application/json", **headers})
-    for attempt in range(4):
+    for attempt in range(tries + 1):
         try:
             with urllib.request.urlopen(req, timeout=timeout) as r:
                 return json.loads(r.read().decode("utf-8"))
         except urllib.error.HTTPError as e:
             msg = e.read().decode("utf-8", "replace")[:500]
-            if e.code in (429, 500, 502, 503, 529) and attempt < 3:
-                wait = 10 * (attempt + 1)
-                log(f"  LLM bận ({e.code}), thử lại sau {wait}s")
+            busy = e.code in (429, 500, 502, 503, 504, 529) or "overloaded" in msg.lower()
+            if busy and attempt < tries:
+                wait = retry_wait(attempt, e.headers.get("retry-after") if e.headers else None)
+                log(f"  LLM bận ({e.code}), thử lại sau {wait:.0f}s ({attempt + 1}/{tries})")
                 time.sleep(wait)
                 continue
+            if busy:
+                raise LLMQuotaError(f"LLM vẫn bận sau {tries} lần thử ({e.code}): {msg[:200]}", "vài phút nữa") from None
             raise TitiError(f"LLM lỗi {e.code}: {msg}") from None
         except urllib.error.URLError as e:
-            if attempt < 3:
-                time.sleep(5)
+            if attempt < tries:
+                time.sleep(retry_wait(attempt, None, 30))
                 continue
             raise TitiError(f"Không kết nối được LLM: {e}") from None
     raise TitiError("LLM không trả lời")

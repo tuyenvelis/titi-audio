@@ -150,3 +150,28 @@ def _all_requires(step: str) -> set[str]:
             out.add(s)
             stack += REQUIRES.get(s, [])
     return out
+
+
+from contextlib import contextmanager  # noqa: E402
+
+
+@contextmanager
+def run_log(st: "Story", step: str):
+    """Ghi stories/<id>/run.log: bắt đầu / kết thúc / lỗi của mỗi bước — biết đứt ở đâu khi chạy dài."""
+    import time
+    import traceback
+    f = st.p("run.log")
+
+    def w(line: str) -> None:
+        with open(f, "a", encoding="utf-8") as fh:
+            fh.write(f"{datetime.now().isoformat(timespec='seconds')} {line}\n")
+
+    t0 = time.time()
+    w(f"▶ {step}")
+    try:
+        yield
+    except BaseException as e:
+        tb = "".join(traceback.format_exception_only(type(e), e)).strip().replace("\n", " | ")
+        w(f"✘ {step} sau {time.time() - t0:.1f}s: {tb[:800]}")
+        raise
+    w(f"✔ {step} {time.time() - t0:.1f}s")

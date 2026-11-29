@@ -75,6 +75,14 @@ def _req(url: str, data: dict | None = None, timeout: int = 60):
         return r.read()
 
 
+def comfy_alive(cfg: Config) -> bool:
+    try:
+        _req(cfg.pipeline["comfy"]["url"].rstrip("/") + "/system_stats", timeout=3)
+        return True
+    except Exception:  # noqa: BLE001
+        return False
+
+
 def comfy_free(cfg: Config) -> bool:
     """Bảo ComfyUI (nếu đang chạy) nhả model khỏi VRAM — trước khi nạp VieNeu/Whisper trên GPU nhỏ. Không chạy thì bỏ qua."""
     try:
@@ -182,6 +190,7 @@ def gen_backgrounds(cfg: Config, scene: str, n: int) -> list[Path]:
         f = comfy_generate(cfg, p, d / f"{scene}_{k0 + k + 1:02d}.png", 1920, 1088, seed=int(time.time() * 1000) % 2**31 + k)
         log(f"  + {f.relative_to(cfg.visual_root)}")
         out.append(f)
+    comfy_free(cfg)   # nhả VRAM cho bước giọng (GPU 6 GB)
     return out
 
 
@@ -196,4 +205,5 @@ def gen_portraits(cfg: Config, archetype: str, n: int, emotions: list[str] | Non
                                seed=int(time.time() * 1000) % 2**31 + k)
             log(f"  + {f.relative_to(cfg.visual_root)}")
             out.append(f)
+    comfy_free(cfg)   # nhả VRAM cho bước giọng (GPU 6 GB)
     return out
