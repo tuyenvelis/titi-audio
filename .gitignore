@@ -17,3 +17,4 @@ assets/sfx/usage_log.json
 assets/visual/usage_log.json
 .venv/
 *.egg-info/
+samples/

@@ -79,6 +79,15 @@ def pitch_shift(src: Path, dst: Path, factor: float, sr: int = 24000) -> None:
     ffmpeg("-i", str(src), "-af", f"asetrate={int(sr * factor)},aresample={sr},atempo={1 / factor:.5f}", str(dst))
 
 
+def pitch_tempo(src: Path, dst: Path, pitch: float = 1.0, speed: float = 1.0, sr: int = 24000) -> None:
+    """Đổi cao độ (hệ số tần số) và tốc độ (giữ cao độ) trong một lần ffmpeg. speed 0.93 = chậm hơn 7%."""
+    if not (0.5 <= speed / pitch <= 2.0):
+        raise TitiError(f"tốc độ/cao độ ngoài khoảng atempo: speed={speed}, pitch={pitch}")
+    chain = [f"asetrate={int(round(sr * pitch))}", f"aresample={sr}"] if abs(pitch - 1.0) > 1e-3 else []
+    chain.append(f"atempo={speed / pitch:.5f}")
+    ffmpeg("-i", str(src), "-af", ",".join(chain), str(dst))
+
+
 def loudnorm(src: Path, dst: Path, lufs: float, tp: float, *, raw_f32: tuple[int, int] | None = None) -> dict:
     """Chuẩn hóa EBU R128 hai lượt. raw_f32=(sr, channels) khi src là file f32le thô."""
     inp = ["-f", "f32le", "-ar", str(raw_f32[0]), "-ac", str(raw_f32[1])] if raw_f32 else []

@@ -82,6 +82,11 @@ def load() -> Config:
     pipeline = read_yaml(c / "pipeline.yaml")
     if local.exists():
         _merge(pipeline, read_yaml(local))
+    hf = (pipeline.get("paths") or {}).get("hf_home")
+    if hf:  # model VieNeu/Whisper tải về trong repo thay vì ~/.cache (ổ C:)
+        hp = Path(os.path.expandvars(os.path.expanduser(hf)))
+        os.environ.setdefault("HF_HOME", str(hp if hp.is_absolute() else ROOT / hp))
+        os.environ.setdefault("HF_HUB_DISABLE_SYMLINKS_WARNING", "1")
     banned = [nfc(x.strip()) for x in (c / "banned_phrases.txt").read_text(encoding="utf-8").splitlines() if x.strip() and not x.startswith("#")]
     return Config(
         channel=read_yaml(c / "channel.yaml"),

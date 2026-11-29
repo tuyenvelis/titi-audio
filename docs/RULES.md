@@ -30,8 +30,11 @@ Cú pháp tag: `prompts/r2_write.md`.
 
 ## 3. Giọng
 - VieNeu-TTS v3 Turbo chạy trên máy. Một giọng dẫn + giọng nhân vật theo slot (NỮ/NAM × trẻ/trung niên/già).
-- Mỗi cảm xúc một clip mẫu (VieNeu v3 lấy phong cách đọc từ clip). Hai nhân vật cùng slot: đổi cao độ theo `pitch_variants`.
-- Chỉ dùng giọng có quyền dùng; không clone giọng người nổi tiếng.
+- Mặc định dùng **giọng preset của VieNeu** (Apache-2.0, được dùng thương mại) — không cần clip mẫu. Mỗi slot có 2 giọng:
+  nhân vật thứ 2 cùng slot lấy giọng thứ 2; hết giọng thì đổi cao độ theo `pitch_variants`.
+- Cảm xúc → cách đọc theo `voices.yaml → emotion_style`: tín hiệu `[thở dài]`/`[cười]` (thưa, ~1/2–1/3 câu), tốc độ
+  (khóc/sợ chậm ~7%, giận nhanh ~5%), độ lớn (thì thầm nhỏ hơn ~7 dB). Clip mẫu theo cảm xúc là tùy chọn (`clips:`).
+- Chỉ dùng giọng có quyền dùng; không clone giọng người nổi tiếng. Mô tả video ghi "Giọng đọc AI (VieNeu-TTS)".
 - Từ điển phát âm `config/lexicon.yaml`; số/ngày/giờ/% tự đổi ra chữ.
 - Kiểm tra từng câu bằng Whisper: sai > 12% ký tự thì đọc lại tối đa 3 lần, vẫn sai thì gắn cờ cho DUYỆT 2. *(máy)*
 

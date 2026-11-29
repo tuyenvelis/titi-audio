@@ -6,6 +6,7 @@ paths:
   visual: assets/visual       # thư viện nền + nhân vật minh họa
   voices: assets/voices       # file giọng mẫu để clone
   cache: .cache               # cache chuyển đổi âm thanh, render cảnh
+  hf_home: .cache/huggingface # model VieNeu/Whisper (HF_HOME) — để trong repo, không tải vào ổ C:
   registry: data/registry.json
 
 llm:

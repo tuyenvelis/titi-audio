@@ -1,20 +1,47 @@
-# Giọng VieNeu-TTS v3 Turbo. Mỗi giọng = một clip mẫu 3–8 giây (giọng bạn có quyền dùng).
-# Phong cách đọc nằm trong clip mẫu (style đã bỏ ở v3), nên mỗi cảm xúc cần một clip riêng.
-# Đường dẫn tương đối tính từ paths.voices. Thiếu cảm xúc nào thì rơi về bình_thường.
-# Có thể dùng giọng có sẵn của VieNeu bằng "preset:Tên" (vd. "preset:Ngọc Huyền").
+# Giọng VieNeu-TTS v3 Turbo.
+# Mặc định KHÔNG cần clip giọng mẫu: mọi vai dùng giọng có sẵn (preset) của VieNeu — được phép dùng thương mại
+# (Apache-2.0, xem model card pnnbao-ump/VieNeu-TTS-v3-Turbo). Cảm xúc thể hiện bằng `emotion_style` bên dưới
+# (tín hiệu [thở dài]/[cười] + tốc độ + độ lớn), áp ở bước đọc và hậu kỳ.
+#
+# Nghe thử: `titi voices preview` → samples/voices_preview/. Danh sách preset: `titi voices list`.
+#
+# Cú pháp một giọng: "preset:Tên" hoặc đường dẫn clip WAV 3–8 s (tương đối từ paths.voices).
+#   voice:  một giọng, hoặc danh sách giọng. Nhân vật thứ 1 trong slot dùng giọng đầu, thứ 2 dùng giọng kế…;
+#           hết danh sách thì quay vòng và đổi cao độ theo pitch_variants.
+#   clips:  (TÙY CHỌN) clip mẫu theo cảm xúc. File có thật thì dùng clip (phong cách đọc lấy từ clip), thiếu file
+#           thì tự rơi về `voice`. Clip chỉ áp cho nhân vật thứ nhất của slot.
 
 emotions: [bình_thường, giận, khóc, sợ, mỉa_mai, thì_thầm, vui, lạnh_lùng]
 
 narrator:
-  bình_thường: "preset:Ngọc Huyền"
+  voice: "preset:Ngọc Huyền"          # nữ Bắc, tự nhiên, ~220 Hz. Phương án khác: Ngọc Linh, Quỳnh Anh (đọc truyện)
 
-slots:
-  NỮ_trẻ:         {bình_thường: nu_tre/binh_thuong.wav, giận: nu_tre/gian.wav, khóc: nu_tre/khoc.wav}
-  NỮ_trung_niên:  {bình_thường: nu_trung/binh_thuong.wav, giận: nu_trung/gian.wav, lạnh_lùng: nu_trung/lanh_lung.wav}
-  NỮ_già:         {bình_thường: nu_gia/binh_thuong.wav}
-  NAM_trẻ:        {bình_thường: nam_tre/binh_thuong.wav, giận: nam_tre/gian.wav}
-  NAM_trung_niên: {bình_thường: nam_trung/binh_thuong.wav, giận: nam_trung/gian.wav}
-  NAM_già:        {bình_thường: nam_gia/binh_thuong.wav}
+slots:                                 # cao độ trung vị đo được ghi kèm để dễ so
+  NỮ_trẻ:         {voice: ["preset:Trúc Ly", "preset:Đoan Trang"]}       # 265 / 253 Hz
+  NỮ_trung_niên:  {voice: ["preset:Ngọc Linh", "preset:Quỳnh Anh"]}      # 204 / 233 Hz
+  NỮ_già:         {voice: ["preset:Mai Anh", "preset:Ngọc Trân"], pitch: 0.97}   # 194 / 207 Hz, hạ nhẹ cho già
+  NAM_trẻ:        {voice: ["preset:Hải Đăng", "preset:Adam bựa"]}        # 170 / 160 Hz
+  NAM_trung_niên: {voice: ["preset:Quốc Tuấn", "preset:Minh Đức"]}       # 145 / 150 Hz
+  NAM_già:        {voice: ["preset:Thiện Minh", "preset:Phạm Tuyên"]}    # 104 / 108 Hz
+  # Ví dụ dùng clip mẫu cho vài cảm xúc (tùy chọn):
+  # NỮ_trẻ: {voice: ["preset:Trúc Ly", "preset:Đoan Trang"], clips: {khóc: nu_tre/khoc.wav, giận: nu_tre/gian.wav}}
 
-# Hai nhân vật trùng một giọng: nhân vật thứ 2, 3 được đổi cao độ theo thứ tự này (hệ số tần số).
+# Hết giọng trong danh sách mà vẫn còn nhân vật cùng slot: đổi cao độ theo thứ tự này (hệ số tần số).
 pitch_variants: [1.0, 0.94, 1.06]
+
+# Cảm xúc → cách đọc (áp cho giọng preset; clip mẫu đã mang sẵn cảm xúc nên mặc định chỉ áp độ lớn).
+#   speed:    hệ số tốc độ (atempo, giữ cao độ). 0.93 = chậm hơn 7%.
+#   gain_db:  cộng vào mức chuẩn từng câu (tts.line_target_rms_db).
+#   cue_start / cue_end: tín hiệu phi ngôn ngữ VieNeu chèn đầu/cuối câu: [thở dài], [cười], [hắng giọng].
+#   cue_every: chỉ chèn ở 1/N câu cùng cảm xúc của một nhân vật (chọn theo băm câu, ổn định giữa các lần chạy),
+#              để tiếng thở dài/cười không lặp mỗi câu. 1 = mọi câu.
+emotion_style:
+  bình_thường: {speed: 1.00, gain_db: 0}
+  giận:        {speed: 1.05, gain_db: 1.5}
+  khóc:        {speed: 0.93, gain_db: -1.0, cue_start: "[thở dài]", cue_every: 2}
+  sợ:          {speed: 0.93, gain_db: -2.0}
+  mỉa_mai:     {speed: 0.98, gain_db: 0, cue_start: "[cười]", cue_every: 3}
+  thì_thầm:    {speed: 0.96, gain_db: -7.0}
+  vui:         {speed: 1.03, gain_db: 0.5, cue_end: "[cười]", cue_every: 3}
+  lạnh_lùng:   {speed: 0.97, gain_db: -1.0}
+style_on_clips: [gain_db]             # thuộc tính nào của emotion_style còn áp khi đọc bằng clip mẫu

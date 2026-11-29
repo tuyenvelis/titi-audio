@@ -116,5 +116,23 @@ def chunks(xs: list, n: int) -> Iterable[list]:
         yield xs[i : i + n]
 
 
+_DLL_HANDLES: list = []
+
+
+def cuda_dlls() -> None:
+    """Windows: cho ctranslate2 (faster-whisper) tìm cublas/cudnn CUDA 12 có sẵn trong torch/lib,
+    khỏi cài thêm gói nvidia-*. Gọi trước khi import faster_whisper. Không có torch thì bỏ qua."""
+    if not IS_WIN or _DLL_HANDLES:
+        return
+    import importlib.util
+    spec = importlib.util.find_spec("torch")
+    if not spec or not spec.origin:
+        return
+    lib = Path(spec.origin).parent / "lib"
+    if (lib / "cublas64_12.dll").exists():
+        _DLL_HANDLES.append(os.add_dll_directory(str(lib)))
+        os.environ["PATH"] = str(lib) + os.pathsep + os.environ.get("PATH", "")
+
+
 def log(msg: str) -> None:
     print(msg, flush=True)

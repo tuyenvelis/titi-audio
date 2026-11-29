@@ -189,6 +189,22 @@ def cmd_tts(cfg, a):
     calibrate(cfg, a.text)
 
 
+def cmd_voices(cfg, a):
+    from .tts import preset_catalog, preview, slot_spec
+    if a.action == "list":
+        cat = preset_catalog()
+        if not cat:
+            raise TitiError("Chưa cài vieneu (README mục Cài đặt)")
+        used = {r.split(":", 1)[1]: s for s, raw in {"narrator": cfg.voices["narrator"], **cfg.voices["slots"]}.items()
+                for r in slot_spec(raw)["voices"] if r.startswith("preset:")}
+        for name, info in cat.items():
+            print(f"  {name:<16} {info.get('description', '')}" + (f"   ← {used[name]}" if name in used else ""))
+    else:
+        out = Path(a.out) if a.out else ROOT / "samples" / "voices_preview"
+        made = preview(cfg, out, a.slot or None, a.emotion or None)
+        log(f"✔ {len(made)} file nghe thử trong {out}")
+
+
 def cmd_sfx(cfg, a):
     from . import sfxlib
     if a.action == "status":
@@ -255,11 +271,13 @@ def cmd_doctor(cfg, a):
             have = False
         optional = mod == "vieneu" and cfg.pipeline["tts"]["engine"] == "dummy"
         chk(f"python: {mod}" + (" (bỏ qua: tts.engine = dummy)" if optional and not have else ""), have or optional, hint)
-    vroot = cfg.path("voices")
-    for slot, table in {"narrator": cfg.voices["narrator"], **cfg.voices["slots"]}.items():
-        for emo, ref in table.items():
-            if not str(ref).startswith("preset:"):
-                chk(f"giọng {slot}/{emo}", (vroot / ref).exists(), f"đặt clip 3–8 s vào {vroot / ref}")
+    from .tts import check_voice_config, optional_clips
+    for name, cond, hint in check_voice_config(cfg):
+        chk(name, cond, hint)
+    clips = optional_clips(cfg)
+    if clips:
+        have = [f"{s}/{e}" for s, e, ok in clips if ok]
+        print(f"ℹ clip mẫu tùy chọn: {len(have)}/{len(clips)} có file" + (f" ({', '.join(have)})" if have else "") + " — thiếu thì dùng giọng preset")
     from . import sfxlib, assets as AS
     miss = [r["code"] for r in sfxlib.status(cfg) if r["have"] == 0]
     chk(f"SFX/ENV: {len(miss)} mã chưa có file", not miss, "titi sfx status")
@@ -288,7 +306,8 @@ def main(argv=None):
     s = sp.add_parser("run", help="chạy tiếp tới điểm duyệt kế tiếp"); s.add_argument("id"); s.add_argument("--no-comfy", action="store_true"); s.set_defaults(fn=cmd_run)
     s = sp.add_parser("status", help="trạng thái"); s.add_argument("id", nargs="?"); s.set_defaults(fn=cmd_status)
     s = sp.add_parser("tts-calibrate", help="đo âm tiết/phút của giọng dẫn"); s.add_argument("--text"); s.set_defaults(fn=cmd_tts)
-    s = sp.add_parser("sfx", help="thư viện âm: status | import <mã> <file…> | import-legacy <dir>"); s.add_argument("action", choices=["status", "import", "import-legacy"]); s.add_argument("code", nargs="?"); s.add_argument("files", nargs="*"); s.add_argument("--source"); s.set_defaults(fn=cmd_sfx)
+    s = sp.add_parser("voices", help="giọng: list (preset VieNeu) | preview (đọc thử từng slot × cảm xúc)"); s.add_argument("action", choices=["list", "preview"]); s.add_argument("--slot", action="append", help="chỉ slot này (lặp được)"); s.add_argument("--emotion", action="append", help="chỉ cảm xúc này (lặp được)"); s.add_argument("--out"); s.set_defaults(fn=cmd_voices)
+    s = sp.add_parser("sfx",help="thư viện âm: status | import <mã> <file…> | import-legacy <dir>"); s.add_argument("action", choices=["status", "import", "import-legacy"]); s.add_argument("code", nargs="?"); s.add_argument("files", nargs="*"); s.add_argument("--source"); s.set_defaults(fn=cmd_sfx)
     s = sp.add_parser("assets", help="thư viện hình: status | gen-bg <cảnh|all> | gen-char <nguyên mẫu|all>"); s.add_argument("action", choices=["status", "gen-bg", "gen-char"]); s.add_argument("target", nargs="?", default="all"); s.add_argument("-n", type=int, default=3); s.set_defaults(fn=cmd_assets)
     s = sp.add_parser("doctor", help="kiểm tra cài đặt"); s.set_defaults(fn=cmd_doctor)
     a = p.parse_args(argv)

@@ -6,6 +6,7 @@ Mỗi câu → voice/lines/<băm>.wav (24 kHz gốc → 48 kHz mono đã cắt l
 from __future__ import annotations
 
 import difflib
+import re
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -16,55 +17,193 @@ from .config import Config
 from .project import Story
 from .script import Event, parse
 from .textnorm import normalize_for_tts, plain, syllables
-from .util import TitiError, log, read_json, read_text, sha1, write_json
+from .util import TitiError, cuda_dlls, log, read_json, read_text, sha1, write_json
 
 
 @dataclass
 class Voice:
-    name: str        # tên đăng ký trong engine ("preset:…" hoặc "slot:emotion")
-    ref: str         # "preset:Tên" hoặc đường dẫn clip mẫu
-    pitch: float     # hệ số cao độ (1.0 = giữ nguyên)
+    name: str              # khóa giọng trong engine/batch ("NỮ_trẻ#0:khóc", "narrator#0:bình_thường")
+    ref: str               # "preset:Tên" hoặc đường dẫn clip mẫu
+    pitch: float = 1.0     # hệ số cao độ (1.0 = giữ nguyên)
+    speed: float = 1.0     # hệ số tốc độ (atempo, giữ cao độ)
+    gain_db: float = 0.0   # cộng vào mức chuẩn từng câu
+    cue_start: str = ""    # tín hiệu VieNeu chèn đầu câu ("[thở dài]")
+    cue_end: str = ""      # … cuối câu ("[cười]")
+    cue_every: int = 1     # chèn ở ~1/N câu (chọn theo băm câu)
+
+    @property
+    def is_preset(self) -> bool:
+        return self.ref.startswith("preset:")
+
+    @property
+    def group(self) -> str:
+        """Câu cùng nhóm đọc chung một lô (cùng giọng + cùng xử lý)."""
+        return f"{self.name}|{self.ref}|{self.pitch}|{self.speed}|{self.gain_db}"
+
+    def text_for_engine(self, norm: str, *, force_cue: bool = False) -> str:
+        """Chữ gửi engine: chèn tín hiệu phi ngôn ngữ theo cảm xúc (ổn định theo băm câu)."""
+        if not (self.cue_start or self.cue_end):
+            return norm
+        every = max(1, int(self.cue_every or 1))
+        if not force_cue and int(sha1(norm, self.name)[:8], 16) % every != 0:
+            return norm
+        return " ".join(x for x in (self.cue_start, norm, self.cue_end) if x)
+
+
+CUE_RE = re.compile(r"\[[^\[\]]*\]")
+
+
+def strip_cues(text: str) -> str:
+    return re.sub(r"\s+", " ", CUE_RE.sub(" ", text)).strip()
+
+
+def _as_list(x) -> list[str]:
+    if x is None:
+        return []
+    return [str(v) for v in (x if isinstance(x, list) else [x])]
+
+
+def slot_spec(raw: dict) -> dict:
+    """Chuẩn hóa một mục giọng. Hỗ trợ dạng mới {voice, clips, pitch} và dạng cũ {cảm_xúc: ref}."""
+    raw = dict(raw or {})
+    if "voice" in raw or "clips" in raw:
+        voices = _as_list(raw.get("voice"))
+        clips = dict(raw.get("clips") or {})
+    else:  # dạng cũ: bình_thường là giọng chính, các cảm xúc khác là clip
+        voices = _as_list(raw.get("bình_thường"))
+        clips = {k: v for k, v in raw.items() if k != "bình_thường"}
+    if not voices:
+        raise TitiError(f"Mục giọng thiếu 'voice': {raw}")
+    return {"voices": voices, "clips": clips, "pitch": float(raw.get("pitch", 1.0))}
+
+
+def preset_catalog() -> dict[str, dict]:
+    """Danh sách giọng preset đi kèm gói vieneu (đọc JSON, không nạp model). Rỗng nếu chưa cài vieneu."""
+    try:
+        import importlib.util
+        spec = importlib.util.find_spec("vieneu")
+    except (ImportError, ValueError):
+        spec = None
+    if not spec or not spec.origin:
+        return {}
+    p = Path(spec.origin).parent / "assets" / "voices_v3_turbo.json"
+    if not p.exists():
+        return {}
+    data = read_json(p, default={}) or {}
+    out: dict[str, dict] = {}
+    for name, v in (data.get("presets") or {}).items():
+        info = {k: v.get(k, "") for k in ("description", "gender", "region")}
+        out[name] = info
+        for al in v.get("aliases") or []:
+            out.setdefault(al, info)
+    return out
 
 
 class VoiceMap:
-    """Ánh xạ (người nói, nhân vật, cảm xúc) → giọng. Hai nhân vật cùng slot được đổi cao độ theo thứ tự xuất hiện."""
+    """Ánh xạ (người nói, nhân vật, cảm xúc) → giọng + cách đọc.
+
+    Nhân vật trong cùng slot lấy lần lượt các giọng trong `voice` theo thứ tự xuất hiện; hết danh sách thì quay vòng
+    và đổi cao độ theo pitch_variants. Clip mẫu theo cảm xúc (nếu có file) chỉ áp cho nhân vật đầu tiên của slot.
+    """
 
     def __init__(self, cfg: Config, bible: dict, events: list[Event]):
         self.cfg, self.V = cfg, cfg.voices
+        self.styles: dict = self.V.get("emotion_style") or {}
+        self.style_on_clips = set(self.V.get("style_on_clips", ["gain_db"]))
         self.chars = {c["key"]: c for c in bible.get("characters", [])}
-        self.pitch: dict[str, float] = {}
+        self.index: dict[str, int] = {}     # nhân vật → thứ tự xuất hiện trong slot
         order: dict[str, list[str]] = {}
         for e in events:
             if e.is_speech and e.speaker != "DẪN" and e.key in self.chars:
-                slot = self.chars[e.key]["voice"]
-                lst = order.setdefault(slot, [])
+                lst = order.setdefault(self.chars[e.key]["voice"], [])
                 if e.key not in lst:
                     lst.append(e.key)
-        pv = self.V.get("pitch_variants", [1.0])
-        for slot, keys in order.items():
+        for keys in order.values():
             for i, k in enumerate(keys):
-                self.pitch[k] = pv[i % len(pv)]
+                self.index[k] = i
 
-    def _ref(self, table: dict, emotion: str) -> tuple[str, str]:
-        emo = emotion if emotion in table else "bình_thường"
-        if emo not in table:
-            raise TitiError(f"Thiếu giọng mẫu 'bình_thường' trong {table}")
-        ref = table[emo]
-        if not ref.startswith("preset:"):
-            p = Path(ref)
-            ref = str(p if p.is_absolute() else self.cfg.path("voices") / p)
-        return emo, ref
+    def _resolve(self, ref: str) -> str:
+        if ref.startswith("preset:"):
+            return ref
+        p = Path(ref)
+        return str(p if p.is_absolute() else self.cfg.path("voices") / p)
+
+    def style(self, emotion: str) -> dict:
+        return dict(self.styles.get(emotion) or self.styles.get("bình_thường") or {})
+
+    def _make(self, name: str, ref: str, pitch: float, emotion: str, *, clip: bool) -> Voice:
+        st = self.style(emotion)
+        if clip:  # clip mẫu theo cảm xúc đã mang phong cách đọc → chỉ áp các thuộc tính trong style_on_clips
+            st = {k: v for k, v in st.items() if k in self.style_on_clips}
+        return Voice(name, ref, round(pitch, 4), float(st.get("speed", 1.0)), float(st.get("gain_db", 0.0)),
+                     str(st.get("cue_start", "")), str(st.get("cue_end", "")), int(st.get("cue_every", 1)))
+
+    def pick(self, raw: dict, idx: int, emotion: str, label: str) -> Voice:
+        """Giọng cho nhân vật thứ `idx` (0 = đầu tiên) của một slot ở cảm xúc `emotion`."""
+        spec = slot_spec(raw)
+        vs, pv = spec["voices"], self.V.get("pitch_variants") or [1.0]
+        pitch = spec["pitch"] * float(pv[(idx // len(vs)) % len(pv)])
+        clip = spec["clips"].get(emotion)
+        if idx == 0 and clip:
+            path = self._resolve(str(clip))
+            if Path(path).exists():
+                return self._make(f"{label}#0:{emotion}", path, pitch, emotion, clip=True)
+        k = idx % len(vs)
+        return self._make(f"{label}#{k}:{emotion}", self._resolve(vs[k]), pitch, emotion, clip=False)
+
+    def narrator(self) -> Voice:
+        return self.pick(self.V["narrator"], 0, "bình_thường", "narrator")
 
     def for_event(self, e: Event) -> Voice:
         if e.speaker == "DẪN":
-            emo, ref = self._ref(self.V["narrator"], "bình_thường")
-            return Voice(f"narrator:{emo}", ref, 1.0)
+            return self.narrator()
         c = self.chars.get(e.key)
         if not c:
             raise TitiError(f"Dòng {e.lineno}: nhân vật '{e.key}' không có trong bible")
         slot = c["voice"]
-        emo, ref = self._ref(self.V["slots"][slot], e.emotion)
-        return Voice(f"{slot}:{emo}", ref, self.pitch.get(e.key, 1.0))
+        if slot not in self.V["slots"]:
+            raise TitiError(f"Dòng {e.lineno}: slot giọng '{slot}' không có trong config/voices.yaml")
+        return self.pick(self.V["slots"][slot], self.index.get(e.key, 0), e.emotion, slot)
+
+
+def check_voice_config(cfg: Config, catalog: dict[str, dict] | None = None) -> list[tuple[str, bool, str]]:
+    """Kiểm tra voices.yaml cho `titi doctor` → [(mục, đạt, gợi ý)]. Clip tùy chọn thiếu file không tính lỗi."""
+    cat = preset_catalog() if catalog is None else catalog
+    out: list[tuple[str, bool, str]] = []
+    for slot, raw in {"narrator": cfg.voices["narrator"], **cfg.voices["slots"]}.items():
+        spec = slot_spec(raw)
+        want = "female" if slot.startswith("NỮ") else "male" if slot.startswith("NAM") else ""
+        for ref in spec["voices"]:
+            if ref.startswith("preset:"):
+                if not cat:
+                    continue
+                info = cat.get(ref.split(":", 1)[1])
+                if info is None:
+                    out.append((f"giọng {slot}: {ref}", False, "không có trong danh sách preset (titi voices list)"))
+                else:
+                    g = info.get("gender") or ""
+                    out.append((f"giọng {slot}: {ref}", not want or not g or g == want, f"giọng {g} đặt vào slot {slot}"))
+            else:
+                p = Path(ref) if Path(ref).is_absolute() else cfg.path("voices") / ref
+                out.append((f"giọng {slot}: {ref}", p.exists(), f"đặt clip 3–8 s vào {p}"))
+        for emo in spec["clips"]:
+            if emo not in cfg.emotions:
+                out.append((f"clip {slot}/{emo}", False, "cảm xúc không có trong emotions"))
+    styles = cfg.voices.get("emotion_style") or {}
+    for emo in cfg.emotions:
+        if emo not in styles:
+            out.append((f"emotion_style: {emo}", False, "thêm mục vào config/voices.yaml → emotion_style"))
+    return out
+
+
+def optional_clips(cfg: Config) -> list[tuple[str, str, bool]]:
+    """Clip mẫu tùy chọn đã khai: (slot, cảm xúc, có file)."""
+    out = []
+    for slot, raw in {"narrator": cfg.voices["narrator"], **cfg.voices["slots"]}.items():
+        for emo, ref in slot_spec(raw)["clips"].items():
+            p = Path(ref) if Path(ref).is_absolute() else cfg.path("voices") / ref
+            out.append((slot, emo, p.exists()))
+    return out
 
 
 # ---------------- Engine ----------------
@@ -79,7 +218,7 @@ class DummyEngine:
         out = []
         base = 140 + (abs(hash(voice.name)) % 120)
         for t in texts:
-            n = max(1, syllables(t))
+            n = max(1, syllables(strip_cues(t)))
             sr, syl = self.sample_rate, 0.26
             tt = np.arange(int(n * syl * sr)) / sr
             env = (np.sin(np.pi * ((tt % syl) / syl)) ** 2).astype(np.float32)
@@ -100,16 +239,20 @@ class VieneuEngine:
         self.kw = T.get("infer_kwargs") or {}
         self.registered: set[str] = set()
 
+    @staticmethod
+    def _clip_name(v: Voice) -> str:
+        return "clip:" + sha1(v.ref)[:12]   # một clip đăng ký một lần, dù dùng cho nhiều cảm xúc
+
     def register(self, v: Voice) -> None:
-        if v.ref.startswith("preset:") or v.name in self.registered:
+        if v.is_preset or self._clip_name(v) in self.registered:
             return
         if not Path(v.ref).exists():
             raise TitiError(f"Không thấy clip giọng mẫu: {v.ref} (xem config/voices.yaml)")
-        self.tts.add_voice(v.name, v.ref)
-        self.registered.add(v.name)
+        self.tts.add_voice(self._clip_name(v), v.ref)
+        self.registered.add(self._clip_name(v))
 
     def _voice_arg(self, v: Voice) -> str:
-        return v.ref.split(":", 1)[1] if v.ref.startswith("preset:") else v.name
+        return v.ref.split(":", 1)[1] if v.is_preset else self._clip_name(v)
 
     def infer_batch(self, texts: list[str], voice: Voice) -> list[np.ndarray]:
         return [np.asarray(a, dtype=np.float32) for a in self.tts.infer_batch(texts, voice=self._voice_arg(voice), **self.kw)]
@@ -128,6 +271,7 @@ class Checker:
         self.model = None
         if self.on:
             try:
+                cuda_dlls()
                 from faster_whisper import WhisperModel
             except ImportError:
                 log("  ⚠ thiếu faster-whisper → bỏ kiểm tra ASR")
@@ -138,7 +282,7 @@ class Checker:
     def cer(self, wav: Path, expected: str) -> float | None:
         if not self.on:
             return None
-        segs, _ = self.model.transcribe(str(wav), language="vi", beam_size=3, vad_filter=False)
+        segs, _ = self.model.transcribe(A.load(wav, 16000, 1), language="vi", beam_size=3, vad_filter=False)
         got = plain(" ".join(s.text for s in segs)).replace(" ", "")
         exp = plain(expected).replace(" ", "")
         if not exp:
@@ -166,9 +310,10 @@ def synth(cfg: Config, st: Story, *, only_flagged: bool = False) -> dict:
             continue
         v = vm.for_event(e)
         norm = normalize_for_tts(e.text, lex)
-        h = sha1(norm, v.name, v.ref, v.pitch, T.get("engine"), T.get("vieneu_mode"))
+        say = v.text_for_engine(norm)   # + tín hiệu [thở dài]/[cười] theo cảm xúc
+        h = sha1(say, v.ref, v.pitch, v.speed, v.gain_db, T.get("engine"), T.get("vieneu_mode"))
         jobs.append({"i": i, "lineno": e.lineno, "speaker": e.speaker, "key": e.key, "emotion": e.emotion, "text": e.text,
-                     "norm": norm, "voice": v, "hash": h, "file": f"lines/{h}.wav"})
+                     "norm": norm, "say": say, "voice": v, "hash": h, "file": f"lines/{h}.wav"})
 
     todo = [j for j in jobs if not (d / f"{j['hash']}.wav").exists()]
     if only_flagged:
@@ -178,7 +323,7 @@ def synth(cfg: Config, st: Story, *, only_flagged: bool = False) -> dict:
     chk = Checker(cfg) if todo else None
     by_voice: dict[str, list[dict]] = {}
     for j in todo:
-        by_voice.setdefault(j["voice"].name + f"@{j['voice'].pitch}", []).append(j)
+        by_voice.setdefault(j["voice"].group, []).append(j)
     bs = int(T.get("batch_size", 16))
     done = 0
     for _, js in by_voice.items():
@@ -190,11 +335,11 @@ def synth(cfg: Config, st: Story, *, only_flagged: bool = False) -> dict:
                 j["cer"] = None
             pending = batch
             for attempt in range(int(T.get("max_retakes", 3))):
-                auds = eng.infer_batch([j["norm"] for j in pending], v)
+                auds = eng.infer_batch([j["say"] for j in pending], v)
                 retry = []
                 for j, a in zip(pending, auds):
                     out = d / f"{j['hash']}.wav"
-                    _post(cfg, a, eng.sample_rate, v.pitch, out)
+                    _post(cfg, a, eng.sample_rate, v, out)
                     c = chk.cer(out, j["norm"])
                     if c is not None and (j.get("best") is None or c < j["best"]):
                         j["best"] = c
@@ -215,7 +360,8 @@ def synth(cfg: Config, st: Story, *, only_flagged: bool = False) -> dict:
         f = d / f"{j['hash']}.wav"
         cer = j.get("cer", prev.get(j["hash"], {}).get("cer"))
         lines.append({k: j[k] for k in ("i", "lineno", "speaker", "key", "emotion", "text", "norm", "hash", "file")} |
-                     {"voice": j["voice"].name, "pitch": j["voice"].pitch, "duration": round(A.load(f).shape[0] / A.SR, 3),
+                     {"say": j["say"], "voice": j["voice"].name, "ref": j["voice"].ref, "pitch": j["voice"].pitch,
+                      "speed": j["voice"].speed, "gain_db": j["voice"].gain_db, "duration": round(A.load(f).shape[0] / A.SR, 3),
                       "cer": cer, "flag": bool(cer is not None and cer > T["max_cer"])})
     flagged = [l for l in lines if l["flag"]]
     write_json(st.p("voice", "lines.json"), {"lines": lines})
@@ -224,21 +370,21 @@ def synth(cfg: Config, st: Story, *, only_flagged: bool = False) -> dict:
     return {"lines": len(lines), "flagged": len(flagged)}
 
 
-def _post(cfg: Config, a: np.ndarray, sr: int, pitch: float, out: Path) -> None:
-    """Đổi cao độ (nếu cần) → 48 kHz mono → cắt lặng → chuẩn mức RMS."""
+def _post(cfg: Config, a: np.ndarray, sr: int, v: Voice, out: Path) -> None:
+    """Đổi cao độ/tốc độ theo giọng + cảm xúc → 48 kHz mono → cắt lặng → chuẩn mức RMS (+ gain_db của cảm xúc)."""
     T = cfg.pipeline["tts"]
     tmp = out.with_suffix(".raw.wav")
     A.save_wav(tmp, a, sr)
     src = tmp
-    if abs(pitch - 1.0) > 1e-3:
+    if abs(v.pitch - 1.0) > 1e-3 or abs(v.speed - 1.0) > 1e-3:
         ps = out.with_suffix(".ps.wav")
-        A.pitch_shift(tmp, ps, pitch, sr)
+        A.pitch_tempo(tmp, ps, v.pitch, v.speed, sr)
         src = ps
     x = A.load(src, A.SR, 1)
     x = A.trim(x, T.get("trim_db", -45))
     if len(x) == 0:
         x = np.zeros(int(0.3 * A.SR), dtype=np.float32)
-    g = A.gain(T.get("line_target_rms_db", -20)) / max(A.rms_active(x), 1e-6)
+    g = A.gain(T.get("line_target_rms_db", -20) + v.gain_db) / max(A.rms_active(x), 1e-6)
     x = np.clip(x * g, -0.99, 0.99)
     x = A.fade(x, 0.01, 0.02)
     A.save_wav(out, x)
@@ -264,11 +410,64 @@ def calibrate(cfg: Config, sample: str | None = None) -> float:
                       "Bà Hồng đứng trên bậc thềm, nhìn xuống cô bằng ánh mắt lạnh như băng. "
                       "Không ai trong nhà lên tiếng, kể cả người chồng mà cô đã tin tưởng suốt năm năm qua.")
     eng = make_engine(cfg)
-    emo, ref = VoiceMap(cfg, {}, [])._ref(cfg.voices["narrator"], "bình_thường")
-    v = Voice(f"narrator:{emo}", ref, 1.0)
+    v = VoiceMap(cfg, {}, []).narrator()
     eng.register(v)
     a = eng.infer_batch([normalize_for_tts(text)], v)[0]
     x = A.trim(a, -45, sr=eng.sample_rate)
     spm = syllables(text) / (len(x) / eng.sample_rate) * 60
     log(f"Giọng dẫn đọc ≈ {spm:.0f} âm tiết/phút → đặt tts.syllables_per_minute: {spm:.0f} trong config/pipeline.local.yaml")
     return spm
+
+
+PREVIEW_LINES = {
+    "bình_thường": "Con về rồi đây mẹ. Hôm nay ở công ty cũng không có chuyện gì đâu.",
+    "giận": "Anh còn mặt mũi nào mà đứng đây nói chuyện với tôi nữa!",
+    "khóc": "Mẹ ơi, con xin mẹ, đừng đuổi con đi giữa đêm mưa thế này.",
+    "sợ": "Ai, ai đứng ngoài cửa vậy? Đừng lại gần tôi.",
+    "mỉa_mai": "Ồ, hóa ra cô cũng biết xấu hổ cơ đấy.",
+    "thì_thầm": "Nói khẽ thôi, bà ấy đang ở ngay phòng bên cạnh.",
+    "vui": "Thật sao? Vậy là cuối cùng chúng ta cũng làm được rồi!",
+    "lạnh_lùng": "Ký vào đây. Từ hôm nay, cô không còn là người nhà họ Trần nữa.",
+}
+NARRATOR_PREVIEW = ("Đêm đó trời mưa rất to. Lan đứng trước cổng biệt thự, tay vẫn còn cầm chiếc vali cũ. "
+                    "Không ai trong nhà ra mở cửa cho cô.")
+
+
+def preview(cfg: Config, out_dir: Path, slots: list[str] | None = None, emotions: list[str] | None = None) -> list[Path]:
+    """Đọc thử từng giọng của từng slot × cảm xúc (luôn chèn tín hiệu để nghe được) → <slot>__<giọng>.wav (nối các cảm xúc)
+    và <slot>__<giọng>__<cảm xúc>.wav."""
+    import unicodedata
+
+    def slug(x: str) -> str:
+        x = unicodedata.normalize("NFD", x.replace("đ", "d").replace("Đ", "D"))
+        x = "".join(c for c in x if unicodedata.category(c) != "Mn").lower()
+        return re.sub(r"[^a-z0-9]+", "_", x).strip("_")
+
+    lines = {**PREVIEW_LINES, **(cfg.voices.get("preview_lines") or {})}
+    vm = VoiceMap(cfg, {}, [])
+    entries = {"narrator": cfg.voices["narrator"], **cfg.voices["slots"]}
+    eng = make_engine(cfg)
+    gap = np.zeros(int(0.6 * A.SR), dtype=np.float32)
+    made: list[Path] = []
+    for slot, raw in entries.items():
+        if slots and slot not in slots:
+            continue
+        spec = slot_spec(raw)
+        emos = ["bình_thường"] if slot == "narrator" else (emotions or cfg.emotions)
+        for idx in range(len(spec["voices"])):
+            parts = []
+            vname = slug(spec["voices"][idx].split(":", 1)[-1])
+            for emo in emos:
+                v = vm.pick(raw, idx, emo, slot)
+                text = NARRATOR_PREVIEW if slot == "narrator" else lines.get(emo, lines["bình_thường"])
+                eng.register(v)
+                say = v.text_for_engine(normalize_for_tts(text), force_cue=True)
+                f = out_dir / f"{slug(slot)}__{vname}__{slug(emo)}.wav"
+                _post(cfg, eng.infer_batch([say], v)[0], eng.sample_rate, v, f)
+                parts += [A.load(f), gap]
+                made.append(f)
+                log(f"  {slot} · {spec['voices'][idx]} · {emo}: {say}")
+            allf = out_dir / f"{slug(slot)}__{vname}.wav"
+            A.save_wav(allf, np.concatenate(parts))
+            made.append(allf)
+    return made

@@ -54,7 +54,8 @@ titi assets status
 titi tts-calibrate                                # đo âm tiết/phút của giọng dẫn → ghi vào pipeline.local.yaml
 ```
 
-Đặt clip giọng mẫu vào `assets/voices/` theo [`assets/voices/README.md`](assets/voices/README.md).
+Giọng: mặc định dùng giọng preset VieNeu, không cần clip (`titi voices list`, `titi voices preview` → `samples/voices_preview/`).
+Clip giọng mẫu theo cảm xúc là tùy chọn: [`assets/voices/README.md`](assets/voices/README.md).
 
 ## Chọn truyện trên Bilibili
 
