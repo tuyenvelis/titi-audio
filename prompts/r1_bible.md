@@ -38,6 +38,9 @@ LÀM THEO ĐÚNG THỨ TỰ
    - HỌ: người nữ lấy chồng GIỮ họ khai sinh (mẹ chồng KHÔNG mang họ nhà chồng); con theo họ bố; anh chị em ruột của bố mang
      họ bố, của mẹ mang họ mẹ. Tuổi: bố mẹ hơn con ≥ 16, ông bà hơn cháu ≥ 36.
    - Thứ (nếu dùng) theo thứ tự sinh của anh chị em ruột, cả trai lẫn gái; con cả là Hai.
+   - THỨ BẬC ANH/CHỊ/EM: anh chị em ruột (kể cả con nuôi, con bị đánh tráo được nuôi chung) phải rõ ai lớn hơn — tuổi khác nhau,
+     hoặc CÙNG TUỔI thì BẮT BUỘC khai "thu" cho tất cả anh chị em trong nhà theo thứ tự sinh (không trùng thứ). Code dựa vào đó
+     để biết ai xưng "anh/chị", ai xưng "em"; thiếu là lỗi chặn.
    - vung: "nam" | "bac"; goi_bo_me: "ba/má" | "bố/mẹ"; goc_nhin: "ngôi thứ ba" | "ngôi thứ nhất:<key người kể>".
    ÁNH XẠ TỪ TIẾNG TRUNG (khai đúng vị trí trong cây): 伯父/伯母 → bác trai/bác gái (anh của bố / vợ người đó);
    叔叔/婶婶 → chú/thiếm (em trai của bố / vợ chú); 姑姑/姑父 → cô/dượng (chị em gái của bố / chồng cô); 舅舅/舅妈 → cậu/mợ

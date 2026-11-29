@@ -46,6 +46,9 @@ LUẬT VIẾT
       (chỉ đồ vật, cảnh). Người chỉ là đám đông chung ("họ hàng", "khách") thì được, nhưng không tả người cụ thể ngoài bible.
     - Hồi tưởng tuổi nhỏ: gắn đúng BIẾN THỂ TUỔI có trong bible (key có "variant_of", vd "Vy_10tuoi"), KHÔNG gắn key người lớn
       cho cô bé/cậu bé. Bible không có biến thể thì tả người lớn đang nhớ lại hoặc tả đồ vật kỷ niệm.
+13b. GÓC MÁY XEN KẼ (lint chặn): SHOT "cận" tối đa 35% tổng SHOT — không cận nối cận. Xen toàn cảnh (không gian, người trong
+    bối cảnh), trung cảnh (hai người đối diện, cử chỉ), cận ĐỒ VẬT (phong bì, điện thoại, nhẫn), BÀN TAY (siết, run, ký giấy),
+    BÓNG LƯNG / dáng người từ xa. Chỉ dùng cận mặt cho đỉnh cảm xúc (khóc, sững sờ, cú lật).
 14. VIỆT NAM HIỆN ĐẠI trong SHOT: đồ vật, món ăn, trang phục, kiến trúc Việt hôm nay. CẤM: {{VN_BANNED}}.
     Bàn thờ ghi "bàn thờ gia tiên có ảnh thờ, hương, hoa quả". Tránh tả sẹo, vết bỏng, vết thương, mặt tái nhợt.
 15. DANH XƯNG (lint chặn): X gọi Y và X xưng đúng như bảng xưng hô. Danh xưng họ hàng kèm tên hoặc thứ ("cậu Quang", "dì Út")
@@ -72,7 +75,7 @@ Ví dụ:
 [NL:TĂNG]
 [SHOT: toàn | Lan | Lan bưng khay trà đi giữa sảnh tiệc đông người, họ hàng liếc nhìn | khay trà gỗ]
 [DẪN] Tiệc mừng thọ bà nội đông kín họ hàng. Lan bưng khay trà đi giữa những ánh mắt soi mói.
-[SHOT: cận | bà_Hồng | bà Hồng nhếch môi khinh khỉnh, tay đeo nhẫn ngọc chỉ xuống bàn | bộ ấm trà men lam]
+[SHOT: trung | bà_Hồng, Lan | bà Hồng ngồi đầu bàn nhếch môi khinh khỉnh, tay đeo nhẫn chỉ xuống bàn, Lan đứng cúi đầu | bộ ấm trà men lam]
 [NỮ:bà_Hồng|lạnh_lùng] Đặt xuống đó. Đừng để tay chân nhà quê làm bẩn bộ ấm của tôi.
 [SFX:crowd_gasp]
 [NGẮT:1]

@@ -22,7 +22,13 @@
 - **R1** đọc truyện gốc, xuất bible JSON (được kiểm schema: voice/archetype/scene hợp lệ, có L0…). Sai thì gọi lại kèm lỗi.
 - **R2** viết từng phần (3–5 phút), nhận tóm tắt các phần trước từ bible + 15 dòng cuối để nối mạch. Sai cú pháp → viết lại phần đó.
 - **Lint** (không LLM) đo thời gian ước tính theo âm tiết và kiểm luật ở `docs/RULES.md`.
-- **R3** chấm 12 tiêu chí, chỉ ra nhịp cần viết lại; máy viết lại đúng các khối `[BEAT:n]` đó (`script.replace_beats`), tối đa 2 vòng.
+- **R3** chấm 12 tiêu chí, chỉ ra nhịp cần viết lại; máy viết lại đúng các khối `[BEAT:n]` đó (`script.replace_beats`), tối đa
+  `remake.max_fix_rounds` vòng.
+- **Vòng sửa hội tụ**: mỗi vòng (1) sửa tất định `titi/autofix.py` (cột nhân vật SHOT, vòng lặp mồ côi, mã lạ, câu nhắc kênh,
+  danh xưng trần/sai, tỉ lệ cận cảnh…), (2) lỗi cây gia phả → một lần gọi nhỏ sửa `bible.family` (`prompts/r1_family_fix.md`),
+  (3) thời lượng lệch → rút gọn / viết đầy, (4) nhịp còn lỗi + nhịp R3 đánh dấu → LLM viết lại kèm lỗi chính xác, vòng lặp đang mở,
+  tag bắt buộc, bảng xưng hô người có mặt và bản hiện tại; mỗi nhịp mới được lint lại ngay, làm tăng lỗi chặn thì bỏ; nhịp còn lỗi
+  gọi lại tối đa `remake.beat_fix_attempts` lần. Số liệu từng vòng ở `remake/fix_log.json`.
 - R3 cũng sinh tiêu đề, chữ thumbnail, mô tả ngắn, chương, móc Shorts, hashtag → `seo_draft.json`.
 
 ## Timeline (quy tắc khoảng nghỉ)

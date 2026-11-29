@@ -171,6 +171,17 @@ class Family:
             r.self_term = self._self_term(x, y, r)
         return r
 
+    def calls(self, x: str, y: str, term: str) -> bool:
+        """X gọi Y bằng danh xưng `term` có đúng bảng không (cùng phép so với lint: "bác trai" ~ "bác", thím ~ thiếm)."""
+        r = self.relation(x, y)
+        if not r:
+            return False
+        t = nfc(term).lower()
+        if t.startswith(("ông ", "bà ")):
+            return r.label == t
+        norm = lambda w: "thím" if w in ("thím", "thiếm") else w   # noqa: E731
+        return norm(r.address) == norm(t.split()[0])
+
     def _parent_words(self):
         return self.parents_word if len(self.parents_word) == 2 else ("ba", "má")
 
@@ -337,6 +348,15 @@ class Family:
             names = [t for t, _ in thus if t != terms_cfg().get("youngest", "Út")]
             if len(names) != len(set(names)):
                 err.append(f"thứ trùng trong nhà {', '.join(grp)}: {', '.join(f'{s}={t}' for t, s in thus)}")
+            # thứ bậc anh/chị/em phải xác định được: cùng tuổi (hoặc thiếu tuổi) mà không có thứ → cả hai xưng "em"
+            for i, s1 in enumerate(grp):
+                for s2 in grp[i + 1:]:
+                    if not self.older(s1, s2) and not self.older(s2, s1):
+                        a1, a2 = P[s1]["age"], P[s2]["age"]
+                        why = f"cùng {a1} tuổi" if a1 is not None and a1 == a2 else "thiếu tuổi"
+                        err.append(f"anh chị em ruột '{s1}' và '{s2}' không rõ ai lớn hơn ({why}, thiếu thứ) — khai 'thu' cho cả hai "
+                                   "(Hai = con cả, Ba, Tư…, không trùng thứ người khác trong nhà) hoặc tuổi/năm sinh khác nhau, để xưng "
+                                   "anh/chị/em đúng")
             for t1, s1 in thus:
                 for t2, s2 in thus:
                     i1, i2 = self.order_index(t1), self.order_index(t2)

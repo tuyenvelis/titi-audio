@@ -287,6 +287,14 @@ def lint(script: Script, cfg: Config, bible: dict | None = None, times: list[flo
             if b - a < gap_min:
                 rep.add("warn", "shot", f"Hai SHOT cách nhau {b - a:.1f}s (< {gap_min}s) — gộp lại", eb, b)
 
+    # ---- tỉ lệ cận cảnh: quá nhiều mặt cận → hình đơn điệu (xen toàn cảnh, đồ vật, bàn tay, bóng lưng) ----
+    close = [(t, e) for t, e in shots if parse_shot(e.value)["angle"] == "cận"]
+    rep.stats["cận"] = f"{len(close)}/{len(shots)}"
+    cmax = float(R.get("max_closeup_ratio", 0.35))
+    if len(shots) >= int(R.get("closeup_min_shots", 8)) and len(close) > cmax * len(shots):
+        rep.add("error", "cận_cảnh", f"{len(close)}/{len(shots)} SHOT là cận ({len(close) / len(shots):.0%} > {cmax:.0%}) — "
+                f"đổi bớt sang trung/toàn, xen đồ vật, bàn tay, bóng lưng (tối đa {int(cmax * len(shots))} cận)")
+
     # ---- Việt hóa phần hình (config/vn_guard.yaml): SHOT, look, appearance; nhân vật trong SHOT ----
     vn_check(rep, shots, bible or {})
 
