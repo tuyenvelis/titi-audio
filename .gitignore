@@ -1,0 +1,19 @@
+# bí mật / theo máy
+.env
+config/pipeline.local.yaml
+config/comfy_workflow.json
+# sản phẩm & cache
+stories/
+.cache/
+data/registry.json
+render/node_modules/
+__pycache__/
+*.pyc
+# tài sản: giọng mẫu, SFX thương mại, ảnh sinh ra — chỉ commit nếu repo private và bạn có quyền
+assets/voices/**/*.wav
+assets/sfx/**/*.wav
+assets/visual/**/*.png
+assets/sfx/usage_log.json
+assets/visual/usage_log.json
+.venv/
+*.egg-info/

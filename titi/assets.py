@@ -1,0 +1,141 @@
+"""Thư viện hình minh họa và sinh ảnh qua ComfyUI (chạy trên máy).
+
+assets/visual/bg/<mã cảnh>/*.png          nền 16:9 (khuyên ≥ 2400×1350 để camera lia không vỡ)
+assets/visual/char/<nguyên mẫu>/<cảm xúc>_NN.png   chân dung vuông
+assets/visual/usage_log.json               chống lặp giữa các truyện (như SFX)
+
+ComfyUI: lưu workflow ở dạng "API format" vào config/comfy_workflow.json, thay chữ trong node prompt bằng %PROMPT%,
+%NEG%, và các giá trị seed/kích thước bằng "%SEED%", "%W%", "%H%" (để trong ngoặc kép, code tự đổi sang số).
+Model nào cũng được (SDXL, Flux…): workflow quyết định, code không phụ thuộc.
+"""
+from __future__ import annotations
+
+import json
+import time
+import urllib.parse
+import urllib.request
+from pathlib import Path
+
+from .config import Config
+from .util import ROOT, TitiError, log, read_json, seeded, write_json
+
+IMG = {".png", ".jpg", ".jpeg", ".webp"}
+
+
+def bg_files(cfg: Config, scene: str) -> list[Path]:
+    d = cfg.visual_root / "bg" / scene
+    return sorted(p for p in d.glob("*") if p.suffix.lower() in IMG) if d.exists() else []
+
+
+def char_files(cfg: Config, archetype: str, emotion: str | None = None) -> list[Path]:
+    d = cfg.visual_root / "char" / archetype
+    if not d.exists():
+        return []
+    fs = sorted(p for p in d.glob("*") if p.suffix.lower() in IMG)
+    if emotion:
+        sel = [p for p in fs if p.stem.startswith(emotion)]
+        return sel or [p for p in fs if p.stem.startswith("bình_thường")] or fs
+    return fs
+
+
+def status(cfg: Config) -> dict:
+    bg = {s: len(bg_files(cfg, s)) for s in cfg.scene_codes}
+    ch = {a: {e: len([p for p in char_files(cfg, a) if p.stem.startswith(e)]) for e in cfg.characters["emotions_for_portraits"]} for a in cfg.archetypes}
+    return {"bg": bg, "char": ch}
+
+
+class Picker:
+    def __init__(self, cfg: Config, story_id: str):
+        self.cfg, self.story = cfg, story_id
+        self.path = cfg.visual_root / "usage_log.json"
+        self.usage = read_json(self.path, default={"stories": {}})
+        self.rng = seeded("visual", story_id)
+        self.used: dict[str, list[str]] = {}
+
+    def pick(self, key: str, fs: list[Path]) -> Path:
+        if not fs:
+            raise TitiError(f"Thiếu ảnh cho '{key}' — chạy `titi assets status` / `titi assets gen`")
+        used = self.used.setdefault(key, [])
+        prev = [v.get(key, []) for k, v in sorted(self.usage["stories"].items()) if k != self.story][-1:] or [[]]
+        pool = [f for f in fs if f.name not in used and f.name not in prev[0][:1]] or [f for f in fs if f.name not in used] or fs
+        f = self.rng.choice(pool)
+        used.append(f.name)
+        return f
+
+    def save(self) -> None:
+        self.usage["stories"][self.story] = self.used
+        write_json(self.path, self.usage)
+
+
+# ---------------- ComfyUI ----------------
+def _req(url: str, data: dict | None = None, timeout: int = 60):
+    req = urllib.request.Request(url, data=json.dumps(data).encode() if data is not None else None, headers={"content-type": "application/json"})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return r.read()
+
+
+def comfy_generate(cfg: Config, prompt: str, out: Path, w: int, h: int, seed: int) -> Path:
+    C = cfg.pipeline["comfy"]
+    wf_path = Path(C["workflow"])
+    wf_path = wf_path if wf_path.is_absolute() else ROOT / wf_path
+    if not wf_path.exists():
+        raise TitiError(f"Chưa có workflow ComfyUI ở {wf_path} (xem docs/VISUAL.md)")
+    neg = cfg.characters.get("negative_prompt", "")
+    txt = wf_path.read_text(encoding="utf-8")
+    txt = txt.replace("%PROMPT%", json.dumps(prompt)[1:-1]).replace("%NEG%", json.dumps(neg)[1:-1])
+    txt = txt.replace('"%SEED%"', str(seed)).replace('"%W%"', str(w)).replace('"%H%"', str(h))
+    wf = json.loads(txt)
+    base = C["url"].rstrip("/")
+    try:
+        pid = json.loads(_req(f"{base}/prompt", {"prompt": wf}))["prompt_id"]
+    except Exception as e:  # noqa: BLE001
+        raise TitiError(f"Không gửi được tới ComfyUI {base}: {e}") from None
+    t0 = time.time()
+    while time.time() - t0 < C.get("timeout_s", 600):
+        hist = json.loads(_req(f"{base}/history/{pid}"))
+        if pid in hist:
+            for node in hist[pid]["outputs"].values():
+                for im in node.get("images", []):
+                    q = urllib.parse.urlencode({"filename": im["filename"], "subfolder": im.get("subfolder", ""), "type": im.get("type", "output")})
+                    out.parent.mkdir(parents=True, exist_ok=True)
+                    out.write_bytes(_req(f"{base}/view?{q}", timeout=120))
+                    return out
+            raise TitiError("ComfyUI chạy xong nhưng không có ảnh đầu ra")
+        time.sleep(1.5)
+    raise TitiError("ComfyUI quá thời gian chờ")
+
+
+def gen_backgrounds(cfg: Config, scene: str, n: int) -> list[Path]:
+    sc = cfg.scenes["scenes"].get(scene)
+    if not sc:
+        raise TitiError(f"Mã cảnh '{scene}' không có trong scenes.yaml")
+    style = cfg.characters["style_prompt"]
+    d = cfg.visual_root / "bg" / scene
+    k0 = len(bg_files(cfg, scene))
+    out = []
+    for k in range(n):
+        p = f"{sc['prompt']}, wide establishing shot, no people in foreground, {style}"
+        f = comfy_generate(cfg, p, d / f"{scene}_{k0 + k + 1:02d}.png", 1920, 1088, seed=int(time.time() * 1000) % 2**31 + k)
+        log(f"  + {f.relative_to(cfg.visual_root)}")
+        out.append(f)
+    return out
+
+
+def gen_portraits(cfg: Config, archetype: str, n: int, emotions: list[str] | None = None) -> list[Path]:
+    a = cfg.characters["archetypes"].get(archetype)
+    if not a:
+        raise TitiError(f"Nguyên mẫu '{archetype}' không có trong characters.yaml")
+    emo_en = {"bình_thường": "neutral calm expression", "giận": "angry furious expression", "khóc": "crying with tears",
+              "lạnh_lùng": "cold disdainful expression", "sợ": "frightened expression", "vui": "gentle smile",
+              "mỉa_mai": "sarcastic smirk", "thì_thầm": "secretive whispering look"}
+    style = cfg.characters["style_prompt"]
+    out = []
+    for emo in emotions or cfg.characters["emotions_for_portraits"]:
+        k0 = len([p for p in char_files(cfg, archetype) if p.stem.startswith(emo)])
+        for k in range(n):
+            p = f"portrait of {a['prompt']}, {emo_en.get(emo, emo)}, head and shoulders, plain dark background, {style}"
+            f = comfy_generate(cfg, p, cfg.visual_root / "char" / archetype / f"{emo}_{k0 + k + 1:02d}.png", 1024, 1024,
+                               seed=int(time.time() * 1000) % 2**31 + k)
+            log(f"  + {f.relative_to(cfg.visual_root)}")
+            out.append(f)
+    return out

@@ -1,0 +1,27 @@
+name: Ti Ti Audio
+label: Ti Ti Audio                 # nhãn tra cứu ở cuối tiêu đề: "… | Ti Ti Audio 20"
+title:
+  max_chars: 100
+  hook_zone: 45                    # mobile chỉ hiện ~45 ký tự đầu
+  label_format: "| Ti Ti Audio {n}"
+label_tag_variants:               # tag chỉ hữu ích cho lỗi gõ: đặt mọi biến thể của nhãn
+  - "ti ti audio {n}"
+  - "titi audio {n}"
+  - "ti ti audio số {n}"
+  - "ti ti audio so {n}"
+  - "tity audio {n}"
+  - "ti ti audio"
+hashtags_fixed: ["#TiTiAudio"]
+hashtags_max: 5
+description_template: |
+  {label} {n} – {hook}
+
+  {summary}
+
+  ⏱ Chương:
+  {chapters}
+
+  Truyện hư cấu, nhân vật và tình tiết không có thật. Giọng đọc được tạo bằng AI.
+
+  {hashtags}
+short_title_format: "{hook} | Ti Ti Audio {n}"

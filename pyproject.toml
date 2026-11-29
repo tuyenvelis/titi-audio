@@ -1,0 +1,15 @@
+[project]
+name = "titi-audio"
+version = "0.1.0"
+description = "Ti Ti Audio — pipeline truyện audio: remake → giọng → âm → hình → Shorts → gói đăng"
+requires-python = ">=3.10"
+dependencies = ["pyyaml>=6", "numpy>=1.24"]
+
+[project.optional-dependencies]
+full = ["faster-whisper>=1.1", "yt-dlp"]
+
+[project.scripts]
+titi = "titi.cli:main"
+
+[tool.setuptools]
+packages = ["titi"]

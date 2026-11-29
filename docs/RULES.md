@@ -1,0 +1,81 @@
+# Bộ luật Ti Ti Audio
+
+Luật đã chốt qua trao đổi. Cột **Máy kiểm** cho biết luật nào được kiểm tự động (lint = trước DUYỆT 1, qa = trước DUYỆT 2).
+Số ngưỡng nằm ở `config/pipeline.yaml` mục `rules`, đổi ở đó chứ không sửa code.
+
+## 1. Ngách và kênh
+- Kênh chính: hào môn, đại gia, dòng tộc, gia đình quyền quý, công sở, hiện đại Việt Nam. Kênh 2 (cổ trang Việt) để dành.
+- Nguồn: truyện trên Bilibili, chuyển thể lại cho người Việt. Giữ mạch kể; đổi bối cảnh, tên, chi tiết, lời thoại; thêm ít nhất 1 twist mới.
+
+## 2. Kịch bản
+| Luật | Máy kiểm |
+|---|---|
+| Khung 5 dòng → 20 dòng → nhịp; mỗi nhịp phục vụ một dòng | R3 (LLM) |
+| Nhịp nối bằng "nhưng"/"vì vậy", không "rồi thì" | R3 |
+| Hook 3 bước trong 40 giây đầu; không chào hỏi, không intro kênh | lint (lời chào) + R3 |
+| Tối đa 2 vòng lặp mở cùng lúc (không tính L0); mỗi vòng đóng trong 5 phút; L0 mở ở hook, đóng ở cuối | lint |
+| Re-hook không cách nhau quá 3 phút | lint |
+| Một mức năng lượng không kéo quá 4 phút | lint |
+| Thoại 40–60%; lời dẫn liền không quá 90 giây | lint |
+| Câu dẫn ≤ 35 âm tiết, câu thoại ≤ 25 âm tiết; số viết bằng chữ | lint |
+| Không dùng sáo ngữ trong `config/banned_phrases.txt` | lint |
+| Tối đa 2 nam + 2 nữ thoại nhiều | R1 |
+| Việt hóa 100% (tên theo thế hệ, bối cảnh, tiền, phong tục, xưng hô) | R3 |
+| Kết: gọi lại hook → đóng L0 → bài học ≤ 3 câu → câu hỏi bình luận → "Đây là Ti Ti Audio, truyện số N." | lint (câu nhãn) + R3 |
+| SFX tối đa ~1 cái / 20–30 s, không minh họa từng chữ | lint (≥ 15 s) |
+| AD_BREAK ở điểm chuyển cảnh, cách nhau ≥ 6 phút | lint |
+| 3–5 đoạn Shorts, 10–18 s hoặc 40–62 s | lint |
+
+Cú pháp tag: `prompts/r2_write.md`.
+
+## 3. Giọng
+- VieNeu-TTS v3 Turbo chạy trên máy. Một giọng dẫn + giọng nhân vật theo slot (NỮ/NAM × trẻ/trung niên/già).
+- Mỗi cảm xúc một clip mẫu (VieNeu v3 lấy phong cách đọc từ clip). Hai nhân vật cùng slot: đổi cao độ theo `pitch_variants`.
+- Chỉ dùng giọng có quyền dùng; không clone giọng người nổi tiếng.
+- Từ điển phát âm `config/lexicon.yaml`; số/ngày/giờ/% tự đổi ra chữ.
+- Kiểm tra từng câu bằng Whisper: sai > 12% ký tự thì đọc lại tối đa 3 lần, vẫn sai thì gắn cờ cho DUYỆT 2. *(máy)*
+
+## 4. Âm thanh
+- **Không nhạc nền.** Chỉ SFX + âm thanh môi trường (ENV).
+- ENV chạy suốt cảnh, mức theo năng lượng (CAO −19 … TRẦM −24 dB so với giọng), crossfade 1,5 s khi đổi cảnh, tắt hẳn trong `[IM_LẶNG]`.
+- SFX ở khoảng nghỉ, không đè câu thoại; mức theo nhóm (impact > accent > transition > ui).
+- Mỗi mã có 3–5 biến thể; trong một truyện xoay vòng không lặp; ENV mở đầu không trùng truyện trước. *(máy: qa)*
+- Master −14 LUFS, đỉnh ≤ −1 dBTP; không có khoảng lặng ≥ 3 s ngoài ý muốn. *(máy: qa)*
+- Nguồn âm: Freesound CC0, Pixabay, Sonniss GDC, gói đã mua (repo private). Cấm CC BY-NC, BBC SFX, âm trích phim/game.
+
+## 5. Hình
+- Motion graphics trên tranh minh họa, **không ảnh AI giống người thật**, **không phụ đề** (cả video dài lẫn Shorts).
+- Không intro logo đầu video.
+- Camera đổi hướng mỗi 15–25 s (Shorts: 3 s); nhấn camera ở re-hook và sau `[NGẮT]`.
+- Cảnh dài đổi góc nền sau ~50 s; dip-to-black 0,45 s khi đổi cảnh.
+- Thẻ nhân vật (chân dung + tên + vai) khi nhân vật nói lần đầu; thẻ mốc thời gian khi lời dẫn mở bằng "… năm sau/trước".
+- Không đoạn hình đứng yên ≥ 30 s. *(máy: qa)*
+
+## 6. Tiêu đề, mô tả, tag
+- Tiêu đề ≤ 100 ký tự, phần móc trong 45 ký tự đầu, kết thúc bằng `| Ti Ti Audio N`. *(máy)*
+- N là số duy nhất trong `data/registry.json`, không bao giờ dùng lại; Shorts mang cùng số với video gốc.
+- Chữ thumbnail không trùng chữ tiêu đề. *(máy: cảnh báo)*
+- Mô tả: dòng 1 "Ti Ti Audio N – móc", tóm tắt không lộ twist, chương (0:00, ≥ 3, cách ≥ 10 s), khai báo hư cấu + giọng AI, 3–5 hashtag (#TiTiAudio đứng đầu). *(máy)*
+- Tag: mọi biến thể gõ sai của nhãn (`titi audio 20`, `ti ti audio so 20`…) + motif.
+- Tải `captions.srt` làm phụ đề (không đốt vào hình). Bật nhãn nội dung tổng hợp.
+- Dán mốc quảng cáo giữa video từ `upload/ad_breaks.txt`.
+
+## 7. Shorts / TikTok
+- Cắt từ `[SHORT_START/END]`, 9:16, không phụ đề, **kết ngang, không kêu gọi** (điều hướng bằng bình luận ghim).
+- Tiêu đề Shorts: `móc ≤ 30 ký tự | Ti Ti Audio N`.
+- Đăng TikTok bản sạch (không watermark chéo nền tảng).
+
+## 8. Duyệt
+- **DUYỆT 1** (5–10 phút): hook, Việt hóa, twist mới, nhân vật, tag đúng (máy đã kiểm cú pháp).
+- **DUYỆT 2** (10–15 phút): theo `REVIEW.md` — 3 phút đầu, 3 điểm ngẫu nhiên, 2 phút cuối, các câu giọng bị gắn cờ, SFX, chọn tiêu đề/thumbnail, xem Shorts.
+
+## 9. Đọc số (sau đăng)
+| Hình biểu đồ giữ chân | Sửa ở |
+|---|---|
+| Mất > 20% trong 15 s đầu | hook / thumbnail |
+| Tụt đều 1–2%/phút | mật độ re-hook, đường năng lượng |
+| Hố ở 40–60% | cắt nhịp giữa, thêm vòng lặp |
+| Vách đứng ở một phút | nghe lại đúng mốc (giọng lỗi / nhịp hỏng) |
+| Gai nhô lên | nhân bản motif đó |
+
+Ngưỡng: giữ ở giây 30 ≥ 70% ổn, ≥ 80% rất tốt. Shorts: xem/lướt ≥ 75% tốt, < 60% đổi đoạn mở.

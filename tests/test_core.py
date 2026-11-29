@@ -1,0 +1,121 @@
+"""Kiểm thử phần không cần GPU/LLM: python -m unittest discover tests"""
+import unittest
+
+from titi import config as C
+from titi.lint import lint
+from titi.script import parse, replace_beats
+from titi.seo import check_thumb_text, check_title
+from titi.textnorm import normalize_for_tts, read_int, syllables
+
+SCRIPT = """[PART:1]
+[BEAT:1]
+[SCENE:villa_living]
+[NL:CAO]
+[DẪN] Đêm đó mưa rất to.
+[NỮ:Lan|khóc] Mẹ ơi, con xin mẹ.
+[LOOP_OPEN:L0]
+[BEAT:2]
+[NAM:Khang|giận] Em im đi!
+[SFX:door_slam]
+[LOOP_CLOSE:L0]
+[DẪN] Đây là Ti Ti Audio, truyện số một.
+"""
+BIBLE = {"characters": [{"key": "Lan", "voice": "NỮ_trẻ"}, {"key": "Khang", "voice": "NAM_trẻ"}]}
+
+
+class TextNorm(unittest.TestCase):
+    def test_numbers(self):
+        cases = {21: "hai mươi mốt", 24: "hai mươi tư", 15: "mười lăm", 105: "một trăm linh năm", 1005: "một nghìn không trăm linh năm",
+                 2026: "hai nghìn không trăm hai mươi sáu", 1500000: "một triệu năm trăm nghìn", 5000000000: "năm tỷ"}
+        for n, w in cases.items():
+            self.assertEqual(read_int(n), w)
+
+    def test_normalize(self):
+        t = normalize_for_tts("Hẹn 7h30 ngày 12/3/2020, lãi 3,5%, CEO", {"CEO": "xi i âu"})
+        self.assertIn("bảy giờ ba mươi", t)
+        self.assertIn("ngày mười hai tháng ba năm hai nghìn không trăm hai mươi", t)
+        self.assertNotIn("ngày ngày", t)
+        self.assertIn("ba phẩy năm phần trăm", t)
+        self.assertIn("xi i âu", t)
+
+    def test_syllables(self):
+        self.assertEqual(syllables("Cô ấy 27 tuổi."), 6)  # cô ấy hai mươi bảy tuổi
+
+
+class Parser(unittest.TestCase):
+    def test_parse(self):
+        s = parse(SCRIPT)
+        self.assertFalse(s.errors)
+        sp = list(s.speech())
+        self.assertEqual(sp[1].key, "Lan")
+        self.assertEqual(sp[1].emotion, "khóc")
+
+    def test_errors(self):
+        s = parse("[NỮ] thiếu khóa\n[FOO:1]\nkhông tag\n[NL:SIÊU]")
+        self.assertEqual(len(s.errors), 4)
+
+    def test_replace_beats(self):
+        out = replace_beats(SCRIPT, "[BEAT:2]\n[DẪN] Mới.\n")
+        self.assertIn("[DẪN] Mới.", out)
+        self.assertIn("Mẹ ơi", out)
+        self.assertNotIn("Em im đi", out)
+
+
+class Lint(unittest.TestCase):
+    def test_ok(self):
+        rep = lint(parse(SCRIPT), C.load(), BIBLE, index=1)
+        self.assertTrue(rep.ok, rep.text())
+
+    def test_loop_and_codes(self):
+        bad = SCRIPT.replace("[LOOP_CLOSE:L0]", "").replace("door_slam", "khong_co")
+        rep = lint(parse(bad), C.load(), BIBLE, index=1)
+        rules = {i.rule for i in rep.errors}
+        self.assertIn("vòng_lặp", rules)
+        self.assertIn("mã_sfx", rules)
+
+    def test_greeting(self):
+        rep = lint(parse(SCRIPT.replace("Đêm đó mưa rất to.", "Xin chào các bạn.")), C.load(), BIBLE)
+        self.assertIn("hook", {i.rule for i in rep.errors})
+
+
+class Seo(unittest.TestCase):
+    def test_title(self):
+        cfg = C.load()
+        self.assertEqual(check_title(cfg, "Bị Đuổi Giữa Đêm Mưa, 5 Năm Sau Tôi Trở Về | Ti Ti Audio 20", 20), [])
+        self.assertTrue(check_title(cfg, "Bị Đuổi Giữa Đêm Mưa | Ti Ti Audio 2", 20))
+        self.assertTrue(check_title(cfg, "x" * 120 + " | Ti Ti Audio 20", 20))
+
+    def test_thumb_overlap(self):
+        self.assertTrue(check_thumb_text("Mẹ Chồng Đuổi Con Dâu Giữa Đêm", "CON DÂU ĐUỔI"))
+        self.assertFalse(check_thumb_text("Mẹ Chồng Đuổi Con Dâu Giữa Đêm", "NGÀY TÔI QUAY LẠI"))
+
+
+if __name__ == "__main__":
+    unittest.main()
+
+
+class Bilibili(unittest.TestCase):
+    def test_parse(self):
+        from titi.bilibili import parse_ref
+        self.assertEqual(parse_ref("https://www.bilibili.com/video/BV1xx411c7mD?p=3&spm=1"), {"bvid": "BV1xx411c7mD", "p": 3})
+        self.assertEqual(parse_ref("av170001")["aid"], 170001)
+
+    def test_wbi_sign(self):
+        # ví dụ trong tài liệu bilibili-API-collect
+        from titi.bilibili import MIXIN, Client
+        raw = "7cd084941338484aae1ad9425b84077c" + "4932caff0ff746eab6f01bf08b70ac45"
+        mixin = "".join(raw[i] for i in MIXIN)[:32]
+        cli = Client.__new__(Client)
+        out = cli.sign({"foo": "114", "bar": "514", "zab": 1919810}, wts=1702204169, mixin=mixin)
+        self.assertEqual(out["w_rid"], "8f6f2b5b3d485fe1886cec6a0be8c5d4")
+
+    def test_score(self):
+        import time
+        from titi.bilibili import VideoInfo, score
+        v = VideoInfo("BV1", 1, "t", "o", 1, int(time.time()) - 10 * 86400, 3600, [{"page": 1, "duration": 3600}],
+                      {"view": 300000, "like": 15000, "coin": 3000, "favorite": 9000, "reply": 800}, followers=50000, channel_median=60000, channel_sample=30)
+        s = score(C.load(), v)
+        self.assertEqual(s["verdict"], "WIN")
+        v.stat = {"view": 2000, "like": 10, "coin": 0, "favorite": 5}
+        v.channel_median = 20000
+        self.assertEqual(score(C.load(), v)["verdict"], "BỎ")

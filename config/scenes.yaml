@@ -1,0 +1,24 @@
+# Mã cảnh dùng trong [SCENE:...]. Mỗi cảnh: ENV mặc định, hạt (none|rain|dust|snow), mô tả để sinh ảnh nền.
+# Thư viện nền: assets/visual/bg/<mã cảnh>/*.png (cần 3–5 biến thể; `titi assets status` báo thiếu).
+scenes:
+  villa_living:      {env: villa_living,      particles: dust, label: "Phòng khách biệt thự",    prompt: "spacious luxury villa living room in Ho Chi Minh City, marble floor, chandelier, large sofa, evening warm light"}
+  villa_night:       {env: villa_night,       particles: none, label: "Biệt thự ban đêm",         prompt: "luxury villa interior at night, dim lamps, long corridor, moonlight through tall windows"}
+  villa_bedroom:     {env: villa_night,       particles: none, label: "Phòng ngủ biệt thự",       prompt: "elegant master bedroom in a Vietnamese mansion, night, soft lamp light"}
+  villa_garden:      {env: countryside,       particles: dust, label: "Sân vườn biệt thự",        prompt: "manicured garden of a modern villa, swimming pool, tropical plants, golden hour"}
+  office_open:       {env: office_open,       particles: none, label: "Văn phòng tập đoàn",       prompt: "modern corporate open office in a Saigon skyscraper, glass walls, city view, daytime"}
+  office_ceo:        {env: office_open,       particles: none, label: "Phòng chủ tịch",           prompt: "chairman's executive office, dark wood desk, panoramic city skyline window"}
+  office_meeting:    {env: office_meeting,    particles: none, label: "Phòng họp",                prompt: "corporate boardroom with long table, leather chairs, projector screen"}
+  lobby:             {env: lobby,             particles: none, label: "Sảnh tòa nhà/khách sạn",   prompt: "grand marble hotel lobby, high ceiling, reception desk, warm lights"}
+  restaurant_lux:    {env: restaurant_lux,    particles: none, label: "Nhà hàng sang",            prompt: "fine dining restaurant, white tablecloths, candles, wine glasses, night"}
+  party_wedding:     {env: party_wedding,     particles: dust, label: "Tiệc / đám cưới",          prompt: "luxurious Vietnamese wedding banquet hall in a five-star hotel, round tables, flowers, stage"}
+  family_feast:      {env: party_wedding,     particles: none, label: "Mâm cỗ / đám giỗ",         prompt: "Vietnamese family gathering around a feast table, ancestral altar with incense, traditional house"}
+  cafe:              {env: cafe,              particles: none, label: "Quán cà phê",              prompt: "cozy Saigon coffee shop, wooden tables, street view window, afternoon light"}
+  car_inside:        {env: car_inside,        particles: none, label: "Trong xe hơi",             prompt: "interior of a luxury car at night, city lights passing outside the window"}
+  street_night_rain: {env: street_night_rain, particles: rain, label: "Phố đêm mưa",              prompt: "rainy city street at night in Vietnam, wet asphalt reflections, neon lights, umbrellas"}
+  hospital:          {env: hospital,          particles: none, label: "Bệnh viện",                prompt: "hospital corridor, fluorescent light, waiting chairs, quiet tense atmosphere"}
+  countryside:       {env: countryside,       particles: dust, label: "Nhà quê",                  prompt: "rural Mekong Delta house, coconut trees, rice field, simple wooden house, morning"}
+  airport:           {env: airport,           particles: none, label: "Sân bay",                  prompt: "international airport terminal, departure board, large windows, airplanes outside"}
+  law_office:        {env: law_office,        particles: none, label: "Văn phòng luật sư",        prompt: "lawyer's office, bookshelves, documents on desk, a sealed envelope, somber light"}
+  funeral:           {env: funeral,           particles: none, label: "Đám tang",                 prompt: "Vietnamese funeral hall, white flowers, portrait on altar, incense smoke, mourning"}
+  apartment_small:   {env: villa_night,       particles: none, label: "Phòng trọ / nhà nhỏ",      prompt: "small rented room in Saigon, simple bed, small window, single bulb light"}
+  street_day:        {env: street_day,        particles: none, label: "Phố ban ngày",             prompt: "busy Saigon street in daytime, motorbikes, shops, sunlight"}

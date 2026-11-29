@@ -1,0 +1,20 @@
+# Giọng VieNeu-TTS v3 Turbo. Mỗi giọng = một clip mẫu 3–8 giây (giọng bạn có quyền dùng).
+# Phong cách đọc nằm trong clip mẫu (style đã bỏ ở v3), nên mỗi cảm xúc cần một clip riêng.
+# Đường dẫn tương đối tính từ paths.voices. Thiếu cảm xúc nào thì rơi về bình_thường.
+# Có thể dùng giọng có sẵn của VieNeu bằng "preset:Tên" (vd. "preset:Ngọc Huyền").
+
+emotions: [bình_thường, giận, khóc, sợ, mỉa_mai, thì_thầm, vui, lạnh_lùng]
+
+narrator:
+  bình_thường: "preset:Ngọc Huyền"
+
+slots:
+  NỮ_trẻ:         {bình_thường: nu_tre/binh_thuong.wav, giận: nu_tre/gian.wav, khóc: nu_tre/khoc.wav}
+  NỮ_trung_niên:  {bình_thường: nu_trung/binh_thuong.wav, giận: nu_trung/gian.wav, lạnh_lùng: nu_trung/lanh_lung.wav}
+  NỮ_già:         {bình_thường: nu_gia/binh_thuong.wav}
+  NAM_trẻ:        {bình_thường: nam_tre/binh_thuong.wav, giận: nam_tre/gian.wav}
+  NAM_trung_niên: {bình_thường: nam_trung/binh_thuong.wav, giận: nam_trung/gian.wav}
+  NAM_già:        {bình_thường: nam_gia/binh_thuong.wav}
+
+# Hai nhân vật trùng một giọng: nhân vật thứ 2, 3 được đổi cao độ theo thứ tự này (hệ số tần số).
+pitch_variants: [1.0, 0.94, 1.06]

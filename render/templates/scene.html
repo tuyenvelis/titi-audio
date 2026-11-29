@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width={{W}}, height={{H}}" />
+    <title>Ti Ti Audio · scene</title>
+    <script src="assets/vendor/gsap.min.js"></script>
+    <style>
+{{FONTS}}
+      :root { --disp: "Playfair Display", serif; --body: "Be Vietnam Pro", sans-serif; --ink: #f6f1e8; --accent: {{ACCENT}}; }
+      html, body { margin: 0; background: #000; }
+      #root { position: relative; width: {{W}}px; height: {{H}}px; overflow: hidden; background: #000; font-family: var(--body); color: var(--ink); }
+      .layer, .clip { position: absolute; inset: 0; }
+      /* Khung camera rộng hơn khung hình để lia/đẩy không lộ mép. Không đặt transform trong CSS: GSAP giữ toàn bộ transform. */
+      #cam { position: absolute; left: -6%; top: -6%; width: 112%; height: 112%; will-change: transform; }
+      .bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
+      #grade { position: absolute; inset: 0; pointer-events: none; }
+      #vig { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0) 45%, rgba(0,0,0,.62) 100%); }
+      #fx { position: absolute; inset: 0; overflow: hidden; }
+      .p { position: absolute; opacity: 0; }
+      .rain { width: 2px; height: 90px; background: linear-gradient(to bottom, rgba(220,230,255,0), rgba(220,230,255,.55)); }
+      .dust { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,240,210,.55); filter: blur(1px); }
+      .snow { width: 9px; height: 9px; border-radius: 50%; background: rgba(255,255,255,.85); filter: blur(.6px); }
+      .card { position: absolute; display: flex; align-items: center; gap: 22px; opacity: 0; }
+      .card .ph { width: 150px; height: 150px; border-radius: 50%; overflow: hidden; border: 4px solid var(--accent); box-shadow: 0 8px 30px rgba(0,0,0,.5); background: #222; }
+      .card .ph img { width: 100%; height: 100%; object-fit: cover; }
+      .card .tx { background: rgba(10,10,12,.72); padding: 14px 26px 16px; border-left: 5px solid var(--accent); border-radius: 6px; }
+      .card .nm { font-family: var(--disp); font-weight: 700; font-size: 46px; line-height: 1.1; white-space: nowrap; }
+      .card .rl { font-weight: 500; font-size: 26px; opacity: .85; margin-top: 4px; white-space: nowrap; }
+      .tcard { position: absolute; left: 0; right: 0; text-align: center; opacity: 0; }
+      .tcard span { display: inline-block; font-family: var(--disp); font-weight: 700; font-size: 64px; letter-spacing: 1px;
+        padding: 14px 40px 18px; background: rgba(0,0,0,.55); border-top: 2px solid var(--accent); border-bottom: 2px solid var(--accent); white-space: nowrap; }
+      #fade { position: absolute; inset: 0; background: #000; opacity: 0; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-width="{{W}}" data-height="{{H}}" data-duration="{{DURATION}}">
+      <div class="clip" id="scene" data-start="0" data-duration="{{DURATION}}" data-track-index="1">
+        <div class="layer" id="stage">
+          <div id="cam"></div>
+          <div id="grade"></div>
+          <div id="vig"></div>
+          <div id="fx"></div>
+        </div>
+        <div class="layer" id="cards"></div>
+        <div id="fade"></div>
+      </div>
+    </div>
+    <script>
+      // ===== Dữ liệu cảnh do titi/visual/render.py điền (xem docs/VISUAL.md) =====
+      const V = {{VARS_JSON}};
+      const W = {{W}}, H = {{H}}, D = {{DURATION}};
+      const PORTRAIT = H > W;
+
+      // PRNG xác định: mỗi lần render ra cùng một kết quả.
+      let seed = V.seed || 7;
+      const rnd = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+
+      // ---- Dựng DOM ----
+      const cam = document.getElementById("cam");
+      (V.backgrounds || []).forEach((b, i) => {
+        const im = document.createElement("img");
+        im.className = "bg"; im.id = "bg" + i; im.src = b.src;
+        if (b.focus) im.style.objectPosition = b.focus;
+        cam.appendChild(im);
+      });
+      document.getElementById("grade").style.background = V.grade || "transparent";
+      if (V.vignette === false) document.getElementById("vig").style.display = "none";
+
+      const fx = document.getElementById("fx");
+      const PCOUNT = { rain: 70, dust: 28, snow: 45 }[V.particles] || 0;
+      for (let i = 0; i < PCOUNT; i++) {
+        const p = document.createElement("div");
+        p.className = "p " + V.particles; p.id = "p" + i; fx.appendChild(p);
+      }
+
+      const cardsEl = document.getElementById("cards");
+      (V.cards || []).forEach((c, i) => {
+        const el = document.createElement("div");
+        el.className = "card"; el.id = "card" + i;
+        el.innerHTML = (c.img ? `<div class="ph"><img src="${c.img}"></div>` : "") +
+          `<div class="tx"><div class="nm"></div>${c.role ? '<div class="rl"></div>' : ""}</div>`;
+        el.querySelector(".nm").textContent = c.name;
+        if (c.role) el.querySelector(".rl").textContent = c.role;
+        if (PORTRAIT) { el.style.left = "70px"; el.style.top = "300px"; }
+        else { el.style.left = "90px"; el.style.bottom = "110px"; }
+        cardsEl.appendChild(el);
+      });
+      (V.texts || []).forEach((t, i) => {
+        const el = document.createElement("div");
+        el.className = "tcard"; el.id = "tc" + i;
+        el.style.top = PORTRAIT ? "420px" : "120px";
+        el.innerHTML = "<span></span>"; el.querySelector("span").textContent = t.text;
+        cardsEl.appendChild(el);
+      });
+
+      // ---- Timeline ----
+      const tl = gsap.timeline({ paused: true });
+      const E = "power2.inOut";
+
+      // Nền: hiện nền đầu, các nền sau hòa tan vào theo mốc (một cảnh có thể đổi 2–3 góc nhìn).
+      (V.backgrounds || []).forEach((b, i) => {
+        const at = b.at || 0;
+        tl.fromTo("#bg" + i, { opacity: 0 }, { opacity: 1, duration: i === 0 ? 0.01 : 1.2, ease: "none", immediateRender: i === 0 }, at);
+      });
+
+      // Camera: chia cảnh thành nhịp 15–25 s (dọc: 3 s), mỗi nhịp một hướng chuyển động khác nhau.
+      const MOVES = {
+        push_in: (k) => ({ scale: 1.0 + 0.06 * k, x: 0, y: 0 }),
+        pull_out: (k) => ({ scale: 1.06 - 0.06 * k, x: 0, y: 0 }),
+        pan_left: (k) => ({ scale: 1.03, x: (0.5 - k) * 0.05 * W, y: 0 }),
+        pan_right: (k) => ({ scale: 1.03, x: (k - 0.5) * 0.05 * W, y: 0 }),
+        drift_up: (k) => ({ scale: 1.04, x: 0, y: (0.5 - k) * 0.04 * H }),
+        hold: () => ({ scale: 1.02, x: 0, y: 0 }),
+      };
+      const seq = V.camera && V.camera.length ? V.camera : [{ at: 0, move: "push_in" }];
+      seq.forEach((c, i) => {
+        const t0 = c.at, t1 = i + 1 < seq.length ? seq[i + 1].at : D;
+        const f = MOVES[c.move] || MOVES.push_in;
+        tl.fromTo("#cam", { ...f(0) }, { ...f(1), duration: Math.max(0.1, t1 - t0), ease: c.ease || "sine.inOut", immediateRender: i === 0 }, t0);
+      });
+      // Nhấn camera ở điểm re-hook / cú lật: đẩy nhanh rồi trả lại, trên lớp #stage (không đụng clip của HyperFrames).
+      (V.punches || []).forEach((t) => {
+        tl.fromTo("#stage", { scale: 1 }, { scale: 1.035, duration: 0.35, ease: "power3.out", immediateRender: false }, t);
+        tl.fromTo("#stage", { scale: 1.035 }, { scale: 1, duration: 1.4, ease: "sine.inOut", immediateRender: false }, t + 0.35);
+      });
+
+      // Hạt: rơi/trôi lặp. KHÔNG đặt tween ở mốc âm (GSAP sẽ dời cả timeline). Lệch pha bằng một đoạn đầu
+      // đi từ vị trí giữa chừng tới đích, rồi mới lặp vòng đầy đủ.
+      for (let i = 0; i < PCOUNT; i++) {
+        const sel = "#p" + i, x0 = rnd() * W, ph = rnd();
+        const rain = V.particles === "rain", snow = V.particles === "snow";
+        const dur = rain ? 0.55 + rnd() * 0.35 : 7 + rnd() * 6;
+        const y0 = rain ? -120 : snow ? -20 : H * (0.3 + rnd() * 0.7);
+        const y1 = rain ? H + 120 : snow ? H + 20 : y0 - H * 0.35;
+        const x1 = rain ? x0 - 60 : x0 + (rnd() - 0.5) * 120;
+        const op = rain ? 0.6 : 0.7;
+        const first = dur * (1 - ph);
+        tl.fromTo(sel, { x: x0 + (x1 - x0) * ph, y: y0 + (y1 - y0) * ph, opacity: op },
+          { x: x1, y: y1, opacity: op, duration: first, ease: "none", immediateRender: true }, 0);
+        const n = Math.max(0, Math.ceil((D - first) / dur));
+        if (n > 0) tl.fromTo(sel, { x: x0, y: y0, opacity: op },
+          { x: x1, y: y1, opacity: op, duration: dur, ease: "none", repeat: n - 1, immediateRender: false }, first);
+      }
+
+      // Thẻ nhân vật & chữ mốc thời gian: hiện lúc nhân vật xuất hiện lần đầu, giữ 3,5 s.
+      (V.cards || []).forEach((c, i) => {
+        const hold = c.hold || 3.5, dx = PORTRAIT ? -40 : -60;
+        tl.fromTo("#card" + i, { opacity: 0, x: dx }, { opacity: 1, x: 0, duration: 0.5, ease: "power3.out", immediateRender: false }, c.at);
+        tl.to("#card" + i, { opacity: 0, x: dx / 2, duration: 0.4, ease: "power2.in" }, c.at + hold);
+      });
+      (V.texts || []).forEach((t, i) => {
+        const hold = t.hold || 2.8;
+        tl.fromTo("#tc" + i, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out", immediateRender: false }, t.at);
+        tl.to("#tc" + i, { opacity: 0, duration: 0.5 }, t.at + hold);
+      });
+
+      // Vào/ra cảnh.
+      if (V.fadeIn) tl.fromTo("#fade", { opacity: 1 }, { opacity: 0, duration: V.fadeIn, ease: "none" }, 0);
+      if (V.fadeOut) tl.fromTo("#fade", { opacity: 0 }, { opacity: 1, duration: V.fadeOut, ease: "none", immediateRender: false }, Math.max(0, D - V.fadeOut));
+      tl.set({}, {}, D); // khóa độ dài timeline
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>

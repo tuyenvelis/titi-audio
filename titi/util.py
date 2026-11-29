@@ -1,0 +1,120 @@
+"""Tiện ích dùng chung: đọc/ghi JSON-YAML, gọi ffmpeg, băm nội dung, định dạng thời gian."""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import random
+import shutil
+import subprocess
+import sys
+import unicodedata
+from pathlib import Path
+from typing import Any, Iterable
+
+ROOT = Path(__file__).resolve().parent.parent
+IS_WIN = sys.platform == "win32"
+
+
+class TitiError(RuntimeError):
+    """Lỗi có thông điệp dành cho người vận hành (không cần traceback)."""
+
+
+def nfc(s: str) -> str:
+    """Tiếng Việt có 2 cách mã hóa dấu (dựng sẵn / tổ hợp). Luôn đưa về NFC trước khi so sánh."""
+    return unicodedata.normalize("NFC", s)
+
+
+def read_json(p: Path, default: Any = None) -> Any:
+    p = Path(p)
+    if not p.exists():
+        if default is not None:
+            return default
+        raise TitiError(f"Không thấy file: {p}")
+    return json.loads(p.read_text(encoding="utf-8"))
+
+
+def write_json(p: Path, data: Any) -> None:
+    p = Path(p)
+    p.parent.mkdir(parents=True, exist_ok=True)
+    tmp = p.with_suffix(p.suffix + ".tmp")
+    tmp.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+    os.replace(tmp, p)
+
+
+def read_yaml(p: Path) -> Any:
+    import yaml  # pyyaml
+
+    return yaml.safe_load(Path(p).read_text(encoding="utf-8")) or {}
+
+
+def read_text(p: Path) -> str:
+    return nfc(Path(p).read_text(encoding="utf-8"))
+
+
+def write_text(p: Path, s: str) -> None:
+    p = Path(p)
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(s, encoding="utf-8", newline="\n")
+
+
+def sha1(*parts: Any) -> str:
+    h = hashlib.sha1()
+    for x in parts:
+        h.update((x if isinstance(x, str) else json.dumps(x, sort_keys=True, ensure_ascii=False)).encode("utf-8"))
+        h.update(b"\x00")
+    return h.hexdigest()[:16]
+
+
+def seeded(*parts: Any) -> random.Random:
+    return random.Random(int(sha1(*parts), 16))
+
+
+def need_bin(name: str) -> str:
+    p = shutil.which(name)
+    if not p:
+        raise TitiError(f"Thiếu chương trình '{name}' trong PATH (cài ffmpeg / node theo README).")
+    return p
+
+
+def run(cmd: list[str], *, cwd: Path | None = None, capture: bool = False, env: dict | None = None, check: bool = True) -> subprocess.CompletedProcess:
+    """Chạy lệnh ngoài. Trên Windows, npx/npm là .cmd nên cần shell=True."""
+    shell = IS_WIN and cmd and Path(cmd[0]).name in ("npx", "npm", "node_modules/.bin/hyperframes")
+    e = {**os.environ, **(env or {})}
+    r = subprocess.run(cmd, cwd=cwd, capture_output=capture, text=True, encoding="utf-8", errors="replace", env=e, shell=shell)
+    if check and r.returncode != 0:
+        tail = (r.stderr or r.stdout or "")[-2000:] if capture else ""
+        raise TitiError(f"Lệnh lỗi ({r.returncode}): {' '.join(map(str, cmd))[:300]}\n{tail}")
+    return r
+
+
+def ffprobe_duration(p: Path) -> float:
+    r = run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(p)], capture=True)
+    return float(r.stdout.strip())
+
+
+def ffmpeg(*args: str, capture: bool = False) -> subprocess.CompletedProcess:
+    return run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", *args], capture=capture)
+
+
+def mmss(sec: float) -> str:
+    sec = max(0, int(round(sec)))
+    h, m, s = sec // 3600, (sec % 3600) // 60, sec % 60
+    return f"{h}:{m:02d}:{s:02d}" if h else f"{m}:{s:02d}"
+
+
+def srt_time(sec: float) -> str:
+    ms = int(round(sec * 1000))
+    h, ms = divmod(ms, 3_600_000)
+    m, ms = divmod(ms, 60_000)
+    s, ms = divmod(ms, 1000)
+    return f"{h:02d}:{m:02d}:{s:02d},{ms:03d}"
+
+
+def chunks(xs: list, n: int) -> Iterable[list]:
+    for i in range(0, len(xs), n):
+        yield xs[i : i + n]
+
+
+def log(msg: str) -> None:
+    print(msg, flush=True)

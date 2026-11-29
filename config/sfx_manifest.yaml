@@ -1,0 +1,64 @@
+# Danh mục âm thanh. ENV = nền chạy suốt cảnh (loop ≥ 60 s). FX = điểm nhấn ngắn theo hành động.
+# Thư viện: assets/sfx/env/<mã>/*.wav và assets/sfx/fx/<mã>/*.wav, mỗi mã cần `variants` biến thể.
+# keywords: từ khóa tìm trên Freesound (lọc CC0) / Pixabay / Sonniss. legacy: tên gốc trong thư viện edit-bds (sfx/catalog.json)
+# để `titi sfx import-legacy` lấy lại được những tiếng dùng được cho truyện.
+# Mức âm (class): impact > accent > transition > ui; mức thật so với giọng ở pipeline.yaml mix.sfx_db_by_class.
+
+variants_default: 4
+sources_allowed: ["Freesound CC0", "Pixabay Sound Effects", "Sonniss GDC bundle", "gói thương mại đã mua (giữ repo private)"]
+sources_banned: ["Freesound CC BY-NC", "BBC Sound Effects (phi thương mại)", "âm trích từ phim/game/hệ điều hành"]
+
+codes:
+  # ---------- ENV ----------
+  villa_living:      {kind: env, desc: "phòng khách biệt thự, tĩnh, điều hòa nhẹ", keywords: ["mansion interior room tone", "luxury house ambience", "quiet living room air conditioner"]}
+  villa_night:       {kind: env, desc: "nhà ban đêm, đồng hồ, côn trùng xa", keywords: ["night house interior", "clock ticking quiet room", "night crickets distant indoor"]}
+  office_open:       {kind: env, desc: "văn phòng, gõ phím, điện thoại xa", keywords: ["office ambience", "keyboard typing background", "open plan office room tone"]}
+  office_meeting:    {kind: env, desc: "phòng họp kín, tiếng máy chiếu", keywords: ["conference room tone", "meeting room ambience", "projector hum"]}
+  lobby:             {kind: env, desc: "sảnh lớn, vang, bước chân xa", keywords: ["hotel lobby ambience", "marble lobby reverb", "reception hall murmur"]}
+  restaurant_lux:    {kind: env, desc: "nhà hàng sang, dao nĩa, rì rầm", keywords: ["fine dining restaurant ambience", "cutlery clinking quiet restaurant"]}
+  party_wedding:     {kind: env, desc: "tiệc đông người, ly chạm", keywords: ["banquet hall crowd", "wedding reception ambience", "party crowd murmur indoor"], legacy: ["crowd-chatter"]}
+  cafe:              {kind: env, desc: "quán cà phê, máy pha", keywords: ["coffee shop ambience", "cafe espresso machine background"]}
+  car_inside:        {kind: env, desc: "trong xe đang chạy", keywords: ["car interior driving ambience", "inside car road noise"]}
+  street_night_rain: {kind: env, desc: "mưa phố đêm, xe chạy qua nước", keywords: ["city rain night", "rain on street traffic", "heavy rain ambience"]}
+  street_day:        {kind: env, desc: "phố ban ngày, xe máy", keywords: ["asian city street motorbikes", "busy street ambience daytime"]}
+  hospital:          {kind: env, desc: "hành lang bệnh viện, máy đo", keywords: ["hospital corridor ambience", "hospital room beeping"]}
+  countryside:       {kind: env, desc: "làng quê, chim, gà", keywords: ["rural village ambience", "birds countryside morning", "rooster distant farm"]}
+  airport:           {kind: env, desc: "sân bay, thông báo xa", keywords: ["airport terminal ambience", "airport announcement background"]}
+  law_office:        {kind: env, desc: "phòng làm việc yên tĩnh, giấy tờ", keywords: ["quiet office room tone", "study room ambience clock"]}
+  funeral:           {kind: env, desc: "đám tang, rì rầm, mõ xa", keywords: ["funeral ambience solemn crowd", "temple bell distant", "quiet mourning crowd"]}
+
+  # ---------- FX ----------
+  door_slam:        {kind: fx, class: impact, desc: "cửa đóng sầm", keywords: ["door slam", "heavy door slam interior"], legacy: ["door-slam"]}
+  door_knock:       {kind: fx, class: accent, desc: "gõ cửa", keywords: ["door knock wooden"], legacy: ["knock"]}
+  door_open:        {kind: fx, class: accent, desc: "mở cửa nặng", keywords: ["door open heavy", "door creak open"], legacy: ["door-open", "creak"]}
+  steps_heels:      {kind: fx, class: accent, desc: "giày cao gót trên đá", keywords: ["high heels walking marble"]}
+  steps_leather:    {kind: fx, class: accent, desc: "giày da bước", keywords: ["leather shoes footsteps"]}
+  phone_ring:       {kind: fx, class: accent, desc: "chuông điện thoại", keywords: ["phone ringing", "smartphone ringtone generic"], legacy: ["phone-ring"]}
+  phone_vibrate:    {kind: fx, class: accent, desc: "điện thoại rung", keywords: ["phone vibrate table"], legacy: ["phone-vibrate"]}
+  message_notify:   {kind: fx, class: ui, desc: "tin nhắn đến", keywords: ["message notification"], legacy: ["notify"]}
+  hang_up:          {kind: fx, class: ui, desc: "cúp máy", keywords: ["phone hang up"], legacy: ["hang-up"]}
+  slap:             {kind: fx, class: impact, desc: "cái tát", keywords: ["face slap", "slap hit"]}
+  glass_break:      {kind: fx, class: impact, desc: "ly vỡ", keywords: ["glass break", "wine glass shatter"], legacy: ["glass-break"]}
+  table_slam:       {kind: fx, class: impact, desc: "đập bàn", keywords: ["fist slam table"], legacy: ["thock"]}
+  papers_throw:     {kind: fx, class: accent, desc: "ném giấy tờ", keywords: ["papers thrown", "documents falling"], legacy: ["paper-rustle"]}
+  paper_tear:       {kind: fx, class: accent, desc: "xé giấy", keywords: ["paper tear"], legacy: ["paper-tear"]}
+  pen_sign:         {kind: fx, class: ui, desc: "ký tên, bấm bút", keywords: ["pen signing paper", "pen click"], legacy: ["pen-click"]}
+  champagne_pop:    {kind: fx, class: accent, desc: "mở champagne", keywords: ["champagne cork pop"]}
+  glass_clink:      {kind: fx, class: ui, desc: "chạm ly", keywords: ["glasses clink toast"]}
+  car_arrive:       {kind: fx, class: accent, desc: "xe sang đỗ", keywords: ["car arrive park engine stop"]}
+  car_door:         {kind: fx, class: accent, desc: "đóng cửa xe", keywords: ["car door close luxury"]}
+  suitcase_roll:    {kind: fx, class: accent, desc: "kéo vali", keywords: ["suitcase rolling"]}
+  thunder:          {kind: fx, class: impact, desc: "sấm", keywords: ["thunder clap", "thunder rumble"], legacy: ["thunder"]}
+  rain_window:      {kind: fx, class: transition, desc: "mưa táp cửa kính", keywords: ["rain on window"]}
+  heartbeat:        {kind: fx, class: transition, desc: "nhịp tim", keywords: ["heartbeat slow"], legacy: ["heartbeat"]}
+  heart_monitor:    {kind: fx, class: accent, desc: "máy đo nhịp tim", keywords: ["heart monitor beep"]}
+  crowd_gasp:       {kind: fx, class: accent, desc: "đám đông ồ lên", keywords: ["crowd gasp", "audience gasp"], legacy: ["gasp"]}
+  crowd_murmur:     {kind: fx, class: transition, desc: "xì xào", keywords: ["crowd whispering murmur"]}
+  sting:            {kind: fx, class: accent, desc: "nốt giật mình (lộ bí mật)", keywords: ["dramatic sting", "suspense sting"], legacy: ["sting", "dun-dun"]}
+  reveal_boom:      {kind: fx, class: impact, desc: "boom trầm cho cú lật lớn", keywords: ["cinematic boom", "deep impact hit"], legacy: ["boom-heavy", "sub-hit"]}
+  whoosh_soft:      {kind: fx, class: transition, desc: "chuyển chương nhẹ", keywords: ["soft whoosh transition"], legacy: ["whoosh-soft"]}
+  clock_tick:       {kind: fx, class: transition, desc: "đồng hồ tích tắc", keywords: ["clock ticking"], legacy: ["tick-tock"]}
+  cry_sob:          {kind: fx, class: accent, desc: "tiếng nấc", keywords: ["woman sobbing short"]}
+  bell_temple:      {kind: fx, class: accent, desc: "chuông chùa", keywords: ["temple bell"], legacy: ["gong"]}
+  envelope_open:    {kind: fx, class: ui, desc: "mở phong bì", keywords: ["envelope open"], legacy: ["paper-rustle"]}
+  cash_count:       {kind: fx, class: ui, desc: "đếm tiền", keywords: ["money counting bills"], legacy: ["cash"]}

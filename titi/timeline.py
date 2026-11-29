@@ -1,0 +1,101 @@
+"""Dựng timeline thật từ kịch bản + độ dài từng câu đã đọc. Mọi bước sau (trộn âm, hình, Shorts, SEO) chỉ đọc timeline.json."""
+from __future__ import annotations
+
+import re
+
+from .config import Config
+from .project import Story
+from .script import parse
+from .util import TitiError, read_json, read_text, write_json
+
+TIME_CARD = r"^(?:(?:một|hai|ba|bốn|năm|sáu|bảy|tám|chín|mười|mấy|vài|nửa)(?:\s+\w+)?\s+(?:năm|tháng|tuần|ngày|giờ)\s+(?:sau|trước)(?:\s+nữa)?)"
+
+
+def build(cfg: Config, st: Story) -> dict:
+    sc = parse(read_text(st.p("script.txt")))
+    lines = {l["i"]: l for l in read_json(st.p("voice", "lines.json"))["lines"]}
+    G = cfg.pipeline["timeline"]["gaps"]
+    scenes_cfg = cfg.scenes["scenes"]
+
+    t = 0.0
+    prev_spk = None
+    energy = "VỪA"
+    cur_scene: dict | None = None
+    out: dict = {"lines": [], "sfx": [], "scenes": [], "env": [], "silences": [], "rehooks": [], "pauses": [],
+                 "loops": [], "ad_breaks": [], "shorts": {}, "beats": [], "parts": [], "energy": [], "time_cards": []}
+
+    def close_scene(at: float) -> None:
+        if cur_scene is not None:
+            cur_scene["end"] = round(at, 3)
+            out["scenes"].append(cur_scene)
+
+    for i, e in enumerate(sc.events):
+        k = e.kind
+        if e.is_speech:
+            l = lines.get(i)
+            if not l:
+                raise TitiError(f"Câu dòng {e.lineno} chưa có giọng — chạy lại `titi voice {st.index}`")
+            spk = e.key or e.speaker
+            if prev_spk is not None and spk != prev_spk:
+                t += G["speaker_change"]
+            out["lines"].append({"i": i, "start": round(t, 3), "end": round(t + l["duration"], 3), "speaker": e.speaker, "key": e.key,
+                                 "emotion": e.emotion, "text": e.text, "file": l["file"], "flag": l.get("flag", False)})
+            if e.speaker == "DẪN" and re.match(TIME_CARD, e.text.strip().lower()):
+                phrase = re.match(TIME_CARD, e.text.strip().lower()).group(0)
+                out["time_cards"].append({"at": round(t, 3), "text": phrase[:1].upper() + phrase[1:]})
+            t += l["duration"] + G["line"]
+            prev_spk = spk
+        elif k == "SCENE":
+            if e.value not in scenes_cfg:
+                raise TitiError(f"Mã cảnh lạ '{e.value}' (dòng {e.lineno})")
+            if cur_scene is None:
+                boundary = 0.0
+            else:
+                boundary = t + G["scene"] / 2
+                close_scene(boundary)
+                t += G["scene"]
+            cur_scene = {"code": e.value, "start": round(boundary, 3), "energy": energy}
+            out["env"].append({"start": cur_scene["start"], "code": scenes_cfg[e.value]["env"], "scene": e.value})
+        elif k == "ENV":
+            out["env"].append({"start": round(t, 3), "code": e.value, "scene": cur_scene["code"] if cur_scene else None})
+        elif k == "NL":
+            energy = e.value
+            out["energy"].append({"at": round(t, 3), "level": e.value})
+        elif k == "SFX":
+            out["sfx"].append({"at": round(t - G["line"] + 0.08, 3), "code": e.value, "lineno": e.lineno})
+            t += G["sfx"]
+        elif k == "NGẮT":
+            out["pauses"].append({"start": round(t, 3), "dur": e.num()})
+            t += e.num()
+        elif k == "IM_LẶNG":
+            out["silences"].append({"start": round(t - G["line"], 3), "end": round(t + e.num(), 3)})
+            t += e.num()
+        elif k == "REHOOK":
+            out["rehooks"].append(round(t, 3))
+        elif k in ("LOOP_OPEN", "LOOP_CLOSE"):
+            out["loops"].append({"at": round(t, 3), "id": e.value, "op": "open" if k == "LOOP_OPEN" else "close"})
+        elif k == "AD_BREAK":
+            t += G["ad_break"]
+            out["ad_breaks"].append(round(t - G["ad_break"] / 2, 3))
+        elif k == "SHORT_START":
+            out["shorts"].setdefault(e.value, {})["start"] = round(max(0, t - 0.05), 3)
+        elif k == "SHORT_END":
+            out["shorts"].setdefault(e.value, {})["end"] = round(t - G["line"] + 0.05, 3)
+        elif k == "BEAT":
+            out["beats"].append({"n": int(e.value) if e.value.isdigit() else e.value, "at": round(t, 3)})
+        elif k == "PART":
+            if out["lines"]:
+                t += G["part"]
+            out["parts"].append({"n": e.value, "at": round(t, 3)})
+
+    total = round(t - G["line"] + cfg.pipeline["timeline"]["tail"], 3)
+    close_scene(total)
+    for s in out["scenes"]:
+        lv = [x["level"] for x in out["energy"] if x["at"] <= s["start"] + G["scene"] + 0.5]  # tag NL ngay sau SCENE thuộc về cảnh đó
+        s["energy"] = lv[-1] if lv else "VỪA"
+    out["shorts"] = [{"k": k, **v} for k, v in sorted(out["shorts"].items()) if "start" in v and "end" in v]
+    out["duration"] = total
+    write_json(st.p("timeline.json"), out)
+    # tương thích tools/yt/yt-report.mjs (tra điểm rơi giữ chân → câu thoại)
+    write_json(st.p("transcript.json"), {"chunks": [{"i": n, "start": l["start"], "end": l["end"], "text": l["text"]} for n, l in enumerate(out["lines"])]})
+    return out

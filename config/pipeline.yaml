@@ -1,0 +1,122 @@
+# Cấu hình pipeline. Ghi đè theo máy trong config/pipeline.local.yaml (đã gitignore).
+
+paths:
+  stories: stories            # mỗi truyện một thư mục stories/<NNN-slug>/
+  sfx: assets/sfx             # thư viện SFX + ENV (KHÔNG commit nếu là gói thương mại; xem docs/SFX.md)
+  visual: assets/visual       # thư viện nền + nhân vật minh họa
+  voices: assets/voices       # file giọng mẫu để clone
+  cache: .cache               # cache chuyển đổi âm thanh, render cảnh
+  registry: data/registry.json
+
+llm:
+  provider: anthropic         # anthropic | openai_compat
+  model: claude-sonnet-4-6
+  max_tokens: 16000
+  temperature: 0.8
+  # openai_compat: dùng cho LLM chạy trên máy (vLLM, Ollama, LM Studio)
+  base_url: http://127.0.0.1:8000/v1
+  api_key_env: ANTHROPIC_API_KEY   # tên biến môi trường chứa key (openai_compat: thường bỏ trống được)
+
+remake:
+  target_minutes: 40
+  max_fix_rounds: 2
+
+bilibili:
+  cookie_file: ~/.config/titi/bilibili_cookie.txt   # chuỗi cookie trình duyệt (cần SESSDATA để lấy phụ đề AI). KHÔNG commit.
+  browser_for_cookies: ""      # hoặc để yt-dlp tự đọc cookie từ trình duyệt: chrome | edge | firefox
+  request_delay_s: 0.6
+  subtitle_prefer: [zh-cn, zh-hans, ai-zh, zh-hant]
+  score:                       # điểm "độ win" 0–100 (heuristic — chỉnh theo kinh nghiệm thật của bạn)
+    win: 60
+    maybe: 40
+    outlier_good: 3.0          # lượt xem / trung vị 30 video gần nhất của kênh
+    view_follower_good: 1.0
+    fav_rate_good: 0.02        # lưu / xem: truyện audio được lưu để nghe lại → chỉ số mạnh
+    like_rate_good: 0.05
+    coin_rate_good: 0.01
+    views_per_day_good: 5000
+    duration_min_range: [15, 180]
+    w_outlier: 30
+    w_view_follower: 15
+    w_favorite: 20
+    w_like: 10
+    w_coin: 10
+    w_velocity: 10
+    w_duration: 5
+
+ingest:
+  asr_fallback: true           # P nào không có phụ đề thì tải audio và nhận diện bằng Whisper
+  asr_model: large-v3         # faster-whisper, tiếng Trung
+  device: cuda
+  compute_type: float16
+  ytdlp_cookies: ""           # file cookies.txt nếu Bilibili đòi đăng nhập
+
+tts:
+  engine: vieneu              # vieneu | dummy (dummy: sinh tiếng giả để chạy thử pipeline không cần GPU)
+  vieneu_mode: v3turbo
+  batch_size: 16
+  infer_kwargs: {}            # tham số thêm cho Vieneu.infer (temperature, ...)
+  syllables_per_minute: 230   # ĐO LẠI bằng `titi tts calibrate` rồi sửa số này
+  trim_db: -45                # cắt lặng đầu/cuối mỗi câu
+  line_target_rms_db: -20     # chuẩn mức từng câu trước khi trộn
+  asr_check: true
+  asr_model: large-v3
+  asr_device: cuda
+  max_cer: 0.12               # tỉ lệ sai ký tự tối đa giữa câu đọc và kịch bản
+  max_retakes: 3
+
+timeline:
+  gaps:                       # khoảng nghỉ (giây)
+    line: 0.28                # sau mỗi câu
+    speaker_change: 0.22      # cộng thêm khi đổi người nói
+    scene: 0.9                # đổi cảnh
+    sfx: 0.7                  # chỗ cho SFX nằm giữa hai câu
+    ad_break: 0.8
+    part: 0.6
+  tail: 2.0                   # đuôi sau câu cuối
+
+mix:
+  sample_rate: 48000
+  master_lufs: -14
+  master_tp: -1.5
+  env_db_by_energy: {CAO: -19, TĂNG: -20, VỪA: -22, TRẦM: -24}   # ENV so với giọng
+  env_fade_s: 1.5
+  sfx_db_by_class: {impact: -7, accent: -9, transition: -12, ui: -14}
+  chunk_s: 30
+
+visual:
+  fps: 24
+  accent: "#c9a24a"
+  camera_segment_s: [15, 25]  # mỗi nhịp camera (ngang)
+  short_camera_segment_s: 3   # dọc
+  bg_change_s: 50             # cảnh dài đổi góc nền sau khoảng này
+  card_hold_s: 3.5
+  fade_s: 0.45
+  grade_by_energy:
+    CAO: "rgba(110,25,15,.20)"
+    TĂNG: "rgba(90,40,20,.14)"
+    VỪA: "rgba(0,0,0,0)"
+    TRẦM: "rgba(15,25,45,.32)"
+  parallel_renders: 2         # số cảnh render cùng lúc
+  workers_per_render: auto
+  hyperframes_browser: ""     # đường dẫn Chrome nếu hyperframes không tự tìm (HYPERFRAMES_BROWSER_PATH)
+  gpu_encode: false
+
+comfy:
+  url: http://127.0.0.1:8188
+  workflow: config/comfy_workflow.json   # workflow API-format có các chỗ %PROMPT% %NEG% %SEED% %W% %H%
+  timeout_s: 600
+
+rules:                         # docs/RULES.md
+  max_open_loops: 2
+  loop_close_within_min: 5
+  rehook_max_gap_min: 3
+  energy_plateau_max_min: 4
+  dialogue_ratio: [0.40, 0.60]
+  narration_run_max_s: 90
+  max_syllables_narration: 35
+  max_syllables_dialogue: 25
+  sfx_min_gap_s: 15
+  ad_break_min_gap_min: 6
+  short_lengths_s: [[10, 18], [40, 62]]
+  shorts_min: 3

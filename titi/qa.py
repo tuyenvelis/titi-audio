@@ -1,0 +1,118 @@
+"""AUTO-QA tổng trước DUYỆT 2 + sinh REVIEW.md (những chỗ người cần nghe/xem)."""
+from __future__ import annotations
+
+import random
+import re
+
+from . import audio as A
+from .config import Config
+from .project import Story
+from .seo import check_title
+from .util import ffprobe_duration, log, mmss, read_json, run, write_json, write_text
+
+
+def freezes(video, min_s: float = 30.0) -> list[tuple[float, float]]:
+    r = run(["ffmpeg", "-hide_banner", "-nostats", "-i", str(video), "-vf", f"freezedetect=n=0.001:d={min_s}", "-map", "0:v:0", "-f", "null", "-"], capture=True)
+    s = [float(x) for x in re.findall(r"freeze_start: ([\d.]+)", r.stderr)]
+    e = [float(x) for x in re.findall(r"freeze_end: ([\d.]+)", r.stderr)]
+    return list(zip(s, e + [None] * (len(s) - len(e))))
+
+
+def run_qa(cfg: Config, st: Story) -> dict:
+    st.require("qa")
+    tl = read_json(st.p("timeline.json"))
+    M = cfg.pipeline["mix"]
+    res: dict = {"errors": [], "warnings": [], "checks": {}}
+    err, warn = res["errors"].append, res["warnings"].append
+
+    mix = st.p("audio", "mix.wav")
+    m = A.measure(mix)
+    res["checks"]["loudness"] = m
+    if m["lufs"] is None or abs(m["lufs"] - M["master_lufs"]) > 1.0:
+        err(f"Độ lớn {m['lufs']} LUFS (mục tiêu {M['master_lufs']} ±1)")
+    if m["true_peak"] is not None and m["true_peak"] > -1.0:
+        err(f"Đỉnh {m['true_peak']} dBFS > -1")
+
+    planned = [(s["start"], s["end"]) for s in tl["silences"]]
+    for a, b in A.silences(mix, -50, 3.0):
+        if not any(a >= p0 - 0.5 and b <= p1 + 0.5 for p0, p1 in planned) and a < tl["duration"] - 3:
+            err(f"Khoảng lặng ngoài ý muốn {mmss(a)}–{mmss(b)}")
+
+    final = st.p("final.mp4")
+    if final.exists():
+        dv = ffprobe_duration(final)
+        res["checks"]["final_duration"] = dv
+        if abs(dv - tl["duration"]) > 1.0:
+            err(f"final.mp4 dài {dv:.1f}s, timeline {tl['duration']:.1f}s")
+        fz = freezes(final, 30.0)
+        if fz:
+            warn(f"Hình đứng yên ≥ 30s ở: {', '.join(mmss(a) for a, _ in fz[:5])}")
+    else:
+        err("Chưa có final.mp4")
+
+    lines = read_json(st.p("voice", "lines.json"))["lines"]
+    flagged = [l for l in lines if l.get("flag")]
+    res["checks"]["tts_flagged"] = len(flagged)
+    if flagged:
+        warn(f"{len(flagged)} câu giọng nghi đọc sai (CER > {cfg.pipeline['tts']['max_cer']})")
+
+    mixinfo = read_json(st.p("audio", "mix.json"))
+    usage = read_json(cfg.sfx_root / "usage_log.json", default={"stories": {}})["stories"]
+    prev = [k for k in sorted(usage) if k < st.id]
+    if prev and mixinfo["beds"]:
+        first_prev = usage[prev[-1]].get("first", {})
+        b0 = mixinfo["beds"][0]
+        if first_prev.get(b0["code"]) == b0["name"]:
+            err(f"ENV mở đầu trùng truyện trước ({b0['name']})")
+
+    meta = read_json(st.p("upload", "metadata.json"), default={})
+    if meta:
+        te = check_title(cfg, meta["title"], st.index)
+        if te:
+            err("Tiêu đề: " + "; ".join(te))
+        if not 3 <= len(meta["hashtags"]) <= cfg.channel["hashtags_max"]:
+            err(f"Số hashtag {len(meta['hashtags'])} (cần 3–{cfg.channel['hashtags_max']})")
+        if len(meta["chapters"]) < 3:
+            warn("Ít hơn 3 chương")
+        for t in meta.get("thumb_texts", []):
+            for w in t["warnings"]:
+                warn(w)
+    else:
+        err("Chưa có gói SEO (titi seo)")
+    reg = read_json(cfg.path("registry"), default={"items": {}})["items"]
+    titles = [v.get("title") for k, v in reg.items() if k != str(st.index) and v.get("title")]
+    if meta and meta["title"] in titles:
+        err("Tiêu đề trùng một truyện đã đăng")
+
+    res["pass"] = not res["errors"]
+    write_json(st.p("qa_final.json"), res)
+    write_text(st.p("REVIEW.md"), _review_md(cfg, st, tl, flagged, res, meta))
+    st.mark("qa", pass_=res["pass"])
+    st.state["steps"]["gate2"] = {"status": "pending"}
+    st.save()
+    log(f"QA tổng: {'ĐẠT' if res['pass'] else 'CHƯA ĐẠT'} · {len(res['errors'])} lỗi · {len(res['warnings'])} cảnh báo → REVIEW.md")
+    return res
+
+
+def _review_md(cfg: Config, st: Story, tl: dict, flagged: list, res: dict, meta: dict) -> str:
+    D = tl["duration"]
+    rng = random.Random(st.id)
+    picks = sorted(rng.uniform(180, D - 180) for _ in range(3)) if D > 480 else []
+    L = [f"# DUYỆT 2 · {st.id}", "", f"Thời lượng {mmss(D)} · QA tự động: {'ĐẠT' if res['pass'] else 'CHƯA ĐẠT'}", ""]
+    if res["errors"]:
+        L += ["## Lỗi máy tìm thấy (phải sửa)"] + [f"- [ ] {e}" for e in res["errors"]] + [""]
+    if res["warnings"]:
+        L += ["## Cảnh báo"] + [f"- [ ] {w}" for w in res["warnings"]] + [""]
+    L += ["## Nghe/xem (10–15 phút)", "- [ ] 0:00–3:00 · hook, giọng, nền", *[f"- [ ] {mmss(t)}–{mmss(t + 60)} · điểm ngẫu nhiên" for t in picks],
+          f"- [ ] {mmss(max(0, D - 120))}–hết · đoạn kết, câu nhãn"]
+    if flagged:
+        L += ["", "## Câu giọng nghi lỗi (nghe đúng mốc)"]
+        tmap = {l["i"]: l for l in tl["lines"]}
+        for f in flagged[:40]:
+            t = tmap.get(f["i"], {}).get("start", 0)
+            L.append(f"- [ ] {mmss(t)} · CER {f['cer']} · {f['text'][:70]}")
+    L += ["", "## SFX", "- [ ] Không lấn giọng, không đặt sai chỗ (nghe các mốc trong audio/mix.json)", "",
+          "## Gói đăng", f"- [ ] Chọn tiêu đề: {meta.get('title', '—')}", "- [ ] Chọn 1 trong 3 thumbnail (upload/thumbnail_*.png)",
+          "- [ ] Xem lướt Shorts (shorts/)", "- [ ] Bật nhãn nội dung tổng hợp khi đăng", "",
+          f"Xong thì chạy: `titi approve {st.index} 2`"]
+    return "\n".join(L) + "\n"

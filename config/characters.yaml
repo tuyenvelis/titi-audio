@@ -1,0 +1,20 @@
+# Nguyên mẫu nhân vật cho thư viện chân dung minh họa: assets/visual/char/<nguyên mẫu>/<cảm xúc>_<n>.png
+# Bible gán mỗi nhân vật một nguyên mẫu (trường "archetype"). Thẻ nhân vật lấy ảnh theo cảm xúc của câu đầu tiên.
+archetypes:
+  me_chong_quyen_quy: {gender: NỮ, age: 55, prompt: "elegant wealthy Vietnamese woman in her fifties, stern face, pearl necklace, ao dai or luxury blouse"}
+  chu_tich_gia:       {gender: NAM, age: 65, prompt: "dignified elderly Vietnamese chairman, gray hair, dark suit, commanding presence"}
+  tong_tai_tre:       {gender: NAM, age: 30, prompt: "handsome young Vietnamese CEO, tailored suit, cold confident expression"}
+  con_dau_que:        {gender: NỮ, age: 26, prompt: "gentle young Vietnamese woman, simple clothes, kind face, hair tied back"}
+  tieu_thu_hao_mon:   {gender: NỮ, age: 25, prompt: "glamorous young rich Vietnamese woman, designer dress, arrogant smile"}
+  chong_nhu_nhuoc:    {gender: NAM, age: 32, prompt: "young Vietnamese husband, office shirt, hesitant weak expression"}
+  em_chong:           {gender: NỮ, age: 22, prompt: "spoiled young Vietnamese woman, trendy clothes, smirking"}
+  quan_gia:           {gender: NAM, age: 50, prompt: "loyal middle-aged Vietnamese butler, neat uniform, calm face"}
+  luat_su:            {gender: NAM, age: 45, prompt: "Vietnamese lawyer in glasses, suit, holding documents"}
+  ba_noi_hien:        {gender: NỮ, age: 75, prompt: "kind elderly Vietnamese grandmother, white hair, traditional blouse, warm eyes"}
+  me_que:             {gender: NỮ, age: 55, prompt: "hardworking rural Vietnamese mother, conical hat, weathered gentle face"}
+  dua_tre:            {gender: NAM, age: 7,  prompt: "cute Vietnamese child, innocent big eyes, school uniform"}
+  thu_ky:             {gender: NỮ, age: 28, prompt: "professional Vietnamese secretary, office attire, glasses"}
+  ke_phan_boi:        {gender: NAM, age: 35, prompt: "scheming Vietnamese man, slick hair, expensive watch, sly smile"}
+emotions_for_portraits: [bình_thường, giận, khóc, lạnh_lùng]
+style_prompt: "Vietnamese contemporary drama illustration, semi-realistic digital painting, soft cinematic lighting, painterly brush texture, not a photograph"
+negative_prompt: "photo, photorealistic, 3d render, text, watermark, logo, deformed hands, extra fingers, blurry"

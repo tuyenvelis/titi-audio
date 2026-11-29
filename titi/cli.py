@@ -1,0 +1,303 @@
+"""Lệnh `titi` (hoặc `python -m titi`). Gõ `titi -h` để xem danh sách."""
+from __future__ import annotations
+
+import argparse
+import shutil
+import sys
+from pathlib import Path
+
+from . import config as C
+from .project import STEPS, Story
+from .util import ROOT, TitiError, log, read_json, read_text
+
+
+def _story(cfg, ref: str) -> Story:
+    return Story(cfg, ref)
+
+
+def cmd_new(cfg, a):
+    st = Story.create(cfg, a.title)
+    log(f"✔ tạo {st.id} (số {st.index})")
+    if a.source:
+        from .ingest import ingest
+        ingest(cfg, st, a.source)
+
+
+def cmd_ingest(cfg, a):
+    from .ingest import ingest
+    ingest(cfg, _story(cfg, a.id), a.source)
+
+
+def cmd_remake(cfg, a):
+    from .remake import remake
+    remake(cfg, _story(cfg, a.id), from_step=a.from_step)
+
+
+def cmd_lint(cfg, a):
+    from .lint import lint
+    from .script import parse
+    st = _story(cfg, a.id)
+    bible = read_json(st.p("bible.json"), default={}) or None
+    rep = lint(parse(read_text(st.p("script.txt"))), cfg, bible, index=st.index)
+    print(rep.text())
+    sys.exit(0 if rep.ok else 1)
+
+
+def cmd_approve(cfg, a):
+    st = _story(cfg, a.id)
+    gate = f"gate{a.gate}"
+    if a.gate == "1" and not st.done("remake"):
+        raise TitiError("Chưa có kịch bản để duyệt")
+    if a.gate == "2" and not st.done("qa"):
+        raise TitiError("Chưa chạy QA tổng (titi qa)")
+    if a.gate == "2" and not read_json(st.p("qa_final.json")).get("pass") and not a.force:
+        raise TitiError("QA tổng chưa đạt; sửa lỗi hoặc thêm --force nếu bạn chấp nhận")
+    st.mark(gate, note=a.note or "")
+    if a.gate == "2":
+        from .project import Registry
+        Registry(cfg).set(st.index, status="approved")
+    log(f"✔ đã duyệt {gate} cho {st.id}")
+
+
+def cmd_voice(cfg, a):
+    from .tts import synth
+    synth(cfg, _story(cfg, a.id), only_flagged=a.flagged)
+
+
+def cmd_audio(cfg, a):
+    from .mix import render
+    render(cfg, _story(cfg, a.id))
+
+
+def cmd_visual(cfg, a):
+    from .visual import render
+    render(cfg, _story(cfg, a.id))
+
+
+def cmd_shorts(cfg, a):
+    from .shorts import cut
+    cut(cfg, _story(cfg, a.id))
+
+
+def cmd_seo(cfg, a):
+    from .seo import build
+    build(cfg, _story(cfg, a.id), choose=a.title)
+
+
+def cmd_thumb(cfg, a):
+    from .thumb import make
+    make(cfg, _story(cfg, a.id), use_comfy=not a.no_comfy)
+
+
+def cmd_qa(cfg, a):
+    from .qa import run_qa
+    r = run_qa(cfg, _story(cfg, a.id))
+    for e in r["errors"]:
+        print("  ✘", e)
+    for w in r["warnings"]:
+        print("  ⚠", w)
+
+
+def cmd_scout(cfg, a):
+    """Chấm điểm độ win một hoặc nhiều link Bilibili, xếp hạng."""
+    from . import bilibili as B
+    from .util import write_json
+    cli = B.Client(cfg)
+    rows = []
+    for ref in a.links:
+        try:
+            v = B.fetch_info(cli, B.parse_ref(ref))
+            sc = B.score(cfg, v)
+            rows.append((sc["score"], v, sc))
+            print(B.report(v, sc) + "\n")
+        except TitiError as e:
+            print(f"✘ {ref}: {e}\n")
+    if len(rows) > 1:
+        print("XẾP HẠNG")
+        for sc, v, s in sorted(rows, key=lambda r: -r[0]):
+            print(f"  {sc:>5}  {s['verdict']:<9} {v.bvid}  {v.title[:50]}")
+    log_path = ROOT / "data" / "scout_log.json"
+    data = read_json(log_path, default={})
+    for _, v, s in rows:
+        data[v.bvid] = {"title": v.title, "owner": v.owner, "score": s["score"], "verdict": s["verdict"], "stat": s["stat"]}
+    write_json(log_path, data)
+
+
+def cmd_go(cfg, a):
+    """Một lệnh: chấm điểm → (đạt) tạo truyện → lấy phụ đề → remake → dừng ở DUYỆT 1."""
+    from . import bilibili as B
+    from .ingest import ingest
+    from .remake import remake
+    from .util import write_json
+    cli = B.Client(cfg)
+    ref = B.parse_ref(a.link)
+    v = B.fetch_info(cli, ref)
+    sc = B.score(cfg, v)
+    print(B.report(v, sc))
+    if sc["verdict"] == "BỎ" and not a.force:
+        raise TitiError("Điểm thấp → không làm (thêm --force nếu vẫn muốn)")
+    if sc["verdict"] == "CÂN NHẮC" and not (a.force or a.yes):
+        raise TitiError("Điểm ở mức cân nhắc → thêm --yes để làm tiếp")
+    st = Story.create(cfg, a.title or f"bilibili {v.bvid}")
+    write_json(st.p("scout.json"), {"bvid": v.bvid, "title": v.title, **sc})
+    log(f"✔ tạo {st.id} (số {st.index})")
+    ingest(cfg, st, a.link)
+    remake(cfg, st)
+    log(f"→ dừng ở DUYỆT 1: đọc {st.p('script.txt')} rồi `titi approve {st.index} 1`")
+
+
+AUTO = ["voice", "audio", "visual", "shorts", "seo", "thumb", "qa"]
+
+
+def cmd_run(cfg, a):
+    """Chạy tiếp các bước còn thiếu cho tới điểm duyệt kế tiếp."""
+    st = _story(cfg, a.id)
+    if not st.done("remake"):
+        cmd_remake(cfg, argparse.Namespace(id=a.id, from_step="bible"))
+        log(f"→ dừng ở DUYỆT 1: đọc script.txt, qa_llm.json rồi `titi approve {st.index} 1`")
+        return
+    if not st.done("gate1"):
+        log(f"→ đang chờ DUYỆT 1 (`titi approve {st.index} 1`)")
+        return
+    fns = {"voice": cmd_voice, "audio": cmd_audio, "visual": cmd_visual, "shorts": cmd_shorts, "seo": cmd_seo, "thumb": cmd_thumb, "qa": cmd_qa}
+    for s in AUTO:
+        st = _story(cfg, a.id)
+        if not st.done(s):
+            ns = argparse.Namespace(id=a.id, flagged=False, title=0, no_comfy=a.no_comfy)
+            fns[s](cfg, ns)
+    log(f"→ dừng ở DUYỆT 2: mở {st.p('REVIEW.md')}")
+
+
+def cmd_status(cfg, a):
+    if a.id:
+        st = _story(cfg, a.id)
+        print(st.status_line())
+        for s in STEPS:
+            info = st.state["steps"].get(s)
+            if info:
+                print(f"  {s:<8} {info}")
+        return
+    if not cfg.stories.exists():
+        print("(chưa có truyện)")
+        return
+    for d in sorted(p for p in cfg.stories.iterdir() if (p / "state.json").exists()):
+        print(Story(cfg, str(d)).status_line())
+
+
+def cmd_tts(cfg, a):
+    from .tts import calibrate
+    calibrate(cfg, a.text)
+
+
+def cmd_sfx(cfg, a):
+    from . import sfxlib
+    if a.action == "status":
+        rows = sfxlib.status(cfg)
+        miss = [r for r in rows if r["have"] < r["need"]]
+        for r in rows:
+            mark = "✔" if r["have"] >= r["need"] else "✘"
+            print(f"{mark} {r['kind']:<3} {r['code']:<18} {r['have']}/{r['need']}  {r['desc']}" + (f"  · tìm: {' | '.join(r['keywords'])}" if r["have"] < r["need"] else ""))
+        print(f"\nThiếu {len(miss)}/{len(rows)} mã. Nguồn được dùng: {', '.join(cfg.sfx['sources_allowed'])}")
+    elif a.action == "import":
+        if not a.code or not a.files:
+            raise TitiError("dùng: titi sfx import <mã> <file...> [--source 'Freesound CC0 #123']")
+        files = [Path(f) for x in a.files for f in (sorted(Path(x).glob("*")) if Path(x).is_dir() else [x])]
+        n = sfxlib.import_files(cfg, a.code, files, a.source or "")
+        log(f"✔ nhập {n} file vào {a.code}")
+    elif a.action == "import-legacy":
+        if not a.code:
+            raise TitiError("dùng: titi sfx import-legacy <thư mục sfx/ của edit-bds>")
+        sfxlib.import_legacy(cfg, Path(a.code))
+
+
+def cmd_assets(cfg, a):
+    from . import assets as AS
+    if a.action == "status":
+        s = AS.status(cfg)
+        print("Nền (cần ≥ 3 mỗi cảnh):")
+        for k, v in s["bg"].items():
+            print(f"  {'✔' if v >= 3 else '✘'} {k:<18} {v}")
+        print("Chân dung (mỗi cảm xúc ≥ 1):")
+        for k, v in s["char"].items():
+            ok = all(x >= 1 for x in v.values())
+            print(f"  {'✔' if ok else '✘'} {k:<20} " + " ".join(f"{e}:{n}" for e, n in v.items()))
+    elif a.action == "gen-bg":
+        targets = cfg.scene_codes if a.target == "all" else [a.target]
+        for sc in targets:
+            have = len(AS.bg_files(cfg, sc))
+            n = a.n if a.target != "all" else max(0, a.n - have)
+            if n:
+                log(f"Sinh {n} nền cho {sc} …")
+                AS.gen_backgrounds(cfg, sc, n)
+    elif a.action == "gen-char":
+        targets = cfg.archetypes if a.target == "all" else [a.target]
+        for ar in targets:
+            log(f"Sinh chân dung {ar} …")
+            AS.gen_portraits(cfg, ar, a.n)
+
+
+def cmd_doctor(cfg, a):
+    ok = True
+
+    def chk(name, cond, hint=""):
+        nonlocal ok
+        print(f"{'✔' if cond else '✘'} {name}" + ("" if cond else f"  → {hint}"))
+        ok &= bool(cond)
+
+    chk("ffmpeg", shutil.which("ffmpeg"), "cài ffmpeg và thêm vào PATH")
+    chk("node", shutil.which("node"), "cài Node.js 22+")
+    chk("render/node_modules", (ROOT / "render" / "node_modules" / "hyperframes").exists(), "cd render && npm install")
+    for mod, hint in (("vieneu", "cài VieNeu-TTS (README)"), ("faster_whisper", "pip install faster-whisper"), ("yaml", "pip install pyyaml"), ("numpy", "pip install numpy")):
+        try:
+            __import__(mod)
+            have = True
+        except ImportError:
+            have = False
+        optional = mod == "vieneu" and cfg.pipeline["tts"]["engine"] == "dummy"
+        chk(f"python: {mod}" + (" (bỏ qua: tts.engine = dummy)" if optional and not have else ""), have or optional, hint)
+    vroot = cfg.path("voices")
+    for slot, table in {"narrator": cfg.voices["narrator"], **cfg.voices["slots"]}.items():
+        for emo, ref in table.items():
+            if not str(ref).startswith("preset:"):
+                chk(f"giọng {slot}/{emo}", (vroot / ref).exists(), f"đặt clip 3–8 s vào {vroot / ref}")
+    from . import sfxlib, assets as AS
+    miss = [r["code"] for r in sfxlib.status(cfg) if r["have"] == 0]
+    chk(f"SFX/ENV: {len(miss)} mã chưa có file", not miss, "titi sfx status")
+    st = AS.status(cfg)
+    chk(f"Nền: {sum(1 for v in st['bg'].values() if v == 0)} cảnh chưa có ảnh", all(st["bg"].values()), "titi assets status")
+    print("\nSẵn sàng." if ok else "\nCòn mục cần xử lý (pipeline vẫn chạy được tới bước cần mục đó).")
+
+
+def main(argv=None):
+    p = argparse.ArgumentParser(prog="titi", description="Ti Ti Audio — pipeline truyện audio")
+    sp = p.add_subparsers(dest="cmd", required=True)
+    s = sp.add_parser("new", help="tạo truyện mới (cấp số Ti Ti Audio)"); s.add_argument("title"); s.add_argument("--source"); s.set_defaults(fn=cmd_new)
+    s = sp.add_parser("scout", help="chấm điểm độ win link Bilibili (nhiều link → xếp hạng)"); s.add_argument("links", nargs="+"); s.set_defaults(fn=cmd_scout)
+    s = sp.add_parser("go", help="chấm điểm → tạo truyện → lấy phụ đề → remake (dừng ở DUYỆT 1)"); s.add_argument("link"); s.add_argument("--title"); s.add_argument("--yes", action="store_true", help="làm cả khi điểm ở mức cân nhắc"); s.add_argument("--force", action="store_true"); s.set_defaults(fn=cmd_go)
+    s = sp.add_parser("ingest", help="lấy truyện gốc từ link Bilibili hoặc file text"); s.add_argument("id"); s.add_argument("source"); s.set_defaults(fn=cmd_ingest)
+    s = sp.add_parser("remake", help="R1 bible → R2 viết → R3 QA + tự sửa"); s.add_argument("id"); s.add_argument("--from", dest="from_step", choices=["bible", "write", "qa"], default="bible"); s.set_defaults(fn=cmd_remake)
+    s = sp.add_parser("lint", help="kiểm tra kịch bản (không gọi LLM)"); s.add_argument("id"); s.set_defaults(fn=cmd_lint)
+    s = sp.add_parser("approve", help="duyệt (1: kịch bản, 2: thành phẩm)"); s.add_argument("id"); s.add_argument("gate", choices=["1", "2"]); s.add_argument("--note"); s.add_argument("--force", action="store_true"); s.set_defaults(fn=cmd_approve)
+    s = sp.add_parser("voice", help="đọc giọng từng câu (VieNeu)"); s.add_argument("id"); s.add_argument("--flagged", action="store_true", help="chỉ đọc lại câu nghi lỗi"); s.set_defaults(fn=cmd_voice)
+    s = sp.add_parser("audio", help="dựng timeline + trộn âm"); s.add_argument("id"); s.set_defaults(fn=cmd_audio)
+    s = sp.add_parser("visual", help="dựng hình + ghép final.mp4"); s.add_argument("id"); s.set_defaults(fn=cmd_visual)
+    s = sp.add_parser("shorts", help="cắt Shorts/TikTok"); s.add_argument("id"); s.set_defaults(fn=cmd_shorts)
+    s = sp.add_parser("seo", help="gói đăng: tiêu đề, mô tả, chương, tag, srt"); s.add_argument("id"); s.add_argument("--title", type=int, default=0, help="chọn phương án tiêu đề (0,1,2…)"); s.set_defaults(fn=cmd_seo)
+    s = sp.add_parser("thumb", help="3 thumbnail"); s.add_argument("id"); s.add_argument("--no-comfy", action="store_true"); s.set_defaults(fn=cmd_thumb)
+    s = sp.add_parser("qa", help="QA tổng + REVIEW.md"); s.add_argument("id"); s.set_defaults(fn=cmd_qa)
+    s = sp.add_parser("run", help="chạy tiếp tới điểm duyệt kế tiếp"); s.add_argument("id"); s.add_argument("--no-comfy", action="store_true"); s.set_defaults(fn=cmd_run)
+    s = sp.add_parser("status", help="trạng thái"); s.add_argument("id", nargs="?"); s.set_defaults(fn=cmd_status)
+    s = sp.add_parser("tts-calibrate", help="đo âm tiết/phút của giọng dẫn"); s.add_argument("--text"); s.set_defaults(fn=cmd_tts)
+    s = sp.add_parser("sfx", help="thư viện âm: status | import <mã> <file…> | import-legacy <dir>"); s.add_argument("action", choices=["status", "import", "import-legacy"]); s.add_argument("code", nargs="?"); s.add_argument("files", nargs="*"); s.add_argument("--source"); s.set_defaults(fn=cmd_sfx)
+    s = sp.add_parser("assets", help="thư viện hình: status | gen-bg <cảnh|all> | gen-char <nguyên mẫu|all>"); s.add_argument("action", choices=["status", "gen-bg", "gen-char"]); s.add_argument("target", nargs="?", default="all"); s.add_argument("-n", type=int, default=3); s.set_defaults(fn=cmd_assets)
+    s = sp.add_parser("doctor", help="kiểm tra cài đặt"); s.set_defaults(fn=cmd_doctor)
+    a = p.parse_args(argv)
+    try:
+        a.fn(C.load(), a)
+    except TitiError as e:
+        print(f"✘ {e}", file=sys.stderr)
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()

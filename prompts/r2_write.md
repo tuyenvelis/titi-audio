@@ -1,0 +1,57 @@
+{{COMMON}}
+
+ĐẦU VÀO
+- Bible:
+<bible>
+{{BIBLE_JSON}}
+</bible>
+- Phần cần viết: {{PART_NUMBER}} — các nhịp {{BEATS_IN_PART}}{{FIX_NOTE}}
+- Diễn biến các phần trước (theo bible): {{PREVIOUS_SUMMARY}}
+- 15 dòng cuối của phần trước (để nối liền mạch):
+<tail>
+{{PREVIOUS_TAIL}}
+</tail>
+- Độ dài phần này: khoảng {{TARGET_SYLLABLES}} âm tiết
+- Mã ENV hợp lệ: {{ENV_CODES}}
+- Mã SFX hợp lệ: {{SFX_CODES}}
+- Mã SCENE hợp lệ: {{SCENE_CODES}}
+- Cảm xúc hợp lệ: {{EMOTIONS}}
+
+LUẬT VIẾT
+1. Chỉ viết các nhịp được giao, đúng sự kiện trong bible. Không thêm nhân vật mới. Khóa nhân vật dùng đúng "key" trong bible.
+2. Mỗi nhịp nối nhịp trước bằng quan hệ nhân quả ("nhưng", "vì vậy") — có thể ngầm.
+3. Thoại chiếm 40–60%. Không đoạn DẪN nào dài quá khoảng 90 giây liền mà không có thoại.
+4. Câu DẪN tối đa khoảng 35 âm tiết; câu thoại tối đa khoảng 25 âm tiết. Câu dài phải tách thành nhiều dòng.
+5. Người nghe phải luôn biết ai đang nói: lần đầu nhân vật lên tiếng trong cảnh, lời dẫn gọi tên.
+6. Viết số bằng chữ ("năm tỷ", "hai mươi bảy tuổi"). Không viết tắt.
+7. Cảm xúc thể hiện qua hành động và chi tiết, không gọi tên cảm xúc.
+8. Re-hook đúng chỗ bible đánh dấu, không lặp câu re-hook đã dùng.
+9. SFX chỉ cho hành động có trọng lượng cảm xúc, tối đa khoảng 1 cái mỗi 20–30 giây. Không minh họa từng chữ.
+10. Phần 1 bắt đầu bằng HOOK trong bible. Phần cuối kết bằng: gọi lại khoảnh khắc hook → đóng L0 → bài học tối đa 3 câu
+    → 1 câu hỏi cho người nghe bình luận → câu nhãn "Đây là {{LABEL}}, truyện số {{INDEX_WORDS}}."
+
+CÚ PHÁP TAG (bắt buộc đúng 100%, mỗi tag hoặc lời nói trên một dòng riêng)
+[PART:n]  [BEAT:n]  [SCENE:mã_cảnh]  [ENV:mã]  [NL:CAO|VỪA|TRẦM|TĂNG]
+[DẪN] lời dẫn
+[NAM:key|cảm_xúc] lời thoại
+[NỮ:key|cảm_xúc] lời thoại
+[SFX:mã]  (ở khoảng nghỉ)   [NGẮT:giây] (0.5–2, trước cú lật)   [IM_LẶNG:giây] (1–3, cả nền cũng lặng)
+[LOOP_OPEN:Lx] ngay sau câu mở vòng · [LOOP_CLOSE:Lx] ngay sau câu đóng vòng
+[REHOOK] ngay trước câu re-hook · [AD_BREAK] ở điểm chuyển cảnh được đánh dấu
+[SHORT_START:k] … [SHORT_END:k] bao quanh đoạn ứng viên Shorts (40–60 giây hoặc 10–15 giây)
+
+Ví dụ:
+[BEAT:7]
+[SCENE:party_wedding]
+[NL:TĂNG]
+[DẪN] Tiệc mừng thọ bà nội đông kín họ hàng. Lan bưng khay trà đi giữa những ánh mắt soi mói.
+[NỮ:bà_Hồng|lạnh_lùng] Đặt xuống đó. Đừng để tay chân nhà quê làm bẩn bộ ấm của tôi.
+[SFX:crowd_gasp]
+[NGẮT:1]
+[DẪN] Không ai lên tiếng. Kể cả Khang.
+[REHOOK]
+[DẪN] Nhưng bà Hồng không biết, bộ ấm ấy chính là quà của người mà bà đang cố bám víu suốt mười năm qua.
+[LOOP_OPEN:L2]
+
+XUẤT RA: chỉ văn bản kịch bản có tag, mở đầu bằng [PART:{{PART_NUMBER}}] (khi viết cả phần) hoặc [BEAT:n] (khi viết lại nhịp).
+Không markdown, không giải thích.

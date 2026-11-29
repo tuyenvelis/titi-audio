@@ -1,0 +1,45 @@
+# Pipeline chi tiết
+
+| Bước | Lệnh | Đầu vào | Đầu ra (trong `stories/NNN-slug/`) | Module |
+|---|---|---|---|---|
+| scout | `titi scout <link…>` | link Bilibili | điểm độ win, `data/scout_log.json` | `titi/bilibili.py` |
+| ingest | `titi ingest N <link/file>` | link Bilibili hoặc .txt | `source.txt`, `scout.json`, `source_subtitles.json` (+ `source_asr.json`) | `titi/ingest.py`, `titi/bilibili.py` |
+| remake | `titi remake N [--from bible\|write\|qa]` | `source.txt` | `bible.json`, `script.txt`, `lint.json`, `qa_llm.json`, `seo_draft.json` | `titi/remake.py`, `prompts/` |
+| ✅ 1 | `titi approve N 1` | | | |
+| voice | `titi voice N [--flagged]` | `script.txt`, `bible.json`, `config/voices.yaml` | `voice/lines/*.wav`, `voice/lines.json` | `titi/tts.py` |
+| audio | `titi audio N` | voice + thư viện SFX/ENV | `timeline.json`, `transcript.json`, `audio/mix.wav`, `audio/mix.json` | `titi/timeline.py`, `titi/mix.py` |
+| visual | `titi visual N` | timeline + thư viện hình | `visual/scenes.json`, `visual/video.mp4`, `final.mp4` | `titi/visual.py`, `render/` |
+| shorts | `titi shorts N` | timeline, mix | `shorts/short_k.mp4`, `shorts/shorts.json` | `titi/shorts.py` |
+| seo | `titi seo N [--title i]` | `seo_draft.json`, timeline | `upload/metadata.{md,json}`, `captions.srt`, `chapters.txt`, `ad_breaks.txt`, `chapters.json` | `titi/seo.py` |
+| thumb | `titi thumb N [--no-comfy]` | `seo_draft.json` | `upload/thumbnail_{1,2,3}.png` | `titi/thumb.py` |
+| qa | `titi qa N` | tất cả | `qa_final.json`, `REVIEW.md` | `titi/qa.py` |
+| ✅ 2 | `titi approve N 2` | | | |
+
+`titi run N` chạy các bước còn thiếu tới điểm duyệt kế tiếp. Làm lại một bước làm các bước phụ thuộc thành ↻ (stale).
+
+## Remake
+- **R1** đọc truyện gốc, xuất bible JSON (được kiểm schema: voice/archetype/scene hợp lệ, có L0…). Sai thì gọi lại kèm lỗi.
+- **R2** viết từng phần (3–5 phút), nhận tóm tắt các phần trước từ bible + 15 dòng cuối để nối mạch. Sai cú pháp → viết lại phần đó.
+- **Lint** (không LLM) đo thời gian ước tính theo âm tiết và kiểm luật ở `docs/RULES.md`.
+- **R3** chấm 12 tiêu chí, chỉ ra nhịp cần viết lại; máy viết lại đúng các khối `[BEAT:n]` đó (`script.replace_beats`), tối đa 2 vòng.
+- R3 cũng sinh tiêu đề, chữ thumbnail, mô tả ngắn, chương, móc Shorts, hashtag → `seo_draft.json`.
+
+## Timeline (quy tắc khoảng nghỉ)
+Sau mỗi câu 0,28 s; đổi người nói +0,22 s; đổi cảnh +0,9 s (ranh giới cảnh nằm giữa khoảng này); SFX có 0,7 s riêng;
+`[NGẮT:x]` +x; `[IM_LẶNG:x]` +x và tắt ENV; `[AD_BREAK]` +0,8 s; đầu phần +0,6 s. Số ở `pipeline.yaml` → `timeline.gaps`.
+Lint dùng cùng quy tắc nên thời lượng ước tính sát thực tế (sau khi `tts-calibrate`).
+
+## Cache
+- Giọng: theo băm (chữ đã chuẩn hóa + giọng + cảm xúc + cao độ). Sửa một câu chỉ đọc lại câu đó.
+- Cảnh hình: theo băm spec + template; sửa một cảnh chỉ render lại cảnh đó. Cache ở `.cache/scenes/`.
+
+## Hiệu năng (ước tính)
+Render HyperFrames tỉ lệ với số khung: video 40 phút @24 fps ≈ 57.600 khung. Tăng `visual.parallel_renders` theo số nhân CPU/RAM,
+bật `visual.gpu_encode` nếu ffmpeg có NVENC. Máy test (CPU yếu) dựng 45 s video mất ~3,5 phút; máy mạnh nhanh hơn nhiều lần.
+
+## Bilibili
+- API: `x/web-interface/view` (thông tin + chỉ số + danh sách P), `x/relation/stat` (người theo dõi),
+  `x/space/wbi/arc/search` (30 video gần nhất của kênh, cần chữ ký WBI), `x/player/wbi/v2` (danh sách phụ đề từng P, dự phòng `x/player/v2`).
+- Phụ đề AI (`ai-zh`) trả `subtitle_url` rỗng khi chưa đăng nhập → cần cookie. Ưu tiên: zh-cn → zh-hans → ai-zh → zh-hant.
+- Có giãn cách 0,6 s giữa các yêu cầu. Bị chặn tạm thời (mã -352/-412) thì đợi rồi chạy lại, hoặc thêm cookie.
+- `titi go` = scout + new + ingest + remake. `titi new … --source <link>` vẫn dùng được (không chặn theo điểm).

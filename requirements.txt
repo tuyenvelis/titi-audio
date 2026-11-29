@@ -1,0 +1,8 @@
+# Lõi (bắt buộc)
+pyyaml>=6
+numpy>=1.24
+# Nhận diện giọng (ingest tiếng Trung + kiểm tra giọng tiếng Việt)
+faster-whisper>=1.1
+# Tải audio Bilibili
+yt-dlp
+# VieNeu-TTS cài riêng theo README (cần PyTorch bản CUDA hợp với GPU)
