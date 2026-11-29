@@ -11,11 +11,13 @@ Mã: `titi/iq/`. Ngưỡng: `config/pipeline.yaml → iq`. Dữ liệu: `data/iq
 ```powershell
 titi iq keywords "truyện mẹ chồng" "truyện hào môn"   # nghiên cứu từ khóa
 titi iq keywords "..." --offline                      # chỉ dùng cache gợi ý
-titi iq rivals [--limit 5]                            # theo dõi đối thủ
-titi iq rivals list | add <tên|@handle|UC…|link> | remove <tên>
+titi iq rivals [--limit 40]                           # tự phát hiện + xếp hạng đối thủ (--limit: số kênh đọc tối đa)
+titi iq rivals list                                  # ghim / loại / top tự phát hiện
+titi iq rivals pin|exclude <UC… | id/link video>      # ghim / loại theo channelId (video → channelId của chính video)
+titi iq rivals unpin|unexclude <UC…>
 titi iq track <video_id | số truyện> [--video ID]     # 48 giờ đầu sau khi đăng (--video gắn id cho truyện, một lần)
 titi iq audit                                         # kiểm từng video đã đăng của kênh mình
-titi iq daily                                         # rivals + keywords theo data/iq/watch.json
+titi iq daily                                         # keywords theo data/iq/watch.json rồi rivals
 titi seo N [--title i]                                # gói đăng: bỏ --title thì lấy phương án điểm iq cao nhất
 ```
 
@@ -45,13 +47,48 @@ Mỗi lệnh ghi phần kết quả của mình vào `data/iq/YYYY-MM-DD.json`, 
   tính với cạnh tranh 0,5.
 - Kho `data/iq/keywords.json` gom mọi cụm đã chấm. `titi seo` dùng kho này để chọn từ khóa chính và phụ.
 
-### Đối thủ
-- Danh sách nằm trong `data/iq/rivals.json`. Lần đầu, id kênh được tìm theo thứ tự: handle đoán từ tên (`forHandle`, 1 đơn vị;
-  chỉ nhận kênh có ≥ 20 video, vì handle đoán thường trúng kênh rỗng cùng tên), rồi `search.list type=channel` (100 đơn vị;
-  chọn kênh khớp tên có nhiều người đăng ký nhất). Id tìm được giữ vĩnh viễn. Nếu `resolved_by` ghi "KHÔNG khớp tên: kiểm lại",
-  hãy sửa tay `channel_id`.
-- Mỗi lần chạy, mỗi kênh tốn khoảng 2 đơn vị (playlist uploads + videos.list; channels.list gộp 50 kênh một lần). Ảnh chụp lượt xem
-  lưu ở `data/iq/rivals/<id>.json`, dùng để tính view/giờ giữa hai lần chạy.
+### Đối thủ — tự phát hiện
+Không còn danh sách tên gõ tay. Kênh luôn được xác định bằng **channelId của video** trả về, không tìm kênh theo tên ở đâu cả.
+
+1. **Nguồn ứng viên:**
+   - kết quả tìm kiếm VN (regionCode=VN, relevanceLanguage=vi, top 20) của các từ khóa trong `data/iq/watch.json`;
+   - `iq.rival_extra_keywords` (mặc định "truyện audio full");
+   - 2 cụm "còn đất" điểm cao nhất mới phát hiện trong kho từ khóa;
+   - video vượt trội (≥ 2× trung vị kết quả) trong cache YouTube VN của `titi discover` 7 ngày gần nhất
+     (`data/discover/cache/*.json → yt.*.top`).
+
+   Kết quả search dùng lại cache 7 ngày của `titi iq keywords` (`data/iq/cache/competition.json → items`). Chỉ search mới khi thiếu,
+   tối đa `iq.rival_search_per_day` (8) lần/ngày. Vì vậy `titi iq daily` chạy keywords trước, rivals sau.
+2. **Lọc đúng ngách** (`classify`): kênh phải có ≥ 4 video dài (> 20 phút) trong 30 ngày, và ≥ 50 % số đó có dấu hiệu truyện audio
+   (truyện, audio, full, trọn bộ…). Sau đó xét motif trong tiêu đề/mô tả/tag:
+   - ≥ 30 % video khớp motif kênh mình (`iq.niche_direct`: mẹ chồng, hào môn, tổng tài, báo thù, ly hôn, tiểu tam…)
+     → **đối thủ trực tiếp**;
+   - motif trực tiếp + motif cùng khán giả (`iq.niche_near`: ngôn tình, trọng sinh, đêm khuya, tâm lý…) ≥ 30 % → **đối thủ gần**;
+   - còn lại bị loại, kèm lý do trong báo cáo.
+3. **Định dạng hình**: đoán từ chữ trong tiêu đề/mô tả/tag (`iq.formats`). Ví dụ "SortPuz", "chơi game" → nền game;
+   "minh họa", "hoạt hình" → minh họa; "MC", "người dẫn" → MC kể. Không chắc thì ghi **chưa rõ**. Chưa đọc thumbnail.
+4. **Xếp hạng** 0–100:
+   - 45 % trung vị view video dài 30 ngày;
+   - 30 % tần suất video vượt trội (≥ 2× trung vị kênh) trong 30 ngày;
+   - 25 % tốc độ tăng: trung vị view/ngày, cộng xu hướng view/ngày video 7 ngày so với 8–30 ngày.
+
+   Giữ **top 20** trong `data/iq/rivals_auto.json`, cập nhật mỗi lần `titi iq daily`, có lịch sử điểm/hạng theo ngày. Kênh rời top
+   có trạng thái `dropped` và được giữ lịch sử 30 ngày kể từ lần cuối trong top, sau đó bị bỏ.
+5. **`data/iq/rivals.json` chỉ còn danh sách ghim / loại thủ công, theo channelId:**
+   - `pin`: luôn theo dõi, không chiếm chỗ top 20.
+   - `exclude`: không bao giờ xét.
+
+   Ghim bằng `titi iq rivals pin <UC…>` hoặc `pin <id/link video>`; với video, máy lấy channelId của chính video đó. Kênh của mình
+   (`config/channel.yaml → youtube_channel_id`) tự bị loại.
+   Danh sách tên cũ được chuyển một lần, chỉ ghim khi có một video mà `snippet.channelTitle` **khớp chính xác** tên (giữ dấu,
+   bỏ qua hoa/thường). Video đó lấy từ ảnh chụp sẵn có hoặc từ search type=video theo tên. Kênh không xác định chắc chắn thì bỏ
+   (ghi ở `dropped` trong `rivals.json`).
+- **Hạn mức**:
+  - mỗi kênh được đọc tốn khoảng 2 đơn vị (playlist uploads + videos.list, 50 video); `channels.list` 1 đơn vị cho 50 kênh;
+  - đọc tối đa `iq.rival_eval_max` (40) kênh/lần, theo thứ tự: ghim → đang theo dõi → ứng viên xuất hiện ở nhiều từ khóa/hạng cao;
+  - search mới 100 đơn vị/lần.
+
+  Ảnh chụp lượt xem lưu ở `data/iq/rivals/<id>.json`, dùng để tính view/giờ giữa hai lần chạy.
 - **Vượt trội**: view ≥ 2× trung vị video dài của kênh, đăng trong 7 ngày. **Motif và mẫu tiêu đề thắng** lấy từ video vượt trội
   trong 30 ngày: n-gram 2–4 từ đã bỏ dấu và bỏ nhãn số/hashtag (lift = tỉ lệ trong nhóm thắng / tỉ lệ trên toàn bộ), cùng các cấu trúc
   `xung_đột_phản_đòn`, `ngôi_thứ_nhất`, `có_số`, `câu_hỏi`… Ngoài ra thống kê tag (`snippet.tags`) và giờ đăng (giờ VN).
@@ -110,14 +147,13 @@ Mỗi lệnh ghi phần kết quả của mình vào `data/iq/YYYY-MM-DD.json`, 
   - `iq.max_competition_per_day` (12 cụm): mỗi cụm tốn khoảng 102 đơn vị. Ưu tiên từ khóa gốc rồi đến cụm gợi ý hạng cao
     (`iq.competition_per_seed`). Kết quả đo cache 7 ngày (`data/iq/cache/competition.json`).
 - Ước tính một ngày:
-  - `daily` với 10 đối thủ: khoảng 25 đơn vị.
+  - `daily`: phát hiện đối thủ khoảng 80–100 đơn vị (40 kênh) + search mới tối đa 8 × 102 nếu cache của keywords thiếu.
   - 6 từ khóa theo dõi × 3 cụm: khoảng 1.200 đơn vị; bị cắt ở 12 cụm/ngày.
-  - Lần đầu tìm id kênh: tối đa 101 đơn vị mỗi kênh.
 
 ## Giới hạn
 - Nhu cầu là **ước lượng**, không phải lượng tìm kiếm thật (xem đầu trang). Gợi ý tìm kiếm thay đổi theo ngày và theo người.
 - Google Trends qua pytrends hay bị chặn (429). Repo không cài sẵn pytrends; muốn dùng thì chạy `pip install pytrends`.
 - Không API nào cho xem CTR hay giữ chân của kênh khác. Số đăng ký công khai bị làm tròn.
-- Tìm kênh theo tên có thể trúng nhầm kênh. Kiểm `resolved_by` trong `data/iq/rivals.json`.
+- Lọc ngách và định dạng hình dựa trên từ khóa trong chữ. Kênh truyện ma/radio có thể lọt vào nhóm "đối thủ gần"/"trực tiếp"; dùng `exclude` nếu không muốn.
 - Phân loại cấu trúc tiêu đề và n-gram dựa trên quy tắc đơn giản (bỏ dấu, bỏ nhãn số). Cần người đọc lại trước khi áp dụng.
 - `data/iq/cache/`, `data/iq/rivals/`, `data/iq/track/` là cache theo máy. Nên thêm vào `.gitignore`.

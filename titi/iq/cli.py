@@ -2,21 +2,9 @@
 from __future__ import annotations
 
 from ..config import Config
-from ..util import TitiError, log, read_json, write_json
+from ..util import TitiError, log
 from . import report
-from .common import iq_dir
-
-WATCH_DEFAULT = {"note": "Từ khóa gốc `titi iq daily` theo dõi mỗi ngày (sửa tay được).",
-                 "keywords": ["truyện mẹ chồng", "truyện hào môn", "truyện tổng tài", "truyện đêm khuya", "truyện báo thù", "truyện giả nghèo"]}
-
-
-def watch_list() -> list[str]:
-    p = iq_dir() / "watch.json"
-    d = read_json(p, default={}) or {}
-    if not d.get("keywords"):
-        d = WATCH_DEFAULT
-        write_json(p, d)
-    return list(d["keywords"])
+from .common import watch_list  # noqa: F401 — giữ tên cũ cho chỗ khác import
 
 
 def do_keywords(cfg: Config, seeds: list[str], offline: bool = False) -> dict:
@@ -42,8 +30,9 @@ def do_rivals(cfg: Config, limit: int | None = None) -> dict:
     res = R.run(cfg, limit=limit)
     md = report.save_section(cfg, "rivals", res)
     a = res.get("aggregate") or {}
-    for c in res.get("channels", []):
-        print(f"  {c['name']:<24} trung vị {c['median_views']:>8,} · {c['long']} dài / {c['shorts']} Shorts")
+    for t in res.get("discovered", []):
+        m = t.get("metrics") or {}
+        print(f"  #{t.get('rank') or '–':<3} {t['name'][:28]:<28} {t.get('label', ''):<18} {t.get('format', ''):<9} điểm {t.get('score')} · trung vị 30 ngày {m.get('median30', 0):,}")
     if a.get("outliers"):
         print(f"  vượt trội 7 ngày: {len(a['outliers'])}")
     log(f"✔ {md}")
@@ -56,16 +45,29 @@ def main(cfg: Config, a) -> None:
         do_keywords(cfg, a.args, offline=getattr(a, "offline", False))
     elif act == "rivals":
         from . import rivals as R
-        if a.args and a.args[0] in ("add", "remove"):
+        acts = {"pin": lambda x: R.pin(cfg, x), "add": lambda x: R.pin(cfg, x), "exclude": lambda x: R.exclude(cfg, x),
+                "unpin": lambda x: R.unlist(cfg, x, "pin"), "remove": lambda x: R.unlist(cfg, x, "pin"),
+                "unexclude": lambda x: R.unlist(cfg, x, "exclude")}
+        if a.args and a.args[0] in acts:
             if len(a.args) < 2:
-                raise TitiError(f"dùng: titi iq rivals {a.args[0]} <tên kênh | @handle | UC… | link>")
-            fn = R.add if a.args[0] == "add" else R.remove
+                raise TitiError(f"dùng: titi iq rivals {a.args[0]} <UC… | id/link một video của kênh>")
             for x in a.args[1:]:
-                log("  " + fn(cfg, x))
+                log("  " + acts[a.args[0]](x))
             return
         if a.args and a.args[0] == "list":
-            for c in R.load_rivals()["channels"]:
-                print(f"  {c.get('name') or '-':<24} {c.get('handle') or '':<20} {c.get('channel_id') or '(chưa tìm id)'}  {c.get('resolved_by', '')}")
+            d = R.load_rivals()
+            st = (R.read_json(R.auto_path(), default={}) or {}).get("channels") or {}
+            print("Ghim:")
+            for c in d["pin"]:
+                print(f"  📌 {c['channel_id']}  {c.get('name', '')}  ({c.get('evidence', '')})")
+            print("Loại:")
+            for c in d["exclude"]:
+                print(f"  ✘ {c['channel_id']}  {c.get('name', '')}  ({c.get('reason', '')})")
+            print("Tự phát hiện:")
+            for cid, c in sorted(st.items(), key=lambda kv: (kv[1].get("status") != "top", kv[1].get("rank") or 99)):
+                print(f"  {c.get('status', ''):<8} #{c.get('rank') or '–':<3} {cid}  {c.get('name', '')}  · {c.get('label')} · {c.get('format')} · {c.get('score')}")
+            if d.get("legacy"):
+                print("  (rivals.json còn dạng tên cũ — lần chạy `titi iq rivals` tới sẽ chuyển sang channelId)")
             return
         do_rivals(cfg, limit=a.limit)
     elif act == "track":
@@ -90,10 +92,10 @@ def main(cfg: Config, a) -> None:
                 print(f"  ✘ {v['title'][:60]}: {'; '.join(v['issues'])}")
         log(f"✔ {md}")
     elif act == "daily":
+        do_keywords(cfg, watch_list())          # trước: kết quả search của từ khóa là nguồn phát hiện đối thủ
         try:
             do_rivals(cfg, limit=a.limit)
         except TitiError as e:
             log(f"  ⚠ rivals: {e}")
-        do_keywords(cfg, watch_list())
     else:
         raise TitiError(f"lệnh iq lạ: {act}")

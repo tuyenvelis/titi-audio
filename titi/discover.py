@@ -219,10 +219,16 @@ class YouTube:
         ids = [it["id"]["videoId"] for it in s.get("items", []) if it.get("id", {}).get("videoId")]
         chans = [it["snippet"]["channelId"] for it in s.get("items", []) if it.get("id", {}).get("videoId")]
         views = []
+        by_id: dict[str, int] = {}
         if ids:
             v = self.get("videos", {"part": "statistics", "id": ",".join(ids)})
             views = [int(it["statistics"].get("viewCount", 0)) for it in v.get("items", [])]
+            by_id = {it["id"]: int(it["statistics"].get("viewCount", 0)) for it in v.get("items", [])}
         m = vn_market(views, chans, S) | {"keyword": keyword}
+        # video + channelId của top kết quả: `titi iq rivals` lấy kênh có video vượt trội (≥ 2× trung vị) làm ứng viên đối thủ
+        m["top"] = [{"id": it["id"]["videoId"], "ch": it["snippet"]["channelId"], "cht": it["snippet"].get("channelTitle", ""),
+                     "title": it["snippet"].get("title", ""), "views": by_id.get(it["id"]["videoId"], 0)}
+                    for it in s.get("items", []) if it.get("id", {}).get("videoId")]
         self.cache[keyword] = m
         return m
 

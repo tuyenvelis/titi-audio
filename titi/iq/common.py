@@ -41,8 +41,33 @@ DEFAULTS: dict = {
     "open_competition": 0.45,
     "saturated_competition": 0.7,           # "bão hòa": cạnh tranh ≥ 0.7
     # đối thủ
-    "rival_min_videos": 20,                 # handle đoán từ tên chỉ nhận khi kênh có ≥ N video (tránh kênh giữ chỗ)
-    "rival_videos": 30,                     # số video gần nhất mỗi kênh (playlist uploads: 1 đơn vị / 50 video)
+    "rival_videos": 50,                     # số video gần nhất mỗi kênh (playlist uploads: 1 đơn vị / 50 video)
+    # đối thủ tự phát hiện (kênh = channelId của video trong kết quả tìm kiếm; KHÔNG tìm kênh theo tên)
+    "rival_top": 20,                        # giữ top N
+    "rival_keep_days": 30,                  # kênh tụt khỏi top: giữ lịch sử N ngày rồi bỏ
+    "rival_eval_max": 40,                   # tối đa N kênh được đọc video mỗi lần chạy (~2 đơn vị/kênh)
+    "rival_search_per_day": 8,              # search mới (100 đơn vị) cho phần phát hiện mỗi ngày; ưu tiên cache của iq keywords
+    "rival_new_keywords": 2,                # thêm N cụm "còn đất" điểm cao nhất của kho từ khóa làm nguồn
+    "rival_extra_keywords": ["truyện audio full"],
+    "rival_discover_days": 7,               # đọc cache YouTube VN của discover N ngày gần nhất
+    "niche_min_sec": 1200,                  # video dài = > 20 phút
+    "niche_days": 30,
+    "niche_min_long": 4,                    # ≥ N video dài dạng truyện audio trong 30 ngày
+    "niche_story_share": 0.5,               # ≥ 50 % video dài có dấu hiệu truyện audio
+    "niche_direct_share": 0.3,              # ≥ 30 % video dài khớp motif kênh mình → đối thủ trực tiếp
+    "niche_near_share": 0.3,                # motif trực tiếp + gần ≥ 30 % → đối thủ gần
+    "niche_story": ["truyện", "audio", "kể chuyện", "full", "trọn bộ", "nghe truyện", "tiểu thuyết", "chương"],
+    "niche_direct": ["mẹ chồng", "nàng dâu", "con dâu", "nhà chồng", "em chồng", "chị dâu", "hào môn", "tổng tài", "bá tổng",
+                     "báo thù", "trả thù", "phản công", "phản đòn", "vả mặt", "nghìn tỷ", "thế gia", "gia tộc", "giả nghèo",
+                     "sủng vợ", "ly hôn", "ngoại tình", "tiểu tam", "chồng cũ", "vợ cũ", "gia đình", "gia đấu", "thiên kim",
+                     "con rể", "ở rể", "nhân quả", "bố chồng", "thông gia", "hôn nhân"],
+    "niche_near": ["ngôn tình", "trọng sinh", "xuyên không", "cổ đại", "cung đấu", "đêm khuya", "tâm lý", "cảm động",
+                   "đời thường", "công sở", "học đường", "hoa khôi", "tình cảm", "drama", "chữa lành", "linh dị", "tu tiên"],
+    "formats": {"nền game": ["sortpuz", "chơi game", "nền game", "gameplay", "minecraft", "subway surfers", "parkour", "game"],
+                "minh họa": ["minh họa", "minh hoạ", "hoạt hình", "animation", "truyện tranh", "anime", "ảnh ai"],
+                "MC kể": ["mc", "người dẫn", "dẫn chuyện", "podcast"]},
+    "rank_views_good": 150000,               # trung vị view 30 ngày đạt mức này = tối đa
+    "rank_vpd_good": 15000,                 # trung vị view/ngày video 30 ngày đạt mức này = tối đa
     "outlier_x": 2.0,                       # vượt trội: view ≥ 2× trung vị kênh
     "outlier_days": 7,                      # … trong 7 ngày gần nhất
     "pattern_days": 30,                     # gom motif / mẫu tiêu đề từ video vượt trội trong N ngày
@@ -73,6 +98,19 @@ INTENT_WORDS = ["full", "trọn bộ", "đêm khuya", "mẹ chồng độc ác",
 STOP = set(ascii_fold("của và là thì mà cho với một những các có không được bị đã sẽ đang này đó khi rồi lại ra vào "
                       "trong ngoài lên xuống thế nào gì ai để từ tại vì nên như cũng chỉ còn vẫn đều rất quá nhưng hay "
                       "tôi anh em cô bà ông nó họ ta mình the a an of").split())
+
+
+WATCH_DEFAULT = {"note": "Từ khóa gốc `titi iq daily` theo dõi mỗi ngày (sửa tay được). Cũng là nguồn tự phát hiện đối thủ.",
+                 "keywords": ["truyện mẹ chồng", "truyện hào môn", "truyện tổng tài", "truyện đêm khuya", "truyện báo thù", "truyện giả nghèo"]}
+
+
+def watch_list() -> list[str]:
+    p = iq_dir() / "watch.json"
+    d = read_json(p, default={}) or {}
+    if not d.get("keywords"):
+        d = WATCH_DEFAULT
+        write_json(p, d)
+    return list(d["keywords"])
 
 
 def settings(cfg: Config) -> dict:

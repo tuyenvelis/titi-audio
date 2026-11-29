@@ -10,6 +10,7 @@
 """
 from __future__ import annotations
 
+import html
 import json
 import math
 import time
@@ -244,6 +245,10 @@ def measure_competition(yt: YT, phrase: str, S: dict) -> dict:
         subs[c["id"]] = None if st.get("hiddenSubscriberCount") else int(st.get("subscriberCount", 0) or 0)
     m = competition_metrics(phrase, vids, subs, S)
     m["top_titles"] = [v["snippet"]["title"] for v in vids[:5]]
+    # kết quả search giữ lại theo channelId — `titi iq rivals` dùng để tự phát hiện đối thủ (không tốn thêm search)
+    m["items"] = [{"id": v["id"], "ch": v["snippet"]["channelId"], "cht": v["snippet"].get("channelTitle", ""),
+                   "title": html.unescape(v["snippet"].get("title", "")), "views": int((v.get("statistics") or {}).get("viewCount", 0) or 0),
+                   "published": v["snippet"].get("publishedAt", ""), "subs": subs.get(v["snippet"]["channelId"])} for v in vids]
     m["measured"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
     return m
 
