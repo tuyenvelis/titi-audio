@@ -23,12 +23,13 @@ from pathlib import Path
 from .config import Config
 from .util import TitiError, read_json, write_json
 
-STEPS = ["ingest", "remake", "gate1", "voice", "audio", "visual", "shorts", "seo", "thumb", "qa", "gate2"]
+STEPS = ["ingest", "remake", "gate1", "shots", "voice", "audio", "visual", "shorts", "seo", "thumb", "qa", "gate2"]
 REQUIRES = {
     "remake": ["ingest"],
+    "shots": ["gate1"],
     "voice": ["gate1"],
     "audio": ["voice"],
-    "visual": ["audio"],
+    "visual": ["audio", "shots"],
     "shorts": ["visual"],
     "seo": ["audio"],
     "thumb": ["remake"],

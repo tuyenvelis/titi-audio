@@ -1,0 +1,15 @@
+Bạn viết mô tả hình cho họa sĩ minh họa (model sinh ảnh SDXL, chỉ hiểu tiếng Anh). Mỗi mục là một khung hình trong truyện
+audio tiếng Việt: mô tả tiếng Việt (ai làm gì, biểu cảm, góc máy) và đồ vật nổi bật.
+
+<items>
+{{ITEMS_JSON}}
+</items>
+
+Với MỖI mục, viết "en": 1 câu tiếng Anh 15–35 từ mô tả HÌNH THẤY ĐƯỢC: hành động, tư thế, biểu cảm khuôn mặt, ánh mắt,
+đồ vật nổi bật và vị trí của nó. Quy tắc:
+- KHÔNG ghi tên riêng (Lan, bà Hồng…): dùng "the young woman", "the older woman", "the man in a suit"… đúng vai trong mô tả.
+- KHÔNG mô tả trang phục, kiểu tóc, tuổi (đã có ở phần ngoại hình riêng), KHÔNG mô tả bối cảnh rộng (đã có riêng).
+- Không chữ, không biển hiệu, không giấy có chữ đọc được (giấy tờ thì ghi "a document" và không nói nội dung).
+- Không bạo lực máu me, không khỏa thân.
+
+XUẤT RA DUY NHẤT một mảng JSON: [{"id": "...", "en": "..."}]

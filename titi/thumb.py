@@ -1,4 +1,5 @@
-"""Thumbnail 1280×720: 3 phương án = ảnh nền (ComfyUI theo thumbnail_scene, hoặc nền thư viện + chân dung nhân vật)
+"""Thumbnail 1280×720: 3 phương án = ảnh từ SHOT cao trào của chính truyện (khung rộng, chừa chỗ chữ; phương án chữ trái
+dùng ảnh lật ngang), dự phòng: ComfyUI theo thumbnail_scene, rồi nền thư viện + chân dung nhân vật
 + chữ 3–6 từ chia 2–3 dòng, chữ cuối màu nhấn. Chữ không trùng tiêu đề (seo.check_thumb_text). Render bằng HyperFrames."""
 from __future__ import annotations
 
@@ -32,7 +33,13 @@ def make(cfg: Config, st: Story, *, use_comfy: bool = True) -> list:
     up.mkdir(exist_ok=True)
 
     base = None
-    if use_comfy and draft.get("thumbnail_scene"):
+    if use_comfy:
+        from .shots import climax_image
+        try:
+            base = climax_image(cfg, st, up / "thumb_base.png")
+        except TitiError as e:
+            log(f"  ⚠ không sinh được ảnh từ SHOT cao trào ({e})")
+    if base is None and use_comfy and draft.get("thumbnail_scene"):
         try:
             p = AS.thumb_prompt(cfg, draft["thumbnail_scene"])
             base = AS.comfy_generate(cfg, p, up / "thumb_base.png", 1344, 768, seed=int(time.time()) % 2**31)
@@ -53,13 +60,17 @@ def make(cfg: Config, st: Story, *, use_comfy: bool = True) -> list:
             if cf:
                 people.append({"img": str(cf[0])})
 
+    mirrored = None
+    if base is not None and not people:   # chữ bên trái → lật ảnh để nhân vật sang phải
+        mirrored = up / "thumb_base_flip.png"
+        ffmpeg("-i", str(base), "-vf", "hflip", str(mirrored))
     out = []
     cache = cfg.path("cache") / "thumbs"
     cache.mkdir(parents=True, exist_ok=True)
     for k, t in enumerate(texts, 1):
         spec = {"format": "thumb", "template": "thumb.html", "duration": 0.5, "accent": cfg.pipeline["visual"]["accent"],
-                "vars": {"image": str(base), "people": people, "lines": split_lines(t), "textSide": "right" if k != 2 else "left",
-                         "badge": f"TI TI AUDIO {st.index}" if k == 3 else ""}}
+                "vars": {"image": str(mirrored if (k == 2 and mirrored) else base), "people": people, "lines": split_lines(t), "textSide": "right" if k != 2 else "left",
+                         "badge": f"TI TI AUDIO SỐ {st.index}" if k == 3 else ""}}
         mp4 = _render_one(cfg, spec, cache)
         png = up / f"thumbnail_{k}.png"
         ffmpeg("-i", str(mp4), "-frames:v", "1", str(png))

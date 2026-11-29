@@ -83,6 +83,26 @@ def comfy_alive(cfg: Config) -> bool:
         return False
 
 
+def comfy_upload(cfg: Config, path: Path) -> str:
+    """Tải ảnh lên thư mục input của ComfyUI (POST /upload/image) → tên dùng cho node LoadImage."""
+    import uuid
+    boundary = uuid.uuid4().hex
+    data = Path(path).read_bytes()
+    crlf = "\r\n"
+    head = "".join([
+        f"--{boundary}{crlf}Content-Disposition: form-data; name=\"overwrite\"{crlf}{crlf}true{crlf}",
+        f"--{boundary}{crlf}Content-Disposition: form-data; name=\"subfolder\"{crlf}{crlf}titi{crlf}",
+        f"--{boundary}{crlf}Content-Disposition: form-data; name=\"image\"; filename=\"{Path(path).name}\"{crlf}",
+        f"Content-Type: image/png{crlf}{crlf}",
+    ])
+    body = head.encode() + data + f"{crlf}--{boundary}--{crlf}".encode()
+    req = urllib.request.Request(cfg.pipeline["comfy"]["url"].rstrip("/") + "/upload/image", data=body,
+                                 headers={"content-type": f"multipart/form-data; boundary={boundary}"})
+    with urllib.request.urlopen(req, timeout=60) as r:
+        d = json.loads(r.read())
+    return f"{d['subfolder']}/{d['name']}" if d.get("subfolder") else d["name"]
+
+
 def comfy_free(cfg: Config) -> bool:
     """Bảo ComfyUI (nếu đang chạy) nhả model khỏi VRAM — trước khi nạp VieNeu/Whisper trên GPU nhỏ. Không chạy thì bỏ qua."""
     try:

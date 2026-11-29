@@ -105,7 +105,21 @@ visual:
   accent: "#c9a24a"
   camera_segment_s: [15, 25]  # mỗi nhịp camera (ngang)
   short_camera_segment_s: 3   # dọc
-  bg_change_s: 50             # cảnh dài đổi góc nền sau khoảng này
+  bg_change_s: 50             # CHỈ dùng cho thư viện nền dự phòng (khi chưa có ảnh SHOT)
+  shot_xfade_s: 1.0           # hai SHOT cùng cảnh: hòa tan ~1 s; đổi SCENE: dip-to-black (fade_s)
+  watermark:                  # chữ "Ti Ti Audio" trôi chống reup (titi/watermark.py, docs/RULES.md §10)
+    enabled: true
+    text: "Ti Ti Audio"
+    speed: [20, 40]           # px/giây
+    seg_s: [4, 8]             # mỗi đoạn đường đi (sine.inOut)
+    opacity: [0.14, 0.24]     # "thở" theo chu kỳ dài
+    rot_deg: 3
+    scale: [0.95, 1.05]
+    blend: soft-light         # soft-light | overlay | normal
+    font_px: 46
+    num_times: [2, 3]         # số lần hiện kèm "Số N" mỗi video
+    num_hold_s: 4
+    margin: 28                # khoảng cách tối thiểu tới thẻ nhân vật / thẻ mốc thời gian
   card_hold_s: 3.5
   fade_s: 0.45
   grade_by_energy:
@@ -118,6 +132,17 @@ visual:
   hyperframes_browser: ""     # đường dẫn Chrome nếu hyperframes không tự tìm (HYPERFRAMES_BROWSER_PATH)
   gpu_encode: false
   hf_fast_capture: false      # drawElement của HyperFrames; bật = nhanh hơn nhưng lỗi với Chrome 158 khi render 1 worker
+
+shots:                        # titi shots — hình theo [SHOT] của chính truyện (docs/VISUAL.md)
+  workflow: config/comfy_workflow_lightning.json        # SDXL-Lightning 8 bước (Euler, sgm_uniform, CFG 1)
+  workflow_ipa: config/comfy_workflow_lightning_ipa.json  # + IP-Adapter plus-face (khuôn mặt theo chân dung gốc)
+  fallback_workflow: config/comfy_workflow.json         # SDXL base 30 bước — dự phòng khi Lightning lỗi
+  ipadapter: true
+  ip_weight: 0.7              # cao = giống mặt hơn nhưng bám ảnh tham chiếu (góc, ánh sáng) hơn
+  size: [1920, 1088]          # 16:9 (camera đẩy 6–12% nên dư 8 px)
+  size_vertical: [1088, 1920] # 9:16 cho SHOT nằm trong đoạn SHORT
+  cast_size: 1024             # chân dung gốc
+gpu_lock_wait_s: 7200         # việc GPU (giọng/ảnh/âm) chờ nhau tối đa chừng này
 
 comfy:
   url: http://127.0.0.1:8188
@@ -138,6 +163,9 @@ rules:                         # docs/RULES.md
   ad_break_min_gap_min: 6
   shot_max_gap_s: 90          # quá lâu không có [SHOT] → cảnh báo (chèn theo diễn biến nhỏ, không cắt bừa)
   shot_min_gap_s: 8           # hai SHOT gần hơn → cảnh báo gộp
+  channel_mention_after_min: 8   # câu nhắc tên kênh giữa video: sau phút này (video ngắn hơn phút này + 1 thì không bắt)
+  channel_mention_window_s: 90   # … trong khoảng này quanh AD_BREAK đầu tiên
+  channel_mention_max_s: 5       # … và dài không quá
   min_free_gb: 10             # titi run: ổ đĩa phải còn ít nhất chừng này
   short_lengths_s: [[10, 18], [40, 62]]
   shorts_min: 3
@@ -179,3 +207,11 @@ discover:                     # titi discover (titi/discover.py)
   vn_open_demand: 0.6         # "còn đất": nhu cầu ≥ 0.6 và tỉ lệ kênh khác nhau ≤ 0.5
   vn_open_competition: 0.5
   vn_saturated_competition: 0.75   # "bão hòa": kênh khác nhau ≥ 0.75 và nhu cầu < 0.6
+
+proof:                        # gói bằng chứng chống reup (titi/proof.py)
+  auto: true                  # tạo khi QA tổng đạt
+  commit: true                # commit git riêng stories/<id>/proof (chỉ file chữ)
+
+qa:
+  safe_zone: true             # titi qa dựng lại từng cảnh, soát chữ trôi/thẻ với vùng an toàn (render/qa/safe-zone.cjs)
+  safe_zone_step_s: 0.5

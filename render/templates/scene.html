@@ -98,26 +98,28 @@
       const tl = gsap.timeline({ paused: true });
       const E = "power2.inOut";
 
-      // Nền: hiện nền đầu, các nền sau hòa tan vào theo mốc (một cảnh có thể đổi 2–3 góc nhìn).
+      // Nền: mỗi ảnh SHOT hiện đúng mốc diễn biến, hòa tan (xfade ~1 s) lên ảnh trước trong cùng cảnh.
       (V.backgrounds || []).forEach((b, i) => {
         const at = b.at || 0;
-        tl.fromTo("#bg" + i, { opacity: 0 }, { opacity: 1, duration: i === 0 ? 0.01 : 1.2, ease: "none", immediateRender: i === 0 }, at);
+        tl.fromTo("#bg" + i, { opacity: 0 }, { opacity: 1, duration: i === 0 ? 0.01 : (b.xfade || 1.0), ease: "sine.inOut", immediateRender: i === 0 }, at);
       });
 
       // Camera: chia cảnh thành nhịp 15–25 s (dọc: 3 s), mỗi nhịp một hướng chuyển động khác nhau.
+      // a = biên độ theo năng lượng (CAO 1.0 … TRẦM 0.5); camera trong một SHOT không bao giờ đứng yên.
       const MOVES = {
-        push_in: (k) => ({ scale: 1.0 + 0.06 * k, x: 0, y: 0 }),
-        pull_out: (k) => ({ scale: 1.06 - 0.06 * k, x: 0, y: 0 }),
-        pan_left: (k) => ({ scale: 1.03, x: (0.5 - k) * 0.05 * W, y: 0 }),
-        pan_right: (k) => ({ scale: 1.03, x: (k - 0.5) * 0.05 * W, y: 0 }),
-        drift_up: (k) => ({ scale: 1.04, x: 0, y: (0.5 - k) * 0.04 * H }),
-        hold: () => ({ scale: 1.02, x: 0, y: 0 }),
+        push_in: (k, a) => ({ scale: 1.0 + 0.06 * k * a, x: 0, y: 0 }),
+        pull_out: (k, a) => ({ scale: 1.0 + 0.06 * a - 0.06 * k * a, x: 0, y: 0 }),
+        pan_left: (k, a) => ({ scale: 1.03, x: (0.5 - k) * 0.05 * a * W, y: 0 }),
+        pan_right: (k, a) => ({ scale: 1.03, x: (k - 0.5) * 0.05 * a * W, y: 0 }),
+        drift_up: (k, a) => ({ scale: 1.04, x: 0, y: (0.5 - k) * 0.04 * a * H }),
+        hold: (k, a) => ({ scale: 1.02 + 0.01 * k * a, x: 0, y: 0 }),
       };
       const seq = V.camera && V.camera.length ? V.camera : [{ at: 0, move: "push_in" }];
       seq.forEach((c, i) => {
         const t0 = c.at, t1 = i + 1 < seq.length ? seq[i + 1].at : D;
         const f = MOVES[c.move] || MOVES.push_in;
-        tl.fromTo("#cam", { ...f(0) }, { ...f(1), duration: Math.max(0.1, t1 - t0), ease: c.ease || "sine.inOut", immediateRender: i === 0 }, t0);
+        const a = c.amt || 1;
+        tl.fromTo("#cam", { ...f(0, a) }, { ...f(1, a), duration: Math.max(0.1, t1 - t0), ease: c.ease || "sine.inOut", immediateRender: i === 0 }, t0);
       });
       // Nhấn camera ở điểm re-hook / cú lật: đẩy nhanh rồi trả lại, trên lớp #stage (không đụng clip của HyperFrames).
       (V.punches || []).forEach((t) => {

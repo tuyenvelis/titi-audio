@@ -50,6 +50,14 @@ def run_qa(cfg: Config, st: Story) -> dict:
     else:
         err("Chưa có final.mp4")
 
+    if cfg.pipeline.get("qa", {}).get("safe_zone", True):
+        sz = safe_zone(cfg, st)
+        res["checks"]["safe_zone"] = sz
+        for x in sz.get("errors", []):
+            err(x)
+        for x in sz.get("warnings", []):
+            warn(x)
+
     lines = read_json(st.p("voice", "lines.json"))["lines"]
     flagged = [l for l in lines if l.get("flag")]
     res["checks"]["tts_flagged"] = len(flagged)
@@ -91,6 +99,9 @@ def run_qa(cfg: Config, st: Story) -> dict:
     st.state["steps"]["gate2"] = {"status": "pending"}
     st.save()
     log(f"QA tổng: {'ĐẠT' if res['pass'] else 'CHƯA ĐẠT'} · {len(res['errors'])} lỗi · {len(res['warnings'])} cảnh báo → REVIEW.md")
+    if res["pass"] and cfg.pipeline.get("proof", {}).get("auto", True):
+        from .proof import build as build_proof
+        build_proof(cfg, st, commit=bool(cfg.pipeline.get("proof", {}).get("commit", True)))
     return res
 
 
@@ -116,3 +127,48 @@ def _review_md(cfg: Config, st: Story, tl: dict, flagged: list, res: dict, meta:
           "- [ ] Xem lướt Shorts (shorts/)", "- [ ] Bật nhãn nội dung tổng hợp khi đăng", "",
           f"Xong thì chạy: `titi approve {st.index} 2`"]
     return "\n".join(L) + "\n"
+
+
+def safe_zone(cfg: Config, st: Story) -> dict:
+    """Dựng lại từng cảnh (video dài + Shorts) và chạy render/qa/safe-zone.cjs: chữ trôi không chồng thẻ, không ra vùng cấm;
+    thẻ không vào vùng app. Trả {scenes, errors, warnings}."""
+    import json
+    import shutil
+    import subprocess
+    import tempfile
+    from pathlib import Path
+    from .util import ROOT
+    step = float(cfg.pipeline.get("qa", {}).get("safe_zone_step_s", 0.5))
+    sets = [("video", st.p("visual", "scenes.json"))] + [(f.stem.split(".")[0], f) for f in sorted(st.p("shorts").glob("short_*.scenes.json"))]
+    out = {"scenes": 0, "errors": [], "warnings": []}
+    env = {**__import__("os").environ}
+    if cfg.pipeline["visual"].get("hyperframes_browser"):
+        env["HYPERFRAMES_BROWSER_PATH"] = cfg.pipeline["visual"]["hyperframes_browser"]
+    tmp = Path(tempfile.mkdtemp(prefix="titi-sz-"))
+    try:
+        for name, f in sets:
+            if not f.exists():
+                continue
+            for i, spec in enumerate(read_json(f)):
+                d = tmp / f"{name}_{i}"
+                sp = tmp / f"{name}_{i}.json"
+                sp.write_text(json.dumps(spec, ensure_ascii=False), encoding="utf-8")
+                subprocess.run(["node", str(ROOT / "render" / "build-scene.mjs"), str(sp), str(d)], capture_output=True, check=True)
+                r = subprocess.run(["node", str(ROOT / "render" / "qa" / "safe-zone.cjs"), str(d / "index.html"), "--step", str(step), "--json"],
+                                   capture_output=True, text=True, env=env)
+                out["scenes"] += 1
+                try:
+                    res = json.loads(r.stdout.strip().splitlines()[-1])
+                except (ValueError, IndexError):
+                    out["errors"].append(f"vùng an toàn {name} cảnh {i}: không chạy được ({(r.stderr or r.stdout)[-200:]})")
+                    continue
+                t0 = spec.get("start", 0)
+                for it in res["issues"]:
+                    msg = f"vùng an toàn {name} ~{mmss(t0 + it['at'])}: {it['msg']}"
+                    (out["errors"] if it["level"] == "error" else out["warnings"]).append(msg)
+                for e in res.get("page_errors", []):
+                    out["errors"].append(f"vùng an toàn {name} cảnh {i}: lỗi trang {e[:120]}")
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    log(f"  vùng an toàn: {out['scenes']} cảnh · {len(out['errors'])} lỗi · {len(out['warnings'])} cảnh báo")
+    return out

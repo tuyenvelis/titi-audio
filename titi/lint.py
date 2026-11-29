@@ -233,6 +233,30 @@ def lint(script: Script, cfg: Config, bible: dict | None = None, times: list[flo
     elif index is not None and str(index) not in tail and syllables(str(index)) and _num_words(index) not in tail:
         rep.add("warn", "kết", f"Câu nhãn cuối không nói đúng số {index}")
 
+    # ---- nhắc tên kênh giữa video (chống reup) ----
+    spm = cfg.pipeline["tts"]["syllables_per_minute"]
+    lab = label.lower()
+    tail_idx = {id(e) for _, e in sp[-6:]}
+    mids = [(times[i], e) for i, e in enumerate(ev) if e.is_speech and lab in e.text.lower() and id(e) not in tail_idx]
+    rep.stats["nhắc_kênh"] = len(mids) + (1 if lab in tail else 0)
+    min_at = float(R.get("channel_mention_after_min", 8)) * 60
+    win = float(R.get("channel_mention_window_s", 90))
+    max_s = float(R.get("channel_mention_max_s", 5))
+    ad0 = next((times[i] for i, e in enumerate(ev) if e.kind == "AD_BREAK"), None)
+    if total >= min_at + 60:
+        if not mids:
+            rep.add("error", "nhắc_kênh", f"Thiếu câu nhắc tên kênh giữa video (sau phút {min_at / 60:.0f}, gần AD_BREAK đầu, ≤ {max_s:.0f}s), "
+                    f"vd \"Bạn đang nghe {label}.\"")
+        for t, e in mids:
+            if t < min_at:
+                rep.add("warn", "nhắc_kênh", f"Câu nhắc tên kênh ở {mmss(t)} — nên sau phút {min_at / 60:.0f}", e, t)
+            if ad0 is not None and abs(t - ad0) > win:
+                rep.add("warn", "nhắc_kênh", f"Câu nhắc tên kênh cách AD_BREAK đầu {abs(t - ad0):.0f}s (> {win:.0f}s)", e, t)
+            if syllables(e.text) / (spm / 60.0) > max_s:
+                rep.add("warn", "nhắc_kênh", f"Câu nhắc tên kênh dài ~{syllables(e.text) / (spm / 60.0):.1f}s (> {max_s:.0f}s)", e, t)
+        if len(mids) > 1:
+            rep.add("warn", "nhắc_kênh", f"Nhắc tên kênh {len(mids)} lần giữa video — chỉ cần 1", mids[1][1], mids[1][0])
+
     # ---- SHOT (hình theo diễn biến) ----
     from .script import parse_shot
     shots = [(times[i], e) for i, e in enumerate(ev) if e.kind == "SHOT"]

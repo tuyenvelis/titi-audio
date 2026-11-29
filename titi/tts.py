@@ -479,13 +479,16 @@ def synth(cfg: Config, st: Story, *, only_flagged: bool = False) -> dict:
         if comfy_free(cfg):
             log("  (đã bảo ComfyUI nhả VRAM)")
     pending = todo
-    for rnd in range(int(T.get("max_retakes", 3))):
-        if not pending:
-            break
-        if rnd:
-            log(f"  đọc lại {len(pending)} câu nghi lỗi (vòng {rnd + 1})")
-        _read_round(cfg, pending, d)
-        pending = _check_round(cfg, pending, d)
+    from contextlib import nullcontext
+    from .util import gpu_lock
+    with (gpu_lock(cfg, "voice") if todo and T["engine"] != "dummy" else nullcontext()):
+        for rnd in range(int(T.get("max_retakes", 3))):
+            if not pending:
+                break
+            if rnd:
+                log(f"  đọc lại {len(pending)} câu nghi lỗi (vòng {rnd + 1})")
+            _read_round(cfg, pending, d)
+            pending = _check_round(cfg, pending, d)
     for j in todo:
         _restore_best(d / f"{j['hash']}.wav", j)
 

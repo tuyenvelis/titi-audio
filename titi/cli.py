@@ -59,6 +59,18 @@ def cmd_approve(cfg, a):
     log(f"✔ đã duyệt {gate} cho {st.id}")
 
 
+def cmd_shots(cfg, a):
+    from .shots import run
+    only = [int(x) for x in a.only.split(",")] if a.only else None
+    r = run(cfg, _story(cfg, a.id), only=only, ipadapter=False if a.no_ipadapter else None)
+    print(f"  {r['shots']} SHOT · sinh {r['generated']} ảnh · GPU {r['gpu_s']}s · VRAM đỉnh {r['vram_peak_mb']} MB · {r['per_mode']}")
+
+
+def cmd_proof(cfg, a):
+    from .proof import build
+    build(cfg, _story(cfg, a.id), commit=not a.no_commit)
+
+
 def cmd_voice(cfg, a):
     from .tts import synth
     synth(cfg, _story(cfg, a.id), only_flagged=a.flagged)
@@ -165,7 +177,7 @@ def cmd_discover(cfg, a):
 
 
 LOGGED = {"ingest", "remake", "voice", "audio", "visual", "shorts", "seo", "thumb", "qa", "shots"}   # ghi run.log
-AUTO = ["voice", "audio", "visual", "shorts", "seo", "thumb", "qa"]
+AUTO = ["shots", "voice", "audio", "visual", "shorts", "seo", "thumb", "qa"]
 
 
 def cmd_run(cfg, a):
@@ -178,7 +190,7 @@ def cmd_run(cfg, a):
     if not st.done("gate1"):
         log(f"→ đang chờ DUYỆT 1 (`titi approve {st.index} 1`)")
         return
-    fns = {"voice": cmd_voice, "audio": cmd_audio, "visual": cmd_visual, "shorts": cmd_shorts, "seo": cmd_seo, "thumb": cmd_thumb, "qa": cmd_qa}
+    fns = {"shots": cmd_shots, "voice": cmd_voice, "audio": cmd_audio, "visual": cmd_visual, "shorts": cmd_shorts, "seo": cmd_seo, "thumb": cmd_thumb, "qa": cmd_qa}
     if not getattr(a, "skip_check", False):
         from .preflight import check
         errs, warns = check(cfg, st)
@@ -190,7 +202,7 @@ def cmd_run(cfg, a):
     for s in AUTO:
         st = _story(cfg, a.id)
         if not st.done(s):
-            ns = argparse.Namespace(id=a.id, flagged=False, title=0, no_comfy=a.no_comfy)
+            ns = argparse.Namespace(id=a.id, flagged=False, title=0, no_comfy=a.no_comfy, only=None, no_ipadapter=False)
             with run_log(st, s):
                 fns[s](cfg, ns)
     log(f"→ dừng ở DUYỆT 2: mở {st.p('REVIEW.md')}")
@@ -364,17 +376,36 @@ def _doctor_runtime(cfg) -> list[tuple[str, bool | None, str]]:
     C = cfg.pipeline["comfy"]
     wf = Path(C["workflow"]) if Path(C["workflow"]).is_absolute() else ROOT / C["workflow"]
     out.append((f"workflow ComfyUI: {C['workflow']}", wf.exists(), "chép config/comfy_workflow.example.json rồi sửa ckpt_name"))
+    def info(node: str) -> dict:
+        with urllib.request.urlopen(C["url"].rstrip("/") + f"/object_info/{node}", timeout=5) as r:
+            return (json.loads(r.read()) or {}).get(node) or {}
+
     try:
-        with urllib.request.urlopen(C["url"].rstrip("/") + "/object_info/CheckpointLoaderSimple", timeout=3) as r:
-            ckpts = json.loads(r.read())["CheckpointLoaderSimple"]["input"]["required"]["ckpt_name"][0]
+        ckpts = info("CheckpointLoaderSimple")["input"]["required"]["ckpt_name"][0]
         out.append((f"ComfyUI chạy ở {C['url']}", True, ""))
-        if wf.exists():
-            names = {n["inputs"]["ckpt_name"] for n in json.loads(wf.read_text(encoding="utf-8")).values()
-                     if n.get("class_type") == "CheckpointLoaderSimple"}
-            for n in names:
-                out.append((f"model ComfyUI: {n}", n in ckpts, f"có: {', '.join(ckpts) or '(trống)'}"))
+        Sh = cfg.pipeline.get("shots") or {}
+        wfs = {"ảnh dự phòng (SDXL base)": C["workflow"], "SHOT (Lightning)": Sh.get("workflow", ""),
+               "SHOT + IP-Adapter": Sh.get("workflow_ipa", ""), "sinh âm (Stable Audio)": (cfg.pipeline.get("sfx_gen") or {}).get("workflow", "")}
+        for label, w in wfs.items():
+            p = Path(w) if Path(w).is_absolute() else ROOT / w
+            if not w or not p.exists():
+                continue
+            nodes = json.loads(p.read_text(encoding="utf-8")).values()
+            for n in {x["inputs"]["ckpt_name"] for x in nodes if x.get("class_type") == "CheckpointLoaderSimple"}:
+                out.append((f"model {label}: {n}", n in ckpts, f"đặt vào ComfyUI/models/checkpoints (có: {', '.join(ckpts) or '(trống)'})"))
+        if Sh.get("ipadapter", True):
+            try:
+                ok_node = bool(info("IPAdapterUnifiedLoader"))
+                ipa = info("IPAdapterModelLoader")["input"]["required"]["ipadapter_file"][0]
+                clipv = info("CLIPVisionLoader")["input"]["required"]["clip_name"][0]
+            except Exception:  # noqa: BLE001
+                ok_node, ipa, clipv = False, [], []
+            out.append(("IP-Adapter (custom node ComfyUI_IPAdapter_plus)", ok_node, "cài node rồi khởi động lại ComfyUI (docs/VISUAL.md)"))
+            if ok_node:
+                out.append(("IP-Adapter plus-face SDXL", "ip-adapter-plus-face_sdxl_vit-h.safetensors" in ipa, "đặt vào ComfyUI/models/ipadapter"))
+                out.append(("CLIP ViT-H (bộ mã hóa ảnh)", "CLIP-ViT-H-14-laion2B-s32B-b79K.safetensors" in clipv, "đặt vào ComfyUI/models/clip_vision"))
     except Exception:  # noqa: BLE001
-        out.append((f"ComfyUI không chạy ở {C['url']}", False, "chạy start_comfy.bat (chỉ cần khi sinh ảnh/thumbnail)"))
+        out.append((f"ComfyUI không chạy ở {C['url']}", False, "chạy start_comfy.bat (cần cho titi shots, thumbnail, sfx gen)"))
     out += _doctor_llm(cfg)
     ck = Path(os.path.expanduser(cfg.pipeline["bilibili"]["cookie_file"]))
     out.append((f"cookie Bilibili {'có' if ck.exists() else 'chưa có'} ({ck})", None, "" if ck.exists() else "cần để lấy phụ đề AI (README)"))
@@ -416,7 +447,8 @@ def cmd_doctor(cfg, a):
     miss = [r["code"] for r in sfxlib.status(cfg) if r["have"] == 0]
     chk(f"SFX/ENV: {len(miss)} mã chưa có file", not miss, "titi sfx status")
     st = AS.status(cfg)
-    chk(f"Nền: {sum(1 for v in st['bg'].values() if v == 0)} cảnh chưa có ảnh", all(st["bg"].values()), "titi assets status")
+    empty = sum(1 for v in st["bg"].values() if v == 0)
+    print(f"ℹ thư viện nền dự phòng: {len(st['bg']) - empty}/{len(st['bg'])} cảnh có ảnh (hình chính sinh theo SHOT của từng truyện)")
     print("\nSẵn sàng." if ok else "\nCòn mục cần xử lý (pipeline vẫn chạy được tới bước cần mục đó).")
 
 
@@ -431,6 +463,8 @@ def main(argv=None):
     s = sp.add_parser("remake", help="R1 bible → R2 viết → R3 QA + tự sửa"); s.add_argument("id"); s.add_argument("--from", dest="from_step", choices=["auto", "bible", "write", "qa"], default="auto", help="auto = đi tiếp từ chỗ dừng; bible|write|qa = làm lại từ bước đó"); s.set_defaults(fn=cmd_remake)
     s = sp.add_parser("lint", help="kiểm tra kịch bản (không gọi LLM)"); s.add_argument("id"); s.set_defaults(fn=cmd_lint)
     s = sp.add_parser("approve", help="duyệt (1: kịch bản, 2: thành phẩm)"); s.add_argument("id"); s.add_argument("gate", choices=["1", "2"]); s.add_argument("--note"); s.add_argument("--force", action="store_true"); s.set_defaults(fn=cmd_approve)
+    s = sp.add_parser("shots", help="sinh ảnh theo [SHOT] của truyện (ComfyUI, sau DUYỆT 1)"); s.add_argument("id"); s.add_argument("--only", help="chỉ sinh lại SHOT số (vd 3,7)"); s.add_argument("--no-ipadapter", action="store_true"); s.set_defaults(fn=cmd_shots)
+    s = sp.add_parser("proof", help="đóng gói bằng chứng (băm SHA-256) vào stories/<id>/proof và commit riêng"); s.add_argument("id"); s.add_argument("--no-commit", action="store_true"); s.set_defaults(fn=cmd_proof)
     s = sp.add_parser("voice", help="đọc giọng từng câu (VieNeu)"); s.add_argument("id"); s.add_argument("--flagged", action="store_true", help="chỉ đọc lại câu nghi lỗi"); s.set_defaults(fn=cmd_voice)
     s = sp.add_parser("audio", help="dựng timeline + trộn âm"); s.add_argument("id"); s.set_defaults(fn=cmd_audio)
     s = sp.add_parser("visual", help="dựng hình + ghép final.mp4"); s.add_argument("id"); s.set_defaults(fn=cmd_visual)

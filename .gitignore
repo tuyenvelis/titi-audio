@@ -3,7 +3,8 @@
 config/pipeline.local.yaml
 config/comfy_workflow.json
 # sản phẩm & cache
-stories/
+stories/*/*
+!stories/*/proof/
 .cache/
 data/registry.json
 render/node_modules/

@@ -20,6 +20,7 @@ def cut(cfg: Config, st: Story) -> list[dict]:
     for s in tl["shorts"]:
         a, b = s["start"], s["end"]
         specs = plan(cfg, st, tl, fmt="doc", window=(a, b), tag=f"short{s['k']}")
+        write_json(d / f"short_{s['k']}.scenes.json", specs)   # titi qa soát vùng an toàn trên chính các spec này
         vid = render_specs(cfg, specs, d / f"short_{s['k']}.video.mp4")
         f = mux(vid, st.p("audio", "mix.wav"), d / f"short_{s['k']}.mp4", start=a, dur=round(b - a, 3))
         vid.unlink(missing_ok=True)

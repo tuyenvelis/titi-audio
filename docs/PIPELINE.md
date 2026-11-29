@@ -6,16 +6,17 @@
 | ingest | `titi ingest N <link/file>` | link Bilibili hoặc .txt | `source.txt`, `scout.json`, `source_subtitles.json` (+ `source_asr.json`) | `titi/ingest.py`, `titi/bilibili.py` |
 | remake | `titi remake N [--from bible\|write\|qa]` | `source.txt` | `bible.json`, `script.txt`, `lint.json`, `qa_llm.json`, `seo_draft.json` | `titi/remake.py`, `prompts/` |
 | ✅ 1 | `titi approve N 1` | | | |
+| shots | `titi shots N [--only 3,7] [--no-ipadapter]` | `script.txt` ([SHOT]), `bible.json` (appearance, scenes.look) | `visual/shots/cast/*.png`, `visual/shots/shot_NNN_{h,v}_*.png`, `visual/shots/shots.json` | `titi/shots.py`, ComfyUI |
 | voice | `titi voice N [--flagged]` | `script.txt`, `bible.json`, `config/voices.yaml` | `voice/lines/*.wav`, `voice/lines.json` | `titi/tts.py` |
 | audio | `titi audio N` | voice + thư viện SFX/ENV | `timeline.json`, `transcript.json`, `audio/mix.wav`, `audio/mix.json` | `titi/timeline.py`, `titi/mix.py` |
-| visual | `titi visual N` | timeline + thư viện hình | `visual/scenes.json`, `visual/video.mp4`, `final.mp4` | `titi/visual.py`, `render/` |
+| visual | `titi visual N` | timeline (mốc SHOT) + ảnh SHOT | `visual/scenes.json`, `visual/video.mp4`, `final.mp4` | `titi/visual.py`, `render/` |
 | shorts | `titi shorts N` | timeline, mix | `shorts/short_k.mp4`, `shorts/shorts.json` | `titi/shorts.py` |
 | seo | `titi seo N [--title i]` | `seo_draft.json`, timeline | `upload/metadata.{md,json}`, `captions.srt`, `chapters.txt`, `ad_breaks.txt`, `chapters.json` | `titi/seo.py` |
 | thumb | `titi thumb N [--no-comfy]` | `seo_draft.json` | `upload/thumbnail_{1,2,3}.png` | `titi/thumb.py` |
 | qa | `titi qa N` | tất cả | `qa_final.json`, `REVIEW.md` | `titi/qa.py` |
 | ✅ 2 | `titi approve N 2` | | | |
 
-`titi run N` chạy các bước còn thiếu tới điểm duyệt kế tiếp. Làm lại một bước làm các bước phụ thuộc thành ↻ (stale).
+`titi run N` kiểm tra trước (ổ đĩa, ComfyUI, thư viện âm) rồi chạy các bước còn thiếu tới điểm duyệt kế tiếp (shots → voice → audio → visual → shorts → seo → thumb → qa), ghi `run.log`. Làm lại một bước làm các bước phụ thuộc thành ↻ (stale).
 
 ## Remake
 - **R1** đọc truyện gốc, xuất bible JSON (được kiểm schema: voice/archetype/scene hợp lệ, có L0…). Sai thì gọi lại kèm lỗi.

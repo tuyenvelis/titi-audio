@@ -29,7 +29,10 @@ LUẬT VIẾT
 9. SFX chỉ cho hành động có trọng lượng cảm xúc, tối đa khoảng 1 cái mỗi 20–30 giây. Không minh họa từng chữ.
 10. Phần 1 bắt đầu bằng HOOK trong bible. Phần cuối kết bằng: gọi lại khoảnh khắc hook → đóng L0 → bài học tối đa 3 câu
     → 1 câu hỏi cho người nghe bình luận → câu nhãn "Đây là {{LABEL}}, truyện số {{INDEX_WORDS}}."
-11. HÌNH ĐI THEO CHUYỆN — đặt [SHOT: …] ngay TRƯỚC câu mà khung hình đó minh họa. Mỗi BEAT có ít nhất 1 SHOT; thêm SHOT khi:
+11. NHẮC TÊN KÊNH (chống reup): ở phần giữa video — sau phút thứ 8, gần [AD_BREAK] đầu tiên (trong khoảng 90 giây quanh nó) —
+    có ĐÚNG 1 câu [DẪN] ngắn ≤ 5 giây nhắc tên kênh tự nhiên, không chào, không kêu gọi, ví dụ "Bạn đang nghe {{LABEL}}."
+    hoặc "Đây vẫn là {{LABEL}}, câu chuyện còn dài." Cộng câu nhãn cuối truyện như luật 10. Không nhắc tên kênh ở chỗ khác.
+12. HÌNH ĐI THEO CHUYỆN — đặt [SHOT: …] ngay TRƯỚC câu mà khung hình đó minh họa. Mỗi BEAT có ít nhất 1 SHOT; thêm SHOT khi:
     nhân vật mới xuất hiện, cú lật / tiết lộ, đồ vật then chốt hiện ra, đỉnh cảm xúc, đổi địa điểm hoặc mốc thời gian.
     Không quá 90 giây không có SHOT (chèn theo diễn biến nhỏ, không cắt bừa); hai SHOT không gần nhau dưới 8 giây.
     Mô tả SHOT bằng tiếng Việt: ai, đang làm gì, biểu cảm, góc máy, đồ vật nổi bật. Không chữ, không biển hiệu đọc được.

@@ -170,3 +170,61 @@ def whisper_model(name: str) -> str:
 
 def log(msg: str) -> None:
     print(msg, flush=True)
+
+
+def pid_alive(pid: int) -> bool:
+    """Tiến trình còn chạy? (Windows: OpenProcess/GetExitCodeProcess — không dùng os.kill(pid, 0) vì trên Windows nó gửi Ctrl+C.)"""
+    if pid <= 0:
+        return False
+    if IS_WIN:
+        import ctypes
+        k = ctypes.windll.kernel32
+        h = k.OpenProcess(0x1000, False, int(pid))   # PROCESS_QUERY_LIMITED_INFORMATION
+        if not h:
+            return False
+        code = ctypes.c_ulong()
+        ok = k.GetExitCodeProcess(h, ctypes.byref(code))
+        k.CloseHandle(h)
+        return bool(ok) and code.value == 259          # STILL_ACTIVE
+    try:
+        os.kill(pid, 0)
+        return True
+    except OSError:
+        return False
+
+
+from contextlib import contextmanager  # noqa: E402
+
+
+@contextmanager
+def gpu_lock(cfg, what: str, wait_s: float | None = None, poll_s: float = 5.0):
+    """GPU 6 GB: một việc nặng mỗi lúc (giọng, sinh ảnh, sinh âm). Khóa file .cache/gpu.lock; khóa của tiến trình đã chết thì bỏ."""
+    import time as _t
+    path = cfg.path("cache") / "gpu.lock"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    wait_s = float(cfg.pipeline.get("gpu_lock_wait_s", 7200)) if wait_s is None else wait_s
+    t0, told = _t.time(), False
+    while True:
+        try:
+            fd = os.open(str(path), os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+            with os.fdopen(fd, "w", encoding="utf-8") as f:
+                json.dump({"pid": os.getpid(), "what": what, "since": int(_t.time())}, f)
+            break
+        except FileExistsError:
+            try:
+                info = json.loads(path.read_text(encoding="utf-8") or "{}")
+            except (OSError, ValueError):
+                info = {}
+            if not pid_alive(int(info.get("pid", 0))):
+                path.unlink(missing_ok=True)
+                continue
+            if _t.time() - t0 > wait_s:
+                raise TitiError(f"GPU đang bận ({info.get('what')}, pid {info.get('pid')}) quá {wait_s:.0f}s")
+            if not told:
+                log(f"  GPU đang bận ({info.get('what')}) — chờ xong rồi chạy {what} …")
+                told = True
+            _t.sleep(poll_s)
+    try:
+        yield
+    finally:
+        path.unlink(missing_ok=True)

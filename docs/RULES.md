@@ -49,11 +49,18 @@ Cú pháp tag: `prompts/r2_write.md`.
 - Nguồn âm: Freesound CC0, Pixabay, Sonniss GDC, gói đã mua (repo private). Cấm CC BY-NC, BBC SFX, âm trích phim/game.
 
 ## 5. Hình
-- Motion graphics trên tranh minh họa, **không ảnh AI giống người thật**, **không phụ đề** (cả video dài lẫn Shorts).
-- Không intro logo đầu video.
-- Camera đổi hướng mỗi 15–25 s (Shorts: 3 s); nhấn camera ở re-hook và sau `[NGẮT]`.
-- Cảnh dài đổi góc nền sau ~50 s; dip-to-black 0,45 s khi đổi cảnh.
-- Thẻ nhân vật (chân dung + tên + vai) khi nhân vật nói lần đầu; thẻ mốc thời gian khi lời dẫn mở bằng "… năm sau/trước".
+- **Hình đi theo câu chuyện**: mỗi truyện có bộ hình riêng sinh từ `[SHOT]` của kịch bản (`titi shots`, sau DUYỆT 1), đổi hình
+  đúng tại diễn biến, không cắt theo đồng hồ. **Không ảnh nào dùng lại giữa các truyện.** Ảnh là chất liệu, motion graphics
+  là cách trình bày.
+- Tranh minh họa, **không ảnh giống người thật**, **không chữ trong ảnh sinh**, **không phụ đề** (cả video dài lẫn Shorts).
+- Nhân vật nhất quán trong truyện: chân dung gốc mỗi nhân vật (seed cố định) + IP-Adapter giữ khuôn mặt; trang phục, vóc dáng
+  theo `appearance` trong bible.
+- Hai SHOT cùng địa điểm: hòa tan ~1 s; đổi SCENE: dip-to-black 0,45 s. Trong một SHOT camera luôn trôi chậm (đẩy/lia theo năng
+  lượng); nhấn camera ở re-hook và sau `[NGẮT]`. Shorts: bản 9:16 của các SHOT trong đoạn, camera đổi mỗi ~3 s.
+- Không intro logo đầu video. Thẻ nhân vật (chân dung gốc + tên + vai) khi nhân vật nói lần đầu; thẻ mốc thời gian khi lời dẫn
+  mở bằng "… năm sau/trước"; màu theo năng lượng; mưa/bụi theo SCENE.
+- Thumbnail: sinh từ SHOT cao trào của chính truyện (khung rộng, chừa chỗ chữ), 3 phương án chữ.
+- Thư viện nền `assets/visual` chỉ là dự phòng khi ComfyUI lỗi.
 - Không đoạn hình đứng yên ≥ 30 s. *(máy: qa)*
 
 ## 6. Tiêu đề, mô tả, tag
@@ -88,3 +95,25 @@ Cú pháp tag: `prompts/r2_write.md`.
 | Gai nhô lên | nhân bản motif đó |
 
 Ngưỡng: giữ ở giây 30 ≥ 70% ổn, ≥ 80% rất tốt. Shorts: xem/lướt ≥ 75% tốt, < 60% đổi đoạn mở.
+
+## 10. Chống reup
+| Lớp | Cách làm | Máy kiểm |
+|---|---|---|
+| Chữ "Ti Ti Audio" trôi | Trôi chậm suốt video theo đường cong mượt, ngẫu nhiên nhưng xác định theo id truyện (mỗi video một đường, render lại y hệt), 20–40 px/s, opacity 0,14–0,24, xoay ±3°, scale 0,95–1,05, blend soft-light; 2–3 lần hiện kèm "Số N" vài giây. Né thẻ nhân vật/thẻ mốc thời gian khi thẻ đang hiện; video ngang không xuống dưới y 980 (thanh tua YouTube); Shorts chỉ trong x 60–940, y 250–1440. Cấu hình `visual.watermark`. | qa (safe-zone) |
+| Câu nhắc tên kênh bằng giọng | 1 câu ≤ 5 s giữa video (sau phút 8, gần AD_BREAK đầu), vd "Bạn đang nghe Ti Ti Audio." + câu nhãn cuối truyện | lint |
+| Gói bằng chứng | Khi QA tổng đạt: `stories/<id>/proof/` = bible, kịch bản, timeline, `manifest.json` + `SHA256SUMS.txt` (băm SHA-256 + thời điểm tạo mọi file giọng/ảnh/video); commit git riêng thư mục proof (không commit video/ảnh nặng). Làm lại: `titi proof <id>` | máy |
+
+**Sao lưu** (bằng chứng chỉ có giá trị khi còn file gốc khớp băm):
+- Sau DUYỆT 2 mỗi truyện, chép nguyên thư mục `stories/<id>/` ra **ổ ngoài** và **một nơi cloud** (Google Drive / OneDrive). Ví dụ:
+  `robocopy "D:\TI TI AUDIO\titi-audio\stories" "E:\TiTiAudio-backup\stories" /E /XO` (chỉ chép file mới/đổi).
+- Đẩy repo git (có các commit proof) lên một remote riêng tư (GitHub private) để mốc thời gian commit nằm ngoài máy.
+- Giữ cả file dự án gốc: `script.txt`, `voice/lines/*.wav`, `visual/shots/*.png` — reup không có các file này.
+
+**Khi bị reup**:
+- **YouTube**: YouTube Studio → **Bản quyền** (Copyright) → **Yêu cầu gỡ bỏ mới** (New removal request) → dán link video vi phạm,
+  chọn video gốc của kênh, mốc thời gian trùng, cam kết. Đính kèm/nhắc bằng chứng nếu được hỏi (proof/manifest.json, SHA256SUMS).
+- **Copyright Match**: khi kênh vào YPP, YouTube Studio → Bản quyền → tab **Kết quả trùng khớp** tự quét các bản đăng lại video
+  dài của kênh; bật và xử lý (liên hệ / yêu cầu gỡ / lưu trữ) từ đó.
+- **TikTok**: báo cáo vi phạm bản quyền qua biểu mẫu Intellectual Property của TikTok (Copyright infringement report), kèm link
+  video gốc trên kênh và link vi phạm; bằng chứng như trên.
+- Chữ trôi + câu nhắc tên kênh giúp chứng minh nguồn gốc nhanh và làm bản reup khó cắt sạch.
