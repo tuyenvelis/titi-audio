@@ -13,6 +13,10 @@
 <lint>
 {{LINT_REPORT}}
 </lint>
+- Tiêu đề đang thắng của kênh cùng ngách (chỉ tham chiếu cấu trúc, KHÔNG chép nguyên văn):
+<title_refs>
+{{TITLE_REFS}}
+</title_refs>
 
 KIỂM TRA (mỗi mục đạt/không đạt, kèm số BEAT nếu lỗi)
 1. Hook: 40 giây đầu có cảnh đỉnh điểm, cú sốc, câu hỏi treo? Không có lời chào?
@@ -55,6 +59,7 @@ chữ đầu mỗi từ như các tiêu đề trước, không viết hoa toàn 
   con dâu phản công, giả nghèo, sủng vợ, gia đấu, thế gia, nghìn tỷ, báo thù, nhân quả (chọn từ hợp với truyện).
 - Ít nhất 2 phương án kể ngôi thứ nhất dạng xung đột → phản đòn ("Mẹ Chồng Đuổi Tôi Giữa Đêm Mưa, Tôi Quay Về Mua Lại Cả Biệt Thự").
 - Mỗi phương án ghi rõ "keyword" = từ khóa search intent nó nhắm tới (đúng chữ người dùng gõ, viết thường).
+- Tham khảo <title_refs> để học cấu trúc/nhịp chữ đang thắng; không dùng lại cụm 4 từ liên tiếp của tiêu đề đối thủ.
 Hashtag: chỉ 1–3 hashtag theo motif, không dấu, ghép từ, viết hoa chữ đầu mỗi từ (#TruyenHaoMon, #MeChongNangDau,
 #TruyenDemKhuya, #TruyenBaoThu). Không cần ghi #TiTiAudio, #TruyenAudio (máy tự thêm).
 Chương: chương đầu ở beat đầu tiên; 5–10 chương.
