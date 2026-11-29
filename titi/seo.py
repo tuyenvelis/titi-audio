@@ -3,6 +3,7 @@ mốc quảng cáo giữa video. Mọi thứ ra stories/<id>/upload/."""
 from __future__ import annotations
 
 import re
+import unicodedata
 
 from .config import Config
 from .project import Registry, Story
@@ -26,6 +27,61 @@ def check_title(cfg: Config, title: str, n: int) -> list[str]:
     if t.isupper():
         errs.append("không viết hoa toàn bộ")
     return errs
+
+
+def ascii_fold(s: str) -> str:
+    """Bỏ dấu tiếng Việt (đ → d)."""
+    s = unicodedata.normalize("NFD", nfc(s).replace("đ", "d").replace("Đ", "D"))
+    return "".join(c for c in s if unicodedata.category(c) != "Mn")
+
+
+def norm_hashtag(h: str) -> str:
+    """'#truyện hào môn' / 'mẹ_chồng nàng-dâu' → '#TruyenHaoMon' / '#MeChongNangDau'. Đã ghép sẵn ('#TiTiAudio') thì giữ chữ hoa bên trong."""
+    raw = ascii_fold(h.strip().lstrip("#"))
+    parts = [w for w in re.split(r"[^0-9A-Za-z]+", raw) if w]
+    if not parts:
+        return ""
+    return "#" + "".join(w[0].upper() + w[1:] for w in parts)
+
+
+def build_hashtags(cfg: Config, draft_tags: list[str], motifs: list[str], keywords: list[str] | None = None) -> list[str]:
+    """Cố định (#TiTiAudio #TruyenAudio) đứng đầu + 1–3 theo motif (bảng hashtags_by_motif, rồi hashtag LLM đề xuất)."""
+    ch = cfg.channel
+    fixed = [norm_hashtag(h) for h in ch.get("hashtags_fixed", ["#TiTiAudio", "#TruyenAudio"])]
+    table = {ascii_fold(k).lower().replace(" ", "_"): v for k, v in (ch.get("hashtags_by_motif") or {}).items()}
+    found: list[str] = []
+    for m in list(motifs) + list(keywords or []):
+        key = ascii_fold(m).lower().replace(" ", "_").replace("-", "_")
+        for pat, tag in table.items():
+            if pat in key:
+                found.append(norm_hashtag(tag))
+    found += [norm_hashtag(h) for h in draft_tags or []]
+    seen = {x.lower() for x in fixed}
+    extra = []
+    for h in found:
+        if h and h.lower() not in seen:
+            seen.add(h.lower())
+            extra.append(h)
+    return (fixed + extra)[: int(ch.get("hashtags_max", 5))]
+
+
+def strip_banned(text: str, banned: list[str]) -> tuple[str, list[str]]:
+    """Bỏ câu kiểu hướng dẫn kênh ('tìm số truyện', 'kênh này sẽ…') khỏi đoạn mô tả. Trả (đoạn sạch, câu đã bỏ)."""
+    sents = re.split(r"(?<=[.!?…])\s+", text.strip())
+    keep, drop = [], []
+    for x in sents:
+        (drop if any(b.lower() in nfc(x).lower() for b in banned) else keep).append(x)
+    return " ".join(keep).strip(), drop
+
+
+def description_line1(hook: str, keyword: str, line1: str = "") -> str:
+    """Dòng 1 mô tả: móc + từ khóa chính, không lặp nguyên văn tiêu đề. Ưu tiên câu LLM viết (description_line1)."""
+    if line1 and nfc(line1).strip().lower() != nfc(hook).strip().lower():
+        return line1.strip()
+    kw = (keyword or "").strip()
+    if kw and kw.lower() not in hook.lower():
+        return f"{hook} – {kw[0].upper() + kw[1:]}"
+    return f"{hook} – truyện audio trọn bộ" if "trọn bộ" not in hook.lower() else f"{hook} – nghe full"
 
 
 def words(s: str) -> set[str]:
@@ -55,6 +111,18 @@ def chapters(tl: dict, draft: dict) -> list[dict]:
     return clean
 
 
+def build_tags(cfg: Config, n: int, motifs: list[str], keywords: list[str]) -> list[str]:
+    """Tag: biến thể nhãn số (bắt lỗi gõ) + từ khóa search intent của tiêu đề + motif của truyện + tag chung. ≤ 480 ký tự."""
+    tags = [t.format(n=n) for t in cfg.channel["label_tag_variants"]]
+    tags += [k.strip().lower() for k in keywords if k.strip()]
+    tags += [m.replace("_", " ").strip().lower() for m in motifs if m.strip()]
+    tags += list(cfg.channel.get("tags_base") or [])
+    tags = list(dict.fromkeys(tags))
+    while len(", ".join(tags)) > 480:
+        tags.pop()
+    return tags
+
+
 def build(cfg: Config, st: Story, choose: int = 0) -> dict:
     st.require("seo")
     tl = read_json(st.p("timeline.json"))
@@ -63,31 +131,35 @@ def build(cfg: Config, st: Story, choose: int = 0) -> dict:
     opts = draft.get("title_options") or []
     if not opts:
         raise TitiError("seo_draft.json không có title_options (chạy lại bước remake)")
-    checked = [{"title": o["title"], "type": o.get("type", ""), "errors": check_title(cfg, o["title"], n)} for o in opts]
+    checked = [{"title": o["title"], "type": o.get("type", ""), "keyword": o.get("keyword", ""), "errors": check_title(cfg, o["title"], n)}
+               for o in opts]
     valid = [c for c in checked if not c["errors"]]
     pick = checked[choose] if choose < len(checked) else (valid or checked)[0]
     title = pick["title"]
     if pick["errors"]:  # sửa nhanh phần nhãn nếu LLM viết lệch
         label = cfg.channel["title"]["label_format"].format(n=n)
         core = re.sub(r"\|\s*ti\s*ti\s*audio.*$", "", title, flags=re.I).strip()
+        core = core[: cfg.channel["title"]["max_chars"] - len(label) - 1].rstrip()
         title = f"{core} {label}"[: cfg.channel["title"]["max_chars"]]
         pick["errors"] = check_title(cfg, title, n)
 
     chs = chapters(tl, draft)
     if len(chs) < 3:
         log("  ⚠ ít hơn 3 chương hợp lệ — YouTube sẽ không hiện chapters")
-    tags_fixed = cfg.channel.get("hashtags_fixed", ["#TiTiAudio"])
-    hashtags = list(dict.fromkeys(tags_fixed + [h if h.startswith("#") else "#" + h for h in (draft.get("hashtags") or [])]))[: cfg.channel["hashtags_max"]]
+    motifs = [str(m) for m in (st.bible().get("motif_tags") or [])]
+    keywords = [str(c.get("keyword") or "") for c in checked if c.get("keyword")]
+    hashtags = build_hashtags(cfg, draft.get("hashtags") or [], motifs, keywords)
     label = cfg.channel["label"]
     hook = re.sub(r"\|\s*ti\s*ti\s*audio.*$", "", title, flags=re.I).strip()
+    banned = cfg.channel.get("description_banned") or []
+    summary, dropped = strip_banned(draft.get("summary", ""), banned)
+    line1, dropped1 = strip_banned(description_line1(hook, pick.get("keyword", ""), draft.get("description_line1", "")), banned)
+    if dropped or dropped1:
+        log(f"  bỏ {len(dropped) + len(dropped1)} câu kiểu hướng dẫn kênh khỏi mô tả")
     desc = cfg.channel["description_template"].format(
-        label=label, n=n, hook=hook, summary=draft.get("summary", "").strip(),
+        label=label, n=n, hook=hook, line1=line1 or hook, summary=summary,
         chapters="\n".join(f"{mmss(c['at'])} {c['label']}" for c in chs), hashtags=" ".join(hashtags))
-    tags = [t.format(n=n) for t in cfg.channel["label_tag_variants"]]
-    tags += [m.replace("_", " ") for m in st.bible().get("motif_tags", [])] + ["truyện audio", "truyện hào môn", "truyện gia đình"]
-    tags = list(dict.fromkeys(tags))
-    while len(", ".join(tags)) > 480:
-        tags.pop()
+    tags = build_tags(cfg, n, motifs, keywords)
     thumb_texts = [{"text": t, "warnings": check_thumb_text(title, t)} for t in (draft.get("thumbnail_text_options") or [])]
 
     up = st.p("upload")
@@ -101,9 +173,10 @@ def build(cfg: Config, st: Story, choose: int = 0) -> dict:
     write_json(st.p("chapters.json"), chj)
 
     shorts = read_json(st.p("shorts", "shorts.json"), default=[])
-    md = [f"# {title}", "", f"Độ dài: {mmss(tl['duration'])} · Số: {label} {n}", "",
+    md = [f"# {title}", "", f"Độ dài: {mmss(tl['duration'])} · Nhãn: {cfg.channel['title']['label_format'].format(n=n).lstrip('| ')}", "",
           "## Tiêu đề (đã chọn)", title, "", "### Các phương án"]
-    md += [f"- [{c['type']}] {c['title']}" + (f"  ⚠ {'; '.join(c['errors'])}" if c["errors"] else "") for c in checked]
+    md += [f"- [{c['type']}] {c['title']}" + (f"  · từ khóa: {c['keyword']}" if c.get("keyword") else "")
+           + (f"  ⚠ {'; '.join(c['errors'])}" if c["errors"] else "") for c in checked]
     md += ["", "## Mô tả", "```", desc.strip(), "```", "", "## Tag", ", ".join(tags), "", "## Hashtag", " ".join(hashtags), "",
            "## Chữ thumbnail"] + [f"- {t['text']}" + (f"  ⚠ {'; '.join(t['warnings'])}" if t["warnings"] else "") for t in thumb_texts]
     md += ["", "## Mốc quảng cáo giữa video (dán vào YouTube Studio)", *[f"- {mmss(t)}" for t in tl["ad_breaks"]], "",

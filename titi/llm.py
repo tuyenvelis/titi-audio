@@ -66,24 +66,13 @@ _TRANSIENT = re.compile(r"overloaded|api error: ?5\d\d|internal server error|tim
 _LOGIN = re.compile(r"not logged in|please run /login|invalid api key|oauth token (?:has )?expired|authentication", re.I)
 
 
-def _ver_key(p: Path) -> tuple:
-    for part in reversed(p.parts):
-        if re.fullmatch(r"\d+(?:\.\d+)+", part):
-            return tuple(int(x) for x in part.split("."))
-    return ()
-
-
 def claude_bin(cfg: Config) -> str | None:
-    """llm.claude_bin → lệnh `claude` trên PATH → bản Claude Code đi kèm app Claude Desktop (mới nhất)."""
+    """llm.claude_bin (nếu khai) → lệnh `claude` trên PATH (Claude Code CLI bản độc lập).
+    Không dùng bản đi kèm app Claude Desktop (đường dẫn đổi theo phiên bản, đăng nhập riêng)."""
     b = (cfg.pipeline["llm"].get("claude_bin") or "").strip()
     if b:
-        return b if Path(b).exists() or shutil.which(b) else None
-    w = shutil.which("claude")
-    if w:
-        return w
-    base = Path(os.environ.get("LOCALAPPDATA", "")) / "Claude-Data"
-    cands = sorted(base.glob("*/claude-code/*/*/claude.exe"), key=_ver_key) if base.exists() else []
-    return str(cands[-1]) if cands else None
+        return b if Path(b).exists() else shutil.which(b)
+    return shutil.which("claude")
 
 
 def quota_reset(text: str) -> str:

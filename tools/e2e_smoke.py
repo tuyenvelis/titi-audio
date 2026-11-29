@@ -89,22 +89,23 @@ BIBLE = {
     ],
     "hook": {"peak_moment_beat": 3},
     "parts": [{"part": 1, "title": "Phong bì", "beats": [1, 2, 3, 4], "target_min": 2}],
-    "motifs": ["di chúc", "mẹ chồng"],
+    "motif_tags": ["di_chúc", "mẹ_chồng", "nhân_quả"],
 }
 
 SEO_DRAFT = {
     "pass": True,
     "summary": "Bị mẹ chồng ném phong bì đuổi khỏi nhà giữa mâm cỗ giỗ, Lan không nói một lời. Nhưng thứ nằm trong phong bì đã đổi ngược mọi thứ.",
     "title_options": [
-        {"type": "tò_mò", "title": "Mẹ chồng ném phong bì đuổi con dâu, không ngờ bên trong | Ti Ti Audio 1"},
-        {"type": "kết_quả", "title": "Ba tháng sau, mẹ chồng phải đứng chờ trước cổng nhà con dâu | Ti Ti Audio 1"},
+        {"type": "xung_đột_phản_đòn", "keyword": "mẹ chồng độc ác", "title": "Mẹ Chồng Ném Phong Bì Đuổi Tôi Giữa Mâm Cỗ, Tôi Mở Ra Di Chúc | Ti Ti Audio Số 1"},
+        {"type": "kết_quả", "keyword": "con dâu phản công", "title": "Ba Tháng Sau, Mẹ Chồng Phải Đứng Chờ Trước Cổng Nhà Con Dâu | Ti Ti Audio Số 1"},
     ],
-    "thumbnail_text_options": ["DI CHÚC BÍ MẬT", "BA THÁNG SAU…", "CÁI GIÁ PHẢI TRẢ"],
+    "thumbnail_text_options": ["TỜ GIẤY BÍ MẬT", "BA THÁNG SAU…", "CÁI GIÁ PHẢI TRẢ"],
     "thumbnail_scene": "a stern elderly Vietnamese mother-in-law throwing an envelope on a feast table, a young woman standing silent",
     "chapters": [{"beat": 1, "label": "Phong bì giữa mâm cỗ"}, {"beat": 2, "label": "Buổi sáng ngày giỗ"},
                  {"beat": 3, "label": "Tờ giấy bên trong"}, {"beat": 4, "label": "Ba tháng sau"}],
     "shorts": [{"k": "1", "hook": "Tờ giấy trong phong bì"}],
-    "hashtags": ["#TiTiAudio", "#truyệnaudio", "#mẹchồngnàngdâu"],
+    "description_line1": "Truyện mẹ chồng độc ác trọn bộ: chiếc phong bì đuổi con dâu giữa mâm cỗ giỗ giấu một bí mật.",
+    "hashtags": ["#MeChongNangDau"],
 }
 
 

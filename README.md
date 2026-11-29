@@ -34,8 +34,8 @@ Luật nội dung và luật kỹ thuật: [`docs/RULES.md`](docs/RULES.md). Chi
    `visual.hyperframes_browser`.
 5. **LLM = Claude Code** (mặc định `llm.provider: claude_code`, dùng gói Claude đã đăng nhập, **không cần API key**):
    pipeline gọi `claude -p` (không dùng tool, không sửa file), prompt qua stdin. Cần lệnh `claude` đã đăng nhập:
-   - Có Claude Code CLI: `claude` rồi gõ `/login` một lần.
-   - Chỉ có app Claude Desktop: dùng bản đi kèm (`titi doctor` in đường dẫn `claude.exe`), chạy nó trong terminal rồi `/login`.
+   - Cài Claude Code CLI bản độc lập (lệnh `claude` có trong PATH), chạy `claude` rồi gõ `/login` một lần.
+     Không dùng bản đi kèm app Claude Desktop. Cài chỗ khác PATH thì khai `llm.claude_bin` trong `pipeline.local.yaml`.
    - Đổi model: `llm.model` (`sonnet`, `opus` hoặc mã đầy đủ). Hết hạn mức giữa chừng: `titi remake N` báo giờ chạy lại,
      phần đã viết lưu ở `stories/<id>/remake/`, chạy lại là đi tiếp.
    Dự phòng (không bắt buộc): `llm.provider: anthropic` + `ANTHROPIC_API_KEY` trong `.env`, hoặc `openai_compat` + `llm.base_url`

@@ -228,8 +228,8 @@ def lint(script: Script, cfg: Config, bible: dict | None = None, times: list[flo
     # ---- đoạn kết ----
     label = cfg.channel["label"]
     tail = " ".join(e.text for _, e in sp[-6:]).lower()
-    if label.lower() not in tail:
-        rep.add("warn", "kết", f"Thiếu câu nhãn '{label}, truyện số …' ở cuối")
+    if label.lower() not in tail or "truyện số" not in tail:
+        rep.add("warn", "kết", f"Thiếu câu nhãn 'Đây là {label}, truyện số …' ở cuối")
     elif index is not None and str(index) not in tail and syllables(str(index)) and _num_words(index) not in tail:
         rep.add("warn", "kết", f"Câu nhãn cuối không nói đúng số {index}")
 

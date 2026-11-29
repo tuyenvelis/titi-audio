@@ -1,27 +1,45 @@
 name: Ti Ti Audio
-label: Ti Ti Audio                 # nhãn tra cứu ở cuối tiêu đề: "… | Ti Ti Audio 20"
+label: Ti Ti Audio                 # câu nhãn cuối truyện: "Đây là Ti Ti Audio, truyện số <số đọc bằng chữ>."
 title:
   max_chars: 100
   hook_zone: 45                    # mobile chỉ hiện ~45 ký tự đầu
-  label_format: "| Ti Ti Audio {n}"
+  label_format: "| Ti Ti Audio Số {n}"   # chuẩn đánh số của ngách (docs/AUDIT-DOI-THU.md)
 label_tag_variants:               # tag chỉ hữu ích cho lỗi gõ: đặt mọi biến thể của nhãn
-  - "ti ti audio {n}"
-  - "titi audio {n}"
   - "ti ti audio số {n}"
   - "ti ti audio so {n}"
+  - "titi audio so {n}"
+  - "titi audio số {n}"
+  - "ti ti audio {n}"
+  - "titi audio {n}"
   - "tity audio {n}"
   - "ti ti audio"
-hashtags_fixed: ["#TiTiAudio"]
-hashtags_max: 5
+tags_base: ["truyện audio"]       # tag chung luôn có; phần còn lại theo motif/từ khóa từng truyện
+hashtags_fixed: ["#TiTiAudio", "#TruyenAudio"]   # luôn đứng đầu
+hashtags_max: 5                   # 2 cố định + 1–3 theo motif
+hashtags_by_motif:                # motif_tags (bible) hoặc từ khóa → hashtag; khớp theo chuỗi con đã bỏ dấu
+  hao_mon: "#TruyenHaoMon"
+  the_gia: "#TruyenHaoMon"
+  nghin_ty: "#TruyenHaoMon"
+  me_chong: "#MeChongNangDau"
+  con_dau: "#MeChongNangDau"
+  nang_dau: "#MeChongNangDau"
+  dem_khuya: "#TruyenDemKhuya"
+  bao_thu: "#TruyenBaoThu"
+  tra_thu: "#TruyenBaoThu"
+  phan_cong: "#TruyenBaoThu"
+  nhan_qua: "#TruyenBaoThu"
+# Mô tả: dòng 1 = móc tiêu đề + từ khóa chính (không lặp nguyên văn tiêu đề); 2–3 câu tóm tắt cho người đọc;
+# không câu hướng dẫn kiểu "tìm số truyện", "kênh này sẽ…" (seo.py tự lọc).
 description_template: |
-  {label} {n} – {hook}
+  {line1}
 
   {summary}
 
   ⏱ Chương:
   {chapters}
 
-  Truyện hư cấu, nhân vật và tình tiết không có thật. Giọng đọc được tạo bằng AI.
+  Truyện hư cấu, nhân vật và tình tiết không có thật. Lồng tiếng AI.
 
   {hashtags}
-short_title_format: "{hook} | Ti Ti Audio {n}"
+description_banned: ["tìm số truyện", "số truyện", "kênh này", "đăng ký kênh", "bấm chuông", "subscribe", "like và share", "nhấn like"]
+short_title_format: "{hook} | Ti Ti Audio Số {n}"

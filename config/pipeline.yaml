@@ -12,7 +12,7 @@ paths:
 llm:
   provider: claude_code       # claude_code (mặc định, gói Claude đã đăng nhập, không cần key) | anthropic | openai_compat
   model: sonnet               # claude_code: bí danh (sonnet, opus) hoặc mã model đầy đủ; anthropic: mã model đầy đủ
-  claude_bin: ""              # đường dẫn claude.exe; trống = lệnh `claude` trên PATH, rồi bản đi kèm app Claude Desktop
+  claude_bin: ""              # đường dẫn claude.exe; trống = lệnh `claude` trên PATH (CLI bản độc lập, không dùng bản của app desktop)
   timeout_s: 1200             # mỗi lần gọi `claude -p`
   retries: 6                  # lỗi tạm thời (quá tải/5xx): chờ tăng dần 10 s → 2 phút. Hết hạn mức gói: dừng ngay, lưu tiến độ
   # Dự phòng, không bắt buộc:

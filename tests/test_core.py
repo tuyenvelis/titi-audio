@@ -81,9 +81,48 @@ class Lint(unittest.TestCase):
 class Seo(unittest.TestCase):
     def test_title(self):
         cfg = C.load()
-        self.assertEqual(check_title(cfg, "Bị Đuổi Giữa Đêm Mưa, 5 Năm Sau Tôi Trở Về | Ti Ti Audio 20", 20), [])
-        self.assertTrue(check_title(cfg, "Bị Đuổi Giữa Đêm Mưa | Ti Ti Audio 2", 20))
-        self.assertTrue(check_title(cfg, "x" * 120 + " | Ti Ti Audio 20", 20))
+        self.assertEqual(check_title(cfg, "Bị Đuổi Giữa Đêm Mưa, 5 Năm Sau Tôi Trở Về | Ti Ti Audio Số 20", 20), [])
+        self.assertTrue(check_title(cfg, "Bị Đuổi Giữa Đêm Mưa, 5 Năm Sau Tôi Trở Về | Ti Ti Audio 20", 20))   # thiếu "Số"
+        self.assertTrue(check_title(cfg, "Bị Đuổi Giữa Đêm Mưa | Ti Ti Audio Số 2", 20))
+        self.assertTrue(check_title(cfg, "x" * 120 + " | Ti Ti Audio Số 20", 20))
+        self.assertTrue(check_title(cfg, "MẸ CHỒNG ĐUỔI TÔI GIỮA ĐÊM MƯA | Ti Ti Audio Số 20".upper(), 20))   # không viết hoa toàn bộ
+
+    def test_hashtags(self):
+        from titi.seo import build_hashtags, norm_hashtag
+        cfg = C.load()
+        self.assertEqual(norm_hashtag("#truyện hào môn"), "#TruyenHaoMon")
+        self.assertEqual(norm_hashtag("mẹ_chồng nàng-dâu"), "#MeChongNangDau")
+        self.assertEqual(norm_hashtag("#TiTiAudio"), "#TiTiAudio")
+        self.assertEqual(norm_hashtag("#truyệnaudio"), "#Truyenaudio")
+        h = build_hashtags(cfg, ["#truyện báo thù", "#TruyenHaoMon", "#TiTiAudio"], ["mẹ_chồng", "giả_nghèo", "di_chúc"], ["đêm khuya"])
+        self.assertEqual(h[:2], ["#TiTiAudio", "#TruyenAudio"])
+        self.assertEqual(h[2:], ["#MeChongNangDau", "#TruyenDemKhuya", "#TruyenBaoThu"])
+        self.assertLessEqual(len(h), cfg.channel["hashtags_max"])
+        self.assertTrue(all(x.isascii() for x in h))
+
+    def test_description(self):
+        from titi.seo import description_line1, strip_banned
+        cfg = C.load()
+        txt, drop = strip_banned("Lan bị đuổi giữa đêm. Bà Hồng không biết một bí mật. Hãy tìm số truyện ở cuối video! Kênh này sẽ ra truyện mỗi ngày.",
+                                 cfg.channel["description_banned"])
+        self.assertEqual(txt, "Lan bị đuổi giữa đêm. Bà Hồng không biết một bí mật.")
+        self.assertEqual(len(drop), 2)
+        hook = "Mẹ Chồng Đuổi Tôi Giữa Đêm, Tôi Mua Lại Biệt Thự"
+        self.assertEqual(description_line1(hook, "mẹ chồng độc ác"), hook + " – Mẹ chồng độc ác")
+        self.assertNotEqual(description_line1(hook, "", hook), hook)                       # không lặp nguyên văn tiêu đề
+        self.assertEqual(description_line1(hook, "x", "Truyện mẹ chồng độc ác trọn bộ."), "Truyện mẹ chồng độc ác trọn bộ.")
+        d = cfg.channel["description_template"]
+        self.assertIn("Lồng tiếng AI.", d)
+        self.assertNotIn("{label} {n}", d)
+
+    def test_tags(self):
+        from titi.seo import build_tags
+        cfg = C.load()
+        t = build_tags(cfg, 7, ["giả_nghèo", "con_dâu_quê"], ["mẹ chồng độc ác"])
+        for want in ("ti ti audio số 7", "ti ti audio so 7", "titi audio so 7", "mẹ chồng độc ác", "giả nghèo", "con dâu quê", "truyện audio"):
+            self.assertIn(want, t)
+        self.assertNotIn("truyện hào môn", t)
+        self.assertNotIn("truyện gia đình", t)
 
     def test_thumb_overlap(self):
         self.assertTrue(check_thumb_text("Mẹ Chồng Đuổi Con Dâu Giữa Đêm", "CON DÂU ĐUỔI"))

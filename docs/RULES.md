@@ -55,17 +55,21 @@ Cú pháp tag: `prompts/r2_write.md`.
 - Không đoạn hình đứng yên ≥ 30 s. *(máy: qa)*
 
 ## 6. Tiêu đề, mô tả, tag
-- Tiêu đề ≤ 100 ký tự, phần móc trong 45 ký tự đầu, kết thúc bằng `| Ti Ti Audio N`. *(máy)*
+- Tiêu đề ≤ 100 ký tự, phần móc trong 45 ký tự đầu (từ khóa search intent: full, trọn bộ, đêm khuya, mẹ chồng độc ác,
+  con dâu phản công, giả nghèo, sủng vợ, gia đấu, thế gia, nghìn tỷ, báo thù, nhân quả), kết thúc bằng `| Ti Ti Audio Số N`;
+  viết hoa chữ đầu mỗi từ, không viết hoa toàn bộ. 4 phương án, ≥ 2 kể ngôi thứ nhất xung đột → phản đòn. *(máy)*
 - N là số duy nhất trong `data/registry.json`, không bao giờ dùng lại; Shorts mang cùng số với video gốc.
 - Chữ thumbnail không trùng chữ tiêu đề. *(máy: cảnh báo)*
-- Mô tả: dòng 1 "Ti Ti Audio N – móc", tóm tắt không lộ twist, chương (0:00, ≥ 3, cách ≥ 10 s), khai báo hư cấu + giọng AI, 3–5 hashtag (#TiTiAudio đứng đầu). *(máy)*
-- Tag: mọi biến thể gõ sai của nhãn (`titi audio 20`, `ti ti audio so 20`…) + motif.
+- Mô tả: dòng 1 = móc tiêu đề + từ khóa chính (không lặp nguyên văn tiêu đề), 2–3 câu tóm tắt cho người đọc, không lộ twist,
+  không câu hướng dẫn kiểu "tìm số truyện"/"kênh này sẽ…"; chương (0:00, ≥ 3, cách ≥ 10 s); "Truyện hư cấu, nhân vật và tình
+  tiết không có thật. Lồng tiếng AI."; hashtag #TiTiAudio #TruyenAudio đứng đầu + 1–3 theo motif (không dấu, viết hoa chữ đầu). *(máy)*
+- Tag: biến thể nhãn số (`ti ti audio số 20`, `ti ti audio so 20`, `titi audio so 20`…) + từ khóa search intent + motif của truyện.
 - Tải `captions.srt` làm phụ đề (không đốt vào hình). Bật nhãn nội dung tổng hợp.
 - Dán mốc quảng cáo giữa video từ `upload/ad_breaks.txt`.
 
 ## 7. Shorts / TikTok
 - Cắt từ `[SHORT_START/END]`, 9:16, không phụ đề, **kết ngang, không kêu gọi** (điều hướng bằng bình luận ghim).
-- Tiêu đề Shorts: `móc ≤ 30 ký tự | Ti Ti Audio N`.
+- Tiêu đề Shorts: `móc ≤ 30 ký tự | Ti Ti Audio Số N`.
 - Đăng TikTok bản sạch (không watermark chéo nền tảng).
 
 ## 8. Duyệt

@@ -201,7 +201,7 @@ def _remake(cfg: Config, st: Story, from_step: str) -> dict:
         log(f"Vòng sửa {rnd + 1} …")
         text = run_fix(cfg, st, b, text, qa, lint_rep)
         lint_rep, qa = run_qa(cfg, st, b, text)
-    write_json(st.p("seo_draft.json"), {k: qa.get(k) for k in ("summary", "title_options", "thumbnail_text_options", "thumbnail_scene", "chapters", "shorts", "hashtags")})
+    write_json(st.p("seo_draft.json"), {k: qa.get(k) for k in ("summary", "description_line1", "title_options", "thumbnail_text_options", "thumbnail_scene", "chapters", "shorts", "hashtags")})
     Registry(cfg).set(st.index, motifs=b.get("motif_tags", []), title_seed=b.get("title_seed", ""))
     passed = bool(qa.get("pass")) and lint_rep["ok"]
     st.mark("remake", pass_=passed, scores=qa.get("scores"))
