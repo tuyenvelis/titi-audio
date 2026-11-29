@@ -10,7 +10,7 @@ import numpy as np
 from titi import audio as A
 from titi import config as C
 from titi.script import parse
-from titi.tts import (DummyEngine, Voice, VoiceMap, _post, check_voice_config, optional_clips, slot_spec,
+from titi.tts import (DummyEngine, Voice, VoiceMap, _post, cer_text, check_voice_config, optional_clips, slot_spec,
                       strip_cues)
 
 SCRIPT = """[PART:1]
@@ -164,6 +164,20 @@ class Mapping(unittest.TestCase):
         self.assertIn("giọng NAM_trẻ: preset:Không Có", bad)
         v["emotion_style"].pop("giận")
         self.assertIn("emotion_style: giận", {x[0] for x in check_voice_config(cfg_with(v), CATALOG) if not x[1]})
+
+
+class AsrCompare(unittest.TestCase):
+    def test_brand_and_northern_initials(self):
+        cfg = C.load()
+        T = cfg.pipeline["tts"]
+        al, fold = T["asr_aliases"], [tuple(x) for x in T["asr_fold_initials"]]
+        exp = "Đây là Ti Ti Audio, truyện số một."
+        got = " Đây là TT Audio, chuyện số 1."
+        self.assertGreater(cer_text(exp, got), T["max_cer"])            # không quy đồng → gắn cờ oan
+        self.assertEqual(cer_text(exp, got, al, fold), 0.0)
+        self.assertEqual(cer_text("Rồi anh sẽ giận", "dồi anh xẽ dận", al, fold), 0.0)
+        self.assertEqual(cer_text("[thở dài] Mẹ ơi.", "Mẹ ơi", al, fold), 0.0)   # tín hiệu không tính
+        self.assertGreater(cer_text("Con xin mẹ đừng đuổi con đi", "Con xin mẹ", al, fold), 0.3)  # đọc thiếu vẫn bắt
 
 
 class PostProcess(unittest.TestCase):

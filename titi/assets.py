@@ -74,6 +74,15 @@ def _req(url: str, data: dict | None = None, timeout: int = 60):
         return r.read()
 
 
+def comfy_free(cfg: Config) -> bool:
+    """Bảo ComfyUI (nếu đang chạy) nhả model khỏi VRAM — trước khi nạp VieNeu/Whisper trên GPU nhỏ. Không chạy thì bỏ qua."""
+    try:
+        _req(cfg.pipeline["comfy"]["url"].rstrip("/") + "/free", {"unload_models": True, "free_memory": True}, timeout=3)
+        return True
+    except Exception:  # noqa: BLE001
+        return False
+
+
 def gen_size(w: int, h: int, base_pixels: int = 1024 * 1024, mult: int = 64) -> tuple[int, int]:
     """Kích thước sinh gốc (%GW%×%GH%): cùng tỉ lệ với w×h, ~base_pixels điểm ảnh (SDXL ~1 MP), bội số 64, không vượt w×h.
     Workflow sinh ở cỡ này rồi phóng lên w×h (hires fix) — tránh bố cục lặp khi sinh thẳng 2 MP."""

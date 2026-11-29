@@ -268,8 +268,15 @@ def _doctor_runtime(cfg) -> list[tuple[str, bool | None, str]]:
         except ImportError:
             out.append(("GPU: chưa cài torch", False, "cài torch bản CUDA (README bước 3)"))
     hub = Path(os.environ.get("HF_HOME", Path.home() / ".cache" / "huggingface")) / "hub"
+    try:
+        from faster_whisper.utils import _MODELS as fw_models
+    except ImportError:
+        fw_models = {}
     for label, model in (("kiểm tra giọng", T.get("asr_model", "large-v3")), ("nhận diện tiếng Trung", cfg.pipeline["ingest"].get("asr_model", "large-v3"))):
-        have = (hub / f"models--Systran--faster-whisper-{model}").exists() or Path(model).exists()
+        from .util import whisper_dir
+        repo = fw_models.get(model, f"Systran/faster-whisper-{model}")
+        have = ((whisper_dir(model) / "model.bin").exists() or Path(model).exists()
+                or (hub / ("models--" + repo.replace("/", "--")) / "snapshots").exists())
         out.append((f"Whisper {model} ({label}) " + ("đã tải" if have else "chưa tải — tự tải lần chạy đầu"), None if not have else True,
                     "large-v3 ≈ 3 GB; máy 6 GB VRAM có thể dùng large-v3-turbo (≈ 1,6 GB)" if not have else ""))
     br = cfg.pipeline["visual"].get("hyperframes_browser")

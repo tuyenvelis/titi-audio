@@ -134,5 +134,24 @@ def cuda_dlls() -> None:
         os.environ["PATH"] = str(lib) + os.pathsep + os.environ.get("PATH", "")
 
 
+def whisper_dir(name: str) -> Path:
+    """Thư mục thường (không symlink) chứa model faster-whisper `name` trong HF_HOME."""
+    home = Path(os.environ.get("HF_HOME") or (ROOT / ".cache" / "huggingface"))
+    return home / "whisper" / name
+
+
+def whisper_model(name: str) -> str:
+    """Đường dẫn model faster-whisper, tải về thư mục thường nếu chưa có. Windows không bật Developer Mode thì
+    cache kiểu symlink của huggingface_hub lỗi (WinError 1314), nên không dùng cache mặc định."""
+    if Path(name).exists():
+        return name
+    out = whisper_dir(name)
+    if (out / "model.bin").exists():
+        return str(out)
+    from faster_whisper.utils import download_model
+    log(f"  tải model Whisper {name} → {out}")
+    return download_model(name, output_dir=str(out))
+
+
 def log(msg: str) -> None:
     print(msg, flush=True)

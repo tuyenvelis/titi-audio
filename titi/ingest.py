@@ -6,7 +6,7 @@ from pathlib import Path
 
 from .config import Config
 from .project import Story
-from .util import TitiError, cuda_dlls, log, nfc, run, write_json, write_text
+from .util import TitiError, cuda_dlls, log, nfc, run, whisper_model, write_json, write_text
 
 
 def ingest(cfg: Config, st: Story, source: str) -> None:
@@ -85,7 +85,7 @@ def _asr_zh(cfg: Config, audio: Path) -> list[dict]:
         raise TitiError("Thiếu faster-whisper (pip install faster-whisper)") from None
     I = cfg.pipeline["ingest"]
     log(f"Nhận diện tiếng Trung ({I['asr_model']}, {I['device']}) …")
-    model = WhisperModel(I["asr_model"], device=I["device"], compute_type=I["compute_type"])
+    model = WhisperModel(whisper_model(I["asr_model"]), device=I["device"], compute_type=I["compute_type"])
     from . import audio as A  # giải mã bằng ffmpeg: tránh lỗi PyAV mới với faster-whisper (metadata_errors)
     segs, _ = model.transcribe(A.load(audio, 16000, 1), language="zh", vad_filter=True, beam_size=5,
                                initial_prompt="以下是普通话的故事朗读。")  # gợi ý dùng chữ giản thể, có dấu câu

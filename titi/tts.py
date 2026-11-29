@@ -17,7 +17,7 @@ from .config import Config
 from .project import Story
 from .script import Event, parse
 from .textnorm import normalize_for_tts, plain, syllables
-from .util import TitiError, cuda_dlls, log, read_json, read_text, sha1, write_json
+from .util import TitiError, cuda_dlls, log, read_json, read_text, sha1, whisper_model, write_json
 
 
 @dataclass
@@ -268,6 +268,8 @@ class Checker:
     def __init__(self, cfg: Config):
         T = cfg.pipeline["tts"]
         self.on = bool(T.get("asr_check")) and cfg.pipeline["tts"]["engine"] != "dummy"
+        self.aliases = {str(k): str(v) for k, v in (T.get("asr_aliases") or {}).items()}
+        self.fold = [tuple(x) for x in (T.get("asr_fold_initials") or [])]
         self.model = None
         if self.on:
             try:
@@ -277,18 +279,33 @@ class Checker:
                 log("  ⚠ thiếu faster-whisper → bỏ kiểm tra ASR")
                 self.on = False
                 return
-            self.model = WhisperModel(T.get("asr_model", "large-v3"), device=T.get("asr_device", "cuda"), compute_type="float16" if T.get("asr_device", "cuda") == "cuda" else "int8")
+            self.model = WhisperModel(whisper_model(T.get("asr_model", "large-v3")), device=T.get("asr_device", "cuda"), compute_type="float16" if T.get("asr_device", "cuda") == "cuda" else "int8")
 
     def cer(self, wav: Path, expected: str) -> float | None:
         if not self.on:
             return None
         segs, _ = self.model.transcribe(A.load(wav, 16000, 1), language="vi", beam_size=3, vad_filter=False)
-        got = plain(" ".join(s.text for s in segs)).replace(" ", "")
-        exp = plain(expected).replace(" ", "")
-        if not exp:
-            return 0.0
-        sm = difflib.SequenceMatcher(None, exp, got, autojunk=False)
-        return round(1 - sm.ratio(), 3)
+        return cer_text(expected, " ".join(s.text for s in segs), self.aliases, self.fold)
+
+
+def asr_fold(text: str, aliases: dict[str, str] | None = None, fold: list | None = None) -> str:
+    """Dạng so khớp ASR: plain() → bí danh tên riêng (Whisper hay viết "TT Audio") → quy đồng phụ âm đầu
+    phương ngữ (giọng Bắc đọc tr=ch, s=x, gi=r=d nên Whisper chép lệch dù đọc đúng)."""
+    t = " " + plain(text) + " "
+    for a, b in (aliases or {}).items():
+        t = t.replace(" " + plain(a) + " ", " " + plain(b) + " ")
+    words = t.split()
+    for src, dst in fold or []:
+        words = [dst + w[len(src):] if w.startswith(src) else w for w in words]
+    return " ".join(words)
+
+
+def cer_text(expected: str, got: str, aliases: dict[str, str] | None = None, fold: list | None = None) -> float:
+    exp = asr_fold(strip_cues(expected), aliases, fold).replace(" ", "")
+    hyp = asr_fold(got, aliases, fold).replace(" ", "")
+    if not exp:
+        return 0.0
+    return round(1 - difflib.SequenceMatcher(None, exp, hyp, autojunk=False).ratio(), 3)
 
 
 # ---------------- Chạy ----------------
@@ -319,6 +336,10 @@ def synth(cfg: Config, st: Story, *, only_flagged: bool = False) -> dict:
     if only_flagged:
         todo = [j for j in jobs if prev.get(j["hash"], {}).get("flag")]
     log(f"Giọng: {len(jobs)} câu, cần đọc {len(todo)}")
+    if todo and T["engine"] != "dummy":
+        from .assets import comfy_free
+        if comfy_free(cfg):
+            log("  (đã bảo ComfyUI nhả VRAM)")
     eng = make_engine(cfg) if todo else None
     chk = Checker(cfg) if todo else None
     by_voice: dict[str, list[dict]] = {}

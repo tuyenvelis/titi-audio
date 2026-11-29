@@ -37,6 +37,11 @@ Lint dùng cùng quy tắc nên thời lượng ước tính sát thực tế (s
 Render HyperFrames tỉ lệ với số khung: video 40 phút @24 fps ≈ 57.600 khung. Tăng `visual.parallel_renders` theo số nhân CPU/RAM,
 bật `visual.gpu_encode` nếu ffmpeg có NVENC. Máy test (CPU yếu) dựng 45 s video mất ~3,5 phút; máy mạnh nhanh hơn nhiều lần.
 
+Đo trên máy RTX 2060 6 GB · 20 luồng CPU · NVENC (`python tools/e2e_smoke.py --engine vieneu`, truyện mẫu 76 s, 20 câu, 3 cảnh):
+voice 34 s (gồm nạp VieNeu + Whisper large-v3-turbo ~20 s; đọc ~3× thời gian thực) · audio 5 s · visual 81 s (≈ 1 s dựng / 1 s video,
+`parallel_renders: 3`) · shorts 20 s · thumb 56 s (gồm ComfyUI ~45 s) · qa 2 s. Ước tính video 40 phút: voice ~15 phút, visual ~40 phút.
+Ảnh ComfyUI SDXL: nền 1920×1088 ~75 s, chân dung 1024² ~50 s. Bước voice tự bảo ComfyUI nhả VRAM trước khi nạp model.
+
 ## Bilibili
 - API: `x/web-interface/view` (thông tin + chỉ số + danh sách P), `x/relation/stat` (người theo dõi),
   `x/space/wbi/arc/search` (30 video gần nhất của kênh, cần chữ ký WBI), `x/player/wbi/v2` (danh sách phụ đề từng P, dự phòng `x/player/v2`).

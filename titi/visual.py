@@ -113,7 +113,9 @@ def _render_one(cfg: Config, spec: dict, cache: Path) -> Path:
     spec_path = cache / f"{h}.json"
     write_json(spec_path, spec)
     run(["node", str(RENDER_DIR / "build-scene.mjs"), str(spec_path), str(work)], capture=True)
-    env = {"HYPERFRAMES_NO_TELEMETRY": "1"}
+    env = {"HYPERFRAMES_NO_TELEMETRY": "1",
+           # drawElement (chụp nhanh) lỗi với Chrome mới khi render 1 worker (thumbnail): tắt mặc định, dùng chụp màn hình.
+           "PRODUCER_EXPERIMENTAL_FAST_CAPTURE": "true" if Vc.get("hf_fast_capture") else "false"}
     if Vc.get("hyperframes_browser"):
         env["HYPERFRAMES_BROWSER_PATH"] = Vc["hyperframes_browser"]
     hf = RENDER_DIR / "node_modules" / ".bin" / ("hyperframes.cmd" if IS_WIN else "hyperframes")

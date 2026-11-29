@@ -64,6 +64,11 @@ tts:
   asr_model: large-v3
   asr_device: cuda
   max_cer: 0.12               # tỉ lệ sai ký tự tối đa giữa câu đọc và kịch bản
+  asr_aliases:                # Whisper viết khác chữ trong kịch bản nhưng đọc đúng → quy về một dạng trước khi so
+    "tt audio": "ti ti audio"
+    "titi audio": "ti ti audio"
+    "tt": "ti ti"
+  asr_fold_initials: [[tr, ch], [gi, d], [r, d], [s, x]]   # giọng Bắc: phụ âm đầu đọc như nhau, Whisper chép lệch
   max_retakes: 3
 
 timeline:
@@ -102,6 +107,7 @@ visual:
   workers_per_render: auto
   hyperframes_browser: ""     # đường dẫn Chrome nếu hyperframes không tự tìm (HYPERFRAMES_BROWSER_PATH)
   gpu_encode: false
+  hf_fast_capture: false      # drawElement của HyperFrames; bật = nhanh hơn nhưng lỗi với Chrome 158 khi render 1 worker
 
 comfy:
   url: http://127.0.0.1:8188
