@@ -27,9 +27,26 @@ def settings(cfg: Config) -> dict:
     d = {"workflow": "config/comfy_workflow_lightning.json", "workflow_ipa": "config/comfy_workflow_lightning_ipa.json",
          "fallback_workflow": cfg.pipeline["comfy"]["workflow"], "ipadapter": True, "ip_weight": 0.7,
          "size": [1920, 1088], "size_vertical": [1088, 1920], "cast_size": 1024,
-         "negative": "photo, photograph, photorealistic, text, letters, words, watermark, logo, signage, deformed hands, extra fingers, blurry"}
+         # CFG > 1 thì negative mới có tác dụng (CFG 1 = bỏ qua negative); Lightning 8 bước chịu được tới ~2
+         "cfg": 1.5,
+         "negative": NEGATIVE}
     d.update(cfg.pipeline.get("shots") or {})
     return d
+
+
+NEGATIVE = ("text, letters, words, writing, caption, chinese characters, kanji, hanzi, calligraphy, couplets, hanging scroll, "
+            "banner, sign, signage, signature, artist signature, watermark, logo, "
+            "kimono, japanese, chinese lantern, red lantern, hanfu, qipao, "
+            "scar, scratch, wound, cut, blood, bruise, rash, blemish, skin spots, freckles, red marks on face, dirty skin, "
+            "pale skin, grey skin, ghostly, horror, zombie, gloomy, gritty, grainy, rough messy brush strokes, "
+            "duplicate person, twins, clone, "
+            "photo, photograph, photorealistic, 3d render, deformed hands, extra fingers, blurry")
+
+# Bối cảnh Việt: mô tả LLM hay chỉ ghi "ao dai" → SDXL vẽ thành kimono; ghi rõ dáng áo.
+VN_TERMS = {
+    "ao dai": "Vietnamese ao dai (long fitted tunic with high mandarin collar and side slits over loose trousers)",
+}
+VN_CONTEXT = "set in modern-day Vietnam, Vietnamese people and Vietnamese interior"
 
 
 def _wf(path: str) -> Path:
@@ -91,25 +108,60 @@ def translate(cfg: Config, st: Story, shots: list[dict]) -> dict[str, str]:
     return {sha1(s["desc"], s["props"]): cache.get(sha1(s["desc"], s["props"]), s["desc"]) for s in shots}
 
 
+def _vn(text: str) -> str:
+    for k, v in VN_TERMS.items():
+        if v not in text:
+            text = re.sub(rf"\b{re.escape(k)}\b", v, text, flags=re.I)
+    return text
+
+
+def _female(c: dict) -> bool:
+    v = str(c.get("voice", "")).upper()
+    if v.startswith(("NỮ", "NU")):
+        return True
+    if v.startswith("NAM"):
+        return False
+    return bool(re.search(r"\b(woman|girl|mother|grandmother|lady)\b", str(c.get("appearance", "")), re.I))
+
+
+def age_hint(c: dict) -> str:
+    """Tuổi rõ bằng hình cho người lớn tuổi: SDXL bỏ qua con số "56" trong appearance và vẽ trẻ đi."""
+    try:
+        age = int(c.get("age") or 0)
+    except (TypeError, ValueError):
+        return ""
+    w = "woman" if _female(c) else "man"
+    if age >= 65:
+        return f"elderly {w} about {age} years old, deeply wrinkled aged face, grey white hair"
+    if age >= 45:
+        return f"middle-aged {w} about {age} years old, mature aged face with visible wrinkles and crow's feet, greying hair"
+    return ""
+
+
+def appearance(c: dict) -> str:
+    return ", ".join(x for x in (age_hint(c), _vn(c.get("appearance") or c.get("role", ""))) if x)
+
+
 def shot_prompt(cfg: Config, st: Story, s: dict, en: str) -> str:
+    """Không ghi "no text" vào prompt dương: chữ "text/letters" trong prompt dương lại gợi chữ; chặn chữ bằng negative (CFG > 1)."""
     b = st.bible()
     style = cfg.characters["style_prompt"]
     look = {x.get("code"): x.get("look", "") for x in b.get("scenes", [])}.get(s["scene"]) \
         or cfg.scenes["scenes"].get(s["scene"] or "", {}).get("prompt", "")
-    app = {c["key"]: c.get("appearance", "") for c in b.get("characters", [])}
-    people = [app[k] for k in s["chars"] if app.get(k)]
+    chars = {c["key"]: c for c in b.get("characters", [])}
+    people = [appearance(chars[k]) for k in s["chars"] if k in chars]
     parts = [style, ANGLE_EN.get(s["angle"], ANGLE_EN[""]), en]
     if people:
-        parts.append(("one person: " if len(people) == 1 else f"{len(people)} people: ") + "; ".join(people))
+        parts.append(("solo, one person: " if len(people) == 1 else f"{len(people)} people: ") + "; ".join(people))
     else:
         parts.append("no people")
-    parts += [look, "no text, no letters"]
-    return ", ".join(p.strip().rstrip(",") for p in parts if p and p.strip())
+    parts += [_vn(look), VN_CONTEXT]
+    return ", ".join(p.strip().rstrip(",.") for p in parts if p and p.strip())
 
 
 def cast_prompt(cfg: Config, c: dict) -> str:
-    return (f"{cfg.characters['style_prompt']}, portrait of {c.get('appearance') or c.get('role', '')}, neutral calm expression, "
-            "head and shoulders, looking at viewer, plain dark background, no text")
+    return (f"{cfg.characters['style_prompt']}, solo, single person, head and shoulders portrait of {appearance(c)}, gentle calm expression, "
+            "clean smooth warm healthy skin, bright lively eyes, looking at viewer, soft warm light, plain warm beige background")
 
 
 # ---------------- GPU ----------------
@@ -148,7 +200,7 @@ def generate(cfg: Config, prompt: str, out: Path, w: int, h: int, seed: int, ref
     """Sinh một ảnh: Lightning (+ IP-Adapter nếu có ref) → không IP-Adapter → SDXL base. Ghi lại cách đã dùng vào stats."""
     from .assets import gen_size
     gw, gh = gen_size(w, h, int(cfg.pipeline["comfy"].get("base_pixels", 1024 * 1024)))
-    v = {"PROMPT": prompt, "NEG": S["negative"], "SEED": seed, "W": w, "H": h, "GW": gw, "GH": gh}
+    v = {"PROMPT": prompt, "NEG": S["negative"], "SEED": seed, "W": w, "H": h, "GW": gw, "GH": gh, "CFG": float(S.get("cfg", 1.0))}
     tries = []
     if ref and S.get("ipadapter") and not stats.get("ipa_broken"):
         tries.append(("lightning+ipa", _wf(S["workflow_ipa"]), {**v, "REF": ref, "IPW": float(S["ip_weight"])}))
@@ -195,7 +247,7 @@ def run(cfg: Config, st: Story, *, only: list[int] | None = None, ipadapter: boo
         for c in cast:   # chân dung gốc, seed cố định theo truyện + nhân vật
             p = cast_prompt(cfg, c)
             seed = int(sha1(st.id, c["key"])[:8], 16) % 2**31
-            f = d / "cast" / f"{c['key']}_{sha1(p, seed, cfg.characters['style_prompt'])[:10]}.png"
+            f = d / "cast" / f"{c['key']}_{sha1(p, seed, S['cfg'], S['negative'])[:10]}.png"
             if not f.exists():
                 generate(cfg, p, f, S["cast_size"], S["cast_size"], seed, None, {**S, "ipadapter": False}, stats)
                 made += 1
@@ -213,7 +265,7 @@ def run(cfg: Config, st: Story, *, only: list[int] | None = None, ipadapter: boo
                     continue
                 wf_sig = (Path(_wf(S["workflow_ipa"] if key0 and S["ipadapter"] else S["workflow"])).read_text(encoding="utf-8")
                           if _wf(S["workflow"]).exists() else "")
-                f = d / f"shot_{s['n']:03d}_{tag}_{sha1(prompt, w, h, seed, key0, S['ipadapter'], S['ip_weight'], wf_sig)[:10]}.png"
+                f = d / f"shot_{s['n']:03d}_{tag}_{sha1(prompt, w, h, seed, key0, S['ipadapter'], S['ip_weight'], S['cfg'], S['negative'], wf_sig)[:10]}.png"
                 if (only is None or s["n"] in only) and not f.exists():
                     ref = None
                     if key0 and S["ipadapter"]:

@@ -20,6 +20,8 @@ LÀM THEO ĐÚNG THỨ TỰ
    tính cách 1 câu, cách nói 1 câu, archetype (chọn trong danh sách), voice (chọn trong danh sách, đúng giới và tuổi),
    appearance = NGOẠI HÌNH để họa sĩ vẽ nhất quán suốt truyện, viết bằng TIẾNG ANH, cụ thể: tuổi nhìn thấy, dáng người,
    kiểu tóc + màu, trang phục đặc trưng (màu, chất liệu, phụ kiện cố định), nét mặt đặc trưng. Người Việt, bối cảnh Việt.
+   Người từ 45 tuổi: ghi rõ dấu tuổi nhìn thấy ("grey hair", "wrinkles", "age spots"…), không chỉ ghi con số. Trang phục Việt
+   hiện đại (sơ mi, áo bà ba, áo dài…); áo dài ghi "Vietnamese ao dai"; tránh mô tả gợi kimono/sườn xám/hán phục.
 6. VÒNG LẶP MỞ: id, câu hỏi, phút mở, phút đóng. Tối đa 2 vòng mở cùng lúc (không tính L0); mỗi vòng đóng trong 3–5 phút;
    L0 = vòng lớn nhất, mở ở hook, đóng ở cuối.
 7. KẾ HOẠCH NHỊP BẢN VIỆT: ánh xạ từng nhịp bản gốc sang nhịp Việt (giữ vị trí %, giữ chức năng, sự kiện MỚI hoàn toàn).
@@ -27,6 +29,8 @@ LÀM THEO ĐÚNG THỨ TỰ
    3–5 ứng viên Shorts (cao trào tự đứng được); mã cảnh (scene) cho mỗi nhịp.
 8. CẢNH (scenes): mỗi mã cảnh mà các nhịp dùng → "look" = cách cảnh đó hiện ra TRONG TRUYỆN NÀY, viết bằng TIẾNG ANH:
    địa điểm cụ thể, thời điểm trong ngày, thời tiết, ánh sáng, 2–3 chi tiết đặc trưng (đồ vật, màu, chất liệu). Bối cảnh Việt.
+   KHÔNG đưa vào look thứ có chữ (câu đối, hoành phi, thư pháp, lịch, biển hiệu, băng rôn, sách báo) và đèn lồng kiểu Trung/Nhật:
+   ảnh sinh sẽ vẽ chữ giả. Bàn thờ thì ghi "ancestral altar with framed photo, incense and fruit".
 9. HOOK: chọn khoảnh khắc kịch tính nhất (thường ở 60–80% truyện) để kể trước: thả vào cảnh đỉnh điểm (0–8s) → cú sốc (8–20s)
    → câu hỏi treo mở L0 (20–40s) → câu chuyển "Mọi chuyện bắt đầu từ…".
 
