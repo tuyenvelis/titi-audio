@@ -233,12 +233,42 @@ def lint(script: Script, cfg: Config, bible: dict | None = None, times: list[flo
     elif index is not None and str(index) not in tail and syllables(str(index)) and _num_words(index) not in tail:
         rep.add("warn", "kết", f"Câu nhãn cuối không nói đúng số {index}")
 
+    # ---- SHOT (hình theo diễn biến) ----
+    from .script import parse_shot
+    shots = [(times[i], e) for i, e in enumerate(ev) if e.kind == "SHOT"]
+    rep.stats["shots"] = len(shots)
+    beat_has: dict[str, bool] = {}
+    cur_beat = None
+    for e in ev:
+        if e.kind == "BEAT":
+            cur_beat = e
+            beat_has[e.value] = False
+        elif e.kind == "SHOT" and cur_beat is not None:
+            beat_has[cur_beat.value] = True
+    for e in ev:
+        if e.kind == "BEAT" and not beat_has.get(e.value):
+            rep.add("error", "shot", f"BEAT {e.value} chưa có [SHOT: …] nào", e)
+    known = set(chars) | {c.get("name", "") for c in chars.values()}
+    for t, e in shots:
+        for k in parse_shot(e.value)["chars"]:
+            if chars and k not in known:
+                rep.add("error", "shot", f"SHOT có nhân vật '{k}' không có trong bible", e, t)
+    gap_max, gap_min = R.get("shot_max_gap_s", 90), R.get("shot_min_gap_s", 8)
+    marks = [t for t, _ in shots]
+    if marks:
+        for a, b in zip([0.0] + marks, marks + [total]):
+            if b - a > gap_max:
+                rep.add("warn", "shot", f"{b - a:.0f}s không có SHOT (từ ~{mmss(a)}) — chèn SHOT theo diễn biến nhỏ", at=a)
+        for (a, ea), (b, eb) in zip(shots, shots[1:]):
+            if b - a < gap_min:
+                rep.add("warn", "shot", f"Hai SHOT cách nhau {b - a:.1f}s (< {gap_min}s) — gộp lại", eb, b)
+
     # ---- thời lượng ----
     tgt = (bible or {}).get("target_minutes")
     if tgt and not 0.8 * tgt * 60 <= total <= 1.25 * tgt * 60:
         rep.add("warn", "thời_lượng", f"Ước tính {mmss(total)}, mục tiêu {tgt} phút")
 
-    rep.stats = {
+    rep.stats = {**rep.stats, **{
         "thời_lượng": mmss(total),
         "câu": len(sp),
         "thoại": f"{ratio:.0%}",
@@ -247,7 +277,7 @@ def lint(script: Script, cfg: Config, bible: dict | None = None, times: list[flo
         "sfx": len(sfx_t),
         "shorts": len(starts),
         "ad_break": len(ads),
-    }
+    }}
     return rep
 
 

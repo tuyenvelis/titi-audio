@@ -42,6 +42,7 @@ def _validate_bible(cfg: Config):
             assert c["voice"] in cfg.voice_slots, f"voice '{c['voice']}' không có trong {cfg.voice_slots}"
             assert c.get("archetype") in cfg.archetypes, f"archetype '{c.get('archetype')}' không có trong danh sách"
             assert " " not in c["key"], f"key '{c['key']}' không được có dấu cách"
+            assert len(str(c.get("appearance", "")).split()) >= 8, f"nhân vật '{c['key']}' thiếu appearance (ngoại hình tiếng Anh, cụ thể)"
             keys.add(c["key"])
         beat_ns = {x["n"] for x in b["beats"]}
         for x in b["beats"]:
@@ -50,6 +51,9 @@ def _validate_bible(cfg: Config):
         for p in b["parts"]:
             assert set(p["beats"]) <= beat_ns, f"part {p['part']} chứa beat không tồn tại"
         assert any(l["id"] == "L0" for l in b["loops"]), "thiếu vòng L0"
+        looks = {x.get("code"): x.get("look", "") for x in b.get("scenes", [])}
+        for code in {x["scene"] for x in b["beats"]}:
+            assert len(str(looks.get(code, "")).split()) >= 6, f"cảnh '{code}' thiếu look (địa điểm, thời điểm, ánh sáng, chi tiết — tiếng Anh)"
 
     return v
 

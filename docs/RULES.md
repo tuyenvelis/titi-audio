@@ -24,6 +24,8 @@ Số ngưỡng nằm ở `config/pipeline.yaml` mục `rules`, đổi ở đó c
 | Kết: gọi lại hook → đóng L0 → bài học ≤ 3 câu → câu hỏi bình luận → "Đây là Ti Ti Audio, truyện số N." | lint (câu nhãn) + R3 |
 | SFX tối đa ~1 cái / 20–30 s, không minh họa từng chữ | lint (≥ 15 s) |
 | AD_BREAK ở điểm chuyển cảnh, cách nhau ≥ 6 phút | lint |
+| Bible: mỗi nhân vật có `appearance`, mỗi cảnh dùng có `look` (tiếng Anh, đủ cụ thể để vẽ nhất quán) | R1 (kiểm schema) |
+| `[SHOT: góc \| nhân vật \| mô tả \| đồ vật]`: mỗi BEAT ≥ 1; thêm khi nhân vật mới, cú lật, đồ vật then chốt, đỉnh cảm xúc, đổi địa điểm/thời gian; ≤ 90 s không SHOT; hai SHOT ≥ 8 s | lint |
 | 3–5 đoạn Shorts, 10–18 s hoặc 40–62 s | lint |
 
 Cú pháp tag: `prompts/r2_write.md`.

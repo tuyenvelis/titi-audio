@@ -29,6 +29,10 @@ LUẬT VIẾT
 9. SFX chỉ cho hành động có trọng lượng cảm xúc, tối đa khoảng 1 cái mỗi 20–30 giây. Không minh họa từng chữ.
 10. Phần 1 bắt đầu bằng HOOK trong bible. Phần cuối kết bằng: gọi lại khoảnh khắc hook → đóng L0 → bài học tối đa 3 câu
     → 1 câu hỏi cho người nghe bình luận → câu nhãn "Đây là {{LABEL}}, truyện số {{INDEX_WORDS}}."
+11. HÌNH ĐI THEO CHUYỆN — đặt [SHOT: …] ngay TRƯỚC câu mà khung hình đó minh họa. Mỗi BEAT có ít nhất 1 SHOT; thêm SHOT khi:
+    nhân vật mới xuất hiện, cú lật / tiết lộ, đồ vật then chốt hiện ra, đỉnh cảm xúc, đổi địa điểm hoặc mốc thời gian.
+    Không quá 90 giây không có SHOT (chèn theo diễn biến nhỏ, không cắt bừa); hai SHOT không gần nhau dưới 8 giây.
+    Mô tả SHOT bằng tiếng Việt: ai, đang làm gì, biểu cảm, góc máy, đồ vật nổi bật. Không chữ, không biển hiệu đọc được.
 
 CÚ PHÁP TAG (bắt buộc đúng 100%, mỗi tag hoặc lời nói trên một dòng riêng)
 [PART:n]  [BEAT:n]  [SCENE:mã_cảnh]  [ENV:mã]  [NL:CAO|VỪA|TRẦM|TĂNG]
@@ -39,16 +43,21 @@ CÚ PHÁP TAG (bắt buộc đúng 100%, mỗi tag hoặc lời nói trên một
 [LOOP_OPEN:Lx] ngay sau câu mở vòng · [LOOP_CLOSE:Lx] ngay sau câu đóng vòng
 [REHOOK] ngay trước câu re-hook · [AD_BREAK] ở điểm chuyển cảnh được đánh dấu
 [SHORT_START:k] … [SHORT_END:k] bao quanh đoạn ứng viên Shorts (40–60 giây hoặc 10–15 giây)
+[SHOT: góc | nhân vật | mô tả | đồ vật]  góc = cận / trung / toàn; nhân vật = key trong bible, cách nhau dấu phẩy, "-" nếu không có
+                                          người; đồ vật có thể bỏ trống. Khung hình kéo dài tới SHOT kế tiếp.
 
 Ví dụ:
 [BEAT:7]
 [SCENE:party_wedding]
 [NL:TĂNG]
+[SHOT: toàn | Lan | Lan bưng khay trà đi giữa sảnh tiệc đông người, họ hàng liếc nhìn | khay trà gỗ]
 [DẪN] Tiệc mừng thọ bà nội đông kín họ hàng. Lan bưng khay trà đi giữa những ánh mắt soi mói.
+[SHOT: cận | bà_Hồng | bà Hồng nhếch môi khinh khỉnh, tay đeo nhẫn ngọc chỉ xuống bàn | bộ ấm trà men lam]
 [NỮ:bà_Hồng|lạnh_lùng] Đặt xuống đó. Đừng để tay chân nhà quê làm bẩn bộ ấm của tôi.
 [SFX:crowd_gasp]
 [NGẮT:1]
 [DẪN] Không ai lên tiếng. Kể cả Khang.
+[SHOT: cận | - | bộ ấm trà men lam trên bàn gỗ, một vết nứt nhỏ trên nắp | bộ ấm trà men lam]
 [REHOOK]
 [DẪN] Nhưng bà Hồng không biết, bộ ấm ấy chính là quà của người mà bà đang cố bám víu suốt mười năm qua.
 [LOOP_OPEN:L2]

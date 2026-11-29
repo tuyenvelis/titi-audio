@@ -5,6 +5,7 @@ Mỗi dòng không rỗng là một tag hoặc một lời nói:
     [NL:TĂNG]
     [DẪN] lời dẫn
     [NỮ:Lan|khóc] lời thoại
+    [SHOT: cận | Lan | Lan quỳ trước cổng sắt dưới mưa, mắt đỏ hoe | chiếc vali cũ]
 """
 from __future__ import annotations
 
@@ -16,10 +17,11 @@ from .util import nfc
 
 CONTROL_TAGS = {
     "PART", "BEAT", "SCENE", "ENV", "NL", "SFX", "NGẮT", "IM_LẶNG",
-    "LOOP_OPEN", "LOOP_CLOSE", "REHOOK", "AD_BREAK", "SHORT_START", "SHORT_END",
+    "LOOP_OPEN", "LOOP_CLOSE", "REHOOK", "AD_BREAK", "SHORT_START", "SHORT_END", "SHOT",
 }
 NEEDS_VALUE = CONTROL_TAGS - {"REHOOK", "AD_BREAK"}
 ENERGIES = {"CAO", "VỪA", "TRẦM", "TĂNG"}
+ANGLES = {"cận": "close", "trung": "medium", "toàn": "wide"}   # góc máy của SHOT → tiếng Anh cho prompt ảnh
 SPEAKERS = {"DẪN", "NAM", "NỮ"}
 
 _TAG = re.compile(r"^\[([A-ZÀ-Ỹ_]+)(?::([^\]]*))?\]\s*$")
@@ -80,6 +82,18 @@ def render_event(e: Event) -> str:
     return f"[{e.kind}:{e.value}]" if e.kind in NEEDS_VALUE else f"[{e.kind}]"
 
 
+def parse_shot(value: str) -> dict:
+    """[SHOT: góc | nhân vật | mô tả | đồ vật] → {angle, chars, desc, props}. Dạng thuần [SHOT: mô tả] cũng nhận
+    (angle rỗng, chars rỗng → dò tên nhân vật trong mô tả ở bước sinh ảnh). Góc: cận / trung / toàn (có thể kèm "cảnh")."""
+    parts = [x.strip() for x in value.split("|")]
+    if len(parts) == 1:
+        return {"angle": "", "chars": [], "desc": parts[0], "props": "", "structured": False}
+    angle = re.sub(r"\s*cảnh$", "", parts[0].lower()).strip()
+    chars = [c.strip() for c in re.split(r"[,;]", parts[1]) if c.strip() and c.strip() not in ("-", "không", "—")] if len(parts) > 1 else []
+    return {"angle": angle, "chars": chars, "desc": parts[2] if len(parts) > 2 else "", "props": parts[3] if len(parts) > 3 else "",
+            "structured": True}
+
+
 def parse(text: str) -> Script:
     s = Script()
     for n, raw in enumerate(nfc(text).splitlines(), 1):
@@ -107,6 +121,12 @@ def parse(text: str) -> Script:
             else:
                 if tag == "NL" and val not in ENERGIES:
                     s.errors.append(ParseError(n, f"Năng lượng phải là {'/'.join(sorted(ENERGIES))}", line))
+                if tag == "SHOT":
+                    sh = parse_shot(val)
+                    if sh["structured"] and sh["angle"] not in ANGLES:
+                        s.errors.append(ParseError(n, f"[SHOT] góc máy phải là {' / '.join(ANGLES)}, dạng [SHOT: cận | Lan | mô tả | đồ vật]", line))
+                    elif not sh["desc"]:
+                        s.errors.append(ParseError(n, "[SHOT] thiếu mô tả khung hình", line))
                 if tag in ("NGẮT", "IM_LẶNG"):
                     try:
                         float(val.replace(",", "."))
