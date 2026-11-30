@@ -83,3 +83,14 @@ negative:
 # Chèn vào prompt dương thumbnail.
 people_en: "Vietnamese people, Southeast Asian facial features, modern Vietnamese fashion"
 context_en: "set in present-day Vietnam"
+
+# Tên nhân vật trùng chữ đầu một từ ghép thường gặp (ở đầu câu được viết hoa): "Bảo vệ", "Hạnh phúc"… → không tính là nhắc tên
+# (lint giới thiệu nhân vật / xưng hô). So khớp chữ thường.
+name_compounds: [hạnh phúc, hạnh kiểm, tâm sự, tâm trạng, tâm lý, tâm huyết, tâm hồn, tâm điểm, phúc đáp, phúc lợi, phúc hậu,
+                 bảo vệ, bảo hiểm, bảo lãnh, bảo đảm, bảo quản, bảo mật, bảo hành, bảo tàng, bảo trì, bảo dưỡng, bảo hộ,
+                 minh bạch, minh chứng, minh họa, khang trang, an toàn, an ninh, an tâm, an ủi, lan can, lan truyền, lan tỏa,
+                 hùng hồn, ngọc ngà, hoa hồng, thanh toán, thanh lý, thanh tra, thanh niên, thành phố, thành công, thành thật,
+                 đức tin, vy vu, linh hoạt, linh tinh, linh cảm, nam giới, quang cảnh, sơn hà, hải quan, hòa giải, hòa bình,
+                 tiến độ, tiến hành, trung thực, trung tâm, phong tỏa, phong bì, mai mối, hà tiện, khải hoàn, dũng cảm, hiếu thảo,
+                 nghĩa vụ, tín dụng, lộc lá, thảo luận, thảo nào, liên lạc, liên tục, liên quan, phương án, phương tiện, kiên nhẫn,
+                 trâm cài, cường độ, hưng thịnh, thắng lợi, quân đội, tuấn tú, nhân viên, nhân viên, đông người]

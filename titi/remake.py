@@ -52,6 +52,10 @@ def _validate_bible(cfg: Config):
             assert c["voice"] in cfg.voice_slots, f"voice '{c['voice']}' không có trong {cfg.voice_slots}"
             assert c.get("archetype") in cfg.archetypes, f"archetype '{c.get('archetype')}' không có trong danh sách"
             assert len(str(c.get("appearance", "")).split()) >= 4, f"nhân vật '{c['key']}' thiếu appearance (tiếng Anh: tuổi, dáng, trang phục chính — cho thumbnail)"
+            assert str(c.get("intro", "")).strip(), f"nhân vật '{c['key']}' thiếu intro (câu giới thiệu: tên + vai + quan hệ với nhân vật chính)"
+            assert str(c.get("role_short", "")).strip(), f"nhân vật '{c['key']}' thiếu role_short (1–4 chữ chỉ vai, có trong intro)"
+        assert isinstance(b.get("money"), dict) and isinstance(b["money"].get("entries", []), list), \
+            "thiếu money (sổ tiền: people, entries, facts — mọi số tiền trong truyện)"
         _vn_bible(b)
         _family_ok(cfg, b)
         beat_ns = {x["n"] for x in b["beats"]}
@@ -87,13 +91,80 @@ def _family_ok(cfg: Config, b: dict) -> None:
 
 
 def kinship_table(b: dict, keys: list[str] | None = None) -> str:
-    """Bảng xưng hô do code tính (R2/R3 phải dùng đúng)."""
+    """Bảng xưng hô do code tính (R2/R3 phải dùng đúng): họ hàng (cây gia phả) + ngoài gia đình (family.ties)."""
     from .kinship import Family
     fam = Family.from_bible(b)
     if fam is None:
         return "(bible chưa có cây gia phả)"
     pov = f"ngôi thứ nhất — người kể là {fam.pov}" if fam.pov else "ngôi thứ ba"
-    return f"Vùng xưng hô: {fam.region}; gọi bố mẹ: {'/'.join(fam.parents_word)}; lời dẫn: {pov}.\n" + fam.table_text(keys)
+    out = f"Vùng xưng hô: {fam.region}; gọi bố mẹ: {'/'.join(fam.parents_word)}; lời dẫn: {pov}.\n" + fam.table_text(keys)
+    tt = fam.ties_text(keys)
+    if tt:
+        out += "\nNgoài gia đình (theo tuổi + quan hệ):\n" + tt
+    return out
+
+
+def bible_problems(cfg: Config, b: dict) -> list[str]:
+    """Lỗi bible tìm bằng code (không LLM): sổ tiền (số học, thu nhập), câu giới thiệu thiếu tên/vai, xưng hô ngoài gia đình chưa khai."""
+    from .kinship import Family
+    from .lint import char_names
+    from .money import check
+    from .util import nfc
+    R = cfg.pipeline.get("rules") or {}
+    errs = check(b, R.get("money") or {}) if isinstance(b.get("money"), dict) else ["thiếu money (sổ tiền)"]
+    names: dict[str, set] = {}
+    for nm, ks in char_names(b).items():
+        for k in ks:
+            names.setdefault(k, set()).add(nm)
+    for c in b.get("characters", []):
+        if not isinstance(c, dict) or c.get("variant_of"):
+            continue
+        intro, rs = nfc(str(c.get("intro") or "")), nfc(str(c.get("role_short") or "")).lower()
+        if not intro:
+            errs.append(f"characters '{c['key']}': thiếu intro")
+            continue
+        if rs and rs not in intro.lower():
+            errs.append(f"characters '{c['key']}': intro phải chứa role_short \"{rs}\"")
+        nm = names.get(c["key"], set()) | {str(c.get("name") or "")}
+        if not any(n and n in intro for n in nm):
+            errs.append(f"characters '{c['key']}': intro phải có tên ({', '.join(sorted(n for n in nm if n))})")
+    fam = Family.from_bible(b)
+    if fam is not None:
+        errs += fam.check_ties([c["key"] for c in b.get("characters", []) if isinstance(c, dict) and not c.get("variant_of")])
+    return errs
+
+
+def intro_table(b: dict, seen_text: str = "") -> str:
+    """Nhân vật chưa xuất hiện trong `seen_text` (các phần/nhịp trước) + câu intro của họ."""
+    from .lint import mentions, name_index
+    idx = name_index(b)
+    seen = {k for _, _, k in mentions(seen_text, idx)} | {e.key for e in parse(seen_text).speech() if e.key} if seen_text else set()
+    rows = [f"- {c['key']} ({c.get('name', '')}, {c.get('role_short') or c.get('role', '')}): \"{c.get('intro', '')}\""
+            for c in b.get("characters", []) if isinstance(c, dict) and not c.get("variant_of") and c["key"] not in seen]
+    return "\n".join(rows) or "(mọi nhân vật đã được giới thiệu ở phần trước)"
+
+
+def money_table(b: dict) -> str:
+    M = b.get("money") or {}
+    if not M:
+        return "(bible chưa có sổ tiền — không tự đặt số tiền)"
+    rows = []
+    for p in M.get("people") or []:
+        from .textnorm import read_int
+        rows.append(f"- {p.get('key')}: {p.get('job', '')}, thu nhập \"{read_int(int(p.get('monthly_income') or 0))}\" mỗi tháng, "
+                    f"tiết kiệm lúc đầu \"{read_int(int(p.get('savings_start') or 0))}\"")
+    for e in M.get("entries") or []:
+        rows.append(f"- [{e.get('id', '')}] nhịp {e.get('beat', '?')}, {e.get('when', '')}: \"{e.get('words', '')}\" — "
+                    f"{e.get('from')} → {e.get('to')}: {e.get('purpose', '')} ({e.get('basis', '')})")
+    for f in M.get("facts") or []:
+        rows.append(f"- (nhắc) nhịp {f.get('beat', '?')}: \"{f.get('words', '')}\" — {f.get('what', '')} ({f.get('basis', '')})")
+    return "\n".join(rows)
+
+
+def sfx_codes_text(cfg: Config) -> str:
+    from .lint import sfx_allowed, sfx_cues
+    cues = sfx_cues(cfg)
+    return ", ".join(f"{c} ({'/'.join(cues[c][:2])})" if cues.get(c) else c for c in sfx_allowed(cfg))
 
 
 def part_keys(b: dict, part: dict) -> list[str]:
@@ -151,14 +222,137 @@ def run_bible(cfg: Config, st: Story) -> dict:
     b["target_minutes"] = tgt
     split_minutes(b, tgt)
     fill_variants(b)
-    write_json(st.p("bible.json"), b)
+    save_bible(cfg, st, b)
+    return b
+
+
+def save_bible(cfg: Config, st: Story, b: dict) -> None:
+    """bible.json + family.md (cây, bảng xưng hô) + money.md (sổ tiền) — xem ở DUYỆT 1."""
     from .kinship import family_md
-    write_text(st.p("family.md"), family_md(b, st.state.get("title", "")))   # xem ở DUYỆT 1
+    from .money import fill_words, money_md
+    fill_words(b)
+    write_json(st.p("bible.json"), b)
+    write_text(st.p("family.md"), family_md(b, st.state.get("title", "")))
+    if isinstance(b.get("money"), dict):
+        write_text(st.p("money.md"), money_md(b, (cfg.pipeline.get("rules") or {}).get("money") or {}))
+
+
+def _issue_lines(issues: list[dict]) -> str:
+    out = []
+    for i in issues:
+        bs = i.get("beats") or ([i.get("beat")] if i.get("beat") is not None else [])
+        q = f" — trích: \"{i['quote']}\"" if i.get("quote") else ""
+        out.append(f"- [{i.get('severity', '')}/{i.get('check', '')}] nhịp {', '.join(map(str, bs)) or '?'}: {i.get('problem')}{q} "
+                   f"→ SỬA: {i.get('fix')}")
+    return "\n".join(out)
+
+
+def _norm_issues(d: dict) -> dict:
+    """Chuẩn hóa issues của vòng kiểm logic: beat/beats là số; pass = không có high."""
+    iss = []
+    for i in d.get("issues") or []:
+        if not isinstance(i, dict):
+            continue
+        sev = str(i.get("severity", "")).lower()
+        i["severity"] = sev if sev in ("high", "medium", "low") else "medium"
+        bs = []
+        for x in (i.get("beats") or []) + ([i.get("beat")] if i.get("beat") is not None else []):
+            try:
+                bs.append(int(x))
+            except (TypeError, ValueError):
+                pass
+        i["beats"] = list(dict.fromkeys(bs))
+        i["beat"] = i["beats"][0] if i["beats"] else None
+        iss.append(i)
+    d["issues"] = iss
+    d["pass"] = not any(i["severity"] == "high" for i in iss)
+    return d
+
+
+def run_logic(cfg: Config, st: Story, b: dict, text: str | None = None, stats: dict | None = None, machine: str = "") -> dict:
+    """Vòng kiểm LOGIC (prompts/r3_logic.md), tách khỏi R3 chấm văn: gieo/trả, mốc thời gian (kể cả "kiếp trước"), tiền, thủ tục
+    Việt Nam, vai, nơi chốn, động cơ, giới thiệu, xưng hô. text=None → kiểm bible (trước R2). Lỗi high chặn DUYỆT 1."""
+    if (cfg.pipeline.get("remake") or {}).get("logic_audit", True) is False:
+        return {"pass": True, "issues": [], "skipped": True}
+    f = st.p("logic_llm.json") if text is not None else st.p("remake", "bible_logic.json")
+    h = sha1(text or "", json.dumps(b, ensure_ascii=False, sort_keys=True))
+    old = read_json(f, default={}) or {}
+    if old.get("_for") == h:
+        log("Kiểm logic: đã có cho bản này, dùng lại")
+        return old
+    if text is not None:
+        mode = "KỊCH BẢN hoàn chỉnh (đối chiếu với bible; báo lỗi theo số [BEAT:n] của kịch bản)"
+        block = f"- Kịch bản đầy đủ (mỗi nhịp mở đầu bằng [BEAT:n]):\n<script>\n{text}\n</script>"
+    else:
+        mode = ("BIBLE — chưa có kịch bản: kiểm kế hoạch (beats[].event theo thứ tự, five_lines, twenty_lines, hook, characters.intro/"
+                "role, family.ties, money). 'beat' = số nhịp trong bible.beats")
+        block = "- (chưa có kịch bản)"
+    prompt = _fill(_tpl("r3_logic"), CHANNEL=cfg.channel["name"], MODE=mode, BIBLE_JSON=json.dumps(b, ensure_ascii=False),
+                   SCRIPT_BLOCK=block, MACHINE_NOTES=machine or "(không)")
+    log("Kiểm logic " + ("kịch bản" if text is not None else "bible") + " …")
+    if stats is not None:
+        stats["llm_calls"] = stats.get("llm_calls", 0) + 1
+    d = llm.complete_json(cfg, prompt, validate=lambda d: (d["issues"], [i["severity"] for i in d["issues"]]), temperature=0.2)
+    d = _norm_issues(d)
+    d["_for"] = h
+    d["script_sha"] = sha1(text) if text is not None else None
+    write_json(f, d)
+    hi = [i for i in d["issues"] if i["severity"] == "high"]
+    log(f"  logic: {len(hi)} lỗi high, {sum(1 for i in d['issues'] if i['severity'] == 'medium')} medium")
+    return d
+
+
+def fix_bible(cfg: Config, st: Story, b: dict, problems: list[str], issues: list[dict], stats: dict | None = None) -> dict | None:
+    """Sửa bible bằng một lần gọi LLM (prompts/r1_bible_fix.md) theo lỗi code + lỗi logic; nhận khi hợp schema và lỗi code không
+    tăng. → bible mới hoặc None."""
+    txt = "\n".join(f"- [máy] {p}" for p in problems)
+    if issues:
+        txt += ("\n" if txt else "") + _issue_lines(issues)
+    prompt = _fill(_tpl("r1_bible_fix"), COMMON=_common(cfg), BIBLE_JSON=json.dumps(b, ensure_ascii=False), ISSUES=txt)
+    log(f"  sửa bible: {len(problems)} lỗi máy, {len(issues)} lỗi logic")
+    if stats is not None:
+        stats["llm_calls"] = stats.get("llm_calls", 0) + 1
+    try:
+        nb = llm.complete_json(cfg, prompt, validate=_validate_bible(cfg))
+    except TitiError as e:
+        log(f"  không sửa được bible: {e}")
+        return None
+    nb["target_minutes"] = b.get("target_minutes")
+    split_minutes(nb, float(b.get("target_minutes") or cfg.pipeline["remake"]["target_minutes"]))
+    fill_variants(nb)
+    from .money import fill_words
+    fill_words(nb)
+    if len(bible_problems(cfg, nb)) > len(problems):
+        log(f"  bible sửa có {len(bible_problems(cfg, nb))} lỗi máy > {len(problems)} — bỏ")
+        return None
+    return nb
+
+
+def review_bible(cfg: Config, st: Story, b: dict, stats: dict | None = None) -> dict:
+    """Trước R2: lỗi code (sổ tiền, intro, ties) + kiểm logic bible bằng LLM → sửa bible (tối đa remake.bible_fix_rounds lần).
+    Lỗi ở kế hoạch sửa ở đây rẻ hơn nhiều so với sửa từng nhịp kịch bản sau này."""
+    rounds = int((cfg.pipeline.get("remake") or {}).get("bible_fix_rounds", 2))
+    hist = []
+    for r in range(rounds + 1):
+        probs = bible_problems(cfg, b)
+        lg = run_logic(cfg, st, b, None, stats, machine="; ".join(probs[:10]))
+        bad = [i for i in lg.get("issues", []) if i["severity"] in ("high", "medium")]
+        hist.append({"round": r, "code_problems": probs, "logic_high": sum(1 for i in bad if i["severity"] == "high"),
+                     "logic_medium": sum(1 for i in bad if i["severity"] == "medium")})
+        log(f"  bible vòng {r}: {len(probs)} lỗi máy, {hist[-1]['logic_high']} logic high, {hist[-1]['logic_medium']} medium")
+        if (not probs and not hist[-1]["logic_high"]) or r == rounds:
+            break
+        nb = fix_bible(cfg, st, b, probs, bad, stats)
+        if nb is None:
+            break
+        b = nb
+        save_bible(cfg, st, b)
+    write_json(st.p("remake", "bible_review.json"), {"rounds": hist})
     return b
 
 
 def _part_prompt(cfg: Config, st: Story, b: dict, part: dict, tail: str, beats: list[int] | None = None, fix_note: str = "",
-                 target: int | None = None) -> str:
+                 target: int | None = None, seen: str = "") -> str:
     spm = cfg.pipeline["tts"]["syllables_per_minute"]
     beat_map = {x["n"]: x for x in b["beats"]}
     prev = [x for p in b["parts"] if p["part"] < part["part"] for n in p["beats"] for x in [beat_map[n]]]
@@ -168,9 +362,9 @@ def _part_prompt(cfg: Config, st: Story, b: dict, part: dict, tail: str, beats: 
         COMMON=_common(cfg), BIBLE_JSON=json.dumps(b, ensure_ascii=False), PART_NUMBER=str(part["part"]),
         BEATS_IN_PART=", ".join(map(str, beats or part["beats"])), FIX_NOTE=fix_note, PREVIOUS_SUMMARY=summary,
         PREVIOUS_TAIL=tail or "(không có)", TARGET_SYLLABLES=str(int(target) if target else int(part.get("target_min", 5) * spm)),
-        ENV_CODES=", ".join(cfg.env_codes), SFX_CODES=", ".join(cfg.fx_codes), SCENE_CODES=", ".join(cfg.scene_codes),
+        SFX_CODES=sfx_codes_text(cfg), SCENE_CODES=", ".join(cfg.scene_codes),
         EMOTIONS=", ".join(cfg.emotions), LABEL=cfg.channel["label"], INDEX_WORDS=read_int(st.index),
-        KINSHIP_TABLE=kinship_table(b, part_keys(b, part)),
+        KINSHIP_TABLE=kinship_table(b, part_keys(b, part)), INTRO_TABLE=intro_table(b, seen), MONEY_TABLE=money_table(b),
     )
 
 
@@ -400,13 +594,18 @@ def _rewrite_beats(cfg: Config, st: Story, b: dict, text: str, notes: dict[int, 
             asks = "\n".join(notes[n] for n in todo if notes.get(n)) if attempt == 0 else \
                 "BẢN VIẾT LẠI TRƯỚC VẪN CÒN LỖI CHẶN (xem LỖI CHẶN ở trên — đó là lỗi của bản hiện tại). Sửa đúng các dòng đó."
             note = ("\n\nCHỈ VIẾT LẠI các nhịp " + ", ".join(map(str, todo)) + " (mỗi nhịp mở đầu bằng [BEAT:n]). Sửa TỐI THIỂU trên bản "
-                    "hiện tại: đổi đúng các dòng có lỗi / được yêu cầu, giữ nguyên các dòng khác và mọi tag bắt buộc.\n"
+                    "hiện tại: đổi đúng các dòng có lỗi / được yêu cầu, giữ nguyên các dòng khác và mọi tag bắt buộc. Yêu cầu sửa "
+                    "LOGIC (gieo/trả, tiền, thủ tục, mốc thời gian, vai) mà khác sự kiện trong bible thì làm theo yêu cầu sửa; "
+                    "có thể thêm 1–3 câu ngắn để gieo/giải thích.\n"
                     + ctx + ("\n\nYÊU CẦU SỬA:\n" + asks if asks else ""))
             # ngân sách = độ dài hiện tại của các nhịp viết lại (rút gọn: độ dài đích) — không phình theo ngân sách cả phần
             cur = {n: speech_syllables(body) for n, body in beat_blocks(text) if n in todo}
             target = sum((targets or {}).get(n, cur.get(n, 0)) for n in todo) or None
             stats["llm_calls"] = stats.get("llm_calls", 0) + 1
-            new = salvage(_clean(llm.complete(cfg, _part_prompt(cfg, st, b, part, "", beats=todo, fix_note=note, target=target))))
+            first = min(_beat_starts(text).get(n, 10 ** 9) for n in todo)
+            seen = "\n".join(text.splitlines()[:max(0, first - 1)])
+            new = salvage(_clean(llm.complete(cfg, _part_prompt(cfg, st, b, part, "", beats=todo, fix_note=note, target=target,
+                                                                 seen=seen))))
             bad = parse(new).errors
             if bad:
                 log(f"  bản viết lại sai cú pháp ({bad[0].message}: {bad[0].line[:60]}) — giữ bản cũ")
@@ -517,12 +716,13 @@ def run_write(cfg: Config, st: Story, b: dict) -> str:
             continue
         tail = "\n".join(out.strip().splitlines()[-15:])
         log(f"R2 · phần {part['part']}/{len(b['parts'])} (nhịp {part['beats'][0]}–{part['beats'][-1]}) …")
-        txt = _clean(llm.complete(cfg, _part_prompt(cfg, st, b, part, tail)))
+        pp = _part_prompt(cfg, st, b, part, tail, seen=out)
+        txt = _clean(llm.complete(cfg, pp))
         sc = parse(txt)
         if sc.errors:  # sai cú pháp: gọi lại 1 lần kèm lỗi
             errs = "; ".join(f"dòng {e.lineno}: {e.message}" for e in sc.errors[:10])
             log(f"  sai cú pháp ({len(sc.errors)}), viết lại phần này")
-            txt = _clean(llm.complete(cfg, _part_prompt(cfg, st, b, part, tail) + f"\n\nBẢN TRƯỚC SAI CÚ PHÁP: {errs}"))
+            txt = _clean(llm.complete(cfg, pp + f"\n\nBẢN TRƯỚC SAI CÚ PHÁP: {errs}"))
         budget = part_budget(cfg, part)
         n = speech_syllables(txt)
         if budget and cfg.pipeline["remake"].get("part_rewrite", True) and abs(n / budget - 1) > PART_TOL:   # ngoài ngân sách ±15%: viết lại 1 lần kèm số đo
@@ -531,7 +731,7 @@ def run_write(cfg: Config, st: Story, b: dict) -> str:
                    f"{int(budget * (1 - PART_TOL))}–{int(budget * (1 + PART_TOL))}). "
                    + ("Viết GỌN lại: bớt lời dẫn thừa, gộp câu, giữ sự kiện và thoại then chốt." if n > budget
                       else "Viết ĐẦY ĐỦ hơn: thêm hành động, chi tiết, thoại cho các nhịp, không thêm sự kiện mới."))
-            txt2 = _clean(llm.complete(cfg, _part_prompt(cfg, st, b, part, tail) + fix))
+            txt2 = _clean(llm.complete(cfg, pp + fix))
             if not parse(txt2).errors and abs(speech_syllables(txt2) / budget - 1) < abs(n / budget - 1):
                 txt = txt2
         write_text(f, txt)   # lưu ngay: hết hạn mức ở phần sau thì phần này không mất
@@ -566,6 +766,7 @@ def run_qa(cfg: Config, st: Story, b: dict, script_text: str) -> tuple[dict, dic
         return rep.to_dict(), read_json(st.p("qa_llm.json"))
     log("R3 · QA …")
     qa = llm.complete_json(cfg, prompt, validate=lambda d: (d["pass"], d["issues"], d["title_options"]), temperature=0.3)
+    qa["script_sha"] = sha1(script_text)    # lint.gate_errors: lỗi chặn của R3 chỉ tính trên đúng bản này
     write_json(st.p("qa_llm.json"), qa)
     write_json(st.p("remake", "progress.json"), {**prog, "qa_for": h})
     return rep.to_dict(), qa
@@ -582,6 +783,12 @@ LINT_HINT = {
 LINT_HINT.update({
     "vòng_lặp": "giữ đúng LOOP_OPEN/LOOP_CLOSE của nhịp; chỉ đóng vòng đang mở, mỗi vòng mở một lần",
     "nhắc_kênh": "một câu [DẪN] ngắn nhắc tên kênh gần [AD_BREAK] đầu",
+    "giới_thiệu": "lần đầu người này được nhắc/lên tiếng: câu đó hoặc câu [DẪN] ngay trước nói tên + vai/quan hệ (dùng câu intro trong bible)",
+    "tiền": "chỉ dùng số tiền có trong bible.money (đúng chữ), không bịa/cộng ra số mới",
+    "xưng_hô": "xưng hô ngoài gia đình theo bảng (tuổi + quan hệ); lời dẫn ngôi thứ nhất gọi tên hoặc '<đại từ> ấy' đúng bảng, "
+               "không dùng 'Anh/Chị/Em' trần",
+    "sfx_nghĩa": "SFX chỉ khi câu liền kề kể đúng việc phát ra âm đó; không thì bỏ SFX",
+    "mã_env": "không dùng [ENV]",
 })
 
 
@@ -616,7 +823,7 @@ def fix_family(cfg: Config, st: Story, b: dict, errors: list[str], stats: dict |
 
 
 def run_fix(cfg: Config, st: Story, b: dict, script_text: str, qa: dict, lint_rep: dict | None = None,
-            stats: dict | None = None) -> str:
+            stats: dict | None = None, logic: dict | None = None) -> str:
     """Một vòng sửa: tự sửa tất định → cây gia phả (nếu lỗi) → thời lượng (rút gọn / viết đầy) → viết lại các nhịp QA đánh dấu +
     MỌI nhịp còn lỗi chặn (kèm lỗi chính xác, vòng lặp, tag bắt buộc, bảng xưng hô); nhịp còn lỗi được gọi lại kèm lỗi mới nhất.
     Không nhận bản viết lại nào làm tăng lỗi chặn. `lint_rep` cũ chỉ để tương thích — lỗi luôn đo lại trên bản hiện tại."""
@@ -638,6 +845,14 @@ def run_fix(cfg: Config, st: Story, b: dict, script_text: str, qa: dict, lint_re
             notes.setdefault(i["beat"], []).append(f"- nhịp {i.get('beat')}: {i.get('problem')} → {i.get('fix')}")
     for n in qa_beats:
         notes.setdefault(n, [])
+    known = {x["n"] for x in b.get("beats", [])}
+    for i in (logic or {}).get("issues", []):     # lỗi logic high: nhịp được chỉ (gieo + dùng) đều viết lại, kèm trích dẫn
+        if i.get("severity") != "high":
+            continue
+        q = f" (trích: \"{i['quote']}\")" if i.get("quote") else ""
+        for n in i.get("beats") or ([i["beat"]] if i.get("beat") is not None else []):
+            if n in known:
+                notes.setdefault(n, []).append(f"- nhịp {n} — LOGIC/{i.get('check')}: {i.get('problem')}{q} → {i.get('fix')}")
     lint_beats = beat_errors(text, errs)
     for n in lint_beats:
         notes.setdefault(n, [])              # lỗi chính xác nằm trong ngữ cảnh nhịp (beat_context)
@@ -690,9 +905,24 @@ def remake(cfg: Config, st: Story, *, from_step: str = "auto") -> dict:
                                 f"Chạy lại {when} bằng `titi remake {st.index}` (đi tiếp từ chỗ dừng).", e.reset_at) from None
 
 
+def blocking_count(cfg: Config, lint_rep: dict, qa: dict, logic: dict) -> dict:
+    """Lỗi chặn của một bản kịch bản: lint (error) + logic high + R3 high ở nhân quả/nhân vật khi R3 chưa đạt."""
+    from .lint import logic_blocking_issues, qa_blocking_issues
+    le = sum(1 for i in lint_rep.get("issues", []) if i["level"] == "error")
+    lh = len(logic_blocking_issues(logic))
+    qb = len(qa_blocking_issues(cfg, qa))
+    return {"lint_errors": le, "logic_high": lh, "qa_block": qb, "blocking": le + lh + qb}
+
+
 def _remake(cfg: Config, st: Story, from_step: str) -> dict:
     reset_from(st, from_step)
+    calls0: dict = {}
     b = st.bible() if st.p("bible.json").exists() else run_bible(cfg, st)
+    prog = read_json(st.p("remake", "progress.json"), default={}) or {}
+    started = st.p("remake").exists() and any(st.p("remake").glob("part_*.txt"))
+    if not prog.get("bible_reviewed") and not prog.get("write_done") and not started:
+        b = review_bible(cfg, st, b, calls0)     # sổ tiền / intro / ties / logic kế hoạch — sửa trên bible trước khi viết
+        write_json(st.p("remake", "progress.json"), {**prog, "bible_reviewed": True})
     prog = read_json(st.p("remake", "progress.json"), default={}) or {}
     text = read_text(st.p("script.txt")) if st.p("script.txt").exists() and prog.get("write_done") else run_write(cfg, st, b)
     write_json(st.p("remake", "progress.json"), {**(read_json(st.p("remake", "progress.json"), default={}) or {}), "write_done": True})
@@ -706,34 +936,54 @@ def _remake(cfg: Config, st: Story, from_step: str) -> dict:
         text = new
         write_text(st.p("script.txt"), text)
     lint_rep, qa = run_qa(cfg, st, b, text)
-    rounds = [{"round": 0, "lint_errors": sum(1 for i in lint_rep["issues"] if i["level"] == "error"),
-               "rules": _rule_count(lint_rep), "qa_pass": bool(qa.get("pass")), "minutes": round(estimate_minutes(cfg, text), 2)}]
+    logic = run_logic(cfg, st, b, text, calls0)
+    bc = blocking_count(cfg, lint_rep, qa, logic)
+    rounds = [{"round": 0, **bc, "rules": _rule_count(lint_rep), "qa_pass": bool(qa.get("pass")),
+               "minutes": round(estimate_minutes(cfg, text), 2), "llm_calls_before": calls0.get("llm_calls", 0)}]
+    best = {"score": (bc["blocking"], bc["lint_errors"]), "text": text, "lint": lint_rep, "qa": qa, "logic": logic, "round": 0}
     for rnd in range(int(cfg.pipeline["remake"]["max_fix_rounds"])):
-        if qa.get("pass") and lint_rep["ok"]:
+        if qa.get("pass") and lint_rep["ok"] and logic.get("pass", True):
             break
         log(f"Vòng sửa {rnd + 1} …")
         stats: dict = {}
-        text = run_fix(cfg, st, b, text, qa, lint_rep, stats=stats)
+        text = run_fix(cfg, st, b, text, qa, lint_rep, stats=stats, logic=logic)
         write_text(st.p("script.txt"), text)
         lint_rep, qa = run_qa(cfg, st, b, text)
-        rounds.append({"round": rnd + 1, "lint_errors": sum(1 for i in lint_rep["issues"] if i["level"] == "error"),
-                       "rules": _rule_count(lint_rep), "qa_pass": bool(qa.get("pass")),
+        logic = run_logic(cfg, st, b, text)
+        stats["llm_calls"] = stats.get("llm_calls", 0) + 2      # R3 + kiểm logic của vòng
+        bc = blocking_count(cfg, lint_rep, qa, logic)
+        rounds.append({"round": rnd + 1, **bc, "rules": _rule_count(lint_rep), "qa_pass": bool(qa.get("pass")),
                        "minutes": round(estimate_minutes(cfg, text), 2), **stats})
-        log(f"  sau vòng {rnd + 1}: {rounds[-1]['lint_errors']} lỗi chặn {rounds[-1]['rules'] or ''}, QA "
-            f"{'đạt' if qa.get('pass') else 'chưa đạt'}, {stats.get('llm_calls', 0)} lần gọi LLM sửa")
-    write_json(st.p("remake", "fix_log.json"), {"rounds": rounds})
+        log(f"  sau vòng {rnd + 1}: {bc['lint_errors']} lỗi lint {rounds[-1]['rules'] or ''}, {bc['logic_high']} lỗi logic high, "
+            f"{bc['qa_block']} lỗi R3 chặn, QA {'đạt' if qa.get('pass') else 'chưa đạt'}, {stats.get('llm_calls', 0)} lần gọi LLM")
+        sc = (bc["blocking"], bc["lint_errors"])
+        if sc <= best["score"]:   # chỉ nhận vòng không tệ hơn (tổng lỗi chặn) — vòng tệ hơn thì giữ bản tốt nhất làm gốc
+            best = {"score": sc, "text": text, "lint": lint_rep, "qa": qa, "logic": logic, "round": rnd + 1}
+        else:
+            log(f"  vòng {rnd + 1} tệ hơn vòng {best['round']} ({sc[0]} > {best['score'][0]} lỗi chặn) — quay về bản vòng {best['round']}")
+            text, lint_rep, qa, logic = best["text"], best["lint"], best["qa"], best["logic"]
+            rounds[-1]["reverted_to"] = best["round"]
+    if text != best["text"] or rounds[-1].get("reverted_to") is not None:
+        text, lint_rep, qa, logic = best["text"], best["lint"], best["qa"], best["logic"]
+    write_text(st.p("script.txt"), text)
+    write_json(st.p("lint.json"), lint_rep)
+    write_json(st.p("qa_llm.json"), qa)
+    write_json(st.p("logic_llm.json"), logic)
+    write_json(st.p("remake", "fix_log.json"), {"rounds": rounds, "final_round": best["round"]})
     write_json(st.p("seo_draft.json"), {k: qa.get(k) for k in ("summary", "description_line1", "title_options", "thumbnail_text_options", "thumbnail_scene", "chapters", "shorts", "hashtags")})
     Registry(cfg).set(st.index, motifs=b.get("motif_tags", []), title_seed=b.get("title_seed", ""))
-    passed = bool(qa.get("pass")) and lint_rep["ok"]
-    errs = [i for i in lint_rep.get("issues", []) if i["level"] == "error"]
+    from .lint import Issue, format_errors, llm_blocking
+    errs = [Issue(**i) for i in lint_rep.get("issues", []) if i["level"] == "error"] + llm_blocking(cfg, st, text)
+    passed = bool(qa.get("pass")) and lint_rep["ok"] and logic.get("pass", True)
     st.mark("remake", pass_=passed, scores=qa.get("scores"), lint_errors=len(errs),
             minutes=round(estimate_minutes(cfg, text), 1), target_minutes=b.get("target_minutes"))
     st.state["steps"]["gate1"] = {"status": "pending", **({"blocked": True} if errs else {})}
     st.save()
     if errs:
-        from .lint import Issue, format_errors
-        log(f"⛔ Còn {len(errs)} lỗi chặn của lint sau {cfg.pipeline['remake']['max_fix_rounds']} vòng sửa — dừng ở DUYỆT 1, "
-            "không sang voice cho tới khi sửa hết:\n" + format_errors([Issue(**i) for i in errs]))
+        log(f"⛔ Còn {len(errs)} lỗi chặn (lint + logic + R3) sau {cfg.pipeline['remake']['max_fix_rounds']} vòng sửa — dừng ở DUYỆT 1, "
+            "không sang voice cho tới khi sửa hết:\n" + format_errors(errs))
     elif not passed:
-        log("⚠ Chưa đạt sau các vòng sửa — xem qa_llm.json và lint.json trước khi duyệt.")
+        log("⚠ Chưa đạt sau các vòng sửa — xem qa_llm.json, logic_llm.json và lint.json trước khi duyệt.")
     return qa
+
+

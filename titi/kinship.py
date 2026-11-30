@@ -31,6 +31,186 @@ def _sex(v) -> str:
     return "nữ" if s.startswith(("nữ", "nu", "f", "w")) else "nam"
 
 
+# ---------------- xưng hô ngoài gia đình (family.ties) ----------------
+# family.ties = [{"a": "Vy", "b": "Khang", "quan_he": ["đồng_nghiệp"]},
+#                {"a": "Khải_Minh", "b": "Vy", "quan_he": ["cấp_trên", "người_yêu", "đối_đầu"]},
+#                {"a": "Vy", "b": "Hạnh", "quan_he": ["lạ"], "a_goi_b": ["chị"], "a_xung": ["em"]}]   # a_goi_b/a_xung/b_goi_a/b_xung: ghi đè
+# quan_he (một hoặc nhiều — nhiều = các giai đoạn/ngữ cảnh khác nhau, lint cho phép hợp các bộ):
+#   thân            bạn thân/người nhà không ruột thịt: theo tuổi (anh/chị ↔ em; hơn ≥ 18 tuổi: chú/cô ↔ cháu)
+#   đồng_nghiệp     đồng nghiệp ngang cấp/đồng minh ở công sở: theo tuổi, KHÔNG xưng "tôi"
+#   cấp_trên        a là cấp trên của b (b → a tự suy là cấp_dưới): như theo tuổi + được xưng "tôi" (họp, văn bản)
+#   người_yêu       người yêu/vợ chồng sắp cưới: nam "anh" ↔ nữ "em"
+#   đối_đầu         đối địch/trang trọng lạnh lùng: xưng "tôi", gọi "anh"/"cô" (hơn ≥ 18 tuổi: "ông"/"bà")
+#   lạ              người lạ/khách/đối tác, lịch sự: theo tuổi + được xưng "tôi"
+TIE_KINDS = ("thân", "đồng_nghiệp", "cấp_trên", "cấp_dưới", "người_yêu", "đối_đầu", "lạ")
+ADDRESS_WORDS = ("tôi", "tao", "tớ", "mày", "em", "anh", "chị", "cô", "cậu", "chú", "bác", "ông", "bà", "cháu")
+ELDER_GAP, OLD_GAP = 18, 40
+
+
+def _norm_kind(k) -> str:
+    s = nfc(str(k or "")).strip().lower().replace(" ", "_")
+    alias = {"đồng_nghiệp_thân": "đồng_nghiệp", "bạn": "thân", "bạn_bè": "thân", "sếp": "cấp_trên", "cấp_trên_của": "cấp_trên",
+             "nhân_viên": "cấp_dưới", "vợ_chồng": "người_yêu", "hôn_phu": "người_yêu", "hôn_thê": "người_yêu", "thù": "đối_đầu",
+             "đối_thủ": "đối_đầu", "trang_trọng": "đối_đầu", "khách": "lạ", "đối_tác": "lạ"}
+    return alias.get(s, s)
+
+
+def _ties(self) -> dict:
+    """(a, b) → {"kinds": [...], "calls": [...]|None, "self": [...]|None} theo hướng a nói với b."""
+    out: dict = {}
+    for t in self.raw_ties:
+        a, b = self.key(str(t.get("a") or "")), self.key(str(t.get("b") or ""))
+        if not a or not b:
+            continue
+        ks = t.get("quan_he") or t.get("kinds") or []
+        ks = [_norm_kind(k) for k in (ks if isinstance(ks, list) else [ks])]
+        inv = [{"cấp_trên": "cấp_dưới", "cấp_dưới": "cấp_trên"}.get(k, k) for k in ks]
+
+        def lst(v):
+            if not v:
+                return None
+            return [nfc(str(x)).strip().lower() for x in (v if isinstance(v, list) else str(v).split("/")) if str(x).strip()]
+
+        out.setdefault((a, b), {"kinds": [], "calls": None, "self": None})["kinds"] += ks
+        out.setdefault((b, a), {"kinds": [], "calls": None, "self": None})["kinds"] += inv
+        if lst(t.get("a_goi_b")):
+            out[(a, b)]["calls"] = lst(t.get("a_goi_b"))
+        if lst(t.get("a_xung")):
+            out[(a, b)]["self"] = lst(t.get("a_xung"))
+        if lst(t.get("b_goi_a")):
+            out[(b, a)]["calls"] = lst(t.get("b_goi_a"))
+        if lst(t.get("b_xung")):
+            out[(b, a)]["self"] = lst(t.get("b_xung"))
+    return out
+
+
+def _age_terms(self, x: str, y: str) -> tuple[set, set]:
+    """X gọi Y / X xưng theo tuổi (ngoài gia đình)."""
+    P = self.persons
+    ax, ay = P.get(x, {}).get("age"), P.get(y, {}).get("age")
+    my, mx = self.male(y), self.male(x)
+    if ax is None or ay is None:
+        return {"anh" if my else "chị", "em"}, {"em", "anh" if mx else "chị"}
+    g = ay - ax
+    if g >= OLD_GAP:
+        return {"ông" if my else "bà"}, {"cháu"}
+    if g >= ELDER_GAP:
+        return ({"chú", "bác"} if my else {"cô"}), {"cháu"}
+    if g > 0:
+        return {"anh" if my else "chị"}, {"em"}
+    if g == 0:
+        return {"anh" if my else "chị", "em"}, {"em", "anh" if mx else "chị"}
+    if -g >= OLD_GAP:
+        return {"cháu"}, {"ông" if mx else "bà"}
+    if -g >= ELDER_GAP:
+        return {"cháu"}, ({"chú", "bác"} if mx else {"cô"})
+    return {"em"}, {"anh" if mx else "chị"}
+
+
+def _address(self, x: str, y: str) -> dict | None:
+    """Xưng hô X → Y khi KHÔNG là họ hàng trong cây, theo family.ties. None = chưa khai.
+    → {"kinds", "calls": [X gọi Y], "self": [X xưng], "narr": [đại từ lời dẫn của X (ngôi thứ nhất) nhắc Y]}"""
+    x, y = self.key(x), self.key(y)
+    t = self.tie_map.get((x, y))
+    if not t or x == y:
+        return None
+    calls, me = set(), set()
+    ac, am = _age_terms(self, x, y)
+    P = self.persons
+    ax, ay = P.get(x, {}).get("age"), P.get(y, {}).get("age")
+    gap = (ay - ax) if ax is not None and ay is not None else 0
+    my = self.male(y)
+    for k in t["kinds"] or ["thân"]:
+        if k in ("thân", "đồng_nghiệp"):
+            calls |= ac
+            me |= am
+        elif k == "lạ":
+            calls |= ac
+            me |= am | {"tôi"}
+        elif k == "cấp_trên":
+            calls |= ac | ({"cô"} if not my else set())
+            me |= am | {"tôi"}
+        elif k == "cấp_dưới":
+            calls |= ac | ({"anh" if my else "chị"} if gap > -ELDER_GAP else set())
+            me |= am | {"tôi"}
+        elif k == "người_yêu":
+            if self.male(x) != my:
+                calls |= {"em"} if my is False else {"anh"}
+                me |= {"anh"} if self.male(x) else {"em"}
+            else:
+                calls |= ac
+                me |= am
+        elif k == "đối_đầu":
+            me |= {"tôi"}
+            if gap >= ELDER_GAP:
+                calls |= {"ông"} if my else {"bà"}
+            elif my:
+                calls |= {"anh"}
+            else:
+                calls |= {"cô"} | ({"chị"} if gap > 5 else set())
+    if t.get("calls"):
+        calls = set(t["calls"])
+    if t.get("self"):
+        me = set(t["self"])
+    narr = set()
+    for c in calls:
+        if c == "em" or c == "cháu":
+            narr |= {"cậu" if my else "cô", "em", "nó"}
+        elif c in ("anh", "chị", "cô", "cậu", "ông", "bà", "chú", "bác"):
+            narr.add(c)
+    if "đối_đầu" in t["kinds"]:
+        narr |= {"hắn", "gã"} if my else set()
+    order = list(ADDRESS_WORDS)
+    srt = lambda s: sorted(s, key=lambda w: order.index(w) if w in order else 99)   # noqa: E731
+    n_order = ["cậu", "cô", "anh", "chị", "ông", "bà", "chú", "bác", "em", "nó", "hắn", "gã"]
+    narr_s = sorted(narr, key=lambda w: n_order.index(w) if w in n_order else 99)
+    return {"kinds": list(dict.fromkeys(t["kinds"])), "calls": srt(calls), "self": srt(me), "narr": narr_s}
+
+
+def _check_ties(self, chars: list | None = None, speakers: list | None = None) -> list[str]:
+    """Lỗi khai xưng hô ngoài gia đình: key lạ, quan_he lạ, người kể ngôi thứ nhất chưa khai quan hệ với nhân vật ngoài họ hàng."""
+    err = []
+    for t in self.raw_ties:
+        for side in ("a", "b"):
+            k = self.key(str(t.get(side) or ""))
+            if k not in self.persons:
+                err.append(f"family.ties: '{t.get(side)}' không có trong family.persons")
+        ks = t.get("quan_he") or []
+        for q in (ks if isinstance(ks, list) else [ks]):
+            if _norm_kind(q) not in TIE_KINDS:
+                err.append(f"family.ties {t.get('a')}–{t.get('b')}: quan_he '{q}' không hợp lệ ({', '.join(TIE_KINDS)})")
+    if self.pov and self.pov in self.persons:
+        for c in chars or []:
+            c = self.key(c)
+            if c == self.pov or c not in self.persons or self.relation(self.pov, c):
+                continue
+            if (self.pov, c) not in self.tie_map:
+                err.append(f"family.ties: thiếu quan hệ xưng hô giữa người kể '{self.pov}' và '{c}' (quan_he: {', '.join(TIE_KINDS)})")
+    return err
+
+
+def _ties_text(self, keys: list[str] | None = None) -> str:
+    ks = [self.key(k) for k in (keys or list(self.persons))]
+    ks = [k for k in dict.fromkeys(ks) if k in self.persons]
+    rows = []
+    for i, x in enumerate(ks):
+        for y in ks[i + 1:]:
+            if self.relation(x, y):
+                continue
+            a, b = self.address(x, y), self.address(y, x)
+            if not a or not b:
+                continue
+            s = (f"- {x} ↔ {y} ({', '.join(a['kinds'])}): {x} gọi {y} \"{'/'.join(a['calls'])}\", xưng \"{'/'.join(a['self'])}\"; "
+                 f"{y} gọi {x} \"{'/'.join(b['calls'])}\", xưng \"{'/'.join(b['self'])}\"")
+            for p, q, r in ((x, y, a), (y, x, b)):
+                if self.pov == p and r["narr"]:
+                    s += (f"; lời dẫn (ngôi thứ nhất, {p}) nhắc {q}: tên \"{self.persons[q]['given']}\" hoặc "
+                          + "/".join(f"\"{n} ấy\"" if n not in ("hắn", "gã", "nó") else f"\"{n}\"" for n in r["narr"]))
+            rows.append(s)
+    return "\n".join(rows)
+
+
+
 @dataclass
 class Rel:
     label: str          # quan hệ: "bác trai", "mẹ chồng", "anh họ (con chú bác)"…
@@ -53,6 +233,12 @@ class Family:
     double: set = field(default_factory=set)
     alias: dict = field(default_factory=dict)   # key biến thể → key trong cây
     errors: list = field(default_factory=list)  # lỗi cấu trúc khi dựng
+    raw_ties: list = field(default_factory=list)   # family.ties (xưng hô ngoài gia đình)
+    tie_map: dict = field(default_factory=dict)    # (a, b) → {kinds, calls, self}
+
+    address = _address
+    check_ties = _check_ties
+    ties_text = _ties_text
 
     # ---------- dựng ----------
     @classmethod
@@ -112,6 +298,8 @@ class Family:
         for pair in fam.get("quan_he_kep") or []:
             if len(pair) == 2:
                 f.double.add((pair[0], pair[1]))
+        f.raw_ties = [t for t in fam.get("ties") or [] if isinstance(t, dict)]
+        f.tie_map = _ties(f)
         return f
 
     def key(self, k: str) -> str:
@@ -479,6 +667,9 @@ class Family:
 _PRONOUN_LIKE = {"anh", "em", "chị", "cô", "bé", "con", "út"}
 
 
+
+
+
 def _age(p: dict):
     for k in ("tuoi", "tuổi", "age"):
         if p.get(k) not in (None, ""):
@@ -515,5 +706,9 @@ def family_md(b: dict, title: str = "") -> str:
            "| X | Y | Y là … của X | X gọi Y | X xưng | Y gọi X | Bên |", "|---|---|---|---|---|---|---|"]
     for r in f.table():
         out.append(f"| {r['x']} | {r['y']} | {r['label']} | {r['x_calls_y']} | {r['x_self']} | {r['y_calls_x']} | {r['side']} |")
+    tt = f.ties_text()
+    if tt:
+        out += ["", "## Xưng hô ngoài gia đình (family.ties — code tính theo tuổi + quan hệ; lint chặn khi lệch)", "", tt]
+    errs = errs + f.check_ties([c["key"] for c in b.get("characters", []) if isinstance(c, dict) and not c.get("variant_of")])
     out += ["", "## Kiểm cây", ""] + ([f"- ⛔ {e}" for e in errs] or ["- Đạt"])
     return "\n".join(out) + "\n"

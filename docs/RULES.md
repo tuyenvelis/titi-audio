@@ -22,7 +22,12 @@ Số ngưỡng nằm ở `config/pipeline.yaml` mục `rules`, đổi ở đó c
 | Tối đa 2 nam + 2 nữ thoại nhiều | R1 |
 | Việt hóa 100% (tên theo thế hệ, bối cảnh, tiền, phong tục, xưng hô) | R3 |
 | Kết: gọi lại hook → đóng L0 → bài học ≤ 3 câu → câu hỏi bình luận → "Đây là Ti Ti Audio, truyện số N." | lint (câu nhãn) + R3 |
-| SFX tối đa ~1 cái / 20–30 s, không minh họa từng chữ | lint (≥ 15 s) |
+| Không [ENV] (không âm nền); [SFX] chỉ âm THẬT trong cảnh (cửa, gõ cửa, mưa, sấm, xe, điện thoại, bước chân, ly vỡ…), câu liền trước/sau phải kể đúng việc đó; không nốt nhấn/boom/whoosh/nhịp tim; thưa | lint (lỗi chặn: `[ENV]`, mã ngoài `rules.sfx_allowed`, SFX không có việc trong câu liền kề → autofix xóa dòng) |
+| Lần ĐẦU một nhân vật được nhắc tên hoặc lên tiếng: lời dẫn ở câu đó hoặc câu ngay trước nói tên + vai/quan hệ với nhân vật chính (`characters[].intro`, `role_short`); người kể ngôi thứ nhất tự giới thiệu trước lần đầu bị gọi tên; mỗi người một vai | R1 (schema) + lint (lỗi chặn `giới_thiệu`, autofix chèn câu intro) + kiểm logic |
+| Sổ tiền `bible.money` (thu nhập tháng, tiết kiệm, mọi khoản chuyển theo thời gian, số được nhắc): số dư không âm, tiết kiệm ≤ `rules.money.max_savings_months` tháng lương (hơn thì có lý do), chữ = số; mọi số tiền trong kịch bản phải có trong sổ | R1 + lint (lỗi chặn `sổ_tiền`, `tiền`) → `money.md` ở DUYỆT 1 |
+| Xưng hô ngoài gia đình: `family.ties` (thân, đồng_nghiệp, cấp_trên, người_yêu, đối_đầu, lạ) → code tính anh/chị/em/tôi/cô theo tuổi; đồng nghiệp/thân không xưng "tôi"; lời dẫn ngôi thứ nhất không mở câu bằng "Anh/Chị/Em" trần và nhắc người khác bằng tên hoặc "<x> ấy" đúng bảng | R1 + lint (lỗi chặn `xưng_hô`, autofix khi chỉ một cách đúng) |
+| Logic (kiểm riêng, `prompts/r3_logic.md`): gieo trước khi dùng và đã gieo thì phải trả; mốc thời gian ("kiếp trước" chỉ cho chuyện sau mốc tái sinh ở đời cũ); tiền đúng và thật; thủ tục Việt Nam (công ty không tự phong tỏa tài khoản, đòi bồi thường phải kiện ra tòa…); vai, nơi chốn, động cơ nhất quán; không cứu nguy kiểu từ trên trời rơi xuống | kiểm logic bible trước R2 (sửa bible) + kiểm logic kịch bản mỗi vòng sửa; lỗi high = lỗi chặn DUYỆT 1 |
+| R3 chưa đạt mà có lỗi high ở `causality`/`characters` (`remake.qa_blocking_checks`) | lỗi chặn DUYỆT 1 |
 | AD_BREAK ở điểm chuyển cảnh, cách nhau ≥ 6 phút | lint |
 | Bible: mỗi nhân vật có `appearance` ngắn (tiếng Anh: tuổi, vóc dáng, trang phục chính — chỉ để vẽ thumbnail), Việt Nam hiện đại (không từ cấm `config/vn_guard.yaml`) | R1 (kiểm schema) + lint |
 | Bible liệt kê MỌI nhân vật có thoại hoặc được kể tới như một người cụ thể | R1 + lint (nhân vật lạ = lỗi chặn) |
@@ -31,7 +36,7 @@ Số ngưỡng nằm ở `config/pipeline.yaml` mục `rules`, đổi ở đó c
 | Cây đúng: mỗi người 1 bố 1 mẹ, không vòng tổ tiên, vợ giữ họ khai sinh, con theo họ bố, bố mẹ hơn con ≥ 16, ông bà hơn cháu ≥ 36, vợ chồng chênh > 15 phải có lý do, thứ nhất quán, không vừa nội vừa ngoại, không ai ngoài cây | R1 + lint (lỗi chặn, `rules.kinship`) |
 | Danh xưng đúng bảng xưng hô (cậu ≠ chú, mợ ≠ thiếm, dì ≠ cô, bác/chú theo tuổi so với bố); câu có danh xưng không kèm tên phải ghi người nghe `[NỮ:Lan\|khóc @bà_Hồng]`; lời dẫn ngôi thứ ba không dùng danh xưng trần | lint (lỗi chặn) + R3 |
 | Anh chị em ruột phải rõ ai lớn hơn (tuổi khác nhau, hoặc cùng tuổi thì khai `thu` cho cả nhà) để xưng anh/chị/em đúng | R1 + lint (lỗi chặn) |
-| Vòng sửa (tối đa 3) xử lý mọi lỗi chặn của lint: sửa tất định trước (`titi/autofix.py`), chỉ gọi LLM cho phần còn lại, kèm lỗi chính xác + vòng lặp + tag bắt buộc + bảng xưng hô của nhịp; bản viết lại làm TĂNG lỗi chặn thì bỏ; còn lỗi chặn → dừng ở DUYỆT 1, `titi approve N 1` / `titi run` không cho đi tiếp | remake + cli |
+| Vòng sửa (tối đa 3) xử lý mọi lỗi chặn của lint + lỗi logic high + lỗi R3 chặn: sửa tất định trước (`titi/autofix.py`), chỉ gọi LLM cho phần còn lại, kèm lỗi chính xác + vòng lặp + tag bắt buộc + bảng xưng hô của nhịp; bản viết lại nhịp làm TĂNG lỗi chặn thì bỏ; cả vòng làm tăng tổng lỗi chặn thì quay về bản tốt nhất; còn lỗi chặn → dừng ở DUYỆT 1, `titi approve N 1` / `titi run` không cho đi tiếp (lỗi LLM chỉ tính khi chấm đúng bản script.txt hiện tại) | remake + cli |
 | Tag `[SHOT]` (hướng hình cũ) đã bỏ: còn trong kịch bản cũ = lỗi cú pháp chặn, vòng sửa tự xóa dòng | lint + autofix |
 | 3–5 đoạn Shorts, 10–18 s hoặc 40–62 s | lint |
 
@@ -48,10 +53,11 @@ Cú pháp tag: `prompts/r2_write.md`.
 - Kiểm tra từng câu bằng Whisper: sai > 12% ký tự thì đọc lại tối đa 3 lần, vẫn sai thì gắn cờ cho DUYỆT 2. *(máy)*
 
 ## 4. Âm thanh
-- **Không nhạc nền.** Chỉ SFX + âm thanh môi trường (ENV).
-- ENV chạy suốt cảnh, mức theo năng lượng (CAO −19 … TRẦM −24 dB so với giọng), crossfade 1,5 s khi đổi cảnh, tắt hẳn trong `[IM_LẶNG]`.
-- SFX ở khoảng nghỉ, không đè câu thoại; mức theo nhóm (impact > accent > transition > ui).
-- Mỗi mã có 3–5 biến thể; trong một truyện xoay vòng không lặp; ENV mở đầu không trùng truyện trước. *(máy: qa)*
+- **Không nhạc nền, không âm nền (ENV).** Chỉ SFX tiếng động cụ thể đang xảy ra trong truyện, trong `config/sfx_whitelist.yaml`;
+  boom/sting/whoosh/nhịp tim/xì xào bị bỏ. *(máy: timeline + mix; kịch bản: lint chặn `[ENV]` và mã ngoài danh sách, autofix xóa)*
+- SFX ở khoảng nghỉ, nhỏ hơn giọng 12 dB (RMS 400 ms), lọc trầm 100 Hz, đỉnh ≤ −16 dBFS trước master; không ducking.
+- Mỗi mã có 3–5 biến thể; trong một truyện xoay vòng không lặp. *(máy: qa)*
+- Giọng: tốc độ chung ×1,10 (`voices.yaml → speed`), không đổi cao độ.
 - Master −14 LUFS, đỉnh ≤ −1 dBTP; không có khoảng lặng ≥ 3 s ngoài ý muốn. *(máy: qa)*
 - Nguồn âm: Freesound CC0, Pixabay, Sonniss GDC, gói đã mua (repo private). Cấm CC BY-NC, BBC SFX, âm trích phim/game.
 

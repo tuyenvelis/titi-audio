@@ -23,4 +23,4 @@ goi_bo_me, goc_nhin, key.
 
 XUẤT RA DUY NHẤT JSON của family (không markdown, không giải thích):
 {"vung": "…", "goi_bo_me": "…", "goc_nhin": "…", "persons": [...], "parents": [...], "marriages": [...]}
-(giữ cả "siblings", "quan_he_kep" nếu cây hiện tại có)
+(giữ cả "siblings", "quan_he_kep", "ties" nếu cây hiện tại có)

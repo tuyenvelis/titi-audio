@@ -13,6 +13,10 @@ Bộ sửa:
 - Thiếu câu nhắc tên kênh giữa video → chèn "Bạn đang nghe <kênh>." sau AD_BREAK đầu (hoặc đầu nhịp sau phút quy định).
 - Danh xưng: "chú Dũng" sai bảng → đổi đúng danh xưng code tính; lời dẫn dùng danh xưng trần → thêm tên người được nhắc gần nhất
   bằng chính danh xưng đó; thoại có danh xưng trần thiếu @người_nghe → gắn người nghe khi chỉ MỘT người hợp bảng.
+- [ENV], SFX ngoài danh sách được dùng, SFX không có việc trong câu liền kề → xóa dòng.
+- Nhân vật xuất hiện lần đầu chưa được giới thiệu → chèn câu `characters[].intro` ngay trước.
+- Xưng hô ngoài gia đình: xưng "tôi" sai bảng (bảng chỉ có một cách xưng) → đổi; lời dẫn mở câu bằng "Anh/Chị/Em" trần chỉ một
+  người → tên người đó; "<x> ấy" sai bảng → đổi <x>.
 """
 from __future__ import annotations
 
@@ -143,7 +147,7 @@ def fix_speech(ctx: Ctx) -> list[Edit]:
 def fix_codes(ctx: Ctx) -> list[Edit]:
     beat_scene = {x.get("n"): x.get("scene") for x in ctx.bible.get("beats", []) or []}
     edits = []
-    for i in ctx.errs_of("mã_sfx", "mã_env", "mã_cảnh"):
+    for i in ctx.errs_of("mã_sfx", "mã_env", "mã_cảnh", "sfx_nghĩa"):
         e = ctx.by_line.get(i.lineno)
         if not e:
             continue
@@ -349,8 +353,65 @@ def fix_kin(ctx: Ctx) -> list[Edit]:
     return [(ln, "set", s) for ln, s in edits.items()]
 
 
+# ---------------- giới thiệu nhân vật ----------------
+def fix_intro(ctx: Ctx) -> list[Edit]:
+    """Nhân vật xuất hiện lần đầu chưa được giới thiệu → chèn câu dẫn `characters[].intro` ngay trước câu đó."""
+    by_key = {k: c for k, c in ctx.chars.items()}
+    edits = []
+    for i in ctx.errs_of("giới_thiệu"):
+        m = re.match(r"^'(.+?)' xuất hiện lần đầu", i.message)
+        e = ctx.by_line.get(i.lineno)
+        if not m or not e:
+            continue
+        intro = str((by_key.get(m[1]) or {}).get("intro") or "").strip()
+        if not intro:
+            continue
+        if intro[-1] not in ".!?…":
+            intro += "."
+        edits.append((e.lineno, "ins_before", f"[DẪN] {intro}"))
+    return edits
+
+
+# ---------------- xưng hô ngoài gia đình ----------------
+def _replace_word(line: str, word: str, new: str, start: int = 0) -> str:
+    body = line.index("]") + 1 if line.startswith("[") else 0
+    m = re.compile(rf"(?<!\w){re.escape(word)}(?!\w)").search(line, max(body, start))
+    if not m:
+        return line
+    rep = new[:1].upper() + new[1:] if m.group(0)[:1].isupper() else new
+    return line[:m.start()] + rep + line[m.end():]
+
+
+def fix_address(ctx: Ctx) -> list[Edit]:
+    """- thoại X → Y xưng "tôi/tao/tớ" sai bảng mà bảng chỉ có MỘT cách xưng → đổi sang cách xưng đó;
+    - lời dẫn ngôi thứ nhất dùng "anh/chị/em" trần mà chỉ một người khớp → đổi thành tên người đó;
+    - lời dẫn gọi "<x> ấy" sai bảng → đổi <x> theo bảng."""
+    fam = _family(ctx)
+    if fam is None:
+        return []
+    edits: dict[int, str] = {}
+    for i in ctx.errs_of("xưng_hô"):
+        e = ctx.by_line.get(i.lineno)
+        if not e or not e.is_speech:
+            continue
+        line = edits.get(e.lineno, ctx.lines[e.lineno - 1])
+        m = re.match(r'^(\S+) nói với (\S+): "(\w+)" lệch bảng xưng hô — .*? xưng "([^"]+)"', i.message)
+        if m and m[3].lower() in ("tôi", "tao", "tớ") and "/" not in m[4]:
+            edits[e.lineno] = _replace_word(line, m[3], m[4])
+            continue
+        m = re.match(r'^lời dẫn ngôi thứ nhất mở câu bằng đại từ trần "(\w+)" .*?\(chỉ \S+: "([^"]+)"\)', i.message)
+        if m:
+            edits[e.lineno] = _replace_word(line, m[1], m[2])
+            continue
+        m = re.match(r'^lời dẫn ngôi thứ nhất gọi \S+ là "(\w+)(?: \w+)?" — theo bảng: tên "[^"]+" hoặc "(\w+) ấy"', i.message)
+        if m:
+            edits[e.lineno] = _replace_word(line, m[1], m[2])
+    return [(ln, "set", s) for ln, s in edits.items() if s != ctx.lines[ln - 1]]
+
+
 FIXERS = [("tag đã bỏ", fix_removed_tags), ("lời thoại", fix_speech), ("mã", fix_codes), ("vòng lặp mở bù", fix_loop_reopen),
-          ("vòng lặp", fix_loops), ("shorts", fix_shorts), ("nhắc kênh", fix_channel), ("danh xưng", fix_kin)]
+          ("vòng lặp", fix_loops), ("shorts", fix_shorts), ("nhắc kênh", fix_channel), ("danh xưng", fix_kin),
+          ("giới thiệu", fix_intro), ("xưng hô", fix_address)]
 
 
 def autofix(cfg: Config, bible: dict | None, text: str, index: int | None = None) -> tuple[str, list[str]]:

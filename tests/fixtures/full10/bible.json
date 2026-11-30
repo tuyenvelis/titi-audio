@@ -1,0 +1,917 @@
+{
+  "logline": "Tái sinh đúng đêm kỷ niệm công ty, trưởng phòng Ngọc Vy đòi lại chiếc đồng hồ hai tỷ ba trước ba trăm người rồi từng bước lật ngược cái bẫy đổ tội mà sếp cũ đã dựng sẵn từ nửa năm trước.",
+  "target_minutes": 10,
+  "source_five_lines": {
+    "situation": "Nhân viên tái sinh, kiếp trước thay sếp gánh tội, ngồi tù, bị phong sát, còn sếp bước vào hào môn.",
+    "desire": "Lấy lại món đồ đắt giá bị chiếm dụng và thoát khỏi sự kiểm soát của sếp.",
+    "conflict": "Sếp và trợ lý đặc biệt có quyền lực dùng file giả, đe dọa gia đình, đòi bồi thường khổng lồ để ép nhận tội.",
+    "change": "Phát hiện bản trách nhiệm được soạn từ nửa năm trước và hồ sơ cho thấy sếp chủ mưu từ đầu.",
+    "result": "Sếp bị đình chỉ, nhân vật chính được minh oan, có vị trí mới, tự đứng vững và không tha thứ."
+  },
+  "source_beats": [
+    {
+      "n": 1,
+      "pos_pct": 0,
+      "function": "cú sốc mở màn, đòi lại thứ bị chiếm trước đám đông",
+      "energy": "CAO"
+    },
+    {
+      "n": 2,
+      "pos_pct": 4,
+      "function": "đối thủ tự tin sai lầm, kỳ vọng bị đảo ngược",
+      "energy": "CAO"
+    },
+    {
+      "n": 3,
+      "pos_pct": 8,
+      "function": "đám đông hiểu lầm, chế giễu nhân vật chính",
+      "energy": "TĂNG"
+    },
+    {
+      "n": 4,
+      "pos_pct": 12,
+      "function": "đưa bằng chứng sở hữu, dồn đối thủ vào thế khó",
+      "energy": "CAO"
+    },
+    {
+      "n": 5,
+      "pos_pct": 16,
+      "function": "đối thủ nhượng bộ vì sĩ diện, nhân vật chính lạnh lùng giữ khoảng cách",
+      "energy": "VỪA"
+    },
+    {
+      "n": 6,
+      "pos_pct": 20,
+      "function": "từ chối làm theo mệnh lệnh miệng, đòi dấu vết văn bản",
+      "energy": "TĂNG"
+    },
+    {
+      "n": 7,
+      "pos_pct": 25,
+      "function": "ngừng gánh việc không công, tổ chức rối loạn",
+      "energy": "VỪA"
+    },
+    {
+      "n": 8,
+      "pos_pct": 30,
+      "function": "đối thủ dụ bằng hy vọng, nhân vật từ chối",
+      "energy": "TĂNG"
+    },
+    {
+      "n": 9,
+      "pos_pct": 34,
+      "function": "chuẩn bị đường lui, có đồng minh kỹ thuật",
+      "energy": "TRẦM"
+    },
+    {
+      "n": 10,
+      "pos_pct": 38,
+      "function": "bị gài bẫy trong đêm",
+      "energy": "TĂNG"
+    },
+    {
+      "n": 11,
+      "pos_pct": 42,
+      "function": "bị buộc tội công khai trước tập thể",
+      "energy": "CAO"
+    },
+    {
+      "n": 12,
+      "pos_pct": 47,
+      "function": "đòi đối chiếu bằng chứng, phản đòn bằng giấy tờ",
+      "energy": "CAO"
+    },
+    {
+      "n": 13,
+      "pos_pct": 52,
+      "function": "đối thủ đe dọa người thân để ép nhận tội",
+      "energy": "CAO"
+    },
+    {
+      "n": 14,
+      "pos_pct": 56,
+      "function": "phát hiện mốc thời gian phi lý của tài liệu buộc tội",
+      "energy": "CAO"
+    },
+    {
+      "n": 15,
+      "pos_pct": 60,
+      "function": "bằng chứng kỹ thuật lật ngược, bên thứ ba xuất hiện",
+      "energy": "CAO"
+    },
+    {
+      "n": 16,
+      "pos_pct": 64,
+      "function": "rút lui, bị cản bằng điều khoản ràng buộc",
+      "energy": "TĂNG"
+    },
+    {
+      "n": 17,
+      "pos_pct": 68,
+      "function": "đòn trả đũa tài chính, người thân bị đặt vào rủi ro",
+      "energy": "CAO"
+    },
+    {
+      "n": 18,
+      "pos_pct": 72,
+      "function": "phát hiện dấu vết can thiệp vào đời sống riêng",
+      "energy": "TĂNG"
+    },
+    {
+      "n": 19,
+      "pos_pct": 76,
+      "function": "đồng phạm bị bỏ rơi quay sang tiết lộ, đối thủ siết người thân",
+      "energy": "CAO"
+    },
+    {
+      "n": 20,
+      "pos_pct": 80,
+      "function": "khám phá âm mưu đổ tội có từ trước",
+      "energy": "CAO"
+    },
+    {
+      "n": 21,
+      "pos_pct": 86,
+      "function": "đối chất chính thức, trình bày chuỗi bằng chứng",
+      "energy": "CAO"
+    },
+    {
+      "n": 22,
+      "pos_pct": 92,
+      "function": "kẻ ác sụp đổ, bị vạch trần",
+      "energy": "CAO"
+    },
+    {
+      "n": 23,
+      "pos_pct": 96,
+      "function": "nhận lại công lý, từ chối hòa giải, bước sang chỗ mới, tình thân",
+      "energy": "TRẦM"
+    },
+    {
+      "n": 24,
+      "pos_pct": 100,
+      "function": "đối mặt lần cuối, khép lại không quay đầu",
+      "energy": "TRẦM"
+    }
+  ],
+  "five_lines": {
+    "situation": "Phạm Ngọc Vy, trưởng phòng thẩm định của tập đoàn Trịnh Gia Land, tái sinh đúng đêm kỷ niệm mười lăm năm, nhớ kiếp trước mình ngồi tù thay tổng giám đốc Trịnh Khải Minh.",
+    "desire": "Vy muốn lấy lại chiếc đồng hồ hai tỷ ba mà mình bỏ tiền mua rồi cắt đứt hẳn với anh ta, giữ ba khỏe và tên mình sạch.",
+    "conflict": "Khải Minh cùng Vũ Bảo, đại diện vốn ngân hàng Vũ Gia, tung file sai từ tài khoản của Vy, đòi bồi thường mười hai tỷ, phong tỏa tài khoản trước ngày ba cô nhập viện.",
+    "change": "Vy phát hiện bản cam kết nhận tội mang tên mình đã được tạo sẵn từ sáu tháng trước, và chủ tịch Trịnh Phúc âm thầm giữ bản sao kho dữ liệu.",
+    "result": "Khải Minh bị đình chỉ, Vy được minh oan, nhận chức giám đốc rủi ro ở công ty mới, từ chối mọi lời hòa giải."
+  },
+  "twenty_lines": [
+    {
+      "id": "T01",
+      "line": "D1",
+      "part": 1,
+      "text": "Vy tái sinh đúng đêm kỷ niệm mười lăm năm Trịnh Gia Land, nhớ rõ kiếp trước mình ngồi tù vì tội Khải Minh gây ra.",
+      "link": "mở đầu"
+    },
+    {
+      "id": "T02",
+      "line": "D1",
+      "part": 1,
+      "text": "Vì vậy cô bước lên sân khấu trước ba trăm khách, đòi lại chiếc đồng hồ hai tỷ ba mà anh ta đang đeo.",
+      "link": "vì vậy"
+    },
+    {
+      "id": "T03",
+      "line": "D2",
+      "part": 1,
+      "text": "Cô chỉ muốn rời khỏi anh ta cho sạch sẽ, nhưng Khải Minh và Vũ Bảo tưởng cô đang giận dỗi chờ được dỗ.",
+      "link": "nhưng"
+    },
+    {
+      "id": "T04",
+      "line": "D2",
+      "part": 1,
+      "text": "Vì vậy cô đưa hóa đơn lên màn hình, buộc anh ta tháo đồng hồ ngay giữa tiệc.",
+      "link": "vì vậy"
+    },
+    {
+      "id": "T05",
+      "line": "D2",
+      "part": 2,
+      "text": "Nhưng Khải Minh vẫn nhắn nhóm bắt cô sửa hồ sơ thẩm định, bỏ mục rủi ro, và cô đòi email chính thức.",
+      "link": "nhưng"
+    },
+    {
+      "id": "T06",
+      "line": "D3",
+      "part": 2,
+      "text": "Vì vậy sáng hôm sau cô trả lại toàn bộ việc riêng cho Vũ Bảo, cả công ty rối tung.",
+      "link": "vì vậy"
+    },
+    {
+      "id": "T07",
+      "line": "D3",
+      "part": 2,
+      "text": "Nhưng Khải Minh đổi giọng ngọt ngào, hứa chuyện hai người để đổi lấy việc xóa rủi ro, và cô từ chối.",
+      "link": "nhưng"
+    },
+    {
+      "id": "T08",
+      "line": "D3",
+      "part": 2,
+      "text": "Vì vậy cô bán đồng hồ trả nợ, đổi khóa nhà và nhờ kỹ thuật viên Khang canh tài khoản.",
+      "link": "vì vậy"
+    },
+    {
+      "id": "T09",
+      "line": "D4",
+      "part": 3,
+      "text": "Nhưng đêm đó một file sai bị gửi đi từ tài khoản của cô, và sáng ra cả phòng họp ép cô nhận tội.",
+      "link": "nhưng"
+    },
+    {
+      "id": "T10",
+      "line": "D4",
+      "part": 3,
+      "text": "Vì vậy Vy đòi đối chiếu nhật ký đăng nhập và biên bản bàn giao có chữ ký của Vũ Bảo.",
+      "link": "vì vậy"
+    },
+    {
+      "id": "T11",
+      "line": "D4",
+      "part": 3,
+      "text": "Nhưng Bảo nhắc đến bệnh của ba cô ở Cần Thơ để ép cô ký bản cam kết.",
+      "link": "nhưng"
+    },
+    {
+      "id": "T12",
+      "line": "D4",
+      "part": 4,
+      "text": "Vì vậy cô soi mã số bản cam kết và thấy nó được tạo trước sự cố mười ba tiếng.",
+      "link": "vì vậy"
+    },
+    {
+      "id": "T13",
+      "line": "D4",
+      "part": 4,
+      "text": "Nhưng công ty vẫn đòi bồi thường mười hai tỷ và phong tỏa tài khoản đúng lúc ba cô cần nộp viện phí.",
+      "link": "nhưng"
+    },
+    {
+      "id": "T14",
+      "line": "D4",
+      "part": 4,
+      "text": "Vì vậy cô nhờ luật sư Hạnh đưa giấy tờ y tế ra, giữ lại khoản tiền chữa bệnh cho ba.",
+      "link": "vì vậy"
+    },
+    {
+      "id": "T15",
+      "line": "D4",
+      "part": 5,
+      "text": "Nhưng cô phát hiện bộ modem công ty cấp tại nhà đã bị người của tổng giám đốc cài lại hôm lễ kỷ niệm.",
+      "link": "nhưng"
+    },
+    {
+      "id": "T16",
+      "line": "D4",
+      "part": 5,
+      "text": "Vì vậy Vũ Bảo, bị Khải Minh bỏ rơi, tìm đến văn phòng luật sư và đưa ra phiếu lệnh làm việc.",
+      "link": "vì vậy"
+    },
+    {
+      "id": "T17",
+      "line": "D5",
+      "part": 5,
+      "text": "Nhưng Khải Minh đã xóa kho dữ liệu, và bản khôi phục cho thấy tên cô được điền vào trách nhiệm từ nửa năm trước.",
+      "link": "nhưng"
+    },
+    {
+      "id": "T18",
+      "line": "D5",
+      "part": 5,
+      "text": "Vì vậy ở cuộc họp hội đồng quản trị, Vy trình bày bảy mốc thời gian chứng minh anh ta chủ mưu.",
+      "link": "vì vậy"
+    },
+    {
+      "id": "T19",
+      "line": "D5",
+      "part": 6,
+      "text": "Nhưng khi Khải Minh chối, chủ tịch Trịnh Phúc đứng lên và nói ông đã âm thầm giữ bản sao dữ liệu từ đầu.",
+      "link": "nhưng"
+    },
+    {
+      "id": "T20",
+      "line": "D5",
+      "part": 6,
+      "text": "Vì vậy anh ta bị đình chỉ, Vy từ chối hòa giải, nhận việc mới và rời đi mà không quay đầu.",
+      "link": "vì vậy"
+    }
+  ],
+  "characters": [
+    {
+      "key": "Vy",
+      "name": "Phạm Ngọc Vy",
+      "age": 28,
+      "role": "trưởng phòng thẩm định, người kể chuyện",
+      "personality": "Điềm tĩnh, cẩn thận, từng chịu thiệt nên không nhún nữa.",
+      "speech": "Nói ngắn, rõ từng ý, hay đòi bằng chứng và văn bản.",
+      "archetype": "con_dau_que",
+      "voice": "NỮ_trẻ",
+      "appearance": "slim Vietnamese woman, 28, white blouse, black trousers, tied-back hair"
+    },
+    {
+      "key": "Khải_Minh",
+      "name": "Trịnh Khải Minh",
+      "age": 32,
+      "role": "tổng giám đốc Trịnh Gia Land",
+      "personality": "Sĩ diện, thích kiểm soát, dùng hy vọng để giữ người.",
+      "speech": "Giọng ngọt khi cần, gắt khi bị cãi, hay nói chữ tin tưởng.",
+      "archetype": "tong_tai_tre",
+      "voice": "NAM_trẻ",
+      "appearance": "tall Vietnamese man, 32, tailored charcoal suit, slicked-back hair"
+    },
+    {
+      "key": "Vũ_Bảo",
+      "name": "Vũ Bảo",
+      "age": 30,
+      "role": "đại diện vốn ngân hàng Vũ Gia, trợ lý đặc biệt",
+      "personality": "Kiêu ngạo, ham lấy lòng sếp, dễ quay lưng khi bị bỏ rơi.",
+      "speech": "Mỉa mai, nói nhanh, thích dùng chức danh để ép người.",
+      "archetype": "ke_phan_boi",
+      "voice": "NAM_trẻ",
+      "appearance": "slender Vietnamese man, 30, navy suit, rimless glasses"
+    },
+    {
+      "key": "Hạnh",
+      "name": "Đặng Thu Hạnh",
+      "age": 42,
+      "role": "luật sư của Vy",
+      "personality": "Bình tĩnh, kỹ tính, nhìn xa.",
+      "speech": "Nói chậm, rành rọt, luôn nói đến chứng cứ và thủ tục.",
+      "archetype": "luat_su",
+      "voice": "NỮ_trung_niên",
+      "appearance": "Vietnamese woman, 42, gray blazer, neat bob haircut, folder in hand"
+    },
+    {
+      "key": "Khang",
+      "name": "Đặng Quốc Khang",
+      "age": 27,
+      "role": "kỹ thuật viên phòng IT",
+      "personality": "Thẳng, trung thực, ngại va chạm nhưng giữ nguyên tắc.",
+      "speech": "Nói ngắn, hay báo số liệu và thời gian.",
+      "archetype": "dua_tre",
+      "voice": "NAM_trẻ",
+      "appearance": "young Vietnamese man, 27, casual shirt, laptop bag, short hair"
+    },
+    {
+      "key": "ông_Tâm",
+      "name": "Phạm Văn Tâm",
+      "age": 60,
+      "role": "ba của Vy, ở Cần Thơ",
+      "personality": "Hiền, thương con, biết nhiều hơn mình nói.",
+      "speech": "Giọng miền Tây chậm rãi, hay dặn dò chuyện ăn uống.",
+      "archetype": "me_que",
+      "voice": "NAM_già",
+      "appearance": "elderly Vietnamese man, 60, thin build, checked shirt, gentle face"
+    },
+    {
+      "key": "ông_Phúc",
+      "name": "Trịnh Văn Phúc",
+      "age": 62,
+      "role": "chủ tịch Trịnh Gia Land",
+      "personality": "Trầm, kín đáo, âm thầm chờ con tự lộ.",
+      "speech": "Ít nói, câu nào cũng nặng.",
+      "archetype": "chu_tich_gia",
+      "voice": "NAM_già",
+      "appearance": "Vietnamese man, 62, gray hair, dark suit, silver-framed glasses"
+    },
+    {
+      "key": "Thanh_Hà",
+      "name": "Vũ Thanh Hà",
+      "age": 26,
+      "role": "em gái Vũ Bảo, vị hôn thê kiếp trước của Khải Minh (chỉ được nhắc tới)",
+      "personality": "Hiền lành, không biết gì về chuyện trong công ty.",
+      "speech": "Không có thoại.",
+      "archetype": "tieu_thu_hao_mon",
+      "voice": "NỮ_trẻ",
+      "appearance": "elegant Vietnamese woman, 26, pastel dress, long hair"
+    }
+  ],
+  "family": {
+    "vung": "nam",
+    "goi_bo_me": "ba/má",
+    "goc_nhin": "ngôi thứ nhất:Vy",
+    "persons": [
+      {
+        "key": "Vy",
+        "ho_ten": "Phạm Ngọc Vy",
+        "gioi": "nữ",
+        "tuoi": 28,
+        "ho_khai_sinh": "Phạm"
+      },
+      {
+        "key": "ông_Tâm",
+        "ho_ten": "Phạm Văn Tâm",
+        "gioi": "nam",
+        "tuoi": 60,
+        "ho_khai_sinh": "Phạm"
+      },
+      {
+        "key": "Khải_Minh",
+        "ho_ten": "Trịnh Khải Minh",
+        "gioi": "nam",
+        "tuoi": 32,
+        "ho_khai_sinh": "Trịnh"
+      },
+      {
+        "key": "ông_Phúc",
+        "ho_ten": "Trịnh Văn Phúc",
+        "gioi": "nam",
+        "tuoi": 62,
+        "ho_khai_sinh": "Trịnh"
+      },
+      {
+        "key": "Vũ_Bảo",
+        "ho_ten": "Vũ Bảo",
+        "gioi": "nam",
+        "tuoi": 30,
+        "ho_khai_sinh": "Vũ"
+      },
+      {
+        "key": "Thanh_Hà",
+        "ho_ten": "Vũ Thanh Hà",
+        "gioi": "nữ",
+        "tuoi": 26,
+        "ho_khai_sinh": "Vũ"
+      },
+      {
+        "key": "Hạnh",
+        "ho_ten": "Đặng Thu Hạnh",
+        "gioi": "nữ",
+        "tuoi": 42,
+        "ho_khai_sinh": "Đặng"
+      },
+      {
+        "key": "Khang",
+        "ho_ten": "Đặng Quốc Khang",
+        "gioi": "nam",
+        "tuoi": 27,
+        "ho_khai_sinh": "Đặng"
+      }
+    ],
+    "parents": [
+      {
+        "con": "Vy",
+        "bo": "ông_Tâm"
+      },
+      {
+        "con": "Khải_Minh",
+        "bo": "ông_Phúc"
+      }
+    ],
+    "marriages": []
+  },
+  "loops": [
+    {
+      "id": "L0",
+      "question": "Vy có thoát khỏi cái bẫy đổ tội đã được dựng từ trước và vạch mặt Khải Minh không?",
+      "open_min": 0.5,
+      "close_min": 10
+    },
+    {
+      "id": "L1",
+      "question": "Vì sao Khải Minh bắt Vy sửa hồ sơ, xóa mục rủi ro?",
+      "open_min": 2,
+      "close_min": 5
+    },
+    {
+      "id": "L2",
+      "question": "Ai đã động tay vào tài khoản của Vy và bản cam kết do ai tạo?",
+      "open_min": 4.5,
+      "close_min": 8
+    },
+    {
+      "id": "L3",
+      "question": "Khải Minh còn giữ lá bài nào để ép Vy cúi đầu?",
+      "open_min": 6.5,
+      "close_min": 9.5
+    }
+  ],
+  "beats": [
+    {
+      "n": 1,
+      "pos_pct": 0,
+      "source_n": 1,
+      "function": "cú sốc mở màn, đòi lại thứ bị chiếm trước đám đông",
+      "event": "Vy cầm micro trên sân khấu kỷ niệm mười lăm năm, đòi Khải Minh trả lại chiếc đồng hồ.",
+      "energy": "CAO",
+      "twenty_line": "T01",
+      "scene": "party_wedding",
+      "new_twist": false,
+      "rehook": false,
+      "ad_break": false,
+      "short_candidate": false
+    },
+    {
+      "n": 2,
+      "pos_pct": 4,
+      "source_n": 2,
+      "function": "đối thủ tự tin sai lầm, kỳ vọng bị đảo ngược",
+      "event": "Khải Minh mỉm cười chờ lời tỏ tình, nhưng cô nói chỉ muốn lấy lại chiếc đồng hồ.",
+      "energy": "CAO",
+      "twenty_line": "T02",
+      "scene": "party_wedding",
+      "new_twist": false,
+      "rehook": false,
+      "ad_break": false,
+      "short_candidate": false
+    },
+    {
+      "n": 3,
+      "pos_pct": 8,
+      "source_n": 3,
+      "function": "đám đông hiểu lầm, chế giễu nhân vật chính",
+      "event": "Vũ Bảo cười mỉa gọi đó là chiêu mới, khách bàn tán cô giận dỗi muốn được dỗ.",
+      "energy": "TĂNG",
+      "twenty_line": "T03",
+      "scene": "party_wedding",
+      "new_twist": false,
+      "rehook": true,
+      "ad_break": false,
+      "short_candidate": false
+    },
+    {
+      "n": 4,
+      "pos_pct": 12,
+      "source_n": 4,
+      "function": "đưa bằng chứng sở hữu, dồn đối thủ vào thế khó",
+      "event": "Vy chiếu hóa đơn và hợp đồng vay sáu trăm triệu, nói cô chỉ cho mượn dự lễ chứ chưa từng tặng.",
+      "energy": "CAO",
+      "twenty_line": "T03",
+      "scene": "party_wedding",
+      "new_twist": false,
+      "rehook": false,
+      "ad_break": false,
+      "short_candidate": true
+    },
+    {
+      "n": 5,
+      "pos_pct": 16,
+      "source_n": 5,
+      "function": "đối thủ nhượng bộ vì sĩ diện, nhân vật chính lạnh lùng giữ khoảng cách",
+      "event": "Khải Minh tháo đồng hồ đặt vào tay cô, hẹn lên phòng làm việc; cô lau đồng hồ rồi lùi một bước.",
+      "energy": "VỪA",
+      "twenty_line": "T04",
+      "scene": "party_wedding",
+      "new_twist": false,
+      "rehook": false,
+      "ad_break": false,
+      "short_candidate": false
+    },
+    {
+      "n": 6,
+      "pos_pct": 20,
+      "source_n": 6,
+      "function": "từ chối làm theo mệnh lệnh miệng, đòi dấu vết văn bản",
+      "event": "Trong xe về, nhóm Zalo bắt cô sửa hồ sơ thẩm định ngay trong đêm, cô trả lời phải có email chính thức.",
+      "energy": "TĂNG",
+      "twenty_line": "T05",
+      "scene": "car_inside",
+      "new_twist": false,
+      "rehook": true,
+      "ad_break": false,
+      "short_candidate": false
+    },
+    {
+      "n": 7,
+      "pos_pct": 25,
+      "source_n": 7,
+      "function": "ngừng gánh việc không công, tổ chức rối loạn",
+      "event": "Cô trả lại cho Bảo bữa sáng, đồ cho cô Lan, lịch khám của chủ tịch và email ngừng làm việc riêng, cả tầng loạn.",
+      "energy": "VỪA",
+      "twenty_line": "T06",
+      "scene": "office_open",
+      "new_twist": false,
+      "rehook": false,
+      "ad_break": false,
+      "short_candidate": false
+    },
+    {
+      "n": 8,
+      "pos_pct": 30,
+      "source_n": 8,
+      "function": "đối thủ dụ bằng hy vọng, nhân vật từ chối",
+      "event": "Khải Minh rót trà, hứa cuối năm sẽ tính chuyện hai người nếu cô xóa mục rủi ro; cô đòi anh gửi email.",
+      "energy": "TĂNG",
+      "twenty_line": "T07",
+      "scene": "office_ceo",
+      "new_twist": false,
+      "rehook": false,
+      "ad_break": false,
+      "short_candidate": false
+    },
+    {
+      "n": 9,
+      "pos_pct": 34,
+      "source_n": 9,
+      "function": "chuẩn bị đường lui, có đồng minh kỹ thuật",
+      "event": "Vy bán đồng hồ trả hết nợ, đổi khóa nhà trọ, nhờ Khang theo dõi tài khoản; Khang báo có người xin quyền vào tài khoản cô.",
+      "energy": "TRẦM",
+      "twenty_line": "T08",
+      "scene": "apartment_small",
+      "new_twist": false,
+      "rehook": false,
+      "ad_break": false,
+      "short_candidate": false
+    },
+    {
+      "n": 10,
+      "pos_pct": 38,
+      "source_n": 10,
+      "function": "bị gài bẫy trong đêm",
+      "event": "Hơn mười một giờ khuya, file sai gửi vào nhóm từ tài khoản của cô, Khải Minh gọi họp lúc sáng.",
+      "energy": "TĂNG",
+      "twenty_line": "T09",
+      "scene": "street_night_rain",
+      "new_twist": false,
+      "rehook": true,
+      "ad_break": false,
+      "short_candidate": false
+    },
+    {
+      "n": 11,
+      "pos_pct": 42,
+      "source_n": 11,
+      "function": "bị buộc tội công khai trước tập thể",
+      "event": "Bảo chiếu nhật ký lên màn hình, cả phòng họp xì xào cô trả thù vì bị từ chối.",
+      "energy": "CAO",
+      "twenty_line": "T09",
+      "scene": "office_meeting",
+      "new_twist": false,
+      "rehook": false,
+      "ad_break": false,
+      "short_candidate": false
+    },
+    {
+      "n": 12,
+      "pos_pct": 47,
+      "source_n": 12,
+      "function": "đòi đối chiếu bằng chứng, phản đòn bằng giấy tờ",
+      "event": "Vy đưa biên bản bàn giao có chữ ký Bảo, đòi kiểm tra máy tạo file và nhật ký quyền truy cập.",
+      "energy": "CAO",
+      "twenty_line": "T10",
+      "scene": "office_meeting",
+      "new_twist": false,
+      "rehook": false,
+      "ad_break": false,
+      "short_candidate": true
+    },
+    {
+      "n": 13,
+      "pos_pct": 52,
+      "source_n": 13,
+      "function": "đối thủ đe dọa người thân để ép nhận tội",
+      "event": "Bảo nhắc ông Tâm đang yếu ở Cần Thơ, đẩy bản cam kết bồi thường tới trước mặt cô.",
+      "energy": "CAO",
+      "twenty_line": "T11",
+      "scene": "office_meeting",
+      "new_twist": false,
+      "rehook": true,
+      "ad_break": false,
+      "short_candidate": false
+    },
+    {
+      "n": 14,
+      "pos_pct": 56,
+      "source_n": 14,
+      "function": "phát hiện mốc thời gian phi lý của tài liệu buộc tội",
+      "event": "Vy mở hệ thống hành chính, nhập mã bản cam kết và thấy nó được tạo từ mười giờ sáng hôm trước.",
+      "energy": "CAO",
+      "twenty_line": "T12",
+      "scene": "office_meeting",
+      "new_twist": false,
+      "rehook": false,
+      "ad_break": false,
+      "short_candidate": false
+    },
+    {
+      "n": 15,
+      "pos_pct": 60,
+      "source_n": 15,
+      "function": "bằng chứng kỹ thuật lật ngược, bên thứ ba xuất hiện",
+      "event": "Khang báo file được tạo trên máy của Bảo, khách hàng bước vào nói tài khoản chat kia đã khóa từ lâu.",
+      "energy": "CAO",
+      "twenty_line": "T12",
+      "scene": "office_meeting",
+      "new_twist": false,
+      "rehook": true,
+      "ad_break": true,
+      "short_candidate": true
+    },
+    {
+      "n": 16,
+      "pos_pct": 64,
+      "source_n": 16,
+      "function": "rút lui, bị cản bằng điều khoản ràng buộc",
+      "event": "Vy nộp đơn nghỉ việc, phòng nhân sự lôi ra điều khoản cạnh tranh hai năm mà cô chưa từng ký.",
+      "energy": "TĂNG",
+      "twenty_line": "T13",
+      "scene": "office_ceo",
+      "new_twist": false,
+      "rehook": false,
+      "ad_break": false,
+      "short_candidate": false
+    },
+    {
+      "n": 17,
+      "pos_pct": 68,
+      "source_n": 17,
+      "function": "đòn trả đũa tài chính, người thân bị đặt vào rủi ro",
+      "event": "Công ty đòi mười hai tỷ, phong tỏa tài khoản; bệnh viện Cần Thơ báo thiếu tiền tạm ứng cho ông Tâm.",
+      "energy": "CAO",
+      "twenty_line": "T14",
+      "scene": "law_office",
+      "new_twist": false,
+      "rehook": true,
+      "ad_break": false,
+      "short_candidate": false
+    },
+    {
+      "n": 18,
+      "pos_pct": 72,
+      "source_n": 18,
+      "function": "phát hiện dấu vết can thiệp vào đời sống riêng",
+      "event": "Tại phòng trọ, Vy thấy chiếc modem công ty cấp bị người của tổng giám đốc cài lại đúng ngày kỷ niệm; ban quản lý tòa nhà xác nhận.",
+      "energy": "TĂNG",
+      "twenty_line": "T15",
+      "scene": "apartment_small",
+      "new_twist": false,
+      "rehook": false,
+      "ad_break": false,
+      "short_candidate": false
+    },
+    {
+      "n": 19,
+      "pos_pct": 76,
+      "source_n": 19,
+      "function": "đồng phạm bị bỏ rơi quay sang tiết lộ, đối thủ siết người thân",
+      "event": "Khải Minh đổ hết lên Bảo, Bảo đến văn phòng luật sư đưa phiếu lệnh; Khải Minh nhắn sẽ trả viện phí nếu cô nhận lỗi.",
+      "energy": "CAO",
+      "twenty_line": "T16",
+      "scene": "law_office",
+      "new_twist": false,
+      "rehook": false,
+      "ad_break": false,
+      "short_candidate": false
+    },
+    {
+      "n": 20,
+      "pos_pct": 80,
+      "source_n": 20,
+      "function": "khám phá âm mưu đổ tội có từ trước",
+      "event": "Kho dữ liệu bị xóa, bản khôi phục lộ bản trách nhiệm có tên Vy tạo từ sáu tháng trước.",
+      "energy": "CAO",
+      "twenty_line": "T17",
+      "scene": "cafe",
+      "new_twist": false,
+      "rehook": true,
+      "ad_break": false,
+      "short_candidate": false
+    },
+    {
+      "n": 21,
+      "pos_pct": 86,
+      "source_n": 21,
+      "function": "đối chất chính thức, trình bày chuỗi bằng chứng",
+      "event": "Họp hội đồng quản trị, Khải Minh đổ lỗi quản lý lỏng lẻo, Vy trình bày bảy mốc thời gian.",
+      "energy": "CAO",
+      "twenty_line": "T18",
+      "scene": "office_meeting",
+      "new_twist": false,
+      "rehook": false,
+      "ad_break": false,
+      "short_candidate": false
+    },
+    {
+      "n": 22,
+      "pos_pct": 92,
+      "source_n": 22,
+      "function": "kẻ ác sụp đổ, bị vạch trần",
+      "event": "Ông Phúc đứng dậy từ hàng ghế cuối, nói ông đã nhờ Khang giữ bản sao từ nửa năm trước vì nghi con; Khải Minh bị đình chỉ.",
+      "energy": "CAO",
+      "twenty_line": "T19",
+      "scene": "office_meeting",
+      "new_twist": true,
+      "rehook": true,
+      "ad_break": false,
+      "short_candidate": true
+    },
+    {
+      "n": 23,
+      "pos_pct": 96,
+      "source_n": 23,
+      "function": "nhận lại công lý, từ chối hòa giải, bước sang chỗ mới, tình thân",
+      "event": "Công ty rút kiện, Vy từ chối thỏa thuận bảo mật, nhận chức giám đốc rủi ro ở công ty đối tác; ba nằm viện nắm tay dặn đừng cúi đầu.",
+      "energy": "TRẦM",
+      "twenty_line": "T20",
+      "scene": "hospital",
+      "new_twist": false,
+      "rehook": false,
+      "ad_break": false,
+      "short_candidate": false
+    },
+    {
+      "n": 24,
+      "pos_pct": 100,
+      "source_n": 24,
+      "function": "đối mặt lần cuối, khép lại không quay đầu",
+      "event": "Dưới sảnh, Khải Minh nói anh từng muốn nuôi cô; Vy đáp anh chỉ thích người làm việc không công rồi bước đi, nhắn ba tối nay nấu canh ít muối.",
+      "energy": "TRẦM",
+      "twenty_line": "T20",
+      "scene": "lobby",
+      "new_twist": false,
+      "rehook": false,
+      "ad_break": false,
+      "short_candidate": false
+    }
+  ],
+  "hook": {
+    "peak_moment_beat": 20,
+    "step1": "Trong quán cà phê, Vy cầm bản cam kết nhận tội tên cô, ngày tạo ghi sáu tháng trước, lúc dự án còn chưa có.",
+    "step2": "Cô hiểu Khải Minh không đẩy cô vào đường chết vì sự cố mà đã chọn cô từ nửa năm trước.",
+    "step3": "Anh ta đã xóa kho dữ liệu, tài khoản cô bị khóa, ba cô sắp nhập viện, vậy cô còn gì để lật lại?",
+    "bridge": "Mọi chuyện bắt đầu từ đêm kỷ niệm mười lăm năm của tập đoàn Trịnh Gia Land."
+  },
+  "parts": [
+    {
+      "part": 1,
+      "title": "Đòi lại chiếc đồng hồ",
+      "beats": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "target_min": 2.0
+    },
+    {
+      "part": 2,
+      "title": "Ngừng làm không công",
+      "beats": [
+        6,
+        7,
+        8,
+        9
+      ],
+      "target_min": 1.5
+    },
+    {
+      "part": 3,
+      "title": "Cái bẫy đêm mưa",
+      "beats": [
+        10,
+        11,
+        12,
+        13
+      ],
+      "target_min": 1.5
+    },
+    {
+      "part": 4,
+      "title": "Bản cam kết tạo sẵn",
+      "beats": [
+        14,
+        15,
+        16,
+        17
+      ],
+      "target_min": 1.5
+    },
+    {
+      "part": 5,
+      "title": "Dấu vết trong nhà",
+      "beats": [
+        18,
+        19,
+        20,
+        21
+      ],
+      "target_min": 2.0
+    },
+    {
+      "part": 6,
+      "title": "Không quay đầu",
+      "beats": [
+        22,
+        23,
+        24
+      ],
+      "target_min": 1.5
+    }
+  ],
+  "motif_tags": [
+    "tái_sinh",
+    "đồng_hồ_hai_tỷ_ba",
+    "bản_cam_kết_tạo_sẵn",
+    "phản_đòn_công_sở",
+    "chủ_tịch_cài_bẫy"
+  ],
+  "title_seed": "Tái sinh đòi lại đồng hồ 2,3 tỷ giữa tiệc, sếp tưởng tôi tỏ tình nhưng 6 tháng trước ông ta đã chọn tôi gánh tội"
+}

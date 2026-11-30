@@ -87,6 +87,8 @@ class Resume(unittest.TestCase):
         pipe["paths"].update({"stories": str(self.tmp / "stories"), "registry": str(self.tmp / "registry.json")})
         pipe["remake"]["max_fix_rounds"] = 0
         pipe["remake"]["part_rewrite"] = False   # kịch bản giả rất ngắn: không viết lại theo ngân sách âm tiết
+        pipe["remake"]["logic_audit"] = False    # bible giả: không gọi vòng kiểm logic / sửa bible (đếm lần gọi bible)
+        pipe["remake"]["bible_fix_rounds"] = 0
         self.cfg = C.Config(**{**base.__dict__, "pipeline": pipe})
         self.st = Story.create(self.cfg, "thử chạy tiếp")
         (self.st.p("source.txt")).write_text("原文", encoding="utf-8")

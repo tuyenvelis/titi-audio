@@ -1,0 +1,330 @@
+[PART:1]
+[BEAT:1]
+[SCENE:cafe]
+[ENV:cafe]
+[NL:CAO]
+[DẪN] Trong quán cà phê, tôi cầm bản trách nhiệm dự án mang tên mình.
+[DẪN] Ngày tạo ghi sáu tháng trước. Lúc đó dự án còn chưa có.
+[DẪN] Hóa ra anh ta không chọn tôi vì sự cố. Anh ta chọn tôi từ nửa năm trước.
+[DẪN] Kho dữ liệu đã bị xóa. Tài khoản tôi bị khóa. Ba tôi sắp nhập viện.
+[DẪN] Tôi còn gì để lật lại?
+[LOOP_OPEN:L0]
+[NGẮT:1]
+[DẪN] Mọi chuyện bắt đầu từ đêm kỷ niệm mười lăm năm của tập đoàn Trịnh Gia Land.
+[SCENE:party_wedding]
+[ENV:party_wedding]
+[DẪN] Mở mắt ra, tôi đang đứng sau cánh gà, tay lạnh ngắt. Đèn pha chói lòa.
+[SFX:heartbeat]
+[DẪN] Tôi nhớ rõ đêm này. Kiếp trước, sau đêm này tôi ngồi tù thay anh ta.
+[DẪN] Kiếp trước tôi cúi đầu suốt năm năm. Lần này tôi không cúi nữa.
+[DẪN] Tôi bước lên sân khấu, cầm micro trên bục. Ba trăm khách im bặt.
+[NỮ:Vy|lạnh_lùng] Xin lỗi các vị khách. Tôi chỉ cần một phút.
+[NỮ:Vy|lạnh_lùng] Tổng giám đốc Trịnh Khải Minh, anh trả lại tôi chiếc đồng hồ.
+[DẪN] Chiếc đồng hồ hai tỷ ba đang nằm trên cổ tay anh ta.
+[BEAT:2]
+[NL:CAO]
+[DẪN] Khải Minh mỉm cười, chỉnh lại cà vạt, như chờ một lời tỏ tình.
+[NAM:Khải_Minh|bình_thường] Vy, có gì về nhà nói. Em muốn nói gì trước mọi người?
+[NỮ:Vy|lạnh_lùng] Chỉ có đồng hồ. Tôi không nói gì khác.
+[NGẮT:1]
+[DẪN] Nụ cười của anh ta cứng lại.
+[BEAT:3]
+[NL:TĂNG]
+[REHOOK]
+[DẪN] Không ai trong hội trường biết, chiếc đồng hồ ấy là mắt xích đầu tiên của cái bẫy.
+[DẪN] Vũ Bảo đứng bên cạnh, cười khẩy.
+[NAM:Vũ_Bảo|mỉa_mai] Chiêu mới à? Giận dỗi thì nói thẳng, đừng làm trò.
+[NAM:Vũ_Bảo|mỉa_mai] Thưa tổng giám đốc, cô ấy đang chờ ngài xuống nước đấy.
+[SFX:crowd_murmur]
+[DẪN] Khách xì xào. Có người che miệng cười. Họ nghĩ tôi đang đòi được dỗ.
+[BEAT:4]
+[NL:CAO]
+[DẪN] Kiếp trước, tôi dốc hết tiền tiết kiệm cộng sáu trăm triệu đi vay để mua nó tặng anh ta.
+[SHORT_START:1]
+[DẪN] Tôi chiếu hóa đơn và hợp đồng vay lên màn hình.
+[NỮ:Vy|lạnh_lùng] Hóa đơn mang tên tôi. Tôi chỉ cho anh Minh mượn đeo. Chưa từng tặng.
+[SHORT_END:1]
+[SFX:crowd_gasp]
+[NAM:Khải_Minh|giận] Em lấy hóa đơn ở đâu ra?
+[DẪN] Anh ta nhìn quanh. Ba trăm cặp mắt nhìn lại.
+[BEAT:5]
+[NL:VỪA]
+[NAM:Khải_Minh|giận] Được rồi. Không cần làm lớn chuyện.
+[DẪN] Anh ta tháo đồng hồ, đặt vào tay tôi. Lòng bàn tay anh ta ướt mồ hôi.
+[NAM:Khải_Minh|lạnh_lùng] Lên phòng làm việc của anh. Nói chuyện riêng.
+[DẪN] Tôi lấy khăn lau mặt kính, rồi lùi một bước.
+[NỮ:Vy|lạnh_lùng] Không cần, thưa tổng giám đốc. Việc của tôi xong rồi.
+[SFX:steps_heels]
+[DẪN] Tôi bước xuống bậc thang, tiếng giày vang giữa hội trường im lặng.
+[PART:2]
+[BEAT:6]
+[SCENE:car_inside]
+[ENV:car_inside]
+[NL:TĂNG]
+[DẪN] Xe rời khách sạn. Tôi ngồi ghế sau, đồng hồ nằm trong túi.
+[DẪN] Điện thoại rung. Nhóm Zalo phòng thẩm định.
+[NAM:Vũ_Bảo|mỉa_mai] Chị Vy, sếp cần sửa hồ sơ thẩm định ngay đêm nay. Bỏ mục rủi ro đi.
+[DẪN] Kiếp trước, tôi đã sửa đúng file này.
+[NỮ:Vy|lạnh_lùng] Gửi email chính thức, có chữ ký tổng giám đốc. Tôi làm theo văn bản.
+[NAM:Vũ_Bảo|giận] Chị không tin sếp à?
+[NỮ:Vy|lạnh_lùng] Tin thì vẫn cần giấy tờ.
+[REHOOK]
+[DẪN] Tôi tắt máy. Chỉ một dòng rủi ro, mà anh ta không chờ nổi đến sáng.
+[DẪN] Anh ta sợ điều gì trong dòng ấy?
+[LOOP_OPEN:L1]
+[BEAT:7]
+[SCENE:office_open]
+[ENV:office_open]
+[NL:VỪA]
+[DẪN] Tám giờ sáng, tôi gửi email cho cả tầng.
+[DẪN] Bữa sáng, đồ giặt khô, lịch khám của chủ tịch, tôi trả lại cho Vũ Bảo.
+[SFX:phone_ring]
+[DẪN] Mười phút sau, điện thoại bàn reo không ngớt. Cả tầng rối tung.
+[NAM:Vũ_Bảo|giận] Chị Vy, cà phê của sếp đâu? Lịch khám của chủ tịch ai đặt?
+[NỮ:Vy|bình_thường] Tôi đã gửi email. Anh đọc kỹ lại.
+[NAM:Vũ_Bảo|giận] Ba năm nay chị vẫn làm mà!
+[NỮ:Vy|lạnh_lùng] Hợp đồng của tôi không ghi việc đó.
+[DẪN] Bảo đứng giữa hành lang, cà vạt lệch, hai tay hai điện thoại.
+[BEAT:8]
+[SCENE:office_ceo]
+[ENV:office_open]
+[NL:TĂNG]
+[DẪN] Chiều đó, Khải Minh gọi tôi lên phòng. Anh ta tự rót trà.
+[NAM:Khải_Minh|bình_thường] Vy, anh tin em nhất. Giữa chúng ta đâu cần căng thế.
+[NAM:Khải_Minh|bình_thường] Em xóa mục rủi ro đi. Cuối năm, anh tính chuyện của hai đứa mình.
+[DẪN] Kiếp trước, câu này tôi tin suốt ba năm.
+[NỮ:Vy|lạnh_lùng] Anh gửi email đi. Ghi rõ ai chịu trách nhiệm.
+[DẪN] Anh ta đặt ấm trà xuống. Tách của tôi vẫn đầy.
+[BEAT:9]
+[SCENE:apartment_small]
+[ENV:villa_night]
+[NL:TRẦM]
+[DẪN] Tối đó, tôi bán chiếc đồng hồ, trả hết nợ.
+[DẪN] Thợ đổi ổ khóa phòng trọ. Tôi gọi Khang bên phòng công nghệ thông tin.
+[NỮ:Vy|bình_thường] Khang, nhờ em canh tài khoản của chị.
+[NAM:Khang|bình_thường] Chị Vy, vừa có người xin quyền vào tài khoản chị.
+[NỮ:Vy|lạnh_lùng] Từ đâu?
+[NAM:Khang|bình_thường] Mạng nội bộ tầng mười hai. Hai mươi mốt giờ bốn mươi.
+[NỮ:Vy|lạnh_lùng] Chặn lại. Lưu hết nhật ký cho chị.
+[DẪN] Tôi nhìn ổ khóa mới. Có người đang gõ cửa, nhưng chưa biết tôi đã thức.
+[PART:3]
+[BEAT:10]
+[SCENE:street_night_rain]
+[ENV:street_night_rain]
+[NL:TĂNG]
+[DẪN] Hơn mười một giờ đêm, tôi đứng dưới mái hiên đầu hẻm. Mưa xối xuống đường.
+[SFX:phone_vibrate]
+[DẪN] Điện thoại rung liên tục. Nhóm công ty báo có file mới, gửi từ tài khoản của tôi.
+[DẪN] Tôi chưa hề gửi gì. Trong file, số liệu thẩm định sai hết.
+[DẪN] Tin nhắn của Khải Minh nhảy lên ngay sau đó. Bảy giờ sáng mai, họp khẩn.
+[REHOOK]
+[DẪN] Kiếp trước, cũng đêm này, tôi đã không kịp đề phòng. Lần này tôi đã chặn quyền truy cập.
+[DẪN] Vậy ai đã gửi file này?
+[LOOP_OPEN:L2]
+[BEAT:11]
+[SCENE:office_meeting]
+[ENV:office_meeting]
+[NL:CAO]
+[DẪN] Bảy giờ sáng, phòng họp kín người. Tóc tôi còn ướt vì mưa đêm qua.
+[DẪN] Vũ Bảo đứng cạnh màn hình, nhật ký hiện lên.
+[NAM:Vũ_Bảo|mỉa_mai] Tài khoản Ngọc Vy, hai mươi ba giờ mười lăm. Chính chủ gửi.
+[SFX:crowd_murmur]
+[NAM:Vũ_Bảo|mỉa_mai] Bị từ chối nên trả thù.
+[DẪN] Khải Minh ngồi đầu bàn, xoay cây bút, không nhìn tôi.
+[NAM:Khải_Minh|giận @Vy] Ngọc Vy, tôi đã tin tưởng cô. Giải thích đi.
+[BEAT:12]
+[NL:CAO]
+[SHORT_START:1]
+[DẪN] Tôi đặt biên bản giao quyền sửa hồ sơ lên bàn. Chữ ký Bảo ở cuối trang.
+[NỮ:Vy|lạnh_lùng] Hai mươi mốt giờ bốn mươi, có người xin quyền vào tài khoản tôi từ mạng tầng mười hai.
+[NỮ:Vy|lạnh_lùng] Kiểm tra máy tạo file và nhật ký quyền truy cập đi.
+[DẪN] Bảo khựng lại.
+[NỮ:Vy|lạnh_lùng] Mục rủi ro ghi quỹ đất Đà Lạt chưa đủ pháp lý.
+[NỮ:Vy|lạnh_lùng] Xóa nó thì Vũ Gia mới giải ngân. Đại diện vốn là anh.
+[SHORT_END:1]
+[BEAT:13]
+[NL:CAO]
+[DẪN] Bảo bước lại, đặt một tờ giấy trước mặt tôi. Bản cam kết bồi thường.
+[DẪN] Mười hai tỷ đồng, con số in đậm ở dòng cuối.
+[NAM:Vũ_Bảo|mỉa_mai @Vy] Ký đi. Nghe nói bác Tâm ở Cần Thơ đang yếu. Đừng để bác lo.
+[NGẮT:1]
+[NỮ:Vy|lạnh_lùng] Chuyện của ba tôi, anh đừng nhắc ở đây.
+[NAM:Vũ_Bảo|mỉa_mai @Vy] Tôi chỉ nhắc cho cô nhớ thôi.
+[DẪN] Tay tôi siết mép bàn. Giấy đã in sẵn.
+[REHOOK]
+[DẪN] Tôi nhìn dòng mã nhỏ ở góc giấy. Nó khiến tôi ngừng thở.
+[SFX:sting]
+[PART:4]
+[BEAT:14]
+[SCENE:office_meeting]
+[ENV:office_meeting]
+[NL:CAO]
+[SHORT_START:2]
+[DẪN] Tôi mở máy, vào hệ thống hành chính của công ty.
+[DẪN] Tôi gõ từng ký tự của dòng mã vào ô tìm kiếm.
+[DẪN] Màn hình hiện ngày tạo. Mười giờ sáng hôm qua.
+[NỮ:Vy|lạnh_lùng] Bản cam kết này được tạo lúc mười giờ sáng hôm qua.
+[NỮ:Vy|lạnh_lùng] File sai gửi lúc hơn mười một giờ đêm. Sao giấy nhận tội có trước tội mười ba tiếng?
+[NGẮT:1]
+[SFX:crowd_murmur]
+[DẪN] Cả phòng họp im bặt. Bảo rút tờ giấy lại, nhưng tôi đã chụp màn hình.
+[NAM:Vũ_Bảo|giận @Vy] Hệ thống lỗi giờ thôi. Cô đừng bới chuyện nhỏ.
+[LOOP_CLOSE:L1]
+[BEAT:15]
+[NL:CAO]
+[SFX:door_open]
+[DẪN] Cửa phòng họp mở. Khang bước vào, ôm theo máy tính xách tay.
+[NAM:Khang|bình_thường] Tôi vừa kiểm tra xong.
+[NAM:Khang|bình_thường] File sai được tạo trên máy của anh Bảo.
+[NAM:Khang|bình_thường] Lúc mười một giờ mười hai phút đêm.
+[DẪN] Bảo tái mặt, lùi sát vào ghế.
+[NAM:Khang|bình_thường] Tài khoản chat gọi là của khách hàng cũng đã khóa từ lâu. Nhà cung cấp vừa gửi email xác nhận.
+[NỮ:Vy|lạnh_lùng] Vậy người tạo file là anh Bảo, không phải tôi.
+[SFX:reveal_boom]
+[SHORT_END:2]
+[DẪN] Bạn đang nghe Ti Ti Audio.
+[AD_BREAK]
+[REHOOK]
+[DẪN] Nhưng Khải Minh không hề hoảng. Anh ta chỉ gõ nhẹ ngón tay xuống bàn.
+[BEAT:16]
+[SCENE:office_ceo]
+[ENV:office_open]
+[NL:TĂNG]
+[DẪN] Chiều đó, tôi đặt đơn xin nghỉ việc lên bàn tổng giám đốc.
+[NỮ:Vy|lạnh_lùng] Tôi đã chứng minh xong, tôi không ở lại chỗ này nữa.
+[DẪN] Khải Minh đọc lướt rồi đẩy tờ giấy khác về phía tôi.
+[NAM:Khải_Minh|lạnh_lùng @Vy] Cam kết không làm cho công ty cùng ngành hai năm. Nghỉ rồi, cô không được đi đâu.
+[NỮ:Vy|lạnh_lùng] Tôi chưa từng ký giấy này.
+[DẪN] Chữ ký cuối trang bắt chước nét tôi, nhưng sai nét gạch cuối.
+[NAM:Khải_Minh|mỉa_mai @Vy] Cô muốn đi thì phải qua tôi.
+[DẪN] Tôi nhìn anh ta. Anh ta vẫn còn lá bài chưa lật.
+[LOOP_OPEN:L3]
+[BEAT:17]
+[SCENE:law_office]
+[ENV:law_office]
+[NL:CAO]
+[DẪN] Tại văn phòng luật sư Hạnh, tôi nhận thư của công ty.
+[DẪN] Đòi bồi thường mười hai tỷ. Tài khoản của tôi bị phong tỏa.
+[SFX:message_notify]
+[DẪN] Rồi điện thoại tôi rung. Bệnh viện ở Cần Thơ báo ba tôi còn thiếu tiền tạm ứng.
+[NỮ:Vy|sợ @Hạnh] Chị Hạnh, tài khoản em bị khóa hết rồi.
+[NỮ:Vy|sợ @Hạnh] Em lấy đâu ra tiền viện phí cho ba em?
+[NỮ:Hạnh|bình_thường @Vy] Em bình tĩnh. Tiền chữa bệnh là khoản thiết yếu, luật cho phép giữ lại.
+[DẪN] Chị Hạnh mở cặp, rút ra xấp giấy tờ y tế của ba tôi.
+[NỮ:Hạnh|bình_thường] Tôi sẽ nộp hồ sơ này cho tòa.
+[NỮ:Hạnh|bình_thường] Khoản viện phí được tách ra, không ai chạm vào.
+[PART:5]
+[BEAT:18]
+[SCENE:apartment_small]
+[ENV:villa_night]
+[NL:TĂNG]
+[DẪN] Tối đó, tôi về phòng trọ.
+[DẪN] Khang gọi, bảo tôi nhìn kỹ chiếc modem.
+[NAM:Khang|bình_thường] Chị Vy, modem công ty cấp bị cài lại đúng đêm kỷ niệm.
+[DẪN] Tôi cúi xuống. Đèn tín hiệu nháy đỏ.
+[NỮ:Vy|thì_thầm] Khang, gửi tôi bản ghi cài đặt nhé.
+[DẪN] Sáng hôm sau, ban quản lý tòa nhà mở sổ ra.
+[DẪN] Đêm kỷ niệm, hai người của tổng giám đốc đã lên tầng tôi ở.
+[NỮ:Vy|lạnh_lùng] Họ cài modem để theo dõi tôi.
+[DẪN] Tôi đứng im rất lâu.
+[BEAT:19]
+[SCENE:law_office]
+[ENV:law_office]
+[NL:CAO]
+[DẪN] Chiều đó, Khải Minh họp nội bộ, đổ hết lỗi file sai lên Vũ Bảo.
+[DẪN] Bảo liền đến văn phòng chị Hạnh.
+[NAM:Vũ_Bảo|sợ] Khải Minh bỏ tôi rồi. Tôi mang bản ghi âm đến đây.
+[DẪN] Chị Hạnh bấm nghe ngay tại chỗ.
+[NAM:Khải_Minh|giận] Tạo bản cam kết tên Vy đi. Đừng để lại email.
+[NAM:Vũ_Bảo|sợ] Còn cả tin nhắn thoại nữa.
+[DẪN] Tôi chép một bản.
+[SFX:phone_vibrate]
+[DẪN] Điện thoại tôi rung. Là tin của Khải Minh.
+[NAM:Khải_Minh|bình_thường] Em nhận lỗi đi, anh sẽ trả viện phí cho ba em.
+[NỮ:Vy|lạnh_lùng @Hạnh] Chị Hạnh, chụp lại giúp em, giữ cả giờ gửi.
+[BEAT:20]
+[SCENE:cafe]
+[ENV:cafe]
+[NL:CAO]
+[DẪN] Khang hẹn tôi ở quán cà phê gần công ty.
+[NAM:Khang|bình_thường] Kho dữ liệu bị xóa sạch rồi. Em khôi phục được một phần.
+[NAM:Khang|bình_thường] Em chép vào ổ riêng rồi, chị cứ giữ.
+[DẪN] Anh xoay màn hình về phía tôi.
+[NGẮT:1]
+[REHOOK]
+[DẪN] Bản trách nhiệm dự án, ghi tên tôi. Ngày tạo, sáu tháng trước.
+[NỮ:Vy|thì_thầm] Lúc đó dự án còn chưa có tên.
+[NAM:Khang|bình_thường] Người tạo là tài khoản tổng giám đốc.
+[LOOP_CLOSE:L2]
+[DẪN] Tay tôi lạnh ngắt.
+[DẪN] Anh ta không chọn tôi vì sự cố.
+[DẪN] Anh ta chọn tôi từ nửa năm trước.
+[BEAT:21]
+[SCENE:office_meeting]
+[ENV:office_meeting]
+[NL:CAO]
+[DẪN] Sáng thứ hai, hội đồng quản trị họp.
+[NAM:Khải_Minh|bình_thường] Đây là lỗi quản lý lỏng lẻo của phòng thẩm định.
+[NỮ:Vy|lạnh_lùng] Xin cho tôi trình bày năm mốc.
+[NỮ:Vy|lạnh_lùng] Mốc một. Sáu tháng trước, bản trách nhiệm mang tên tôi được tạo.
+[NỮ:Vy|lạnh_lùng] Mốc hai. Lúc mười một giờ, tài khoản tổng giám đốc xóa mục rủi ro.
+[NỮ:Vy|lạnh_lùng] Vũ Gia giải ngân sáng hôm sau.
+[NAM:Khải_Minh|giận @Vy] Cô lấy đâu ra mấy thứ này?
+[NỮ:Vy|lạnh_lùng] Mốc ba. Bộ phát wifi nhà tôi gửi mật khẩu đến tầng mười hai.
+[NỮ:Vy|lạnh_lùng] Mốc bốn. Bản ghi âm anh ra lệnh cho anh Bảo.
+[NỮ:Vy|lạnh_lùng] Mốc năm. Bản khôi phục, ghi rõ người tạo là anh.
+[DẪN] Khải Minh siết chặt cây bút.
+[PART:6]
+[BEAT:22]
+[SCENE:office_meeting]
+[ENV:office_meeting]
+[NL:CAO]
+[DẪN] Căn phòng im đến nghe được tiếng quạt máy lạnh.
+[DẪN] Rồi ghế ở hàng cuối bị đẩy ra.
+[NGẮT:1]
+[REHOOK]
+[SHORT_START:4]
+[DẪN] Người đứng dậy là chủ tịch Trịnh Phúc, ba ruột của Khải Minh.
+[NAM:ông_Phúc|lạnh_lùng @Khải_Minh] Con ngồi xuống. Ba nói chưa xong.
+[NAM:ông_Phúc|bình_thường @Khải_Minh] Nửa năm trước ba nghi con. Ba nhờ Khang giữ bản sao dữ liệu.
+[NAM:ông_Phúc|lạnh_lùng @Khải_Minh] Con xóa được kho, không xóa được bản của ba.
+[SFX:reveal_boom]
+[DẪN] Khang đứng lên ở góc phòng.
+[NAM:Khang|bình_thường] Đúng ạ. Bản sao còn nguyên, tôi giữ từ sáu tháng trước.
+[NAM:ông_Phúc|lạnh_lùng @Khải_Minh] Từ hôm nay, con bị đình chỉ.
+[DẪN] Cây bút trong tay Khải Minh rơi xuống bàn.
+[SHORT_END:4]
+[DẪN] Lá bài cuối của anh ta cũng không còn.
+[BEAT:23]
+[SCENE:hospital]
+[ENV:hospital]
+[NL:TRẦM]
+[DẪN] Ba ngày sau, công ty rút đơn kiện.
+[DẪN] Họ gửi tôi bản thỏa thuận bảo mật.
+[NỮ:Vy|lạnh_lùng] Tôi không ký. Chuyện của tôi phải được nói thật.
+[DẪN] Tôi nhận chức giám đốc rủi ro ở một công ty đối tác.
+[DẪN] Rồi tôi về Cần Thơ, vào viện thăm ba.
+[NỮ:Vy|bình_thường @ông_Tâm] Ba ăn hết chén cháo đi. Con ở đây.
+[NAM:ông_Tâm|bình_thường @Vy] Con ăn cơm chưa? Đừng bỏ bữa nghen.
+[LOOP_CLOSE:L3]
+[BEAT:24]
+[SCENE:lobby]
+[ENV:lobby]
+[NL:TRẦM]
+[DẪN] Dưới sảnh tập đoàn, Khải Minh chặn tôi lại.
+[NAM:Khải_Minh|bình_thường] Anh từng muốn nuôi em cả đời.
+[NỮ:Vy|lạnh_lùng] Anh chỉ thích người làm việc không công.
+[NỮ:Vy|lạnh_lùng] Thứ tôi cần, tôi đã lấy lại rồi.
+[DẪN] Tôi bước qua anh ta, không ngoái lại.
+[DẪN] Tôi nhắn cho ba.
+[NỮ:Vy|bình_thường @ông_Tâm] Ba ơi, tối nay con nấu canh ít muối nghe.
+[DẪN] Tôi vẫn nhớ quán cà phê hôm ấy, tờ cam kết ghi ngày tạo sáu tháng trước.
+[DẪN] Lúc đó tôi tưởng mình hết đường lật lại.
+[DẪN] Hóa ra cái bẫy ấy chính là sợi dây kéo Khải Minh xuống.
+[LOOP_CLOSE:L0]
+[DẪN] Việc gì cũng cần giấy trắng mực đen.
+[DẪN] Ai bảo cứ tin anh, hãy đòi anh viết ra.
+[DẪN] Biết nói không đúng lúc cũng là giữ mạng.
+[DẪN] Nếu là Vy, bạn có tha thứ cho Khải Minh không?
+[DẪN] Hãy cho tôi biết ở phần bình luận.
+[DẪN] Đây là Ti Ti Audio, truyện số một.

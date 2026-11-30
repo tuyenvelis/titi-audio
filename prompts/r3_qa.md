@@ -37,6 +37,11 @@ KIỂM TRA (mỗi mục đạt/không đạt, kèm số BEAT nếu lỗi)
 12. Sáo ngữ cấm, câu quá dài, số chưa viết thành chữ.
 13. Gia phả & xưng hô: người nghe (chỉ nghe, không nhìn) có hình dung được ai bên nội, ai bên ngoại, ai là con ai, ai là dâu/rể
     không? Danh xưng có đúng bảng xưng hô không? Lần đầu một người họ hàng xuất hiện có câu giới thiệu quan hệ không?
+14. Giới thiệu & vai (ghi vào "characters"): lần đầu MỖI nhân vật được nhắc/lên tiếng, người nghe có biết người đó là ai, vai gì,
+    liên quan gì tới nhân vật chính không? Có ai mang hai vai mâu thuẫn, hay xuất hiện ở cao trào mà chưa được gieo?
+(Logic chi tiết — gieo/trả, mốc thời gian, tiền, thủ tục pháp lý — có một vòng kiểm riêng; ở đây chỉ báo khi thấy rõ.)
+Mức high ở mục "causality" hoặc "characters" sẽ CHẶN kịch bản ở DUYỆT 1 cho tới khi sửa: chỉ dùng high cho lỗi người nghe thật sự
+nhận ra (đứt mạch nhân quả, nhân vật mâu thuẫn/không rõ là ai), kèm "fix" cụ thể làm được trong nhịp đó.
 
 XUẤT RA DUY NHẤT MỘT JSON:
 {

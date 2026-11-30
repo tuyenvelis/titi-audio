@@ -15,7 +15,7 @@ SCRIPT = """[PART:1]
 [NỮ:Lan|khóc] Mẹ ơi, con xin mẹ.
 [LOOP_OPEN:L0]
 [BEAT:2]
-[NAM:Khang|giận] Em im đi!
+[NAM:Khang|giận] Em im đi! Ra khỏi cửa ngay!
 [SFX:door_slam]
 [LOOP_CLOSE:L0]
 [DẪN] Đây là Ti Ti Audio, truyện số một.
