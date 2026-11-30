@@ -34,6 +34,9 @@ SCRIPT = "[PART:1]\n[BEAT:1]\n[DẪN] Kiếp trước tôi gánh tội thay sế
 
 class Base(unittest.TestCase):
     def setUp(self):
+        p = mock.patch("titi.thumb.concepts", side_effect=TitiError("không gọi LLM trong test"))   # seo.plan → chữ seo_draft
+        p.start()
+        self.addCleanup(p.stop)
         self.tmp = Path(tempfile.mkdtemp())
         base = C.load()
         pipe = copy.deepcopy(base.pipeline)

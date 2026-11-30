@@ -170,9 +170,14 @@ def legacy_concepts(draft: dict) -> list[dict]:
     return out
 
 
-def concepts(cfg: Config, st: Story, draft: dict, T: dict, *, use_llm: bool = True) -> list[dict]:
+def concepts(cfg: Config, st: Story, draft: dict, T: dict, *, use_llm: bool = True, title: str | None = None) -> list[dict]:
+    """3 concept (cache theo tiêu đề + truyện). seo.plan gọi hàm này với tiêu đề đã chọn để ĐÓNG BĂNG chữ thumbnail;
+    titi thumb gọi lại cùng tiêu đề → dùng cache, không gọi LLM lần hai."""
     path = st.p("upload", "thumb_concepts.json")
-    title = ((draft.get("title_options") or [{}])[0] or {}).get("title", "")
+    path.parent.mkdir(exist_ok=True)
+    if title is None:
+        from .seo import frozen
+        title = frozen(st).get("title") or ((draft.get("title_options") or [{}])[0] or {}).get("title", "")
     tpl = ROOT / "prompts" / f"{(T.get('concept') or {}).get('prompt', 'thumb')}.md"
     key = sha1(title, json.dumps(story_brief(st.bible()), ensure_ascii=False), T.get("concept"),
                tpl.read_text(encoding="utf-8") if tpl.exists() else "")[:12]
@@ -625,6 +630,14 @@ def make(cfg: Config, st: Story, *, use_comfy: bool = True, use_llm: bool = True
     up = st.p("upload")
     up.mkdir(exist_ok=True)
     cs = concepts(cfg, st, draft, T, use_llm=use_llm)
+    from .seo import frozen
+    fixed = [t.get("text") for t in (frozen(st).get("thumb_texts") or []) if t.get("text")]
+    for c, t in zip(cs, fixed):   # chữ đã đóng băng ở seo.plan thắng (người duyệt có thể đã sửa plan.json)
+        hook = nfc(t).strip().upper()
+        if hook != c["hook"]:
+            c["hook"] = hook
+            if f" {c.get('highlight', '')} " not in f" {hook} ":
+                c["highlight"] = hook.split()[-1]
     b = st.bible()
     alive = False
     if use_comfy:
@@ -650,7 +663,7 @@ def make(cfg: Config, st: Story, *, use_comfy: bool = True, use_llm: bool = True
             base = plain_base(up / f"thumb_base_plain_{c.get('subject_side', 'right')}.png", tuple(T["size"]), c.get("subject_side", "right"))
             model = "plain"
         png = up / f"thumbnail_{k}.png"
-        meta = compose(base, c, T, png, index=st.index)
+        meta = compose(base, c, T, png, index=None if getattr(st, "practice", False) else st.index)   # bài tập: không nhãn "SỐ N"
         chk = legibility(png, meta, T)
         previews(png, T)
         for w in chk["warnings"]:

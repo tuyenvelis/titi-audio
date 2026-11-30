@@ -314,7 +314,13 @@ def plan(cfg: Config, st: Story, choose: int | None = None) -> dict:
     if dropped or dropped1:
         log(f"  bỏ {len(dropped) + len(dropped1)} câu kiểu hướng dẫn kênh khỏi mô tả")
     tags = build_tags(cfg, n, motifs, keywords, seo_kw, label_variants=not st.practice)
-    thumb_texts = [{"text": t, "warnings": check_thumb_text(title, t)} for t in (draft.get("thumbnail_text_options") or [])]
+    texts = list(draft.get("thumbnail_text_options") or [])
+    try:   # chữ thumbnail = hook của 3 concept (1 lượt LLM, cache) → titi thumb dùng lại đúng concept này
+        from . import thumb as TH
+        texts = [c["hook"] for c in TH.concepts(cfg, st, draft, TH.settings(cfg), title=title)] or texts
+    except Exception as e:  # noqa: BLE001 — concept lỗi thì giữ chữ của bản nháp
+        log(f"  ⚠ concept thumbnail lỗi: {str(e)[:120]} — dùng chữ trong seo_draft")
+    thumb_texts = [{"text": t, "warnings": check_thumb_text(title, t)} for t in texts]
     from .visual import label_from_title
     new = {"title": title, "title_errors": pick["errors"], "title_choice": choose, "keyword": {"primary": primary, "secondary": iq["secondary"] if iq else []},
            "description_line1": line1, "summary": summary, "thumb_texts": thumb_texts, "label": label_from_title(st, title),
