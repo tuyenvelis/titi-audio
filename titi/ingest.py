@@ -4,9 +4,15 @@ from __future__ import annotations
 from pathlib import Path
 
 from .config import Config
-from .discover_store import record_used_safe
+from .discover_store import record_used_safe as _record_used
 from .project import Story
 from .util import TitiError, cuda_dlls, log, nfc, whisper_model, write_json, write_text
+
+
+def _used(st: Story, **kw) -> None:
+    """data/discover/used.json — truyện bài tập không ghi (không chiếm nguồn của truyện thật)."""
+    if not (getattr(st, "state", None) or {}).get("practice"):
+        _record_used(**kw)
 
 
 def ingest(cfg: Config, st: Story, source: str) -> None:
@@ -15,7 +21,7 @@ def ingest(cfg: Config, st: Story, source: str) -> None:
     if Path(source).exists():
         write_text(out, nfc(Path(source).read_text(encoding="utf-8")))
         st.state["source"] = {"type": "file", "ref": str(Path(source).resolve())}
-        record_used_safe(story=st.id, title=Path(source).stem, text=out.read_text(encoding="utf-8"))
+        _used(st, story=st.id, title=Path(source).stem, text=out.read_text(encoding="utf-8"))
     elif "bilibili.com" in source or "b23.tv" in source or source.startswith(("BV", "av")):
         _from_bilibili(cfg, st, source, out)
     elif source.startswith("http"):
@@ -35,7 +41,7 @@ def _mark_used(st: Story, source: str) -> None:
     """data/discover/used.json: id truyện + bvid (nếu link có) + ngày — trước mọi bước mạng."""
     import re
     m = re.search(r"BV[0-9A-Za-z]{10}", source)
-    record_used_safe(story=st.id, bvid=m.group(0) if m else "", source="ingest")
+    _used(st, story=st.id, bvid=m.group(0) if m else "", source="ingest")
 
 
 def _from_bilibili(cfg: Config, st: Story, source: str, out: Path) -> None:
@@ -45,14 +51,14 @@ def _from_bilibili(cfg: Config, st: Story, source: str, out: Path) -> None:
     cli = B.Client(cfg)
     ref = B.parse_ref(source)
     v = B.fetch_info(cli, ref, with_channel=not st.p("scout.json").exists())
-    record_used_safe(story=st.id, bvid=v.bvid, title=v.title, author=v.owner)
+    _used(st, story=st.id, bvid=v.bvid, title=v.title, author=v.owner)
     if not st.p("scout.json").exists():
         write_json(st.p("scout.json"), {"bvid": v.bvid, "title": v.title, **B.score(cfg, v)})
     pages = [ref["p"]] if ref.get("p") else None
     sub = B.fetch_subtitles(cfg, cli, v, pages)
     text_by_page: dict[int, str] = dict(sub["by_page"])
     if text_by_page:   # dấu vân tay phụ đề (~40 dòng đầu) ngay, trước khi tải audio/nhận diện
-        record_used_safe(story=st.id, text=text_by_page[min(text_by_page)])
+        _used(st, story=st.id, text=text_by_page[min(text_by_page)])
     if sub["missing"]:
         if not cfg.pipeline["ingest"].get("asr_fallback", True):
             raise TitiError(f"P {sub['missing']} không có phụ đề (bật ingest.asr_fallback để nhận diện bằng Whisper)")
@@ -65,7 +71,7 @@ def _from_bilibili(cfg: Config, st: Story, source: str, out: Path) -> None:
     if not text_by_page:
         raise TitiError("Không lấy được nội dung truyện (không phụ đề, không nhận diện được)")
     write_text(out, "\n".join(text_by_page[k] for k in sorted(text_by_page)))
-    record_used_safe(story=st.id, text=out.read_text(encoding="utf-8"))
+    _used(st, story=st.id, text=out.read_text(encoding="utf-8"))
     write_json(st.p("source_subtitles.json"), {k: v for k, v in sub.items() if k != "by_page"})
     st.state["source"] = {"type": "bilibili", "ref": f"https://www.bilibili.com/video/{v.bvid}", "title_zh": v.title,
                           "subtitle_pages": sub["pages"], "asr_pages": sub["missing"]}

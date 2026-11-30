@@ -29,6 +29,9 @@ def sha256(p: Path, buf: int = 1 << 20) -> str:
 
 
 def build(cfg: Config, st: Story, *, commit: bool = True) -> Path:
+    from .util import TitiError
+    if st.practice:
+        raise TitiError("Truyện bài tập không đóng gói bằng chứng (proof)")
     d = st.p("proof")
     d.mkdir(exist_ok=True)
     for name in COPY:

@@ -218,6 +218,8 @@ def run(cfg: Config, ref: str, video: str | None = None) -> dict:
         st = find_story(cfg, ref)
         if not st:
             raise TitiError(f"Không thấy truyện «{ref}» (truyền video id 11 ký tự hoặc số truyện)")
+        if st.practice:
+            raise TitiError(f"{st.id} là truyện bài tập — titi iq không theo dõi/ghi log cho bài tập")
         item = Registry(cfg).data.get("items", {}).get(str(st.index), {})
         vid = video or item.get("youtube_id") or st.state.get("youtube_id")
         if not vid:

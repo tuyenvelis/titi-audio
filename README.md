@@ -27,14 +27,8 @@ Giấy phép model: [`docs/LICENSES.md`](docs/LICENSES.md) · Chỉnh Windows ch
 3. **VieNeu-TTS** (giọng đọc, chạy trên máy): cài PyTorch bản CUDA hợp với GPU, rồi cài VieNeu theo hướng dẫn ở
    https://github.com/pnnbao97/VieNeu-TTS (hoặc `pip install vieneu`). Kiểm tra: `python -c "from vieneu import Vieneu"`.
    Chưa cài được thì đặt `tts: {engine: dummy}` trong `config/pipeline.local.yaml` để chạy thử toàn pipeline với tiếng giả.
-4. **Lớp dựng hình**:
-   ```powershell
-   cd render
-   npm install
-   cd ..
-   ```
-   Nếu HyperFrames báo không tìm thấy Chrome: chạy `npx hyperframes browser ensure` trong `render/`, hoặc khai đường dẫn Chrome ở
-   `visual.hyperframes_browser`.
+4. **Lớp dựng hình**: không cần cài thêm — tranh tô màu dựng bằng Python (numpy/OpenCV/Pillow) + ffmpeg; thumbnail dựng bằng
+   Pillow (không còn HyperFrames/Node).
 5. **LLM = Claude Code** (mặc định `llm.provider: claude_code`, dùng gói Claude đã đăng nhập, **không cần API key**):
    pipeline gọi `claude -p` (không dùng tool, không sửa file), prompt qua stdin. Cần lệnh `claude` đã đăng nhập:
    - Cài Claude Code CLI bản độc lập (lệnh `claude` có trong PATH), chạy `claude` rồi gõ `/login` một lần.
@@ -85,19 +79,24 @@ titi discover used | unuse BV1...               # sổ truyện đã dùng (ghi 
 
 ```powershell
 titi new "Con dâu bị đuổi giữa đêm mưa" --source https://www.bilibili.com/video/BV...
-titi run 1          # remake → dừng ở DUYỆT 1
-#   đọc stories/001-…/script.txt, qa_llm.json, lint.json; sửa tay nếu cần rồi `titi lint 1`
-titi approve 1 1
-titi run 1          # kiểm tra trước → voice → audio → visual → shorts → seo → thumb → qa → dừng ở DUYỆT 2
-#   mở stories/001-…/REVIEW.md, nghe/xem đúng các mốc, chọn tiêu đề/thumbnail
-titi approve 1 2
+titi run 1          # chuyển thể (cổng máy G0 → G1 → G2) → đóng băng chữ (titi seo: tiêu đề, từ khóa, chữ thumbnail, nhãn) → dừng ở DUYỆT 1
+#   đọc stories/001-…/script.txt, adapt/report.md, upload/plan.json
+titi approve 1 1    # chỉ trong terminal, gõ lại số truyện
+titi run 1          # kiểm tra trước → voice → audio → seo (chương, srt, mốc QC) → visual → shorts → thumb → qa → dừng ở DUYỆT 2
+#   mở stories/001-…/REVIEW.md (hai dòng: Kỹ thuật / Nội dung), nghe/xem đúng các mốc, chọn thumbnail
+titi approve 1 2    # nội dung (verdict G2 của đúng bản script.txt) chưa đạt thì không duyệt được, kể cả --force "lý do"
 ```
+
+Bài tập (luyện, không đăng): `titi new "…" --source … --practice` (hoặc `titi go … --practice`, `titi remake N --practice`) →
+truyện `p001-…`, gọi bằng `p1`; không "Số N" (nhãn ghi "Bài tập"), không ghi sổ số, `data/discover/used.json`, sổ chống trùng tranh,
+log iq, proof; `titi run p1` tự duyệt 1/2 nhưng các cổng nội dung/QA vẫn chặn.
 
 Đăng: `final.mp4`, `upload/metadata.md` (tiêu đề, mô tả, tag, hashtag, mốc quảng cáo), `upload/thumbnail_*.png`,
 `upload/captions.srt` (tải làm phụ đề, không hiện trên hình), `shorts/*.mp4`.
 
 Làm lại một bước: chạy đúng lệnh bước đó (`titi voice 1 --flagged` chỉ đọc lại câu nghi lỗi; `titi thumb 1` sinh lại
-thumbnail; `titi seo 1 --title 2` đổi tiêu đề). Các bước phía sau tự đánh dấu cần chạy lại (↻ trong `titi status`).
+thumbnail; `titi seo 1 --title 2` đổi tiêu đề — chữ đã đóng băng đổi thì báo bước phải làm lại + phút ước tính, gõ lại số
+truyện để đồng ý). Các bước phía sau tự đánh dấu cần chạy lại (↻ trong `titi status`).
 Đứt giữa chừng: xem `stories/<id>/run.log`, chạy lại `titi run 1`. Hết hạn mức Claude ở remake: `titi remake 1` đi tiếp từ chỗ dừng.
 Bằng chứng chống reup: QA đạt thì tự đóng gói `stories/<id>/proof/` (băm SHA-256) và commit riêng; làm lại `titi proof 1`.
 

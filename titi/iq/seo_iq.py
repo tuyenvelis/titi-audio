@@ -11,15 +11,16 @@ from .titles import best_hours, fmt_window, pick_keywords, score_title
 
 
 def analyze(cfg: Config, n: int, options: list[dict], motifs: list[str], *, store: dict | None = None,
-            rivals: dict | None = None, own_titles: list[str] | None = None) -> dict:
-    """options: [{title, keyword, errors}] (seo.build đã check_title). Trả {primary, secondary, scores[], best, post_windows}."""
+            rivals: dict | None = None, own_titles: list[str] | None = None, corpus: dict | None = None) -> dict:
+    """options: [{title, keyword, errors}] (seo.build đã check_title). corpus (titles.story_corpus): chỉ giữ từ khóa hợp truyện.
+    Trả {primary, secondary, scores[], best, post_windows, rejected}."""
     S = settings(cfg)
     store = store_load() if store is None else store
     rivals = (read_json(iq_dir() / "rivals_latest.json", default={}) or {}) if rivals is None else rivals
     if own_titles is None:
         items = Registry(cfg).data.get("items", {})
         own_titles = [v["title"] for k, v in items.items() if v.get("title") and str(k) != str(n)]
-    kw = pick_keywords(motifs, [o.get("keyword", "") for o in options], store, S["intent_words"], int(S["secondary_max"]))
+    kw = pick_keywords(motifs, [o.get("keyword", "") for o in options], store, S["intent_words"], int(S["secondary_max"]), corpus=corpus)
     label = cfg.channel["title"]["label_format"].format(n=n)
     scores = []
     for i, o in enumerate(options):
@@ -32,7 +33,8 @@ def analyze(cfg: Config, n: int, options: list[dict], motifs: list[str], *, stor
     if not windows:
         own = own_hours()
         windows = best_hours([], own, int(S["post_windows"]), float(S["own_weight"])) if own else []
-    return {"primary": kw["primary"], "secondary": kw["secondary"], "candidates": kw["candidates"], "scores": scores, "best": best,
+    return {"primary": kw["primary"], "secondary": kw["secondary"], "candidates": kw["candidates"], "rejected": kw.get("rejected", []),
+            "scores": scores, "best": best,
             "post_windows": windows, "post_note": ("từ giờ đăng video vượt trội đối thủ" + (" + kênh mình" if any(w.get("own") for w in windows) else "")
                                                    + f" (dữ liệu {rivals.get('date')})") if rivals.get("post_windows") else
             ("từ video kênh mình" if windows else "chưa có dữ liệu (chạy `titi iq rivals` / `titi iq audit`)"),
@@ -43,6 +45,7 @@ def md_section(iq: dict, chosen: int, desc_warn: list[str]) -> list[str]:
     L = ["## SEO (titi iq)", "",
          f"- Từ khóa chính: **{iq['primary'] or '—'}**" + ("" if iq["store_size"] else " (kho từ khóa iq trống — chạy `titi iq keywords`)"),
          f"- Từ khóa phụ: {', '.join(iq['secondary']) or '—'}",
+         *([f"- Bỏ (không hợp truyện): " + "; ".join(f"{r['phrase']} ({r['why']})" for r in iq["rejected"][:6])] if iq.get("rejected") else []),
          "- Nhu cầu từ khóa là ước lượng từ gợi ý tìm kiếm, không phải lượng tìm kiếm thật.",
          f"- Giờ đăng đề xuất (giờ VN): {', '.join(fmt_window(w) for w in iq['post_windows']) or '—'} — {iq['post_note']}"]
     if not iq["has_rivals"]:

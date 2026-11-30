@@ -208,10 +208,21 @@ class RemakeRules(TmpStory):
         self.st.p("bible.json").write_text(json.dumps(BIBLE, ensure_ascii=False), encoding="utf-8")
         self.st.p("script.txt").write_text(script("[NAM:Minh|vui] Chào."), encoding="utf-8")
         self.st.mark("remake")
-        a = mock.Mock(id=str(self.st.dir), gate="1", note="", force=False)
-        with self.assertRaises(TitiError) as cm:
-            cli.cmd_approve(self.cfg, a)
+        a = mock.Mock(id=str(self.st.dir), gate="1", note="", force=None)
+        with mock.patch.object(cli, "_tty", return_value=True), mock.patch("builtins.input", return_value=str(self.st.index)):
+            with self.assertRaises(TitiError) as cm:
+                cli.cmd_approve(self.cfg, a)
         self.assertIn("lỗi chặn", str(cm.exception))
+        self.assertFalse(Story(self.cfg, str(self.st.dir)).done("gate1"))
+
+    def test_approve_refused_without_tty(self):
+        from titi import cli
+        self.st.mark("remake")
+        a = mock.Mock(id=str(self.st.dir), gate="1", note="", force=None)
+        with mock.patch.object(cli, "_tty", return_value=False):
+            with self.assertRaises(TitiError) as cm:
+                cli.cmd_approve(self.cfg, a)
+        self.assertIn("terminal", str(cm.exception))
         self.assertFalse(Story(self.cfg, str(self.st.dir)).done("gate1"))
 
 

@@ -5,30 +5,36 @@ khung trang song song (Python + OpenCV → ffmpeg, không trình duyệt) → n�
 Trang lật ở mốc AD_BREAK (không có thì ranh giới SCENE) gần điểm chia đều. Thẻ tên (khi nhân vật nói lần đầu), thẻ mốc thời gian,
 chữ trôi chống reup ("Ti Ti Audio" + "Số N") và nhãn in trên sổ ("Ti Ti Audio" · "Số N" · tên truyện) do renderer vẽ.
 visual/art.json lưu toàn bộ thông số (khung, trang, overlay, nhãn) — qa đọc vùng thẻ/chữ trôi từ đây; giống hệt thì không render lại.
-HyperFrames (render/) giờ chỉ còn dùng cho thumbnail (_render_one).
+Không còn dùng HyperFrames (thumbnail dựng bằng Pillow ở titi/thumb.py).
 """
 from __future__ import annotations
 
 import json
-import os
 from pathlib import Path
 
 from .config import Config
 from .project import Story
-from .util import IS_WIN, ROOT, TitiError, ffmpeg, log, read_json, run, sha1, write_json
+from .util import ROOT, ffmpeg, log, read_json, sha1, write_json
 
-RENDER_DIR = ROOT / "render"
 ART_SRC = ROOT / "titi" / "art"
 
 
 def story_title(st: Story) -> str:
-    """Tiêu đề cho nhãn sổ: upload/metadata.json (sau titi seo), chưa có thì tiêu đề trong state."""
-    meta = read_json(st.p("upload", "metadata.json"), default={}) or {}
-    return (meta.get("title") or st.state.get("title") or "").strip()
+    """Tiêu đề cho nhãn sổ: bản chữ đóng băng upload/plan.json (seo.plan, trước visual), rồi metadata.json, rồi tiêu đề trong state."""
+    for f in ("plan.json", "metadata.json"):
+        meta = read_json(st.p("upload", f), default={}) or {}
+        if meta.get("title"):
+            return meta["title"].strip()
+    return (st.state.get("title") or "").strip()
+
+
+def label_from_title(st: Story, title: str) -> dict:
+    """Nhãn in trên sổ: "Số N" (bài tập: "Bài tập") + tiêu đề."""
+    return {"num": st.num_text, "title": title}
 
 
 def label_of(st: Story) -> dict:
-    return {"num": f"Số {st.index}", "title": story_title(st)}
+    return label_from_title(st, story_title(st))
 
 
 def _art_code_hash() -> str:
@@ -44,12 +50,17 @@ def art_spec(cfg: Config, st: Story, tl: dict) -> dict:
     from .art.conf import settings
     A = settings()
     Vc = cfg.pipeline["visual"]
+    ledger = None
+    if st.practice:   # bài tập: đọc sổ chống trùng thật (tránh trùng) nhưng GHI vào bản riêng trong thư mục truyện
+        from .art.ledger import Ledger
+        ledger = Ledger(A=A)
+        ledger.path = st.p("visual", "used_art_practice.json")
     wins = ART.prepare(st.id, tl["duration"], ad_breaks=tl.get("ad_breaks", []), scene_bounds=[s["start"] for s in tl["scenes"][1:]],
-                       out_dir=st.p("visual", "art"), A=A)
+                       out_dir=st.p("visual", "art"), A=A, ledger=ledger)
     cards = ART.cards_from_timeline(tl, st.bible())
     for c in cards:
         c["hold"] = float(Vc.get("card_hold_s", A["text"]["card_hold_s"]))
-    ov = ART.overlay_for(tl["duration"], cards, tl.get("time_cards", []), st.id, f"Số {st.index}", wins, A=A)
+    ov = ART.overlay_for(tl["duration"], cards, tl.get("time_cards", []), st.id, "" if st.practice else st.num_text, wins, A=A)
     fps = int(Vc.get("fps", A["render"]["fps"]))
     size = list(Vc.get("size") or A["render"]["size"])
     return {"fps": fps, "size": size, "duration": tl["duration"], "windows": wins, "overlay": ov, "label": label_of(st)}
@@ -67,8 +78,7 @@ def render(cfg: Config, st: Story, *, force: bool = False) -> Path:
     if force or old.get("key") != key or not video.exists():
         A = settings()
         Vc = cfg.pipeline["visual"]
-        if Vc.get("parallel_renders"):
-            A["render"]["parallel"] = int(Vc["parallel_renders"])
+        A["render"]["parallel"] = int(Vc.get("parallel_renders") or A["render"].get("parallel", 4))   # số tiến trình (đoạn thời gian song song)
         if Vc.get("gpu_encode"):
             A["render"]["encoder"] = "h264_nvenc"
         log(f"Dựng tranh tô màu: {len(spec['windows'])} trang · {tl['duration'] / 60:.1f} phút · "
@@ -78,14 +88,19 @@ def render(cfg: Config, st: Story, *, force: bool = False) -> Path:
     else:
         log("  hình không đổi (visual/art.json) — dùng lại visual/video.mp4")
     write_json(st.p("visual", "art.json"), {**spec, "key": key})
-    final = mux(video, st.p("audio", "mix.wav"), st.p("final.mp4"))
+    final = mux(video, st.p("audio", "mix.wav"), st.p("final.mp4"), abr=audio_bitrate(cfg))
     log("✔ final.mp4")
     st.mark("visual", pages=len(spec["windows"]), families=[w["page"]["family"] for w in spec["windows"]])
     return final
 
 
 def refresh_label(cfg: Config, st: Story) -> bool:
-    """Sau titi seo: tiêu đề đổi → nhãn sổ đổi → dựng lại video + Shorts (nếu đã dựng). Trả True nếu đã dựng lại."""
+    """Sau titi seo: nếu ĐÃ dựng hình mà tiêu đề đổi (vd. chủ kênh đổi phương án ở DUYỆT 2) → nhãn sổ đổi → dựng lại video + Shorts.
+    `titi run` chạy seo TRƯỚC visual nên lần dựng đầu đã in đúng tiêu đề — bình thường hàm này không làm gì. Trả True nếu đã dựng lại.
+
+    Không vá riêng dải nhãn: nhãn in lên giấy (nhân vào vân giấy), thân bút dạ đi ngang qua nó khi tô mép trên tranh, tờ giấy lật
+    ở mỗi lần lật trang — vá đúng cần dựng lại các khung đó và vẫn phải mã hoá lại cả video; nên dựng lại cả video (song song theo
+    đoạn thời gian, ~150 khung/s trên máy 20 luồng)."""
     art = read_json(st.p("visual", "art.json"), default={}) or {}
     if not art or (art.get("label") or {}).get("title") == story_title(st):
         return False
@@ -97,40 +112,19 @@ def refresh_label(cfg: Config, st: Story) -> bool:
     return True
 
 
-def _render_one(cfg: Config, spec: dict, cache: Path) -> Path:
-    Vc = cfg.pipeline["visual"]
-    tpl = RENDER_DIR / "templates" / spec.get("template", "scene.html")
-    h = sha1(spec, Vc["fps"], tpl.read_text(encoding="utf-8"), (RENDER_DIR / "build-scene.mjs").read_text(encoding="utf-8"))
-    out = cache / f"{h}.mp4"
-    if out.exists():
-        return out
-    work = cache / f"build-{h}"
-    spec_path = cache / f"{h}.json"
-    write_json(spec_path, spec)
-    run(["node", str(RENDER_DIR / "build-scene.mjs"), str(spec_path), str(work)], capture=True)
-    env = {"HYPERFRAMES_NO_TELEMETRY": "1",
-           # drawElement (chụp nhanh) lỗi với Chrome mới khi render 1 worker (thumbnail): tắt mặc định, dùng chụp màn hình.
-           "PRODUCER_EXPERIMENTAL_FAST_CAPTURE": "true" if Vc.get("hf_fast_capture") else "false"}
-    if Vc.get("hyperframes_browser"):
-        env["HYPERFRAMES_BROWSER_PATH"] = Vc["hyperframes_browser"]
-    hf = RENDER_DIR / "node_modules" / ".bin" / ("hyperframes.cmd" if IS_WIN else "hyperframes")
-    if not hf.exists():
-        raise TitiError("Chưa cài lớp dựng hình: chạy `npm install` trong thư mục render/")
-    cmd = [str(hf), "render", "-o", str(out.with_suffix(".tmp.mp4")), "-f", str(Vc["fps"]), "-q", "standard", "--quiet"]
-    if str(Vc.get("workers_per_render", "auto")) != "auto":
-        cmd += ["-w", str(Vc["workers_per_render"])]
-    if Vc.get("gpu_encode"):
-        cmd.append("--gpu")
-    run(cmd, cwd=work, capture=True, env=env)
-    os.replace(out.with_suffix(".tmp.mp4"), out)
-    import shutil
-
-    shutil.rmtree(work, ignore_errors=True)
-    return out
+def audio_bitrate(cfg: Config | None = None) -> str:
+    """AAC của final.mp4 / Shorts: mặc định 128 kb/s (giọng đọc + nền; YouTube phát lại ~128 kb/s). visual.audio_kbps để đổi."""
+    try:
+        from .config import load
+        cfg = cfg or load()
+        return f"{int((cfg.pipeline.get('visual') or {}).get('audio_kbps', 128))}k"
+    except Exception:  # noqa: BLE001
+        return "128k"
 
 
-def mux(video: Path, audio: Path, out: Path, *, start: float = 0.0, dur: float | None = None, fade_out: float = 0.0) -> Path:
+def mux(video: Path, audio: Path, out: Path, *, start: float = 0.0, dur: float | None = None, fade_out: float = 0.0,
+        abr: str | None = None) -> Path:
     a = ["-ss", f"{start:.3f}"] + (["-t", f"{dur:.3f}"] if dur else []) + ["-i", str(audio)]
     af = ["-af", f"afade=t=in:d=0.02,afade=t=out:st={max(0, (dur or 0) - max(fade_out, 0.03)):.3f}:d={max(fade_out, 0.03)}"] if dur else []
-    ffmpeg("-i", str(video), *a, "-map", "0:v:0", "-map", "1:a:0", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", *af, "-shortest", "-movflags", "+faststart", str(out))
+    ffmpeg("-i", str(video), *a, "-map", "0:v:0", "-map", "1:a:0", "-c:v", "copy", "-c:a", "aac", "-b:a", abr or audio_bitrate(), *af, "-shortest", "-movflags", "+faststart", str(out))
     return out

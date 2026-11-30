@@ -32,40 +32,34 @@ vẽ tay/người**. Video < 20 phút: 1 trang; 20–45: 2; > 45: 3 (`art.yaml �
   tô bằng zigzag song song (góc ngẫu nhiên, bút ~14 px ở 1080p), cắt theo bản đồ vùng nên màu không lem qua nét; chỗ chồng nét đậm hơn;
   nét luôn nằm trên (nhân). Tô xong ở ~90% khung, 10% cuối chấm sáng + đồ lại nét rồi cất bút. Đổi bút: dừng 0,5–1 s, nhấc bút, đổi
   màu thân bút. Luôn có chuyển động.
-- **Dựng** (`render.py`): numpy + OpenCV + Pillow vẽ từng khung, đẩy khung thô vào ffmpeg (libx264 veryfast, `-tune animation`,
-  CRF 24; `visual.gpu_encode` → NVENC). Ghép tăng dần (canvas màu bền, chỉ cập nhật hộp bẩn). Mỗi khung trang một tiến trình,
-  song song (`visual.parallel_renders`), nối `-c copy`. Mặc định 1080p 15 fps. Đo trên máy này: ~40–58 khung/s mỗi tiến trình,
-  3 tiến trình ~120 khung/s (~8 × thời gian thực); mẫu 10 phút tô thật ~16 MB (~95 MB/giờ, ~210 kb/s), không thấy khối/vệt.
+- **Dựng** (`render.py`): numpy + OpenCV + Pillow vẽ từng khung, đẩy khung YUV 4:2:0 vào ffmpeg (libx264 veryfast, `-tune animation`,
+  CRF 24; `visual.gpu_encode` → NVENC, mặc định tắt). Ghép tăng dần (canvas màu bền, chỉ cập nhật hộp bẩn); bút + chữ trôi trộn bằng
+  uint8 (`cv2.blendLinear`). Mỗi khung trang chia thành các đoạn thời gian (`plan_chunks`), mọi đoạn chạy chung một bể
+  `visual.parallel_renders` tiến trình: đoạn bắt đầu ở khung f0 phát lại tất định nét đã đóng dấu trước f0 (cùng các mốc t, không
+  vẽ/mã hoá) → khung giống từng bit với render liền; nối `-c copy`. Mặc định 1080p 15 fps. Đo: ~100 khung/s mỗi tiến trình, 4 tiến
+  trình ~150 khung/s (video 5 phút ~30 s, 43 phút ~4,5 phút). Tranh tô thật ~330 kb/s hình + AAC 128 kb/s ≈ 200–210 MB/giờ.
 - **Sổ cố định**: một cuốn sổ, khổ giấy và vị trí không đổi suốt video (tranh vuông/4:5 nằm trong cùng khổ). Lật trang ~1,2 s: tờ
   đã tô xong gập lên qua gáy lò xo, đổ bóng lên tờ mới bên dưới, qua 90° thấy mặt sau rồi biến mất; bút nhấc trong lúc lật.
 - **Nhãn in trên sổ** (dải ~128 px giữa lò xo và khung tranh, mực nâu sẫm nhân lên giấy, nghiêng 0,35°): "Ti Ti Audio" (chữ cao
-  ≥ 40 px) + "Số N" kiểu con dấu; dòng 2 = phần hook của tiêu đề (trước "|"), ≤ 45 ký tự, tự thu nhỏ, không xuống dòng. Tiêu đề lấy
-  từ `upload/metadata.json` (sau `titi seo`), chưa có thì tiêu đề trong state. `titi seo` đổi tiêu đề → tự dựng lại video + Shorts.
+  ≥ 40 px) + "Số N" kiểu con dấu (truyện bài tập: "Bài tập"); dòng 2 = phần hook của tiêu đề (trước "|"), ≤ 45 ký tự, tự thu nhỏ,
+  không xuống dòng. Tiêu đề lấy từ bản chữ đóng băng `upload/plan.json` (`titi seo` chạy TRƯỚC visual), rồi `metadata.json`, rồi
+  state. Đổi tiêu đề sau khi đã dựng → `titi seo` báo phải dựng lại video + Shorts (phút ước tính), cần xác nhận, `titi run` làm lại.
 - **Chữ & thẻ**: thẻ tên (tên + vai, không chân dung) khi nhân vật nói lần đầu, thẻ mốc thời gian ("Năm năm sau") trên mặt bàn bên
-  trái; chữ "Ti Ti Audio" trôi chống reup (`titi/watermark.py`: quỹ đạo theo seed, né thẻ, trong vùng an toàn, "thở" độ mờ 25–35%,
+  trái; chữ "Ti Ti Audio" trôi chống reup (`titi/watermark.py`: quỹ đạo theo seed, né thẻ VÀ dải nhãn in trên sổ
+  (`text.label_box`, cả video), trong vùng an toàn, "thở" độ mờ 25–35%,
   chữ trắng có quầng tối mềm — đọc được ở 480p) + "Số N" 2–3 lần. Phông Be Vietnam Pro / Playfair Display (OFL, `titi/art/fonts/`).
 - **Shorts** (`titi shorts`): cùng bộ dựng, khung 9:16, tua nhanh tô trọn trang của khung trang chứa đoạn clip trong đúng thời
-  lượng Short; cùng nhãn sổ + chữ trôi; không phụ đề, không thẻ.
+  lượng Short; cùng nhãn sổ + chữ trôi; không phụ đề, không thẻ. Ngắn hơn `shorts.min_s` (mặc định 15 s) → nới tới hết câu đang đọc
+  sau mốc tối thiểu (sát cuối video thì nới về trước; video ngắn hơn mức tối thiểu thì bỏ) — ghi `extended_from` trong shorts.json.
+  Các Short render song song (chung bể tiến trình, chia đoạn như video dài).
 - **qa** (không trình duyệt): vùng thẻ/chữ trôi theo thời gian lấy từ `visual/art.json` / `shorts/short_*.art.json`
-  (`titi.art.text.overlay_boxes`): chữ trôi không chồng thẻ, trong vùng an toàn; độ dài hình = mix.wav; freezedetect; nhãn đúng tiêu đề.
+  (`titi.art.text.overlay_boxes`, gồm cả dải nhãn sổ): chữ trôi không chồng thẻ / nhãn sổ, trong vùng an toàn; độ dài hình = mix.wav; freezedetect; nhãn đúng tiêu đề.
 - Xem thử: `titi art gallery` (lưới trang: nét + bản tô xong), `titi art preview [--family X] [--seed N] [--pages 2]` → `.cache/art_preview/`.
 - `visual/art.json` giữ toàn bộ thông số (khung trang, overlay, nhãn) + băm mã nguồn/cấu hình: không đổi thì không render lại.
 
-## Thumbnail — `titi thumb N` (titi/thumb.py, titi/vnguard.py)
-- Ảnh nền từ `thumbnail_scene` (R3, tiếng Anh, khoảnh khắc cao trào). Prompt = `characters.yaml → style_prompt` + thumbnail_scene
-  (thay cụm rủi ro `vn_guard.yaml → replace_en`, áo dài ghi rõ dáng) + tuổi bằng chữ + appearance ngắn của nhân vật được nhắc (tối đa 2)
-  + "Vietnamese people…" + 2 mỏ neo Việt Nam của cảnh cao trào (`scenes.yaml → vn_anchors`, chọn theo seed của truyện; +1 theo chủ đề
-  `vn_topics`) + "set in present-day Vietnam" + bố cục (nhân vật lệch trái, khoảng tối bên phải cho chữ).
-- Negative chung `vn_guard.yaml → negative` (chữ, Trung/Nhật/cổ trang, vẻ kinh dị/vết, biến dạng, nét vẽ).
-- Model (`pipeline.yaml → thumb`): **Z-Image Turbo Q5** (`config/comfy_workflow_zimage.json`: `UnetLoaderGGUF` + Qwen3-4B qua
-  `CLIPLoaderGGUF` type `lumina2` + `ae.safetensors`; 8 bước res_multistep → Lanczos về khung đích → tinh chỉnh 5 bước denoise 0,33;
-  CFG 1 nên negative không tác dụng) — lỗi (thiếu model / ComfyUI-GGUF…) thì dự phòng **RealVisXL V5 Lightning**
-  (`config/comfy_workflow_realvis.json`, CFG 1,5, negative có tác dụng). Xong thì `/free`. Khung 1344×768, cache theo prompt
-  (`upload/thumb_base_<băm>.png`). ComfyUI không chạy / `--no-comfy` → nền trơn.
-- 3 phương án chữ (3–6 từ, chữ cuối màu nhấn; phương án 2 chữ bên trái dùng ảnh lật ngang; phương án 3 có nhãn "TI TI AUDIO SỐ N").
-  Chủ kênh chọn ở DUYỆT 2 — không tự duyệt ảnh bằng LLM.
-- Bible chỉ cần `appearance` ngắn mỗi nhân vật (tiếng Anh: tuổi, vóc dáng, trang phục chính); lint/R1 chặn từ cấm Trung/Nhật/cổ trang
-  (`vn_guard.yaml → banned`).
+## Thumbnail — `titi thumb N` (titi/thumb.py)
+Xem docs/THUMB.md (concept LLM 1 lần → 3 ảnh Z-Image riêng, bố cục ép một bên, dàn chữ Pillow, kiểm đọc 168×94). Workflow Z-Image giờ
+sinh thẳng 1280×720, 8 bước, KHÔNG còn bước tinh chỉnh denoise 0,33 (bước đó làm mặt lấm tấm như mồ hôi). Không còn dùng HyperFrames.
 
 ## ComfyUI
 `start_comfy.bat` bật ComfyUI (mặc định `D:\ComfyUI\ComfyUI_windows_portable`, đổi bằng biến `COMFY_DIR`). Chỉ dùng cho thumbnail và

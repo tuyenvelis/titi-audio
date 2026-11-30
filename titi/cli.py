@@ -16,8 +16,8 @@ def _story(cfg, ref: str) -> Story:
 
 
 def cmd_new(cfg, a):
-    st = Story.create(cfg, a.title)
-    log(f"✔ tạo {st.id} (số {st.index})")
+    st = Story.create(cfg, a.title, practice=getattr(a, "practice", False))
+    log(f"✔ tạo {st.id} ({'bài tập ' + st.ref if st.practice else f'số {st.index}'})")
     if a.source:
         from .ingest import ingest
         ingest(cfg, st, a.source)
@@ -28,9 +28,37 @@ def cmd_ingest(cfg, a):
     ingest(cfg, _story(cfg, a.id), a.source)
 
 
+def _scope(x):
+    if x in (None, ""):
+        return None
+    try:
+        return float(x)
+    except (TypeError, ValueError):
+        return str(x)
+
+
 def cmd_remake(cfg, a):
-    from .remake import remake
-    remake(cfg, _story(cfg, a.id), from_step=a.from_step)
+    """Chuyển thể (titi/adapt: cổng máy G0 → G1 → G2, chạy lại đi tiếp theo mã băm). Chưa có titi.adapt → remake cũ."""
+    st = _story(cfg, a.id)
+    if getattr(a, "practice", False) and not st.practice:
+        st.set_practice(True)
+        log(f"  {st.id}: đánh dấu BÀI TẬP (không Số N, không ghi sổ thật)")
+    try:
+        from . import adapt
+        run = getattr(adapt, "run", None)
+    except ImportError:
+        run = None
+    if run is None:
+        from .remake import remake
+        remake(cfg, st, from_step=getattr(a, "from_step", "auto") or "auto")
+        return
+    upto = getattr(a, "upto", None) or "G2"
+    v = run(cfg, st, upto=upto, practice=st.practice, scope=_scope(getattr(a, "scope", None))) or {}
+    st = _story(cfg, a.id)
+    log(f"  verdict {v.get('stage', '?')}: {'ĐẠT' if v.get('pass') else 'CHƯA ĐẠT'}"
+        + "".join(f"\n    ✘ [{f.get('severity', '')}] {f.get('msg', '')}" for f in (v.get("failures") or [])[:8]))
+    if v.get("stage") == "G2" and not st.done("remake"):
+        st.mark("remake", stage="G2", pass_=bool(v.get("pass")))
 
 
 def cmd_lint(cfg, a):
@@ -53,31 +81,75 @@ def cmd_kinship(cfg, a):
     log(f"✔ {st.p('family.md')}")
 
 
-def cmd_approve(cfg, a):
-    st = _story(cfg, a.id)
-    gate = f"gate{a.gate}"
-    if a.gate == "1" and not st.done("remake"):
-        raise TitiError("Chưa có kịch bản để duyệt")
-    if a.gate == "1":   # lỗi chặn của lint (nhân vật lạ, danh xưng, gia phả, thời lượng…) không được duyệt qua
-        from .lint import format_errors, gate_errors
-        errs = gate_errors(cfg, st)
-        if errs:
-            raise TitiError(f"Kịch bản còn {len(errs)} lỗi chặn của lint — sửa script.txt/bible.json (hoặc `titi remake {st.index}`) "
-                            "rồi duyệt lại:\n" + format_errors(errs))
-    if a.gate == "2" and not st.done("qa"):
-        raise TitiError("Chưa chạy QA tổng (titi qa)")
-    if a.gate == "2" and not read_json(st.p("qa_final.json")).get("pass") and not a.force:
-        raise TitiError("QA tổng chưa đạt; sửa lỗi hoặc thêm --force nếu bạn chấp nhận")
-    st.mark(gate, note=a.note or "")
-    if a.gate == "2":
+def _tty() -> bool:
+    return sys.stdin.isatty() and sys.stdout.isatty()
+
+
+def approve_gate(cfg, st: Story, gate: str, *, note: str = "", force: str | None = None, by: str = "người") -> None:
+    """Điều kiện duyệt (dùng chung cho `titi approve` và duyệt tự động truyện bài tập). Nội dung (verdict G2 của đúng bản
+    script.txt) KHÔNG bỏ qua được kể cả --force; --force "lý do" chỉ bỏ qua QA kỹ thuật chưa đạt ở DUYỆT 2."""
+    from .content_gate import require as need_content
+    if gate == "1":
+        if not st.done("remake"):
+            raise TitiError("Chưa có kịch bản để duyệt")
+        try:
+            from .lint import format_errors, gate_errors
+        except ImportError:
+            gate_errors = None
+        if gate_errors:
+            errs = gate_errors(cfg, st)
+            if errs:
+                raise TitiError(f"Kịch bản còn {len(errs)} lỗi chặn của lint — sửa rồi `titi remake {st.ref}`:\n" + format_errors(errs))
+        need_content(cfg, st, "gate1")
+        if not st.done("seo_plan"):
+            raise TitiError(f"Chưa đóng băng chữ (tiêu đề, từ khóa, chữ thumbnail, nhãn) — chạy `titi seo {st.ref}`")
+    elif gate == "2":
+        if not st.done("qa"):
+            raise TitiError("Chưa chạy QA tổng (titi qa)")
+        need_content(cfg, st, "gate2")
+        if not read_json(st.p("qa_final.json")).get("pass") and not force:
+            raise TitiError('QA kỹ thuật chưa đạt; sửa lỗi hoặc thêm --force "lý do" nếu bạn chấp nhận')
+    else:
+        raise TitiError(f"Không có điểm duyệt {gate}")
+    st.mark(f"gate{gate}", note=note or "", by=by, **({"force": force} if force else {}))
+    if gate == "2" and not st.practice:
         from .project import Registry
         Registry(cfg).set(st.index, status="approved")
-    log(f"✔ đã duyệt {gate} cho {st.id}")
+    log(f"✔ đã duyệt gate{gate} cho {st.id}" + (f" (bỏ qua QA kỹ thuật: {force})" if force else ""))
+
+
+def auto_approve_practice(cfg, st: Story, gate: str) -> bool:
+    """Truyện BÀI TẬP: máy tự duyệt (runner gọi) — các cổng nội dung/QA vẫn chặn như thường. Trả True nếu đã duyệt."""
+    if not st.practice:
+        raise TitiError("Chỉ truyện bài tập mới được máy tự duyệt")
+    try:
+        approve_gate(cfg, st, gate, note="tự duyệt (bài tập)", by="máy")
+        return True
+    except TitiError as e:
+        log(f"  bài tập: chưa tự duyệt gate{gate} — {e}")
+        return False
+
+
+def cmd_approve(cfg, a):
+    """Chỉ chạy trong terminal tương tác; người duyệt gõ lại số truyện. --force "lý do" cũng chỉ ở terminal."""
+    if not _tty():
+        raise TitiError("`titi approve` chỉ chạy trong terminal tương tác (người duyệt gõ lại số truyện) — không chạy từ script/agent.")
+    st = _story(cfg, a.id)
+    force = a.force or None
+    if force is not None and not str(force).strip():
+        raise TitiError('--force cần lý do: --force "lý do"')
+    ans = input(f"Duyệt {a.gate} cho {st.id}. Gõ lại số truyện ({st.ref}) để xác nhận: ").strip().lower()
+    if ans not in (st.ref.lower(), str(st.index)) or (st.practice and ans != st.ref.lower()):
+        raise TitiError("Số truyện không khớp — chưa duyệt.")
+    approve_gate(cfg, st, a.gate, note=a.note or "", force=force)
 
 
 def cmd_proof(cfg, a):
     from .proof import build
-    build(cfg, _story(cfg, a.id), commit=not a.no_commit)
+    st = _story(cfg, a.id)
+    if st.practice:
+        raise TitiError("Truyện bài tập không đóng gói bằng chứng (proof)")
+    build(cfg, st, commit=not a.no_commit)
 
 
 def cmd_voice(cfg, a):
@@ -101,11 +173,19 @@ def cmd_shorts(cfg, a):
 
 
 def cmd_seo(cfg, a):
-    from .seo import build
+    """Đóng băng chữ (seo.plan); đã có audio thì đóng gói luôn (seo.pack). Mục đóng băng đổi → báo bước phải làm lại + phút,
+    cần xác nhận ở terminal; các bước đó thành ↻ và `titi run` làm lại (vd. đổi tiêu đề ở DUYỆT 2 → dựng lại video + Shorts)."""
+    from .seo import pack, plan
     st = _story(cfg, a.id)
-    build(cfg, st, choose=a.title)
-    from .visual import refresh_label
-    refresh_label(cfg, st)   # tiêu đề đổi → in lại nhãn sổ (video + Shorts)
+    plan(cfg, st, choose=a.title)
+    st = _story(cfg, a.id)
+    if st.done("audio"):
+        pack(cfg, st)
+
+
+def cmd_seo_pack(cfg, a):
+    from .seo import pack
+    pack(cfg, _story(cfg, a.id))
 
 
 def cmd_iq(cfg, a):
@@ -115,7 +195,7 @@ def cmd_iq(cfg, a):
 
 def cmd_thumb(cfg, a):
     from .thumb import make
-    make(cfg, _story(cfg, a.id), use_comfy=not a.no_comfy)
+    make(cfg, _story(cfg, a.id), use_comfy=not a.no_comfy, use_llm=not getattr(a, "no_llm", False))
 
 
 def cmd_qa(cfg, a):
@@ -156,7 +236,6 @@ def cmd_go(cfg, a):
     """Một lệnh: chấm điểm → (đạt) tạo truyện → lấy phụ đề → remake → dừng ở DUYỆT 1."""
     from . import bilibili as B
     from .ingest import ingest
-    from .remake import remake
     from .util import write_json
     cli = B.Client(cfg)
     ref = B.parse_ref(a.link)
@@ -167,14 +246,16 @@ def cmd_go(cfg, a):
         raise TitiError("Điểm thấp → không làm (thêm --force nếu vẫn muốn)")
     if sc["verdict"] == "CÂN NHẮC" and not (a.force or a.yes):
         raise TitiError("Điểm ở mức cân nhắc → thêm --yes để làm tiếp")
-    st = Story.create(cfg, a.title or f"bilibili {v.bvid}")
+    practice = bool(getattr(a, "practice", False))
+    st = Story.create(cfg, a.title or f"bilibili {v.bvid}", practice=practice)
     write_json(st.p("scout.json"), {"bvid": v.bvid, "title": v.title, **sc})
-    from .project import Registry
-    Registry(cfg).set(st.index, source_bvid=v.bvid)   # titi discover bỏ BV đã làm
-    log(f"✔ tạo {st.id} (số {st.index})")
+    if not practice:
+        from .project import Registry
+        Registry(cfg).set(st.index, source_bvid=v.bvid)   # titi discover bỏ BV đã làm
+    log(f"✔ tạo {st.id} ({'bài tập ' + st.ref if practice else f'số {st.index}'})")
     ingest(cfg, st, a.link)
-    remake(cfg, st)
-    log(f"→ dừng ở DUYỆT 1: đọc {st.p('script.txt')} rồi `titi approve {st.index} 1`")
+    cmd_remake(cfg, argparse.Namespace(id=str(st.dir), practice=practice, upto="G2", scope=None, from_step="auto"))
+    log(f"→ dừng ở DUYỆT 1: đọc {st.p('script.txt')} rồi `titi run {st.ref}` (đóng băng chữ) và `titi approve {st.ref} 1`")
 
 
 def cmd_discover(cfg, a):
@@ -196,36 +277,53 @@ def cmd_discover(cfg, a):
         for c in res["top"][: a.auto]:
             log(f"── titi go {c['link']} ──")
             try:   # discover đã chọn theo tiêu chí Bilibili → không chặn lại bằng điểm scout cũ
-                cmd_go(cfg, argparse.Namespace(link=c["link"], title=None, yes=True, force=True))
+                cmd_go(cfg, argparse.Namespace(link=c["link"], title=None, yes=True, force=True, practice=False))
             except TitiError as e:
                 log(f"  ✘ {c['bvid']}: {e}")
 
 
 LOGGED = {"ingest", "remake", "voice", "audio", "visual", "shorts", "seo", "thumb", "qa"}   # ghi run.log
-AUTO = ["voice", "audio", "visual", "shorts", "seo", "thumb", "qa"]
+# sau DUYỆT 1. seo_plan (đóng băng chữ) chạy trước DUYỆT 1; seo_pack sau audio; tiêu đề chốt TRƯỚC visual → nhãn sổ in đúng ngay
+AUTO = ["voice", "audio", "seo_pack", "visual", "shorts", "thumb", "qa"]
+CONTENT_GATED = {"seo", "voice", "audio", "visual", "shorts", "thumb", "qa"}   # lệnh CLI sau G2: cần verdict nội dung đạt
 
 
 def cmd_run(cfg, a):
-    """Chạy tiếp các bước còn thiếu cho tới điểm duyệt kế tiếp."""
+    """Chạy tiếp các bước còn thiếu cho tới điểm duyệt kế tiếp: chuyển thể (G0→G2) → đóng băng chữ → DUYỆT 1 → voice → audio →
+    seo_pack → visual → shorts → thumb → qa → DUYỆT 2. Truyện bài tập: máy tự duyệt 1/2 (cổng vẫn chặn)."""
+    from .content_gate import require as need_content, status as content_status
+    from .project import run_log
     st = _story(cfg, a.id)
     if not st.done("remake"):
-        cmd_remake(cfg, argparse.Namespace(id=a.id, from_step="auto"))
-        log(f"→ dừng ở DUYỆT 1: đọc script.txt, qa_llm.json rồi `titi approve {st.index} 1`")
-        return
-    if not st.done("gate1"):
-        from .lint import format_errors, gate_errors
-        errs = gate_errors(cfg, st)
-        if errs:
-            log(f"→ dừng ở DUYỆT 1: kịch bản còn {len(errs)} lỗi chặn của lint (sửa rồi `titi remake {st.index}` hoặc sửa tay):\n"
-                + format_errors(errs))
+        with run_log(st, "remake"):
+            cmd_remake(cfg, argparse.Namespace(id=a.id, from_step="auto", upto="G2", scope=None, practice=st.practice))
+        st = _story(cfg, a.id)
+        if not st.done("remake"):
+            log("→ dừng: chuyển thể chưa tới G2")
             return
-        log(f"→ đang chờ DUYỆT 1 (`titi approve {st.index} 1`)")
+    cs = content_status(st)
+    if not cs["ok"]:
+        log(f"→ dừng: nội dung chưa qua G2 — {cs['reason']}")
         return
-    from .lint import format_errors, gate_errors
-    errs = [] if st.done("voice") else gate_errors(cfg, st)
+    if not st.done("seo_plan"):
+        from .seo import plan
+        with run_log(st, "seo"):
+            plan(cfg, st)
+        st = _story(cfg, a.id)
+    if not st.done("gate1"):
+        if not (st.practice and auto_approve_practice(cfg, st, "1")):
+            log(f"→ dừng ở DUYỆT 1: đọc script.txt, adapt/report.md, upload/plan.json rồi `titi approve {st.ref} 1`")
+            return
+        st = _story(cfg, a.id)
+    try:
+        from .lint import format_errors, gate_errors
+        errs = [] if st.done("voice") else gate_errors(cfg, st)
+    except ImportError:
+        errs = []
     if errs:   # kịch bản bị sửa sau khi duyệt mà sinh lỗi chặn → không sang voice
         raise TitiError(f"Kịch bản còn {len(errs)} lỗi chặn của lint — không chạy tiếp voice:\n" + format_errors(errs))
-    fns = {"voice": cmd_voice, "audio": cmd_audio, "visual": cmd_visual, "shorts": cmd_shorts, "seo": cmd_seo, "thumb": cmd_thumb, "qa": cmd_qa}
+    fns = {"voice": cmd_voice, "audio": cmd_audio, "seo_pack": cmd_seo_pack, "visual": cmd_visual, "shorts": cmd_shorts,
+           "thumb": cmd_thumb, "qa": cmd_qa}
     if not getattr(a, "skip_check", False):
         from .preflight import check
         errs, warns = check(cfg, st)
@@ -233,13 +331,17 @@ def cmd_run(cfg, a):
             log(f"  ℹ {w}")
         if errs:
             raise TitiError("Chưa chạy được — xử lý trước (hoặc --skip-check):\n  " + "\n  ".join(errs))
-    from .project import run_log
     for s in AUTO:
         st = _story(cfg, a.id)
         if not st.done(s):
-            ns = argparse.Namespace(id=a.id, flagged=False, title=None, no_comfy=a.no_comfy)
-            with run_log(st, s):
+            need_content(cfg, st, s)
+            ns = argparse.Namespace(id=a.id, flagged=False, title=None, no_comfy=a.no_comfy, no_llm=False)
+            with run_log(st, "seo" if s == "seo_pack" else s):
                 fns[s](cfg, ns)
+    st = _story(cfg, a.id)
+    if st.practice and not st.done("gate2") and auto_approve_practice(cfg, st, "2"):
+        log(f"→ bài tập xong (máy đã duyệt 2): {st.p('REVIEW.md')}")
+        return
     log(f"→ dừng ở DUYỆT 2: mở {st.p('REVIEW.md')}")
 
 
@@ -422,11 +524,6 @@ def _doctor_runtime(cfg) -> list[tuple[str, bool | None, str]]:
                 or (hub / ("models--" + repo.replace("/", "--")) / "snapshots").exists())
         out.append((f"Whisper {model} ({label}) " + ("đã tải" if have else "chưa tải — tự tải lần chạy đầu"), None if not have else True,
                     "large-v3 ≈ 3 GB; máy 6 GB VRAM có thể dùng large-v3-turbo (≈ 1,6 GB)" if not have else ""))
-    br = cfg.pipeline["visual"].get("hyperframes_browser")
-    if br:
-        out.append((f"Chrome cho HyperFrames: {br}", Path(br).exists(), "sửa visual.hyperframes_browser"))
-    else:
-        out.append(("Chrome cho HyperFrames: để HyperFrames tự tìm", None, "đặt visual.hyperframes_browser nếu render báo thiếu Chrome"))
     out += _doctor_comfy(cfg)
     out += _doctor_llm(cfg)
     ck = Path(os.path.expanduser(cfg.pipeline["bilibili"]["cookie_file"]))
@@ -443,8 +540,6 @@ def cmd_doctor(cfg, a):
         ok &= bool(cond)
 
     chk("ffmpeg", shutil.which("ffmpeg"), "cài ffmpeg và thêm vào PATH")
-    chk("node", shutil.which("node"), "cài Node.js 22+")
-    chk("render/node_modules", (ROOT / "render" / "node_modules" / "hyperframes").exists(), "cd render && npm install")
     for mod, hint in (("vieneu", "cài VieNeu-TTS (README)"), ("faster_whisper", "pip install faster-whisper"), ("yaml", "pip install pyyaml"), ("numpy", "pip install numpy")):
         try:
             __import__(mod)
@@ -474,22 +569,22 @@ def cmd_doctor(cfg, a):
 def main(argv=None):
     p = argparse.ArgumentParser(prog="titi", description="Ti Ti Audio — pipeline truyện audio")
     sp = p.add_subparsers(dest="cmd", required=True)
-    s = sp.add_parser("new", help="tạo truyện mới (cấp số Ti Ti Audio)"); s.add_argument("title"); s.add_argument("--source"); s.set_defaults(fn=cmd_new)
+    s = sp.add_parser("new", help="tạo truyện mới (cấp số Ti Ti Audio; --practice = bài tập, không số)"); s.add_argument("title"); s.add_argument("--source"); s.add_argument("--practice", action="store_true", help="truyện bài tập: không Số N, không ghi registry/sổ chống trùng/proof"); s.set_defaults(fn=cmd_new)
     s = sp.add_parser("scout", help="chấm điểm độ win link Bilibili (nhiều link → xếp hạng)"); s.add_argument("links", nargs="+"); s.set_defaults(fn=cmd_scout)
-    s = sp.add_parser("go", help="chấm điểm → tạo truyện → lấy phụ đề → remake (dừng ở DUYỆT 1)"); s.add_argument("link"); s.add_argument("--title"); s.add_argument("--yes", action="store_true", help="làm cả khi điểm ở mức cân nhắc"); s.add_argument("--force", action="store_true"); s.set_defaults(fn=cmd_go)
+    s = sp.add_parser("go", help="chấm điểm → tạo truyện → lấy phụ đề → remake (dừng ở DUYỆT 1)"); s.add_argument("link"); s.add_argument("--title"); s.add_argument("--yes", action="store_true", help="làm cả khi điểm ở mức cân nhắc"); s.add_argument("--force", action="store_true"); s.add_argument("--practice", action="store_true", help="truyện bài tập"); s.set_defaults(fn=cmd_go)
     s = sp.add_parser("discover", help="săn truyện MỚI ĐĂNG đã nổ trên Bilibili (chỉ dựa vào Bilibili) → data/discover/<ngày_giờ>.md; used | unuse <BV> (docs/DISCOVER.md)"); s.add_argument("action", nargs="?", default="run", choices=["run", "used", "unuse"]); s.add_argument("bv", nargs="?"); s.add_argument("--keywords", help="danh sách từ khóa, phân cách bằng dấu phẩy (mặc định discover.keywords)"); s.add_argument("--window-days", type=int, help="chỉ video đăng trong N ngày (3–5, mặc định discover.window_days)"); s.add_argument("--auto", type=int, default=0, help="chạy titi go cho N truyện điểm cao nhất (dừng ở DUYỆT 1)"); s.add_argument("--no-llm", action="store_true", help="bỏ gắn key/kiểm thể loại/đã kết/chữ ký bằng Claude (ghi 'chưa kiểm')"); s.add_argument("--vn", action="store_true", help="tham khảo bản Việt trên YouTube cho top 5 SAU khi xếp hạng (tốn hạn mức YouTube, không đổi điểm)"); s.add_argument("--no-yt", action="store_true", help=argparse.SUPPRESS); s.set_defaults(fn=cmd_discover)
     s = sp.add_parser("ingest", help="lấy truyện gốc từ link Bilibili hoặc file text"); s.add_argument("id"); s.add_argument("source"); s.set_defaults(fn=cmd_ingest)
-    s = sp.add_parser("remake", help="R1 bible → R2 viết → R3 QA + tự sửa"); s.add_argument("id"); s.add_argument("--from", dest="from_step", choices=["auto", "bible", "write", "qa"], default="auto", help="auto = đi tiếp từ chỗ dừng; bible|write|qa = làm lại từ bước đó"); s.set_defaults(fn=cmd_remake)
+    s = sp.add_parser("remake", help="chuyển thể (titi/adapt): cổng máy G0 → G1 → G2; chạy lại đi tiếp theo mã băm"); s.add_argument("id"); s.add_argument("--upto", choices=["G0", "G1", "G2"], default="G2"); s.add_argument("--scope", help="0..1 (vd. 0.68) hoặc ep1/ep2 — chỉ chuyển thể một phần"); s.add_argument("--practice", action="store_true", help="đánh dấu truyện bài tập"); s.add_argument("--from", dest="from_step", choices=["auto", "bible", "write", "qa"], default="auto", help="(remake cũ, khi chưa có titi/adapt)"); s.set_defaults(fn=cmd_remake)
     s = sp.add_parser("lint", help="kiểm tra kịch bản (không gọi LLM)"); s.add_argument("id"); s.set_defaults(fn=cmd_lint)
     s = sp.add_parser("kinship", help="cây gia phả + bảng xưng hô (bible.family) → family.md"); s.add_argument("id"); s.set_defaults(fn=cmd_kinship)
-    s = sp.add_parser("approve", help="duyệt (1: kịch bản, 2: thành phẩm)"); s.add_argument("id"); s.add_argument("gate", choices=["1", "2"]); s.add_argument("--note"); s.add_argument("--force", action="store_true"); s.set_defaults(fn=cmd_approve)
+    s = sp.add_parser("approve", help="duyệt (1: kịch bản + chữ đóng băng, 2: thành phẩm) — chỉ ở terminal, gõ lại số truyện"); s.add_argument("id"); s.add_argument("gate", choices=["1", "2"]); s.add_argument("--note"); s.add_argument("--force", metavar="LÝ_DO", default=None, help="DUYỆT 2: chấp nhận QA kỹ thuật chưa đạt (ghi lý do); không bỏ qua được cổng nội dung"); s.set_defaults(fn=cmd_approve)
     s = sp.add_parser("proof", help="đóng gói bằng chứng (băm SHA-256) vào stories/<id>/proof và commit riêng"); s.add_argument("id"); s.add_argument("--no-commit", action="store_true"); s.set_defaults(fn=cmd_proof)
     s = sp.add_parser("voice", help="đọc giọng từng câu (VieNeu)"); s.add_argument("id"); s.add_argument("--flagged", action="store_true", help="chỉ đọc lại câu nghi lỗi"); s.set_defaults(fn=cmd_voice)
     s = sp.add_parser("audio", help="dựng timeline + trộn âm"); s.add_argument("id"); s.set_defaults(fn=cmd_audio)
     s = sp.add_parser("visual", help="dựng hình + ghép final.mp4"); s.add_argument("id"); s.set_defaults(fn=cmd_visual)
     s = sp.add_parser("shorts", help="cắt Shorts/TikTok"); s.add_argument("id"); s.set_defaults(fn=cmd_shorts)
-    s = sp.add_parser("seo", help="gói đăng: tiêu đề, mô tả, chương, tag, srt"); s.add_argument("id"); s.add_argument("--title", type=int, default=None, help="chọn phương án tiêu đề (0,1,2…); bỏ trống = điểm titi iq cao nhất"); s.set_defaults(fn=cmd_seo)
-    s = sp.add_parser("thumb", help="3 thumbnail (ảnh Z-Image từ thumbnail_scene, dự phòng RealVisXL; --no-comfy = nền trơn)"); s.add_argument("id"); s.add_argument("--no-comfy", action="store_true"); s.set_defaults(fn=cmd_thumb)
+    s = sp.add_parser("seo", help="đóng băng chữ (tiêu đề, từ khóa, mô tả ngắn, chữ thumbnail, nhãn, hashtag → upload/plan.json); có audio thì đóng gói (chương, srt, mốc QC → metadata)"); s.add_argument("id"); s.add_argument("--title", type=int, default=None, help="chọn phương án tiêu đề (0,1,2…); bỏ trống = điểm titi iq cao nhất"); s.set_defaults(fn=cmd_seo)
+    s = sp.add_parser("thumb", help="3 thumbnail: concept LLM (prompts/thumb.md) → ảnh Z-Image (dự phòng RealVisXL) → dàn chữ Pillow + kiểm đọc 168×94; --no-comfy = nền trơn, --no-llm = chữ R3"); s.add_argument("id"); s.add_argument("--no-comfy", action="store_true"); s.add_argument("--no-llm", action="store_true"); s.set_defaults(fn=cmd_thumb)
     s = sp.add_parser("qa", help="QA tổng + REVIEW.md"); s.add_argument("id"); s.set_defaults(fn=cmd_qa)
     s = sp.add_parser("run", help="chạy tiếp tới điểm duyệt kế tiếp"); s.add_argument("id"); s.add_argument("--no-comfy", action="store_true"); s.add_argument("--skip-check", action="store_true", help="bỏ kiểm tra trước khi chạy"); s.set_defaults(fn=cmd_run)
     s = sp.add_parser("status", help="trạng thái"); s.add_argument("id", nargs="?"); s.set_defaults(fn=cmd_status)
@@ -509,6 +604,9 @@ def main(argv=None):
     a = p.parse_args(argv)
     try:
         cfg = C.load()
+        if a.cmd in CONTENT_GATED and getattr(a, "id", None):
+            from .content_gate import require as need_content
+            need_content(cfg, _story(cfg, a.id), a.cmd)
         if a.cmd in LOGGED and getattr(a, "id", None):
             from .project import run_log
             with run_log(_story(cfg, a.id), a.cmd):

@@ -79,17 +79,24 @@ def run_qa(cfg: Config, st: Story) -> dict:
     mixinfo = read_json(st.p("audio", "mix.json"))
     usage = read_json(cfg.sfx_root / "usage_log.json", default={"stories": {}})["stories"]
     prev = [k for k in sorted(usage) if k < st.id]
-    if prev and mixinfo["beds"]:
+    if prev and mixinfo.get("beds"):   # mix.json mới: "beds": [] (không còn nền) — vẫn đọc được bản cũ
         first_prev = usage[prev[-1]].get("first", {})
         b0 = mixinfo["beds"][0]
         if first_prev.get(b0["code"]) == b0["name"]:
             err(f"ENV mở đầu trùng truyện trước ({b0['name']})")
+    tp = (mixinfo.get("master") or {}).get("true_peak")
+    tp_cap = float(M.get("master_tp", -1.5))
+    if tp is not None and tp > tp_cap + 0.5:
+        err(f"Đỉnh thật vượt trần: {tp} dBTP > {tp_cap} (+0,5)")
+    if mixinfo.get("sfx_dropped"):
+        warn(f"Bỏ {len(mixinfo['sfx_dropped'])} SFX không hợp lệ/thiếu âm (audio/mix.json → sfx_dropped)")
 
     meta = read_json(st.p("upload", "metadata.json"), default={})
     if meta and "Giọng đọc được tạo bằng AI" not in meta.get("description", ""):
         warn("Mô tả thiếu dòng \"Giọng đọc được tạo bằng AI.\" (config/channel.yaml → description_template)")
     if meta:
-        te = check_title(cfg, meta["title"], st.index)
+        from .seo import title_label
+        te = check_title(cfg, meta["title"], st.index, label=title_label(cfg, st))
         if te:
             err("Tiêu đề: " + "; ".join(te))
         if not 3 <= len(meta["hashtags"]) <= cfg.channel["hashtags_max"]:
@@ -101,19 +108,26 @@ def run_qa(cfg: Config, st: Story) -> dict:
                 warn(w)
     else:
         err("Chưa có gói SEO (titi seo)")
+    plan = read_json(st.p("upload", "plan.json"), default={}) or {}
+    if plan and meta and plan.get("title") != meta.get("title"):
+        err("metadata.json khác bản chữ đóng băng (upload/plan.json) — chạy lại `titi seo`")
     reg = read_json(cfg.path("registry"), default={"items": {}})["items"]
-    titles = [v.get("title") for k, v in reg.items() if k != str(st.index) and v.get("title")]
+    titles = [v.get("title") for k, v in reg.items() if (st.practice or k != str(st.index)) and v.get("title")]
     if meta and meta["title"] in titles:
         err("Tiêu đề trùng một truyện đã đăng")
 
-    res["pass"] = not res["errors"]
+    res["pass"] = not res["errors"]          # KỸ THUẬT
+    from .content_gate import review_line, status as content_status
+    cs = content_status(st)
+    res["content"] = {"pass": cs["ok"], "current": cs["current"], "stage": cs["stage"], "reason": cs["reason"], "line": review_line(st)}
     write_json(st.p("qa_final.json"), res)
     write_text(st.p("REVIEW.md"), _review_md(cfg, st, tl, flagged, res, meta))
     st.mark("qa", pass_=res["pass"])
     st.state["steps"]["gate2"] = {"status": "pending"}
     st.save()
-    log(f"QA tổng: {'ĐẠT' if res['pass'] else 'CHƯA ĐẠT'} · {len(res['errors'])} lỗi · {len(res['warnings'])} cảnh báo → REVIEW.md")
-    if res["pass"] and cfg.pipeline.get("proof", {}).get("auto", True):
+    log(f"QA kỹ thuật: {'ĐẠT' if res['pass'] else 'CHƯA ĐẠT'} · {len(res['errors'])} lỗi · {len(res['warnings'])} cảnh báo · "
+        f"{res['content']['line']} → REVIEW.md")
+    if res["pass"] and cs["ok"] and not st.practice and cfg.pipeline.get("proof", {}).get("auto", True):
         from .proof import build as build_proof
         build_proof(cfg, st, commit=bool(cfg.pipeline.get("proof", {}).get("commit", True)))
     return res
@@ -123,7 +137,9 @@ def _review_md(cfg: Config, st: Story, tl: dict, flagged: list, res: dict, meta:
     D = tl["duration"]
     rng = random.Random(st.id)
     picks = sorted(rng.uniform(180, D - 180) for _ in range(3)) if D > 480 else []
-    L = [f"# DUYỆT 2 · {st.id}", "", f"Thời lượng {mmss(D)} · QA tự động: {'ĐẠT' if res['pass'] else 'CHƯA ĐẠT'}", ""]
+    tech = f"Kỹ thuật: {'ĐẠT' if res['pass'] else 'CHƯA ĐẠT'} · {len(res['errors'])} lỗi · {len(res['warnings'])} cảnh báo"
+    content = (res.get("content") or {}).get("line") or "Nội dung (verdict G2): chưa kiểm"
+    L = [f"# DUYỆT 2 · {st.id}" + (" · BÀI TẬP" if st.practice else ""), "", f"Thời lượng {mmss(D)}", "", f"- {tech}", f"- {content}", ""]
     if res["errors"]:
         L += ["## Lỗi máy tìm thấy (phải sửa)"] + [f"- [ ] {e}" for e in res["errors"]] + [""]
     if res["warnings"]:
@@ -137,28 +153,40 @@ def _review_md(cfg: Config, st: Story, tl: dict, flagged: list, res: dict, meta:
             t = tmap.get(f["i"], {}).get("start", 0)
             L.append(f"- [ ] {mmss(t)} · CER {f['cer']} · {f['text'][:70]}")
     L += ["", "## SFX","- [ ] Không lấn giọng, không đặt sai chỗ (nghe các mốc trong audio/mix.json)", "",
-          "## Gói đăng", f"- [ ] Chọn tiêu đề: {meta.get('title', '—')}", "- [ ] Chọn 1 trong 3 thumbnail (upload/thumbnail_*.png)",
+          "## Gói đăng", f"- [ ] Chọn tiêu đề: {meta.get('title', '—')}", "- [ ] Chọn 1 trong 3 thumbnail (upload/thumbnail_*.png; xem upload/thumbnails.json: concept, lý do, cảnh báo đọc được; bản 168×94 = thumbnail_k_168x94.png)",
           "- [ ] Xem lướt Shorts (shorts/)",
           "- [ ] Câu hỏi **nội dung đã thay đổi/tổng hợp** khi đăng trên YouTube Studio: trả lời đúng thực tế — giọng đọc là giọng AI; "
           "hình là tranh minh họa do code vẽ (không phải cảnh/người thật, không chân thật). Xem docs/RULES.md §6", "",
-          f"Xong thì chạy: `titi approve {st.index} 2`"]
+          f"Xong thì chạy: `titi approve {st.ref} 2` (terminal, gõ lại số truyện; nội dung chưa đạt thì không duyệt được)"]
     return "\n".join(L) + "\n"
+
+
+KIND = {"card": "thẻ tên", "tcard": "thẻ mốc thời gian", "label": "nhãn in trên sổ (Ti Ti Audio · Số N · tên truyện)"}
 
 
 def safe_zone(cfg: Config, st: Story) -> dict:
     """Vùng an toàn, không cần trình duyệt: đọc overlay từ visual/art.json (video dài) và shorts/short_*.art.json, lấy khung chữ
-    trôi + thẻ theo thời gian (titi.art.text.overlay_boxes) mỗi `qa.safe_zone_step_s` giây: chữ trôi không chồng thẻ, nằm trong
+    trôi + thẻ + nhãn in trên sổ theo thời gian (titi.art.text.overlay_boxes) mỗi `qa.safe_zone_step_s` giây: chữ trôi không
+    chồng thẻ / nhãn sổ, nằm trong
     vùng an toàn (tránh thanh tua YouTube / vùng app Shorts); thẻ nằm trong khung hình. Trả {samples, errors, warnings}."""
     from . import watermark as WM
-    from .art.text import overlay_boxes
+    from .art.text import label_box, overlay_boxes
     step = float(cfg.pipeline.get("qa", {}).get("safe_zone_step_s", 0.5))
     W = WM.settings(cfg)
     sets = []
+
+    def with_label(d: dict) -> dict:
+        """Nhãn in trên sổ luôn hiện → là một vùng chữ trôi phải né (art.json cũ chưa ghi label_box thì tính từ layout)."""
+        ov = d["overlay"]
+        if d.get("label") is not None and not ov.get("label_box"):
+            ov = {**ov, "label_box": list(label_box(ov["fmt"]))}
+        return ov
+
     art = read_json(st.p("visual", "art.json"), default={}) or {}
     if art.get("overlay"):
-        sets.append(("video", art["overlay"]))
+        sets.append(("video", with_label(art)))
     for f in sorted(st.p("shorts").glob("short_*.art.json")):
-        sets.append((f.stem.split(".")[0], read_json(f)["overlay"]))
+        sets.append((f.stem.split(".")[0], with_label(read_json(f))))
     out = {"samples": 0, "errors": [], "warnings": []}
     if not sets:
         out["errors"].append("Chưa có visual/art.json (chạy `titi visual`)")
@@ -182,7 +210,7 @@ def safe_zone(cfg: Config, st: Story) -> dict:
                         bad.setdefault(f"thẻ ra ngoài khung hình", t)
                     for w in wm:
                         if w[0] < x1 and w[1] > x0 and w[2] < y1 and w[3] > y0:
-                            bad.setdefault(f"chữ trôi chồng {b['kind']}", t)
+                            bad.setdefault(f"chữ trôi chồng {KIND.get(b['kind'], b['kind'])}", t)
             for w in wm:
                 cx, cy = (w[0] + w[1]) / 2, (w[2] + w[3]) / 2
                 if not (sx0 - 12 <= cx - (w[1] - w[0]) / 2 and cx + (w[1] - w[0]) / 2 <= sx1 + 12 and sy0 - 12 <= cy - (w[3] - w[2]) / 2

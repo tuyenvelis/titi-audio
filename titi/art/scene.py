@@ -334,6 +334,11 @@ class Marker:
         if key_b is not None and mix > 0:
             img_b, _, _, _ = self.sprite(key_b, rgb_b, lift)
             img = img * (1 - mix) + img_b * mix
+        elif frame.dtype == np.uint8:
+            k = ("u8", key_a, int(round(min(1, max(0, lift)) * (self.LEVELS - 1))))
+            if k not in self.cache:
+                self.cache[k] = np.clip(img, 0, 255).astype(np.uint8)
+            img = self.cache[k]
         _blend(frame, x + ox, y + oy, img, a)
 
 
@@ -345,6 +350,12 @@ def _blend(frame, x, y, img, a, mode="over") -> None:
     if fx1 <= fx0 or fy1 <= fy0:
         return
     sl = (slice(fy0 - y, fy1 - y), slice(fx0 - x, fx1 - x))
+    if frame.dtype == np.uint8:   # khung uint8 (render): trộn bằng cv2.blendLinear — không đổi cả vùng sang float (nhanh ~3×)
+        aa = np.ascontiguousarray(a[sl][..., 0] if a.ndim == 3 else a[sl], np.float32)
+        reg = frame[fy0:fy1, fx0:fx1]
+        src = np.zeros_like(reg) if mode == "shadow" else np.ascontiguousarray(img[sl] if img.dtype == np.uint8 else np.clip(img[sl], 0, 255).astype(np.uint8))
+        frame[fy0:fy1, fx0:fx1] = cv2.blendLinear(np.ascontiguousarray(reg), src, 1 - aa, aa)
+        return
     reg = frame[fy0:fy1, fx0:fx1].astype(np.float32)
     aa = a[sl]
     if mode == "shadow":

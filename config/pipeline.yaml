@@ -116,7 +116,6 @@ mix:
 visual:                       # titi visual — tranh tô màu (titi/art, thông số chi tiết ở config/art.yaml)
   fps: 15                     # khung hình/giây video dài + Shorts
   size: [1920, 1080]
-  accent: "#c9a24a"           # màu nhấn thumbnail (HyperFrames chỉ còn dùng cho thumbnail)
   watermark:                  # chữ "Ti Ti Audio" trôi chống reup (titi/watermark.py, docs/RULES.md §10) — lớp thứ hai cạnh nhãn in trên sổ
     enabled: true
     text: "Ti Ti Audio"
@@ -131,10 +130,15 @@ visual:                       # titi visual — tranh tô màu (titi/art, thông
     num_hold_s: 4
     margin: 28                # khoảng cách tối thiểu tới thẻ nhân vật / thẻ mốc thời gian
   card_hold_s: 3.5
-  parallel_renders: 3         # số khung trang render song song (mỗi khung một tiến trình)
-  gpu_encode: false           # true = h264_nvenc thay libx264
-  hyperframes_browser: ""     # Chrome cho HyperFrames (chỉ còn dùng cho thumbnail)
-  hf_fast_capture: false      # drawElement của HyperFrames (thumbnail)
+  parallel_renders: 4         # số tiến trình render (mỗi khung trang chia ĐOẠN THỜI GIAN song song; 4 ≈ bão hòa máy 20 luồng, ~150 khung/s)
+  gpu_encode: false           # libx264 (0 VRAM — chừa GPU cho VieNeu/ComfyUI); true = h264_nvenc
+  audio_kbps: 128             # AAC của final.mp4/Shorts (giọng đọc). Trước: 192
+
+shorts:
+  min_s: 15                   # Short ngắn hơn → nới tới hết câu sau mốc tối thiểu (sát cuối thì nới về trước); video ngắn hơn → bỏ
+
+adapt:
+  require_verdict: true       # cổng nội dung sau G2 (titi/content_gate.py). false CHỈ để chạy thử nội bộ
 
 # thumb: chuyển sang config/thumb.yaml (docs/THUMB.md)
 

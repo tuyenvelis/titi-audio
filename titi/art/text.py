@@ -201,12 +201,22 @@ def build_overlay(fmt: str, duration: float, A: dict, *, seed: str, cards=(), ti
         box = (tx, tx + w, ty, ty + h + 16)
         out_t.append({"at": float(c["at"]), "hold": hold, "text": c["text"], "box": box})
         busy.append({"start": c["at"] - 0.3, "end": c["at"] + hold + 0.7, "box": box})
+    lb = label_box(fmt)
+    busy.append({"start": -1.0, "end": duration + 1.0, "box": lb})   # nhãn in trên sổ ("Ti Ti Audio" · "Số N" · tên truyện) luôn hiện
     wm = None
     if W.get("enabled", True):
         wm = WM.trajectory(W, fmt, duration, busy, seed=seed)
         wm["nums"] = WM.fit_nums(wm["nums"], list(bounds or [(0.0, duration)])) if num_text else []
-    return {"fmt": fmt, "duration": duration, "cards": out_cards, "tcards": out_t, "wm": wm, "num_text": num_text,
+    return {"fmt": fmt, "duration": duration, "cards": out_cards, "tcards": out_t, "wm": wm, "num_text": num_text, "label_box": list(lb),
             "W": {k: W[k] for k in ("text", "font_px", "blend", "size", "opacity")}}
+
+
+def label_box(fmt: str) -> tuple:
+    """Dải nhãn in trên sổ (toạ độ gốc 1920×1080 | 1080×1920): (x0, x1, y0, y1) — cố định theo định dạng (scene.layout)."""
+    from . import scene as SC
+    base = SC.PAPER["doc" if fmt == "doc" else "ngang"]["base"]
+    x, y, w, h = SC.layout(fmt, base, 1000, 1000).label
+    return (float(x), float(x + w), float(y), float(y + h))
 
 
 def _vis(at: float, hold: float, t: float) -> float:
@@ -219,6 +229,8 @@ def overlay_boxes(ov: dict, t: float) -> list[dict]:
     """Các khung đang hiện tại giây t (toạ độ gốc): [{kind, box: (x0, x1, y0, y1)}] — để qa kiểm chữ trôi né thẻ."""
     out = [{"kind": "card", "box": c["box"]} for c in ov["cards"] if _vis(c["at"], c["hold"], t) > 0]
     out += [{"kind": "tcard", "box": c["box"]} for c in ov["tcards"] if _vis(c["at"], c["hold"], t) > 0]
+    if ov.get("label_box"):
+        out.append({"kind": "label", "box": tuple(ov["label_box"])})
     if ov.get("wm"):
         p = WM.position(ov["wm"]["points"], t)
         sw, sh = ov["W"]["size"][ov["fmt"]]
@@ -281,6 +293,18 @@ class OverlayRenderer:
         H, Wf = frame.shape[:2]
         fx0, fy0, fx1, fy1 = max(0, x0), max(0, y0), min(Wf, x0 + w), min(H, y0 + h)
         if fx1 <= fx0 or fy1 <= fy0:
+            return
+        if ov["W"].get("blend", "soft-light") == "normal":
+            # chữ trắng + quầng tối mềm: out = reg·(1 − s)·(1 − aa) + 255·aa — tính trên ảnh 1 kênh rồi nhân một lần (nhanh ~2×)
+            sy, sx = slice(fy0 - y0, fy1 - y0), slice(fx0 - x0, fx1 - x0)
+            aa = a[sy, sx] * np.float32(p["op"])
+            sh = cv2.GaussianBlur(a, (0, 0), 2.2 * self.f)
+            sh = np.roll(sh, (int(2 * self.f), int(2 * self.f)), axis=(0, 1))[sy, sx]
+            wgt = (1 - np.minimum(sh * np.float32(1.6), 1) * np.float32(p["op"] * 0.9)) * (1 - aa)
+            reg = frame[fy0:fy1, fx0:fx1].astype(np.float32)
+            reg *= wgt[..., None]
+            reg += (aa * np.float32(255))[..., None]
+            frame[fy0:fy1, fx0:fx1] = np.minimum(reg, 255).astype(np.uint8)
             return
         aa = a[fy0 - y0:fy1 - y0, fx0 - x0:fx1 - x0][..., None] * p["op"]
         reg = frame[fy0:fy1, fx0:fx1].astype(np.float32) / 255

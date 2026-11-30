@@ -187,17 +187,86 @@ def score_title(title: str, *, label: str, primary: str, intent_words: list[str]
     return {"score": round(max(0.0, min(100.0, pts)), 1), "reasons": reasons, "structures": sorted(st), "similar": s}
 
 
+# ---------------- độ liên quan của từ khóa với truyện ----------------
+# từ "vỏ" của cụm tìm kiếm (không nói gì về nội dung truyện) — bỏ khi xét lõi
+GENERIC = set("truyen audio full tron bo dem khuya hay nhat moi nghe ke chuyen phan tap review ve ban video phim cuc sieu "
+              "radio tieu thuyet vietsub giong noi ai".split())
+# quan hệ hôn nhân: chỉ hợp khi gia phả truyện có hôn nhân (bible.family.marriages) — truyện công sở không có "mẹ chồng"
+KIN_MARRIAGE = {"me chong", "bo chong", "nang dau", "con dau", "con re", "o re", "em chong", "chi dau", "nha chong", "me vo", "bo vo",
+                "chong cu", "vo cu", "ly hon", "tieu tam", "ngoai tinh", "thong gia", "hon nhan"}
+
+
+def keyword_core(phrase: str) -> list[str]:
+    """Lõi nội dung của cụm từ khóa: từ đã bỏ dấu, bỏ từ dừng + từ vỏ ('truyện', 'trọn bộ', 'full'…)."""
+    return [w for w in fold_words(phrase) if w not in STOP and w not in GENERIC]
+
+
+def story_corpus(texts: list[str], family: dict | None = None) -> dict:
+    """Vốn từ của truyện (bible, kịch bản, tiêu đề R3…) để xét từ khóa: từ + cặp từ liền nhau (bỏ dấu), có hôn nhân không."""
+    words: set[str] = set()
+    bigrams: set[str] = set()
+    for t in texts:
+        for seq in (fold_words(str(t).replace("_", " ")),):
+            seq2 = [w for w in seq if w not in STOP]
+            words.update(seq)
+            for s in (seq, seq2):
+                bigrams.update(f"{a} {b}" for a, b in zip(s, s[1:]))
+    married = None
+    if isinstance(family, dict) and "marriages" in family:
+        married = bool(family.get("marriages"))
+    return {"words": words, "bigrams": bigrams, "married": married}
+
+
+def relevant(phrase: str, corpus: dict | None) -> tuple[bool, str]:
+    """Cụm từ khóa có hợp truyện không (không LLM). Lõi rỗng (chỉ 'truyện trọn bộ') → không (không nói gì về truyện).
+    Lõi phải ghép được từ các CẶP từ có trong truyện (tối đa max(1, số từ lõi // 3) từ lẻ — 'mẹ chồng' cần đúng cụm 'mẹ chồng',
+    không chấp nhận 'mẹ' và 'chồng' rời rạc). Cụm quan hệ hôn nhân cần gia phả có hôn nhân. Trả (đạt, lý do)."""
+    if corpus is None:
+        return True, ""
+    core = keyword_core(phrase)
+    if not core:
+        return False, "chỉ có từ vỏ (truyện/trọn bộ/full…)"
+    joined = " ".join(core)
+    kin = [k for k in KIN_MARRIAGE if f" {k} " in f" {joined} "]
+    if kin and corpus.get("married") is False:
+        return False, f"«{kin[0]}» nhưng truyện không có hôn nhân"
+    W, B = corpus["words"], corpus["bigrams"]
+    n = len(core)
+    # DP: ít từ lẻ nhất để phủ lõi bằng cặp có trong truyện (từ lẻ phải có trong truyện)
+    INF = 10 ** 6
+    best = [0] + [INF] * n
+    for i in range(1, n + 1):
+        if core[i - 1] in W:
+            best[i] = min(best[i], best[i - 1] + 1)
+        if i >= 2 and f"{core[i - 2]} {core[i - 1]}" in B:
+            best[i] = min(best[i], best[i - 2])
+    if best[n] >= INF:
+        miss = [w for w in core if w not in W]
+        return False, f"truyện không có «{' '.join(miss) or joined}»"
+    if best[n] > max(1, n // 3):
+        return False, f"truyện không có cụm «{joined}»"
+    return True, ""
+
+
 # ---------------- từ khóa chính / phụ của truyện ----------------
-def pick_keywords(motifs: list[str], option_keywords: list[str], store: dict, intent_words: list[str], n_secondary: int = 4) -> dict:
+def pick_keywords(motifs: list[str], option_keywords: list[str], store: dict, intent_words: list[str], n_secondary: int = 4,
+                  corpus: dict | None = None) -> dict:
     """Ứng viên: từ khóa của các phương án tiêu đề + motif (bible.motif_tags) + cụm trong kho titi iq liên quan tới chúng.
+    corpus (story_corpus) → bỏ mọi cụm không hợp truyện (relevant): không bao giờ chọn cụm có thực thể truyện không có.
     Chính = điểm kho cao nhất (chưa có trong kho thì: từ khóa phương án gặp nhiều nhất). Phụ = 2–4 cụm kế tiếp, khác chính."""
     seeds = [k.strip() for k in option_keywords if k and k.strip()] + [m.replace("_", " ").strip() for m in motifs if m and str(m).strip()]
     seeds = list(dict.fromkeys(seeds))
-    seed_words = [set(fold_words(s)) - STOP for s in seeds]
+    seed_words = [set(keyword_core(s)) for s in seeds]   # lõi: seed 'trọn bộ' không kéo theo mọi cụm '… trọn bộ' của kho
     cands: dict[str, dict] = {}
+    rejected: list[dict] = []
     for k, v in (store or {}).items():
         w = set(k.split()) - STOP
         rel = sum(1 for sw in seed_words if sw and sw <= w)   # cụm kho chứa đủ từ của bao nhiêu ứng viên
+        if rel:
+            ok, why = relevant(v["phrase"], corpus)
+            if not ok:
+                rejected.append({"phrase": v["phrase"], "why": why})
+                continue
         if rel:
             # khớp nhiều motif/từ khóa của truyện hơn → liên quan hơn; cụm chỉ có dạng không dấu → kém hợp làm tag/tiêu đề
             sc = float(v.get("score") or 0) + 12 * (rel - 1) - (8 if v["phrase"] == fold(v["phrase"]) else 0)
@@ -207,6 +276,10 @@ def pick_keywords(motifs: list[str], option_keywords: list[str], store: dict, in
         k = fold(s)
         if k in cands:
             continue
+        ok, why = relevant(store[k]["phrase"] if k in (store or {}) else s, corpus)
+        if not ok:
+            rejected.append({"phrase": s, "why": why})
+            continue
         if k in (store or {}):
             v = store[k]
             cands[k] = {"phrase": v["phrase"], "score": float(v.get("score") or 0), "label": v.get("label", ""), "from": "kho iq"}
@@ -215,7 +288,7 @@ def pick_keywords(motifs: list[str], option_keywords: list[str], store: dict, in
             cands[k] = {"phrase": s, "score": base, "label": "chưa đo", "from": "phương án tiêu đề" if k in counts else "motif"}
     ranked = sorted(cands.values(), key=lambda c: -c["score"])
     if not ranked:
-        return {"primary": "", "secondary": [], "candidates": []}
+        return {"primary": "", "secondary": [], "candidates": [], "rejected": rejected}
     primary = ranked[0]
     sec = []
     for c in ranked[1:]:
@@ -226,7 +299,7 @@ def pick_keywords(motifs: list[str], option_keywords: list[str], store: dict, in
         sec.append(c)
         if len(sec) >= n_secondary:
             break
-    return {"primary": primary["phrase"], "secondary": [c["phrase"] for c in sec], "candidates": ranked[:10]}
+    return {"primary": primary["phrase"], "secondary": [c["phrase"] for c in sec], "candidates": ranked[:10], "rejected": rejected}
 
 
 def check_description(line1: str, summary: str, primary: str, secondary: list[str]) -> list[str]:

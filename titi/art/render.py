@@ -2,7 +2,8 @@
 
 Ghép tăng dần (nhanh): giữ một "canvas màu" bền + ảnh trang đã ghép (giấy × mực × nét); mỗi khung chỉ đóng dấu đoạn nét
 mới và cập nhật đúng hộp bao bị bẩn vào khung cảnh (đã có vignette). Bút, chữ trôi, thẻ vẽ lên bản sao khung cảnh.
-Mỗi khung trang (page window) render trong một tiến trình riêng, song song, rồi nối bằng ffmpeg concat (-c copy).
+Mỗi khung trang (page window) chia thành các đoạn thời gian render song song (đoạn sau phát lại tất định nét đã đóng dấu
+trước nó — không vẽ, không mã hoá — nên khớp từng bit với render liền), rồi nối bằng ffmpeg concat (-c copy).
 Lật trang: tờ mới trượt vào đè tờ cũ ~1,2 s; tờ cũ dựng ở trạng thái đã tô xong từ plan (không chạy lại cả khung).
 """
 from __future__ import annotations
@@ -273,10 +274,16 @@ def _encoder_args(A: dict, threads: int) -> list[str]:
             "-pix_fmt", "yuv420p", "-threads", str(max(1, threads))]
 
 
+def _pipe_yuv(A: dict, w: int, h: int) -> bool:
+    """Đẩy khung YUV 4:2:0 (OpenCV đổi màu, BT.601 giới hạn như mặc định ffmpeg) thay RGB: ống dẫn nhẹ một nửa, ffmpeg khỏi đổi."""
+    return bool(A["render"].get("pipe_yuv", True)) and w % 2 == 0 and h % 2 == 0
+
+
 def _open_ffmpeg(out: Path, w: int, h: int, fps: int, A: dict, threads: int) -> subprocess.Popen:
-    cmd = ["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{w}x{h}", "-r", str(fps),
+    pix = "yuv420p" if _pipe_yuv(A, w, h) else "rgb24"
+    cmd = ["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-f", "rawvideo", "-pix_fmt", pix, "-s", f"{w}x{h}", "-r", str(fps),
            "-i", "-", *_encoder_args(A, threads), "-movflags", "+faststart", str(out)]
-    return subprocess.Popen(cmd, stdin=subprocess.PIPE)
+    return subprocess.Popen(cmd, stdin=subprocess.PIPE, bufsize=1 << 22)
 
 
 # ------------------------------------------------------------------ một khung trang
@@ -303,17 +310,25 @@ def label_for(L: SC.Layout, A: dict, job: dict) -> np.ndarray | None:
     return label_ink(L.label[2], L.label[3], L.f, A, num_text=lab.get("num", ""), title=lab.get("title", ""), seed=int(job.get("seed", 0)))
 
 
-def render_window(job: dict) -> dict:
-    """Render một khung trang ra mp4. job: out, fmt, size, fps, a, b (giây tuyệt đối), page {family, seed, aspect, palette},
-    plan_path, prev (None | {page, plan_path, a, b, has_prev}), overlay (None | dict), label (None | {num, title}), desk (chỉ số),
-    seed (int), threads, A (tuỳ chọn). Sổ cố định: cùng khổ giấy, cùng vị trí cho mọi trang; lật trang = tờ cũ gập lên qua gáy."""
-    t_start = time.time()
+def window_frames(job: dict) -> int:
+    fps = int(job["fps"])
+    return int(round(job["b"] * fps)) - int(round(job["a"] * fps))
+
+
+def iter_frames(job: dict, f0: int = 0, f1: int | None = None):
+    """Sinh khung uint8 RGB của một khung trang, chỉ số khung (tương đối trong khung trang) từ f0 tới f1.
+
+    f0 > 0 (một đoạn của khung trang, render song song): phát lại tất định các nét đã đóng dấu trước f0 — cùng các mốc t,
+    không vẽ bút/chữ, không mã hoá — rồi ghép trang MỘT lần, cho đúng trạng thái canvas lúc bắt đầu đoạn (giống từng bit với
+    render liền một mạch: tests/test_art.py TestChunks)."""
     A = job.get("A") or settings()
     fps = int(job["fps"])
     size = tuple(job["size"])
     fmt = job["fmt"]
-    n0, n1 = int(round(job["a"] * fps)), int(round(job["b"] * fps))
-    nfr = n1 - n0
+    n0 = int(round(job["a"] * fps))
+    nfr = window_frames(job)
+    f1 = nfr if f1 is None else min(int(f1), nfr)
+    f0 = max(0, int(f0))
     T = nfr / fps
     turn = float(A["render"]["page_turn_s"]) if job.get("prev") else 0.0
     pg, pl = _page_and_plan(job["page"], A, job.get("plan_path"))
@@ -330,7 +345,8 @@ def render_window(job: dict) -> dict:
     nb.composite(static, sheet)
     scene = np.clip(static * vig, 0, 255).astype(np.uint8)
     old_sheet = None
-    if job.get("prev"):
+    flipping = job.get("prev") is not None
+    if flipping and f0 / fps < turn:   # đoạn bắt đầu sau lúc lật xong thì không cần dựng tờ cũ
         pv = job["prev"]
         pg0, pl0 = _page_and_plan(pv["page"], A, pv.get("plan_path"))
         L0 = SC.layout(fmt, size, pg0.W, pg0.H)
@@ -341,35 +357,82 @@ def render_window(job: dict) -> dict:
         cv0.run_all(ev0)
         nb0.set_page(old_sheet, cv0.page_rgb)
     drv = Driver(ev, cv, pl, t_off=n0 / fps)
+    px, py = L.page[0], L.page[1]
+    if f0 > 0:   # phát lại tới trước f0: chỉ đóng dấu nét, gom hộp bẩn; ghép trang + chép vào khung cảnh một lần ở cuối
+        touched = np.zeros(cv.rm.shape, bool)
+        U = None
+        for i in range(f0):
+            t = i / fps
+            drv.advance(t)
+            if flipping and t < turn:
+                cv.compose()            # lúc lật: trang cập nhật nhưng khung cảnh không chép lại (đúng như render liền)
+                continue
+            b = cv.dirty
+            cv.dirty = None
+            if b is not None:
+                x0, y0, x1, y1 = b
+                touched[y0:y1, x0:x1] = True
+                U = b if U is None else (min(U[0], x0), min(U[1], y0), max(U[2], x1), max(U[3], y1))
+        if U is not None:
+            cv.dirty = U
+            cv.compose()
+            x0, y0, x1, y1 = U
+            m = touched[y0:y1, x0:x1]
+            fs = (slice(py + y0, py + y1), slice(px + x0, px + x1))
+            new = np.clip(cv.page_rgb[y0:y1, x0:x1] * vig[fs], 0, 255).astype(np.uint8)
+            scene[fs][m] = new[m]
     mk = SC.Marker(L, A)
     colors = {-1: tuple(pl["pen"]), **{i: tuple(c) for i, c in enumerate(pl["markers"])}}
     ovr = None
     if job.get("overlay"):
         from .text import OverlayRenderer
         ovr = OverlayRenderer(job["overlay"], L.f, A)
-    proc = _open_ffmpeg(Path(job["out"]), L.w, L.h, fps, A, int(job.get("threads", 4)))
-    px, py = L.page[0], L.page[1]
+    for i in range(f0, f1):
+        t = i / fps
+        drv.advance(t)
+        b = cv.compose()
+        if old_sheet is not None and t < turn:
+            fr = desk.copy()
+            nb.flip(fr, sheet, old_sheet, t / turn)
+            out = np.clip(fr * vig, 0, 255).astype(np.uint8)
+        else:
+            if b is not None:
+                x0, y0, x1, y1 = b
+                fs = (slice(py + y0, py + y1), slice(px + x0, px + x1))
+                scene[fs] = np.clip(cv.page_rgb[y0:y1, x0:x1] * vig[fs], 0, 255).astype(np.uint8)
+            out = scene.copy()
+        p = drv.pose(t)
+        mx, my = px + p["x"] * L.s, py + p["y"] * L.s
+        mk.draw(out, mx, my, p["lift"], p["c_a"], colors[p["c_a"]], p["c_b"], colors.get(p["c_b"]) if p["c_b"] is not None else None, p["mix"])
+        if ovr is not None:
+            ovr.draw(out, job["a"] + t if not job.get("overlay_rel") else t)
+        yield out
+
+
+def render_window(job: dict) -> dict:
+    """Render một khung trang (hoặc đoạn khung [f0, f1) của nó) ra mp4. job: out, fmt, size, fps, a, b (giây tuyệt đối),
+    page {family, seed, aspect, palette}, plan_path, prev (None | {page, plan_path, a, b, has_prev}), overlay (None | dict),
+    label (None | {num, title}), desk (chỉ số), seed (int), threads, A (tuỳ chọn), f0/f1 (tuỳ chọn). Sổ cố định: cùng khổ
+    giấy, cùng vị trí cho mọi trang; lật trang = tờ cũ gập lên qua gáy."""
+    t_start = time.time()
+    A = job.get("A") or settings()
+    if job.get("cv_threads"):   # nhiều tiến trình song song: OpenCV mỗi tiến trình mặc định dùng mọi luồng → tranh nhau CPU
+        cv2.setNumThreads(int(job["cv_threads"]))
+    fps = int(job["fps"])
+    f0 = int(job.get("f0") or 0)
+    f1 = window_frames(job) if job.get("f1") is None else int(job["f1"])
+    W, H = (int(x) for x in job["size"])
+    proc = _open_ffmpeg(Path(job["out"]), W, H, fps, A, int(job.get("threads", 4)))
+    n, t_first = 0, None
+    yuv = _pipe_yuv(A, W, H)
     try:
-        for i in range(nfr):
-            t = i / fps
-            drv.advance(t)
-            b = cv.compose()
-            if old_sheet is not None and t < turn:
-                fr = desk.copy()
-                nb.flip(fr, sheet, old_sheet, t / turn)
-                out = np.clip(fr * vig, 0, 255).astype(np.uint8)
-            else:
-                if b is not None:
-                    x0, y0, x1, y1 = b
-                    fs = (slice(py + y0, py + y1), slice(px + x0, px + x1))
-                    scene[fs] = np.clip(cv.page_rgb[y0:y1, x0:x1] * vig[fs], 0, 255).astype(np.uint8)
-                out = scene.copy()
-            p = drv.pose(t)
-            mx, my = px + p["x"] * L.s, py + p["y"] * L.s
-            mk.draw(out, mx, my, p["lift"], p["c_a"], colors[p["c_a"]], p["c_b"], colors.get(p["c_b"]) if p["c_b"] is not None else None, p["mix"])
-            if ovr is not None:
-                ovr.draw(out, job["a"] + t if not job.get("overlay_rel") else t)
-            proc.stdin.write(out.tobytes())
+        for out in iter_frames(job, f0, f1):
+            if t_first is None:
+                t_first = time.time()
+            if yuv:
+                out = cv2.cvtColor(out, cv2.COLOR_RGB2YUV_I420)
+            proc.stdin.write(memoryview(np.ascontiguousarray(out)).cast("B"))   # không chép thêm như tobytes()
+            n += 1
         proc.stdin.close()
         rc = proc.wait()
     except BaseException:
@@ -378,14 +441,86 @@ def render_window(job: dict) -> dict:
     if rc != 0:
         raise RuntimeError(f"ffmpeg lỗi ({rc}) khi render {job['out']}")
     dt = time.time() - t_start
-    return {"out": str(job["out"]), "frames": nfr, "seconds": round(dt, 2), "fps": round(nfr / max(dt, 1e-6), 1), "regions": pg.N}
+    return {"out": str(job["out"]), "frames": n, "f0": f0, "seconds": round(dt, 2), "setup_s": round((t_first or time.time()) - t_start, 2),
+            "fps": round(n / max(dt, 1e-6), 1)}
+
+
+# ------------------------------------------------------------------ chia đoạn song song
+def plan_chunks(nframes: list[int], par: int, *, replay_cost: float = 0.01, min_frames: int = 450, per_worker: int = 1) -> list[list[tuple[int, int]]]:
+    """Chia mỗi khung trang thành các đoạn [f0, f1) để `par` tiến trình bận đều. Chi phí đoạn ≈ số khung + replay_cost × f0
+    (phát lại nét trước f0, không vẽ/mã hoá). Tổng số đoạn ≈ par × per_worker, chia theo độ dài khung trang; đoạn ≥ min_frames."""
+    total = sum(nframes)
+    target = max(1, par * per_worker)
+    out = []
+    for n in nframes:
+        k = max(1, min(int(round(target * n / max(total, 1))), n // max(1, min_frames)))
+        if k <= 1:
+            out.append([(0, n)])
+            continue
+        # đoạn j: (c[j+1] − c[j]) + r·c[j] = K như nhau → c[j+1] = (1 − r)·c[j] + K, c[k] = n
+        r = min(max(replay_cost, 0.0), 0.5)
+        K = n * r / (1 - (1 - r) ** k) if r > 0 else n / k
+        cuts, c = [0], 0.0
+        for _ in range(1, k):
+            c = (1 - r) * c + K
+            cuts.append(int(round(c)))
+        cuts = sorted(set(cuts + [n]))
+        out.append([(a, b) for a, b in zip(cuts, cuts[1:]) if b > a])
+    return out
+
+
+def concat(parts: list, out: Path, work: Path, name: str = "concat.txt") -> None:
+    lst = Path(work) / name
+    lst.write_text("".join(f"file '{Path(p).resolve().as_posix()}'\n" for p in parts), encoding="utf-8")
+    subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-f", "concat", "-safe", "0", "-i", str(lst), "-c", "copy",
+                    "-movflags", "+faststart", str(out)], check=True)
+
+
+def run_jobs(jobs: list[dict], work: Path, *, parallel: int, A: dict, chunk: bool = True) -> list[dict]:
+    """Render các job khung trang song song: mỗi job chia đoạn (plan_chunks), mọi đoạn chạy chung một bể `parallel` tiến trình
+    (đoạn tốn nhất trước), xong nối từng job bằng concat -c copy ra job["out"]. Trả thống kê từng đoạn."""
+    R = A["render"]
+    par = max(1, int(parallel))
+    work = Path(work)
+    work.mkdir(parents=True, exist_ok=True)
+    r = float(R.get("chunk_replay_cost", 0.01))
+    nfr = [window_frames(j) for j in jobs]
+    if chunk and R.get("chunks", True):
+        plan = plan_chunks(nfr, par, replay_cost=r, min_frames=int(R.get("chunk_min_frames", 450)), per_worker=int(R.get("chunks_per_worker", 1)))
+    else:
+        plan = [[(0, n)] for n in nfr]
+    cj = []
+    for k, (j, segs) in enumerate(zip(jobs, plan)):
+        for c, (a, b) in enumerate(segs):
+            cj.append({**j, "out": str(work / f"{Path(j['out']).stem}_c{c:02d}.mp4") if len(segs) > 1 else j["out"], "f0": a, "f1": b, "_k": k})
+    nproc = min(par, len(cj))
+    threads = max(1, (os.cpu_count() or 4) // nproc)
+    for c in cj:
+        c["threads"] = threads
+        if nproc > 1:
+            c["cv_threads"] = int(R.get("cv_threads", 1))
+    order = sorted(range(len(cj)), key=lambda i: -((cj[i]["f1"] - cj[i]["f0"]) + r * cj[i]["f0"]))
+    if nproc == 1:
+        res = {i: render_window(cj[i]) for i in order}
+    else:
+        with ProcessPoolExecutor(max_workers=nproc) as ex:
+            futs = {i: ex.submit(render_window, cj[i]) for i in order}
+            res = {i: f.result() for i, f in futs.items()}
+    for k, (j, segs) in enumerate(zip(jobs, plan)):
+        if len(segs) > 1:
+            concat([c["out"] for c in cj if c["_k"] == k], Path(j["out"]), work, f"concat_{k:02d}.txt")
+            for c in cj:
+                if c["_k"] == k:
+                    Path(c["out"]).unlink(missing_ok=True)
+    return [res[i] for i in range(len(cj))]
 
 
 # ------------------------------------------------------------------ cả video / Shorts
 def render_pages(windows: list[dict], out: Path, *, fmt: str = "ngang", size=None, fps=None, overlay: dict | None = None,
                  desk: int = 0, seed: int = 0, parallel: int | None = None, A: dict | None = None, work: Path | None = None,
-                 keep_parts: bool = False, label: dict | None = None) -> dict:
-    """windows = [{a, b, page: {family, seed, aspect, palette}, plan_path?}] theo thứ tự. Mỗi khung một tiến trình; nối -c copy."""
+                 keep_parts: bool = False, label: dict | None = None, chunk: bool = True) -> dict:
+    """windows = [{a, b, page: {family, seed, aspect, palette}, plan_path?}] theo thứ tự. Mỗi khung trang chia thành các đoạn
+    thời gian render song song (`parallel` tiến trình, run_jobs), rồi nối -c copy."""
     A = A or settings()
     R = A["render"]
     fps = int(fps or R["fps"])
@@ -394,7 +529,6 @@ def render_pages(windows: list[dict], out: Path, *, fmt: str = "ngang", size=Non
     out = Path(out)
     work = Path(work or out.parent / (out.stem + ".parts"))
     work.mkdir(parents=True, exist_ok=True)
-    threads = max(1, (os.cpu_count() or 4) // min(par, len(windows)))
     jobs = []
     for k, w in enumerate(windows):
         prev = None
@@ -402,23 +536,17 @@ def render_pages(windows: list[dict], out: Path, *, fmt: str = "ngang", size=Non
             pw = windows[k - 1]
             prev = {"page": pw["page"], "plan_path": pw.get("plan_path"), "a": pw["a"], "b": pw["b"], "has_prev": k - 1 > 0}
         jobs.append({"out": str(work / f"part{k:02d}.mp4"), "fmt": fmt, "size": size, "fps": fps, "a": w["a"], "b": w["b"], "page": w["page"],
-                     "plan_path": w.get("plan_path"), "prev": prev, "overlay": overlay, "label": label, "desk": desk, "seed": seed, "threads": threads, "A": A})
+                     "plan_path": w.get("plan_path"), "prev": prev, "overlay": overlay, "label": label, "desk": desk, "seed": seed, "A": A})
     t0 = time.time()
-    if par == 1 or len(jobs) == 1:
-        stats = [render_window(j) for j in jobs]
-    else:
-        with ProcessPoolExecutor(max_workers=min(par, len(jobs))) as ex:
-            stats = list(ex.map(render_window, jobs))
-    lst = work / "concat.txt"
-    lst.write_text("".join(f"file '{Path(j['out']).resolve().as_posix()}'\n" for j in jobs), encoding="utf-8")
-    subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-f", "concat", "-safe", "0", "-i", str(lst), "-c", "copy",
-                    "-movflags", "+faststart", str(out)], check=True)
+    stats = run_jobs(jobs, work, parallel=par, A=A, chunk=chunk)
+    concat([j["out"] for j in jobs], out, work)
     dt = time.time() - t0
     if not keep_parts:
         import shutil
         shutil.rmtree(work, ignore_errors=True)
     frames = sum(s["frames"] for s in stats)
-    return {"out": str(out), "frames": frames, "wall_s": round(dt, 2), "fps": round(frames / max(dt, 1e-6), 1), "parts": stats}
+    return {"out": str(out), "frames": frames, "wall_s": round(dt, 2), "fps": round(frames / max(dt, 1e-6), 1), "parts": stats,
+            "processes": min(par, len(stats))}
 
 
 def render_short(page: dict, out: Path, duration: float, *, plan_path=None, seed: str = "short", num_text: str = "", fps=None, size=None,
