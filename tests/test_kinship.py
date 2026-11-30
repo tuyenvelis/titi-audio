@@ -51,7 +51,7 @@ def bible(fam=None, extra_chars=()):
 
 
 def kin_errors(body: str, b=None):
-    text = "[PART:1]\n[BEAT:1]\n[SCENE:villa_living]\n[SHOT: trung | Vy | Vy ngồi | ]\n" + body + "\n"
+    text = "[PART:1]\n[BEAT:1]\n[SCENE:villa_living]\n" + body + "\n"
     rep = lint(parse(text), CFG, b or bible(), index=1)
     return [i for i in rep.issues if i.rule in ("danh_xưng", "gia_phả") and i.level == "error"]
 
@@ -185,12 +185,16 @@ class ScriptTerms(unittest.TestCase):
         self.assertEqual(kin_errors("[DẪN] Cậu bước vào, mặt lạnh tanh.", bible(fam)), [])
         self.assertTrue(kin_errors("[DẪN] Bác Quang bước vào.", bible(fam)))
 
-    def test_child_shot_adult_face(self):
+    def test_legacy_shot_tag_removed(self):
+        """[SHOT] của hướng hình cũ: lỗi cú pháp chặn (tag đã bỏ); autofix xóa dòng."""
+        from titi.autofix import autofix
         text = "[PART:1]\n[BEAT:1]\n[SCENE:villa_living]\n[SHOT: toàn | Vy | Cô bé đạp xe trên đường đất | ]\n[DẪN] x.\n"
         rep = lint(parse(text), CFG, bible(), index=1)
-        self.assertTrue(any(i.rule == "shot_tuổi" for i in rep.errors))
-        text = text.replace("| Vy |", "| Vy_10tuoi |")
-        self.assertFalse(any(i.rule == "shot_tuổi" for i in lint(parse(text), CFG, bible(), index=1).errors))
+        self.assertTrue(any(i.rule == "cú_pháp" and "đã bỏ" in i.message for i in rep.errors))
+        new, log = autofix(CFG, bible(), text, 1)
+        self.assertNotIn("[SHOT", new)
+        self.assertFalse(any(i.rule == "cú_pháp" for i in lint(parse(new), CFG, bible(), index=1).errors))
+        self.assertTrue(any("tag đã bỏ" in x for x in log))
 
 
 class RemakeHooks(unittest.TestCase):

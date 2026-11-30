@@ -74,11 +74,8 @@ def run_qa(cfg: Config, st: Story) -> dict:
             err(f"ENV mở đầu trùng truyện trước ({b0['name']})")
 
     meta = read_json(st.p("upload", "metadata.json"), default={})
-    if meta and cfg.channel.get("synthetic_disclosure", True):
-        if not meta.get("synthetic_disclosure"):
-            warn("metadata thiếu cờ khai báo nội dung tổng hợp (synthetic_disclosure) — chạy lại `titi seo`")
-        if "được tạo bằng AI" not in meta.get("description", ""):
-            warn("Mô tả thiếu dòng \"Lồng tiếng và hình ảnh được tạo bằng AI.\"")
+    if meta and "Giọng đọc được tạo bằng AI" not in meta.get("description", ""):
+        warn("Mô tả thiếu dòng \"Giọng đọc được tạo bằng AI.\" (config/channel.yaml → description_template)")
     if meta:
         te = check_title(cfg, meta["title"], st.index)
         if te:
@@ -110,21 +107,6 @@ def run_qa(cfg: Config, st: Story) -> dict:
     return res
 
 
-def shot_flags_md(st: Story) -> list[str]:
-    """Ảnh SHOT bị tự duyệt gắn cờ (visual/shots/review.json → flagged): chủ kênh xem tận mắt ở DUYỆT 2."""
-    rv = read_json(st.p("visual", "shots", "review.json"), default={}) or {}
-    fl = rv.get("flagged") or []
-    if not fl:
-        return []
-    sm = rv.get("summary") or {}
-    L = ["", f"## Ảnh SHOT gắn cờ ({len(fl)}/{sm.get('reviewed', '?')} — visual/shots/review.json)"]
-    for f in fl:
-        who = ", ".join(f.get("chars") or []) or "không người"
-        iss = "; ".join(str(x) for x in (f.get("issues") or []) if x)[:160]
-        L.append(f"- [ ] SHOT {f.get('n')} (dòng {f.get('lineno')}, {who}) · `visual/shots/{f.get('file')}` · {iss}")
-    return L
-
-
 def _review_md(cfg: Config, st: Story, tl: dict, flagged: list, res: dict, meta: dict) -> str:
     D = tl["duration"]
     rng = random.Random(st.id)
@@ -142,11 +124,11 @@ def _review_md(cfg: Config, st: Story, tl: dict, flagged: list, res: dict, meta:
         for f in flagged[:40]:
             t = tmap.get(f["i"], {}).get("start", 0)
             L.append(f"- [ ] {mmss(t)} · CER {f['cer']} · {f['text'][:70]}")
-    L += shot_flags_md(st)
     L += ["", "## SFX","- [ ] Không lấn giọng, không đặt sai chỗ (nghe các mốc trong audio/mix.json)", "",
           "## Gói đăng", f"- [ ] Chọn tiêu đề: {meta.get('title', '—')}", "- [ ] Chọn 1 trong 3 thumbnail (upload/thumbnail_*.png)",
           "- [ ] Xem lướt Shorts (shorts/)",
-          "- [ ] Đã bật nhãn **nội dung đã thay đổi/tổng hợp** trong YouTube Studio (giọng AI + hình ảnh chân thật do AI tạo)", "",
+          "- [ ] Câu hỏi **nội dung đã thay đổi/tổng hợp** khi đăng trên YouTube Studio: trả lời đúng thực tế — giọng đọc là giọng AI; "
+          "hình là tranh minh họa do code vẽ (không phải cảnh/người thật, không chân thật). Xem docs/RULES.md §6", "",
           f"Xong thì chạy: `titi approve {st.index} 2`"]
     return "\n".join(L) + "\n"
 

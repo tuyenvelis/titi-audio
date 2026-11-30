@@ -112,12 +112,10 @@ def chapters(tl: dict, draft: dict) -> list[dict]:
 
 
 def disclosure_lines(cfg: Config) -> list[str]:
-    """Mục "Khai báo" của metadata.md. Hình chân thật + giọng AI → phải bật nhãn nội dung đã thay đổi/tổng hợp."""
-    if cfg.channel.get("synthetic_disclosure", True):
-        return ["- ✅ **CỜ KHAI BÁO: BẬT** — YouTube Studio → Chi tiết → \"Nội dung đã thay đổi hoặc tổng hợp\" → **Có** "
-                "(giọng đọc AI + hình ảnh chân thật do AI tạo).",
-                "- Mô tả đã có dòng \"Lồng tiếng và hình ảnh được tạo bằng AI.\""]
-    return ["- Bật **nội dung đã chỉnh sửa/tổng hợp** (giọng AI)."]
+    """Mục "Khai báo" của metadata.md: nhắc trả lời đúng câu hỏi nội dung đã thay đổi/tổng hợp của YouTube Studio."""
+    return ["- YouTube Studio → Chi tiết → \"Nội dung đã thay đổi hoặc tổng hợp\": trả lời đúng thực tế — giọng đọc là giọng AI; "
+            "hình là tranh minh họa do code vẽ, không chân thật, không phải người/cảnh thật.",
+            "- Mô tả đã có dòng \"Giọng đọc được tạo bằng AI.\""]
 
 
 def build_tags(cfg: Config, n: int, motifs: list[str], keywords: list[str], seo_keywords: list[str] | None = None) -> list[str]:
@@ -222,8 +220,7 @@ def build(cfg: Config, st: Story, choose: int | None = None) -> dict:
         md += ["## Shorts / TikTok"] + [f"- `{s['file']}` ({s['duration']}s): {s['title']}" for s in shorts]
     write_text(up / "metadata.md", "\n".join(md) + "\n")
     pkg = {"title": title, "title_errors": pick["errors"], "description": desc, "tags": tags, "hashtags": hashtags,
-           "chapters": chs, "thumb_texts": thumb_texts, "ad_breaks": tl["ad_breaks"],
-           "synthetic_disclosure": bool(cfg.channel.get("synthetic_disclosure", True))}
+           "chapters": chs, "thumb_texts": thumb_texts, "ad_breaks": tl["ad_breaks"]}
     if iq:
         pkg |= {"seo_keywords": {"primary": iq["primary"], "secondary": iq["secondary"]}, "title_choice": checked.index(pick),
                 "title_scores": [{k: s[k] for k in ("i", "title", "score", "reasons")} for s in iq["scores"]],

@@ -6,7 +6,7 @@
 
 Không đụng số Ti Ti Audio thật hay thư viện thật: truyện, registry, thư viện âm/hình nằm trong .cache/e2e/<engine>/.
 - Âm: chép file thật từ assets/sfx cho các mã kịch bản dùng; mã nào thư viện chưa có thì sinh âm giả (ghi rõ).
-- Hình: lấy ảnh thật trong assets/visual nếu có, không thì sinh bằng ComfyUI (cache ở .cache/e2e/visual), --no-comfy thì ảnh giả.
+- Hình: nền trơn tạm thời (hướng ảnh theo [SHOT] đã bỏ); thumbnail sinh bằng ComfyUI (Z-Image), --no-comfy thì nền trơn.
 Không gọi LLM: bible/kịch bản/seo_draft viết sẵn dưới đây (bước remake + DUYỆT 1 được đánh dấu tay).
 """
 from __future__ import annotations
@@ -33,21 +33,17 @@ SCRIPT = """[PART:1]
 [BEAT:1]
 [SCENE:family_feast]
 [NL:CAO]
-[SHOT: trung | Hồng, Lan | bà Hồng ném chiếc phong bì xuống mâm cỗ trước mặt Lan, họ hàng ngồi quanh nhìn sững | phong bì đỏ]
 [DẪN] Giữa mâm cỗ giỗ đông kín họ hàng, bà Hồng ném chiếc phong bì xuống trước mặt con dâu.
 [NỮ:Hồng|lạnh_lùng] Năm trăm triệu. Cầm lấy rồi ra khỏi nhà này ngay tối nay.
 [SFX:table_slam]
-[SHOT: cận | Lan | Lan lặng lẽ nhìn sang bên cạnh, mắt đỏ hoe nhưng không khóc | ]
 [DẪN] Lan không nhặt phong bì. Cô chỉ lặng lẽ nhìn sang chồng mình.
 [DẪN] Không ai ngờ, chỉ ba tháng sau, chính bà Hồng phải đứng chờ trước cổng nhà cô.
 [LOOP_OPEN:L0]
 [BEAT:2]
 [NL:VỪA]
-[SHOT: trung | Lan | Lan khuấy nồi canh măng trong căn bếp lúc tờ mờ sáng, hơi nước bốc lên | nồi canh măng]
 [DẪN] Mọi chuyện bắt đầu từ buổi sáng hôm ấy, khi Lan dậy từ bốn giờ để chuẩn bị mâm cỗ.
 [NỮ:Lan|bình_thường] Mẹ ơi, con nấu xong nồi canh măng rồi, mẹ nếm thử giúp con.
 [NỮ:Hồng|mỉa_mai] Canh nhà quê thì để nhà quê ăn. Họ hàng tôi không quen.
-[SHOT: trung | Khang | Khang đứng tựa cửa bếp, cúi mặt nhìn điện thoại, thờ ơ | điện thoại]
 [DẪN] Khang đứng ngay cạnh đó, mắt vẫn dán vào điện thoại.
 [NAM:Khang|bình_thường] Em cứ để đấy. Mẹ nói gì thì em nghe là được.
 [BEAT:3]
@@ -55,27 +51,22 @@ SCRIPT = """[PART:1]
 [NL:TĂNG]
 [REHOOK]
 [SHORT_START:1]
-[SHOT: cận | - | chiếc phong bì đỏ mở hé trên mặt bàn gỗ, một tờ giấy gấp đôi lộ ra bên trong | phong bì đỏ và tờ giấy]
 [DẪN] Nhưng điều bà Hồng không biết, chiếc phong bì kia không chỉ có tiền.
 [DẪN] Bên trong còn một tờ giấy, viết bằng nét chữ của ông nội Khang.
 [SFX:sting]
 [NAM:Khang|sợ] Mẹ, tờ giấy này là gì vậy mẹ?
-[SHOT: cận | Hồng | bà Hồng giận dữ chìa tay giật lấy, mặt đỏ gay | ]
 [NỮ:Hồng|giận] Không phải việc của con! Đưa đây cho mẹ!
 [NGẮT:1]
 [NỮ:Lan|thì_thầm] Di chúc. Ông để lại căn nhà này cho cháu dâu trưởng.
 [SHORT_END:1]
 [SFX:reveal_boom]
 [NL:CAO]
-[SHOT: cận | Hồng | bà Hồng sụp xuống ghế, tay run run ôm ngực, nước mắt trào ra | ]
 [NỮ:Hồng|khóc] Không thể nào. Ông ấy không thể làm vậy với tôi.
 [BEAT:4]
 [SCENE:family_feast]
 [NL:TRẦM]
-[SHOT: toàn | Hồng | bà Hồng đứng một mình trước cánh cổng sắt khép kín, dáng người nhỏ lại | cánh cổng sắt]
 [DẪN] Ba tháng sau, bà Hồng đứng trước cổng nhà Lan, đúng như lời đồn trong họ.
 [LOOP_CLOSE:L0]
-[SHOT: trung | Lan, Hồng | Lan mở cổng mỉm cười hiền, bà Hồng ngẩng lên ngỡ ngàng | ]
 [NỮ:Lan|vui] Mẹ vào nhà đi. Con vẫn để phần canh măng cho mẹ.
 [DẪN] Có những người phải mất đi tất cả mới hiểu thứ gì đáng giữ.
 [DẪN] Còn bạn, nếu là Lan, bạn có mở cửa cho bà Hồng không? Hãy để lại bình luận nhé.
@@ -159,49 +150,10 @@ def prep_sfx(real, cfg, codes: set[str]) -> list[str]:
     return fake
 
 
-def prep_visual(real, cfg, scenes: set[str], archetypes: set[str], use_comfy: bool) -> list[str]:
-    """Ảnh nền + chân dung: thật (assets/) → ComfyUI → ảnh giả. Trả về ghi chú nguồn."""
-    from titi import assets as AS
-    notes = []
-    for sc in sorted(scenes):
-        d = cfg.visual_root / "bg" / sc
-        if AS.bg_files(cfg, sc):
-            continue
-        d.mkdir(parents=True, exist_ok=True)
-        if AS.bg_files(real, sc):
-            for f in AS.bg_files(real, sc):
-                shutil.copy2(f, d / f.name)
-            notes.append(f"nền {sc}: thư viện thật")
-        elif use_comfy:
-            t = time.time()
-            AS.comfy_generate(cfg, AS.bg_prompt(cfg, sc), d / f"{sc}_01.png", 1920, 1088, seed=1129)
-            notes.append(f"nền {sc}: ComfyUI {time.time() - t:.0f} s")
-        else:
-            ffmpeg("-f", "lavfi", "-i", "gradients=s=1920x1088:n=3:seed=3", "-frames:v", "1", str(d / f"{sc}_01.png"))
-            notes.append(f"nền {sc}: ảnh giả")
-    for ar in sorted(archetypes):
-        d = cfg.visual_root / "char" / ar
-        if AS.char_files(cfg, ar):
-            continue
-        d.mkdir(parents=True, exist_ok=True)
-        if AS.char_files(real, ar):
-            for f in AS.char_files(real, ar):
-                shutil.copy2(f, d / f.name)
-            notes.append(f"chân dung {ar}: thư viện thật")
-        elif use_comfy:
-            t = time.time()
-            AS.comfy_generate(cfg, AS.portrait_prompt(cfg, ar, "bình_thường"), d / "bình_thường_01.png", 1024, 1024, seed=1129)
-            notes.append(f"chân dung {ar}: ComfyUI {time.time() - t:.0f} s")
-        else:
-            ffmpeg("-f", "lavfi", "-i", "color=c=0x6b4a3a:s=768x768", "-frames:v", "1", str(d / "bình_thường_01.png"))
-            notes.append(f"chân dung {ar}: ảnh giả")
-    return notes
-
-
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--engine", choices=["dummy", "vieneu"], default="dummy")
-    ap.add_argument("--no-comfy", action="store_true", help="không gọi ComfyUI (ảnh giả, thumbnail từ thư viện)")
+    ap.add_argument("--no-comfy", action="store_true", help="không gọi ComfyUI (thumbnail nền trơn)")
     ap.add_argument("--no-asr", action="store_true", help="bỏ kiểm tra Whisper")
     ap.add_argument("--keep", action="store_true", help="giữ truyện cũ (chỉ chạy lại bước thiếu, dùng cache)")
     ap.add_argument("--source", help="link Bilibili: chạy THẬT ingest + remake (LLM) thay cho kịch bản mẫu")
@@ -246,8 +198,7 @@ def main() -> None:
     bible = st.bible()
     codes = {e.value for e in sc.events if e.kind in ("SFX", "ENV")} | {real.scenes["scenes"][e.value]["env"] for e in sc.events if e.kind == "SCENE"}
     fake = prep_sfx(real, cfg, codes)
-    notes = prep_visual(real, cfg, {b["scene"] for b in bible["beats"]}, {c["archetype"] for c in bible["characters"]}, False) \
-        if a.no_comfy else ["hình: ảnh SHOT của truyện (titi shots)"]
+    notes = ["hình: nền trơn tạm thời (bộ dựng tranh tô màu chưa nối)"]
     times.append(("chuẩn bị thư viện", time.time() - t0))
 
     from titi.mix import render as audio_render
@@ -257,11 +208,7 @@ def main() -> None:
     from titi.thumb import make as thumb_make
     from titi.tts import synth
     from titi.visual import render as visual_render
-    from titi.shots import run as shots_run
-    steps = [("shots", lambda s: shots_run(cfg, s))] if not a.no_comfy else []
-    if a.no_comfy:
-        Story(cfg, str(st.dir)).mark("shots", note="bỏ qua (--no-comfy) → nền thư viện")
-    steps += [("voice", lambda s: synth(cfg, s)), ("audio", lambda s: audio_render(cfg, s)), ("visual", lambda s: visual_render(cfg, s)),
+    steps = [("voice", lambda s: synth(cfg, s)), ("audio", lambda s: audio_render(cfg, s)), ("visual", lambda s: visual_render(cfg, s)),
              ("shorts", lambda s: shorts_cut(cfg, s)), ("seo", lambda s: seo_build(cfg, s, choose=0)),
              ("thumb", lambda s: thumb_make(cfg, s, use_comfy=not a.no_comfy)), ("qa", lambda s: run_qa(cfg, s))]
     qa = None

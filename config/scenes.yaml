@@ -1,9 +1,8 @@
-# Mã cảnh dùng trong [SCENE:...]. Mỗi cảnh: ENV mặc định, hạt (none|rain|dust|snow), mô tả để sinh ảnh nền (prompt),
-# outdoor (cảnh mặc định ngoài trời), vn_anchors = chi tiết nhận diện VIỆT NAM HIỆN ĐẠI (tiếng Anh), tách
-#   interior: dùng khi khung hình trong nhà · exterior: dùng khi ngoài trời (cảnh outdoor, hoặc mô tả SHOT nhắc cổng/sân/phố…).
-# Bộ dựng prompt SHOT (titi/shots.py → vn_anchors) chọn 2 chi tiết đúng loại theo seed của SHOT + 1 chi tiết chủ đề (vn_topics).
-# Bàn thờ gia tiên KHÔNG nằm trong mỏ neo cảnh thường: chỉ ở cảnh giỗ/tang hoặc khi mô tả SHOT nhắc bàn thờ (vn_topics.altar).
-# Thư viện nền (dự phòng): assets/visual/bg/<mã cảnh>/*.png.
+# Mã cảnh dùng trong [SCENE:...]. Mỗi cảnh: ENV mặc định, hạt (none|rain|dust|snow), mô tả cảnh tiếng Anh (prompt),
+# outdoor (cảnh mặc định ngoài trời), vn_anchors = chi tiết nhận diện VIỆT NAM HIỆN ĐẠI (tiếng Anh) cho ảnh THUMBNAIL, tách
+#   interior: dùng khi khung hình trong nhà · exterior: dùng khi ngoài trời (cảnh outdoor, hoặc mô tả nhắc cổng/sân/phố…).
+# Prompt thumbnail (titi/thumb.py → titi/vnguard.vn_anchors) chọn 2 chi tiết đúng loại theo seed + 1 chi tiết chủ đề (vn_topics)
+# của cảnh cao trào (hook.peak_moment_beat). Bàn thờ gia tiên KHÔNG nằm trong mỏ neo cảnh thường (vn_topics.altar).
 scenes:
   villa_living:
     env: villa_living

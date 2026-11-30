@@ -1,4 +1,4 @@
-"""Vòng sửa remake hội tụ: tự sửa tất định (titi/autofix.py), luật tỉ lệ cận cảnh, thứ bậc anh chị em cùng tuổi, không nhận bản
+"""Vòng sửa remake hội tụ: tự sửa tất định (titi/autofix.py), thứ bậc anh chị em cùng tuổi, không nhận bản
 viết lại làm tăng lỗi chặn, giữ tag cấu trúc, gọi lại nhịp còn lỗi kèm lỗi mới nhất. Không gọi LLM thật."""
 import copy
 import shutil
@@ -67,71 +67,38 @@ class BirthOrder(unittest.TestCase):
         self.assertFalse(f.calls("Khang", "Tín", "anh"))
 
 
-class Closeups(unittest.TestCase):
-    def script(self, angles):
-        body = ""
-        for i, a in enumerate(angles):
-            desc = "Khang bật khóc, nước mắt rơi" if i == 0 else f"Khang đứng nhìn ra cửa sổ lần {i}"
-            body += f"[SHOT: {a} | Khang | {desc} | ]\n[DẪN] Câu số {i} kể chuyện trong phòng khách rộng lớn buổi tối.\n"
-        return HEAD + body + "[LOOP_OPEN:L0]\n[DẪN] Kết.\n[LOOP_CLOSE:L0]\n"
-
-    def test_ratio_rule_and_autofix(self):
-        text = self.script(["cận"] * 6 + ["trung"] * 4)
-        e = errs(text, rule="cận_cảnh")
-        self.assertEqual(len(e), 1)
-        self.assertIn("6/10", e[0].message)
-        self.assertFalse(errs(self.script(["cận"] * 3 + ["trung"] * 7), rule="cận_cảnh"))
-        self.assertFalse(errs(self.script(["cận"] * 4), rule="cận_cảnh"))            # ít SHOT quá: không xét
-        new, log = autofix(CFG, bible(), text, 1)
-        self.assertFalse(errs(new, rule="cận_cảnh"))
-        shots = [e.value for e in parse(new).of("SHOT")]
-        self.assertTrue(shots[0].startswith("cận"))                                   # cận có tín hiệu khóc: giữ
-        self.assertEqual(sum(s.startswith("cận") for s in shots), 3)
-        self.assertTrue(any("cận cảnh" in x for x in log))
-
-
 class AutoFix(unittest.TestCase):
-    def test_shot_column_and_loops_and_narration(self):
-        text = (HEAD + "[SHOT: trung | Tín | Tín liếc sang Khang | ]\n[DẪN] Tôi gặp chú Dũng ở cổng.\n[LOOP_OPEN:L0]\n"
-                "[DẪN] Chú cười với tôi.\n[BEAT:2]\n[SHOT: toàn | - | cổng sắt | ]\n[DẪN] Sáng hôm sau trời mưa.\n"
+    def test_loops_and_narration(self):
+        text = (HEAD + "[DẪN] Tôi gặp chú Dũng ở cổng.\n[LOOP_OPEN:L0]\n"
+                "[DẪN] Chú cười với tôi.\n[BEAT:2]\n[DẪN] Sáng hôm sau trời mưa.\n"
                 "[LOOP_CLOSE:L1]\n[SFX:khong_co_ma]\n[DẪN] Hết.\n[LOOP_CLOSE:L0]\n")
         before = errs(text)
         rules = {i.rule for i in before}
-        self.assertTrue({"shot_nhân_vật", "vòng_lặp", "danh_xưng", "mã_sfx"} <= rules, rules)
+        self.assertTrue({"vòng_lặp", "danh_xưng", "mã_sfx"} <= rules, rules)
         new, log = autofix(CFG, bible(), text, 1)
         self.assertEqual(errs(new), [])
-        self.assertIn("[SHOT: trung | Tín, Khang | Tín liếc sang Khang | ]", new)
         self.assertIn("[DẪN] Chú Dũng cười với tôi.", new)
         self.assertNotIn("khong_co_ma", new)
         self.assertLess(len(blocking(CFG, bible(), new, 1)), len(before))
 
     def test_listener_added_when_unique(self):
-        text = HEAD + "[SHOT: trung | Khang, Lộc | Khang đứng trước Lộc | ]\n[NAM:Khang|buồn] Cậu ơi, con về rồi.\n"
+        text = HEAD + "[NAM:Khang|buồn] Cậu ơi, con về rồi.\n"
         self.assertTrue(errs(text, rule="danh_xưng"))
         new, _ = autofix(CFG, bible(), text, 1)
         self.assertIn("[NAM:Khang|bình_thường @Lộc] Cậu ơi, con về rồi.", new)
         self.assertEqual(errs(new), [])
 
-    def test_child_variant_swapped(self):
-        b = bible()
-        b["characters"].append({"key": "Khang_8tuoi", "variant_of": "Khang", "age": 8, "appearance": "Vietnamese boy, 8, short hair, school uniform"})
-        text = HEAD + "[SHOT: trung | Khang | cậu bé Khang ngồi khóc ở bậc thềm | ]\n[DẪN] a.\n"
-        self.assertTrue(errs(text, b, rule="shot_tuổi"))
-        new, _ = autofix(CFG, b, text, 1)
-        self.assertIn("[SHOT: trung | Khang_8tuoi | cậu bé Khang", new)
-        self.assertFalse(errs(new, b, rule="shot_tuổi"))
-
     def test_never_increases(self):
-        text = HEAD + "[SHOT: trung | Khang | Khang và Minh | ]\n[DẪN] a.\n"
+        text = HEAD + "[NAM:Minh|vui] Chào.\n[DẪN] a.\n"
         new, _ = autofix(CFG, bible(), text, 1)
         self.assertLessEqual(len(errs(new)), len(errs(text)))
 
 
 class RestoreTags(unittest.TestCase):
     def test_lost_and_extra_tags(self):
-        old = ("[BEAT:2]\n[SCENE:villa_living]\n[SHOT: trung | Khang | Khang | ]\n[DẪN] a.\n[LOOP_OPEN:L1]\n[REHOOK]\n[DẪN] b.\n"
+        old = ("[BEAT:2]\n[SCENE:villa_living]\n[DẪN] a.\n[LOOP_OPEN:L1]\n[REHOOK]\n[DẪN] b.\n"
                "[DẪN] c.\n")
-        new = "[BEAT:2]\n[SHOT: trung | Khang | Khang | ]\n[DẪN] a2.\n[DẪN] b2.\n[LOOP_CLOSE:L0]\n[DẪN] c2.\n"
+        new = "[BEAT:2]\n[DẪN] a2.\n[DẪN] b2.\n[LOOP_CLOSE:L0]\n[DẪN] c2.\n"
         out = remake.restore_tags(old, new)
         kinds = [(e.kind, e.value) for e in parse(out).events]
         self.assertIn(("LOOP_OPEN", "L1"), kinds)
@@ -168,15 +135,15 @@ class FixLoop(unittest.TestCase):
     def tearDown(self):
         shutil.rmtree(self.tmp, ignore_errors=True)
 
-    TEXT = (HEAD + "[SHOT: trung | Khang | Khang đứng ở cổng | ]\n[DẪN] Mở đầu.\n[LOOP_OPEN:L0]\n"
-            "[BEAT:2]\n[SHOT: trung | Khang | Khang và người lạ Bốn | ]\n[NAM:Khang|vui] Chào Bốn.\n[NAM:Huy|vui] Chào.\n"
-            "[BEAT:3]\n[SHOT: toàn | - | sân trống | ]\n[DẪN] Kết.\n[LOOP_CLOSE:L0]\n")
+    TEXT = (HEAD + "[DẪN] Mở đầu.\n[LOOP_OPEN:L0]\n"
+            "[BEAT:2]\n[NAM:Khang|vui] Chào Bốn.\n[NAM:Huy|vui] Chào.\n"
+            "[BEAT:3]\n[DẪN] Kết.\n[LOOP_CLOSE:L0]\n")
 
     def test_rejects_worse_and_retries_with_fresh_errors(self):
         asked = []
         outs = [  # lần 1: thêm lỗi (2 key lạ) → bỏ; lần 2: sửa đúng
-            "[BEAT:2]\n[SHOT: trung | Khang | Khang | ]\n[NAM:Huy|vui] a.\n[NAM:Bốn|vui] b.\n[NAM:Tư|vui] c.\n",
-            "[BEAT:2]\n[SHOT: trung | Khang, Tín | Khang chào Tín | ]\n[NAM:Khang|vui] Chào em.\n[NAM:Tín|vui] Chào anh.\n"]
+            "[BEAT:2]\n[NAM:Huy|vui] a.\n[NAM:Bốn|vui] b.\n[NAM:Tư|vui] c.\n",
+            "[BEAT:2]\n[NAM:Khang|vui] Chào em.\n[NAM:Tín|vui] Chào anh.\n"]
 
         def comp(cfg, prompt, **kw):
             asked.append(prompt)
@@ -208,7 +175,7 @@ class FixLoop(unittest.TestCase):
             validate(good)
             return good
 
-        text = HEAD + "[SHOT: trung | Khang | Khang | ]\n[DẪN] a.\n"
+        text = HEAD + "[DẪN] a.\n"
         with mock.patch.object(llm, "complete_json", cj), mock.patch.object(llm, "complete", lambda *a, **k: "[BEAT:1]\n"):
             remake.run_fix(self.cfg, self.st, b, text, {"issues": []})
         self.assertEqual(len(calls), 1)

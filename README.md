@@ -5,8 +5,8 @@ Máy làm hết các bước; người chỉ duyệt ở **2 điểm**: kịch b
 
 ```
 ingest → remake (R1 bible → R2 viết → R3 QA + tự sửa) → ✅ DUYỆT 1
-→ shots (ảnh theo [SHOT] của truyện, ComfyUI) → voice (VieNeu, kiểm tra Whisper) → audio (timeline + trộn)
-→ visual (HyperFrames, đổi ảnh theo mốc SHOT, chữ trôi chống reup) → shorts → seo → thumb → qa (+ gói bằng chứng) → ✅ DUYỆT 2
+→ voice (VieNeu, kiểm tra Whisper) → audio (timeline + trộn)
+→ visual (HyperFrames; tạm nền trơn — tranh tô màu do code vẽ đang xây; chữ trôi chống reup) → shorts → seo → thumb → qa (+ gói bằng chứng) → ✅ DUYỆT 2
 → bạn tự đăng
 ```
 
@@ -43,9 +43,10 @@ Giấy phép model: [`docs/LICENSES.md`](docs/LICENSES.md) · Chỉnh Windows ch
      phần đã viết lưu ở `stories/<id>/remake/`, chạy lại là đi tiếp.
    Dự phòng (không bắt buộc): `llm.provider: anthropic` + `ANTHROPIC_API_KEY` trong `.env`, hoặc `openai_compat` + `llm.base_url`
    cho LLM chạy trên máy, đặt trong `config/pipeline.local.yaml`.
-6. **ComfyUI** (sinh ảnh nền / chân dung): mở ComfyUI, dựng workflow với model bạn dùng, xuất "Save (API Format)", thay prompt bằng
-   `%PROMPT%`/`%NEG%` và seed/kích thước bằng `"%SEED%"`, `"%W%"`, `"%H%"`, lưu thành `config/comfy_workflow.json`.
-   Mẫu SDXL: `config/comfy_workflow.example.json`. Xem [`docs/VISUAL.md`](docs/VISUAL.md).
+6. **ComfyUI** (chỉ cho ảnh thumbnail và `titi sfx gen`; không có thì thumbnail nền trơn): `start_comfy.bat`. Thumbnail dùng
+   `config/comfy_workflow_zimage.json` (Z-Image Turbo Q5 GGUF + Qwen3-4B + ae VAE, cần custom node ComfyUI-GGUF), dự phòng
+   `config/comfy_workflow_realvis.json` (RealVisXL V5 Lightning). Model + giấy phép: [`docs/LICENSES.md`](docs/LICENSES.md);
+   cách dựng ảnh thumbnail: [`docs/VISUAL.md`](docs/VISUAL.md).
 7. Chạy `titi doctor` để xem còn thiếu gì.
 
 ## Chuẩn bị thư viện (làm một lần, bổ sung dần)
@@ -87,7 +88,7 @@ titi new "Con dâu bị đuổi giữa đêm mưa" --source https://www.bilibili
 titi run 1          # remake → dừng ở DUYỆT 1
 #   đọc stories/001-…/script.txt, qa_llm.json, lint.json; sửa tay nếu cần rồi `titi lint 1`
 titi approve 1 1
-titi run 1          # kiểm tra trước → shots → voice → audio → visual → shorts → seo → thumb → qa → dừng ở DUYỆT 2
+titi run 1          # kiểm tra trước → voice → audio → visual → shorts → seo → thumb → qa → dừng ở DUYỆT 2
 #   mở stories/001-…/REVIEW.md, nghe/xem đúng các mốc, chọn tiêu đề/thumbnail
 titi approve 1 2
 ```
@@ -95,8 +96,8 @@ titi approve 1 2
 Đăng: `final.mp4`, `upload/metadata.md` (tiêu đề, mô tả, tag, hashtag, mốc quảng cáo), `upload/thumbnail_*.png`,
 `upload/captions.srt` (tải làm phụ đề, không hiện trên hình), `shorts/*.mp4`.
 
-Làm lại một bước: chạy đúng lệnh bước đó (`titi voice 1 --flagged` chỉ đọc lại câu nghi lỗi; `titi shots 1 --only 3,7` sinh lại
-2 SHOT; `titi seo 1 --title 2` đổi tiêu đề). Các bước phía sau tự đánh dấu cần chạy lại (↻ trong `titi status`).
+Làm lại một bước: chạy đúng lệnh bước đó (`titi voice 1 --flagged` chỉ đọc lại câu nghi lỗi; `titi thumb 1` sinh lại
+thumbnail; `titi seo 1 --title 2` đổi tiêu đề). Các bước phía sau tự đánh dấu cần chạy lại (↻ trong `titi status`).
 Đứt giữa chừng: xem `stories/<id>/run.log`, chạy lại `titi run 1`. Hết hạn mức Claude ở remake: `titi remake 1` đi tiếp từ chỗ dừng.
 Bằng chứng chống reup: QA đạt thì tự đóng gói `stories/<id>/proof/` (băm SHA-256) và commit riêng; làm lại `titi proof 1`.
 

@@ -6,17 +6,16 @@
 | ingest | `titi ingest N <link/file>` | link Bilibili hoặc .txt | `source.txt`, `scout.json`, `source_subtitles.json` (+ `source_asr.json`) | `titi/ingest.py`, `titi/bilibili.py` |
 | remake | `titi remake N [--from bible\|write\|qa]` | `source.txt` | `bible.json`, `script.txt`, `lint.json`, `qa_llm.json`, `seo_draft.json` | `titi/remake.py`, `prompts/` |
 | ✅ 1 | `titi approve N 1` | | | |
-| shots | `titi shots N [--only 3,7] [--no-ipadapter]` | `script.txt` ([SHOT]), `bible.json` (appearance, scenes.look) | `visual/shots/cast/*.png`, `visual/shots/shot_NNN_{h,v}_*.png`, `visual/shots/shots.json` | `titi/shots.py`, ComfyUI |
 | voice | `titi voice N [--flagged]` | `script.txt`, `bible.json`, `config/voices.yaml` | `voice/lines/*.wav`, `voice/lines.json` | `titi/tts.py` |
 | audio | `titi audio N` | voice + thư viện SFX/ENV | `timeline.json`, `transcript.json`, `audio/mix.wav`, `audio/mix.json` | `titi/timeline.py`, `titi/mix.py` |
-| visual | `titi visual N` | timeline (mốc SHOT) + ảnh SHOT | `visual/scenes.json`, `visual/video.mp4`, `final.mp4` | `titi/visual.py`, `render/` |
+| visual | `titi visual N` | timeline (tạm thời nền trơn; tranh tô màu `titi/art` sẽ nối sau) | `visual/scenes.json`, `visual/video.mp4`, `final.mp4` | `titi/visual.py`, `render/` |
 | shorts | `titi shorts N` | timeline, mix | `shorts/short_k.mp4`, `shorts/shorts.json` | `titi/shorts.py` |
 | seo | `titi seo N [--title i]` | `seo_draft.json`, timeline | `upload/metadata.{md,json}`, `captions.srt`, `chapters.txt`, `ad_breaks.txt`, `chapters.json` | `titi/seo.py` |
-| thumb | `titi thumb N [--no-comfy]` | `seo_draft.json` | `upload/thumbnail_{1,2,3}.png` | `titi/thumb.py` |
+| thumb | `titi thumb N [--no-comfy]` | `seo_draft.json` (thumbnail_scene, chữ), `bible.json` | `upload/thumb_base_*.png`, `upload/thumbnail_{1,2,3}.png` | `titi/thumb.py`, `titi/vnguard.py`, ComfyUI |
 | qa | `titi qa N` | tất cả | `qa_final.json`, `REVIEW.md` | `titi/qa.py` |
 | ✅ 2 | `titi approve N 2` | | | |
 
-`titi run N` kiểm tra trước (ổ đĩa, ComfyUI, thư viện âm) rồi chạy các bước còn thiếu tới điểm duyệt kế tiếp (shots → voice → audio → visual → shorts → seo → thumb → qa), ghi `run.log`. Làm lại một bước làm các bước phụ thuộc thành ↻ (stale).
+`titi run N` kiểm tra trước (ổ đĩa, ComfyUI, thư viện âm) rồi chạy các bước còn thiếu tới điểm duyệt kế tiếp (voice → audio → visual → shorts → seo → thumb → qa), ghi `run.log`. Làm lại một bước làm các bước phụ thuộc thành ↻ (stale).
 
 ## Remake
 - **R1** đọc truyện gốc, xuất bible JSON (được kiểm schema: voice/archetype/scene hợp lệ, có L0…). Sai thì gọi lại kèm lỗi.
@@ -24,8 +23,8 @@
 - **Lint** (không LLM) đo thời gian ước tính theo âm tiết và kiểm luật ở `docs/RULES.md`.
 - **R3** chấm 12 tiêu chí, chỉ ra nhịp cần viết lại; máy viết lại đúng các khối `[BEAT:n]` đó (`script.replace_beats`), tối đa
   `remake.max_fix_rounds` vòng.
-- **Vòng sửa hội tụ**: mỗi vòng (1) sửa tất định `titi/autofix.py` (cột nhân vật SHOT, vòng lặp mồ côi, mã lạ, câu nhắc kênh,
-  danh xưng trần/sai, tỉ lệ cận cảnh…), (2) lỗi cây gia phả → một lần gọi nhỏ sửa `bible.family` (`prompts/r1_family_fix.md`),
+- **Vòng sửa hội tụ**: mỗi vòng (1) sửa tất định `titi/autofix.py` (dòng tag đã bỏ như `[SHOT]`, vòng lặp mồ côi, mã lạ,
+  câu nhắc kênh, danh xưng trần/sai…), (2) lỗi cây gia phả → một lần gọi nhỏ sửa `bible.family` (`prompts/r1_family_fix.md`),
   (3) thời lượng lệch → rút gọn / viết đầy, (4) nhịp còn lỗi + nhịp R3 đánh dấu → LLM viết lại kèm lỗi chính xác, vòng lặp đang mở,
   tag bắt buộc, bảng xưng hô người có mặt và bản hiện tại; mỗi nhịp mới được lint lại ngay, làm tăng lỗi chặn thì bỏ; nhịp còn lỗi
   gọi lại tối đa `remake.beat_fix_attempts` lần. Số liệu từng vòng ở `remake/fix_log.json`.
@@ -47,7 +46,7 @@ bật `visual.gpu_encode` nếu ffmpeg có NVENC. Máy test (CPU yếu) dựng 4
 Đo trên máy RTX 2060 6 GB · 20 luồng CPU · NVENC (`python tools/e2e_smoke.py --engine vieneu`, truyện mẫu 76 s, 20 câu, 3 cảnh):
 voice 34 s (gồm nạp VieNeu + Whisper large-v3-turbo ~20 s; đọc ~3× thời gian thực) · audio 5 s · visual 81 s (≈ 1 s dựng / 1 s video,
 `parallel_renders: 3`) · shorts 20 s · thumb 56 s (gồm ComfyUI ~45 s) · qa 2 s. Ước tính video 40 phút: voice ~15 phút, visual ~40 phút.
-Ảnh ComfyUI SDXL: nền 1920×1088 ~75 s, chân dung 1024² ~50 s. Bước voice tự bảo ComfyUI nhả VRAM trước khi nạp model.
+ComfyUI chỉ còn dùng cho thumbnail (Z-Image Q5, một ảnh/truyện) và `titi sfx gen`. Bước voice tự bảo ComfyUI nhả VRAM trước khi nạp model.
 
 ## Bilibili
 - API: `x/web-interface/view` (thông tin + chỉ số + danh sách P), `x/relation/stat` (người theo dõi),

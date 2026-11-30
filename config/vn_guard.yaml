@@ -1,9 +1,9 @@
-# Chốt "Việt Nam hiện đại" cho phần hình (docs/VISUAL.md §Việt hóa). Một chỗ, mọi nơi dùng chung:
-# - lint (titi/lint.py): quét [SHOT], bible.scenes[].look, bible.characters[].appearance.
-# - bộ dựng prompt ảnh (titi/shots.py): negative chung cho SHOT, chân dung gốc, thumbnail, thư viện dự phòng (assets.py).
+# Chốt "Việt Nam hiện đại" cho ảnh THUMBNAIL (docs/VISUAL.md §Thumbnail). Một chỗ, mọi nơi dùng chung (titi/vnguard.py):
+# - lint (titi/lint.py) + R1 (titi/remake.py): quét bible.characters[].appearance (và scenes[].look nếu có).
+# - prompt thumbnail (titi/thumb.py): negative chung, thay cụm rủi ro, câu chèn người Việt.
 # So khớp: chữ thường, Unicode NFC, theo ranh giới từ (vd "chùa" không khớp "canh chua", "đình" không khớp "gia đình").
 
-# Có trong SHOT / look / appearance → LỖI (model sẽ vẽ thành Trung/Nhật/cổ trang). Viết lại bằng chi tiết Việt Nam hiện đại.
+# Có trong appearance / look → LỖI (model sẽ vẽ thành Trung/Nhật/cổ trang). Viết lại bằng chi tiết Việt Nam hiện đại.
 banned:
   vi: [chữ hán, chữ nho, câu đối, hoành phi, liễn, thư pháp, tranh chữ, cuộn tranh, đèn lồng, lồng đèn, sườn xám, xường xám,
        hán phục, cổ phục, cổ trang, kimono, yukata, hanbok, mái cong, mái đao, mái ngói cong, lầu các, đình làng, chùa, miếu,
@@ -14,7 +14,7 @@ banned:
        ancient china, oriental, dim sum, dumplings, lion dance, dragon dance, moon gate, torii, tatami, shoji, geisha, samurai,
        wuxia, japanese, korean]
 
-# Có trong SHOT / look / appearance → CẢNH BÁO (dễ ra ảnh "ma quỷ" hoặc chữ giả; cân nhắc bỏ hoặc tả nhẹ đi).
+# Có trong appearance / look → CẢNH BÁO (dễ ra ảnh "ma quỷ" hoặc chữ giả; cân nhắc bỏ hoặc tả nhẹ đi).
 warn:
   vi: [sẹo, vết bỏng, bỏng, vết xước, tay rách, máu, vết thương, bầm, tái nhợt, mặt tái, ma, quỷ, bùa, giấy vàng mã, lịch treo tường,
        biển hiệu, băng rôn, sách báo]
@@ -27,23 +27,28 @@ altar_ok: [ảnh, photo, portrait, picture]
 # Bộ dựng prompt thay cụm nhắc bàn thờ bằng câu này (khi chưa có "photo").
 altar_en: "Vietnamese ancestral altar with framed family photos, incense sticks, fruit and flowers"
 
-# SHOT gắn nhân vật người lớn mà mô tả là trẻ em → LỖI (dùng biến thể tuổi trong bible, vd "Vy_10tuoi").
+# Từ chỉ trẻ em: khi một tên ứng với nhiều key (nhân vật + biến thể tuổi), autofix chọn đúng key theo ngữ cảnh.
 child_words: [cô bé, cậu bé, đứa trẻ, đứa bé, em bé, bé gái, bé trai, trẻ con, hồi nhỏ, lúc nhỏ, thuở nhỏ, hồi bé, lúc bé,
               tuổi thơ, học sinh tiểu học, girl, boy, child, kid, little girl, little boy]
 child_age_max: 15            # nhân vật (hoặc biến thể) tuổi ≤ chừng này là trẻ em
 
-# SHOT ghi "-" (không có người) mà mô tả có người → LỖI. Danh từ chỉ người (so theo ranh giới từ; "không người", "vắng người"
-# được bỏ qua). Danh xưng đơn (ông, bà, cô…) chỉ tính khi đi kèm Tên viết hoa (xem honorifics) — tránh "cô đơn", "phòng khách".
-person_words: [người, đứa, vệ sĩ, họ hàng, khách mời, khách khứa, y tá, bác sĩ, quản gia, cô dâu, chú rể, nhân viên, thư ký,
-               luật sư, cảnh sát, đám đông, cả nhà, vợ chồng, cặp đôi, mọi người, hắn, gã, man, woman, people, person, girl, boy]
-# Danh xưng + Tên viết hoa trong mô tả (vd "Ông Phúc", "cậu Quang"): tên không có trong bible → LỖI nhân vật lạ;
-# tên có trong bible mà nhân vật không nằm trong cột nhân vật của SHOT → LỖI.
+# Danh xưng đứng trước tên (vd "bà_Hồng" → tên "Hồng"): lint/autofix nhận tên nhân vật trong bible.
+honorifics: [ông, bà, anh, chị, cô, cậu, chú, bác, dì, mợ, thím, em, bé, con]
+# Bộ dựng prompt thay cụm nhắc bàn thờ bằng câu này (khi chưa có "photo").
+altar_en: "Vietnamese ancestral altar with framed family photos, incense sticks, fruit and flowers"
+
+# Từ chỉ trẻ em: khi một tên ứng với nhiều key (nhân vật + biến thể tuổi), autofix chọn đúng key theo ngữ cảnh.
+child_words: [cô bé, cậu bé, đứa trẻ, đứa bé, em bé, bé gái, bé trai, trẻ con, hồi nhỏ, lúc nhỏ, thuở nhỏ, hồi bé, lúc bé,
+              tuổi thơ, học sinh tiểu học, girl, boy, child, kid, little girl, little boy]
+child_age_max: 15            # nhân vật (hoặc biến thể) tuổi ≤ chừng này là trẻ em
+
+# Danh xưng đứng trước tên (vd "bà_Hồng" → tên "Hồng"): lint/autofix nhận tên nhân vật trong bible.
 honorifics: [ông, bà, anh, chị, cô, cậu, chú, bác, dì, mợ, thím, em, bé, con]
 # SHOT có nhân vật mà còn tả thêm một người CỤ THỂ không gắn (vd "đôi vợ chồng nông dân", "ba nuôi") → CẢNH BÁO: nếu là nhân vật,
 # thêm vào bible (kèm appearance) và gắn vào cột nhân vật.
 extra_people_warn: [vợ chồng, ba nuôi, mẹ nuôi, bố nuôi, cha nuôi, cha mẹ, bố mẹ, em trai, em gái, anh trai, chị gái, ông nội, bà nội, ông ngoại, bà ngoại, cậu ruột, dì ruột]
 
-# Bộ dựng prompt thay cụm tiếng Anh rủi ro (từ bản dịch SHOT hoặc look cũ) trước khi gửi ComfyUI.
+# Prompt thumbnail: thay cụm tiếng Anh rủi ro (từ thumbnail_scene / appearance) trước khi gửi ComfyUI.
 replace_en:
   "traditional vietnamese family house": "modern Vietnamese family townhouse"
   "traditional vietnamese house": "modern Vietnamese townhouse"
@@ -64,7 +69,7 @@ replace_en:
   "jade pendant": "small gold pendant"
   "oriental": "Vietnamese"
 
-# Negative cho MỌI prompt ảnh (SHOT, chân dung gốc, thumbnail, thư viện dự phòng). CFG > 1 thì negative mới có tác dụng.
+# Negative cho ảnh thumbnail. CFG > 1 (RealVisXL dự phòng) thì negative mới có tác dụng; Z-Image CFG 1 bỏ qua.
 negative:
   text: [text, letters, words, writing, caption, banner, sign, signage, signature, artist signature, watermark, logo]
   china: [chinese characters, hanzi, kanji, calligraphy, couplets, scroll painting, hanging scroll, red lanterns, chinese lantern,
@@ -72,11 +77,9 @@ negative:
           korean hanbok, oriental, imperial, dim sum]
   horror: [pale skin, grey skin, ghostly, horror, creepy, zombie, scars, wounds, blemishes, red marks, dirty skin, gloomy, blood,
            bruise, scratch, rash, skin spots, freckles, red marks on face, deformed, extra fingers, deformed hands, distorted face, duplicate person, twins, clone, blurry]
-  # chất liệu tranh vẽ (style hiện tại có "painting"/"illustration"): chặn ảnh chụp
-  painted: [photo, photograph, photorealistic, 3d render, gritty, grainy, rough messy brush strokes]
-  # chất liệu điện ảnh / chân thật (preset A, B): chặn nét vẽ
+  # chất liệu chân thật: chặn nét vẽ
   realistic: [painting, sketch, brush strokes, drawing, cartoon, flat colors, illustration, anime]
 
-# Chèn vào prompt dương khi khung hình có người.
+# Chèn vào prompt dương thumbnail.
 people_en: "Vietnamese people, Southeast Asian facial features, modern Vietnamese fashion"
 context_en: "set in present-day Vietnam"

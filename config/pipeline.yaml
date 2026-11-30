@@ -3,7 +3,7 @@
 paths:
   stories: stories            # mỗi truyện một thư mục stories/<NNN-slug>/
   sfx: assets/sfx             # thư viện SFX + ENV (KHÔNG commit nếu là gói thương mại; xem docs/SFX.md)
-  visual: assets/visual       # thư viện nền + nhân vật minh họa
+  visual: assets/visual       # tài sản hình (hướng ảnh theo SHOT cũ đã bỏ; bộ dựng tranh tô màu sẽ dùng)
   voices: assets/voices       # file giọng mẫu để clone
   cache: .cache               # cache chuyển đổi âm thanh, render cảnh
   hf_home: .cache/huggingface # model VieNeu/Whisper (HF_HOME) — để trong repo, không tải vào ổ C:
@@ -107,10 +107,6 @@ mix:
 visual:
   fps: 24
   accent: "#c9a24a"
-  camera_segment_s: [15, 25]  # mỗi nhịp camera (ngang)
-  short_camera_segment_s: 3   # dọc
-  bg_change_s: 50             # CHỈ dùng cho thư viện nền dự phòng (khi chưa có ảnh SHOT)
-  shot_xfade_s: 1.0           # hai SHOT cùng cảnh: hòa tan ~1 s; đổi SCENE: dip-to-black (fade_s)
   watermark:                  # chữ "Ti Ti Audio" trôi chống reup (titi/watermark.py, docs/RULES.md §10)
     enabled: true
     text: "Ti Ti Audio"
@@ -137,49 +133,21 @@ visual:
   gpu_encode: false
   hf_fast_capture: false      # drawElement của HyperFrames; bật = nhanh hơn nhưng lỗi với Chrome 158 khi render 1 worker
 
-shots:                        # titi shots — hình theo [SHOT] của chính truyện (docs/VISUAL.md)
-  # Hai model theo LOẠI SHOT (docs/VISUAL.md §2): có_người (cột nhân vật khác "-" hoặc mô tả có người) → people_model;
-  # không_người (cảnh toàn, đồ vật, ngoại cảnh) → scenery_model. Sinh theo lô: hết lô Z-Image rồi mới tới lô RealVisXL,
-  # mỗi model nạp một lần, /free sau mỗi lô; sinh lại do tự duyệt nằm trong lô của model đó.
-  people_model: zimage
-  scenery_model: realvis
-  models:
-    zimage:                   # Z-Image Turbo Q5 GGUF + Qwen3-4B (lumina2) — KHÔNG IP-Adapter
-      workflow: config/comfy_workflow_zimage.json
-      cfg: 1.0                # Turbo chưng cất cho CFG 1 (CFG 1 thì negative không tác dụng; > 1 chậm gấp đôi)
-      base_pixels: 1327104    # sinh gốc ~1536×864 (bội 16) rồi Real-ESRGAN + tinh chỉnh 0,33 lên khung đích
-      mult: 16
-    realvis:                  # RealVisXL V5 Lightning (5 bước dpmpp_sde karras)
-      workflow: config/comfy_workflow_realvis.json
-      workflow_ipa: config/comfy_workflow_realvis_ipa.json   # IP-Adapter plus-face: CHỈ RealVisXL, chỉ khi SHOT có người
-      cfg: 1.5                # > 1 thì negative mới có tác dụng (config/vn_guard.yaml → negative)
-      base_pixels: 1048576
-      mult: 64
-  fallback_workflow: config/comfy_workflow.json         # SDXL base 30 bước — dự phòng cuối khi cả hai lỗi
-  ipadapter: true
-  ip_weight: 0.5              # cao = giống mặt hơn nhưng bám ảnh tham chiếu (góc, ánh sáng) hơn
-  size: [1920, 1088]          # 16:9 (camera đẩy 6–12% nên dư 8 px)
-  size_vertical: [1088, 1920] # 9:16 cho SHOT nằm trong đoạn SHORT
-  cast_size: 1024             # chân dung gốc (thẻ nhân vật; tham chiếu IP-Adapter nếu SHOT có người rơi vào RealVisXL)
-  negative_extra: ""          # thêm vào negative chung (vn_guard.yaml) cho riêng máy/thử nghiệm
-  young_negative: "elderly, white hair, deep wrinkles"   # thêm vào negative khi MỌI nhân vật trong SHOT dưới young_below tuổi
-  young_below: 65
-  age_tolerance: 8            # tự duyệt ước lượng tuổi nhân vật chính; lệch bible quá chừng này năm → blocker → sinh lại
-  identity_check: true        # "cùng một người?" 0–10: so SHOT với SHOT đạt đầu tiên của nhân vật (ưu tiên SHOT một mình)
-  identity_min: 6             # < chừng này → sinh lại SHOT sau với seed khác (chung ngân sách review_retries)
-  # thumbnail: SHOT có người ở beat cao trào, cảm xúc mạnh nhất (đếm từ dưới trong mô tả SHOT), sinh bằng people_model
-  thumb_emotion_words: [khóc, nước mắt, nức nở, gào, hét, run, sững, giận, tức, đỏ bừng, siết, nghẹn, quỳ, lạnh, nhếch,
-                        sợ, hoảng, đau, trói, ôm, đẫm, mím chặt, bật cười]
-  self_review: true           # tự duyệt ảnh SHOT bằng `claude -p` (chỉ bật Read): Trung/Nhật/cổ trang, chữ, vẻ kinh dị/vết, biến dạng, khớp mô tả
-  review_retries: 2           # không đạt → sinh lại seed khác tối đa chừng này lần; vẫn không đạt → cờ DUYỆT 2 (visual/shots/review.json)
-  review_model: ""            # "" = llm.model; vd "sonnet" cho nhanh
-  review_timeout_s: 300
+thumb:                        # titi thumb — ảnh nền thumbnail từ thumbnail_scene của R3 (docs/VISUAL.md §Thumbnail)
+  workflow: config/comfy_workflow_zimage.json      # Z-Image Turbo Q5 GGUF + Qwen3-4B (lumina2) + ae VAE, 8 bước, CFG 1
+  cfg: 1.0                    # Turbo chưng cất cho CFG 1 (negative không tác dụng; > 1 chậm gấp đôi)
+  base_pixels: 1327104        # cỡ sinh gốc tối đa ~1536×864 (thumbnail 1344×768 sinh thẳng đúng cỡ)
+  mult: 16
+  fallback_workflow: config/comfy_workflow_realvis.json   # Z-Image / ComfyUI-GGUF lỗi → RealVisXL V5 Lightning (5 bước)
+  fallback_cfg: 1.5           # > 1 thì negative (config/vn_guard.yaml → negative) mới có tác dụng
+  fallback_base_pixels: 1048576
+  fallback_mult: 64
+  size: [1344, 768]
+  negative_extra: ""          # thêm vào negative chung (vn_guard.yaml)
 gpu_lock_wait_s: 7200         # việc GPU (giọng/ảnh/âm) chờ nhau tối đa chừng này
 
-comfy:
+comfy:                        # ComfyUI trên máy: thumbnail + titi sfx gen. Workflow API-format, chỗ thay %PROMPT% %NEG% "%SEED%" "%W%" "%H%" "%GW%" "%GH%" "%CFG%"
   url: http://127.0.0.1:8188
-  workflow: config/comfy_workflow.json   # workflow API-format có các chỗ %PROMPT% %NEG% %SEED% %W% %H% (+ %GW% %GH%)
-  base_pixels: 1048576        # %GW%×%GH%: cỡ sinh gốc cùng tỉ lệ (~1 MP cho SDXL), workflow phóng lên %W%×%H%
   timeout_s: 600
 
 rules:                         # docs/RULES.md
@@ -193,10 +161,6 @@ rules:                         # docs/RULES.md
   max_syllables_dialogue: 25
   sfx_min_gap_s: 15
   ad_break_min_gap_min: 6
-  shot_max_gap_s: 90          # quá lâu không có [SHOT] → cảnh báo (chèn theo diễn biến nhỏ, không cắt bừa)
-  shot_min_gap_s: 8           # hai SHOT gần hơn → cảnh báo gộp
-  max_closeup_ratio: 0.35     # SHOT góc "cận" tối đa chừng này / tổng SHOT — LỖI chặn (remake tự đổi cận yếu cảm xúc → trung)
-  closeup_min_shots: 8        # … chỉ xét khi kịch bản có ít nhất chừng này SHOT
   channel_mention_after_min: 8   # câu nhắc tên kênh giữa video: sau phút này (video ngắn hơn phút này + 1 thì không bắt)
   channel_mention_window_s: 90   # … trong khoảng này quanh AD_BREAK đầu tiên
   channel_mention_max_s: 5       # … và dài không quá

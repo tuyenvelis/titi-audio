@@ -22,7 +22,7 @@ def build(cfg: Config, st: Story) -> dict:
     energy = "VỪA"
     cur_scene: dict | None = None
     out: dict = {"lines": [], "sfx": [], "scenes": [], "env": [], "silences": [], "rehooks": [], "pauses": [],
-                 "loops": [], "ad_breaks": [], "shorts": {}, "beats": [], "parts": [], "energy": [], "time_cards": [], "shots": []}
+                 "loops": [], "ad_breaks": [], "shorts": {}, "beats": [], "parts": [], "energy": [], "time_cards": []}
 
     def close_scene(at: float) -> None:
         if cur_scene is not None:
@@ -70,9 +70,6 @@ def build(cfg: Config, st: Story) -> dict:
         elif k == "IM_LẶNG":
             out["silences"].append({"start": round(t - G["line"], 3), "end": round(t + e.num(), 3)})
             t += e.num()
-        elif k == "SHOT":   # mốc đổi ảnh = mốc SHOT (n = thứ tự SHOT trong kịch bản, khớp visual/shots/shots.json)
-            out["shots"].append({"n": len(out["shots"]), "at": round(t, 3), "lineno": e.lineno,
-                                 "scene": cur_scene["code"] if cur_scene else None})
         elif k == "REHOOK":
             out["rehooks"].append(round(t, 3))
         elif k in ("LOOP_OPEN", "LOOP_CLOSE"):

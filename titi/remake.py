@@ -29,9 +29,8 @@ def _fill(t: str, **kv) -> str:
 
 
 def _vn_banned() -> str:
-    from .shots import guard
-    G = guard().get("banned", {})
-    return ", ".join([*G.get("vi", []), *G.get("en", [])])
+    from .vnguard import banned_terms
+    return ", ".join(banned_terms())
 
 
 def _common(cfg: Config) -> str:
@@ -49,11 +48,10 @@ def _validate_bible(cfg: Config):
             if c.get("variant_of"):   # biến thể tuổi: kế thừa giọng/nguyên mẫu của nhân vật gốc
                 assert c["variant_of"] in keys, f"biến thể '{c['key']}': variant_of '{c['variant_of']}' không có trong characters"
                 assert str(c.get("age", "")).strip(), f"biến thể '{c['key']}' thiếu age"
-                assert len(str(c.get("appearance", "")).split()) >= 6, f"biến thể '{c['key']}' thiếu appearance riêng (tiếng Anh)"
                 continue
             assert c["voice"] in cfg.voice_slots, f"voice '{c['voice']}' không có trong {cfg.voice_slots}"
             assert c.get("archetype") in cfg.archetypes, f"archetype '{c.get('archetype')}' không có trong danh sách"
-            assert len(str(c.get("appearance", "")).split()) >= 6, f"nhân vật '{c['key']}' thiếu appearance (ngoại hình tiếng Anh, cụ thể)"
+            assert len(str(c.get("appearance", "")).split()) >= 4, f"nhân vật '{c['key']}' thiếu appearance (tiếng Anh: tuổi, dáng, trang phục chính — cho thumbnail)"
         _vn_bible(b)
         _family_ok(cfg, b)
         beat_ns = {x["n"] for x in b["beats"]}
@@ -63,21 +61,15 @@ def _validate_bible(cfg: Config):
         for p in b["parts"]:
             assert set(p["beats"]) <= beat_ns, f"part {p['part']} chứa beat không tồn tại"
         assert any(l["id"] == "L0" for l in b["loops"]), "thiếu vòng L0"
-        looks = {x.get("code"): x.get("look", "") for x in b.get("scenes", [])}
-        for code in {x["scene"] for x in b["beats"]}:
-            assert len(str(looks.get(code, "")).split()) >= 6, f"cảnh '{code}' thiếu look (địa điểm, thời điểm, ánh sáng, chi tiết — tiếng Anh)"
 
     return v
 
 
 def _vn_bible(b: dict) -> None:
-    """R1 phải ra look/appearance Việt Nam hiện đại: từ cấm (config/vn_guard.yaml) → gọi lại R1 (vòng sửa R2 không sửa được bible)."""
+    """appearance (dùng cho ảnh thumbnail) phải Việt Nam hiện đại: từ cấm (config/vn_guard.yaml) → gọi lại R1."""
     from .lint import find_terms
-    from .shots import guard
-    ban = [*guard().get("banned", {}).get("vi", []), *guard().get("banned", {}).get("en", [])]
-    for s in b.get("scenes", []) or []:
-        bad = find_terms(str(s.get("look", "")), ban)
-        assert not bad, f"look cảnh '{s.get('code')}' có chi tiết Trung/Nhật/cổ trang ({', '.join(bad)}) — thay bằng chi tiết Việt Nam hiện đại"
+    from .vnguard import banned_terms
+    ban = banned_terms()
     for c in b.get("characters", []) or []:
         bad = find_terms(str(c.get("appearance", "")), ban)
         assert not bad, f"appearance '{c.get('key')}' có chi tiết Trung/Nhật/cổ trang ({', '.join(bad)})"
@@ -177,7 +169,7 @@ def _part_prompt(cfg: Config, st: Story, b: dict, part: dict, tail: str, beats: 
         BEATS_IN_PART=", ".join(map(str, beats or part["beats"])), FIX_NOTE=fix_note, PREVIOUS_SUMMARY=summary,
         PREVIOUS_TAIL=tail or "(không có)", TARGET_SYLLABLES=str(int(target) if target else int(part.get("target_min", 5) * spm)),
         ENV_CODES=", ".join(cfg.env_codes), SFX_CODES=", ".join(cfg.fx_codes), SCENE_CODES=", ".join(cfg.scene_codes),
-        EMOTIONS=", ".join(cfg.emotions), LABEL=cfg.channel["label"], INDEX_WORDS=read_int(st.index), VN_BANNED=_vn_banned(),
+        EMOTIONS=", ".join(cfg.emotions), LABEL=cfg.channel["label"], INDEX_WORDS=read_int(st.index),
         KINSHIP_TABLE=kinship_table(b, part_keys(b, part)),
     )
 
@@ -253,7 +245,7 @@ def _one(line: str):
 
 def restore_tags(old: str, new: str, allow_loops: bool = False) -> str:
     """Giữ cấu trúc nhịp khi LLM viết lại: tag LOOP/REHOOK/AD_BREAK/SHORT của bản cũ bị mất → chèn lại ở vị trí tương ứng (theo tỉ lệ
-    câu nói); tag loại đó mà bản cũ không có → bỏ (trừ khi đang sửa lỗi vòng lặp); mất SCENE / mất hết SHOT → lấy lại từ bản cũ."""
+    câu nói); tag loại đó mà bản cũ không có → bỏ (trừ khi đang sửa lỗi vòng lặp); mất SCENE → lấy lại từ bản cũ."""
     old_ev = parse(old).events
     want = [(e.kind, e.value) for e in old_ev if e.kind in KEEP_TAGS]
     lines, seen = [], set()
@@ -273,10 +265,6 @@ def restore_tags(old: str, new: str, allow_loops: bool = False) -> str:
             i += 1
         return i
 
-    if not any((e := _one(x)) and e.kind == "SHOT" for x in lines):
-        shot = next((e for e in old_ev if e.kind == "SHOT"), None)
-        if shot:
-            lines.insert(head_end(lines), f"[SHOT: {shot.value}]")
     old_scene = next((e.value for e in old_ev if e.kind == "SCENE"), None)
     if old_scene and not any((e := _one(x)) and e.kind == "SCENE" for x in lines):
         lines.insert(1 if lines and lines[0].strip().startswith("[BEAT:") else 0, f"[SCENE:{old_scene}]")
@@ -291,8 +279,6 @@ def restore_tags(old: str, new: str, allow_loops: bool = False) -> str:
         at = new_sp[k - 1] + 1 if k > 0 and new_sp else head_end(lines)
         if e.kind in ("REHOOK", "SHORT_START") and k < len(new_sp) and k > 0:
             at = new_sp[k]                      # đứng TRƯỚC câu re-hook / câu mở Shorts
-            while at > 0 and (f := _one(lines[at - 1])) is not None and f.kind == "SHOT":
-                at -= 1
         lines.insert(at, f"[{e.kind}:{e.value}]" if e.value else f"[{e.kind}]")
         seen.add((e.kind, e.value))
     return "\n".join(lines)
@@ -316,15 +302,12 @@ def beat_errors(text: str, errs: list) -> dict[int, list]:
 
 def _present_keys(b: dict, body: str) -> list[str]:
     from .lint import char_names
-    from .script import parse_shot
     keys = []
     for e in parse(body).events:
         if e.is_speech and e.key:
             keys.append(e.key)
         if e.listener:
             keys.append(e.listener)
-        if e.kind == "SHOT":
-            keys += parse_shot(e.value)["chars"]
     import re
     for nm, ks in char_names(b).items():
         if re.search(rf"(?<!\w){re.escape(nm)}(?!\w)", body):
@@ -366,8 +349,6 @@ def beat_context(cfg: Config, b: dict, text: str, n: int, errs: list) -> str:
     if b.get("family"):
         out.append("  - Xưng hô giữa những người có mặt (code tính, dùng đúng):\n" +
                    "\n".join("      " + x for x in kinship_table(b, keys).splitlines()))
-    out.append("  - Mỗi người được tả trong SHOT phải có key trong cột nhân vật; SHOT cận ≤ "
-               f"{float(cfg.pipeline['rules'].get('max_closeup_ratio', 0.35)):.0%} — ưu tiên trung/toàn, đồ vật, bàn tay, bóng lưng.")
     out.append(f"  - Bản hiện tại:\n<beat>\n{body.strip()}\n</beat>")
     return "\n".join(out)
 
@@ -476,7 +457,7 @@ def shorten(cfg: Config, st: Story, b: dict, text: str, stats: dict | None = Non
         if cut >= need or size < floor:
             break
         to = max(20 if deep else 25, int(size * (0.6 if deep else 0.55)))
-        notes[n] = f"- nhịp {n}: RÚT GỌN còn khoảng {to} âm tiết (hiện {size}): giữ sự kiện chính, thoại then chốt và SHOT cần thiết; bỏ lời dẫn thừa, gộp câu."
+        notes[n] = f"- nhịp {n}: RÚT GỌN còn khoảng {to} âm tiết (hiện {size}): giữ sự kiện chính, thoại then chốt; bỏ lời dẫn thừa, gộp câu."
         cut += size - to
         targets[n] = to
     if deep and cut < need:
@@ -592,12 +573,7 @@ def run_qa(cfg: Config, st: Story, b: dict, script_text: str) -> tuple[dict, dic
 
 LINT_HINT = {
     "nhân_vật": "chỉ dùng key nhân vật có trong bible; vai không có trong bible thì bỏ thoại hoặc để lời dẫn kể lại",
-    "shot": "SHOT chỉ gắn key có trong bible",
-    "shot_nhân_vật": "nhân vật được tả trong SHOT phải nằm trong cột nhân vật (key bible); SHOT \"-\" thì không tả người; "
-                     "người không có trong bible thì bỏ khỏi mô tả SHOT",
-    "shot_tuổi": "SHOT hồi tưởng tuổi nhỏ phải gắn biến thể tuổi có trong bible (key có variant_of); bible không có biến thể thì "
-                 "tả người lớn đang nhớ lại hoặc tả đồ vật, không tả trẻ em",
-    "việt_hóa": "thay chi tiết Trung/Nhật/cổ trang bằng chi tiết Việt Nam hiện đại; bàn thờ ghi rõ có ảnh thờ, không chữ Hán",
+    "cú_pháp": "mỗi dòng là một tag hợp lệ (prompts/r2_write.md) hoặc một lời nói; không dùng [SHOT] (đã bỏ)",
     "danh_xưng": "dùng ĐÚNG bảng xưng hô (code tính từ cây gia phả); danh xưng không kèm tên thì thêm @người_nghe vào tag thoại; "
                  "lời dẫn ngôi thứ ba luôn kèm tên (\"cậu Quang\") hoặc \"cậu của <tên>\"",
 }
@@ -605,8 +581,6 @@ LINT_HINT = {
 
 LINT_HINT.update({
     "vòng_lặp": "giữ đúng LOOP_OPEN/LOOP_CLOSE của nhịp; chỉ đóng vòng đang mở, mỗi vòng mở một lần",
-    "shot": "mỗi BEAT ít nhất một [SHOT: góc | key | mô tả | đồ vật]; cột nhân vật chỉ gắn key có trong bible",
-    "cận_cảnh": "đổi bớt SHOT cận sang trung/toàn, hoặc cận đồ vật/bàn tay/bóng lưng",
     "nhắc_kênh": "một câu [DẪN] ngắn nhắc tên kênh gần [AD_BREAK] đầu",
 })
 
@@ -667,7 +641,7 @@ def run_fix(cfg: Config, st: Story, b: dict, script_text: str, qa: dict, lint_re
     lint_beats = beat_errors(text, errs)
     for n in lint_beats:
         notes.setdefault(n, [])              # lỗi chính xác nằm trong ngữ cảnh nhịp (beat_context)
-    general = [f"- {i.rule}: {i.message}" for i in errs if not i.lineno and i.rule not in ("thời_lượng", "gia_phả", "cận_cảnh")]
+    general = [f"- {i.rule}: {i.message}" for i in errs if not i.lineno and i.rule not in ("thời_lượng", "gia_phả", "việt_hóa")]
     if general and not notes:
         last = max(beat_of_lines(text).values(), default=None)
         if last is not None:
@@ -759,7 +733,7 @@ def _remake(cfg: Config, st: Story, from_step: str) -> dict:
     if errs:
         from .lint import Issue, format_errors
         log(f"⛔ Còn {len(errs)} lỗi chặn của lint sau {cfg.pipeline['remake']['max_fix_rounds']} vòng sửa — dừng ở DUYỆT 1, "
-            "không sang shots/voice cho tới khi sửa hết:\n" + format_errors([Issue(**i) for i in errs]))
+            "không sang voice cho tới khi sửa hết:\n" + format_errors([Issue(**i) for i in errs]))
     elif not passed:
         log("⚠ Chưa đạt sau các vòng sửa — xem qa_llm.json và lint.json trước khi duyệt.")
     return qa

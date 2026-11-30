@@ -10,7 +10,7 @@ FILL = "[DẪN] " + "một hai ba bốn năm sáu bảy tám chín mười " * 2
 
 
 def story(mid: str, n_before: int = 100, n_after: int = 40, ad: bool = True) -> str:
-    body = ["[PART:1]", "[BEAT:1]", "[SCENE:villa_living]", "[NL:VỪA]", "[SHOT: toàn | Lan | Lan ngồi một mình]"]
+    body = ["[PART:1]", "[BEAT:1]", "[SCENE:villa_living]", "[NL:VỪA]"]
     body += [FILL] * n_before
     if ad:
         body.append("[AD_BREAK]")
@@ -39,7 +39,7 @@ class ChannelMention(unittest.TestCase):
         long = "Bạn đang nghe Ti Ti Audio, kênh kể những câu chuyện gia đình hào môn dài tập mỗi tối cho cả nhà cùng nghe."
         msgs = " ".join(i.message for i in issues(story(long))[0])
         self.assertIn("dài", msgs)
-        early = "\n".join(["[PART:1]", "[BEAT:1]", "[SCENE:villa_living]", "[NL:VỪA]", "[SHOT: toàn | Lan | Lan]",
+        early = "\n".join(["[PART:1]", "[BEAT:1]", "[SCENE:villa_living]", "[NL:VỪA]",
                            "[DẪN] Bạn đang nghe Ti Ti Audio."] + [FILL] * 100 + ["[AD_BREAK]"] + [FILL] * 40
                           + ["[DẪN] Bạn đang nghe Ti Ti Audio."] + [FILL] * 10 + ["[DẪN] Đây là Ti Ti Audio, truyện số một."])
         msgs = " ".join(i.message for i in issues(early)[0])

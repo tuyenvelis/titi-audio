@@ -257,46 +257,8 @@ def lint(script: Script, cfg: Config, bible: dict | None = None, times: list[flo
         if len(mids) > 1:
             rep.add("warn", "nhắc_kênh", f"Nhắc tên kênh {len(mids)} lần giữa video — chỉ cần 1", mids[1][1], mids[1][0])
 
-    # ---- SHOT (hình theo diễn biến) ----
-    from .script import parse_shot
-    shots = [(times[i], e) for i, e in enumerate(ev) if e.kind == "SHOT"]
-    rep.stats["shots"] = len(shots)
-    beat_has: dict[str, bool] = {}
-    cur_beat = None
-    for e in ev:
-        if e.kind == "BEAT":
-            cur_beat = e
-            beat_has[e.value] = False
-        elif e.kind == "SHOT" and cur_beat is not None:
-            beat_has[cur_beat.value] = True
-    for e in ev:
-        if e.kind == "BEAT" and not beat_has.get(e.value):
-            rep.add("error", "shot", f"BEAT {e.value} chưa có [SHOT: …] nào", e)
-    known = set(chars) | {c.get("name", "") for c in chars.values()}
-    for t, e in shots:
-        for k in parse_shot(e.value)["chars"]:
-            if chars and k not in known:
-                rep.add("error", "shot", f"SHOT có nhân vật '{k}' không có trong bible", e, t)
-    gap_max, gap_min = R.get("shot_max_gap_s", 90), R.get("shot_min_gap_s", 8)
-    marks = [t for t, _ in shots]
-    if marks:
-        for a, b in zip([0.0] + marks, marks + [total]):
-            if b - a > gap_max:
-                rep.add("warn", "shot", f"{b - a:.0f}s không có SHOT (từ ~{mmss(a)}) — chèn SHOT theo diễn biến nhỏ", at=a)
-        for (a, ea), (b, eb) in zip(shots, shots[1:]):
-            if b - a < gap_min:
-                rep.add("warn", "shot", f"Hai SHOT cách nhau {b - a:.1f}s (< {gap_min}s) — gộp lại", eb, b)
-
-    # ---- tỉ lệ cận cảnh: quá nhiều mặt cận → hình đơn điệu (xen toàn cảnh, đồ vật, bàn tay, bóng lưng) ----
-    close = [(t, e) for t, e in shots if parse_shot(e.value)["angle"] == "cận"]
-    rep.stats["cận"] = f"{len(close)}/{len(shots)}"
-    cmax = float(R.get("max_closeup_ratio", 0.35))
-    if len(shots) >= int(R.get("closeup_min_shots", 8)) and len(close) > cmax * len(shots):
-        rep.add("error", "cận_cảnh", f"{len(close)}/{len(shots)} SHOT là cận ({len(close) / len(shots):.0%} > {cmax:.0%}) — "
-                f"đổi bớt sang trung/toàn, xen đồ vật, bàn tay, bóng lưng (tối đa {int(cmax * len(shots))} cận)")
-
-    # ---- Việt hóa phần hình (config/vn_guard.yaml): SHOT, look, appearance; nhân vật trong SHOT ----
-    vn_check(rep, shots, bible or {})
+    # ---- Việt hóa phần mô tả cho thumbnail (config/vn_guard.yaml): appearance trong bible ----
+    vn_check(rep, bible or {})
 
     # ---- gia phả + danh xưng (chỉ khi bible có family) ----
     kin_check(rep, script, bible or {}, cfg)
@@ -320,7 +282,7 @@ def lint(script: Script, cfg: Config, bible: dict | None = None, times: list[flo
     return rep
 
 
-# ---------------- Việt hóa phần hình ----------------
+# ---------------- Việt hóa (mô tả cho ảnh thumbnail) ----------------
 def _wb(term: str) -> str:
     return rf"(?<!\w){re.escape(term)}(?!\w)"
 
@@ -333,7 +295,7 @@ def find_terms(text: str, terms) -> list[str]:
 
 def char_names(bible: dict) -> dict[str, set[str]]:
     """Tên gọi (viết hoa, như trong mô tả) → các key nhân vật mang tên đó; biến thể tuổi mang tên của nhân vật gốc."""
-    from .shots import guard
+    from .vnguard import guard
     hon = {h.lower() for h in guard().get("honorifics", [])}
     chars = {c["key"]: c for c in bible.get("characters", []) if isinstance(c, dict) and c.get("key")}
     out: dict[str, set[str]] = {}
@@ -361,83 +323,31 @@ def is_child(c: dict, child_max: int) -> bool:
         return False
 
 
-def vn_check(rep: Report, shots: list, bible: dict) -> None:
-    """Tầng 1 Việt hóa: từ cấm (Trung/Nhật/cổ trang) trong SHOT/look/appearance → lỗi; từ dễ ra ảnh "ma quỷ"/chữ giả → cảnh báo;
-    bàn thờ thiếu ảnh thờ → cảnh báo. Nhân vật: SHOT tả trẻ em mà gắn người lớn → lỗi (dùng biến thể tuổi); SHOT "-" mà tả người
-    → lỗi; nhân vật (bible) hoặc "Danh xưng + Tên" được tả mà không có trong cột nhân vật / không có trong bible → lỗi."""
-    from .script import parse_shot
-    from .shots import guard
+def vn_check(rep: Report, bible: dict) -> None:
+    """Mô tả tiếng Anh trong bible (characters[].appearance, scenes[].look nếu có) — dùng để sinh ảnh thumbnail: từ cấm
+    (Trung/Nhật/cổ trang) → lỗi; từ dễ ra ảnh u ám/chữ giả → cảnh báo; bàn thờ thiếu ảnh thờ → cảnh báo."""
+    from .vnguard import guard
     G = guard()
     ban = [*G.get("banned", {}).get("vi", []), *G.get("banned", {}).get("en", [])]
     soft = [*G.get("warn", {}).get("vi", []), *G.get("warn", {}).get("en", [])]
     altar, altar_ok = G.get("altar", []), G.get("altar_ok", [])
 
-    def scan(text: str, where: str, ev=None, at=None) -> None:
+    def scan(text: str, where: str) -> None:
         bad = find_terms(text, ban)
         if bad:
-            rep.add("error", "việt_hóa", f"{where} có chi tiết Trung/Nhật/cổ trang: {', '.join(bad)} — viết lại bằng chi tiết Việt Nam hiện đại", ev, at)
+            rep.add("error", "việt_hóa", f"{where} có chi tiết Trung/Nhật/cổ trang: {', '.join(bad)} — viết lại bằng chi tiết Việt Nam hiện đại")
         w = find_terms(text, soft)
         if w:
-            rep.add("warn", "việt_hóa", f"{where} có chi tiết dễ ra ảnh u ám/chữ giả: {', '.join(w)}", ev, at)
+            rep.add("warn", "việt_hóa", f"{where} có chi tiết dễ ra ảnh u ám/chữ giả: {', '.join(w)}")
         if find_terms(text, altar) and not find_terms(text, altar_ok):
-            rep.add("warn", "việt_hóa", f"{where} nhắc bàn thờ mà không ghi ảnh thờ — ghi rõ \"bàn thờ gia tiên có ảnh thờ, hương, hoa quả, không chữ Hán\"", ev, at)
+            rep.add("warn", "việt_hóa", f"{where} nhắc bàn thờ mà không ghi ảnh thờ")
 
     for s in bible.get("scenes", []) or []:
-        scan(str(s.get("look", "")), f"look cảnh '{s.get('code')}'")
+        if isinstance(s, dict) and s.get("look"):
+            scan(str(s.get("look", "")), f"look cảnh '{s.get('code')}'")
     for c in bible.get("characters", []) or []:
-        scan(str(c.get("appearance", "")), f"appearance '{c.get('key')}'")
-
-    chars = {c["key"]: c for c in bible.get("characters", []) if isinstance(c, dict) and c.get("key")}
-    if not chars:
-        for t, e in shots:
-            scan(e.value, "SHOT", e, t)
-        return
-    child_max = int(G.get("child_age_max", 15))
-    names = char_names(bible)
-    hon = "|".join(re.escape(h) for h in sorted(G.get("honorifics", []), key=len, reverse=True))
-    hon_rx = re.compile(rf"(?<!\w)(?i:{hon})\s+(\w+)")
-    no_people = re.compile(r"(?<!\w)(?:không|vắng)(?: có)?(?: một)?(?: bóng)? người", re.I)
-    for t, e in shots:
-        scan(e.value, "SHOT", e, t)
-        sh = parse_shot(e.value)
-        if not sh["structured"]:
-            continue
-        desc = nfc(sh["desc"])
-        tagged = [k for k in sh["chars"] if k in chars]
-        covered = set(tagged) | {str(chars[k]["variant_of"]) for k in tagged if chars[k].get("variant_of")}
-        covered |= {k for k, c in chars.items() if c.get("variant_of") and str(c["variant_of"]) in covered}
-        # trẻ em
-        kids = find_terms(desc, G.get("child_words", []))
-        if kids and tagged and not any(is_child(chars[k], child_max) for k in tagged):
-            rep.add("error", "shot_tuổi", f"SHOT tả trẻ em ({', '.join(kids)}) nhưng gắn nhân vật người lớn ({', '.join(tagged)}) — "
-                    f"thêm biến thể tuổi vào bible (vd \"{tagged[0]}_10tuoi\", variant_of \"{tagged[0]}\", appearance riêng) và gắn biến thể", e, t)
-        # nhân vật được tả ↔ cột nhân vật
-        named: list[str] = []
-        for m in hon_rx.finditer(desc):
-            nm = m.group(1)
-            if not nm[:1].isupper():
-                continue
-            if nm not in names:
-                rep.add("error", "shot_nhân_vật", f"SHOT tả \"{m.group(0)}\" — nhân vật không có trong bible (thêm vào bible kèm appearance, "
-                        "hoặc bỏ khỏi mô tả)", e, t)
-            named.append(nm)
-        for nm, keys in names.items():
-            if re.search(rf"(?<!\w){re.escape(nm)}(?!\w)", desc):
-                named.append(nm)
-        missing = sorted({nm for nm in named if nm in names and not (names[nm] & covered)})
-        if missing:
-            rep.add("error", "shot_nhân_vật", f"SHOT tả {', '.join(missing)} nhưng cột nhân vật không gắn "
-                    f"({', '.join(sh['chars']) or '-'}) — thêm key vào cột nhân vật", e, t)
-        if tagged:
-            extra = find_terms(desc, G.get("extra_people_warn", []))
-            if extra:
-                rep.add("warn", "shot_nhân_vật", f"SHOT tả thêm người cụ thể ({', '.join(extra)}) không gắn trong cột nhân vật — "
-                        "nếu là nhân vật, thêm vào bible kèm appearance và gắn", e, t)
-        if not sh["chars"]:
-            ppl = find_terms(no_people.sub(" ", desc), G.get("person_words", []))
-            if ppl or named:
-                rep.add("error", "shot_nhân_vật", f"SHOT ghi không có người (\"-\") nhưng mô tả có người ({', '.join(dict.fromkeys(ppl + named))}) — "
-                        "gắn nhân vật hoặc bỏ người khỏi mô tả", e, t)
+        if isinstance(c, dict):
+            scan(str(c.get("appearance", "")), f"appearance '{c.get('key')}'")
 
 
 # ---------------- gia phả / danh xưng (titi/kinship.py, config/kinship.yaml) ----------------

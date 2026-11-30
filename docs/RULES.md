@@ -24,18 +24,15 @@ Số ngưỡng nằm ở `config/pipeline.yaml` mục `rules`, đổi ở đó c
 | Kết: gọi lại hook → đóng L0 → bài học ≤ 3 câu → câu hỏi bình luận → "Đây là Ti Ti Audio, truyện số N." | lint (câu nhãn) + R3 |
 | SFX tối đa ~1 cái / 20–30 s, không minh họa từng chữ | lint (≥ 15 s) |
 | AD_BREAK ở điểm chuyển cảnh, cách nhau ≥ 6 phút | lint |
-| Bible: mỗi nhân vật có `appearance`, mỗi cảnh dùng có `look` (tiếng Anh, đủ cụ thể để vẽ nhất quán), Việt Nam hiện đại (không từ cấm `config/vn_guard.yaml`) | R1 (kiểm schema) |
-| Bible liệt kê MỌI nhân vật có thoại hoặc xuất hiện trong SHOT (vai phụ: appearance ngắn); nhân vật ở tuổi khác có biến thể tuổi (`variant_of`) | R1 + lint (nhân vật lạ = lỗi chặn) |
+| Bible: mỗi nhân vật có `appearance` ngắn (tiếng Anh: tuổi, vóc dáng, trang phục chính — chỉ để vẽ thumbnail), Việt Nam hiện đại (không từ cấm `config/vn_guard.yaml`) | R1 (kiểm schema) + lint |
+| Bible liệt kê MỌI nhân vật có thoại hoặc được kể tới như một người cụ thể | R1 + lint (nhân vật lạ = lỗi chặn) |
 | Mỗi phần có `target_min`, tổng = mục tiêu; R2 viết trong ±15% ngân sách âm tiết của phần; vượt mục tiêu > 20% → tự rút gọn nhịp dài nhất (giữ hook, cú lật, kết) trước R3 | R1/R2 + lint (thời lượng lệch > 20% = lỗi chặn) |
 | Cây gia phả `bible.family` (persons, parents, marriages, vùng, cách gọi bố mẹ, góc nhìn kể): LLM chỉ khai cây, **code tính quan hệ + danh xưng** (`titi/kinship.py`, `config/kinship.yaml`); `titi kinship N` → `family.md` xem ở DUYỆT 1 | R1 (kiểm schema) |
 | Cây đúng: mỗi người 1 bố 1 mẹ, không vòng tổ tiên, vợ giữ họ khai sinh, con theo họ bố, bố mẹ hơn con ≥ 16, ông bà hơn cháu ≥ 36, vợ chồng chênh > 15 phải có lý do, thứ nhất quán, không vừa nội vừa ngoại, không ai ngoài cây | R1 + lint (lỗi chặn, `rules.kinship`) |
 | Danh xưng đúng bảng xưng hô (cậu ≠ chú, mợ ≠ thiếm, dì ≠ cô, bác/chú theo tuổi so với bố); câu có danh xưng không kèm tên phải ghi người nghe `[NỮ:Lan\|khóc @bà_Hồng]`; lời dẫn ngôi thứ ba không dùng danh xưng trần | lint (lỗi chặn) + R3 |
 | Anh chị em ruột phải rõ ai lớn hơn (tuổi khác nhau, hoặc cùng tuổi thì khai `thu` cho cả nhà) để xưng anh/chị/em đúng | R1 + lint (lỗi chặn) |
 | Vòng sửa (tối đa 3) xử lý mọi lỗi chặn của lint: sửa tất định trước (`titi/autofix.py`), chỉ gọi LLM cho phần còn lại, kèm lỗi chính xác + vòng lặp + tag bắt buộc + bảng xưng hô của nhịp; bản viết lại làm TĂNG lỗi chặn thì bỏ; còn lỗi chặn → dừng ở DUYỆT 1, `titi approve N 1` / `titi run` không cho đi tiếp | remake + cli |
-| SHOT góc "cận" ≤ 35% tổng SHOT (`rules.max_closeup_ratio`); xen toàn cảnh, đồ vật, bàn tay, bóng lưng; thừa → tự đổi cận ít tín hiệu cảm xúc sang trung | lint (lỗi chặn) + autofix |
-| `[SHOT: góc \| nhân vật \| mô tả \| đồ vật]`: mỗi BEAT ≥ 1; thêm khi nhân vật mới, cú lật, đồ vật then chốt, đỉnh cảm xúc, đổi địa điểm/thời gian; ≤ 90 s không SHOT; hai SHOT ≥ 8 s | lint |
-| SHOT nhất quán: người được tả phải nằm trong cột nhân vật, cột "-" thì không tả người; tả trẻ em phải gắn biến thể tuổi | lint (lỗi chặn) |
-| SHOT / look / appearance không có chi tiết Trung/Nhật/cổ trang (`vn_guard.yaml → banned`); chi tiết dễ ra ảnh u ám (`warn`), bàn thờ thiếu ảnh thờ | lint (lỗi / cảnh báo) |
+| Tag `[SHOT]` (hướng hình cũ) đã bỏ: còn trong kịch bản cũ = lỗi cú pháp chặn, vòng sửa tự xóa dòng | lint + autofix |
 | 3–5 đoạn Shorts, 10–18 s hoặc 40–62 s | lint |
 
 Cú pháp tag: `prompts/r2_write.md`.
@@ -59,25 +56,16 @@ Cú pháp tag: `prompts/r2_write.md`.
 - Nguồn âm: Freesound CC0, Pixabay, Sonniss GDC, gói đã mua (repo private). Cấm CC BY-NC, BBC SFX, âm trích phim/game.
 
 ## 5. Hình
-- **Hình đi theo câu chuyện**: mỗi truyện có bộ hình riêng sinh từ `[SHOT]` của kịch bản (`titi shots`, sau DUYỆT 1), đổi hình
-  đúng tại diễn biến, không cắt theo đồng hồ. **Không ảnh nào dùng lại giữa các truyện.** Ảnh là chất liệu, motion graphics
-  là cách trình bày.
-- Chất liệu duy nhất: chân thật điện ảnh (`characters.yaml → style_prompt`); SHOT có người → Z-Image Turbo, SHOT không
-  người → RealVisXL Lightning (+ IP-Adapter 0,5 khi có người); tuổi ghi rõ trong prompt, Claude tự duyệt tuổi (±8) và
-  "cùng một người" (≥ 6/10), không đạt → sinh lại (docs/VISUAL.md). **Không chữ trong ảnh
-  sinh**, **không phụ đề** (cả video dài lẫn Shorts).
-- **Việt Nam hiện đại tận gốc**: mô tả nguồn sạch (lint), mỏ neo Việt Nam theo cảnh (`scenes.yaml → vn_anchors`), negative chung
-  (`vn_guard.yaml`, CFG 1,5), tự duyệt từng ảnh bằng `claude -p` (Read): dính Trung/Nhật/cổ trang, chữ, vẻ kinh dị/vết, biến dạng,
-  lệch mô tả → sinh lại tối đa 2 lần, còn lỗi thì gắn cờ DUYỆT 2 (`visual/shots/review.json`). *(máy)*
-- Nhân vật nhất quán trong truyện: chân dung gốc mỗi nhân vật (seed cố định) + IP-Adapter giữ khuôn mặt; trang phục, vóc dáng
-  theo `appearance` trong bible.
-- Hai SHOT cùng địa điểm: hòa tan ~1 s; đổi SCENE: dip-to-black 0,45 s. Trong một SHOT camera luôn trôi chậm (đẩy/lia theo năng
-  lượng); nhấn camera ở re-hook và sau `[NGẮT]`. Shorts: bản 9:16 của các SHOT trong đoạn, camera đổi mỗi ~3 s.
-- Không intro logo đầu video. Thẻ nhân vật (chân dung gốc + tên + vai) khi nhân vật nói lần đầu; thẻ mốc thời gian khi lời dẫn
-  mở bằng "… năm sau/trước"; màu theo năng lượng; mưa/bụi theo SCENE.
-- Thumbnail: sinh từ SHOT cao trào của chính truyện (khung rộng, chừa chỗ chữ), 3 phương án chữ.
-- Thư viện nền `assets/visual` chỉ là dự phòng khi ComfyUI lỗi.
-- Không đoạn hình đứng yên ≥ 30 s. *(máy: qa)*
+- **Hướng cũ đã bỏ (30/11/2026)**: ảnh AI chân thật theo `[SHOT]` từng câu, chân dung gốc, IP-Adapter, tự duyệt ảnh bằng `claude -p`,
+  thư viện nền dự phòng — gỡ khỏi code, config và `titi run`. Truyện audio được NGHE, không cần minh họa từng câu.
+- **Hướng mới (đang xây, chờ chủ kênh duyệt)**: tranh tô màu do code vẽ, được tô dần bằng bút dạ — không GPU, không ảnh AI, không
+  người. Xem docs/VISUAL.md mục "Tranh tô màu (đang xây)". Tới khi nối vào `titi visual`: nền trơn, giữ thẻ nhân vật (chỉ chữ),
+  thẻ mốc thời gian, màu theo năng lượng, hạt theo cảnh, chữ trôi chống reup. **Không phụ đề** (cả video dài lẫn Shorts).
+- Không intro logo đầu video. Không đoạn hình đứng yên ≥ 30 s *(máy: qa — cảnh báo; nền trơn tạm thời sẽ bị nhắc)*.
+- **Thumbnail** (`titi thumb`): ảnh Z-Image Turbo Q5 từ `thumbnail_scene` của R3 (khoảnh khắc cao trào) + tuổi/ngoại hình ngắn của
+  nhân vật được nhắc + mỏ neo Việt Nam của cảnh cao trào (`scenes.yaml → vn_anchors`) + negative chống Trung/Nhật/cổ trang/kinh dị
+  (`vn_guard.yaml`); Z-Image lỗi → RealVisXL dự phòng; xong thì `/free`. 3 phương án chữ, chủ kênh chọn ở DUYỆT 2 — **không** tự duyệt
+  ảnh bằng LLM. ComfyUI không chạy → nền trơn.
 
 ## 6. Tiêu đề, mô tả, tag
 - Tiêu đề ≤ 100 ký tự, phần móc trong 45 ký tự đầu (từ khóa search intent: full, trọn bộ, đêm khuya, mẹ chồng độc ác,
@@ -87,12 +75,11 @@ Cú pháp tag: `prompts/r2_write.md`.
 - Chữ thumbnail không trùng chữ tiêu đề. *(máy: cảnh báo)*
 - Mô tả: dòng 1 = móc tiêu đề + từ khóa chính (không lặp nguyên văn tiêu đề), 2–3 câu tóm tắt cho người đọc, không lộ twist,
   không câu hướng dẫn kiểu "tìm số truyện"/"kênh này sẽ…"; chương (0:00, ≥ 3, cách ≥ 10 s); "Truyện hư cấu, nhân vật và tình
-  tiết không có thật. Lồng tiếng và hình ảnh được tạo bằng AI."; hashtag #TiTiAudio #TruyenAudio đứng đầu + 1–3 theo motif (không dấu, viết hoa chữ đầu). *(máy)*
+  tiết không có thật. Giọng đọc được tạo bằng AI."; hashtag #TiTiAudio #TruyenAudio đứng đầu + 1–3 theo motif (không dấu, viết hoa chữ đầu). *(máy)*
 - Tag: biến thể nhãn số (`ti ti audio số 20`, `ti ti audio so 20`, `titi audio so 20`…) + từ khóa search intent + motif của truyện.
 - Tải `captions.srt` làm phụ đề (không đốt vào hình).
-- **Khai báo nội dung tổng hợp — bắt buộc:** hình chân thật + giọng AI → YouTube Studio → "Nội dung đã thay đổi hoặc tổng
-  hợp" → **Có**. Bật mặc định (`channel.synthetic_disclosure`): metadata mang cờ, REVIEW.md có mục kiểm, `titi qa` cảnh báo
-  khi metadata thiếu cờ hoặc mô tả thiếu dòng "được tạo bằng AI". *(máy nhắc, người bật)*
+- **Câu hỏi "Nội dung đã thay đổi hoặc tổng hợp"** của YouTube Studio khi đăng: trả lời đúng thực tế — giọng đọc là giọng AI;
+  hình là tranh minh họa do code vẽ (không chân thật, không người/cảnh thật). REVIEW.md và metadata.md có mục nhắc. *(máy nhắc, người chọn)*
 - Dán mốc quảng cáo giữa video từ `upload/ad_breaks.txt`.
 
 ## 7. Shorts / TikTok
@@ -126,7 +113,7 @@ Ngưỡng: giữ ở giây 30 ≥ 70% ổn, ≥ 80% rất tốt. Shorts: xem/lư
 - Sau DUYỆT 2 mỗi truyện, chép nguyên thư mục `stories/<id>/` ra **ổ ngoài** và **một nơi cloud** (Google Drive / OneDrive). Ví dụ:
   `robocopy "D:\TI TI AUDIO\titi-audio\stories" "E:\TiTiAudio-backup\stories" /E /XO` (chỉ chép file mới/đổi).
 - Đẩy repo git (có các commit proof) lên một remote riêng tư (GitHub private) để mốc thời gian commit nằm ngoài máy.
-- Giữ cả file dự án gốc: `script.txt`, `voice/lines/*.wav`, `visual/shots/*.png` — reup không có các file này.
+- Giữ cả file dự án gốc: `script.txt`, `voice/lines/*.wav`, `upload/thumbnail_*.png` — reup không có các file này.
 
 **Khi bị reup**:
 - **YouTube**: YouTube Studio → **Bản quyền** (Copyright) → **Yêu cầu gỡ bỏ mới** (New removal request) → dán link video vi phạm,

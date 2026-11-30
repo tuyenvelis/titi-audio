@@ -11,12 +11,10 @@ SCRIPT = """[PART:1]
 [BEAT:1]
 [SCENE:villa_living]
 [NL:CAO]
-[SHOT: toàn | Lan | Lan đứng trước cổng biệt thự dưới mưa | chiếc vali cũ]
 [DẪN] Đêm đó mưa rất to.
 [NỮ:Lan|khóc] Mẹ ơi, con xin mẹ.
 [LOOP_OPEN:L0]
 [BEAT:2]
-[SHOT: cận | Khang | Khang quát, mặt đỏ gay]
 [NAM:Khang|giận] Em im đi!
 [SFX:door_slam]
 [LOOP_CLOSE:L0]
@@ -114,7 +112,8 @@ class Seo(unittest.TestCase):
         self.assertNotEqual(description_line1(hook, "", hook), hook)                       # không lặp nguyên văn tiêu đề
         self.assertEqual(description_line1(hook, "x", "Truyện mẹ chồng độc ác trọn bộ."), "Truyện mẹ chồng độc ác trọn bộ.")
         d = cfg.channel["description_template"]
-        self.assertIn("Lồng tiếng và hình ảnh được tạo bằng AI.", d)
+        self.assertIn("Giọng đọc được tạo bằng AI.", d)
+        self.assertNotIn("hình ảnh", d)
         self.assertNotIn("{label} {n}", d)
 
     def test_tags(self):

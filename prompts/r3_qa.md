@@ -53,7 +53,7 @@ XUẤT RA DUY NHẤT MỘT JSON:
     {"type":"tò_mò","keyword":"trọn bộ","title":"… {{LABEL_FORMAT}}"}
   ],
   "thumbnail_text_options": ["3–6 chữ, KHÔNG trùng chữ với tiêu đề", "…", "…"],
-  "thumbnail_scene": "mô tả khung hình thumbnail: nhân vật nào, biểu cảm gì, xung đột gì (tiếng Anh, để sinh ảnh)",
+  "thumbnail_scene": "khung hình thumbnail từ khoảnh khắc cao trào: nhân vật nào (tên như bible), biểu cảm gì, xung đột gì, ở đâu — tiếng Anh, bối cảnh Việt Nam hiện đại, không chữ/biển hiệu, không chi tiết Trung/Nhật/cổ trang",
   "chapters": [{"beat":1,"label":"tên chương gây tò mò, không lộ twist"}],
   "shorts": [{"k":"1","hook":"câu móc ≤ 30 ký tự"}],
   "hashtags": ["#TruyenHaoMon", "#MeChongNangDau"]

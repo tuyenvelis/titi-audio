@@ -38,14 +38,11 @@ description_template: |
   ⏱ Chương:
   {chapters}
 
-  Truyện hư cấu, nhân vật và tình tiết không có thật. Lồng tiếng và hình ảnh được tạo bằng AI.
+  Truyện hư cấu, nhân vật và tình tiết không có thật. Giọng đọc được tạo bằng AI.
 
   {hashtags}
 description_banned: ["tìm số truyện", "số truyện", "kênh này", "đăng ký kênh", "bấm chuông", "subscribe", "like và share", "nhấn like"]
 short_title_format: "{hook} | Ti Ti Audio Số {n}"
-# Hình ảnh chân thật + giọng AI → khai báo "nội dung đã thay đổi/tổng hợp" (altered or synthetic content) khi đăng.
-# Bật mặc định: metadata.md/json mang cờ, REVIEW.md có mục kiểm, titi qa cảnh báo nếu metadata thiếu cờ.
-synthetic_disclosure: true
 # Kênh YouTube của mình — cho `titi iq audit` / giờ đăng / `titi iq track` (điền MỘT trong hai; để trống = bỏ qua phần kênh mình)
 youtube_channel_id: "UC8Fqm0q87jPcmMyACr9mhDg"            # UC… (YouTube Studio → Cài đặt → Kênh → Cài đặt nâng cao)
 youtube_handle: "TiTiAudioOfficial"                # @handle, không cần dấu @

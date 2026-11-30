@@ -4,7 +4,7 @@ Mỗi bộ sửa đề xuất thay đổi theo dòng (sửa / xóa / chèn). Tha
 từng thay đổi một. Không bao giờ làm tăng lỗi. Lỗi không sửa tất định được thì để LLM (titi/remake.py → run_fix).
 
 Bộ sửa:
-- SHOT tả nhân vật trong bible mà cột nhân vật không gắn → thêm key; cột có key lạ trùng tên nhân vật → đổi đúng key.
+- Tag đã bỏ (vd [SHOT: …] của hướng hình cũ) → xóa dòng.
 - Lời thoại gắn key lạ trùng tên nhân vật → đổi key; cảm xúc lạ → cảm xúc hợp lệ gần nhất (mặc định bình_thường).
 - SFX/ENV mã lạ → bỏ dòng; SCENE mã lạ → mã cảnh của nhịp trong bible.
 - Vòng lặp: đóng khi chưa mở → mở bù theo bible (nếu không vượt số vòng mở) hoặc bỏ dòng đóng; mở hai lần → bỏ lần sau;
@@ -13,7 +13,6 @@ Bộ sửa:
 - Thiếu câu nhắc tên kênh giữa video → chèn "Bạn đang nghe <kênh>." sau AD_BREAK đầu (hoặc đầu nhịp sau phút quy định).
 - Danh xưng: "chú Dũng" sai bảng → đổi đúng danh xưng code tính; lời dẫn dùng danh xưng trần → thêm tên người được nhắc gần nhất
   bằng chính danh xưng đó; thoại có danh xưng trần thiếu @người_nghe → gắn người nghe khi chỉ MỘT người hợp bảng.
-- Cận cảnh quá rule (max_closeup_ratio) → đổi các SHOT cận ít tín hiệu cảm xúc nhất sang "trung".
 """
 from __future__ import annotations
 
@@ -21,7 +20,7 @@ import re
 
 from .config import Config
 from .lint import Issue, char_names, estimate_times, find_terms, lint
-from .script import parse, parse_shot
+from .script import REMOVED_TAGS, parse
 from .util import nfc
 
 Edit = tuple  # (lineno 1-based, op: set|del|ins_after|ins_before, payload: str)
@@ -89,7 +88,7 @@ class Ctx:
         return {e.lineno: t[i] for i, e in enumerate(sc.events)}, t[-1]
 
 
-# ---------------- nhân vật (SHOT + lời thoại) ----------------
+# ---------------- nhân vật (lời thoại) ----------------
 def _name_to_key(ctx: Ctx, name: str, desc: str = "") -> str | None:
     if name in ctx.chars:
         return name
@@ -105,7 +104,7 @@ def _pick(ctx: Ctx, keys: set[str], desc: str) -> str | None:
         return None
     if len(keys) == 1:
         return next(iter(keys))
-    from .shots import guard
+    from .vnguard import guard
     G = guard()
     kid = bool(find_terms(desc, G.get("child_words", [])))
     child_max = int(G.get("child_age_max", 15))
@@ -115,59 +114,11 @@ def _pick(ctx: Ctx, keys: set[str], desc: str) -> str | None:
     return sorted(base or pool)[0]
 
 
-def _shot_line(parts: list[str]) -> str:
-    return "[SHOT: " + " | ".join(parts) + "]"
-
-
-def fix_shot_chars(ctx: Ctx) -> list[Edit]:
-    kid_lines = {i.lineno for i in ctx.errs_of("shot_tuổi") if i.lineno}
-    lines = {i.lineno for i in ctx.errs_of("shot_nhân_vật", "shot") if i.lineno} | kid_lines
-    if not lines or not ctx.chars:
-        return []
-    names = char_names(ctx.bible)
-    edits = []
-    for ln in sorted(lines):
-        e = ctx.by_line.get(ln)
-        if not e or e.kind != "SHOT":
-            continue
-        sh = parse_shot(e.value)
-        if not sh["structured"]:
-            continue
-        parts = [x.strip() for x in e.value.split("|")]
-        desc = nfc(sh["desc"])
-        chars = []
-        for k in sh["chars"]:                     # key lạ trong cột → đổi đúng key / bỏ nếu mô tả không nhắc
-            if k in ctx.chars:
-                chars.append(k)
-                continue
-            kk = _name_to_key(ctx, k, desc)
-            if kk:
-                chars.append(kk)
-            elif not re.search(rf"(?<!\w){re.escape(k)}(?!\w)", desc):
-                continue
-            else:
-                chars.append(k)                   # mô tả nhắc người lạ: để LLM xử lý
-        covered = set(chars) | {str(ctx.chars[k].get("variant_of")) for k in chars if k in ctx.chars and ctx.chars[k].get("variant_of")}
-        covered |= {k for k, c in ctx.chars.items() if c.get("variant_of") and str(c["variant_of"]) in covered}
-        for nm, keys in names.items():
-            if re.search(rf"(?<!\w){re.escape(nm)}(?!\w)", desc) and not (keys & covered):
-                k = _pick(ctx, keys, desc)
-                if k:
-                    chars.append(k)
-                    covered |= {k, str(ctx.chars[k].get("variant_of") or "")}
-        if ln in kid_lines:                       # tả trẻ em mà gắn người lớn → biến thể tuổi nhỏ của chính người đó (nếu bible có)
-            from .lint import is_child
-            from .shots import guard
-            cm = int(guard().get("child_age_max", 15))
-            for j, k in enumerate(chars):
-                kid = next((v for v, c in ctx.chars.items() if c.get("variant_of") == k and is_child(c, cm)), None)
-                if kid:
-                    chars[j] = kid
-        chars = list(dict.fromkeys(chars))
-        if chars != sh["chars"]:
-            parts[1] = ", ".join(chars) if chars else "-"
-            edits.append((ln, "set", _shot_line(parts)))
-    return edits
+def fix_removed_tags(ctx: Ctx) -> list[Edit]:
+    """Dòng tag đã bỏ ([SHOT: …] của kịch bản cũ) → xóa."""
+    rx = re.compile(r"^\[(?:" + "|".join(sorted(REMOVED_TAGS)) + r")(?![A-ZÀ-Ỹ_])")
+    return [(i.lineno, "del", "") for i in ctx.errs_of("cú_pháp")
+            if i.lineno and 0 < i.lineno <= len(ctx.lines) and rx.match(ctx.lines[i.lineno - 1].strip())]
 
 
 def fix_speech(ctx: Ctx) -> list[Edit]:
@@ -371,8 +322,6 @@ def fix_kin(ctx: Ctx) -> list[Edit]:
                         present.add(fam.key(ev.key))
                     if ev.listener:
                         present.add(fam.key(ev.listener))
-                    if ev.kind == "SHOT":
-                        present |= {fam.key(k) for k in parse_shot(ev.value)["chars"]}
             cands = [y for y in present if y != x and fam.calls(x, y, term)]
             if not cands:
                 cands = [y for y in fam.persons if y != x and fam.calls(x, y, term)]
@@ -381,67 +330,8 @@ def fix_kin(ctx: Ctx) -> list[Edit]:
     return [(ln, "set", s) for ln, s in edits.items()]
 
 
-# ---------------- cận cảnh ----------------
-CUE_WORDS = ["nước mắt", "khóc", "rưng rưng", "mắt đỏ", "đỏ hoe", "run", "run rẩy", "sững", "sững sờ", "bàng hoàng", "ngỡ ngàng",
-             "sốc", "nghiến", "siết", "gào", "hét", "trừng", "nhếch", "cười lạnh", "tái", "nín thở", "nghẹn", "uất", "cắn môi",
-             "chết lặng", "thất thần", "hoảng", "sợ hãi", "giận", "lạnh lùng", "đắc ý"]
-STRONG_EMO = {"khóc": 2, "giận": 2, "sợ": 2, "thì_thầm": 1, "lạnh_lùng": 1, "mỉa_mai": 1}
-
-
-def closeup_scores(script) -> list[tuple[float, int]]:
-    """(điểm tín hiệu cảm xúc, dòng) cho từng SHOT cận. Điểm cao = nên giữ cận."""
-    ev = script.events
-    out = []
-    prev_close = False
-    for i, e in enumerate(ev):
-        if e.kind != "SHOT":
-            continue
-        sh = parse_shot(e.value)
-        if sh["angle"] != "cận":
-            prev_close = False
-            continue
-        s = 2.0 * bool(find_terms(sh["desc"], CUE_WORDS))
-        if not sh["chars"]:
-            s += 1.0                                  # đồ vật then chốt / bàn tay: chất liệu xen kẽ, giữ
-        win = []
-        for f in ev[i + 1:i + 6]:
-            if f.kind == "SHOT":
-                break
-            win.append(f)
-        s += max((STRONG_EMO.get(f.emotion, 0) for f in win if f.is_speech and f.speaker != "DẪN"), default=0)
-        near = ev[max(0, i - 2):i] + win[:3]
-        if any(f.kind in ("NGẮT", "IM_LẶNG", "REHOOK") for f in near):
-            s += 1.0
-        if prev_close:
-            s -= 1.0                                  # cận nối cận: ưu tiên đổi
-        out.append((s, e.lineno))
-        prev_close = True
-    return out
-
-
-def fix_closeups(ctx: Ctx) -> list[Edit]:
-    if not ctx.errs_of("cận_cảnh"):
-        return []
-    R = ctx.cfg.pipeline["rules"]
-    shots = ctx.script.of("SHOT")
-    allowed = int(float(R.get("max_closeup_ratio", 0.35)) * len(shots))
-    sc = closeup_scores(ctx.script)
-    excess = len(sc) - allowed
-    if excess <= 0:
-        return []
-    # đổi các cận ít tín hiệu nhất trước (không tín hiệu mạnh → đổi trước; vẫn thừa thì đổi cả cận yếu nhất còn lại)
-    edits = []
-    for _, ln in sorted(sc)[:excess]:
-        e = ctx.by_line[ln]
-        parts = [x.strip() for x in e.value.split("|")]
-        parts[0] = "trung"
-        edits.append((ln, "set", _shot_line(parts)))
-    return edits
-
-
-FIXERS = [("nhân vật SHOT", fix_shot_chars), ("lời thoại", fix_speech), ("mã", fix_codes), ("vòng lặp mở bù", fix_loop_reopen),
-          ("vòng lặp", fix_loops), ("shorts", fix_shorts), ("nhắc kênh", fix_channel), ("danh xưng", fix_kin),
-          ("cận cảnh", fix_closeups)]
+FIXERS = [("tag đã bỏ", fix_removed_tags), ("lời thoại", fix_speech), ("mã", fix_codes), ("vòng lặp mở bù", fix_loop_reopen),
+          ("vòng lặp", fix_loops), ("shorts", fix_shorts), ("nhắc kênh", fix_channel), ("danh xưng", fix_kin)]
 
 
 def autofix(cfg: Config, bible: dict | None, text: str, index: int | None = None) -> tuple[str, list[str]]:

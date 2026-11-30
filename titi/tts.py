@@ -475,7 +475,7 @@ def synth(cfg: Config, st: Story, *, only_flagged: bool = False) -> dict:
     split_n = sum(1 for j in jobs if len(j["parts"]) > 1)
     log(f"Giọng: {len(jobs)} câu, cần đọc {len(todo)}" + (f" · {split_n} câu dài được tách" if split_n else ""))
     if todo and T["engine"] != "dummy":
-        from .assets import comfy_free
+        from .comfy import comfy_free
         if comfy_free(cfg):
             log("  (đã bảo ComfyUI nhả VRAM)")
     pending = todo

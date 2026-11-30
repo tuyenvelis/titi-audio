@@ -1,29 +1,18 @@
-# Nguyên mẫu nhân vật cho thư viện chân dung minh họa: assets/visual/char/<nguyên mẫu>/<cảm xúc>_<n>.png
-# Bible gán mỗi nhân vật một nguyên mẫu (trường "archetype"). Thẻ nhân vật lấy ảnh theo cảm xúc của câu đầu tiên.
+# Nguyên mẫu nhân vật: bible gán mỗi nhân vật một nguyên mẫu (trường "archetype") — nhãn vai cho R1/R2.
 archetypes:
-  me_chong_quyen_quy: {gender: NỮ, age: 55, prompt: "elegant wealthy Vietnamese woman in her fifties, stern face, pearl necklace, ao dai or luxury blouse"}
-  chu_tich_gia:       {gender: NAM, age: 65, prompt: "dignified elderly Vietnamese chairman, gray hair, dark suit, commanding presence"}
-  tong_tai_tre:       {gender: NAM, age: 30, prompt: "handsome young Vietnamese CEO, tailored suit, cold confident expression"}
-  con_dau_que:        {gender: NỮ, age: 26, prompt: "gentle young Vietnamese woman, simple clothes, kind face, hair tied back"}
-  tieu_thu_hao_mon:   {gender: NỮ, age: 25, prompt: "glamorous young rich Vietnamese woman, designer dress, arrogant smile"}
-  chong_nhu_nhuoc:    {gender: NAM, age: 32, prompt: "young Vietnamese husband, office shirt, hesitant weak expression"}
-  em_chong:           {gender: NỮ, age: 22, prompt: "spoiled young Vietnamese woman, trendy clothes, smirking"}
-  quan_gia:           {gender: NAM, age: 50, prompt: "loyal middle-aged Vietnamese butler, neat uniform, calm face"}
-  luat_su:            {gender: NAM, age: 45, prompt: "Vietnamese lawyer in glasses, suit, holding documents"}
-  ba_noi_hien:        {gender: NỮ, age: 75, prompt: "kind elderly Vietnamese grandmother, white hair, traditional blouse, warm eyes"}
-  me_que:             {gender: NỮ, age: 55, prompt: "hardworking rural Vietnamese mother, conical hat, weathered gentle face"}
-  dua_tre:            {gender: NAM, age: 7,  prompt: "cute Vietnamese child, innocent big eyes, school uniform"}
-  thu_ky:             {gender: NỮ, age: 28, prompt: "professional Vietnamese secretary, office attire, glasses"}
-  ke_phan_boi:        {gender: NAM, age: 35, prompt: "scheming Vietnamese man, slick hair, expensive watch, sly smile"}
-emotions_for_portraits: [bình_thường, giận, khóc, lạnh_lùng]
-# Chất liệu ảnh DUY NHẤT (chủ kênh chốt 30/11/2026: điện ảnh chân thật, phương án B cũ), đứng ĐẦU mọi prompt ảnh.
-# Negative dùng chung ở config/vn_guard.yaml → negative (chống chữ, Trung/Nhật/cổ trang, "ma quỷ").
+  me_chong_quyen_quy: {gender: NỮ, age: 55}
+  chu_tich_gia:       {gender: NAM, age: 65}
+  tong_tai_tre:       {gender: NAM, age: 30}
+  con_dau_que:        {gender: NỮ, age: 26}
+  tieu_thu_hao_mon:   {gender: NỮ, age: 25}
+  chong_nhu_nhuoc:    {gender: NAM, age: 32}
+  em_chong:           {gender: NỮ, age: 22}
+  quan_gia:           {gender: NAM, age: 50}
+  luat_su:            {gender: NAM, age: 45}
+  ba_noi_hien:        {gender: NỮ, age: 75}
+  me_que:             {gender: NỮ, age: 55}
+  dua_tre:            {gender: NAM, age: 7}
+  thu_ky:             {gender: NỮ, age: 28}
+  ke_phan_boi:        {gender: NAM, age: 35}
+# Chất liệu ảnh THUMBNAIL (titi/thumb.py), đứng ĐẦU prompt. Negative chung: config/vn_guard.yaml → negative.
 style_prompt: "photorealistic, candid film still, natural skin texture, realistic lighting"
-# Nét mặt cố định theo nhân vật (Z-Image không có IP-Adapter): bible có "face" thì dùng; không thì chọn xác định theo key
-# nhân vật gốc (biến thể tuổi dùng chung) mỗi nhóm một nét — cùng chữ trong mọi SHOT giúp mặt nhất quán hơn.
-face_traits:
-  shape: [oval face, round face, heart-shaped face, defined jawline, long narrow face, soft angular face]
-  eyes: [monolid almond eyes, double-lidded almond eyes, narrow hooded eyes, large round dark eyes, slightly downturned eyes]
-  brows: [straight thick eyebrows, softly arched eyebrows, thin straight eyebrows, full natural eyebrows]
-  nose: [small flat nose, short straight nose, wide soft nose, slightly upturned nose]
-  lips: [full lips, thin lips, wide mouth, small mouth with defined cupid's bow]

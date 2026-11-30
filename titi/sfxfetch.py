@@ -320,7 +320,7 @@ def gen(cfg: Config, code: str, n: int = 4, seed: int | None = None) -> list[dic
     """Sinh n biến thể bằng Stable Audio Open (ComfyUI) vào _inbox/<mã>/ để duyệt như ứng viên tải về."""
     import random
     import time
-    from .assets import comfy_free, comfy_run, fill_workflow
+    from .comfy import comfy_free, comfy_run, fill_workflow
     from .util import ROOT
     G = gen_settings(cfg)
     wf_path = Path(G["workflow"])

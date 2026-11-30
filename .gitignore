@@ -1,7 +1,6 @@
 # bí mật / theo máy
 .env
 config/pipeline.local.yaml
-config/comfy_workflow.json
 # sản phẩm & cache
 stories/*/*
 !stories/*/proof/
