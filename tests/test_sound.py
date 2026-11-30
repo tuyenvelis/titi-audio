@@ -73,6 +73,36 @@ class Voices(unittest.TestCase):
         self.assertTrue(all(v.pitch == 1.0 for v in vs))                  # … không phải giọng cũ đổi cao độ
         self.assertIn(vs[2].ref, cfg.voices["spare_voices"]["male"])
 
+    def test_narrator_gender(self):
+        from titi.tts import narrator_gender
+        cfg = C.load()
+        sc = parse("[PART:1]\n[BEAT:1]\n[DẪN] Một.\n")
+        ev = [e for e in sc.events if e.is_speech][0]
+        female = cfg.voices["narrator"]["voice"]
+        male = cfg.voices["narrator_male"]["voice"]
+        self.assertEqual(VoiceMap(cfg, {}, sc.events).for_event(ev).ref, female)            # mặc định
+        self.assertEqual(VoiceMap(cfg, {}, sc.events, narrator_gender="nữ").for_event(ev).ref, female)
+        v = VoiceMap(cfg, {}, sc.events, narrator_gender="nam").for_event(ev)
+        self.assertEqual(v.ref, male)
+        self.assertAlmostEqual(v.speed, 1.1)
+        # giọng dẫn nam không trùng giọng nhân vật nam nào (slot + dự phòng được chọn)
+        bible = {"characters": [{"key": k, "voice": "NAM_trẻ"} for k in "ABC"]}
+        sc2 = parse("[PART:1]\n[BEAT:1]\n[DẪN] X.\n[NAM:A|giận] Một.\n[NAM:B|giận] Hai.\n[NAM:C|giận] Ba.\n")
+        vm = VoiceMap(cfg, bible, sc2.events, narrator_gender="nam")
+        self.assertNotIn(male, [vm.for_event(e).ref for e in sc2.events if e.is_speech and e.speaker != "DẪN"])
+        for raw in cfg.voices["slots"].values():
+            self.assertNotIn(male, raw["voice"])
+        # đọc từ adapt/localization.json; thiếu file → ""
+        tmp = Path(tempfile.mkdtemp())
+        try:
+            st = type("S", (), {"p": lambda self, *a: tmp.joinpath(*a)})()
+            self.assertEqual(narrator_gender(st), "")
+            (tmp / "adapt").mkdir()
+            (tmp / "adapt" / "localization.json").write_text('{"narrator": {"gender": "nam"}}', encoding="utf-8")
+            self.assertEqual(narrator_gender(st), "nam")
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
     def test_no_pitch_in_config(self):
         cfg = C.load()
         for slot, raw in cfg.voices["slots"].items():

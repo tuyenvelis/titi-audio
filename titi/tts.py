@@ -107,8 +107,11 @@ class VoiceMap:
     và đổi cao độ theo pitch_variants. Clip mẫu theo cảm xúc (nếu có file) chỉ áp cho nhân vật đầu tiên của slot.
     """
 
-    def __init__(self, cfg: Config, bible: dict, events: list[Event]):
+    def __init__(self, cfg: Config, bible: dict, events: list[Event], narrator_gender: str = ""):
         self.cfg, self.V = cfg, cfg.voices
+        # người kể ngôi thứ nhất là nam → giọng dẫn nam (voices.yaml → narrator_male); trống/nữ → narrator
+        g = (narrator_gender or "").strip().lower()
+        self.narrator_raw = self.V["narrator_male"] if g in ("nam", "male", "m") and self.V.get("narrator_male") else self.V["narrator"]
         self.styles: dict = self.V.get("emotion_style") or {}
         self.style_on_clips = set(self.V.get("style_on_clips", ["gain_db"]))
         self.base_speed = float(self.V.get("speed", 1.0))   # tốc độ chung mọi giọng (× emotion_style.speed)
@@ -129,7 +132,7 @@ class VoiceMap:
         """Nhân vật vượt số giọng của slot → giọng dự phòng cùng giới chưa ai dùng trong truyện (không đổi cao độ)."""
         slots = self.V.get("slots") or {}
         pool = self.V.get("spare_voices") or {}
-        used = set(slot_spec(self.V["narrator"])["voices"][:1]) if self.V.get("narrator") else set()
+        used = set(slot_spec(self.narrator_raw)["voices"][:1])
         for slot, keys in order.items():
             if slot in slots:
                 used |= set(slot_spec(slots[slot])["voices"][: len(keys)])
@@ -178,7 +181,7 @@ class VoiceMap:
         return self._make(f"{label}#{k}:{emotion}", self._resolve(vs[k]), pitch, emotion, clip=False)
 
     def narrator(self) -> Voice:
-        return self.pick(self.V["narrator"], 0, "bình_thường", "narrator")
+        return self.pick(self.narrator_raw, 0, "bình_thường", "narrator")
 
     def for_event(self, e: Event) -> Voice:
         if e.speaker == "DẪN":
@@ -199,9 +202,10 @@ def check_voice_config(cfg: Config, catalog: dict[str, dict] | None = None) -> l
     """Kiểm tra voices.yaml cho `titi doctor` → [(mục, đạt, gợi ý)]. Clip tùy chọn thiếu file không tính lỗi."""
     cat = preset_catalog() if catalog is None else catalog
     out: list[tuple[str, bool, str]] = []
-    for slot, raw in {"narrator": cfg.voices["narrator"], **cfg.voices["slots"]}.items():
+    extra = {"narrator_male": cfg.voices["narrator_male"]} if cfg.voices.get("narrator_male") else {}
+    for slot, raw in {"narrator": cfg.voices["narrator"], **extra, **cfg.voices["slots"]}.items():
         spec = slot_spec(raw)
-        want = "female" if slot.startswith("NỮ") else "male" if slot.startswith("NAM") else ""
+        want = "female" if slot.startswith("NỮ") else "male" if slot.startswith("NAM") or slot == "narrator_male" else ""
         for ref in spec["voices"]:
             if ref.startswith("preset:"):
                 if not cat:
@@ -528,13 +532,22 @@ def _worker(inp: Path, out: Path) -> None:
     Path(out).write_bytes(pickle.dumps([{k: j[k] for k in ("cer", "best") if k in j} for j in todo]))
 
 
+def narrator_gender(st: Story) -> str:
+    """Giới người kể ngôi thứ nhất từ adapt/localization.json ({"narrator": {"gender": "nam"|"nữ"}}); chưa có → ""."""
+    loc = read_json(st.p("adapt", "localization.json"), default={}) or {}
+    nar = loc.get("narrator") if isinstance(loc, dict) else None
+    return str((nar or {}).get("gender") or "") if isinstance(nar, dict) else ""
+
+
 def synth(cfg: Config, st: Story, *, only_flagged: bool = False) -> dict:
     st.require("voice")
     T = cfg.pipeline["tts"]
     sc = parse(read_text(st.p("script.txt")))
     if sc.errors:
         raise TitiError(f"Kịch bản còn {len(sc.errors)} lỗi cú pháp — chạy `titi lint {st.index}`")
-    vm = VoiceMap(cfg, st.bible(), sc.events)
+    vm = VoiceMap(cfg, st.bible(), sc.events, narrator_gender=narrator_gender(st))
+    if vm.narrator_raw is not cfg.voices["narrator"]:
+        log(f"  người kể là nam → giọng dẫn {slot_spec(vm.narrator_raw)['voices'][0]}")
     lex = {str(k): str(v) for k, v in (cfg.lexicon or {}).items()}
     d = st.p("voice", "lines")
     d.mkdir(parents=True, exist_ok=True)

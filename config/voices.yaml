@@ -21,6 +21,15 @@ speed: 1.10
 narrator:
   voice: "preset:Ngọc Huyền"          # nữ Bắc, tự nhiên, ~220 Hz. Phương án khác: Ngọc Linh, Quỳnh Anh (đọc truyện)
 
+# Giọng dẫn khi người kể ngôi thứ nhất là NAM (stories/<id>/adapt/localization.json → narrator.gender: "nam").
+# Chọn 11/2026 trên 3 đoạn kể ngôi thứ nhất ×1,1 (CER Whisper / F0 / âm tiết mỗi giây):
+#   Mạnh Dũng 0,006 / 147 Hz / 4,5  ← chọn: rõ chữ nhất, giọng trung, nhịp tự nhiên ngang giọng dẫn nữ
+#   Thiền Tâm Đức 0,009 / 103 Hz / 3,5 (quá chậm, trầm kiểu thiền) · Anh Khôi 0,025 / 111 Hz / 4,6
+#   Minh Quân 0,025 / 170 Hz · Xuân Vĩnh 0,038 / 109 Hz · Thanh Bình 0,053 / 180 Hz
+# Không được trùng giọng của slot nào (giọng dẫn và nhân vật phải khác nhau). Nghe: .cache/e2e/report/narrator_male/
+narrator_male:
+  voice: "preset:Mạnh Dũng"
+
 slots:                                 # cao độ trung vị đo được ghi kèm để dễ so
   NỮ_trẻ:         {voice: ["preset:Trúc Ly", "preset:Đoan Trang"]}       # 265 / 253 Hz
   NỮ_trung_niên:  {voice: ["preset:Ngọc Linh", "preset:Quỳnh Anh"]}      # 204 / 233 Hz
@@ -36,7 +45,7 @@ slots:                                 # cao độ trung vị đo được ghi k
 # nghe "méo/không thật" (bản thử 10 phút: nhân vật Khang = Hải Đăng ×0,94).
 spare_voices:
   female: ["preset:Quỳnh Anh", "preset:Đoan Trang", "preset:Ngọc Linh", "preset:Thục Đoan", "preset:Mỹ Duyên", "preset:Kim Thanh", "preset:Thùy Dung"]
-  male: ["preset:Minh Quân", "preset:Xuân Vĩnh", "preset:Mạnh Dũng", "preset:Anh Khôi", "preset:Thanh Bình", "preset:Quang Sơn", "preset:Thái Sơn", "preset:Đức Trí", "preset:Minh Triết"]
+  male: ["preset:Minh Quân", "preset:Xuân Vĩnh", "preset:Anh Khôi", "preset:Thanh Bình", "preset:Quang Sơn", "preset:Thái Sơn", "preset:Đức Trí", "preset:Minh Triết"]
 
 # Hết cả giọng dự phòng: đổi cao độ theo thứ tự này (rubberband giữ formant — vẫn kém tự nhiên, chỉ là đường lui).
 pitch_variants: [1.0, 0.95, 1.05]

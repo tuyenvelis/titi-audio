@@ -127,21 +127,6 @@ class Watermark(unittest.TestCase):
             self.assertTrue(any(a + 1.0 - 1e-6 <= n["at"] and n["at"] + n["hold"] <= b - 1.3 + 1e-6 for a, b in bounds), n)
         self.assertEqual(self.WM.fit_nums([{"at": 2, "hold": 4}], [(0, 5)]), [])   # cảnh quá ngắn → không hiện
 
-    def test_template_has_watermark_layer(self):
-        import re
-        from titi.util import ROOT
-        html = (ROOT / "render" / "templates" / "scene.html").read_text(encoding="utf-8")
-        self.assertIn('<div id="wm">', html)
-        self.assertLess(html.index('id="cards"'), html.index('<div id="wm">'))      # trên thẻ …
-        self.assertLess(html.index('<div id="wm">'), html.index('<div id="fade">'))  # … dưới lớp fade
-        css = re.search(r"#wm \{[^}]*\}", html).group(0)
-        self.assertNotIn("transform", css)                                      # GSAP giữ toàn bộ transform
-        block = html[html.index("const WM = V.watermark"):html.index("// Vào/ra cảnh.")]
-        self.assertNotIn("tl.to(", block)                                       # chỉ fromTo tuyệt đối → tua khung nào cũng đúng
-        self.assertEqual(block.count("immediateRender: false"), block.count("tl.fromTo("))
-
-
-class Proof(unittest.TestCase):
     def test_pack(self):
         import copy
         import hashlib

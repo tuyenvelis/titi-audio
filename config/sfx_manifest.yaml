@@ -33,8 +33,8 @@ codes:
   door_slam:        {kind: fx, class: impact, desc: "cửa đóng sầm", keywords: ["door slam", "heavy door slam interior"], legacy: ["door-slam"]}
   door_knock:       {kind: fx, class: accent, desc: "gõ cửa", keywords: ["door knock wooden"], legacy: ["knock"]}
   door_open:        {kind: fx, class: accent, desc: "mở cửa nặng", keywords: ["door open heavy", "door creak open"], legacy: ["door-open", "creak"]}
-  steps_heels:      {kind: fx, class: accent, desc: "giày cao gót trên đá", keywords: ["high heels walking marble"]}
-  steps_leather:    {kind: fx, class: accent, desc: "giày da bước", keywords: ["leather shoes footsteps"]}
+  steps_heels:      {kind: fx, class: accent, desc: "giày cao gót trên đá", keywords: ["high heels walking marble", "high heels footsteps", "heels walking", "woman footsteps heels"]}
+  steps_leather:    {kind: fx, class: accent, desc: "giày da bước", keywords: ["leather shoes footsteps", "footsteps wood floor", "footsteps indoor", "man walking footsteps"]}
   phone_ring:       {kind: fx, class: accent, desc: "chuông điện thoại", keywords: ["phone ringing", "smartphone ringtone generic"], legacy: ["phone-ring"]}
   phone_vibrate:    {kind: fx, class: accent, desc: "điện thoại rung", keywords: ["phone vibrate table"], legacy: ["phone-vibrate"]}
   message_notify:   {kind: fx, class: ui, desc: "tin nhắn đến", keywords: ["message notification"], legacy: ["notify"]}
@@ -46,14 +46,14 @@ codes:
   paper_tear:       {kind: fx, class: accent, desc: "xé giấy", keywords: ["paper tear"], legacy: ["paper-tear"]}
   pen_sign:         {kind: fx, class: ui, desc: "ký tên, bấm bút", keywords: ["pen signing paper", "pen click"], legacy: ["pen-click"]}
   champagne_pop:    {kind: fx, class: accent, desc: "mở champagne", keywords: ["champagne cork pop"]}
-  glass_clink:      {kind: fx, class: ui, desc: "chạm ly", keywords: ["glasses clink toast"]}
-  car_arrive:       {kind: fx, class: accent, desc: "xe sang đỗ", keywords: ["car arrive park engine stop"]}
-  car_door:         {kind: fx, class: accent, desc: "đóng cửa xe", keywords: ["car door close luxury"]}
-  suitcase_roll:    {kind: fx, class: accent, desc: "kéo vali", keywords: ["suitcase rolling"]}
+  glass_clink:      {kind: fx, class: ui, desc: "chạm ly", keywords: ["glasses clink toast", "glass clink", "wine glasses cheers"]}
+  car_arrive:       {kind: fx, class: accent, desc: "xe sang đỗ", keywords: ["car arrive park engine stop", "car pulls up", "car engine stop", "car arriving"]}
+  car_door:         {kind: fx, class: accent, desc: "đóng cửa xe", keywords: ["car door close luxury", "car door close", "car door slam", "car door open close"]}
+  suitcase_roll:    {kind: fx, class: accent, desc: "kéo vali", keywords: ["suitcase rolling", "rolling luggage", "trolley suitcase wheels"]}
   thunder:          {kind: fx, class: impact, desc: "sấm", keywords: ["thunder clap", "thunder rumble"], legacy: ["thunder"]}
-  rain_window:      {kind: fx, class: transition, desc: "mưa táp cửa kính", keywords: ["rain on window"]}
+  rain_window:      {kind: fx, class: transition, desc: "mưa táp cửa kính", keywords: ["rain on window", "rain window", "rain hitting glass", "rain"]}
   heartbeat:        {kind: fx, class: transition, desc: "nhịp tim", keywords: ["heartbeat slow"], legacy: ["heartbeat"]}
-  heart_monitor:    {kind: fx, class: accent, desc: "máy đo nhịp tim", keywords: ["heart monitor beep"]}
+  heart_monitor:    {kind: fx, class: accent, desc: "máy đo nhịp tim", keywords: ["heart monitor beep", "hospital monitor beeping", "ecg beep", "medical monitor"]}
   crowd_gasp:       {kind: fx, class: accent, desc: "đám đông ồ lên", keywords: ["crowd gasp", "audience gasp"], legacy: ["gasp"]}
   crowd_murmur:     {kind: fx, class: transition, desc: "xì xào", keywords: ["crowd whispering murmur"]}
   sting:            {kind: fx, class: accent, desc: "nốt giật mình (lộ bí mật)", keywords: ["dramatic sting", "suspense sting"], legacy: ["sting", "dun-dun"]}
@@ -64,9 +64,9 @@ codes:
   bell_temple:      {kind: fx, class: accent, desc: "chuông chùa", keywords: ["temple bell"], legacy: ["gong"]}
   envelope_open:    {kind: fx, class: ui, desc: "mở phong bì", keywords: ["envelope open"], legacy: ["paper-rustle"]}
   cash_count:       {kind: fx, class: ui, desc: "đếm tiền", keywords: ["money counting bills"], legacy: ["cash"]}
-  door_close:       {kind: fx, class: accent, desc: "đóng cửa bình thường", keywords: ["door close interior", "wooden door closing gently"]}
-  table_knock:      {kind: fx, class: accent, desc: "gõ lên bàn", keywords: ["knocking on wooden table", "knuckles tapping desk"]}
-  tea_pour:         {kind: fx, class: ui, desc: "rót trà/nước", keywords: ["pouring tea into cup", "pour water glass"]}
+  door_close:       {kind: fx, class: accent, desc: "đóng cửa bình thường", keywords: ["door close interior", "wooden door closing gently", "door close", "closing door", "room door shut"]}
+  table_knock:      {kind: fx, class: accent, desc: "gõ lên bàn", keywords: ["knocking on wooden table", "knuckles tapping desk", "knock on wood", "tapping on table"]}
+  tea_pour:         {kind: fx, class: accent, desc: "rót trà/nước", keywords: ["pouring tea into cup", "pour water glass", "pouring water", "pouring tea", "pour drink cup"]}
   keyboard_type:    {kind: fx, class: ui, desc: "gõ bàn phím", keywords: ["computer keyboard typing short", "laptop typing"]}
-  car_brake:        {kind: fx, class: accent, desc: "phanh xe gấp", keywords: ["car brakes screech short", "car skid stop"]}
-  car_engine:       {kind: fx, class: accent, desc: "nổ máy xe", keywords: ["car engine start", "car ignition start idle"]}
+  car_brake:        {kind: fx, class: accent, desc: "phanh xe gấp", keywords: ["car brakes screech short", "car skid stop", "tire screech", "car braking"]}
+  car_engine:       {kind: fx, class: accent, desc: "nổ máy xe", keywords: ["car engine start", "car ignition start idle", "engine start", "starting car"]}
