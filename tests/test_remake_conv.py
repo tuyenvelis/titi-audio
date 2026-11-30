@@ -88,6 +88,16 @@ class AutoFix(unittest.TestCase):
         self.assertIn("[NAM:Khang|bình_thường @Lộc] Cậu ơi, con về rồi.", new)
         self.assertEqual(errs(new), [])
 
+    def test_duplicate_short_renumbered(self):
+        text = (HEAD + "[SHORT_START:1]\n[DẪN] Một.\n[SHORT_END:1]\n[DẪN] Giữa.\n"
+                "[SHORT_START:1]\n[DẪN] Hai.\n[SHORT_END:1]\n[SHORT_START:2]\n[DẪN] Ba.\n[SHORT_END:2]\n")
+        self.assertTrue(any("trùng số" in i.message for i in errs(text, rule="short")))
+        new, _ = autofix(CFG, bible(), text, 1)
+        self.assertFalse(any("trùng số" in i.message for i in errs(new, rule="short")))
+        sc = parse(new)
+        self.assertEqual(sorted(e.value for e in sc.events if e.kind == "SHORT_START"), ["1", "2", "3"])
+        self.assertIn("[SHORT_START:3]\n[DẪN] Hai.\n[SHORT_END:3]", new)
+
     def test_never_increases(self):
         text = HEAD + "[NAM:Minh|vui] Chào.\n[DẪN] a.\n"
         new, _ = autofix(CFG, bible(), text, 1)

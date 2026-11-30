@@ -232,6 +232,25 @@ def fix_shorts(ctx: Ctx) -> list[Edit]:
         m = re.match(r"^SHORT (\S+) thiếu START hoặc END", i.message)
         if m:
             edits += [(e.lineno, "del", "") for e in ctx.script.events if e.kind in ("SHORT_START", "SHORT_END") and e.value == m[1]]
+        m = re.match(r"^SHORT (\S+) trùng số", i.message)
+        if m:   # đánh số lại: lần thứ 2 trở đi (START + END kế tiếp cùng số) nhận số chưa dùng
+            used = {e.value for e in ctx.script.events if e.kind in ("SHORT_START", "SHORT_END")}
+            nxt, seen, cur = 1, 0, None
+            for e in ctx.script.events:
+                if e.value != m[1] or e.kind not in ("SHORT_START", "SHORT_END"):
+                    continue
+                if e.kind == "SHORT_START":
+                    seen += 1
+                    cur = None
+                    if seen > 1:
+                        while str(nxt) in used:
+                            nxt += 1
+                        cur = str(nxt)
+                        used.add(cur)
+                if cur:
+                    edits.append((e.lineno, "set", f"[{e.kind}:{cur}]"))
+                    if e.kind == "SHORT_END":
+                        cur = None
     return edits
 
 

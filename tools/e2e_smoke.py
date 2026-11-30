@@ -166,6 +166,8 @@ def main() -> None:
     root.mkdir(parents=True, exist_ok=True)
     real = C.load()
     cfg = make_cfg(root, a.engine, a.no_asr)
+    from titi.art import conf as art_conf
+    art_conf._load()["ledger"]["path"] = str(root / "used_art.json")   # sổ chống trùng riêng, không ghi data/visual/used_art.json
     cfg.pipeline["remake"]["target_minutes"] = a.minutes
     times: list[tuple[str, float]] = []
 

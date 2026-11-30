@@ -214,6 +214,10 @@ def lint(script: Script, cfg: Config, bible: dict | None = None, times: list[flo
     # ---- Shorts ----
     starts = {e.value: times[i] for i, e in enumerate(ev) if e.kind == "SHORT_START"}
     ends = {e.value: times[i] for i, e in enumerate(ev) if e.kind == "SHORT_END"}
+    for k in sorted(starts):   # cùng số k hai lần → timeline chỉ giữ đoạn sau, đoạn đầu mất im lặng
+        n = sum(1 for e in ev if e.kind == "SHORT_START" and e.value == k)
+        if n > 1:
+            rep.add("error", "short", f"SHORT {k} trùng số ({n} lần [SHORT_START:{k}]) — mỗi đoạn Shorts một số riêng")
     for k in sorted(set(starts) | set(ends)):
         if k not in starts or k not in ends:
             rep.add("error", "short", f"SHORT {k} thiếu START hoặc END")
