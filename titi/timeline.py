@@ -6,6 +6,7 @@ import re
 from .config import Config
 from .project import Story
 from .script import parse
+from .sfxlib import whitelist
 from .util import TitiError, read_json, read_text, write_json
 
 TIME_CARD = r"^(?:(?:một|hai|ba|bốn|năm|sáu|bảy|tám|chín|mười|mấy|vài|nửa)(?:\s+\w+)?\s+(?:năm|tháng|tuần|ngày|giờ)\s+(?:sau|trước)(?:\s+nữa)?)"
@@ -21,8 +22,10 @@ def build(cfg: Config, st: Story) -> dict:
     prev_spk = None
     energy = "VỪA"
     cur_scene: dict | None = None
-    out: dict = {"lines": [], "sfx": [], "scenes": [], "env": [], "silences": [], "rehooks": [], "pauses": [],
-                 "loops": [], "ad_breaks": [], "shorts": {}, "beats": [], "parts": [], "energy": [], "time_cards": []}
+    allowed = whitelist(cfg)
+    out: dict = {"lines": [], "sfx": [], "sfx_dropped": [], "scenes": [], "env": [], "silences": [], "rehooks": [],
+                 "pauses": [], "loops": [], "ad_breaks": [], "shorts": {}, "beats": [], "parts": [], "energy": [],
+                 "time_cards": []}
 
     def close_scene(at: float) -> None:
         if cur_scene is not None:
@@ -55,13 +58,16 @@ def build(cfg: Config, st: Story) -> dict:
                 close_scene(boundary)
                 t += G["scene"]
             cur_scene = {"code": e.value, "start": round(boundary, 3), "energy": energy}
-            out["env"].append({"start": cur_scene["start"], "code": scenes_cfg[e.value]["env"], "scene": e.value})
+            # đổi cảnh KHÔNG còn kéo theo âm nền/stinger (docs/SFX.md) — chỉ là khoảng nghỉ G["scene"]
         elif k == "ENV":
-            out["env"].append({"start": round(t, 3), "code": e.value, "scene": cur_scene["code"] if cur_scene else None})
+            pass                                   # âm nền đã bỏ hẳn (chủ kênh 11/2026); tag cũ bị bỏ qua
         elif k == "NL":
             energy = e.value
             out["energy"].append({"at": round(t, 3), "level": e.value})
         elif k == "SFX":
+            if e.value not in allowed:             # âm kịch tính/trừu tượng (boom, sting, whoosh…) → bỏ, không chừa nghỉ
+                out["sfx_dropped"].append({"code": e.value, "lineno": e.lineno})
+                continue
             out["sfx"].append({"at": round(t - G["line"] + 0.08, 3), "code": e.value, "lineno": e.lineno})
             t += G["sfx"]
         elif k == "NGẮT":

@@ -9,13 +9,14 @@ from __future__ import annotations
 
 import json
 import shutil
+from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
 
 from . import audio as A
 from .config import Config
-from .util import TitiError, ffmpeg, log, read_json, seeded, write_json
+from .util import ROOT, TitiError, ffmpeg, log, read_json, read_yaml, seeded, write_json
 
 # Mức trung bình mục tiêu (dB, đo trên phần có tiếng) và độ dài tối đa theo nhóm. Mức tương đối so với giọng
 # được chỉnh tiếp lúc trộn (pipeline.yaml mix.*), ở đây chỉ đưa các file cùng nhóm về cùng mặt bằng.
@@ -27,6 +28,28 @@ CLASS = {
     "env": {"rms": -20, "max": None},
 }
 EXTS = {".wav", ".mp3", ".flac", ".ogg", ".aif", ".aiff", ".m4a"}
+
+
+WHITELIST = ROOT / "config" / "sfx_whitelist.yaml"
+
+
+@lru_cache(maxsize=4)
+def _whitelist_file(path: str) -> dict:
+    return read_yaml(Path(path)) if Path(path).exists() else {}
+
+
+def whitelist(cfg: Config | None = None) -> dict[str, dict]:
+    """SFX được phép trộn: {mã: {desc, max_s, gain_db}} từ config/sfx_whitelist.yaml (docs/SFX.md).
+    cfg.sfx["whitelist"] (nếu có) ghi đè đường dẫn file — dùng cho test."""
+    p = (cfg.sfx.get("whitelist_file") if cfg is not None else None) or WHITELIST
+    raw = _whitelist_file(str(p)).get("allowed") or {}
+    return {str(k): dict(v or {}) for k, v in raw.items()}
+
+
+def banned(cfg: Config | None = None) -> dict[str, str]:
+    """SFX bị bỏ kèm lý do (lint dùng để báo)."""
+    p = (cfg.sfx.get("whitelist_file") if cfg is not None else None) or WHITELIST
+    return {str(k): str(v) for k, v in (_whitelist_file(str(p)).get("banned") or {}).items()}
 
 
 def code_dir(cfg: Config, code: str) -> Path:

@@ -128,26 +128,22 @@ def make_cfg(root: Path, engine: str, no_asr: bool):
 
 
 def prep_sfx(real, cfg, codes: set[str]) -> list[str]:
-    """Chép âm thật cho các mã cần; mã thiếu thì sinh âm giả. Trả về danh sách mã giả."""
+    """Chép âm thật cho các mã SFX trong whitelist. KHÔNG sinh âm giả (nhiễu giả từng là nguồn tiếng "ầm/đùng" nền
+    trong bản thử): mã thiếu âm thì mix tự bỏ. Trả về danh sách mã thiếu."""
     from titi import sfxlib
-    fake = []
-    for code in sorted(codes):
+    allowed = sfxlib.whitelist(real)
+    missing = []
+    for code in sorted(c for c in codes if c in allowed):
         src = sfxlib.files(real, code)
+        if not src:
+            missing.append(code)
+            continue
         dst = sfxlib.code_dir(cfg, code)
         dst.mkdir(parents=True, exist_ok=True)
-        if src:
-            for f in src:
-                if not (dst / f.name).exists():
-                    shutil.copy2(f, dst / f.name)
-            continue
-        fake.append(code)
-        kind = real.sfx["codes"][code]["kind"]
-        sr, n = A.SR, int((20 if kind == "env" else 0.8) * A.SR)
-        rng = np.random.default_rng(abs(hash(code)) % 2**32)
-        x = np.cumsum(rng.standard_normal(n)).astype(np.float32)
-        x = (x - np.convolve(x, np.ones(2000) / 2000, "same")) * (0.02 if kind == "env" else 0.2)
-        A.save_wav(dst / f"{code}_fake_01.wav", np.clip(x, -0.9, 0.9).astype(np.float32), sr)
-    return fake
+        for f in src:
+            if not (dst / f.name).exists():
+                shutil.copy2(f, dst / f.name)
+    return missing
 
 
 def main() -> None:
@@ -198,9 +194,9 @@ def main() -> None:
     sc = parse(read_text(st.p("script.txt")))
     assert not sc.errors, sc.errors
     bible = st.bible()
-    codes = {e.value for e in sc.events if e.kind in ("SFX", "ENV")} | {real.scenes["scenes"][e.value]["env"] for e in sc.events if e.kind == "SCENE"}
+    codes = {e.value for e in sc.events if e.kind == "SFX"}   # không âm nền (ENV)
     fake = prep_sfx(real, cfg, codes)
-    notes = ["hình: nền trơn tạm thời (bộ dựng tranh tô màu chưa nối)"]
+    notes = ["hình: tranh tô màu (titi/art)"]
     times.append(("chuẩn bị thư viện", time.time() - t0))
 
     from titi.mix import render as audio_render
@@ -231,7 +227,7 @@ def main() -> None:
         dur = round(float(r.stdout.strip() or 0), 2)
     report = {"engine": a.engine, "story": str(st.dir), "final": str(final), "final_exists": final.exists(),
               "times_s": {k: round(v, 1) for k, v in times}, "total_s": round(sum(v for _, v in times), 1),
-              "fake_sfx": fake, "visual_sources": notes, "qa": qa, "duration": dur}
+              "missing_sfx": fake, "visual_sources": notes, "qa": qa, "duration": dur}
     write_json(root / "report.json", report)
     print("\n══ KẾT QUẢ ══")
     for k, v in times:
@@ -239,7 +235,7 @@ def main() -> None:
     print(f"  {'tổng':<18} {report['total_s']:7.1f} s")
     print(f"final.mp4: {final} ({dur} s)" if final.exists() else "final.mp4: KHÔNG có")
     if fake:
-        print(f"âm giả cho mã chưa có trong thư viện: {', '.join(fake)}")
+        print(f"mã SFX chưa có âm (bỏ khi trộn): {', '.join(fake)}")
     for n in notes:
         print(f"  {n}")
     if qa:

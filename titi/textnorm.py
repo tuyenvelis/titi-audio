@@ -116,17 +116,41 @@ def numbers_to_words(text: str) -> str:
 
 
 def apply_lexicon(text: str, lexicon: dict[str, str]) -> str:
-    """Thay theo từ điển phát âm (khớp cả từ, không phân biệt hoa thường). Mục dài thay trước."""
-    for k in sorted(lexicon, key=len, reverse=True):
-        text = re.sub(rf"(?<!\w){re.escape(k)}(?!\w)", lexicon[k], text, flags=re.IGNORECASE)
-    return text
+    """Thay theo từ điển phát âm (khớp cả từ, không phân biệt hoa thường). Mục dài thay trước, một lượt duy nhất
+    (chữ đã thay không bị mục khác thay tiếp)."""
+    if not lexicon:
+        return text
+    keys = sorted((k for k in lexicon if str(k).strip()), key=len, reverse=True)
+    low = {k.lower(): lexicon[k] for k in reversed(keys)}
+    pat = re.compile(r"(?<!\w)(?:" + "|".join(re.escape(k) for k in keys) + r")(?!\w)", re.IGNORECASE)
+    return pat.sub(lambda m: str(low.get(m[0].lower(), m[0])), text)
+
+
+# Tên chữ cái kiểu đọc viết tắt tiếng Việt ("HCM" → hát xê em, "TV" → tê vê).
+LETTERS = {"A": "a", "B": "bê", "C": "xê", "D": "dê", "Đ": "đê", "E": "e", "F": "ép", "G": "giê", "H": "hát", "I": "i",
+           "J": "giây", "K": "ca", "L": "e lờ", "M": "em", "N": "en", "O": "ô", "P": "pê", "Q": "quy", "R": "e rờ",
+           "S": "ét", "T": "tê", "U": "u", "V": "vê", "W": "vê kép", "X": "ích", "Y": "i", "Z": "dét"}
+# Viết tắt toàn phụ âm (không thể là tiếng Việt): 2–5 chữ in hoa, không nguyên âm. Viết tắt có nguyên âm (CEO, KPI,
+# ATM…) có thể trùng chữ Việt viết hoa (AI = "ai", ANH…) nên phải khai trong config/lexicon.yaml.
+_ABBR = re.compile(r"(?<![\w-])([BCDĐFGHJKLMNPQRSTVWXZ]{2,5})(?![\w-])")
+
+
+def spell_abbreviations(text: str) -> str:
+    """Đánh vần viết tắt toàn phụ âm. Bỏ qua câu viết hoa toàn bộ (chữ hét)."""
+    letters = [c for c in text if c.isalpha()]
+    if letters and sum(c.isupper() for c in letters) / len(letters) > 0.8:
+        return text
+    return _ABBR.sub(lambda m: " ".join(LETTERS[c] for c in m[1]), text)
 
 
 def normalize_for_tts(text: str, lexicon: dict[str, str] | None = None) -> str:
+    """Chữ gửi VieNeu: từ điển phát âm (từ mượn/viết tắt → cách đọc Việt) → đánh vần viết tắt còn lại → số thành chữ.
+    Chỉ dùng cho TTS/ASR; chữ kịch bản hiển thị (phụ đề, SEO, hình) giữ nguyên."""
     t = nfc(text)
     t = t.replace("…", "...").replace("“", '"').replace("”", '"').replace("–", ", ").replace("—", ", ")
     if lexicon:
         t = apply_lexicon(t, lexicon)
+    t = spell_abbreviations(t)
     t = numbers_to_words(t)
     t = re.sub(r"\s+", " ", t).strip()
     return t

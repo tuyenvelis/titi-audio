@@ -13,24 +13,37 @@
 
 emotions: [bình_thường, giận, khóc, sợ, mỉa_mai, thì_thầm, vui, lạnh_lùng]
 
+# Tốc độ chung của MỌI giọng (dẫn + mọi slot + mọi cảm xúc), nhân với emotion_style.speed. Chủ kênh 11/2026: "nhanh
+# hơn 0,1" → 1.10. Đổi tốc độ bằng tts.stretch (mặc định atempo/WSOLA: đo trên câu VieNeu thật CER Whisper 0,017 = bản
+# gốc; rubberband 0,033). VieNeu v3 Turbo không có tham số tốc độ gốc.
+speed: 1.10
+
 narrator:
   voice: "preset:Ngọc Huyền"          # nữ Bắc, tự nhiên, ~220 Hz. Phương án khác: Ngọc Linh, Quỳnh Anh (đọc truyện)
 
 slots:                                 # cao độ trung vị đo được ghi kèm để dễ so
   NỮ_trẻ:         {voice: ["preset:Trúc Ly", "preset:Đoan Trang"]}       # 265 / 253 Hz
   NỮ_trung_niên:  {voice: ["preset:Ngọc Linh", "preset:Quỳnh Anh"]}      # 204 / 233 Hz
-  NỮ_già:         {voice: ["preset:Mai Anh", "preset:Ngọc Trân"], pitch: 0.97}   # 194 / 207 Hz, hạ nhẹ cho già
+  NỮ_già:         {voice: ["preset:Mai Anh", "preset:Ngọc Trân"]}        # 194 / 207 Hz (bỏ pitch 0.97: đổi cao độ làm méo giọng)
   NAM_trẻ:        {voice: ["preset:Hải Đăng", "preset:Adam bựa"]}        # 170 / 160 Hz
   NAM_trung_niên: {voice: ["preset:Quốc Tuấn", "preset:Minh Đức"]}       # 145 / 150 Hz
   NAM_già:        {voice: ["preset:Thiện Minh", "preset:Phạm Tuyên"]}    # 104 / 108 Hz
   # Ví dụ dùng clip mẫu cho vài cảm xúc (tùy chọn):
   # NỮ_trẻ: {voice: ["preset:Trúc Ly", "preset:Đoan Trang"], clips: {khóc: nu_tre/khoc.wav, giận: nu_tre/gian.wav}}
 
-# Hết giọng trong danh sách mà vẫn còn nhân vật cùng slot: đổi cao độ theo thứ tự này (hệ số tần số).
-pitch_variants: [1.0, 0.94, 1.06]
+# Hết giọng trong danh sách slot mà vẫn còn nhân vật: lấy giọng preset DỰ PHÒNG cùng giới chưa ai dùng trong truyện
+# (theo thứ tự dưới đây) — KHÔNG đổi cao độ. Đổi cao độ (asetrate cũ) dịch cả formant: đo 0,94 → formant ×0,947,
+# nghe "méo/không thật" (bản thử 10 phút: nhân vật Khang = Hải Đăng ×0,94).
+spare_voices:
+  female: ["preset:Quỳnh Anh", "preset:Đoan Trang", "preset:Ngọc Linh", "preset:Thục Đoan", "preset:Mỹ Duyên", "preset:Kim Thanh", "preset:Thùy Dung"]
+  male: ["preset:Minh Quân", "preset:Xuân Vĩnh", "preset:Mạnh Dũng", "preset:Anh Khôi", "preset:Thanh Bình", "preset:Quang Sơn", "preset:Thái Sơn", "preset:Đức Trí", "preset:Minh Triết"]
+
+# Hết cả giọng dự phòng: đổi cao độ theo thứ tự này (rubberband giữ formant — vẫn kém tự nhiên, chỉ là đường lui).
+pitch_variants: [1.0, 0.95, 1.05]
 
 # Cảm xúc → cách đọc (áp cho giọng preset; clip mẫu đã mang sẵn cảm xúc nên mặc định chỉ áp độ lớn).
-#   speed:    hệ số tốc độ (atempo, giữ cao độ). 0.93 = chậm hơn 7%.
+#   speed:    hệ số tốc độ TƯƠNG ĐỐI, nhân với `speed` chung ở trên (giữ cao độ). 0.93 = chậm hơn 7% so với giọng
+#             thường → tốc độ thật 1.10 × 0.93 = 1.023.
 #   gain_db:  cộng vào mức chuẩn từng câu (tts.line_target_rms_db).
 #   cue_start / cue_end: tín hiệu phi ngôn ngữ VieNeu chèn đầu/cuối câu: [thở dài], [cười], [hắng giọng].
 #   cue_every: chỉ chèn ở 1/N câu cùng cảm xúc của một nhân vật (chọn theo băm câu, ổn định giữa các lần chạy),

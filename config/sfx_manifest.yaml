@@ -1,4 +1,6 @@
 # Danh mục âm thanh. ENV = nền chạy suốt cảnh (loop ≥ 60 s). FX = điểm nhấn ngắn theo hành động.
+# TỪ 11/2026: mix KHÔNG trộn ENV nữa và chỉ trộn FX có trong config/sfx_whitelist.yaml (xem docs/SFX.md). Mã ENV và các
+# FX bị cấm còn ở đây chỉ để scenes.yaml/thư viện cũ không gãy; đừng tìm/tải thêm âm cho chúng.
 # Thư viện: assets/sfx/env/<mã>/*.wav và assets/sfx/fx/<mã>/*.wav, mỗi mã cần `variants` biến thể.
 # keywords: từ khóa tìm trên Freesound (lọc CC0) / Pixabay / Sonniss. legacy: tên gốc trong thư viện edit-bds (sfx/catalog.json)
 # để `titi sfx import-legacy` lấy lại được những tiếng dùng được cho truyện.
@@ -62,3 +64,9 @@ codes:
   bell_temple:      {kind: fx, class: accent, desc: "chuông chùa", keywords: ["temple bell"], legacy: ["gong"]}
   envelope_open:    {kind: fx, class: ui, desc: "mở phong bì", keywords: ["envelope open"], legacy: ["paper-rustle"]}
   cash_count:       {kind: fx, class: ui, desc: "đếm tiền", keywords: ["money counting bills"], legacy: ["cash"]}
+  door_close:       {kind: fx, class: accent, desc: "đóng cửa bình thường", keywords: ["door close interior", "wooden door closing gently"]}
+  table_knock:      {kind: fx, class: accent, desc: "gõ lên bàn", keywords: ["knocking on wooden table", "knuckles tapping desk"]}
+  tea_pour:         {kind: fx, class: ui, desc: "rót trà/nước", keywords: ["pouring tea into cup", "pour water glass"]}
+  keyboard_type:    {kind: fx, class: ui, desc: "gõ bàn phím", keywords: ["computer keyboard typing short", "laptop typing"]}
+  car_brake:        {kind: fx, class: accent, desc: "phanh xe gấp", keywords: ["car brakes screech short", "car skid stop"]}
+  car_engine:       {kind: fx, class: accent, desc: "nổ máy xe", keywords: ["car engine start", "car ignition start idle"]}

@@ -141,10 +141,9 @@ class RunLogPreflight(unittest.TestCase):
         with mock.patch("titi.comfy.comfy_free", return_value=False), mock.patch("titi.comfy.comfy_alive", return_value=False), \
                 mock.patch.object(preflight.shutil, "disk_usage", return_value=mock.Mock(free=4e9)):
             errs, warns = preflight.check(self.cfg, self.st)
-        text = "\n".join(errs)
-        self.assertIn("4.0 GB", text)                  # ổ đĩa
-        self.assertIn("door_knock", text)              # SFX thiếu
-        self.assertIn("lobby", text)                   # ENV của cảnh
+        self.assertIn("4.0 GB", "\n".join(errs))       # ổ đĩa = lỗi chặn
+        self.assertIn("door_knock", "\n".join(warns))  # SFX thiếu âm = cảnh báo (mix bỏ qua)
+        self.assertNotIn("lobby", "\n".join(errs + warns))   # không còn âm nền (ENV) theo cảnh
         self.assertTrue(any("thumbnail" in w for w in warns))   # ComfyUI tắt → thumbnail nền trơn
 
 

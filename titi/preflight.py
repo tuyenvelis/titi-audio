@@ -25,10 +25,9 @@ def check(cfg: Config, st: Story) -> tuple[list[str], list[str]]:
     elif not st.done("thumb") and not comfy_alive(cfg):
         warns.append("ComfyUI không chạy — thumbnail sẽ dùng nền trơn (chạy start_comfy.bat rồi `titi thumb` lại nếu cần)")
     sc = parse(read_text(st.p("script.txt")))
-    codes = {e.value for e in sc.events if e.kind in ("SFX", "ENV")}
-    scenes = {e.value for e in sc.events if e.kind == "SCENE"}
-    codes |= {cfg.scenes["scenes"][s]["env"] for s in scenes if s in cfg.scenes["scenes"]}
+    allowed = sfxlib.whitelist(cfg)       # không âm nền (ENV); chỉ SFX trong config/sfx_whitelist.yaml
+    codes = {e.value for e in sc.events if e.kind == "SFX" and e.value in allowed}
     miss = sorted(c for c in codes if c in cfg.sfx["codes"] and not sfxlib.files(cfg, c))
     if miss:
-        errs.append(f"Thư viện âm thiếu {len(miss)} mã kịch bản dùng: {', '.join(miss)} — `titi sfx fetch <mã>` / `titi sfx gen <mã>`")
+        warns.append(f"Thư viện âm chưa có {len(miss)} mã SFX kịch bản dùng (sẽ bỏ khi trộn): {', '.join(miss)} — `titi sfx fetch <mã>`")
     return errs, warns

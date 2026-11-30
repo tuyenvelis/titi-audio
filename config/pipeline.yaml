@@ -28,6 +28,9 @@ remake:
   beat_fix_attempts: 2        # vòng sửa: mỗi nhịp còn lỗi chặn được gọi LLM tối đa chừng này lần / vòng (kèm lỗi mới nhất)
   autofix: true               # sửa tất định trước khi gọi LLM (titi/autofix.py); bản viết lại làm TĂNG lỗi chặn thì bỏ
   duration_soft: 0.5          # vòng sửa: ngoài ±(0,5 × rules.duration_tolerance) bản viết lại không được kéo thời lượng lệch thêm
+  logic_audit: true           # vòng kiểm logic riêng (prompts/r3_logic.md): bible trước R2 + kịch bản mỗi vòng sửa; lỗi high chặn DUYỆT 1
+  bible_fix_rounds: 2         # sửa bible trước R2 (lỗi máy + lỗi logic), tối đa chừng này lần
+  qa_blocking_checks: [causality, characters]   # R3 pass=false + lỗi high ở các mục này = chặn DUYỆT 1
 
 bilibili:
   cookie_file: ~/.config/titi/bilibili_cookie.txt   # chuỗi cookie trình duyệt (cần SESSDATA để lấy phụ đề AI). KHÔNG commit.
@@ -84,6 +87,9 @@ tts:
     "tt": "ti ti"
   asr_fold_initials: [[tr, ch], [gi, d], [r, d], [s, x]]   # giọng Bắc: phụ âm đầu đọc như nhau, Whisper chép lệch
   max_retakes: 3
+  stretch: atempo             # đổi tốc độ giọng: atempo (WSOLA, CER Whisper 0,017 = bản gốc) | rubberband (0,033)
+  subprocess: true            # đọc VieNeu + chấm Whisper trong tiến trình con → tiến trình chính 0 MiB VRAM sau bước giọng
+  line_peak_db: -1.0          # đỉnh câu vượt mức này → hạ cả câu (không kẹp đỉnh)
 
 timeline:
   gaps:                       # khoảng nghỉ (giây)
@@ -98,11 +104,14 @@ timeline:
 mix:
   sample_rate: 48000
   master_lufs: -14
-  master_tp: -1.5
-  env_db_by_energy: {CAO: -19, TĂNG: -20, VỪA: -22, TRẦM: -24}   # ENV so với giọng
-  env_fade_s: 1.5
-  sfx_db_by_class: {impact: -7, accent: -9, transition: -12, ui: -14}
-  chunk_s: 30
+  master_tp: -1.5             # đỉnh thật; master = độ lợi tĩnh + bộ giới hạn đỉnh thật (không loudnorm động)
+  sfx_rel_db: -12             # RMS 400 ms to nhất của SFX = giọng (tts.line_target_rms_db) − 12 dB
+  sfx_peak_db: -16            # đỉnh SFX trước master (đỉnh giọng ≈ −6)
+  sfx_highpass_hz: 100        # lọc trầm 4 cực: không còn tiếng "ầm/đùng"
+  sfx_max_s: 4.0
+  sfx_fade_in_s: 0.005
+  sfx_fade_out_s: 0.15
+  chunk_s: 30                 # không nhạc nền, không âm nền (ENV); SFX chỉ mã trong config/sfx_whitelist.yaml
 
 visual:                       # titi visual — tranh tô màu (titi/art, thông số chi tiết ở config/art.yaml)
   fps: 15                     # khung hình/giây video dài + Shorts
@@ -153,7 +162,7 @@ rules:                         # docs/RULES.md
   narration_run_max_s: 90
   max_syllables_narration: 35
   max_syllables_dialogue: 25
-  sfx_min_gap_s: 15
+  sfx_min_gap_s: 30           # tiếng động thưa (chủ kênh: chỉ tiếng động cần thiết)
   ad_break_min_gap_min: 6
   channel_mention_after_min: 8   # câu nhắc tên kênh giữa video: sau phút này (video ngắn hơn phút này + 1 thì không bắt)
   channel_mention_window_s: 90   # … trong khoảng này quanh AD_BREAK đầu tiên
@@ -167,6 +176,14 @@ rules:                         # docs/RULES.md
     parent_min_gap: 16        # bố/mẹ hơn con ít nhất
     grandparent_min_gap: 36   # ông bà hơn cháu ít nhất
     spouse_max_gap: 15        # vợ chồng chênh hơn → bible phải ghi ly_do
+  intro:                      # giới thiệu nhân vật lần đầu (characters[].intro/role_short) — lỗi chặn
+    enabled: true
+  money:                      # sổ tiền bible.money — lỗi chặn
+    enabled: true
+    max_savings_months: 36    # tiết kiệm ban đầu ≤ chừng này tháng thu nhập (hơn thì phải có wealth_reason)
+  address:                    # xưng hô ngoài gia đình (family.ties) — lỗi chặn
+    enabled: true
+  env_allowed: false          # [ENV] trong kịch bản = lỗi chặn, autofix xóa dòng
 
 sfx_fetch:                    # titi sfx fetch: CHỈ CC0 (docs/SFX.md)
   env_min_s: 30               # ENV ngắn hơn → loại

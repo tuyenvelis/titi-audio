@@ -1,0 +1,69 @@
+# Danh sách SFX ĐƯỢC PHÉP (chốt theo góp ý chủ kênh sau bản thử 10 phút, 11/2026):
+#   "Không âm nền. Chỉ tiếng động cụ thể đang thật sự xảy ra trong truyện: mở cửa, mưa, sấm, xe, điện thoại rung,
+#    gõ cửa, gõ bàn… Không tiếng 'đùng đoàng' vô nghĩa, không tiếng lạ ở chỗ chuyển cảnh."
+#
+# Ai đọc file này:
+#   - titi/mix.py + titi/timeline.py: [SFX:mã] không có ở `allowed` → BỎ (không trộn, không chừa khoảng nghỉ), ghi vào
+#     audio/mix.json → sfx_dropped. [ENV:…] và ENV mặc định của [SCENE:…] KHÔNG còn được trộn.
+#   - lint/prompt (agent kịch bản): chỉ cho viết [SFX:mã] với mã ở `allowed`, đúng lúc sự kiện xảy ra trong câu kể
+#     (câu dẫn/thoại liền trước hoặc liền sau phải nói tới nó). Không viết [ENV].
+#   - Python: `from titi.sfxlib import whitelist` → {mã: {desc, max_s, gain_db}}.
+#
+# Trường của mỗi mã:
+#   desc:    sự kiện cụ thể (khi nào được dùng)
+#   max_s:   cắt dài tối đa (giây, có fade-out) — mặc định mix.sfx_max_s
+#   gain_db: chỉnh riêng so với mức SFX chung (mix.sfx_rel_db, tính so với giọng) — âm có lực (sập cửa, vỡ ly) thấp hơn
+#
+# Mức (máy áp, xem docs/SFX.md): mọi SFX lọc trầm 4 cực ở 100 Hz (không "ầm"), RMS 400 ms to nhất = giọng − 12 dB,
+# đỉnh ≤ −16 dBFS trước master (đỉnh giọng ~ −6), fade-in 5 ms / fade-out 150 ms. Không ducking.
+
+allowed:
+  # cửa
+  door_open:      {desc: "mở cửa (cửa phòng, cửa nhà, cửa kẽo kẹt)", max_s: 3}
+  door_close:     {desc: "đóng cửa bình thường", max_s: 2}
+  door_slam:      {desc: "đóng sầm cửa — chỉ khi câu kể nói có người đóng sầm", max_s: 2, gain_db: -3}
+  door_knock:     {desc: "gõ cửa", max_s: 3}
+  # bàn / đồ vật
+  table_knock:    {desc: "gõ ngón tay/khớp tay lên bàn", max_s: 2}
+  table_slam:     {desc: "đập tay xuống bàn — chỉ khi câu kể nói rõ", max_s: 1.5, gain_db: -3}
+  glass_break:    {desc: "ly/cốc rơi vỡ", max_s: 2.5, gain_db: -3}
+  glass_clink:    {desc: "chạm ly", max_s: 2}
+  tea_pour:       {desc: "rót trà/nước vào cốc", max_s: 4}
+  champagne_pop:  {desc: "mở nút champagne", max_s: 2}
+  papers_throw:   {desc: "ném/xấp giấy tờ rơi", max_s: 2.5}
+  paper_tear:     {desc: "xé giấy", max_s: 2.5}
+  envelope_open:  {desc: "mở phong bì", max_s: 2}
+  pen_sign:       {desc: "ký tên, bấm bút", max_s: 2}
+  cash_count:     {desc: "đếm tiền giấy", max_s: 3}
+  keyboard_type:  {desc: "gõ bàn phím máy tính", max_s: 3}
+  suitcase_roll:  {desc: "kéo vali", max_s: 3}
+  # điện thoại
+  phone_ring:     {desc: "chuông điện thoại reo", max_s: 3}
+  phone_vibrate:  {desc: "điện thoại rung", max_s: 2.5}
+  message_notify: {desc: "tiếng tin nhắn đến", max_s: 1.5}
+  hang_up:        {desc: "cúp máy (tút)", max_s: 1.5}
+  # người
+  steps_heels:    {desc: "tiếng giày cao gót bước", max_s: 3}
+  steps_leather:  {desc: "tiếng giày da bước", max_s: 3}
+  slap:           {desc: "cái tát — chỉ khi câu kể nói có người tát", max_s: 1, gain_db: -3}
+  # xe
+  car_arrive:     {desc: "xe đỗ lại, tắt máy", max_s: 4}
+  car_door:       {desc: "đóng cửa xe", max_s: 1.5}
+  car_brake:      {desc: "phanh xe gấp", max_s: 2.5}
+  car_engine:     {desc: "nổ máy xe", max_s: 3}
+  # thời tiết / nơi chốn (tiếng động ngắn, không phải nền chạy suốt cảnh)
+  rain_window:    {desc: "mưa táp cửa kính (vài giây, khi câu kể nói trời mưa)", max_s: 5}
+  thunder:        {desc: "sấm — khi câu kể nói có sấm/giông", max_s: 4, gain_db: -3}
+  clock_tick:     {desc: "đồng hồ tích tắc (khi câu kể nhắc tới đồng hồ)", max_s: 3}
+  heart_monitor:  {desc: "máy đo nhịp tim trong bệnh viện kêu bíp", max_s: 3}
+  bell_temple:    {desc: "chuông chùa", max_s: 4}
+
+# BỊ BỎ (trộn sẽ bỏ qua; lint nên báo): âm kịch tính/trừu tượng, âm nền, tiếng người giả.
+banned:
+  sting:         "nốt giật mình — âm trừu tượng, nghe như 'đùng'"
+  reveal_boom:   "boom trầm — chính là tiếng 'đùng đoàng'"
+  whoosh_soft:   "whoosh chuyển cảnh — tiếng lạ ở chỗ chuyển cảnh"
+  heartbeat:     "nhịp tim kịch tính — trầm, nghe như tiếng ầm"
+  crowd_murmur:  "xì xào = âm nền"
+  crowd_gasp:    "tiếng đám đông ồ lên — tiếng người giả chen giữa giọng AI"
+  cry_sob:       "tiếng nấc giả — cảm xúc khóc do giọng đọc ([thở dài]) đảm nhận"

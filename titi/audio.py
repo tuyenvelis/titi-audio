@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 import re
 import subprocess
+from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
@@ -13,9 +14,10 @@ from .util import TitiError, ffmpeg, run
 SR = 48000
 
 
-def load(path: Path, sr: int = SR, channels: int = 1) -> np.ndarray:
-    """Giải mã mọi định dạng → float32, shape (n,) nếu mono, (n, 2) nếu stereo."""
-    cmd = ["ffmpeg", "-hide_banner", "-loglevel", "error", "-i", str(path), "-f", "f32le", "-acodec", "pcm_f32le", "-ac", str(channels), "-ar", str(sr), "-"]
+def load(path: Path, sr: int = SR, channels: int = 1, af: str = "") -> np.ndarray:
+    """Giải mã mọi định dạng → float32, shape (n,) nếu mono, (n, 2) nếu stereo. af: chuỗi bộ lọc ffmpeg áp lúc đọc."""
+    cmd = ["ffmpeg", "-hide_banner", "-loglevel", "error", "-i", str(path), *(["-af", af] if af else []),
+           "-f", "f32le", "-acodec", "pcm_f32le", "-ac", str(channels), "-ar", str(sr), "-"]
     r = subprocess.run(cmd, capture_output=True)
     if r.returncode != 0:
         raise TitiError(f"Không đọc được âm thanh {path}: {r.stderr.decode('utf-8', 'replace')[-300:]}")
@@ -74,18 +76,43 @@ def fade(a: np.ndarray, fin: float, fout: float, sr: int = SR) -> np.ndarray:
     return a
 
 
-def pitch_shift(src: Path, dst: Path, factor: float, sr: int = 24000) -> None:
-    """Đổi cao độ giữ nguyên tốc độ (asetrate + atempo) — chạy trên mọi bản ffmpeg."""
-    ffmpeg("-i", str(src), "-af", f"asetrate={int(sr * factor)},aresample={sr},atempo={1 / factor:.5f}", str(dst))
+@lru_cache(maxsize=None)
+def has_filter(name: str) -> bool:
+    """ffmpeg có bộ lọc `name` không (rubberband chỉ có trong bản build --enable-librubberband)."""
+    try:
+        r = subprocess.run(["ffmpeg", "-hide_banner", "-filters"], capture_output=True, text=True, encoding="utf-8", errors="replace")
+    except OSError:
+        return False
+    return any(ln.split()[1:2] == [name] for ln in r.stdout.splitlines() if ln.strip())
 
 
-def pitch_tempo(src: Path, dst: Path, pitch: float = 1.0, speed: float = 1.0, sr: int = 24000) -> None:
-    """Đổi cao độ (hệ số tần số) và tốc độ (giữ cao độ) trong một lần ffmpeg. speed 0.93 = chậm hơn 7%."""
-    if not (0.5 <= speed / pitch <= 2.0):
-        raise TitiError(f"tốc độ/cao độ ngoài khoảng atempo: speed={speed}, pitch={pitch}")
-    chain = [f"asetrate={int(round(sr * pitch))}", f"aresample={sr}"] if abs(pitch - 1.0) > 1e-3 else []
-    chain.append(f"atempo={speed / pitch:.5f}")
-    ffmpeg("-i", str(src), "-af", ",".join(chain), str(dst))
+# Rubber Band cho giọng nói (chỉ dùng khi phải đổi cao độ): giữ formant, cao độ chất lượng cao, khung ngắn — đo trên
+# 18 câu VieNeu thật, khung ngắn méo khứ hồi ×1,1→÷1,1 thấp nhất (3,02 dB log-mel; mixed/soft 3,81; smooth 6,63).
+RUBBERBAND_SPEECH = "formant=preserved:pitchq=quality:channels=together:window=short"
+
+
+def stretch_chain(speed: float = 1.0, pitch: float = 1.0, method: str = "atempo") -> str:
+    """Chuỗi bộ lọc đổi tốc độ (giữ cao độ) và cao độ (giữ formant). Rỗng nếu không cần đổi.
+
+    method (cách đổi TỐC ĐỘ): atempo (WSOLA của ffmpeg — giọng nói rõ nhất, xem tts.stretch) | rubberband.
+    Cao độ ≠ 1 luôn qua rubberband giữ formant; không có rubberband thì lỗi (cách cũ asetrate dịch luôn formant → méo).
+    Không có rubberband trong ffmpeg → tốc độ tự rơi về atempo."""
+    sp, pt = abs(speed - 1.0) > 1e-3, abs(pitch - 1.0) > 1e-3
+    if not (sp or pt):
+        return ""
+    if (method == "rubberband" or pt) and has_filter("rubberband"):
+        return f"rubberband=tempo={speed:.5f}:pitch={pitch:.5f}:{RUBBERBAND_SPEECH}"
+    if pt:
+        raise TitiError("Đổi cao độ cần ffmpeg có bộ lọc rubberband (giữ formant) — đặt pitch 1.0 hoặc cài ffmpeg bản full")
+    if not 0.5 <= speed <= 2.0:
+        raise TitiError(f"tốc độ ngoài khoảng atempo: {speed}")
+    return f"atempo={speed:.5f}"
+
+
+def pitch_tempo(src: Path, dst: Path, pitch: float = 1.0, speed: float = 1.0, sr: int = SR, method: str = "atempo") -> None:
+    """Đổi tốc độ (giữ cao độ) và cao độ (giữ formant) trong một lần ffmpeg. speed 1.1 = nhanh hơn 10%."""
+    chain = stretch_chain(speed, pitch, method)
+    ffmpeg("-i", str(src), *(["-af", chain] if chain else []), "-ar", str(sr), str(dst))
 
 
 def loudnorm(src: Path, dst: Path, lufs: float, tp: float, *, raw_f32: tuple[int, int] | None = None) -> dict:
@@ -100,6 +127,38 @@ def loudnorm(src: Path, dst: Path, lufs: float, tp: float, *, raw_f32: tuple[int
           f"measured_LRA={meas['input_lra']}:measured_thresh={meas['input_thresh']}:offset={meas['target_offset']}:linear=true")
     ffmpeg(*inp, "-i", str(src), "-af", af, "-ar", str(raw_f32[0] if raw_f32 else SR), "-c:a", "pcm_s24le", str(dst))
     return meas
+
+
+def _loud_stats(inp: list[str], src: Path) -> dict:
+    r = run(["ffmpeg", "-hide_banner", "-nostats", *inp, "-i", str(src), "-af", "loudnorm=print_format=json", "-f", "null", "-"], capture=True)
+    m = re.search(r"\{[^{}]*\"input_i\"[^{}]*\}", r.stderr, re.S)
+    if not m:
+        raise TitiError("loudnorm không trả số đo")
+    return json.loads(m.group(0))
+
+
+def master(src: Path, dst: Path, lufs: float, tp: float, *, raw_f32: tuple[int, int] | None = None,
+           oversample: int = 4, attack_ms: float = 5.0, release_ms: float = 80.0) -> dict:
+    """Master KHÔNG nén động: một độ lợi tĩnh đưa về `lufs` + bộ giới hạn đỉnh nhìn trước (alimiter, lấy mẫu ×4 để
+    xấp xỉ đỉnh thật) chặn ở `tp` dBTP. Thay cho loudnorm hai lượt: loudnorm thiếu khoảng đỉnh thì tự rơi về chế độ
+    động (nén/bơm theo cửa sổ 3 s) — đó là một nguồn "giọng méo". Trả số đo trước/sau."""
+    inp = ["-f", "f32le", "-ar", str(raw_f32[0]), "-ac", str(raw_f32[1])] if raw_f32 else []
+    sr = raw_f32[0] if raw_f32 else SR
+    meas = _loud_stats(inp, src)
+    g = float(lufs) - float(meas["input_i"])
+    lim = gain(float(tp) - 0.2)                       # chừa 0,2 dB cho sai số đỉnh thật sau khi hạ mẫu
+    out: dict = {}
+    for _ in range(2):                                # bộ giới hạn làm tụt độ lớn chút ít → bù một lần
+        af = (f"volume={g:.3f}dB,aresample={sr * oversample},"
+              f"alimiter=limit={lim:.5f}:attack={attack_ms}:release={release_ms}:level=disabled:latency=true,"
+              f"aresample={sr}")
+        ffmpeg(*inp, "-i", str(src), "-af", af, "-ar", str(sr), "-c:a", "pcm_s24le", str(dst))
+        out = measure(dst)
+        if out["lufs"] is None or abs(out["lufs"] - lufs) <= 0.3:
+            break
+        g += lufs - out["lufs"]
+    return {"input_i": meas["input_i"], "input_tp": meas["input_tp"], "gain_db": round(g, 2),
+            "lufs": out.get("lufs"), "true_peak": out.get("true_peak")}
 
 
 def measure(path: Path) -> dict:

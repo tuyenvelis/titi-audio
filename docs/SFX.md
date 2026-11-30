@@ -58,7 +58,56 @@ cửa đóng sầm, gõ cửa, mở cửa/kẽo kẹt, chuông/rung điện tho�
 sting, boom, giấy, xé giấy, bấm bút, đồng hồ, chuông, đếm tiền, tiếng đám đông. Các tiếng UI/hài (boing, bruh, pop…) không dùng.
 **Đó là gói âm thương mại → giữ repo private, không chia sẻ thư mục `assets/sfx/`.**
 
-## Luật dùng (máy áp dụng khi trộn)
-- ENV mọi cảnh, mức theo năng lượng, crossfade 1,5 s, tắt trong `[IM_LẶNG]`.
-- SFX chỉ ở chỗ có tag, đặt vào khoảng nghỉ; mức theo nhóm (`mix.sfx_db_by_class`).
-- Biến thể: trong truyện xoay vòng hết mới lặp; không lặp liền file vừa dùng; ENV mở đầu khác truyện trước (`assets/sfx/usage_log.json`).
+## Luật dùng (máy áp dụng khi trộn) — chốt 11/2026 theo góp ý chủ kênh
+Góp ý trên bản thử 10 phút: *"nền ồn, vô nghĩa, nhiều tiếng đùng đoàng, quá to; chỉ cần tiếng động cần thiết — mở cửa,
+mưa, sấm, xe, điện thoại rung, gõ cửa, gõ bàn…; chỗ chuyển cảnh có tiếng đùng đùng không rõ là gì"*.
+
+- **KHÔNG âm nền.** `[ENV:…]` và ENV mặc định của `[SCENE:…]` bị bỏ qua (timeline không ghi, mix không trộn). Đổi cảnh,
+  `[NL]`, `[AD_BREAK]`, `[LOOP_*]`, `[REHOOK]`, `[IM_LẶNG]` không chèn âm gì — khoảng nghỉ là im lặng thật.
+- **Chỉ SFX trong danh sách cho phép: `config/sfx_whitelist.yaml`** (`allowed`). Đó là tiếng động cụ thể đang thật sự
+  xảy ra trong truyện — cửa mở/đóng/gõ cửa, gõ/đập bàn, ly vỡ, rót trà, giấy, bút, tiền, bàn phím, vali, chuông/rung/tin
+  nhắn/cúp máy điện thoại, bước chân, cái tát, xe đỗ/cửa xe/phanh/nổ máy, mưa táp kính, sấm, đồng hồ, máy đo tim, chuông chùa.
+  Lấy danh sách bằng code: `from titi.sfxlib import whitelist, banned`.
+- **Bị bỏ** (`banned`): `sting`, `reveal_boom`, `whoosh_soft`, `heartbeat`, `crowd_murmur`, `crowd_gasp`, `cry_sob` — âm
+  kịch tính/trừu tượng, âm nền, tiếng người giả. Tag ngoài danh sách: timeline bỏ (không chừa 0,7 s nghỉ), ghi vào
+  `timeline.json → sfx_dropped` và `audio/mix.json → sfx_dropped`. Mã được phép mà thư viện chưa có âm: bỏ + ghi lý do
+  (không làm hỏng bước audio).
+- **Mức SFX** (khóa `mix.*`, mặc định trong `titi/mix.py → MIX_DEFAULTS`):
+  - lọc trầm 4 cực ở 100 Hz (`sfx_highpass_hz`) — không còn tiếng "ầm/đùng";
+  - RMS của 400 ms to nhất (kiểu momentary — tiếng gõ/sập có đuôi dài nên không lấy RMS trung bình) = mức giọng
+    (`tts.line_target_rms_db`, −20 dBFS) + `sfx_rel_db` (**−12 dB**) + `gain_db` riêng của mã (−3 dB cho sập cửa, đập
+    bàn, ly vỡ, tát, sấm) → ≈ −32 dBFS trước master, tức luôn thấp hơn giọng ≥ 12 dB sau master;
+  - đỉnh ≤ `sfx_peak_db` (**−16 dBFS** trước master; đỉnh giọng ≈ −6) — vượt thì hạ cả tiếng, không cắt đỉnh;
+  - dài ≤ `max_s` của mã (mặc định `sfx_max_s` 4 s), fade-in 5 ms, fade-out 150 ms;
+  - đặt vào khoảng nghỉ ngay sau câu có tag; không ducking (SFX đã nhỏ hơn giọng 12 dB).
+- **Master** (`audio.master`): một độ lợi tĩnh lên `mix.master_lufs` (−14 LUFS) + bộ giới hạn nhìn trước (alimiter, lấy
+  mẫu ×4 để xấp xỉ đỉnh thật) chặn ở `mix.master_tp` (−1,5 dBTP). Không dùng `loudnorm` nữa: thiếu khoảng đỉnh là
+  loudnorm tự rơi về chế độ động (nén/bơm). `audio/mix.json → master` ghi LUFS, đỉnh thật, độ lợi và % mẫu bị giới hạn.
+- Biến thể: trong truyện xoay vòng hết mới lặp; không lặp liền file vừa dùng (`assets/sfx/usage_log.json`).
+
+## Giọng (hậu kỳ từng câu, `titi/tts.py → _post`) — đo trên bản thử 10 phút `001-thu-that`
+| nguồn "giọng méo" nghi ngờ | đo được | xử lý |
+|---|---|---|
+| Âm nền giả (e2e sinh nhiễu nâu khi thư viện thiếu ENV) dưới giọng | ngoài câu thoại RMS −22,1 dBFS (giọng −16,0) — nền chỉ thấp hơn giọng 6 dB; năng lượng < 120 Hz ngoài câu −23,2 dBFS (gần hết là ầm trầm), trong câu −27,5 dBFS | bỏ ENV hẳn |
+| `loudnorm` rơi về chế độ động | trước master: −21,64 LUFS, đỉnh mẫu −5,07 dBFS → cần +7,64 dB nhưng trần −1,5 dBTP → chế độ động; độ lợi thực áp lên giọng chỉ +4,7 dB, dao động 3,1…5,1 dB giữa các câu, trong một câu trung vị 0,5 dB / p90 1,75 dB (bơm) | `audio.master`: độ lợi tĩnh + giới hạn đỉnh thật |
+| Đổi cao độ bằng `asetrate` (nhân vật thứ 3 cùng slot ×0,94, `NỮ_già` ×0,97) | 11/196 câu (Khang = Hải Đăng ×0,94): F0 ×0,941 **và formant ×0,947** → giọng "méo mặt"; rubberband giữ formant cũng chỉ còn ×0,960 | bỏ đổi cao độ: nhân vật vượt số giọng của slot lấy `spare_voices` (preset cùng giới chưa dùng); `NỮ_già` bỏ pitch 0,97; đổi cao độ chỉ còn là đường lui (rubberband giữ formant) |
+| Kẹp đỉnh `np.clip(±0,99)` sau chuẩn mức | 0/196 câu chạm (đỉnh cao nhất −1,7 dBFS) — không phải nguyên nhân | thay bằng hạ cả câu khi đỉnh > `tts.line_peak_db` (−1 dBFS) |
+| Cảm xúc `thì_thầm` −7 dB rồi chuẩn hóa | 2 câu, đỉnh −11,7 dBFS, CER 0 — không méo | giữ |
+| Tín hiệu VieNeu `[thở dài]`/`[cười]` | không có câu nào trong bản thử dùng (khóc/vui = 0 câu) | giữ, nghe lại khi có |
+
+**Tốc độ ×1,1** (`config/voices.yaml → speed: 1.10`, nhân với `emotion_style.speed`): VieNeu v3 Turbo không có tham số
+tốc độ gốc → đổi tốc độ sau khi đọc. So trên 18 câu VieNeu thật (6 giọng): méo khứ hồi ×1,1→÷1,1 (log-mel, dB) và CER
+Whisper của bản ×1,1 (bản gốc 0,018):
+
+| cách | méo khứ hồi | CER ×1,1 (max) |
+|---|---|---|
+| `atempo` (WSOLA, ffmpeg) — **chọn** (`tts.stretch: atempo`) | 3,19 | **0,017** (0,114) |
+| rubberband mặc định | 3,17 | 0,034 (0,209) |
+| rubberband khung ngắn + giữ formant | 3,02 | 0,033 (0,154) |
+| rubberband mixed/soft | 3,81 | 0,028 (0,143) |
+| rubberband smooth/independent | 6,63 | 0,032 (0,143) |
+
+Phổ ngang nhau, nhưng rubberband (vocoder pha) làm Whisper nghe sai gấp đôi → atempo rõ chữ hơn cho giọng nói.
+
+**VRAM**: đọc + chấm Whisper chạy trong tiến trình con (`tts.subprocess`, mặc định bật) → xong bước giọng tiến trình chính
+giữ 0 MiB VRAM. **Từ điển phát âm**: `config/lexicon.yaml` (từ mượn/viết tắt → cách đọc Việt, chỉ cho TTS).

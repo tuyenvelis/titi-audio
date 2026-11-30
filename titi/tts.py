@@ -1,7 +1,8 @@
 """Tạo giọng từng câu bằng VieNeu-TTS v3 Turbo (chạy trên máy, GPU), có cache và kiểm tra lại bằng Whisper.
 
-Mỗi câu → voice/lines/<băm>.wav (24 kHz gốc → 48 kHz mono đã cắt lặng, chuẩn mức). Băm gồm chữ đã chuẩn hóa + giọng
-+ cảm xúc + cao độ, nên sửa một câu trong kịch bản chỉ đọc lại đúng câu đó.
+Mỗi câu → voice/lines/<băm>.wav (48 kHz mono, tốc độ ×voices.speed bằng atempo, cắt lặng, chuẩn mức). Băm gồm chữ đã
+chuẩn hóa (từ điển phát âm config/lexicon.yaml) + giọng + cảm xúc + tốc độ + phiên bản hậu kỳ, nên sửa một câu trong
+kịch bản chỉ đọc lại đúng câu đó. VieNeu + Whisper chạy trong tiến trình con (`_gpu_rounds`) → xong là trả VRAM.
 """
 from __future__ import annotations
 
@@ -110,6 +111,7 @@ class VoiceMap:
         self.cfg, self.V = cfg, cfg.voices
         self.styles: dict = self.V.get("emotion_style") or {}
         self.style_on_clips = set(self.V.get("style_on_clips", ["gain_db"]))
+        self.base_speed = float(self.V.get("speed", 1.0))   # tốc độ chung mọi giọng (× emotion_style.speed)
         self.chars = {c["key"]: c for c in bible.get("characters", [])}
         self.index: dict[str, int] = {}     # nhân vật → thứ tự xuất hiện trong slot
         order: dict[str, list[str]] = {}
@@ -121,6 +123,29 @@ class VoiceMap:
         for keys in order.values():
             for i, k in enumerate(keys):
                 self.index[k] = i
+        self.spare = self._assign_spares(order)
+
+    def _assign_spares(self, order: dict[str, list[str]]) -> dict[str, str]:
+        """Nhân vật vượt số giọng của slot → giọng dự phòng cùng giới chưa ai dùng trong truyện (không đổi cao độ)."""
+        slots = self.V.get("slots") or {}
+        pool = self.V.get("spare_voices") or {}
+        used = set(slot_spec(self.V["narrator"])["voices"][:1]) if self.V.get("narrator") else set()
+        for slot, keys in order.items():
+            if slot in slots:
+                used |= set(slot_spec(slots[slot])["voices"][: len(keys)])
+        out: dict[str, str] = {}
+        for slot, keys in order.items():
+            if slot not in slots:
+                continue
+            n = len(slot_spec(slots[slot])["voices"])
+            gender = "female" if slot.startswith("NỮ") else "male" if slot.startswith("NAM") else ""
+            for k in keys[n:]:
+                ref = next((r for r in pool.get(gender, []) if r not in used), None)
+                if ref is None:
+                    break                     # hết dự phòng → pick() rơi về pitch_variants
+                used.add(ref)
+                out[k] = ref
+        return out
 
     def _resolve(self, ref: str) -> str:
         if ref.startswith("preset:"):
@@ -135,7 +160,8 @@ class VoiceMap:
         st = self.style(emotion)
         if clip:  # clip mẫu theo cảm xúc đã mang phong cách đọc → chỉ áp các thuộc tính trong style_on_clips
             st = {k: v for k, v in st.items() if k in self.style_on_clips}
-        return Voice(name, ref, round(pitch, 4), float(st.get("speed", 1.0)), float(st.get("gain_db", 0.0)),
+        speed = round(self.base_speed * float(st.get("speed", 1.0)), 4)
+        return Voice(name, ref, round(pitch, 4), speed, float(st.get("gain_db", 0.0)),
                      str(st.get("cue_start", "")), str(st.get("cue_end", "")), int(st.get("cue_every", 1)))
 
     def pick(self, raw: dict, idx: int, emotion: str, label: str) -> Voice:
@@ -163,6 +189,9 @@ class VoiceMap:
         slot = c["voice"]
         if slot not in self.V["slots"]:
             raise TitiError(f"Dòng {e.lineno}: slot giọng '{slot}' không có trong config/voices.yaml")
+        if e.key in self.spare:
+            ref = self.spare[e.key]
+            return self._make(f"{slot}+{ref.split(':', 1)[-1]}:{e.emotion}", ref, 1.0, e.emotion, clip=False)
         return self.pick(self.V["slots"][slot], self.index.get(e.key, 0), e.emotion, slot)
 
 
@@ -252,8 +281,16 @@ class VieneuEngine:
         self.registered.add(self._clip_name(v))
 
     def close(self) -> None:
-        """Giải phóng VieNeu khỏi GPU (để Whisper/ComfyUI dùng VRAM)."""
-        self.tts = None
+        """Giải phóng VieNeu khỏi GPU (để Whisper/ComfyUI dùng VRAM). Đường chính chạy giọng trong tiến trình con
+        (`_gpu_rounds`) nên VRAM chắc chắn về 0 khi tiến trình con thoát; đây là dọn trong tiến trình."""
+        tts, self.tts = self.tts, None
+        try:
+            if tts is not None and hasattr(tts, "close"):
+                tts.close()
+        except Exception:  # noqa: BLE001 — dọn dẹp, không để lỗi đóng che lỗi chính
+            pass
+        del tts
+        free_cuda()
 
     def _voice_arg(self, v: Voice) -> str:
         return v.ref.split(":", 1)[1] if v.is_preset else self._clip_name(v)
@@ -274,6 +311,7 @@ class Checker:
         self.on = bool(T.get("asr_check")) and cfg.pipeline["tts"]["engine"] != "dummy"
         self.aliases = {str(k): str(v) for k, v in (T.get("asr_aliases") or {}).items()}
         self.fold = [tuple(x) for x in (T.get("asr_fold_initials") or [])]
+        self.lex = {str(k): str(v) for k, v in (cfg.lexicon or {}).items()}
         self.model = None
         if self.on:
             try:
@@ -294,7 +332,9 @@ class Checker:
         if not self.on:
             return None
         segs, _ = self.model.transcribe(A.load(wav, 16000, 1), language="vi", beam_size=3, vad_filter=False)
-        return cer_text(expected, " ".join(s.text for s in segs), self.aliases, self.fold)
+        # `expected` đã qua từ điển phát âm ("i meo"); Whisper hay chép lại chữ gốc ("email", "HCM") → quy đổi cùng cách
+        got = normalize_for_tts(" ".join(s.text for s in segs), self.lex)
+        return cer_text(expected, got, self.aliases, self.fold)
 
 
 def asr_fold(text: str, aliases: dict[str, str] | None = None, fold: list | None = None) -> str:
@@ -438,6 +478,56 @@ def _check_round(cfg: Config, jobs: list[dict], d: Path) -> list[dict]:
         free_cuda()
 
 
+def _rounds(cfg: Config, todo: list[dict], d: Path) -> None:
+    """Đọc → kiểm Whisper → đọc lại câu lỗi (tối đa max_retakes vòng) → giữ bản tốt nhất. Ghi j['cer'] / j['best']."""
+    T = cfg.pipeline["tts"]
+    pending = todo
+    for rnd in range(int(T.get("max_retakes", 3))):
+        if not pending:
+            break
+        if rnd:
+            log(f"  đọc lại {len(pending)} câu nghi lỗi (vòng {rnd + 1})")
+        _read_round(cfg, pending, d)
+        pending = _check_round(cfg, pending, d)
+    for j in todo:
+        _restore_best(d / f"{j['hash']}.wav", j)
+
+
+def _gpu_rounds(cfg: Config, todo: list[dict], d: Path) -> None:
+    """Chạy `_rounds` trong TIẾN TRÌNH CON (tts.subprocess, mặc định bật với VieNeu): torch/VieNeu/Whisper chỉ sống
+    trong tiến trình con, nên khi bước giọng xong tiến trình chính giữ 0 MiB VRAM (ComfyUI/visual dùng được trọn 6 GB).
+    Đo trên RTX 2060: xem docs/SFX.md §Giọng."""
+    T = cfg.pipeline["tts"]
+    if not todo:
+        return
+    if T["engine"] == "dummy" or not T.get("subprocess", True):
+        _rounds(cfg, todo, d)
+        return
+    import pickle
+    import subprocess
+    import sys
+    import tempfile
+
+    from .util import ROOT
+    with tempfile.TemporaryDirectory(prefix="titi_voice_") as td:
+        inp, out = Path(td) / "in.pkl", Path(td) / "out.pkl"
+        inp.write_bytes(pickle.dumps({"cfg": cfg, "jobs": todo, "d": str(d)}))
+        r = subprocess.run([sys.executable, "-m", "titi.tts", "--worker", str(inp), str(out)], cwd=str(ROOT))
+        if r.returncode != 0 or not out.exists():
+            raise TitiError(f"Tiến trình đọc giọng lỗi (mã {r.returncode}) — xem log phía trên")
+        res = pickle.loads(out.read_bytes())
+    for j, rj in zip(todo, res):
+        j.update(rj)
+
+
+def _worker(inp: Path, out: Path) -> None:
+    import pickle
+    job = pickle.loads(Path(inp).read_bytes())
+    todo = job["jobs"]
+    _rounds(job["cfg"], todo, Path(job["d"]))
+    Path(out).write_bytes(pickle.dumps([{k: j[k] for k in ("cer", "best") if k in j} for j in todo]))
+
+
 def synth(cfg: Config, st: Story, *, only_flagged: bool = False) -> dict:
     st.require("voice")
     T = cfg.pipeline["tts"]
@@ -465,7 +555,7 @@ def synth(cfg: Config, st: Story, *, only_flagged: bool = False) -> dict:
             if v.cue_end and say.endswith(v.cue_end):
                 parts[-1] = f"{parts[-1]} {v.cue_end}"
         h = sha1(say, v.ref, v.pitch, v.speed, v.gain_db, T.get("engine"), T.get("vieneu_mode"),
-                 parts if len(parts) > 1 else "")
+                 parts if len(parts) > 1 else "", POST_VERSION, T.get("stretch", "atempo"))
         jobs.append({"i": i, "lineno": e.lineno, "speaker": e.speaker, "key": e.key, "emotion": e.emotion, "text": e.text,
                      "norm": norm, "say": say, "parts": parts, "voice": v, "hash": h, "file": f"lines/{h}.wav"})
 
@@ -478,19 +568,10 @@ def synth(cfg: Config, st: Story, *, only_flagged: bool = False) -> dict:
         from .comfy import comfy_free
         if comfy_free(cfg):
             log("  (đã bảo ComfyUI nhả VRAM)")
-    pending = todo
     from contextlib import nullcontext
     from .util import gpu_lock
     with (gpu_lock(cfg, "voice") if todo and T["engine"] != "dummy" else nullcontext()):
-        for rnd in range(int(T.get("max_retakes", 3))):
-            if not pending:
-                break
-            if rnd:
-                log(f"  đọc lại {len(pending)} câu nghi lỗi (vòng {rnd + 1})")
-            _read_round(cfg, pending, d)
-            pending = _check_round(cfg, pending, d)
-    for j in todo:
-        _restore_best(d / f"{j['hash']}.wav", j)
+        _gpu_rounds(cfg, todo, d)
 
     lines = []
     for j in jobs:
@@ -507,24 +588,33 @@ def synth(cfg: Config, st: Story, *, only_flagged: bool = False) -> dict:
     return {"lines": len(lines), "flagged": len(flagged)}
 
 
+POST_VERSION = 2   # đổi cách hậu kỳ → tăng số này để mọi câu đọc lại (nằm trong băm câu)
+
+
 def _post(cfg: Config, a: np.ndarray, sr: int, v: Voice, out: Path) -> None:
-    """Đổi cao độ/tốc độ theo giọng + cảm xúc → 48 kHz mono → cắt lặng → chuẩn mức RMS (+ gain_db của cảm xúc)."""
+    """Hậu kỳ một câu: tốc độ (tts.stretch, mặc định atempo/WSOLA — giữ cao độ) và cao độ (CHỈ khi bất đắc dĩ:
+    rubberband giữ formant) → 48 kHz mono → cắt lặng → chuẩn mức RMS (+ gain_db cảm xúc) → nếu đỉnh vượt
+    tts.line_peak_db thì hạ CẢ câu (không kẹp/cắt đỉnh như bản cũ np.clip)."""
     T = cfg.pipeline["tts"]
     tmp = out.with_suffix(".raw.wav")
     A.save_wav(tmp, a, sr)
     src = tmp
     if abs(v.pitch - 1.0) > 1e-3 or abs(v.speed - 1.0) > 1e-3:
         ps = out.with_suffix(".ps.wav")
-        A.pitch_tempo(tmp, ps, v.pitch, v.speed, sr)
+        method = str(T.get("stretch", "atempo")) if abs(v.pitch - 1.0) <= 1e-3 else "rubberband"
+        A.pitch_tempo(tmp, ps, v.pitch, v.speed, A.SR, method)
         src = ps
     x = A.load(src, A.SR, 1)
     x = A.trim(x, T.get("trim_db", -45))
     if len(x) == 0:
         x = np.zeros(int(0.3 * A.SR), dtype=np.float32)
-    g = A.gain(T.get("line_target_rms_db", -20) + v.gain_db) / max(A.rms_active(x), 1e-6)
-    x = np.clip(x * g, -0.99, 0.99)
+    x = x * (A.gain(T.get("line_target_rms_db", -20) + v.gain_db) / max(A.rms_active(x), 1e-6))
+    ceiling = A.gain(float(T.get("line_peak_db", -1.0)))
+    peak = float(np.abs(x).max(initial=0.0))
+    if peak > ceiling:
+        x = x * (ceiling / peak)
     x = A.fade(x, 0.01, 0.02)
-    A.save_wav(out, x)
+    A.save_wav(out, x.astype(np.float32))
     for f in (tmp, out.with_suffix(".ps.wav")):
         f.unlink(missing_ok=True)
 
@@ -608,3 +698,11 @@ def preview(cfg: Config, out_dir: Path, slots: list[str] | None = None, emotions
             A.save_wav(allf, np.concatenate(parts))
             made.append(allf)
     return made
+
+
+if __name__ == "__main__":   # python -m titi.tts --worker in.pkl out.pkl (tiến trình con của _gpu_rounds)
+    import sys
+    if len(sys.argv) == 4 and sys.argv[1] == "--worker":
+        _worker(Path(sys.argv[2]), Path(sys.argv[3]))
+    else:
+        raise SystemExit("dùng: python -m titi.tts --worker in.pkl out.pkl")

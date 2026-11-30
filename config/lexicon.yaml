@@ -1,12 +1,116 @@
-# Từ điển phát âm: chữ trong kịch bản → cách đọc. Khớp cả từ, không phân biệt hoa thường.
+# Từ điển phát âm cho TTS: chữ trong kịch bản → cách đọc kiểu Việt để VieNeu không đọc lơ lớ/đánh vần sai.
+#
+# - Áp ở titi/textnorm.py → normalize_for_tts(), CHỈ cho chữ gửi VieNeu (và quy đổi bản Whisper chép lại khi chấm CER).
+#   Kịch bản, phụ đề, SEO, hình giữ nguyên chữ gốc ("email", "Zalo"…).
+# - Khớp cả từ, không phân biệt hoa thường, mục dài thay trước, thay một lượt (chữ đã thay không bị thay tiếp).
+# - Viết tắt TOÀN PHỤ ÂM 2–5 chữ in hoa (HCM, TV, BMW, GĐ…) tự đánh vần theo tên chữ cái Việt (textnorm.LETTERS),
+#   trừ câu viết hoa toàn bộ. Viết tắt CÓ nguyên âm (CEO, KPI, ATM, USB…) phải khai ở đây vì dễ trùng chữ Việt viết hoa
+#   (AI = "ai", ANH…). Muốn đọc thành nghĩa đầy đủ thì khai luôn (GĐ: giám đốc).
+# - Sửa file này → câu chứa từ đó tự đọc lại ở lần `titi voice` sau (băm câu gồm chữ đã chuẩn hóa).
+# - Cách viết: tách âm tiết bằng dấu cách, có dấu thanh như người Việt đọc ("láp tốp", không "lap-top").
+
+# ---- viết tắt ----
 CEO: xi i âu
+CFO: xi ép âu
 VIP: víp
 OK: ô kê
-Ok: ô kê
+okay: ô kê
+KPI: ca pê i
+IT: ai ti
+PR: pi a
+CV: xi vi
+MC: em xi
+ATM: a tê em
+USB: u ét bê
+PDF: pi đi ép
+GPS: gi pi ét
+SIM: sim
+TV: ti vi
+PC: pi xi
+BMW: bê em vê
+COVID: cô vít
 TP.HCM: thành phố Hồ Chí Minh
+TP: thành phố
+HCM: Hồ Chí Minh
 BĐS: bất động sản
+GĐ: giám đốc
+TGĐ: tổng giám đốc
+PGĐ: phó giám đốc
+HĐQT: hội đồng quản trị
+CTCP: công ty cổ phần
+Cty: công ty
+TNHH: trách nhiệm hữu hạn
+
+# ---- thiết bị, mạng ----
+modem: mô đem
+router: rao tơ
+email: i meo
+e-mail: i meo
+mail: meo
+wifi: oai phai
+wi-fi: oai phai
+file: phai
+micro: mi crô
+laptop: láp tốp
+camera: ca mê ra
+online: on lai
+offline: óp lai
+internet: in tơ nét
+website: oép sai
+web: oép
+app: áp
+smartphone: smát phôn
 iPhone: ai phôn
+iPad: ai pát
+password: pát uốt
+pass: pát
+video: vi đê ô
+clip: cờ líp
+chat: chát
+livestream: lai trim
+selfie: sen phi
+server: sơ vơ
+data: đa ta
+backup: bách ắp
+hacker: hắc cơ
+Excel: ếch xeo
+slide: xờ lai
+
+# ---- ứng dụng, thương hiệu ----
+Zalo: da lô
+Facebook: phây búc
+YouTube: diu túp
+TikTok: tích tóc
+Google: gu gồ
+Messenger: mét xen giơ
+Grab: gờ ráp
+Samsung: xam xung
 Mercedes: méc xê đét
 Maybach: may bách
 Rolls-Royce: rôn roi
+Lexus: lếch xớt
+Porsche: po sơ
+
+# ---- từ mượn hay gặp trong truyện ----
+team: tim
+meeting: mít tinh
+deadline: đét lai
+sale: xeo
+marketing: ma két tinh
+boss: bốt
+shipper: síp pơ
+check-in: chéc in
+taxi: tắc xi
+show: sô
+scandal: xì căng đan
+villa: vi la
+penthouse: pen hao
+resort: ri dọt
+spa: xờ pa
+fan: phan
+idol: ai đôn
+style: xờ tai
+size: sai
+
+# ---- giữ chữ (khai để không bị quy tắc khác đụng) ----
 Thảo Điền: Thảo Điền

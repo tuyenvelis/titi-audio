@@ -1,4 +1,12 @@
-"""Trộn âm: giọng + SFX + âm thanh môi trường → audio/mix.wav (−14 LUFS, đỉnh −1,5 dBTP).
+"""Trộn âm: giọng + SFX tiếng động cụ thể → audio/mix.wav (−14 LUFS, đỉnh thật ≤ −1,5 dBTP).
+
+Luật (chủ kênh 11/2026, docs/SFX.md):
+- KHÔNG âm nền: [ENV] và ENV mặc định của cảnh bị bỏ; đổi cảnh/NL/AD_BREAK/LOOP/REHOOK không chèn âm gì.
+- Chỉ [SFX] có trong config/sfx_whitelist.yaml (cửa, gõ cửa, mưa, sấm, xe, điện thoại…); boom/sting/whoosh/nhịp tim bỏ.
+- SFX: lọc trầm 4 cực 100 Hz (không "ầm"), RMS 400 ms to nhất = giọng + mix.sfx_rel_db (−12 dB), đỉnh ≤
+  mix.sfx_peak_db (−16 dBFS trước master, đỉnh giọng ≈ −6), dài ≤ max_s, fade-in 5 ms / fade-out 150 ms.
+  Không ducking (SFX nằm ở khoảng nghỉ và nhỏ hơn giọng).
+- Master: độ lợi tĩnh + bộ giới hạn đỉnh thật (audio.master), không nén động.
 
 Trộn bằng numpy theo từng khúc (mặc định 30 s) nên video 60 phút không tốn RAM, và không gọi ffmpeg với hàng trăm
 đầu vào (bài học tron-am-truoc.mjs ở edit-bds: Windows lỗi ENAMETOOLONG).
@@ -14,10 +22,14 @@ import numpy as np
 from . import audio as A
 from .config import Config
 from .project import Story
-from .sfxlib import Picker
-from .util import log, read_json, write_json
+from .sfxlib import Picker, files, whitelist
+from .util import TitiError, log, write_json
 
 SR = A.SR
+
+# Mặc định khi pipeline.yaml chưa có khóa (khối mix mới gửi main session)
+MIX_DEFAULTS = {"master_lufs": -14, "master_tp": -1.5, "chunk_s": 30, "sfx_rel_db": -12.0, "sfx_peak_db": -16.0,
+                "sfx_highpass_hz": 100, "sfx_max_s": 4.0, "sfx_fade_in_s": 0.005, "sfx_fade_out_s": 0.15}
 
 
 @dataclass
@@ -29,34 +41,34 @@ class Clip:
 
 @lru_cache(maxsize=256)
 def _load_stereo(path: str) -> np.ndarray:
-    x = A.load(Path(path), SR, 2)
-    return x
+    return A.load(Path(path), SR, 2)
 
 
-@lru_cache(maxsize=64)
-def _loopable(path: str, xfade_s: float = 1.5) -> np.ndarray:
-    """Nối đuôi vào đầu bằng crossfade để lặp không nghe thấy chỗ nối."""
-    x = _load_stereo(path)
-    n = int(xfade_s * SR)
-    if len(x) < 3 * n:
-        return x
-    body = x[n:].copy()
-    ramp = np.linspace(0, 1, n, dtype=np.float32)[:, None]
-    body[-n:] = body[-n:] * (1 - ramp) + x[:n] * ramp
-    return body
+def loudest_rms(x: np.ndarray, win_s: float = 0.4, hop_s: float = 0.1) -> float:
+    """RMS của cửa sổ 400 ms to nhất (kiểu độ lớn "momentary"). Dùng cho SFX thay RMS trung bình: tiếng gõ/sập cửa
+    có đuôi tắt dần dài, RMS trung bình thấp nên chuẩn theo nó thì phần đầu to vọt lên."""
+    m = x if x.ndim == 1 else x.mean(axis=1)
+    w, h = max(1, int(win_s * SR)), max(1, int(hop_s * SR))
+    if len(m) <= w:
+        return float(np.sqrt(np.mean(m ** 2) + 1e-12))
+    c = np.concatenate([[0.0], np.cumsum(m.astype(np.float64) ** 2)])
+    starts = np.arange(0, len(m) - w + 1, h)
+    return float(np.sqrt(((c[starts + w] - c[starts]) / w).max() + 1e-12))
 
 
-def _bed(path: str, length: int, offset: int) -> np.ndarray:
-    loop = _loopable(path)
-    idx = (np.arange(length) + offset) % len(loop)
-    return loop[idx]
-
-
-def _curve(points: list[tuple[float, float]], t: np.ndarray) -> np.ndarray:
-    if not points:
-        return np.ones_like(t, dtype=np.float32)
-    xs, ys = zip(*sorted(points))
-    return np.interp(t, xs, ys).astype(np.float32)
+@lru_cache(maxsize=128)
+def sfx_clip(path: str, target_rms_db: float, peak_db: float, hp_hz: float, max_s: float,
+             fade_in: float, fade_out: float) -> np.ndarray:
+    """Một tiếng SFX đã sẵn sàng trộn: lọc trầm → cắt dài → về mức RMS đích → chặn đỉnh (hạ cả tiếng) → fade."""
+    af = f"highpass=f={hp_hz}:poles=2,highpass=f={hp_hz}:poles=2" if hp_hz > 0 else ""
+    x = A.load(Path(path), SR, 2, af=af)
+    if max_s > 0 and len(x) > int(max_s * SR):
+        x = x[: int(max_s * SR)]
+    x = x * (A.gain(target_rms_db) / max(loudest_rms(x), 1e-6))
+    pk = float(np.abs(x).max(initial=0.0))
+    if pk > A.gain(peak_db):
+        x = x * (A.gain(peak_db) / pk)
+    return A.fade(x.astype(np.float32), fade_in, max(fade_out, 0.0))
 
 
 def render(cfg: Config, st: Story) -> dict:
@@ -64,7 +76,9 @@ def render(cfg: Config, st: Story) -> dict:
     from .timeline import build
 
     tl = build(cfg, st)
-    M = cfg.pipeline["mix"]
+    M = {**MIX_DEFAULTS, **(cfg.pipeline.get("mix") or {})}
+    voice_rms = float(cfg.pipeline["tts"].get("line_target_rms_db", -20))
+    allowed = whitelist(cfg)
     total = tl["duration"]
     n_total = int(total * SR) + 1
     pick = Picker(cfg, st.id)
@@ -74,36 +88,25 @@ def render(cfg: Config, st: Story) -> dict:
     for l in tl["lines"]:
         clips.append(Clip(l["start"], _load_stereo(str(st.p("voice", l["file"])))))
 
-    # ---- SFX ----
-    sfx_used = []
+    # ---- SFX (chỉ danh sách cho phép) ----
+    sfx_used, dropped = [], list(tl.get("sfx_dropped") or [])
     for s in tl["sfx"]:
-        f = pick.pick(s["code"])
-        klass = cfg.sfx["codes"][s["code"]].get("class", "accent")
-        g = M["sfx_db_by_class"].get(klass, -10)
-        clips.append(Clip(max(0.0, s["at"]), _load_stereo(str(f)), g))
-        sfx_used.append({"at": s["at"], "code": s["code"], "file": f.name, "gain_db": g})
-
-    # ---- ENV: mỗi đoạn một biến thể, crossfade ở ranh giới ----
-    fade = M["env_fade_s"]
-    beds = []
-    envs = tl["env"]
-    for k, e in enumerate(envs):
-        end = envs[k + 1]["start"] if k + 1 < len(envs) else total
-        if end - e["start"] < 0.5:
+        meta = allowed.get(s["code"])
+        if meta is None:
+            dropped.append({"code": s["code"], "lineno": s.get("lineno"), "why": "không có trong sfx_whitelist"})
             continue
-        f = pick.pick(e["code"])
-        beds.append({"start": max(0.0, e["start"] - fade / 2), "end": min(total, end + fade / 2), "file": str(f), "code": e["code"], "name": f.name})
-
-    # đường mức ENV theo năng lượng (dốc 1 s) và tắt hẳn trong [IM_LẶNG]
-    lv = M["env_db_by_energy"]
-    e_pts: list[tuple[float, float]] = [(0.0, lv["VỪA"])]
-    for x in tl["energy"]:
-        prev = e_pts[-1][1]
-        e_pts += [(max(0.0, x["at"] - 0.5), prev), (x["at"] + 0.5, lv.get(x["level"], lv["VỪA"]))]
-    e_pts.append((total + 1, e_pts[-1][1]))
-    s_pts: list[tuple[float, float]] = [(0.0, 1.0), (total + 1, 1.0)]
-    for s in tl["silences"]:
-        s_pts += [(s["start"] - 0.3, 1.0), (s["start"], 0.0), (s["end"], 0.0), (s["end"] + 0.4, 1.0)]
+        if s["code"] not in cfg.sfx["codes"] or not files(cfg, s["code"]):
+            dropped.append({"code": s["code"], "lineno": s.get("lineno"), "why": "thư viện chưa có âm"})
+            continue
+        f = pick.pick(s["code"])
+        tgt = voice_rms + float(M["sfx_rel_db"]) + float(meta.get("gain_db", 0.0))
+        data = sfx_clip(str(f), tgt, float(M["sfx_peak_db"]), float(M["sfx_highpass_hz"]),
+                        float(meta.get("max_s", M["sfx_max_s"])), float(M["sfx_fade_in_s"]), float(M["sfx_fade_out_s"]))
+        clips.append(Clip(max(0.0, s["at"]), data))
+        sfx_used.append({"at": s["at"], "code": s["code"], "file": f.name, "rms_db": round(tgt, 1),
+                         "dur": round(len(data) / SR, 2)})
+    for d in dropped:
+        log(f"  bỏ SFX '{d['code']}' (dòng {d.get('lineno')}): {d.get('why', 'không có trong sfx_whitelist')}")
 
     # ---- trộn theo khúc ----
     raw = st.p("audio", "mix.f32")
@@ -115,20 +118,6 @@ def render(cfg: Config, st: Story) -> dict:
         for c0 in range(0, n_total, chunk):
             c1 = min(n_total, c0 + chunk)
             buf = np.zeros((c1 - c0, 2), dtype=np.float32)
-            t = (np.arange(c0, c1) / SR).astype(np.float64)
-            # ENV
-            env_gain = (10 ** (_curve(e_pts, t) / 20)) * _curve(s_pts, t)
-            for b in beds:
-                b0, b1 = int(b["start"] * SR), int(b["end"] * SR)
-                lo, hi = max(b0, c0), min(b1, c1)
-                if lo >= hi:
-                    continue
-                seg = _bed(b["file"], hi - lo, lo - b0)
-                n_f = int(fade * SR)
-                pos = np.arange(lo, hi)
-                ramp = np.clip(np.minimum((pos - b0) / max(n_f, 1), (b1 - pos) / max(n_f, 1)), 0, 1).astype(np.float32)
-                buf[lo - c0 : hi - c0] += seg * (ramp * env_gain[lo - c0 : hi - c0])[:, None]
-            # giọng + SFX
             for c in clips:
                 s0 = int(c.start * SR)
                 if s0 >= c1:
@@ -139,13 +128,33 @@ def render(cfg: Config, st: Story) -> dict:
                     buf[lo - c0 : hi - c0] += c.data[lo - s0 : hi - s0] * A.gain(c.gain_db)
             peak = max(peak, float(np.abs(buf).max(initial=0)))
             fh.write(buf.tobytes())
+    if peak <= 0:
+        raw.unlink(missing_ok=True)
+        raise TitiError("Bản trộn im lặng hoàn toàn — kiểm tra voice/lines")
     out = st.p("audio", "mix.wav")
-    log("Chuẩn hóa độ lớn …")
-    meas = A.loudnorm(raw, out, M["master_lufs"], M["master_tp"], raw_f32=(SR, 2))
+    log("Master (độ lợi tĩnh + giới hạn đỉnh thật) …")
+    meas = A.master(raw, out, float(M["master_lufs"]), float(M["master_tp"]), raw_f32=(SR, 2))
+    limited = _limited_pct(raw, meas["gain_db"], float(M["master_tp"]))
     raw.unlink(missing_ok=True)
     pick.save()
-    info = {"duration": total, "pre_peak_db": round(A.db(peak), 2), "input_lufs": meas["input_i"], "beds": beds, "sfx": sfx_used}
+    info = {"duration": total, "pre_peak_db": round(A.db(peak), 2), "input_lufs": meas["input_i"],
+            "master": {**meas, "limited_pct": limited}, "beds": [], "sfx": sfx_used, "sfx_dropped": dropped}
     write_json(st.p("audio", "mix.json"), info)
-    log(f"✔ audio/mix.wav · {total / 60:.1f} phút · {len(beds)} đoạn nền · {len(sfx_used)} SFX")
+    log(f"✔ audio/mix.wav · {total / 60:.1f} phút · {len(sfx_used)} SFX · bỏ {len(dropped)} · "
+        f"{meas['lufs']} LUFS, đỉnh thật {meas['true_peak']} dBTP, bộ giới hạn chạm {limited}% mẫu")
     st.mark("audio", duration=total)
     return info
+
+
+def _limited_pct(raw: Path, gain_db: float, tp: float) -> float:
+    """% mẫu mà bộ giới hạn phải hạ (đỉnh mẫu sau độ lợi tĩnh vượt trần) — để biết master có "ép" giọng không."""
+    x = np.memmap(raw, dtype=np.float32, mode="r")
+    thr = A.gain(tp - 0.2 - gain_db)
+    n = over = 0
+    step = SR * 2 * 30
+    for k in range(0, len(x), step):
+        seg = np.abs(x[k : k + step])
+        over += int((seg > thr).sum())
+        n += len(seg)
+    del x
+    return round(100 * over / max(n, 1), 4)
