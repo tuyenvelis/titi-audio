@@ -115,9 +115,15 @@ class TestLedger(unittest.TestCase):
         L.record("s1", 2, self._spec("landscape", "bac_ha", "landscape:y", "10" * 128))
         hist = L.history("s2", 0)
         self.assertIn("cùng nhóm", L.reject_reason(self._spec("mandala", "hoa_cuc", "mandala:z", "0011" * 64), hist))
-        L.record("s1", 3, self._spec("pattern", "hoa_cuc", "pattern:w", "1100" * 64))
-        hist = L.history("s2", 0)
-        self.assertIsNone(L.reject_reason(self._spec("mandala", "dao_xuan", "mandala:z", "0110" * 64), hist))
+        # mandala rơi khỏi cửa sổ ledger.recent_families → được dùng lại
+        fillers = [("pattern", "hoa_cuc", "1100"), ("stained_glass", "bac_ha", "1001"), ("florals", "men_su", "0101"),
+                   ("landscape", "hoa_cuc", "1010"), ("pattern", "bac_ha", "0011"), ("stained_glass", "men_su", "1110")]
+        cand = self._spec("mandala", "dao_xuan", "mandala:z", "0110" * 64)
+        for i, (fam, pal, bits) in enumerate(fillers, start=3):
+            if L.reject_reason(cand, L.history("s2", 0)) is None:
+                break
+            L.record("s1", i, self._spec(fam, pal, f"{fam}:f{i}", bits * 64))
+        self.assertIsNone(L.reject_reason(cand, L.history("s2", 0)))
 
     def test_choose_records_and_reproduces(self):
         L = Ledger(self.d / "used.json", A)

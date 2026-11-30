@@ -20,7 +20,7 @@ pages:
 ledger:
   path: data/visual/used_art.json
   dhash_max_dist: 34          # dHash 256 bit của nét: khoảng cách Hamming ≤ ngưỡng này với trang đã dùng → loại
-  recent_families: 3          # không trùng họ với N trang gần nhất
+  recent_families: 5          # không trùng họ với N trang gần nhất
   max_tries: 24
 
 color:
