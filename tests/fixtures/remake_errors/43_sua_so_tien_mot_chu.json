@@ -1,0 +1,72 @@
+{
+  "id": "43_sua_so_tien_mot_chu",
+  "error_type": "sửa số tiền 1 chữ không khai (lỗ hổng ngưỡng)",
+  "description": "Dựng câu đổi 五千 → 五万 (1 ký tự) không khai. check_chunk cho lệch không khai tới max(3, 2%) ký tự nên KHÔNG bắt — đúng loại thay đổi nguy hiểm nhất (con số). Lỗ hổng đã biết. (đã sửa kiểm 01/12/2026)",
+  "expected_check": "làm_sạch",
+  "mode": "cứng",
+  "runner": "clean",
+  "input": {
+    "raw_lines": [
+      "周凯说账上少了五千块",
+      "许晴说那是宋佳收的定金"
+    ],
+    "a": 1,
+    "b": 2,
+    "data": {
+      "sentences": [
+        {
+          "raw": [
+            1,
+            1
+          ],
+          "zh": "周凯说：“账上少了五万块。”",
+          "kind": "thoại",
+          "speaker": "周凯",
+          "fixes": []
+        },
+        {
+          "raw": [
+            2,
+            2
+          ],
+          "zh": "许晴说：“那是宋佳收的定金。”",
+          "kind": "thoại",
+          "speaker": "许晴",
+          "fixes": []
+        }
+      ]
+    }
+  },
+  "input_ok": {
+    "raw_lines": [
+      "周凯说账上少了五千块",
+      "许晴说那是宋佳收的定金"
+    ],
+    "a": 1,
+    "b": 2,
+    "data": {
+      "sentences": [
+        {
+          "raw": [
+            1,
+            1
+          ],
+          "zh": "周凯说：“账上少了五千块。”",
+          "kind": "thoại",
+          "speaker": "周凯",
+          "fixes": []
+        },
+        {
+          "raw": [
+            2,
+            2
+          ],
+          "zh": "许晴说：“那是宋佳收的定金。”",
+          "kind": "thoại",
+          "speaker": "许晴",
+          "fixes": []
+        }
+      ]
+    }
+  }
+}

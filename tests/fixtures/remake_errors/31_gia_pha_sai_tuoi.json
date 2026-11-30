@@ -1,0 +1,282 @@
+{
+ "id": "31_gia_pha_sai_tuoi",
+ "error_type": "gia phả sai tuổi",
+ "description": "Má của Hà My (28 tuổi) chỉ 36 tuổi — sinh con năm tám tuổi; cây gia phả vô lý.",
+ "expected_check": "lint:gia_phả",
+ "mode": "cứng",
+ "runner": "g2",
+ "input": {
+  "loc": {
+   "persons": [
+    {
+     "key": "Hà_My",
+     "entity": "E1",
+     "name": "Trần Hà My",
+     "given": "Hà My",
+     "gender": "nữ",
+     "age": 28,
+     "narrator": true,
+     "src": "许晴",
+     "role_short": "kế toán",
+     "role_vn": "kế toán công ty nội thất"
+    },
+    {
+     "key": "Thu",
+     "entity": "E5",
+     "name": "Võ Thị Thu",
+     "given": "Thu",
+     "gender": "nữ",
+     "gender_src": "nam",
+     "age": 49,
+     "src": "舅舅",
+     "role_short": "em của má"
+    },
+    {
+     "key": "Hạnh",
+     "entity": "E6",
+     "name": "Võ Thị Hạnh",
+     "given": "Hạnh",
+     "gender": "nữ",
+     "age": 36,
+     "src": "妈妈"
+    },
+    {
+     "key": "Sơn",
+     "entity": "E7",
+     "name": "Trần Văn Sơn",
+     "given": "Sơn",
+     "gender": "nam",
+     "age": 57,
+     "src": "爸爸"
+    },
+    {
+     "key": "ông_Lộc",
+     "entity": "E8",
+     "name": "Võ Văn Lộc",
+     "given": "Lộc",
+     "gender": "nam",
+     "age": 76,
+     "src": "外公"
+    },
+    {
+     "key": "bà_Năm",
+     "entity": "E9",
+     "name": "Huỳnh Thị Năm",
+     "given": "Năm",
+     "gender": "nữ",
+     "age": 74,
+     "src": "外婆"
+    }
+   ],
+   "family": {
+    "vung": "nam",
+    "goi_bo_me": "ba/má",
+    "goc_nhin": "ngôi thứ nhất:Hà_My",
+    "persons": [
+     {
+      "key": "ông_Lộc",
+      "ho_ten": "Võ Văn Lộc",
+      "gioi": "nam",
+      "tuoi": 76
+     },
+     {
+      "key": "bà_Năm",
+      "ho_ten": "Huỳnh Thị Năm",
+      "gioi": "nữ",
+      "tuoi": 74
+     },
+     {
+      "key": "Hạnh",
+      "ho_ten": "Võ Thị Hạnh",
+      "gioi": "nữ",
+      "tuoi": 36
+     },
+     {
+      "key": "Sơn",
+      "ho_ten": "Trần Văn Sơn",
+      "gioi": "nam",
+      "tuoi": 57
+     },
+     {
+      "key": "Thu",
+      "ho_ten": "Võ Thị Thu",
+      "gioi": "nữ",
+      "tuoi": 49
+     },
+     {
+      "key": "Hà_My",
+      "ho_ten": "Trần Hà My",
+      "gioi": "nữ",
+      "tuoi": 28
+     }
+    ],
+    "parents": [
+     {
+      "con": "Hạnh",
+      "bo": "ông_Lộc",
+      "me": "bà_Năm"
+     },
+     {
+      "con": "Thu",
+      "bo": "ông_Lộc",
+      "me": "bà_Năm"
+     },
+     {
+      "con": "Hà_My",
+      "bo": "Sơn",
+      "me": "Hạnh"
+     }
+    ],
+    "marriages": [
+     {
+      "chong": "ông_Lộc",
+      "vo": "bà_Năm"
+     },
+     {
+      "chong": "Sơn",
+      "vo": "Hạnh"
+     }
+    ],
+    "ties": []
+   }
+  },
+  "script": "[BEAT:1]\n[SCENE:villa_living]\n[DẪN] Tối đó tôi chạy qua nhà dì Thu, kể hết chuyện ở công ty.\n[NỮ:Thu|lạnh_lùng @Hà_My] Mai con đem tờ biên nhận lên phòng giám đốc, có gì dì đi với con.\n"
+ },
+ "input_ok": {
+  "loc": {
+   "persons": [
+    {
+     "key": "Hà_My",
+     "entity": "E1",
+     "name": "Trần Hà My",
+     "given": "Hà My",
+     "gender": "nữ",
+     "age": 28,
+     "narrator": true,
+     "src": "许晴",
+     "role_short": "kế toán",
+     "role_vn": "kế toán công ty nội thất"
+    },
+    {
+     "key": "Thu",
+     "entity": "E5",
+     "name": "Võ Thị Thu",
+     "given": "Thu",
+     "gender": "nữ",
+     "gender_src": "nam",
+     "age": 49,
+     "src": "舅舅",
+     "role_short": "em của má"
+    },
+    {
+     "key": "Hạnh",
+     "entity": "E6",
+     "name": "Võ Thị Hạnh",
+     "given": "Hạnh",
+     "gender": "nữ",
+     "age": 54,
+     "src": "妈妈"
+    },
+    {
+     "key": "Sơn",
+     "entity": "E7",
+     "name": "Trần Văn Sơn",
+     "given": "Sơn",
+     "gender": "nam",
+     "age": 57,
+     "src": "爸爸"
+    },
+    {
+     "key": "ông_Lộc",
+     "entity": "E8",
+     "name": "Võ Văn Lộc",
+     "given": "Lộc",
+     "gender": "nam",
+     "age": 76,
+     "src": "外公"
+    },
+    {
+     "key": "bà_Năm",
+     "entity": "E9",
+     "name": "Huỳnh Thị Năm",
+     "given": "Năm",
+     "gender": "nữ",
+     "age": 74,
+     "src": "外婆"
+    }
+   ],
+   "family": {
+    "vung": "nam",
+    "goi_bo_me": "ba/má",
+    "goc_nhin": "ngôi thứ nhất:Hà_My",
+    "persons": [
+     {
+      "key": "ông_Lộc",
+      "ho_ten": "Võ Văn Lộc",
+      "gioi": "nam",
+      "tuoi": 76
+     },
+     {
+      "key": "bà_Năm",
+      "ho_ten": "Huỳnh Thị Năm",
+      "gioi": "nữ",
+      "tuoi": 74
+     },
+     {
+      "key": "Hạnh",
+      "ho_ten": "Võ Thị Hạnh",
+      "gioi": "nữ",
+      "tuoi": 54
+     },
+     {
+      "key": "Sơn",
+      "ho_ten": "Trần Văn Sơn",
+      "gioi": "nam",
+      "tuoi": 57
+     },
+     {
+      "key": "Thu",
+      "ho_ten": "Võ Thị Thu",
+      "gioi": "nữ",
+      "tuoi": 49
+     },
+     {
+      "key": "Hà_My",
+      "ho_ten": "Trần Hà My",
+      "gioi": "nữ",
+      "tuoi": 28
+     }
+    ],
+    "parents": [
+     {
+      "con": "Hạnh",
+      "bo": "ông_Lộc",
+      "me": "bà_Năm"
+     },
+     {
+      "con": "Thu",
+      "bo": "ông_Lộc",
+      "me": "bà_Năm"
+     },
+     {
+      "con": "Hà_My",
+      "bo": "Sơn",
+      "me": "Hạnh"
+     }
+    ],
+    "marriages": [
+     {
+      "chong": "ông_Lộc",
+      "vo": "bà_Năm"
+     },
+     {
+      "chong": "Sơn",
+      "vo": "Hạnh"
+     }
+    ],
+    "ties": []
+   }
+  },
+  "script": "[BEAT:1]\n[SCENE:villa_living]\n[DẪN] Tối đó tôi chạy qua nhà dì Thu, kể hết chuyện ở công ty.\n[NỮ:Thu|lạnh_lùng @Hà_My] Mai con đem tờ biên nhận lên phòng giám đốc, có gì dì đi với con.\n"
+ }
+}

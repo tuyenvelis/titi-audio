@@ -1,0 +1,464 @@
+# Bối cảnh Việt Nam để chuyển thể truyện đô thị Trung Quốc (công sở, hào môn, trọng sinh báo thù).
+# Mỗi cơ chế pháp lý: chữ Trung kích hoạt (zh) → tên VN (vn) → cách vận hành thật (rule)
+# → các mô tả sai phải cấm (must_not) → căn cứ (law) → nguồn (source) → verified.
+# verified: true  = căn cứ chính đã đối chiếu qua nguồn tra cứu ngày 2026-11-30 (chủ yếu trang luật/công ty luật,
+#                   chưa đọc nguyên văn công báo cho mọi điều); số điều nào chưa đối chiếu được ghi rõ trong note.
+# verified: false = có phần chưa xác nhận; xem note. Không bịa số điều.
+# Lưu ý chung: BLHS 2015 (sđ 2017, 2025), BLTTHS 2015 (sđ 2025), Luật Tố cáo (sđ 2025) đã có sửa đổi;
+# truyện chỉ cần đúng tinh thần cơ chế, không trích số điều trong lời thoại trừ khi nhân vật là luật sư/công an.
+checked: "2026-11-30"
+
+mechanisms:
+  hop_dong_lao_dong:
+    zh: [劳动合同, 辞职, 辞职信, 离职, 提离职, 裁员, 开除, 炒鱿鱼, 解雇, 试用期, 赔偿N+1, 违约金]
+    vn: "Hợp đồng lao động và chấm dứt hợp đồng"
+    rule: "Người lao động được nghỉ không cần lý do nhưng phải báo trước: ít nhất 45 ngày (HĐ không xác định thời hạn), 30 ngày (HĐ 12–36 tháng), 3 ngày làm việc (HĐ dưới 12 tháng); có 7 trường hợp được nghỉ ngay không cần báo trước. Công ty chỉ được đơn phương chấm dứt theo các căn cứ luật định và cũng phải báo trước theo cùng mốc; báo trước thiếu là chấm dứt trái luật, phải bồi thường."
+    must_not:
+      - "nhân viên xin nghỉ là bị giữ người, không cho đi, bắt làm tiếp vô thời hạn"
+      - "công ty đuổi việc ngay trong ngày vì sếp không vừa mắt mà không có căn cứ hay bồi thường"
+      - "nhân viên nghỉ việc phải nộp 'phí vi phạm' hàng trăm triệu do công ty tự đặt"
+      - "công ty giữ bằng gốc, giấy tờ tùy thân của nhân viên để ép ở lại"
+    law: "Bộ luật Lao động 2019 (45/2019/QH14), Điều 35 (NLĐ đơn phương chấm dứt), Điều 36 (NSDLĐ đơn phương chấm dứt)"
+    source: "https://luatvietnam.vn/lao-dong-tien-luong/quyen-don-phuong-cham-dut-hop-dong-cua-nguoi-lao-dong-562-27314-article.html"
+    verified: true
+    note: "Mốc 45/30 ngày tính theo ngày lịch; 3 ngày tính theo ngày làm việc. Điều cấm giữ giấy tờ gốc (Điều 17) chưa đối chiếu nguồn trong lượt này."
+
+  thoa_thuan_khong_canh_tranh:
+    zh: [竞业协议, 竞业限制, 竞业禁止, 竞业补偿, 跳槽到竞争对手, 违反竞业]
+    vn: "Thỏa thuận bảo vệ bí mật kinh doanh (kiểu cam kết không làm cho đối thủ)"
+    rule: "Luật VN không có chế định 'cấm cạnh tranh' riêng; khi công việc liên quan bí mật kinh doanh/công nghệ, hai bên được thỏa thuận bằng văn bản về nội dung, thời hạn, phương thức bảo vệ, quyền lợi và bồi thường khi vi phạm. Nhiều công ty ghi thêm điều khoản không làm cho đối thủ trong một thời gian, nhưng hiệu lực của điều khoản này còn tranh cãi vì đụng quyền tự do lựa chọn việc làm; muốn đòi bồi thường phải chứng minh vi phạm và thiệt hại, nếu không tự thỏa thuận được thì phải kiện ra tòa."
+    must_not:
+      - "công ty tự ra lệnh cấm người cũ đi làm ở bất cứ đâu trong ngành"
+      - "công ty tự phạt và tự trừ tiền trong tài khoản ngân hàng của người cũ"
+      - "vi phạm cam kết là đi tù ngay"
+      - "công ty được trả 'trợ cấp cạnh tranh' hằng tháng như luật bắt buộc (đó là luật Trung Quốc, VN không quy định)"
+    law: "Bộ luật Lao động 2019, Điều 21 khoản 2; Thông tư 10/2020/TT-BLĐTBXH, Điều 4"
+    source: "https://thuvienphapluat.vn/lao-dong-tien-luong/co-duoc-lam-cho-cong-ty-doi-thu-sau-khi-nghi-viec-hay-khong-17687.html"
+    verified: true
+    note: "Điều 4 TT10 quy định nội dung chính của thỏa thuận (thời hạn, phương thức, quyền–nghĩa vụ, xử lý vi phạm) và quyền đòi bồi thường theo thỏa thuận; KHÔNG trực tiếp quy định cấm làm cho đối thủ. Tranh luận về hiệu lực: https://lsvn.vn/thoa-thuan-khong-canh-tranh-va-bao-mat-thong-tin-giua-doanh-nghiep-va-nguoi-lao-dong-kinh-nghiem-cua-phap-my-va-de-xuat-cho-viet-nam-1716476020-a143933.html"
+
+  bi_mat_kinh_doanh:
+    zh: [商业机密, 泄密, 出卖公司机密, 窃取商业机密, 核心技术, 客户资料]
+    vn: "Bí mật kinh doanh, bí mật công nghệ"
+    rule: "Tiết lộ bí mật kinh doanh, bí mật công nghệ xâm phạm quyền sở hữu trí tuệ của công ty là một căn cứ để kỷ luật sa thải (khi gây thiệt hại nghiêm trọng hoặc đe dọa gây thiệt hại đặc biệt nghiêm trọng); đòi bồi thường dân sự thì qua thỏa thuận hoặc tòa án. Công ty phải có chứng cứ và làm đúng thủ tục kỷ luật."
+    must_not:
+      - "sếp tự lục điện thoại, máy tính cá nhân của nhân viên rồi tuyên án"
+      - "công ty tự giam nhân viên trong phòng họp để tra hỏi"
+      - "chỉ cần nghi ngờ là đuổi việc, không cần họp kỷ luật"
+    law: "Bộ luật Lao động 2019, Điều 21 khoản 2, Điều 125 khoản 2"
+    source: "https://luatvietnam.vn/lao-dong-tien-luong/dieu-125-bo-luat-lao-dong-562-99376-article.html"
+    verified: true
+
+  boi_thuong_thiet_hai:
+    zh: [赔偿公司损失, 索赔, 天价赔偿, 让你赔得倾家荡产, 扣工资赔偿, 违约赔偿]
+    vn: "Bồi thường thiệt hại (lao động và dân sự)"
+    rule: "Nhân viên làm hư hỏng tài sản do sơ suất, thiệt hại không nghiêm trọng dưới 10 tháng lương tối thiểu vùng thì bồi thường tối đa 3 tháng lương, khấu trừ dần hằng tháng (không quá 30% lương thực trả sau thuế, bảo hiểm). Công ty không được phạt tiền hay cắt lương thay cho kỷ luật. Khoản bồi thường lớn ngoài hợp đồng lao động (dân sự) thì phải thương lượng hoặc khởi kiện ra tòa; chỉ tòa án tuyên buộc bồi thường và cơ quan thi hành án mới cưỡng chế."
+    must_not:
+      - "công ty tự tuyên nhân viên phải bồi thường 'nhiều tỷ' rồi tự khấu trừ, tự tịch thu tài sản"
+      - "sếp tự phạt tiền đi muộn, cắt nửa tháng lương"
+      - "công ty ép ký giấy nhận nợ dưới đe dọa là có giá trị ngay"
+    law: "Bộ luật Lao động 2019, Điều 129 (bồi thường), Điều 102 (khấu trừ lương), Điều 127 (cấm phạt tiền, cắt lương thay kỷ luật)"
+    source: "https://thuvienphapluat.vn/lao-dong-tien-luong/doanh-nghiep-co-duoc-phat-tien-nhan-vien-khong-63945.html"
+    verified: true
+    note: "Mức trần 30% khi khấu trừ lấy từ bài tư vấn; nguyên văn Điều 102 chưa đọc trực tiếp."
+
+  sa_thai_ky_luat:
+    zh: [开除, 当场开除, 被辞退, 处分, 记大过, 滚出公司]
+    vn: "Kỷ luật sa thải"
+    rule: "Sa thải chỉ áp dụng cho các lỗi luật liệt kê: trộm cắp, tham ô, đánh bạc, cố ý gây thương tích, dùng ma túy tại nơi làm việc; tiết lộ bí mật kinh doanh gây thiệt hại nghiêm trọng; quấy rối tình dục tại nơi làm việc; tái phạm khi đang bị kỷ luật kéo dài nâng lương/cách chức; tự ý bỏ việc 5 ngày cộng dồn trong 30 ngày hoặc 20 ngày cộng dồn trong 365 ngày không lý do chính đáng. Công ty phải chứng minh lỗi, họp xử lý kỷ luật có mặt người lao động và tổ chức đại diện, lập biên bản."
+    must_not:
+      - "sếp hét 'cút' là xong việc sa thải, không biên bản, không họp"
+      - "sa thải người đang nghỉ thai sản, ốm đau, đang nuôi con dưới 12 tháng như chuyện bình thường"
+      - "sa thải vì từ chối đi nhậu, từ chối làm người yêu sếp"
+    law: "Bộ luật Lao động 2019, Điều 125 (các trường hợp sa thải), Điều 122 (nguyên tắc, trình tự kỷ luật)"
+    source: "https://luatvietnam.vn/lao-dong-tien-luong/dieu-125-bo-luat-lao-dong-562-99376-article.html"
+    verified: true
+    note: "Chi tiết trình tự Điều 122 lấy từ bài tư vấn thuvienphapluat (https://thuvienphapluat.vn/lao-dong-tien-luong/can-luu-y-gi-de-sa-thai-nguoi-lao-dong-dung-luat-16404.html); nhóm không được kỷ luật (thai sản, ốm đau...) thuộc Điều 122 khoản 4 — chưa đọc nguyên văn."
+
+  phong_toa_tai_khoan:
+    zh: [冻结账户, 冻结银行卡, 冻结资产, 查封, 封了他的卡, 让银行冻结]
+    vn: "Phong tỏa tài khoản, kê biên tài sản"
+    rule: "Chỉ cơ quan nhà nước có thẩm quyền mới được yêu cầu phong tỏa: cơ quan điều tra/viện kiểm sát/tòa án trong vụ án hình sự (người bị buộc tội về tội có phạt tiền, tịch thu tài sản hoặc để bảo đảm bồi thường), tòa án qua biện pháp khẩn cấp tạm thời trong vụ dân sự, chấp hành viên thi hành án dân sự. Ngân hàng không được tự ý phong tỏa tiền gửi trừ khi cơ quan có thẩm quyền yêu cầu hoặc khách hàng đồng ý."
+    must_not:
+      - "công ty, sếp, nhà chồng gọi một cuộc điện thoại là ngân hàng khóa thẻ của nhân vật"
+      - "tổng tài 'đóng băng toàn bộ thẻ' của con/vợ chỉ bằng một câu (chỉ được làm với thẻ phụ/thẻ chính họ là chủ tài khoản)"
+      - "công an phong tỏa tài khoản khi chưa có vụ án, chỉ vì bị đơn tố cáo"
+    law: "Bộ luật Tố tụng hình sự 2015 (sđ 2025), Điều 129; Luật Các tổ chức tín dụng 2024 (32/2024/QH15) – nguyên tắc không tự ý phong tỏa; Luật Thi hành án dân sự (2008 sđ 2014 Điều 67; đã có Luật THADS 106/2025/QH15 – số điều mới chưa đối chiếu)"
+    source: "https://luatminhkhue.vn/quy-dinh-ve-phong-toa-tai-khoan-trong-vu-an-hinh-su.aspx"
+    verified: false
+    note: "Thẩm quyền theo BLTTHS Điều 129 đã đối chiếu; số điều trong Luật TCTD 2024 và Luật THADS 2025 mới chưa xác nhận. Nguồn phụ: https://thuvienphapluat.vn/van-ban/Tien-te-Ngan-hang/Luat-Cac-to-chuc-tin-dung-32-2024-QH15-577203.aspx"
+
+  to_giac_toi_pham:
+    zh: [报警, 举报, 实名举报, 去公安局, 报案, 纪委, 举报信]
+    vn: "Tố giác tội phạm (công an) và tố cáo vi phạm (cơ quan nhà nước)"
+    rule: "Thấy dấu hiệu tội phạm thì tố giác bằng lời hoặc văn bản tới cơ quan công an/viện kiểm sát; cơ quan điều tra kiểm tra, xác minh, thường trong 20 ngày (có thể gia hạn) rồi mới quyết định khởi tố hay không. Tố cáo hành vi sai phạm của cán bộ, công chức khi thi hành công vụ hoặc vi phạm quản lý nhà nước theo Luật Tố cáo, gửi người đứng đầu cơ quan quản lý họ; tố giác sai sự thật có chủ đích thì người tố giác chịu trách nhiệm."
+    must_not:
+      - "gọi công an là ngay hôm sau kẻ xấu bị bắt, ra tòa, tuyên án"
+      - "công an bắt người chỉ vì nghe một đoạn ghi âm qua điện thoại"
+      - "báo cáo lên 'ủy ban kỷ luật' (纪委) như ở Trung Quốc; VN là thanh tra, ủy ban kiểm tra Đảng hoặc cơ quan quản lý cán bộ"
+    law: "Bộ luật Tố tụng hình sự 2015, Điều 144; Luật Tố cáo 2018 (25/2018/QH14, sđ 2020, 2025), Điều 2, Điều 4 khoản 2"
+    source: "https://thuvienphapluat.vn/hoi-dap-phap-luat/quy-dinh-cua-phap-luat-ve-to-giac-toi-pham-292895.html"
+    verified: true
+    note: "Luật Tố cáo: https://thuvienphapluat.vn/van-ban/Bo-may-hanh-chinh/Luat-To-cao-336713.aspx — Điều 4 khoản 2 giao tố giác tội phạm cho pháp luật tố tụng hình sự."
+
+  lua_dao_chiem_doat:
+    zh: [诈骗, 骗钱, 骗婚, 骗保, 金融诈骗, 骗子]
+    vn: "Lừa đảo chiếm đoạt tài sản"
+    rule: "Dùng thủ đoạn gian dối để người khác tự giao tài sản; chiếm đoạt từ 2 triệu đồng trở lên (hoặc dưới mức đó nhưng có tiền án/tiền sự theo luật định) là có thể bị truy cứu hình sự, khung cao nhất đến tù chung thân. Phải có công an điều tra, viện kiểm sát truy tố, tòa xét xử."
+    must_not:
+      - "nạn nhân tự 'bắt giam' kẻ lừa đảo trong nhà"
+      - "vay rồi chưa trả đúng hạn là lừa đảo (vay hợp pháp rồi mất khả năng trả là tranh chấp dân sự)"
+    law: "Bộ luật Hình sự 2015 (sđ 2017), Điều 174"
+    source: "https://thuvienphapluat.vn/banan/tin-tuc/phan-biet-lua-dao-chiem-doat-tai-san-va-lam-dung-tin-nhiem-chiem-doat-tai-san-7384.html"
+    verified: true
+
+  lam_dung_tin_nhiem:
+    zh: [挪用公款, 侵占公司财产, 卷款跑路, 贪污公司的钱, 私吞, 做假账套现]
+    vn: "Lạm dụng tín nhiệm chiếm đoạt tài sản / tham ô (nhân viên chiếm tiền công ty)"
+    rule: "Nhận tài sản hợp pháp (qua hợp đồng vay, mượn, thuê, giao quản lý) rồi mới nảy ý chiếm đoạt, bỏ trốn hoặc dùng vào việc bất hợp pháp: tội lạm dụng tín nhiệm, ngưỡng từ 4 triệu đồng. Người có chức vụ chiếm tài sản mình quản lý có thể là tội tham ô; doanh nghiệp tư nhân cũng có thể bị áp tội tham ô sau sửa đổi 2017. Công ty phát hiện thì kỷ luật nội bộ và tố giác cho công an, không tự xử."
+    must_not:
+      - "công ty tự lập 'tòa án nội bộ' kết án nhân viên"
+      - "kế toán ăn cắp tiền rồi công ty tự đến nhà xiết đồ"
+    law: "Bộ luật Hình sự 2015 (sđ 2017), Điều 175 (lạm dụng tín nhiệm); Điều 353 (tham ô) — chưa đối chiếu"
+    source: "https://tapchitoaan.vn/bai-viet/nghien-cuu/mot-so-van-de-ve-toi-lam-dung-tin-nhiem-chiem-doat-tai-san-theo-quy-dinh-cua-phap-luat-hinh-su"
+    verified: false
+    note: "Điều 175 và ngưỡng 4 triệu đã đối chiếu (nguồn thứ cấp). Điều 353 tham ô và việc áp dụng cho khu vực ngoài nhà nước chưa tra cứu trong lượt này."
+
+  lam_gia_tai_lieu:
+    zh: [伪造公章, 伪造合同, 伪造签名, 假账, 做假账, 伪造证据, 伪造文件]
+    vn: "Làm giả con dấu, tài liệu; sử dụng con dấu, tài liệu giả"
+    rule: "Làm giả hoặc dùng con dấu, tài liệu, giấy tờ giả của cơ quan, tổ chức để lừa dối là tội hình sự (3 khung, từ phạt tiền đến phạt tù). Phát hiện chứng từ giả thì giao công an; giám định chữ ký, con dấu do cơ quan giám định thực hiện, không phải 'nhìn là biết'."
+    must_not:
+      - "nhân vật chính tự 'giám định' chữ ký trong buổi họp và tuyên bố pháp lý"
+      - "con dấu giả bị lộ là xong vụ ngay trong cảnh, không cần điều tra"
+    law: "Bộ luật Hình sự 2015 (sđ 2017), Điều 341"
+    source: "https://luatvietnam.vn/linh-vuc-khac/dieu-341-bo-luat-hinh-su-2015-883-99369-article.html"
+    verified: true
+    note: "Mức phạt tiền chi tiết mỗi khung chưa đối chiếu; sai phạm kế toán (sổ sách khống) có tội riêng trong BLHS — chưa tra số điều."
+
+  cho_vay_va_doi_no:
+    zh: [高利贷, 讨债, 催收, 暴力催收, 欠债, 还钱, 利滚利, 借条]
+    vn: "Cho vay, đòi nợ, lãi suất"
+    rule: "Lãi suất cho vay giữa cá nhân không quá 20%/năm; cho vay gấp 5 lần mức đó trở lên và thu lợi bất chính từ 30 triệu (hoặc đã bị xử phạt hành chính) là tội cho vay lãi nặng. Từ 01/01/2021 dịch vụ đòi nợ thuê bị cấm kinh doanh; chủ nợ chỉ được nhắc, thương lượng, hoặc kiện ra tòa. Đe dọa để lấy tiền là cưỡng đoạt tài sản; giữ người là bắt giữ người trái pháp luật; bêu riếu, xúc phạm có thể là làm nhục người khác."
+    must_not:
+      - "'công ty đòi nợ' hợp pháp mặc vest đến nhà"
+      - "chủ nợ hợp pháp được tạt sơn, xiết nhà, bắt người trừ nợ"
+      - "giấy vay lãi 'một ngày 5 nghìn một triệu' được tòa công nhận đầy đủ"
+    law: "Bộ luật Dân sự 2015, Điều 468; Bộ luật Hình sự 2015, Điều 201, 170, 157, 155; Luật Đầu tư 2020, Điều 6 khoản 1 điểm h"
+    source: "https://tapchitoaan.vn/index.php/tu-ngay-1-1-2021-cam-kinh-doanh-dich-vu-doi-no"
+    verified: true
+    note: "Nguồn lãi suất: https://thuvienphapluat.vn/hoi-dap-phap-luat/the-nao-la-cho-vay-nang-lai-114148.html ; nguồn tội danh đòi nợ: https://lsvn.vn/di-doi-no-trai-luat-moi-noi-xu-mot-kieu-1700973518-a138034.html"
+
+  vay_ngan_hang_tieu_dung:
+    zh: [贷款, 房贷, 车贷, 信用卡, 网贷, 征信, 上征信黑名单, 担保]
+    vn: "Vay ngân hàng, công ty tài chính, nợ xấu CIC"
+    rule: "Vay ngân hàng/công ty tài chính phải có hồ sơ, thẩm định thu nhập, thường cần tài sản bảo đảm với khoản lớn; trễ hạn thì bị chuyển nhóm nợ và ghi vào lịch sử tín dụng (CIC), khó vay tiếp. Trần 20%/năm của Bộ luật Dân sự không áp máy móc cho tổ chức tín dụng (theo luật chuyên ngành). Người đứng ra bảo lãnh phải ký giấy tờ bảo lãnh mới phải trả thay."
+    must_not:
+      - "giám đốc ngân hàng giải ngân vài chục tỷ trong một buổi chiều vì quen biết"
+      - "người thân bị bắt trả nợ thay dù không ký bảo lãnh"
+      - "'danh sách đen tín dụng' khiến nhân vật không được đi tàu, máy bay (đó là cơ chế 失信被执行人 của Trung Quốc)"
+    law: "Bộ luật Dân sự 2015, Điều 468 (trần lãi, trừ luật khác quy định); Luật Các tổ chức tín dụng 2024 (32/2024/QH15)"
+    source: "https://thuvienphapluat.vn/banan/tin-tuc/ca-nhan-duoc-cho-vay-voi-muc-lai-suat-bao-nhieu-7442"
+    verified: false
+    note: "Nguyên tắc trần 20% và ngoại lệ 'luật khác' đã đối chiếu; quy trình CIC, phân nhóm nợ chưa tra văn bản cụ thể (mô tả chung)."
+
+  phi_bang_quyen:
+    zh: [全行业封杀, 封杀, 让你在这个行业混不下去, 拉黑, 业内黑名单, 雪藏]
+    vn: "Bị 'cấm cửa' trong ngành (chỉ là tiếng xấu, không phải chế tài pháp lý)"
+    rule: "VN không có cơ chế pháp lý nào cho một doanh nghiệp lập danh sách đen buộc cả ngành không tuyển một người. Nên miêu tả như lời đồn, mất uy tín, các sếp quen nhau 'dặn' nhau; nếu loan tin sai sự thật để hạ uy tín thì nạn nhân có thể yêu cầu cải chính, bồi thường hoặc tố giác tội vu khống."
+    must_not:
+      - "'lệnh phong sát' có hiệu lực như văn bản pháp luật"
+      - "một chủ tịch tập đoàn ra lệnh là tất cả công ty trong nước từ chối nhân vật"
+    law: "Không có quy định; hệ quả pháp lý khi tung tin sai: Bộ luật Dân sự 2015 Điều 34, Bộ luật Hình sự Điều 156"
+    source: "https://thuvienphapluat.vn/hoi-dap-phap-luat/truy-cuu-trach-nhiem-hinh-su-toi-vu-khong-khi-nao-312670.html"
+    verified: false
+    note: "Việc 'không có cơ chế danh sách đen ngành' là nhận định (không tìm thấy quy định nào), không phải điều luật được xác nhận."
+
+  boi_nho_danh_du:
+    zh: [造谣, 诽谤, 抹黑, 网暴, 发帖曝光, 泼脏水, 名誉]
+    vn: "Bôi nhọ, vu khống, xâm phạm danh dự"
+    rule: "Danh dự, nhân phẩm, uy tín cá nhân được bảo vệ: người bị tung tin sai có quyền yêu cầu gỡ, xin lỗi, cải chính công khai, bồi thường (khởi kiện dân sự). Bịa đặt hoặc loan truyền điều biết rõ là sai để xúc phạm hoặc gây thiệt hại là tội vu khống (phạt tiền 10–50 triệu, cải tạo không giam giữ đến 2 năm hoặc tù 3 tháng–1 năm; dùng mạng xã hội là tình tiết nặng hơn). Nếu thông tin đúng sự thật thì không phải vu khống."
+    must_not:
+      - "đăng sự thật có bằng chứng về kẻ xấu cũng bị kết tội vu khống"
+      - "người bị bôi nhọ tự 'phạt' người kia mà không qua tòa"
+    law: "Bộ luật Dân sự 2015, Điều 34, Điều 592; Bộ luật Hình sự 2015, Điều 156"
+    source: "https://thuvienphapluat.vn/hoi-dap-phap-luat/truy-cuu-trach-nhiem-hinh-su-toi-vu-khong-khi-nao-312670.html"
+    verified: true
+    note: "Nguồn phụ: https://www.recordinglaw.com/vi/world-laws/world-defamation-laws/vietnam-defamation-laws/"
+
+  thua_ke:
+    zh: [遗产, 遗嘱, 继承权, 分家产, 争家产, 私生子继承]
+    vn: "Thừa kế"
+    rule: "Có di chúc hợp pháp thì chia theo di chúc; không có thì chia đều cho hàng thừa kế thứ nhất: vợ/chồng, cha mẹ đẻ, cha mẹ nuôi, con đẻ, con nuôi của người chết (con ngoài giá thú cũng là con đẻ). Dù di chúc không cho, con chưa thành niên, cha, mẹ, vợ, chồng, con đã thành niên mất khả năng lao động vẫn được hưởng ít nhất 2/3 suất chia theo pháp luật. Tranh chấp thì công chứng thỏa thuận phân chia hoặc kiện ra tòa."
+    must_not:
+      - "con trưởng nam tự động hưởng hết theo 'gia quy'"
+      - "luật sư gia đình đọc di chúc là tài sản sang tên ngay trong ngày"
+      - "con dâu, con rể đương nhiên được chia như con ruột"
+    law: "Bộ luật Dân sự 2015, Điều 651 (hàng thừa kế), Điều 644 (người thừa kế không phụ thuộc nội dung di chúc)"
+    source: "https://thuvienphapluat.vn/hoi-dap-phap-luat/hang-thua-ke-thu-nhat-la-gi-232922.html"
+    verified: true
+
+  ket_hon_ly_hon:
+    zh: [结婚证, 领证, 离婚, 离婚协议, 净身出户, 夫妻共同财产, 婚前协议, 抚养权]
+    vn: "Kết hôn, ly hôn, tài sản vợ chồng"
+    rule: "Hôn nhân chỉ có giá trị khi đăng ký kết hôn tại UBND cấp xã. Tài sản tạo ra trong thời kỳ hôn nhân về nguyên tắc là tài sản chung, ly hôn chia đôi có xét công sức đóng góp, lỗi của mỗi bên; tài sản riêng phải chứng minh. Ly hôn thuận tình hay đơn phương đều phải qua tòa án; con dưới 36 tháng tuổi thường giao cho mẹ."
+    must_not:
+      - "ký 'thỏa thuận ly hôn' ở nhà là đã ly hôn, không cần tòa"
+      - "'ra đi tay trắng' bị ép buộc theo hợp đồng hôn nhân có hiệu lực tuyệt đối"
+      - "ly hôn xong trong một ngày"
+    law: "Luật Hôn nhân và gia đình 2014 (52/2014/QH13), Điều 33 (tài sản chung), Điều 51 (quyền yêu cầu ly hôn), Điều 59 (nguyên tắc giải quyết tài sản khi ly hôn)"
+    source: "https://moj.gov.vn/vbpq/Lists/Vn%20bn%20php%20lut/Attachments/29058/VanBanGoc_52.2014.QH13.pdf"
+    verified: false
+    note: "Tên các Điều 33, 51, 59 đã đối chiếu mục lục văn bản gốc; chi tiết 'con dưới 36 tháng giao mẹ' (Điều 81) và 'đăng ký kết hôn' (Điều 9) chưa đọc nguyên văn trong lượt này."
+
+  ngoai_tinh:
+    zh: [出轨, 小三, 婚外情, 重婚, 包养, 捉奸]
+    vn: "Ngoại tình, vi phạm chế độ một vợ một chồng"
+    rule: "Ngoại tình chủ yếu là căn cứ ly hôn, tính lỗi khi chia tài sản và có thể bị xử phạt hành chính. Chỉ bị truy cứu hình sự khi kết hôn hoặc chung sống như vợ chồng với người đang có vợ/chồng (công khai, coi nhau như vợ chồng) và gây hậu quả nghiêm trọng như làm tan vỡ hôn nhân, hoặc đã bị xử phạt hành chính mà còn vi phạm."
+    must_not:
+      - "'bắt gian tại giường' rồi công an bắt bỏ tù ngay"
+      - "vợ cả được đánh ghen, cắt tóc, lột đồ 'tiểu tam' mà không phạm luật"
+    law: "Bộ luật Hình sự 2015 (sđ 2017), Điều 182; Luật Hôn nhân và gia đình 2014"
+    source: "https://thuvienphapluat.vn/hoi-dap-phap-luat/ngoai-tinh-co-the-di-tu-nhieu-nhat-bao-nhieu-nam-138050535.html"
+    verified: true
+    note: "Ngưỡng 'nghiêm trọng' còn tranh luận giữa các nguồn (https://lsvn.vn/ban-ve-toi-vi-pham-che-do-mot-vo-mot-chong-quy-dinh-tai-dieu-182-blhs-nam-20151652198301-a118595.html)."
+
+  bao_hanh_gia_dinh:
+    zh: [家暴, 打老婆, 虐待, 婆婆虐待, 冷暴力]
+    vn: "Bạo lực gia đình"
+    rule: "Nạn nhân hoặc người biết chuyện báo công an xã, UBND xã, tổ dân phố; Chủ tịch UBND cấp xã hoặc tòa án có thể ra quyết định cấm người gây bạo lực tiếp xúc với nạn nhân, công an xã giám sát. Hành vi gây thương tích, hành hạ nghiêm trọng thì xử lý hình sự."
+    must_not:
+      - "'chuyện nhà người ta' nên công an không được can thiệp"
+      - "nạn nhân phải có sự đồng ý của nhà chồng mới được đi báo"
+    law: "Luật Phòng, chống bạo lực gia đình 2022 (13/2022/QH15), Điều 25–26 (cấm tiếp xúc); Nghị định 76/2023/NĐ-CP"
+    source: "https://luatvietnam.vn/hon-nhan-gia-dinh/luat-phong-chong-bao-luc-gia-dinh-so-13-2022-qh15-238397-d1.html"
+    verified: false
+    note: "Thẩm quyền cấm tiếp xúc (Chủ tịch UBND xã, tòa án) đã xác nhận qua nguồn thứ cấp; số điều 25–26 chỉ từ một bài phân tích; tội danh hình sự liên quan chưa tra số điều."
+
+  vien_phi:
+    zh: [医药费, 住院押金, 交不起医药费, 手术费, 医保, 急诊, 不交钱不给治]
+    vn: "Viện phí, tạm ứng, bảo hiểm y tế"
+    rule: "Bệnh viện bị cấm từ chối hoặc cố ý chậm cấp cứu (trừ các trường hợp luật cho phép), kể cả khi chưa đóng tiền. Ngoài cấp cứu, bệnh viện thường yêu cầu tạm ứng viện phí khi nhập viện; có thẻ BHYT thì quỹ trả phần lớn chi phí trong danh mục, người bệnh đồng chi trả phần còn lại và phần ngoài danh mục, dịch vụ theo yêu cầu."
+    must_not:
+      - "bệnh viện để bệnh nhân cấp cứu nằm chờ vì chưa nộp đủ tiền"
+      - "phải nộp ngay 'tiền cọc' vài trăm triệu ở phòng cấp cứu"
+      - "bác sĩ trưởng khoa nhận phong bì mới mổ như chuyện được phép"
+    law: "Luật Khám bệnh, chữa bệnh 2023 (15/2023/QH15), Điều 7 khoản 2, Điều 40"
+    source: "https://luatminhkhue.vn/hanh-vi-bi-nghiem-cam-trong-kham-chua-benh-tu-ngay-01-01-2024.aspx"
+    verified: false
+    note: "Cấm từ chối cấp cứu đã đối chiếu. Thủ tục tạm ứng viện phí và tỷ lệ đồng chi trả BHYT chưa tra văn bản (mô tả chung)."
+
+  cong_chung_hop_dong:
+    zh: [公证, 过户, 签合同, 房产过户, 赠与]
+    vn: "Công chứng, chứng thực hợp đồng"
+    rule: "Hợp đồng chuyển nhượng, tặng cho, thế chấp quyền sử dụng đất và nhà ở phải công chứng (văn phòng công chứng/phòng công chứng) hoặc chứng thực (UBND xã), trừ khi một bên là tổ chức kinh doanh bất động sản. Công chứng viên kiểm tra giấy tờ, năng lực hành vi và ý chí các bên; ký xong vẫn phải làm thủ tục đăng ký biến động tại văn phòng đăng ký đất đai mới sang tên."
+    must_not:
+      - "ký giấy tay trong quán cà phê là nhà đã đổi chủ"
+      - "người bị ép buộc, say xỉn, mất trí ký trước công chứng viên vẫn hợp lệ"
+    law: "Luật Đất đai 2024 (31/2024/QH15), Điều 27 khoản 3"
+    source: "https://luatvietnam.vn/dat-dai-nha-o/hop-dong-chuyen-nhuong-khong-cong-chung-van-duoc-cong-nhan-567-100934-article.html"
+    verified: true
+    note: "Ngoại lệ đã thực hiện 2/3 nghĩa vụ thì tòa có thể công nhận (BLDS 2015 – số điều chưa đối chiếu). Luật Công chứng 2024 chưa tra."
+
+  mua_ban_nha_dat:
+    zh: [房产证, 买房, 别墅, 学区房, 首付, 产权, 写名字, 加名]
+    vn: "Mua bán nhà đất, sổ hồng/sổ đỏ"
+    rule: "Quyền sở hữu thể hiện trên Giấy chứng nhận quyền sử dụng đất, quyền sở hữu nhà ở (quen gọi sổ đỏ/sổ hồng). Mua bán: đặt cọc → ký hợp đồng công chứng → nộp thuế, phí → đăng ký sang tên (thường vài tuần). 'Thêm tên' vợ/chồng hay con vào sổ cũng phải qua hợp đồng tặng cho/thỏa thuận công chứng và đăng ký."
+    must_not:
+      - "trả tiền xong trong một ngày là cầm sổ mang tên mình"
+      - "đất ở thành phố là 'quyền sở hữu 70 năm' như Trung Quốc (VN: đất ở thường lâu dài; chung cư có thời hạn sở hữu riêng — chưa tra)"
+    law: "Luật Đất đai 2024 (31/2024/QH15), Điều 27 khoản 3"
+    source: "https://thuvienphapluat.vn/phap-luat-nha-dat/hop-dong-chuyen-nhuong-quyen-su-dung-dat-la-gi-co-bat-buoc-phai-cong-chung-chung-thuc-khong-5072.html"
+    verified: false
+    note: "Bắt buộc công chứng/chứng thực đã đối chiếu; thời hạn sở hữu chung cư và thời gian sang tên chưa xác nhận."
+
+  ghi_am_lam_chung_cu:
+    zh: [录音, 录音笔, 监控, 偷录, 截图, 聊天记录, 证据]
+    vn: "Ghi âm, ghi hình, tin nhắn làm chứng cứ"
+    rule: "Bản ghi âm, ghi hình, tin nhắn Zalo/Facebook là nguồn chứng cứ (tài liệu nghe được, nhìn được, dữ liệu điện tử); muốn tòa dùng làm chứng cứ phải nộp kèm văn bản trình bày xuất xứ (ai ghi, khi nào, ở đâu) và có thể phải giám định. Tự ghi cuộc nói chuyện mình tham gia thường được chấp nhận hơn ghi lén người khác (có thể xâm phạm đời tư)."
+    must_not:
+      - "bật đoạn ghi âm giữa bữa tiệc là kẻ xấu bị kết tội tại chỗ"
+      - "ghi âm lén mọi cuộc gọi của người khác là hợp pháp hoàn toàn"
+    law: "Bộ luật Tố tụng dân sự 2015, Điều 94, Điều 95; Bộ luật Dân sự 2015, Điều 38 (bí mật đời tư)"
+    source: "https://thuvienphapluat.vn/hoi-dap-phap-luat/ban-ghi-am-co-duoc-coi-la-chung-cu-khong-280891.html"
+    verified: true
+    note: "BLTTDS có sửa đổi 2025; số khoản trong Điều 95 các nguồn trích khác nhau."
+
+  hoa_don_chung_tu:
+    zh: [发票, 收据, 小票, 报销, 开发票, 购物凭证, 转账记录]
+    vn: "Hóa đơn điện tử, chứng từ mua bán"
+    rule: "Doanh nghiệp bán hàng phải lập hóa đơn điện tử; hộ kinh doanh có doanh thu lớn dùng hóa đơn điện tử khởi tạo từ máy tính tiền, lập ngay khi bán dù khách không yêu cầu. Hóa đơn, phiếu thu, lịch sử chuyển khoản là bằng chứng mua bán, thanh toán; công ty thanh toán chi phí cho nhân viên dựa trên hóa đơn hợp lệ."
+    must_not:
+      - "hóa đơn đỏ giấy viết tay là chuẩn hiện nay"
+      - "biên lai mua hàng chỉ có mỗi chữ ký người bán là đủ chứng minh mọi giao dịch lớn"
+    law: "Nghị định 123/2020/NĐ-CP, sửa đổi bởi Nghị định 70/2025/NĐ-CP (hiệu lực 01/6/2025)"
+    source: "https://www.pwc.com/vn/vn/publications/2025/250416-changes-to-invoicing-regulations.pdf"
+    verified: true
+    note: "Ngưỡng doanh thu bắt buộc máy tính tiền (1 tỷ/năm) chỉ một nguồn nêu — không đưa vào lời thoại."
+
+  hop_dong_thuong_mai:
+    zh: [招标, 投标, 竞标, 合同违约, 签约仪式, 项目合作, 违约金]
+    vn: "Đấu thầu, hợp đồng thương mại, phạt vi phạm"
+    rule: "Giữa doanh nghiệp tư nhân, hợp đồng do hai bên tự thỏa thuận, vi phạm thì phạt và bồi thường theo hợp đồng, tranh chấp đưa ra trọng tài thương mại hoặc tòa án. Dự án dùng vốn nhà nước phải đấu thầu công khai theo Luật Đấu thầu; 'gọi điện cho lãnh đạo là trúng thầu' là vi phạm."
+    must_not:
+      - "phạt vi phạm hợp đồng 'gấp mười lần giá trị' được tòa chấp nhận đương nhiên"
+      - "đối thủ cướp hợp đồng chỉ bằng một bữa tiệc mà không có hệ lụy"
+    law: "Luật Thương mại 2005; Luật Đấu thầu 2023 — điều khoản cụ thể (trần phạt vi phạm) chưa tra"
+    source: ""
+    verified: false
+    note: "Chưa tra cứu trong lượt này; chỉ dùng làm định hướng chung, không trích số điều/tỷ lệ phạt."
+
+apps:
+  微信: Zalo
+  微信群: "nhóm Zalo"
+  朋友圈: "trang cá nhân Facebook (đăng story/status)"
+  QQ: "Messenger"
+  微博: Facebook
+  热搜: "lên xu hướng mạng xã hội / trang tin lá cải"
+  支付宝: "ví MoMo hoặc chuyển khoản ngân hàng"
+  微信支付: "chuyển khoản ngân hàng (quét mã QR)"
+  转账: "chuyển khoản"
+  红包: "lì xì (chuyển khoản)"
+  抖音: TikTok
+  快手: TikTok
+  直播: "livestream TikTok/Facebook"
+  淘宝: Shopee
+  京东: "Lazada hoặc Tiki"
+  拼多多: "Shopee (hàng giá rẻ)"
+  美团: "ShopeeFood hoặc GrabFood"
+  饿了么: "GrabFood"
+  外卖: "đồ ăn giao tận nơi (GrabFood/ShopeeFood)"
+  滴滴: Grab
+  打车: "gọi Grab"
+  高铁: "tàu hỏa Bắc–Nam hoặc máy bay (VN chưa có đường sắt cao tốc)"
+  地铁: "metro (chỉ Hà Nội, TP.HCM có vài tuyến) hoặc xe buýt"
+  钉钉: "nhóm Zalo công ty"
+  企业微信: "nhóm Zalo công ty"
+  小红书: "Facebook/Threads"
+  B站: YouTube
+  知乎: "nhóm Facebook hỏi đáp"
+  百度: Google
+  身份证: "căn cước công dân"
+  户口: "hộ khẩu (nay quản lý trên dữ liệu dân cư, ứng dụng VNeID)"
+  学区房: "nhà gần trường điểm"
+  高考: "kỳ thi tốt nghiệp THPT"
+  公务员: "công chức nhà nước"
+  国企: "doanh nghiệp nhà nước"
+  "996": "làm từ sáng đến tối, cả thứ Bảy"
+  KTV: "karaoke"
+  火锅: "lẩu"
+  奶茶: "trà sữa"
+
+holidays:
+  春节: "Tết Nguyên đán"
+  除夕: "đêm Giao thừa (30 Tết)"
+  年夜饭: "bữa cơm tất niên chiều 30 Tết"
+  拜年: "đi chúc Tết"
+  压岁钱: "tiền lì xì"
+  中秋: "Tết Trung thu (rằm tháng Tám âm)"
+  国庆: "Quốc khánh 2/9"
+  劳动节: "nghỉ lễ 30/4 – 1/5"
+  五一: "nghỉ lễ 30/4 – 1/5"
+  元宵: "Rằm tháng Giêng"
+  七夕: "ngày Valentine (14/2) hoặc Thất tịch (ít phổ biến)"
+  情人节: "Valentine 14/2"
+  端午: "Tết Đoan ngọ (mùng 5/5 âm)"
+  清明: "Thanh minh (tảo mộ)"
+  重阳: "bỏ qua hoặc thay bằng ngày giỗ"
+  双十一: "ngày sale 11/11"
+  "618": "ngày sale 6/6 hoặc 6/18 trên Shopee"
+  年会: "tiệc tất niên công ty"
+  周年庆: "tiệc kỷ niệm thành lập công ty"
+  元旦: "Tết Dương lịch 1/1"
+  妇女节: "Quốc tế Phụ nữ 8/3"
+  教师节: "ngày Nhà giáo 20/11"
+  儿童节: "Quốc tế Thiếu nhi 1/6"
+  寿宴: "tiệc mừng thọ"
+  满月酒: "tiệc đầy tháng"
+  忌日: "ngày giỗ"
+  婚礼: "đám cưới (ăn hỏi, rước dâu, tiệc cưới)"
+
+climate:
+  north: "Miền Bắc (Hà Nội, Hải Phòng...) có bốn mùa: đông lạnh ẩm 10–18°C (đợt rét đậm có thể dưới 10°C), mưa phùn nồm ẩm tháng 2–3, hè nóng 35–38°C, mưa bão tháng 7–9; thu mát tháng 9–11."
+  central: "Miền Trung (Đà Nẵng, Huế, Nghệ An...) nắng gió Lào khô nóng mùa hè, mưa lũ và bão tháng 9–12; Đà Lạt cao nguyên mát quanh năm 15–24°C, đêm lạnh."
+  south: "Miền Nam (TP.HCM, Cần Thơ...) nóng quanh năm 25–35°C, chỉ hai mùa: mùa mưa (tháng 5–11, mưa rào chiều) và mùa khô (tháng 12–4); Tết trời khô, mát nhẹ."
+  note: "Miền Nam không có tuyết/mùa đông lạnh; miền Bắc có mùa đông 10–18°C, không tuyết (trừ vùng núi cực hiếm như Sa Pa, Mẫu Sơn). Cảnh 'tuyết rơi ngoài cửa sổ' phải đổi thành mưa phùn, gió mùa đông bắc (Bắc) hoặc mưa rào (Nam). Không có máy sưởi trung tâm; nhà Bắc dùng quạt sưởi, điều hòa hai chiều."
+
+cities:
+  # Sau sắp xếp hành chính 01/7/2025 (NQ 202/2025/QH15) cả nước còn 34 tỉnh/thành; Bình Dương, Bà Rịa–Vũng Tàu nhập vào TP.HCM.
+  # Nguồn: https://tapchitoaan.vn/index.php/tu-ngay-1262025-ca-nuoc-chinh-thuc-co-34-don-vi-hanh-chinh-cap-tinh-gom-28-tinh-va-6-thanh-pho13538.html
+  # Truyện vẫn dùng tên quen gọi (Quận 1, Cầu Giấy, Nam Định...) như người dân nói hằng ngày; không ghi tên đơn vị hành chính mới.
+  - {name: "Quận 1, TP.HCM", tags: [trung_tâm, giàu, văn_phòng, mua_sắm]}
+  - {name: "Quận 3, TP.HCM", tags: [trung_tâm, nhà_phố, giàu]}
+  - {name: "Quận 7 (Phú Mỹ Hưng), TP.HCM", tags: [giàu, khu_mới, biệt_thự, người_nước_ngoài]}
+  - {name: "Thảo Điền, TP.HCM", tags: [giàu, biệt_thự, người_nước_ngoài]}
+  - {name: "Thủ Đức, TP.HCM", tags: [khu_mới, công_nghệ, đại_học]}
+  - {name: "Bình Thạnh, TP.HCM", tags: [chung_cư, văn_phòng, trung_lưu]}
+  - {name: "Gò Vấp, TP.HCM", tags: [bình_dân, nhà_trọ, trung_lưu]}
+  - {name: "Tân Bình, TP.HCM", tags: [sân_bay, văn_phòng, trung_lưu]}
+  - {name: "Quận 5 (Chợ Lớn), TP.HCM", tags: [buôn_bán, người_Hoa, chợ]}
+  - {name: "Bình Chánh, TP.HCM", tags: [ngoại_ô, nhà_trọ, công_nhân]}
+  - {name: "Hoàn Kiếm, Hà Nội", tags: [trung_tâm, phố_cổ, giàu]}
+  - {name: "Ba Đình, Hà Nội", tags: [trung_tâm, cơ_quan_nhà_nước]}
+  - {name: "Tây Hồ, Hà Nội", tags: [giàu, biệt_thự, người_nước_ngoài, hồ]}
+  - {name: "Cầu Giấy, Hà Nội", tags: [văn_phòng, đại_học, chung_cư]}
+  - {name: "Nam Từ Liêm (Mỹ Đình), Hà Nội", tags: [khu_mới, chung_cư, văn_phòng]}
+  - {name: "Long Biên, Hà Nội", tags: [khu_mới, biệt_thự, trung_lưu]}
+  - {name: "Đống Đa, Hà Nội", tags: [đông_dân, trung_lưu, ngõ_nhỏ]}
+  - {name: "Hai Bà Trưng, Hà Nội", tags: [trung_tâm, nhà_phố]}
+  - {name: "Hà Đông, Hà Nội", tags: [khu_mới, chung_cư, bình_dân]}
+  - {name: "Đông Anh, Hà Nội", tags: [ngoại_ô, khu_công_nghiệp]}
+  - {name: "Đà Nẵng", tags: [thành_phố_biển, du_lịch, đáng_sống]}
+  - {name: "Hải Phòng", tags: [cảng, công_nghiệp, thành_phố_lớn]}
+  - {name: "Cần Thơ", tags: [miền_Tây, thành_phố_lớn, sông_nước]}
+  - {name: "Bình Dương", tags: [khu_công_nghiệp, công_nhân, nhà_máy]}
+  - {name: "Vũng Tàu", tags: [biển, nghỉ_dưỡng, dầu_khí]}
+  - {name: "Nha Trang", tags: [biển, du_lịch, nghỉ_dưỡng]}
+  - {name: "Đà Lạt", tags: [cao_nguyên, lãng_mạn, du_lịch, biệt_thự]}
+  - {name: "Huế", tags: [cố_đô, truyền_thống, yên_tĩnh]}
+  - {name: "Quy Nhơn", tags: [biển, thành_phố_nhỏ]}
+  - {name: "Hạ Long", tags: [biển, du_lịch, mỏ_than]}
+  - {name: "Bắc Ninh", tags: [khu_công_nghiệp, công_nhân, nhà_máy]}
+  - {name: "Phú Quốc", tags: [đảo, resort, nghỉ_dưỡng, giàu]}
+  - {name: "Nam Định", tags: [quê, nông_thôn, miền_Bắc]}
+  - {name: "Thái Bình", tags: [quê, nông_thôn, miền_Bắc]}
+  - {name: "Hưng Yên", tags: [quê, nông_thôn, miền_Bắc]}
+  - {name: "Thanh Hóa", tags: [quê, nông_thôn, miền_Trung]}
+  - {name: "Nghệ An", tags: [quê, nông_thôn, miền_Trung, nghèo]}
+  - {name: "Hà Tĩnh", tags: [quê, nông_thôn, miền_Trung, nghèo]}
+  - {name: "Quảng Ngãi", tags: [quê, nông_thôn, miền_Trung]}
+  - {name: "Quảng Nam", tags: [quê, nông_thôn, miền_Trung]}
+  - {name: "Long An", tags: [quê, nông_thôn, miền_Tây]}
+  - {name: "Tiền Giang", tags: [quê, nông_thôn, miền_Tây, vườn_trái_cây]}
+  - {name: "Bến Tre", tags: [quê, nông_thôn, miền_Tây, dừa]}
+  - {name: "An Giang", tags: [quê, nông_thôn, miền_Tây, biên_giới]}
+  - {name: "Đồng Tháp", tags: [quê, nông_thôn, miền_Tây, sen]}
+  - {name: "Sóc Trăng", tags: [quê, nông_thôn, miền_Tây]}
+  - {name: "Cà Mau", tags: [quê, nông_thôn, miền_Tây, xa_xôi]}
+  - {name: "Lào Cai (Sa Pa)", tags: [miền_núi, du_lịch, lạnh]}
+
+money:
+  # Quy đổi theo SỨC MUA (lương VN / lương TQ tương đương), KHÔNG dùng tỷ giá.
+  factor_vnd_per_cny: 1250
+  basis: >-
+    Trung Quốc (NBS, 2024): lương bình quân năm khu vực đô thị phi tư nhân 124.110 tệ (~10.340 tệ/tháng),
+    khu vực tư nhân 69.476 tệ (~5.790 tệ/tháng); nhân viên văn phòng thành phố lớn trong truyện đô thị lấy ~9.000 tệ/tháng.
+    Việt Nam: lương nhân viên văn phòng trung bình Hà Nội 11,5 triệu, TP.HCM 11,6 triệu/tháng (JobsGO, khoảng phổ biến 8–15 triệu);
+    thu nhập bình quân lao động thành thị 2025 là 10,1 triệu/tháng, cả nước 8,4 triệu/tháng (Cục Thống kê).
+    11,5 triệu / 9.000 tệ ≈ 1.280; kiểm chéo 10,1 triệu / ~8.000 tệ (trung bình hai khu vực TQ) ≈ 1.260 → làm tròn 1.250 đồng/tệ.
+    Truyện TQ cũ (2010s) ghi lương thấp hơn hiện nay; vẫn dùng hệ số này rồi làm tròn cho tự nhiên (vd 月薪8000 → '10 triệu').
+  sources:
+    - "https://www.stats.gov.cn/sj/zxfb/202505/t20250516_1959826.html"
+    - "https://lsvn.vn/thu-nhap-binh-quan-cua-nguoi-lao-dong-nam-2025-dat-8-4-trieu-dong-thang-a167972.html"
+    - "https://jobsgo.vn/muc-luong-nhan-vien-van-phong/ha-noi.html"
+    - "https://jobsgo.vn/muc-luong-nhan-vien-van-phong/ho-chi-minh.html"
+    - "https://jobsgo.vn/muc-luong-truong-phong-nhan-su.html"
+  exchange_rate_vnd_per_cny_for_reference: 3600  # xấp xỉ, chưa tra ngày 2026-11-30; chỉ để thấy KHÔNG dùng tỷ giá (sẽ thổi phồng ~3 lần)
+  typical_monthly_income_vnd:
+    # Ước tính từ JobsGO/TopCV/Tanca + lương tối thiểu vùng I 5.310.000đ từ 01/01/2026 (NĐ 293/2025/NĐ-CP, theo nguồn thứ cấp).
+    nhân_viên_văn_phòng: [9000000, 20000000]
+    trưởng_phòng: [20000000, 45000000]
+    giám_đốc: [60000000, 250000000]   # ước lượng, không có số liệu thống kê công bố
+    công_nhân: [6500000, 11000000]
+    sinh_viên_làm_thêm: [3000000, 6000000]  # ước lượng
+  gold_price_note: "Vàng nhẫn tròn trơn 9999 tháng 11/2026 bán ra khoảng 133,5–141 triệu đồng/lượng (đầu tháng ~139–141, giữa tháng ~137,5). 1 lượng = 10 chỉ, nên 1 chỉ ~13,5–14 triệu. Nguồn: https://baolamdong.vn/cap-nhat-gia-vang-chieu-15-11-2026-sjc-nhan-9999-doji-btmc-pnj-phu-quy-chu-nhat-474353.html ; https://cafef.vn/gia-vang-9999-pnj-hom-nay-17-11-2026-bao-nhieu-1-chi-188261117071539702.chn"

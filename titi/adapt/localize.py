@@ -1,0 +1,468 @@
+"""Mục 4 — BẢNG VIỆT HÓA (localization.json): quyết MỘT LẦN cho cả truyện, mọi bước sau chỉ tra bảng.
+
+LLM (một lượt) đề xuất trên tập đóng: tuổi/vai/ngoại hình, cây gia phả, quan hệ xưng hô ngoài gia đình, loại công ty, thành
+phố, cơ chế pháp lý (khóa config/vn_context.yaml hoặc cơ chế mới đầy đủ), thuật ngữ, từ ngoại lai, mã cảnh.
+CODE quyết: tên người (config/names.yaml, không tên AI hay dùng, không tên đã dùng), tên công ty, tiền theo sức mua (giữ tương
+quan), bảng xưng hô một cặp một cách (titi/kinship.py), giọng dẫn theo giới người kể, ước độ dài + tách tập, dòng "cần duyệt".
+"""
+from __future__ import annotations
+
+import re
+from collections import Counter
+from itertools import combinations
+
+from ..kinship import TIE_KINDS, Family, _age_terms, _norm_kind
+from ..textnorm import read_int
+from ..util import ROOT, TitiError, log, nfc, read_json, read_yaml, seeded, write_json
+from .clean import load_clean
+from .common import Ctx, acfg, han_count, names_cfg, nice_round, tpl, vn_context
+
+YEAR = 2026
+SPM_DEFAULT = 230
+
+
+# ---------------- tên ----------------
+def _used_names_path():
+    return ROOT / "data" / "adapt" / "used_names.json"
+
+
+def used_names() -> set[str]:
+    d = read_json(_used_names_path(), default={}) or {}
+    return {nfc(x) for x in d.get("names", [])}
+
+
+def banned_names() -> tuple[set[str], set[str], set[str]]:
+    N = names_cfg()
+    full = {nfc(x["name"]) for x in N.get("banned_ai_names") or [] if isinstance(x, dict) and x.get("kind") == "full"}
+    given = {nfc(x["name"]) for x in N.get("banned_ai_names") or [] if isinstance(x, dict) and x.get("kind") != "full"}
+    sur = {nfc(x) for x in N.get("banned_hanviet_calque_surnames") or []}
+    return full, given, sur
+
+
+def _decade(age: int) -> str:
+    y = YEAR - int(age)
+    d = max(1950, min(2010, (y // 10) * 10))
+    return f"{d}s"
+
+
+def pick_name(gender: str, age: int, region: str, rng, taken_given: set, taken_full: set, avoid: set) -> tuple[str, str, str]:
+    """→ (họ tên, họ, tên gọi). Code bốc theo thế hệ + vùng; loại tên cấm, tên đã dùng, trùng tên gọi trong truyện."""
+    N = names_cfg()
+    full_ban, given_ban, sur_ban = banned_names()
+    g = "nữ" if gender == "nữ" else "nam"
+    dec = _decade(age)
+    pool = N["given"][g].get(dec) or N["given"][g]["1990s"]
+    cands = list(pool.get("chung") or []) + list(pool.get(region) or [])
+    cands = [nfc(x) for x in cands if nfc(x) not in given_ban and nfc(x) not in taken_given]
+    rng.shuffle(cands)
+    sur = [(nfc(s), float(w)) for s, w in N["surnames"]["common"] if nfc(s) not in sur_ban]
+    boost = dict((nfc(s), float(w)) for s, w in (N["surnames"].get("region_boost") or {}).get(region, []))
+    sur = [(s, w + boost.get(s, 0)) for s, w in sur]
+    mids = (N.get("middle_by_era") or {}).get(dec, {}).get(g) or {m: 1 for m in N["middle"][g]}
+    for given in cands:
+        for _ in range(20):
+            s = rng.choices([x for x, _ in sur], weights=[w for _, w in sur])[0]
+            mid = "" if " " in given else rng.choices(list(mids), weights=list(mids.values()))[0]
+            full = " ".join(x for x in (s, mid, given) if x)
+            if full in full_ban or full in taken_full or full in avoid:
+                continue
+            return full, s, given
+    raise TitiError(f"Hết tên để bốc ({g}, {dec}, {region})")
+
+
+def company_name(kind: str, rng, taken: set) -> str:
+    N = names_cfg()
+    forms = (N["companies"]["kind_by_role"].get(kind) or N["companies"]["kind_by_role"]["công_ty"])
+    real = {nfc(x).lower() for x in N.get("real_brands_forbid") or []}
+    pre = [nfc(x) for x in N["companies"]["prefix"] if nfc(x).lower() not in real and nfc(x) not in taken]
+    rng.shuffle(pre)
+    x = pre[0]
+    taken.add(x)
+    return rng.choice(forms).replace("{X}", x)
+
+
+# ---------------- tiền ----------------
+def money_words(v: int) -> str:
+    return read_int(int(v)) + " đồng" if v < 1000 else read_int(int(v))
+
+
+def money_map(smap: dict) -> tuple[list[dict], list[str]]:
+    """Mỗi con số nguồn → một con số Việt cố định = làm tròn(cny × hệ số sức mua). Kiểm tương quan mọi cặp sau làm tròn."""
+    M = vn_context().get("money") or {}
+    k = float(M.get("factor_vnd_per_cny") or 1250)
+    L = acfg()["localize"]
+    sig, tol = int(L.get("money_round_sig", 2)), float(L.get("money_ratio_tol", 0.12))
+    vals: dict[int, dict] = {}
+    for m in smap.get("money") or []:
+        c = int(m.get("cny") or 0)
+        if c <= 0:
+            continue
+        r = vals.setdefault(c, {"cny": c, "zh": [], "what": [], "kinds": [], "lines": []})
+        r["zh"].append(m.get("zh"))
+        r["what"].append(m.get("what"))
+        r["kinds"].append(m.get("kind"))
+        r["lines"].append(m.get("line"))
+    rows = []
+    for c in sorted(vals):
+        v = nice_round(c * k, sig)
+        rows.append({**vals[c], "vnd": v, "words": money_words(v)})
+    problems = []
+    for a, b in combinations(rows, 2):   # tương quan: tỉ số Việt / tỉ số nguồn
+        ra, rb = a["vnd"] / b["vnd"], a["cny"] / b["cny"]
+        if abs(ra / rb - 1) > tol:
+            for r in (a, b):        # làm tròn tinh hơn cho cặp lệch
+                r["vnd"] = nice_round(r["cny"] * k, sig + 1)
+                r["words"] = money_words(r["vnd"])
+            ra = a["vnd"] / b["vnd"]
+            if abs(ra / rb - 1) > tol:
+                problems.append(f"tương quan {a['cny']}:{b['cny']} lệch sau quy đổi")
+    for r in rows:
+        r["zh"] = list(dict.fromkeys(x for x in r["zh"] if x))
+        r["what"] = list(dict.fromkeys(x for x in r["what"] if x))
+        r["kinds"] = list(dict.fromkeys(x for x in r["kinds"] if x))
+    return rows, problems
+
+
+# ---------------- cơ chế ----------------
+def find_mechanisms(sents: list[dict]) -> list[dict]:
+    out = []
+    for key, m in (vn_context().get("mechanisms") or {}).items():
+        hits = {}
+        for z in m.get("zh") or []:
+            ls = [s["n"] for s in sents if z in s["zh"]]
+            if ls:
+                hits[z] = ls
+        if hits:
+            out.append({"key": key, "terms": list(hits), "lines": sorted({n for v in hits.values() for n in v})})
+    return out
+
+
+def find_terms(sents: list[dict]) -> list[dict]:
+    """Ứng dụng / lễ trong nguồn → cách nói Việt theo vn_context (code tra trước, LLM bổ sung phần còn lại)."""
+    out = []
+    V = vn_context()
+    for grp in ("apps", "holidays"):
+        for zh, vn in (V.get(grp) or {}).items():
+            ls = [s["n"] for s in sents if str(zh) in s["zh"]]
+            if ls:
+                out.append({"src": str(zh), "vn": vn, "lines": ls[:20], "from": grp})
+    return out
+
+
+# ---------------- chính ----------------
+def run_localize(ctx: Ctx) -> dict:
+    al, smap = ctx.read("aliases.json"), ctx.read("source_map.json")
+    sents = load_clean(ctx)
+    if not (al and smap and sents):
+        raise TitiError("Thiếu aliases.json / source_map.json — chạy làm sạch + bản đồ trước")
+    ents = {e["id"]: e for e in al["entities"]}
+    persons = [e for e in al["entities"] if e["type"] == "người"]
+    nid = al["narrator"]["entity"]
+    pairs = Counter()
+    for s in sents:
+        a, b = s.get("speaker"), s.get("listener")
+        if s["kind"] == "thoại" and a in ents and b in ents and a != b:
+            pairs[tuple(sorted((a, b)))] += 1
+    for p in persons:
+        if p["id"] != nid and p.get("count", 0) >= 2:
+            pairs[tuple(sorted((nid, p["id"])))] += 0
+    mech = find_mechanisms(sents)
+    terms0 = find_terms(sents)
+    V = vn_context()
+    S = read_yaml(ROOT / "config" / "scenes.yaml")
+    ent_rows = "\n".join(f"{e['id']} · {e['canon']} ({'/'.join(e['variants'][:4])}) · {e['type']} · {e['gender']} · {e.get('role', '')} · "
+                         f"{e.get('count', 0)} · {'; '.join(e.get('flags') or [])}" for e in al["entities"] if e["type"] != "không_phải_tên")
+    pair_rows = "\n".join(f"{a} ↔ {b} · {c}" for (a, b), c in pairs.most_common())
+    sc_rows = "\n".join(f"{s['id']} · {s['time']} · {s['place']} · {s['summary']}" for s in smap["scenes"])
+    ev_rows = "\n".join(f"{e['id']} · cảnh {e['scene']} · {e.get('what', '')}" for e in smap["events"])
+    mech_rows = "\n".join(f"{m['key']} · {', '.join(m['terms'])} · {m['lines'][:12]}" for m in mech) or "(không có)"
+    vn_mech = "\n".join(f"{k}: {v.get('vn')}" for k, v in (V.get("mechanisms") or {}).items())
+    cities = [c["name"] for c in V.get("cities") or []]
+    kinds = list(names_cfg()["companies"]["kind_by_role"])
+    codes = list(S["scenes"])
+    person_ids = {p["id"] for p in persons}
+
+    def val(d):
+        got = {str(p.get("entity")) for p in d.get("persons") or []}
+        miss = person_ids - got
+        assert not miss, f"persons thiếu {sorted(miss)}"
+        for p in d["persons"]:
+            assert int(p.get("age") or 0) > 0, f"{p.get('entity')} thiếu age"
+            assert p.get("gender") in ("nam", "nữ"), f"{p.get('entity')} gender phải nam|nữ"
+            assert str(p.get("role_short") or "").strip(), f"{p.get('entity')} thiếu role_short"
+        for t in d.get("ties") or []:
+            for q in t.get("quan_he") or []:
+                assert _norm_kind(q) in TIE_KINDS, f"quan_he '{q}' ngoài tập đóng"
+        for c in d.get("companies") or []:
+            assert c.get("kind") in kinds, f"kind '{c.get('kind')}' ngoài tập đóng"
+        for sc in d.get("scene_codes") or []:
+            assert sc.get("code") in codes, f"mã cảnh '{sc.get('code')}' ngoài tập đóng"
+        assert d.get("region") in ("nam", "bac"), "region phải nam|bac"
+
+    log("G0 · bảng Việt hóa (một lượt model mạnh)")
+    d = ctx.llm(tpl("adapt_localize", ENTITIES=ent_rows, NARRATOR=f"{nid} ({ents[nid]['canon']}, {al['narrator']['gender']})",
+                    PAIRS=pair_rows or "(không có)", SCENES=sc_rows, EVENTS=ev_rows, MECH_FOUND=mech_rows, VN_MECH=vn_mech,
+                    COMPANY_KINDS=", ".join(kinds), CITIES=" | ".join(cities), SCENE_CODES=", ".join(codes)),
+                role="localize", step="G0.localize", as_json=True, validate=val)
+    loc = build(ctx, al, smap, sents, d, pairs, mech, terms0)
+    ctx.write("localization.json", loc)
+    write_json(ctx.st.p("bible.json"), bible_view(loc))
+    log(f"  → {len(loc['persons'])} người, {len(loc['address'])} cặp xưng hô, {len(loc['money'])} số tiền, "
+        f"{len(loc['needs_review'])} dòng cần duyệt, ước {loc['estimate']['minutes']} phút")
+    return loc
+
+
+def build(ctx: Ctx, al: dict, smap: dict, sents: list[dict], d: dict, pairs: Counter, mech: list, terms0: list) -> dict:
+    ents = {e["id"]: e for e in al["entities"]}
+    nid = al["narrator"]["entity"]
+    region = d.get("region") or "nam"
+    rng = seeded(ctx.st.id, "names")
+    avoid = set() if ctx.practice else used_names()
+    review: list[dict] = []
+    taken_g, taken_f = set(), set()
+    P = []
+    by_ent = {str(p["entity"]): p for p in d["persons"]}
+    order = sorted(by_ent.values(), key=lambda p: -ents.get(str(p["entity"]), {}).get("count", 0))
+    keys = set()
+    for p in order:
+        e = ents.get(str(p["entity"]))
+        if not e:
+            continue
+        age, g = int(p["age"]), p["gender"]
+        full, sur, given = pick_name(g, age, region, rng, taken_g, taken_f, avoid)
+        taken_g.add(given)
+        taken_f.add(full)
+        key = given.replace(" ", "_")
+        if age >= 50:
+            key = ("ông_" if g == "nam" else "bà_") + key
+        while key in keys:
+            key = sur + "_" + key
+        keys.add(key)
+        voice = f"{'NAM' if g == 'nam' else 'NỮ'}_{'trẻ' if age < 35 else 'trung_niên' if age < 55 else 'già'}"
+        row = {"entity": e["id"], "key": key, "name": full, "surname": sur, "given": given, "gender": g, "gender_src": e["gender"],
+               "age": age, "role_vn": p.get("role_vn") or "", "role_short": nfc(str(p.get("role_short") or "")).strip(),
+               "appearance": p.get("appearance") or "", "voice": voice, "src": e["canon"], "variants": e["variants"],
+               "narrator": e["id"] == nid}
+        row["intro"] = (f"Tôi là {full}, {row['role_vn']}." if row["narrator"] else f"{given} là {row['role_vn']}.")
+        P.append(row)
+        if e["gender"] in ("nam", "nữ") and g != e["gender"]:
+            review.append({"kind": "đổi_giới", "msg": f"{e['canon']} ({e['gender']} → {g}): {p.get('gender_reason') or 'không ghi lý do'}",
+                           "src_lines": []})
+    pk = {p["entity"]: p["key"] for p in P}
+    # cây gia phả + quan hệ ngoài gia đình (code tính xưng hô)
+    fam = {"vung": region, "goi_bo_me": "ba/má" if region == "nam" else "bố/mẹ",
+           "goc_nhin": f"ngôi thứ nhất:{pk.get(nid, '')}" if nid in pk else "ngôi thứ ba",
+           "persons": [{"key": p["key"], "ho_ten": p["name"], "gioi": p["gender"], "tuoi": p["age"], "ho_khai_sinh": p["surname"]} for p in P],
+           "parents": [{"con": pk.get(r.get("con")), "bo": pk.get(r.get("bo")), "me": pk.get(r.get("me"))}
+                       for r in (d.get("family") or {}).get("parents") or [] if pk.get(r.get("con"))],
+           "marriages": [{"chong": pk.get(m.get("chong")), "vo": pk.get(m.get("vo")), "ly_do": m.get("ly_do") or ""}
+                         for m in (d.get("family") or {}).get("marriages") or [] if pk.get(m.get("chong")) and pk.get(m.get("vo"))],
+           "ties": []}
+    raw_ties = [t for t in d.get("ties") or [] if pk.get(t.get("a")) and pk.get(t.get("b"))]
+    fam["ties"] = [{"a": pk[t["a"]], "b": pk[t["b"]], "quan_he": [_norm_kind(q) for q in t.get("quan_he") or ["lạ"]]} for t in raw_ties]
+    F = Family.from_bible({"family": fam, "characters": []})
+    address = []
+    for t, ft in zip(raw_ties, fam["ties"]):     # một cặp một cách: đề xuất của LLM nếu nằm trong tập code cho phép, không thì mặc định
+        a, b = ft["a"], ft["b"]
+        for x, y, gk, xk in ((a, b, "a_goi_b", "a_xung"), (b, a, "b_goi_a", "b_xung")):
+            r = F.address(x, y)
+            if not r:
+                continue
+            calls, me = list(r["calls"]), list(r["self"])
+            want_c, want_s = nfc(str(t.get(gk) or "")).strip().lower(), nfc(str(t.get(xk) or "")).strip().lower()
+            ac, am = _age_terms(F, x, y)        # theo tuổi đứng trước: 29 gọi 52 là "chú" chứ không "anh"
+            calls = sorted(calls, key=lambda w: (w not in ac, calls.index(w)))
+            me = sorted(me, key=lambda w: (w not in am, me.index(w)))
+            c = want_c if want_c in calls else _pref(calls, r["kinds"], call=True)
+            s = want_s if want_s in me else _pref(me, r["kinds"], call=False)
+            ft[gk], ft[xk] = c, s
+            address.append({"a": x, "b": y, "kinds": r["kinds"], "a_goi_b": c, "a_xung": s, "narr": r.get("narr") or []})
+    # cặp có thoại thiếu khai → cần duyệt (code không tự đoán quan hệ)
+    for (x, y), n in pairs.items():
+        kx, ky = pk.get(x), pk.get(y)
+        if not kx or not ky:
+            continue
+        if not F.relation(kx, ky) and not any({t["a"], t["b"]} == {kx, ky} for t in fam["ties"]):
+            review.append({"kind": "xưng_hô_thiếu", "msg": f"cặp {kx}–{ky} có {n} câu thoại nhưng chưa có quan hệ xưng hô", "src_lines": []})
+    for pr in F.check({}, [p["key"] for p in P]) if hasattr(F, "check") else []:
+        review.append({"kind": "gia_phả", "msg": pr, "src_lines": []})
+    # công ty, địa danh
+    taken_c: set = set()
+    crng = seeded(ctx.st.id, "companies")
+    companies = []
+    for c in d.get("companies") or []:
+        e = ents.get(str(c.get("entity")))
+        if e and e["type"] == "công_ty":     # phòng ban / tổ chức (tổ_chức) đi theo terms, không bốc tên công ty
+            companies.append({"entity": e["id"], "src": e["canon"], "variants": e["variants"], "kind": c["kind"],
+                              "vn": company_name(c["kind"], crng, taken_c)})
+    term_src = " ".join(str(t.get("src") or "") for t in (d.get("terms") or []) + terms0)
+    for e in al["entities"]:
+        if e["type"] == "công_ty" and e["id"] not in {c["entity"] for c in companies}:
+            companies.append({"entity": e["id"], "src": e["canon"], "variants": e["variants"], "kind": "công_ty",
+                              "vn": company_name("công_ty", crng, taken_c)})
+            review.append({"kind": "cần_xác_nhận", "msg": f"công ty {e['canon']} chưa được xếp loại — mặc định 'công_ty'", "src_lines": []})
+        elif e["type"] == "tổ_chức" and not any(v in term_src for v in e["variants"]):
+            review.append({"kind": "cần_xác_nhận", "msg": f"tổ chức/phòng ban {e['canon']} chưa có cách nói Việt trong terms", "src_lines": []})
+    cities = {c["name"] for c in vn_context().get("cities") or []}
+    places = []
+    for p in d.get("places") or []:
+        e = ents.get(str(p.get("entity")))
+        if not e or e["type"] != "địa_danh":
+            continue
+        city = p.get("city") or ""
+        if city not in cities:
+            review.append({"kind": "cần_xác_nhận", "msg": f"địa danh {e['canon']} → '{city}' ngoài danh sách thành phố", "src_lines": []})
+        places.append({"entity": e["id"], "src": e["canon"], "variants": e["variants"], "vn": city})
+    # cơ chế
+    mechs = []
+    known = vn_context().get("mechanisms") or {}
+
+    for m in d.get("mechanisms") or []:
+        k = m.get("key")
+        row = {"key": k, "src_terms": m.get("src_terms") or [], "lines": m.get("lines") or [], "how": m.get("how") or ""}
+        if k in known:
+            row.update({"vn": known[k].get("vn"), "rule": known[k].get("rule"), "must_not": known[k].get("must_not") or [],
+                        "law": known[k].get("law"), "source": known[k].get("source"), "verified": bool(known[k].get("verified"))})
+            if not known[k].get("verified"):
+                review.append({"kind": "luật_chưa_kiểm", "msg": f"cơ chế {k} trong vn_context chưa xác minh đủ ({known[k].get('note', '')[:120]})",
+                               "src_lines": row["lines"][:20]})
+        else:
+            row["new_mechanism"] = m.get("new_mechanism") or ""
+            review.append({"kind": "đổi_cơ_chế", "msg": f"cơ chế mới (không có tương đương sẵn): {row['new_mechanism'][:300]}",
+                           "src_lines": row["lines"]})
+        mechs.append(row)
+    for m in mech:
+        if m["key"] not in {x["key"] for x in mechs}:
+            review.append({"kind": "cần_xác_nhận", "msg": f"nguồn có thuật ngữ {', '.join(m['terms'])} ({m['key']}) mà bảng Việt hóa không xử lý",
+                           "src_lines": m["lines"][:20]})
+
+    money, mprobs = money_map(smap)
+    for x in mprobs:
+        review.append({"kind": "tiền", "msg": x, "src_lines": []})
+    terms = terms0 + [t for t in d.get("terms") or [] if t.get("src") not in {x["src"] for x in terms0}]
+    orgs = []       # tổ chức / phòng ban: cách nói Việt lấy từ terms (không bốc tên công ty)
+    for e in al["entities"]:
+        if e["type"] == "tổ_chức":
+            t_ = next((t for t in terms if any(v and v in str(t.get("src") or "") for v in e["variants"])), None)
+            if t_:
+                orgs.append({"entity": e["id"], "src": e["canon"], "variants": e["variants"], "vn": t_["vn"]})
+    lex = {nfc(str(w.get("word"))).strip(): nfc(str(w.get("reading"))).strip() for w in d.get("loanwords") or [] if w.get("word") and w.get("reading")}
+    scene_codes = {int(x["scene"]): x["code"] for x in d.get("scene_codes") or [] if str(x.get("scene", "")).isdigit() or isinstance(x.get("scene"), int)}
+    for s in smap["scenes"]:
+        scene_codes.setdefault(s["id"], "office_open")
+    # cờ "cần xác nhận" từ làm sạch + gom tên
+    for e in al["entities"]:
+        for f in e.get("flags") or []:
+            review.append({"kind": "cần_xác_nhận", "msg": f"{e['canon']}: {f}", "src_lines": []})
+    flagged = [s for s in sents if s.get("low") or any("chưa rõ người nói" in f for f in s.get("flags") or [])]
+    for s in flagged[:15]:
+        review.append({"kind": "cần_xác_nhận", "msg": f"câu {s['n']}: {'; '.join(s['flags']) or 'độ tin cậy thấp'} — {s['zh'][:60]}",
+                       "src_lines": [s["n"]]})
+    if len(flagged) > 15:
+        review.append({"kind": "cần_xác_nhận", "msg": f"… và {len(flagged) - 15} câu nữa độ tin cậy thấp / chưa rõ người nói "
+                       f"(adapt/source_clean.jsonl, trường low/flags)", "src_lines": [s["n"] for s in flagged[15:]]})
+    if al["narrator"].get("gender") not in ("nam", "nữ"):
+        review.append({"kind": "cần_xác_nhận", "msg": "giới tính người kể chưa rõ", "src_lines": []})
+    # ước độ dài + tách tập
+    est = estimate(ctx, sents)
+    eps = episodes(smap, est)
+    if len(eps) > 1:
+        review.append({"kind": "tách_tập", "msg": f"ước {est['minutes']} phút > {acfg()['localize']['max_minutes']} — đề xuất {len(eps)} tập: "
+                       + "; ".join(f"tập {e['n']}: cảnh {e['from_scene']}–{e['to_scene']} (~{e['minutes']} phút)" for e in eps),
+                       "src_lines": []})
+    narr = next((p for p in P if p["narrator"]), None)
+    loc = {"version": 1, "region": region, "setting_city": d.get("setting_city") or "", "logline": d.get("logline") or "",
+           "motifs": d.get("motifs") or [],
+           "narrator": {"gender": (narr or {}).get("gender") or al["narrator"].get("gender") or "nữ", "key": (narr or {}).get("key", "")},
+           "pov": "ngôi thứ nhất" if narr else "ngôi thứ ba",
+           "persons": P, "family": fam, "address": address, "companies": companies, "places": places, "mechanisms": mechs,
+           "money_factor": float((vn_context().get("money") or {}).get("factor_vnd_per_cny") or 1250), "money": money,
+           "orgs": orgs, "terms": terms, "lexicon": lex, "scene_codes": {str(k): v for k, v in sorted(scene_codes.items())},
+           "estimate": est, "episodes": eps, "needs_review": review}
+    return loc
+
+
+def _pref(opts: list[str], kinds: list[str], call: bool) -> str:
+    if not opts:
+        return ""
+    if not call and "tôi" in opts and len(opts) > 1 and not set(kinds) & {"đối_đầu", "lạ"}:
+        return next(x for x in opts if x != "tôi")
+    return opts[0]
+
+
+def estimate(ctx: Ctx, sents: list[dict]) -> dict:
+    han = sum(han_count(s["zh"]) for s in sents)
+    L = acfg()["localize"]
+    syl = int(han * float(L.get("est_syllables_per_han", 1.25)))
+    spm = float(ctx.cfg.pipeline["tts"].get("syllables_per_minute", SPM_DEFAULT))
+    minutes = round(syl / spm * 1.12, 1)     # + khoảng nghỉ giữa câu/cảnh ~12%
+    return {"han": han, "syllables": syl, "minutes": minutes, "spm": spm}
+
+
+def episodes(smap: dict, est: dict) -> list[dict]:
+    """Vượt max_minutes → cắt tại mốc hồi gần điểm chia đều nhất."""
+    mx = float(acfg()["localize"].get("max_minutes", 75))
+    total = est["minutes"]
+    k = int(total // mx) + (1 if total % mx else 0) if total > mx else 1
+    n_sent = smap["scenes"][-1]["to"]
+    if k <= 1:
+        return [{"n": 1, "from_scene": 1, "to_scene": smap["scenes"][-1]["id"], "minutes": total}]
+    by = {s["id"]: s for s in smap["scenes"]}
+    act_ends = [a["to_scene"] for a in smap["acts"]][:-1]
+    cuts = []
+    for i in range(1, k):
+        tgt = n_sent * i / k
+        cand = min(act_ends or [s["id"] for s in smap["scenes"]], key=lambda sid: abs(by[sid]["to"] - tgt))
+        cuts.append(cand)
+    cuts = sorted(set(cuts))
+    out, start = [], 1
+    for j, c in enumerate(cuts + [smap["scenes"][-1]["id"]], 1):
+        frac = (by[c]["to"] - by[start]["from"] + 1) / n_sent
+        out.append({"n": j, "from_scene": start, "to_scene": c, "minutes": round(total * frac, 1)})
+        start = c + 1
+    return out
+
+
+def bible_view(loc: dict) -> dict:
+    """bible.json dạng cũ (cho tts/thumb/lint): characters + family. Không có beats/parts (remake mới không dùng)."""
+    chars = [{"key": p["key"], "name": p["name"], "age": p["age"], "gender": p["gender"], "role": p["role_vn"],
+              "role_short": p["role_short"], "intro": p["intro"], "appearance": p["appearance"], "voice": p["voice"],
+              "archetype": ""} for p in loc["persons"]]
+    return {"source": "adapt", "logline": loc.get("logline", ""), "motif_tags": loc.get("motifs", []), "characters": chars,
+            "family": loc["family"]}
+
+
+def record_used_names(loc: dict) -> None:
+    """Sau G2 (không phải practice): ghi tên đã dùng để truyện sau không bốc lại."""
+    p = _used_names_path()
+    d = read_json(p, default={}) or {}
+    names = list(dict.fromkeys((d.get("names") or []) + [x["name"] for x in loc["persons"]]))
+    write_json(p, {"names": names})
+
+
+def table_md(loc: dict) -> str:
+    """Bảng Việt hóa đọc được (cho báo cáo / chủ kênh)."""
+    L = [f"# Bảng Việt hóa\n", f"- Vùng: {loc['region']} · thành phố: {loc['setting_city']} · ngôi kể: {loc['pov']} · "
+         f"giọng dẫn: {loc['narrator']['gender']}", f"- Ước độ dài: {loc['estimate']['minutes']} phút "
+         f"({loc['estimate']['han']} ký tự Hán → ~{loc['estimate']['syllables']} âm tiết)", "", "## Nhân vật", "",
+         "| Gốc | Việt | key | giới | tuổi | vai | giọng |", "|---|---|---|---|---|---|---|"]
+    for p in loc["persons"]:
+        g = p["gender"] + ("" if p["gender"] == p["gender_src"] or p["gender_src"] == "?" else f" (gốc {p['gender_src']})")
+        L.append(f"| {p['src']} ({'/'.join(p['variants'][1:4])}) | {p['name']} | {p['key']} | {g} | {p['age']} | {p['role_vn']} | {p['voice']} |")
+    L += ["", "## Công ty / địa danh", ""]
+    L += [f"- {c['src']} → {c['vn']}" for c in loc["companies"]] + [f"- {p['src']} → {p['vn']}" for p in loc["places"]]
+    L += ["", "## Xưng hô (một cặp một cách)", ""]
+    L += [f"- {a['a']} gọi {a['b']} \"{a['a_goi_b']}\", xưng \"{a['a_xung']}\" ({', '.join(a['kinds'])})" for a in loc["address"]]
+    L += ["", f"## Tiền (sức mua, hệ số {loc['money_factor']:.0f} đ/tệ — không theo tỷ giá)", ""]
+    L += [f"- {', '.join(m['zh'])} ({m['cny']:,} tệ; {', '.join(m['what'][:2])}) → {m['words']}" for m in loc["money"]]
+    L += ["", "## Cơ chế pháp lý", ""]
+    L += [f"- {m['key']}: {m.get('vn') or m.get('new_mechanism', '')[:120]} — {m['how'][:200]}" for m in loc["mechanisms"]]
+    L += ["", "## Thuật ngữ", ""] + [f"- {t['src']} → {t['vn']}" for t in loc["terms"]]
+    L += ["", "## Từ ngoại lai (cách đọc)", ""] + [f"- {k}: {v}" for k, v in loc["lexicon"].items()]
+    L += ["", "## Tập", ""] + [f"- Tập {e['n']}: cảnh {e['from_scene']}–{e['to_scene']} (~{e['minutes']} phút)" for e in loc["episodes"]]
+    L += ["", f"## Cần duyệt ({len(loc['needs_review'])})", ""]
+    L += [f"- [{r['kind']}] {r['msg']}" for r in loc["needs_review"]]
+    return "\n".join(L) + "\n"
+
+
+

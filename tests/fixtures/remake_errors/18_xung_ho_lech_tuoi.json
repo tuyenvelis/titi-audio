@@ -1,0 +1,442 @@
+{
+ "id": "18_xung_ho_lech_tuoi",
+ "error_type": "xưng hô lệch tuổi",
+ "description": "Diệp Anh (24) nói với Hà My (28, đồng nghiệp) mà gọi 'mày' xưng 'tao' — lệch bảng xưng hô code tính theo tuổi/quan hệ.",
+ "expected_check": "lint:xưng_hô",
+ "mode": "cứng",
+ "runner": "g2",
+ "input": {
+  "loc": {
+   "persons": [
+    {
+     "key": "Hà_My",
+     "entity": "E1",
+     "name": "Trần Hà My",
+     "given": "Hà My",
+     "gender": "nữ",
+     "age": 28,
+     "narrator": true,
+     "src": "许晴",
+     "role_short": "kế toán",
+     "role_vn": "kế toán công ty nội thất"
+    },
+    {
+     "key": "Quân",
+     "entity": "E2",
+     "name": "Phạm Minh Quân",
+     "given": "Quân",
+     "gender": "nam",
+     "age": 34,
+     "src": "周凯",
+     "role_short": "trưởng phòng",
+     "role_vn": "trưởng phòng kinh doanh"
+    },
+    {
+     "key": "Diệp_Anh",
+     "entity": "E3",
+     "name": "Lê Diệp Anh",
+     "given": "Diệp Anh",
+     "gender": "nữ",
+     "age": 24,
+     "src": "宋佳",
+     "role_short": "thực tập sinh",
+     "role_vn": "thực tập sinh phòng kinh doanh"
+    },
+    {
+     "key": "Tuấn",
+     "entity": "E4",
+     "name": "Đỗ Văn Tuấn",
+     "given": "Tuấn",
+     "gender": "nam",
+     "age": 45,
+     "src": "老陈",
+     "role_short": "bảo vệ",
+     "role_vn": "bảo vệ tòa nhà"
+    }
+   ],
+   "money": [
+    {
+     "cny": 5000,
+     "zh": [
+      "五千块"
+     ],
+     "what": [
+      "tiền cọc khách đặt bộ sofa"
+     ],
+     "kinds": [
+      "cọc"
+     ],
+     "lines": [
+      2
+     ],
+     "vnd": 6200000,
+     "words": "sáu triệu hai trăm nghìn"
+    }
+   ],
+   "family": {
+    "vung": "nam",
+    "goi_bo_me": "ba/má",
+    "goc_nhin": "ngôi thứ nhất:Hà_My",
+    "persons": [
+     {
+      "key": "Hà_My",
+      "ho_ten": "Trần Hà My",
+      "gioi": "nữ",
+      "tuoi": 28
+     },
+     {
+      "key": "Quân",
+      "ho_ten": "Phạm Minh Quân",
+      "gioi": "nam",
+      "tuoi": 34
+     },
+     {
+      "key": "Diệp_Anh",
+      "ho_ten": "Lê Diệp Anh",
+      "gioi": "nữ",
+      "tuoi": 24
+     },
+     {
+      "key": "Tuấn",
+      "ho_ten": "Đỗ Văn Tuấn",
+      "gioi": "nam",
+      "tuoi": 45
+     }
+    ],
+    "parents": [],
+    "marriages": [],
+    "ties": [
+     {
+      "a": "Hà_My",
+      "b": "Quân",
+      "quan_he": [
+       "đồng_nghiệp"
+      ]
+     },
+     {
+      "a": "Hà_My",
+      "b": "Diệp_Anh",
+      "quan_he": [
+       "đồng_nghiệp"
+      ]
+     },
+     {
+      "a": "Quân",
+      "b": "Diệp_Anh",
+      "quan_he": [
+       "cấp_trên"
+      ]
+     },
+     {
+      "a": "Hà_My",
+      "b": "Tuấn",
+      "quan_he": [
+       "lạ"
+      ]
+     },
+     {
+      "a": "Quân",
+      "b": "Tuấn",
+      "quan_he": [
+       "lạ"
+      ]
+     },
+     {
+      "a": "Diệp_Anh",
+      "b": "Tuấn",
+      "quan_he": [
+       "lạ"
+      ]
+     }
+    ]
+   }
+  },
+  "smap": {
+   "scenes": [
+    {
+     "id": 1,
+     "from": 1,
+     "to": 3,
+     "present": [
+      "E1",
+      "E2"
+     ],
+     "place": "phòng họp",
+     "time": "sáng thứ Hai",
+     "timeline": "now",
+     "day": 0
+    },
+    {
+     "id": 2,
+     "from": 4,
+     "to": 6,
+     "present": [
+      "E1",
+      "E3"
+     ],
+     "place": "quán cà phê",
+     "time": "tối thứ Hai",
+     "timeline": "now",
+     "day": 0
+    }
+   ],
+   "secrets": []
+  },
+  "sents": [
+   {
+    "n": 1,
+    "zh": "周凯把账本摔在桌上。",
+    "speaker": "",
+    "listener": ""
+   },
+   {
+    "n": 2,
+    "zh": "“五千块去哪儿了？”",
+    "speaker": "E2",
+    "listener": "E1"
+   },
+   {
+    "n": 3,
+    "zh": "“我会查清楚的。”",
+    "speaker": "E1",
+    "listener": "E2"
+   },
+   {
+    "n": 4,
+    "zh": "晚上我约宋佳在咖啡店见面。",
+    "speaker": "",
+    "listener": ""
+   },
+   {
+    "n": 5,
+    "zh": "“那笔定金，是你拿走的吧？”",
+    "speaker": "E1",
+    "listener": "E3"
+   },
+   {
+    "n": 6,
+    "zh": "宋佳低下头：“别告诉周凯，求你了。”",
+    "speaker": "E3",
+    "listener": "E1"
+   }
+  ],
+  "script": "[BEAT:1]\n[SCENE:office_meeting]\n[DẪN] Anh Quân ném cuốn sổ sách xuống bàn.\n[NAM:Quân|giận @Hà_My] Sáu triệu hai trăm nghìn đi đâu rồi?\n[NỮ:Hà_My|sợ @Quân] Em sẽ tra cho ra lẽ.\n[BEAT:2]\n[SCENE:restaurant_lux]\n[DẪN] Tối đó, tôi hẹn Diệp Anh ở quán cà phê gần công ty.\n[NỮ:Hà_My|lạnh_lùng @Diệp_Anh] Khoản tiền cọc đó là em cầm, đúng không?\n[NỮ:Diệp_Anh|sợ @Hà_My] Mày đừng nói với anh Quân, tao xin mày.\n[DẪN] Diệp Anh cúi đầu, hồi lâu không nói gì.\n"
+ },
+ "input_ok": {
+  "loc": {
+   "persons": [
+    {
+     "key": "Hà_My",
+     "entity": "E1",
+     "name": "Trần Hà My",
+     "given": "Hà My",
+     "gender": "nữ",
+     "age": 28,
+     "narrator": true,
+     "src": "许晴",
+     "role_short": "kế toán",
+     "role_vn": "kế toán công ty nội thất"
+    },
+    {
+     "key": "Quân",
+     "entity": "E2",
+     "name": "Phạm Minh Quân",
+     "given": "Quân",
+     "gender": "nam",
+     "age": 34,
+     "src": "周凯",
+     "role_short": "trưởng phòng",
+     "role_vn": "trưởng phòng kinh doanh"
+    },
+    {
+     "key": "Diệp_Anh",
+     "entity": "E3",
+     "name": "Lê Diệp Anh",
+     "given": "Diệp Anh",
+     "gender": "nữ",
+     "age": 24,
+     "src": "宋佳",
+     "role_short": "thực tập sinh",
+     "role_vn": "thực tập sinh phòng kinh doanh"
+    },
+    {
+     "key": "Tuấn",
+     "entity": "E4",
+     "name": "Đỗ Văn Tuấn",
+     "given": "Tuấn",
+     "gender": "nam",
+     "age": 45,
+     "src": "老陈",
+     "role_short": "bảo vệ",
+     "role_vn": "bảo vệ tòa nhà"
+    }
+   ],
+   "money": [
+    {
+     "cny": 5000,
+     "zh": [
+      "五千块"
+     ],
+     "what": [
+      "tiền cọc khách đặt bộ sofa"
+     ],
+     "kinds": [
+      "cọc"
+     ],
+     "lines": [
+      2
+     ],
+     "vnd": 6200000,
+     "words": "sáu triệu hai trăm nghìn"
+    }
+   ],
+   "family": {
+    "vung": "nam",
+    "goi_bo_me": "ba/má",
+    "goc_nhin": "ngôi thứ nhất:Hà_My",
+    "persons": [
+     {
+      "key": "Hà_My",
+      "ho_ten": "Trần Hà My",
+      "gioi": "nữ",
+      "tuoi": 28
+     },
+     {
+      "key": "Quân",
+      "ho_ten": "Phạm Minh Quân",
+      "gioi": "nam",
+      "tuoi": 34
+     },
+     {
+      "key": "Diệp_Anh",
+      "ho_ten": "Lê Diệp Anh",
+      "gioi": "nữ",
+      "tuoi": 24
+     },
+     {
+      "key": "Tuấn",
+      "ho_ten": "Đỗ Văn Tuấn",
+      "gioi": "nam",
+      "tuoi": 45
+     }
+    ],
+    "parents": [],
+    "marriages": [],
+    "ties": [
+     {
+      "a": "Hà_My",
+      "b": "Quân",
+      "quan_he": [
+       "đồng_nghiệp"
+      ]
+     },
+     {
+      "a": "Hà_My",
+      "b": "Diệp_Anh",
+      "quan_he": [
+       "đồng_nghiệp"
+      ]
+     },
+     {
+      "a": "Quân",
+      "b": "Diệp_Anh",
+      "quan_he": [
+       "cấp_trên"
+      ]
+     },
+     {
+      "a": "Hà_My",
+      "b": "Tuấn",
+      "quan_he": [
+       "lạ"
+      ]
+     },
+     {
+      "a": "Quân",
+      "b": "Tuấn",
+      "quan_he": [
+       "lạ"
+      ]
+     },
+     {
+      "a": "Diệp_Anh",
+      "b": "Tuấn",
+      "quan_he": [
+       "lạ"
+      ]
+     }
+    ]
+   }
+  },
+  "smap": {
+   "scenes": [
+    {
+     "id": 1,
+     "from": 1,
+     "to": 3,
+     "present": [
+      "E1",
+      "E2"
+     ],
+     "place": "phòng họp",
+     "time": "sáng thứ Hai",
+     "timeline": "now",
+     "day": 0
+    },
+    {
+     "id": 2,
+     "from": 4,
+     "to": 6,
+     "present": [
+      "E1",
+      "E3"
+     ],
+     "place": "quán cà phê",
+     "time": "tối thứ Hai",
+     "timeline": "now",
+     "day": 0
+    }
+   ],
+   "secrets": []
+  },
+  "sents": [
+   {
+    "n": 1,
+    "zh": "周凯把账本摔在桌上。",
+    "speaker": "",
+    "listener": ""
+   },
+   {
+    "n": 2,
+    "zh": "“五千块去哪儿了？”",
+    "speaker": "E2",
+    "listener": "E1"
+   },
+   {
+    "n": 3,
+    "zh": "“我会查清楚的。”",
+    "speaker": "E1",
+    "listener": "E2"
+   },
+   {
+    "n": 4,
+    "zh": "晚上我约宋佳在咖啡店见面。",
+    "speaker": "",
+    "listener": ""
+   },
+   {
+    "n": 5,
+    "zh": "“那笔定金，是你拿走的吧？”",
+    "speaker": "E1",
+    "listener": "E3"
+   },
+   {
+    "n": 6,
+    "zh": "宋佳低下头：“别告诉周凯，求你了。”",
+    "speaker": "E3",
+    "listener": "E1"
+   }
+  ],
+  "script": "[BEAT:1]\n[SCENE:office_meeting]\n[DẪN] Anh Quân ném cuốn sổ sách xuống bàn.\n[NAM:Quân|giận @Hà_My] Sáu triệu hai trăm nghìn đi đâu rồi?\n[NỮ:Hà_My|sợ @Quân] Em sẽ tra cho ra lẽ.\n[BEAT:2]\n[SCENE:restaurant_lux]\n[DẪN] Tối đó, tôi hẹn Diệp Anh ở quán cà phê gần công ty.\n[NỮ:Hà_My|lạnh_lùng @Diệp_Anh] Khoản tiền cọc đó là em cầm, đúng không?\n[NỮ:Diệp_Anh|sợ @Hà_My] Chị đừng nói với anh Quân, em xin chị.\n[DẪN] Diệp Anh cúi đầu, hồi lâu không nói gì.\n"
+ }
+}

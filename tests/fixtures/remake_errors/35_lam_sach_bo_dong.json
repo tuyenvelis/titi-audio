@@ -1,0 +1,98 @@
+{
+ "id": "35_lam_sach_bo_dong",
+ "error_type": "làm sạch bỏ dòng gỡ băng",
+ "description": "Bước dựng câu bỏ mất dòng gỡ băng 4 (lời Hà My khai tiền cọc) — mắt xích mất ngay từ nguồn.",
+ "expected_check": "làm_sạch",
+ "mode": "cứng",
+ "runner": "clean",
+ "input": {
+  "raw_lines": [
+   "许晴走进会议室",
+   "周凯已经坐在里面等她了",
+   "周凯说账上少了五千块",
+   "许晴说那是宋佳收的定金",
+   "收据还在抽屉里"
+  ],
+  "a": 1,
+  "b": 5,
+  "data": {
+   "sentences": [
+    {
+     "raw": [
+      1,
+      2
+     ],
+     "zh": "许晴走进会议室，周凯已经坐在里面等她了。",
+     "kind": "dẫn",
+     "speaker": "",
+     "fixes": []
+    },
+    {
+     "raw": [
+      3,
+      3
+     ],
+     "zh": "周凯说：“账上少了五千块。”",
+     "kind": "thoại",
+     "speaker": "周凯",
+     "fixes": []
+    },
+    {
+     "raw": [
+      5,
+      5
+     ],
+     "zh": "收据还在抽屉里。",
+     "kind": "dẫn",
+     "speaker": "",
+     "fixes": []
+    }
+   ]
+  }
+ },
+ "input_ok": {
+  "raw_lines": [
+   "许晴走进会议室",
+   "周凯已经坐在里面等她了",
+   "周凯说账上少了五千块",
+   "许晴说那是宋佳收的定金",
+   "收据还在抽屉里"
+  ],
+  "a": 1,
+  "b": 5,
+  "data": {
+   "sentences": [
+    {
+     "raw": [
+      1,
+      2
+     ],
+     "zh": "许晴走进会议室，周凯已经坐在里面等她了。",
+     "kind": "dẫn",
+     "speaker": "",
+     "fixes": []
+    },
+    {
+     "raw": [
+      3,
+      3
+     ],
+     "zh": "周凯说：“账上少了五千块。”",
+     "kind": "thoại",
+     "speaker": "周凯",
+     "fixes": []
+    },
+    {
+     "raw": [
+      4,
+      5
+     ],
+     "zh": "许晴说：“那是宋佳收的定金，收据还在抽屉里。”",
+     "kind": "thoại",
+     "speaker": "许晴",
+     "fixes": []
+    }
+   ]
+  }
+ }
+}

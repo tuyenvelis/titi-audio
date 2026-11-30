@@ -581,8 +581,9 @@ def intro_terms(bible: dict, key: str, fam=None) -> list[str]:
     rs = nfc(str(c.get("role_short") or "")).strip().lower()
     if rs:
         out.append(rs)
-    elif c.get("role"):
-        out.append(" ".join(nfc(str(c["role"])).lower().replace(",", " ").split()[:2]))
+    if c.get("role"):     # vai đầy đủ (bảng Việt hóa: role_vn) — 2–3 chữ đầu ("trợ lý riêng", "tổng giám đốc")
+        w = nfc(str(c["role"])).lower().replace(",", " ").split()
+        out.append(" ".join(w[:3]))
     if fam is not None and fam.pov and key != fam.pov:
         r = fam.relation(fam.pov, key)
         if r:

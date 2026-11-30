@@ -1,6 +1,6 @@
 # Audit đối thủ — ngách truyện audio YouTube Việt Nam
 
-Kết luận từ đợt audit kênh đối thủ, đã áp vào repo (`config/channel.yaml`, `prompts/r3_qa.md`, `titi/seo.py`, `docs/RULES.md`).
+Kết luận từ đợt audit kênh đối thủ, đã áp vào repo (`config/channel.yaml`, `prompts/adapt_seo.md` (trước là r3_qa.md), `titi/seo.py`, `docs/RULES.md`).
 Mục nào chưa có số đo cụ thể ghi rõ "chưa đo" — bổ sung khi có số liệu, không đoán.
 
 ## 1. Chuẩn đặt tên / đánh số của ngách

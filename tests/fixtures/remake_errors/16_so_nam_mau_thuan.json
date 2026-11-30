@@ -1,0 +1,347 @@
+{
+ "id": "16_so_nam_mau_thuan",
+ "error_type": "số năm mâu thuẫn",
+ "description": "Cảnh 1 nói Hà My làm kế toán 'ba năm', cảnh 2 Diệp Anh nói 'năm năm'. LLM trích cụm + chủ đề; code thấy cùng chủ đề hai số khác → S2.",
+ "expected_check": "thời_gian",
+ "mode": "mềm (LLM mock)",
+ "runner": "g2",
+ "decider": "code (so khoảng thời gian cùng chủ đề)",
+ "input": {
+  "loc": {
+   "persons": [
+    {
+     "key": "Hà_My",
+     "entity": "E1",
+     "name": "Trần Hà My",
+     "given": "Hà My",
+     "gender": "nữ",
+     "age": 28,
+     "narrator": true,
+     "src": "许晴",
+     "role_short": "kế toán",
+     "role_vn": "kế toán công ty nội thất"
+    },
+    {
+     "key": "Quân",
+     "entity": "E2",
+     "name": "Phạm Minh Quân",
+     "given": "Quân",
+     "gender": "nam",
+     "age": 34,
+     "src": "周凯",
+     "role_short": "trưởng phòng",
+     "role_vn": "trưởng phòng kinh doanh"
+    },
+    {
+     "key": "Diệp_Anh",
+     "entity": "E3",
+     "name": "Lê Diệp Anh",
+     "given": "Diệp Anh",
+     "gender": "nữ",
+     "age": 24,
+     "src": "宋佳",
+     "role_short": "thực tập sinh",
+     "role_vn": "thực tập sinh phòng kinh doanh"
+    },
+    {
+     "key": "Tuấn",
+     "entity": "E4",
+     "name": "Đỗ Văn Tuấn",
+     "given": "Tuấn",
+     "gender": "nam",
+     "age": 45,
+     "src": "老陈",
+     "role_short": "bảo vệ",
+     "role_vn": "bảo vệ tòa nhà"
+    }
+   ],
+   "money": [
+    {
+     "cny": 5000,
+     "zh": [
+      "五千块"
+     ],
+     "what": [
+      "tiền cọc khách đặt bộ sofa"
+     ],
+     "kinds": [
+      "cọc"
+     ],
+     "lines": [
+      2
+     ],
+     "vnd": 6200000,
+     "words": "sáu triệu hai trăm nghìn"
+    }
+   ]
+  },
+  "smap": {
+   "scenes": [
+    {
+     "id": 1,
+     "from": 1,
+     "to": 3,
+     "present": [
+      "E1",
+      "E2"
+     ],
+     "place": "phòng họp",
+     "time": "sáng thứ Hai",
+     "timeline": "now",
+     "day": 0
+    },
+    {
+     "id": 2,
+     "from": 4,
+     "to": 7,
+     "present": [
+      "E1",
+      "E3"
+     ],
+     "place": "quán cà phê",
+     "time": "tối thứ Hai",
+     "timeline": "now",
+     "day": 0
+    }
+   ]
+  },
+  "sents": [
+   {
+    "n": 1,
+    "zh": "周凯把账本摔在桌上。",
+    "speaker": "",
+    "listener": ""
+   },
+   {
+    "n": 2,
+    "zh": "“五千块去哪儿了？”",
+    "speaker": "E2",
+    "listener": "E1"
+   },
+   {
+    "n": 3,
+    "zh": "“我会查清楚的。”",
+    "speaker": "E1",
+    "listener": "E2"
+   },
+   {
+    "n": 4,
+    "zh": "晚上我约宋佳在咖啡店见面。",
+    "speaker": "",
+    "listener": ""
+   },
+   {
+    "n": 5,
+    "zh": "“那笔定金，是你拿走的吧？”",
+    "speaker": "E1",
+    "listener": "E3"
+   },
+   {
+    "n": 6,
+    "zh": "宋佳低下头，半天没说话。",
+    "speaker": "",
+    "listener": ""
+   },
+   {
+    "n": 7,
+    "zh": "“你在这儿干了三年会计，哪会稀罕这点钱。”",
+    "speaker": "E3",
+    "listener": "E1"
+   }
+  ],
+  "script": "[BEAT:1]\n[SCENE:office_meeting]\n[DẪN] Anh Quân ném cuốn sổ sách xuống bàn.\n[NAM:Quân|giận @Hà_My] Sáu triệu hai trăm nghìn đi đâu rồi?\n[NỮ:Hà_My|sợ @Quân] Em sẽ tra cho ra lẽ.\n[DẪN] Ba năm làm kế toán ở đây, chưa bao giờ tôi bị nghi ngờ như vậy.\n[BEAT:2]\n[SCENE:restaurant_lux]\n[DẪN] Tối đó, tôi hẹn Diệp Anh ở quán cà phê gần công ty.\n[NỮ:Hà_My|lạnh_lùng @Diệp_Anh] Khoản tiền cọc đó là em cầm, đúng không?\n[DẪN] Diệp Anh cúi đầu, hồi lâu không nói gì.\n[NỮ:Diệp_Anh|khóc @Hà_My] Chị làm kế toán ở đây năm năm rồi, chị đâu cần khoản tiền đó.\n",
+  "llm": {
+   "G2.times": {
+    "times": [
+     {
+      "line": 6,
+      "phrase": "ba năm",
+      "quote": "Ba năm làm kế toán ở đây",
+      "duration": "ba năm",
+      "topic": "Hà My làm kế toán ở công ty",
+      "offset_days": null,
+      "ambiguous": false
+     },
+     {
+      "line": 12,
+      "phrase": "năm năm",
+      "quote": "Chị làm kế toán ở đây năm năm rồi",
+      "duration": "năm năm",
+      "topic": "Hà My làm kế toán ở công ty",
+      "offset_days": null,
+      "ambiguous": false
+     }
+    ]
+   }
+  }
+ },
+ "input_ok": {
+  "loc": {
+   "persons": [
+    {
+     "key": "Hà_My",
+     "entity": "E1",
+     "name": "Trần Hà My",
+     "given": "Hà My",
+     "gender": "nữ",
+     "age": 28,
+     "narrator": true,
+     "src": "许晴",
+     "role_short": "kế toán",
+     "role_vn": "kế toán công ty nội thất"
+    },
+    {
+     "key": "Quân",
+     "entity": "E2",
+     "name": "Phạm Minh Quân",
+     "given": "Quân",
+     "gender": "nam",
+     "age": 34,
+     "src": "周凯",
+     "role_short": "trưởng phòng",
+     "role_vn": "trưởng phòng kinh doanh"
+    },
+    {
+     "key": "Diệp_Anh",
+     "entity": "E3",
+     "name": "Lê Diệp Anh",
+     "given": "Diệp Anh",
+     "gender": "nữ",
+     "age": 24,
+     "src": "宋佳",
+     "role_short": "thực tập sinh",
+     "role_vn": "thực tập sinh phòng kinh doanh"
+    },
+    {
+     "key": "Tuấn",
+     "entity": "E4",
+     "name": "Đỗ Văn Tuấn",
+     "given": "Tuấn",
+     "gender": "nam",
+     "age": 45,
+     "src": "老陈",
+     "role_short": "bảo vệ",
+     "role_vn": "bảo vệ tòa nhà"
+    }
+   ],
+   "money": [
+    {
+     "cny": 5000,
+     "zh": [
+      "五千块"
+     ],
+     "what": [
+      "tiền cọc khách đặt bộ sofa"
+     ],
+     "kinds": [
+      "cọc"
+     ],
+     "lines": [
+      2
+     ],
+     "vnd": 6200000,
+     "words": "sáu triệu hai trăm nghìn"
+    }
+   ]
+  },
+  "smap": {
+   "scenes": [
+    {
+     "id": 1,
+     "from": 1,
+     "to": 3,
+     "present": [
+      "E1",
+      "E2"
+     ],
+     "place": "phòng họp",
+     "time": "sáng thứ Hai",
+     "timeline": "now",
+     "day": 0
+    },
+    {
+     "id": 2,
+     "from": 4,
+     "to": 7,
+     "present": [
+      "E1",
+      "E3"
+     ],
+     "place": "quán cà phê",
+     "time": "tối thứ Hai",
+     "timeline": "now",
+     "day": 0
+    }
+   ]
+  },
+  "sents": [
+   {
+    "n": 1,
+    "zh": "周凯把账本摔在桌上。",
+    "speaker": "",
+    "listener": ""
+   },
+   {
+    "n": 2,
+    "zh": "“五千块去哪儿了？”",
+    "speaker": "E2",
+    "listener": "E1"
+   },
+   {
+    "n": 3,
+    "zh": "“我会查清楚的。”",
+    "speaker": "E1",
+    "listener": "E2"
+   },
+   {
+    "n": 4,
+    "zh": "晚上我约宋佳在咖啡店见面。",
+    "speaker": "",
+    "listener": ""
+   },
+   {
+    "n": 5,
+    "zh": "“那笔定金，是你拿走的吧？”",
+    "speaker": "E1",
+    "listener": "E3"
+   },
+   {
+    "n": 6,
+    "zh": "宋佳低下头，半天没说话。",
+    "speaker": "",
+    "listener": ""
+   },
+   {
+    "n": 7,
+    "zh": "“你在这儿干了三年会计，哪会稀罕这点钱。”",
+    "speaker": "E3",
+    "listener": "E1"
+   }
+  ],
+  "script": "[BEAT:1]\n[SCENE:office_meeting]\n[DẪN] Anh Quân ném cuốn sổ sách xuống bàn.\n[NAM:Quân|giận @Hà_My] Sáu triệu hai trăm nghìn đi đâu rồi?\n[NỮ:Hà_My|sợ @Quân] Em sẽ tra cho ra lẽ.\n[DẪN] Ba năm làm kế toán ở đây, chưa bao giờ tôi bị nghi ngờ như vậy.\n[BEAT:2]\n[SCENE:restaurant_lux]\n[DẪN] Tối đó, tôi hẹn Diệp Anh ở quán cà phê gần công ty.\n[NỮ:Hà_My|lạnh_lùng @Diệp_Anh] Khoản tiền cọc đó là em cầm, đúng không?\n[DẪN] Diệp Anh cúi đầu, hồi lâu không nói gì.\n[NỮ:Diệp_Anh|khóc @Hà_My] Chị làm kế toán ở đây ba năm rồi, chị đâu cần khoản tiền đó.\n",
+  "llm": {
+   "G2.times": {
+    "times": [
+     {
+      "line": 6,
+      "phrase": "ba năm",
+      "quote": "Ba năm làm kế toán ở đây",
+      "duration": "ba năm",
+      "topic": "Hà My làm kế toán ở công ty",
+      "offset_days": null,
+      "ambiguous": false
+     },
+     {
+      "line": 12,
+      "phrase": "ba năm",
+      "quote": "Chị làm kế toán ở đây ba năm rồi",
+      "duration": "ba năm",
+      "topic": "Hà My làm kế toán ở công ty",
+      "offset_days": null,
+      "ambiguous": false
+     }
+    ]
+   }
+  }
+ }
+}

@@ -31,3 +31,13 @@ Tóm tắt điều kiện dùng cho kênh YouTube kiếm tiền. Đây là ghi c
 | HyperFrames, GSAP | chỉ còn dựng thumbnail | xem `render/node_modules/*/LICENSE` | GSAP miễn phí cho mọi mục đích (kể cả thương mại) từ 2025 |
 
 Nguyên tắc chung của kênh: không ảnh giống người thật, không mạo danh; khi đăng trả lời đúng câu hỏi "nội dung đã thay đổi/tổng hợp" của YouTube Studio (giọng AI; hình video là tranh do code vẽ, không chân thật).
+
+## Mã nguồn tham khảo (chỉ học ý tưởng — viết lại, không chép mã)
+
+Dùng cho bước dịch chuyển thể (`titi/adapt`, docs/ADAPT.md). Bản sao để đọc ở `.cache/ref/` (không commit).
+
+| Repo | Giấy phép | Dòng bản quyền | Ý tưởng dùng lại |
+|---|---|---|---|
+| [zenstory-ai/oh-story-claudecode](https://github.com/zenstory-ai/oh-story-claudecode) | MIT | Copyright (c) 2025-2026 oh-story-claudecode | kiểm nhất quán chỉ đọc, mức S1–S4, chuỗi bằng chứng (tiền đề/sự kiện/mâu thuẫn/câu cần quyết), các loại kiểm (thuộc tính/quan hệ, đồ vật chuyển tay, thủ tục, ai biết gì lúc nào, mùa, nhân quả, tiền/ngày bảo toàn); viết theo đoạn + đọc lại ~400 chữ cuối; ba điều cấm ở kết; danh sách tên AI hay dùng; tách "tác giả biết"/"người nghe biết"; file trạng thái là nguồn sự thật; ba lớp khử giọng AI |
+| [yuanbw2025/storyforge](https://github.com/yuanbw2025/storyforge) | MIT | Copyright (c) 2026 yuanbw2025 | bảng phủ trung thực (cứng/mềm/chưa có) + phản ví dụ bắt buộc; nguồn đóng băng → sự kiện/nhân quả → quyết định chuyển thể có truy vết; hai đợt duyệt riêng (trung thành, kịch tính); duyệt gắn mã băm; sửa có mục tiêu; LLM trích nguyên văn, code so trên tập đóng (đồ vật, sổ biết, sống/chết) |
+| [m-damien/VisualStoryWriting](https://github.com/m-damien/VisualStoryWriting) | MIT | Copyright (c) 2025 Damien Masson | bảng hành động theo thứ tự {ai, với ai, ở đâu} → người ở hai nơi, người vắng mặt mà nói |

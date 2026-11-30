@@ -1,0 +1,238 @@
+# Kho tên người Việt và tên công ty để CODE bốc (LLM không tự đặt tên).
+# Quy tắc bốc gợi ý:
+#   - Họ: bốc theo trọng số surnames.common (trọng số ≈ % dân số, làm tròn, chỉ mang tính tương đối).
+#   - Tên: given[giới][thế hệ][chung] ∪ given[giới][thế hệ][bac|nam] theo vùng của nhân vật.
+#   - Tên ghép hai chữ (vd "Bảo Anh") thì bỏ tên đệm hoặc chỉ thêm tối đa một chữ đệm.
+#   - Tên đệm: thế hệ 1950s–1970s nghiêng mạnh về "Văn"/"Thị" (xem middle_by_era).
+#   - Loại mọi tên trong banned_ai_names, mọi họ trong banned_hanviet_calque_surnames.
+#   - Không trùng họ+tên giữa các nhân vật trong cùng một truyện; tránh trùng tên gọi (chữ cuối) giữa nhân vật chính.
+
+surnames:
+  common:
+    - [Nguyễn, 38]
+    - [Trần, 11]
+    - [Lê, 9.5]
+    - [Phạm, 7]
+    - [Hoàng, 3]
+    - [Huỳnh, 2]
+    - [Phan, 4.5]
+    - [Vũ, 2]
+    - [Võ, 2]
+    - [Đặng, 2]
+    - [Bùi, 2]
+    - [Đỗ, 1.4]
+    - [Hồ, 1.3]
+    - [Ngô, 1.3]
+    - [Dương, 1]
+    - [Lý, 0.5]
+    - [Đinh, 0.8]
+    - [Trịnh, 0.7]
+    - [Đoàn, 0.6]
+    - [Trương, 0.6]
+    - [Mai, 0.5]
+    - [Cao, 0.5]
+    - [Lưu, 0.4]
+    - [Hà, 0.4]
+    - [Tạ, 0.3]
+    - [Lương, 0.3]
+    - [Châu, 0.3]
+    - [Kiều, 0.2]
+    - [Văn, 0.2]
+    - [Thái, 0.2]
+    - [Tăng, 0.2]
+    - [Quách, 0.2]
+    - [Lâm, 0.2]     # có thật ở VN nhưng hay bị văn dịch lạm dụng → trọng số thấp
+    - [La, 0.1]
+    - [Chu, 0.1]
+  # Họ nghiêng vùng (cộng thêm trọng số nếu nhân vật ở vùng đó)
+  region_boost:
+    nam: [[Huỳnh, 2], [Võ, 2], [Trương, 0.5], [Châu, 0.4], [Lâm, 0.2]]
+    bac: [[Hoàng, 2], [Vũ, 2], [Đỗ, 0.5], [Trịnh, 0.4], [Tạ, 0.3]]
+
+middle:
+  nam: [Văn, Hữu, Đức, Minh, Quốc, Công, Thanh, Gia, Xuân, Ngọc, Quang, Đình, Trọng, Tuấn, Hoàng, Mạnh, Thành, Duy, Anh, Bá, Huy, Tiến, Trung, Việt, Hải, Nhật, Bảo]
+  nữ: [Thị, Ngọc, Thu, Thanh, Mỹ, Kim, Bảo, Khánh, Phương, Thùy, Hồng, Minh, Diệu, Quỳnh, Hoài, Hải, Mai, Thúy, Bích, Lan, Tuyết, Ánh, Kiều, Nguyệt]
+
+# Gợi ý trọng số tên đệm theo thế hệ (code có thể dùng hoặc bỏ qua)
+middle_by_era:
+  "1950s": {nam: {Văn: 6, Đức: 1, Hữu: 1, Đình: 1, Công: 1}, nữ: {Thị: 9, Ngọc: 1}}
+  "1960s": {nam: {Văn: 5, Đức: 1, Hữu: 1, Đình: 1, Quang: 1, Minh: 1}, nữ: {Thị: 8, Thanh: 1, Ngọc: 1}}
+  "1970s": {nam: {Văn: 4, Đức: 1, Minh: 1, Quốc: 1, Thanh: 1}, nữ: {Thị: 6, Thanh: 1, Thu: 1, Ngọc: 1}}
+  "1980s": {nam: {Văn: 2, Đức: 1, Minh: 1, Quốc: 1, Thanh: 1, Mạnh: 1}, nữ: {Thị: 4, Thu: 1, Thanh: 1, Ngọc: 1, Thùy: 1}}
+  "1990s": {nam: {Văn: 1, Đức: 1, Minh: 1, Quốc: 1, Hoàng: 1, Tuấn: 1}, nữ: {Thị: 2, Thu: 1, Ngọc: 1, Thùy: 1, Phương: 1, Mỹ: 1}}
+  "2000s": {nam: {Minh: 2, Đức: 1, Quốc: 1, Gia: 1, Hoàng: 1, Văn: 0.5}, nữ: {Ngọc: 2, Thùy: 1, Phương: 1, Khánh: 1, Bảo: 1, Thị: 0.5}}
+  "2010s": {nam: {Minh: 2, Gia: 2, Bảo: 1, Đức: 1, Quốc: 1}, nữ: {Bảo: 2, Khánh: 2, Ngọc: 2, Minh: 1, Phương: 1}}
+
+given:
+  nam:
+    "1950s":
+      chung: [Hùng, Dũng, Thắng, Lợi, Chiến, Hải, Sơn, Bình, Hòa, Minh, Thành, Công, Quang, Phúc, Tâm, Đức, Thịnh, Toàn, Hưng, Nam, Tiến, Thanh, Cường, Trung, Vinh, Định, Nghĩa, Lộc, Tài, Hiển]
+      bac: [Kháng, Quyết, Thực, Bảo, Khải, Chính, Huân, Tảo]
+      nam: [Tư, Sáu, Bảy, Út, Phước, Thiện, Rạng, Hớn, Tòng]
+    "1960s":
+      chung: [Hùng, Dũng, Thắng, Hải, Tuấn, Sơn, Bình, Cường, Hưng, Minh, Thành, Trung, Long, Hòa, Quang, Phong, Tiến, Thanh, Hiếu, Lâm, Khánh, Hoàng, Đông, Tùng, Chính, Kiên, Vinh, Nghĩa, Tâm, Thuận]
+      bac: [Quyết, Thực, Chiến, Toản, Khải, Huấn, Thịnh]
+      nam: [Phước, Lộc, Tài, Thiện, Hậu, Nhựt, Sang, Tấn]
+    "1970s":
+      chung: [Tuấn, Hùng, Dũng, Hải, Hưng, Long, Sơn, Thắng, Cường, Hoàng, Trung, Hiếu, Phong, Thành, Quang, Đức, Anh, Tú, Việt, Nam, Huy, Khánh, Tùng, Lâm, Quân, Hòa, Bình, Chính, Trí, Toàn]
+      bac: [Thịnh, Hiển, Toản, Tiến, Mạnh, Kiên]
+      nam: [Phước, Lộc, Tài, Thiện, Hậu, Nhựt, Sang, Vũ, Tân]
+    "1980s":
+      chung: [Tuấn, Hùng, Dũng, Hải, Hưng, Long, Sơn, Cường, Hoàng, Trung, Hiếu, Phong, Thành, Quang, Đức, Anh, Tú, Việt, Nam, Huy, Khánh, Tùng, Lâm, Quân, Duy, Thịnh, Vũ, Toàn, Đạt, Tiến]
+      bac: [Hiển, Mạnh, Kiên, Linh, Thái, Chiến]
+      nam: [Phước, Lộc, Tài, Thiện, Nhân, Tân, Vinh, Khoa]
+    "1990s":
+      chung: [Anh, Huy, Đạt, Duy, Hiếu, Hoàng, Khoa, Long, Minh, Nam, Phúc, Quân, Quang, Sơn, Tài, Thắng, Thành, Tiến, Trung, Tú, Tùng, Tuấn, Việt, Vũ, Hải, Hưng, Khánh, Lộc, Nhân, Thịnh, Trí, Bảo, Kiên]
+      bac: [Mạnh, Đức Anh, Tuấn Anh, Hoàng Anh, Ngọc Anh, Chiến]
+      nam: [Phát, Tâm, Thiện, Sang, Khang, Tín, Toàn]
+    "2000s":
+      chung: [Anh, Huy, Đạt, Duy, Hiếu, Hoàng, Khoa, Long, Minh, Nam, Phúc, Quân, Quang, Thành, Trung, Tuấn, Việt, Vũ, Khánh, Lâm, Nhật, Phong, Thái, Bách, Trọng, Hoàng Anh, Đức Anh, Tuấn Anh, Minh Quân, Gia Bảo, Quốc Bảo, Thành Đạt, Minh Đức, Quang Huy]
+      bac: [Đức Minh, Việt Anh, Tùng Lâm, Hải Đăng, Ngọc Minh]
+      nam: [Phát, Thiện, Tín, Hào, Gia Huy, Tấn Phát, Minh Trí]
+    "2010s":
+      chung: [Minh Khôi, Gia Huy, Bảo Nam, Đăng Khoa, Minh Quân, Gia Bảo, Hoàng Nam, Minh Đức, Tuấn Kiệt, Đức Minh, Quang Minh, Nhật Minh, Bảo Long, Hải Đăng, Minh Trí, Thiện Nhân, Anh Khoa, Đức Huy, Tùng Lâm, Phúc An, Minh Hiếu, Trung Kiên, Duy Anh, Quốc Huy, Hoàng Long, Gia Phúc, Nhật Nam, Khôi, Bách, An]
+      bac: [Đăng Khôi, Minh Hoàng, Bảo Lâm, Đức Thịnh, Hoàng Bách]
+      nam: [Gia Kiệt, Tấn Phát, Thiện Phúc, Hoàng Phúc, Minh Nhật, Phúc Thịnh]
+  nữ:
+    "1950s":
+      chung: [Lan, Hoa, Hồng, Cúc, Mai, Đào, Liên, Hạnh, Hương, Nga, Tuyết, Thu, Thủy, Hằng, Loan, Phượng, Nhung, Bích, Nguyệt, Xuân, Vân, Dung, Hiền, Sen, Tâm, Huệ, Lý, Nhàn, Thoa, Yến]
+      bac: [Nụ, Lụa, Mến, Thơm, Gấm, Hợi, Tý]
+      nam: [Út, Mười, Lài, Thắm, Bông, Cẩm, Lệ, Hai]
+    "1960s":
+      chung: [Lan, Hoa, Hồng, Mai, Liên, Hạnh, Hương, Nga, Tuyết, Thu, Thủy, Hằng, Loan, Phượng, Nhung, Bích, Nguyệt, Vân, Dung, Hiền, Minh, Thanh, Hà, Yến, Oanh, Huệ, Lý, Nhàn, Tâm, Thơ]
+      bac: [Thoa, Gấm, Lụa, Mến, Hảo, Tươi]
+      nam: [Út, Lệ, Thắm, Cẩm, Diệu, Nương, Kiều]
+    "1970s":
+      chung: [Hương, Hà, Hằng, Hạnh, Thủy, Lan, Mai, Nga, Hoa, Thu, Dung, Hiền, Nhung, Phương, Yến, Oanh, Vân, Hồng, Huyền, Thanh, Loan, Liên, Tâm, Thúy, Trang, Hòa, Minh, Châu, Hải, Bình]
+      bac: [Thoa, Hảo, Huế, Tươi, Ngân]
+      nam: [Diệu, Kiều, Lệ, Thắm, Ngọc, Trinh, Tiên]
+    "1980s":
+      chung: [Hương, Hà, Hằng, Thủy, Lan, Mai, Nga, Thu, Dung, Hiền, Nhung, Phương, Yến, Oanh, Vân, Huyền, Thanh, Loan, Thúy, Trang, Linh, Ngọc, Quyên, Thảo, Tuyết, Hạnh, Giang, Chi, Ly, Diệu]
+      bac: [Hoa, Hảo, Huế, Ngân, Lương]
+      nam: [Trinh, Tiên, Thắm, Kiều, Hạnh, Thùy, Nhàn]
+    "1990s":
+      chung: [Linh, Trang, Ngọc, Thảo, Huyền, Vy, Anh, Hà, Hương, Phương, Nhung, Quyên, Chi, My, Nhi, Nga, Hằng, Thủy, Yến, Mai, Lan, Giang, Ly, Tâm, Hạnh, Thư, Uyên, Hiền, Trinh, Hoa]
+      bac: [Thùy Linh, Phương Anh, Ngọc Anh, Mai Anh, Thu Hà, Ngân]
+      nam: [Tiên, Thư, Trâm, Ngân, Diễm, Như, Kiều]
+    "2000s":
+      chung: [Linh, Anh, Ngọc Anh, Phương Anh, Mai Anh, Quỳnh Anh, Thùy Linh, Khánh Linh, Thảo, Vy, Nhi, Hà, My, Trang, Ngân, Huyền, Quỳnh, Chi, Thư, Uyên, Giang, Tiên, Trâm, Yến Nhi, Thanh Hương, Minh Châu, Diệu Linh, Hồng Nhung, Hà My, Thu Trang]
+      bac: [Hà Linh, Phương Thảo, Ngọc Ánh, Thu Hiền, Vân Anh]
+      nam: [Ngọc Trâm, Thảo Nguyên, Như Ý, Kim Ngân, Bảo Trân, Mỹ Tiên]
+    "2010s":
+      chung: [Khánh Linh, Bảo Anh, Minh Anh, Bảo Ngọc, Ngọc Diệp, Khánh An, Hà Anh, Phương Linh, Bảo Châu, Minh Thư, Gia Linh, Diệp Chi, Mai Chi, Khánh Ngọc, Thảo Vy, Tường Vy, Ngọc Hà, Hoài An, Quỳnh Chi, Bảo Trâm, Thanh Trúc, Cát Tường, Ngân Hà, Hà Linh, Kim Ngân, Minh Châu, Thục Anh, Hải Yến, Bảo Vy, Tuệ Minh]
+      bac: [Diệu Anh, Phương Chi, Minh Ngọc, Khánh Chi, Hà Vy]
+      nam: [Bảo Trân, Ngọc Hân, Thảo Nhi, Gia Hy, Kim Thư, Mỹ Duyên]
+
+banned_ai_names:
+  # Tên văn mạng / tên AI hay dùng — code không bốc. kind: full = họ tên đầy đủ, given = chỉ phần tên (cấm dù ghép với họ nào).
+  # Nhóm 1: phiên âm Hán-Việt của tên nhân vật ngôn tình/tổng tài (nghe là biết dịch)
+  - {name: "Lâm Uyển Thanh", kind: full}
+  - {name: "Tô Vãn Tình", kind: full}
+  - {name: "Cố Trầm Chu", kind: full}
+  - {name: "Lục Cảnh Thần", kind: full}
+  - {name: "Lục Đình Kiêu", kind: full}
+  - {name: "Cố Bắc Thần", kind: full}
+  - {name: "Thẩm Mặc Hàn", kind: full}
+  - {name: "Hoắc Cảnh Sâm", kind: full}
+  - {name: "Diệp Thần", kind: full}
+  - {name: "Tô Thanh Uyển", kind: full}
+  - {name: "Mộ Dung Tuyết", kind: full}
+  - {name: "Giang Thần", kind: full}
+  - {name: "Tần Mặc", kind: full}
+  - {name: "Bạch Nguyệt Quang", kind: full}
+  - {name: "Cảnh Thần", kind: given}
+  - {name: "Trầm Chu", kind: given}
+  - {name: "Mặc Hàn", kind: given}
+  - {name: "Uyển Thanh", kind: given}
+  - {name: "Vãn Tình", kind: given}
+  - {name: "Tử Hàm", kind: given}
+  - {name: "Nhược Hy", kind: given}
+  - {name: "Tịch Nhan", kind: given}
+  - {name: "Dật Thần", kind: given}
+  - {name: "Đình Kiêu", kind: given}
+  - {name: "Cảnh Sâm", kind: given}
+  - {name: "Thiên Tuyết", kind: given}
+  - {name: "Hàn Phong", kind: given}
+  - {name: "Vũ Hiên", kind: given}
+  - {name: "Hạo Nhiên", kind: given}
+  - {name: "Thần Hi", kind: given}
+  # Nhóm 2: tên tiếng Việt mà truyện do AI viết dùng quá nhiều
+  - {name: "Minh Khang", kind: given}
+  - {name: "Gia Hân", kind: given}
+  - {name: "Thiên Ân", kind: given}
+  - {name: "Ngọc Lan", kind: given}
+  - {name: "An Nhiên", kind: given}
+  - {name: "Hạ Vy", kind: given}
+  - {name: "Khánh Vy", kind: given}
+  - {name: "Tuệ Lâm", kind: given}
+  - {name: "Thiên Kim", kind: given}
+  - {name: "Lam Anh", kind: given}
+  - {name: "Hạ Băng", kind: given}
+  - {name: "Nguyễn Văn A", kind: full}
+  - {name: "Trần Thị B", kind: full}
+
+banned_hanviet_calque_surnames:
+  # Họ chỉ phổ biến ở Trung Quốc (hoặc ở VN rất hiếm), gặp trong truyện là biết dịch → code không dùng làm họ.
+  # Lâm KHÔNG nằm đây (có thật, giữ trọng số thấp ở surnames). Tô, Giang, Hàn, Diệp có thật ở VN nhưng rất hiếm
+  # và gần như luôn xuất hiện qua văn dịch, nên vẫn cấm cho an toàn.
+  [Lục, Cố, Tô, Thẩm, Tần, Mộ, Mộ Dung, Giang, Bạch, Hạ, Hoắc, Tiêu, Mặc, Diệp, Hàn, Lăng, Phó, Yến, Kỷ, Ôn, Cận, Nhan, Sở, Đường, Tống, Lạc, Âu Dương, Tư Mã, Thượng Quan, Nam Cung, Tây Môn, Hách Liên, Mạnh, Doãn, Khương]
+
+companies:
+  prefix:
+    # Từ ghép kiểu tên thương hiệu Việt, đã tránh tên các thương hiệu lớn (xem real_brands_forbid).
+    # Trùng với doanh nghiệp nhỏ có thật là khó tránh; chỉ tránh tên nổi tiếng.
+    [Sao Việt, Phú Gia, Vạn Xuân, Phúc Lộc, Thái An, Hưng Phát, Gia Phát, Đại Phong, Minh Quang, Thịnh An,
+     Trường Thành, Bình Minh, Hải Đăng, Thuận Phát, Kim Long, Vĩnh Phát, Đông Phương, Sông Hồng, Nam Phong, Bắc Hà,
+     Ngọc Minh, Lạc Hồng, Việt Tín, Hưng Long, Đức Thịnh, Thanh Bình, Hồng Phúc, Tâm Đức, Quang Minh, Hoàng Phát,
+     Phú An, Tân Thịnh, Việt Hưng, Thiên Phúc, Vạn An, Hòa Thuận, Kim Phát, Tân Việt, Song Long, Minh Phát,
+     An Thịnh, Việt Thành, Phúc Thịnh, Ngọc Lâm, Thanh Long, Đông Hải, Trường Phát, Hải Nam, Thành Đạt, Gia Khánh,
+     Hưng Gia, Thái Bình Dương, Hoàng Hà, Ánh Dương, Đại Lộc, Hồng Lam, Mỹ An, Vạn Lộc, Đông Sơn, Tân Thành,
+     Việt Long, Minh Tâm, Phúc An, Quang Vinh, Hà Thành, Sài Thành]
+  kind_by_role:
+    tập_đoàn: ["Tập đoàn {X}"]
+    công_ty: ["Công ty Cổ phần {X}", "Công ty TNHH {X}"]
+    ngân_hàng: ["Ngân hàng {X}"]
+    bất_động_sản: ["{X} Land", "Địa ốc {X}", "Bất động sản {X}"]
+    công_nghệ: ["{X} Tech", "Công nghệ {X}", "Công ty Phần mềm {X}"]
+    luật: ["Văn phòng luật sư {X}", "Công ty Luật {X}"]
+    bệnh_viện: ["Bệnh viện {X}", "Phòng khám đa khoa {X}"]
+    cửa_hàng: ["Tiệm vàng {X}", "Cửa hàng {X}"]
+    truyền_thông: ["{X} Media", "Truyền thông {X}"]
+    tài_chính: ["Quỹ đầu tư {X}", "Chứng khoán {X}", "Công ty Tài chính {X}"]
+    bảo_hiểm: ["Bảo hiểm {X}"]
+    xây_dựng: ["Xây dựng {X}", "Công ty Cổ phần Xây dựng {X}"]
+    nhà_hàng: ["Nhà hàng {X}", "Quán {X}"]
+    khách_sạn: ["Khách sạn {X}", "{X} Resort"]
+    trường_học: ["Trường Quốc tế {X}", "Trung tâm Anh ngữ {X}"]
+    thời_trang: ["Thời trang {X}", "{X} Fashion"]
+    mỹ_phẩm: ["Mỹ phẩm {X}", "{X} Beauty"]
+    vận_tải: ["Vận tải {X}", "Logistics {X}"]
+    thực_phẩm: ["Thực phẩm {X}"]
+  forbid_patterns:
+    # Kiểu đặt tên phiên từ truyện Trung — code kiểm tên công ty/gia tộc sinh ra không khớp các mẫu này.
+    - "{họ} Gia"          # "Lục gia", "Cố gia" (X 家) → dùng "nhà họ X", "gia đình X"
+    - "{họ} thị"          # "Tập đoàn Lục thị" (X 氏) → dùng "Tập đoàn {X}" với prefix ở trên
+    - "Thịnh Thế"
+    - "Hoàn Vũ"
+    - "Thiên Hạ"
+    - "Đế Quốc"
+    - "Đế Hào"
+    - "Long Đằng"
+    - "Hoàng Triều"
+    - "Thịnh Đường"
+    - "Vạn Thịnh"
+    - "Cẩm Tú"
+
+real_brands_forbid:
+  # Thương hiệu/doanh nghiệp có thật, nổi tiếng — không dùng trong truyện (tránh bôi nhọ, tránh nhầm thật).
+  # Gồm cả vài từ ghép trong ví dụ đề bài nhưng trùng tên doanh nghiệp lớn: Hưng Thịnh, Trường Hải, Nam Á, Đông Á,
+  # Bảo Tín, Thiên Long, Minh Long, An Phát, Tân Á, Hoàng Quân, Đại Dương.
+  [Vingroup, Vinhomes, Vincom, Vinmec, Vinschool, VinFast, Hòa Phát, Masan, FPT, Viettel, VNPT, MobiFone, Vinamilk, Trung Nguyên,
+   TH True Milk, Thế Giới Di Động, Điện Máy Xanh, Bách Hóa Xanh, Vietjet, Vietnam Airlines, Bamboo Airways, Vietcombank, Techcombank,
+   VPBank, BIDV, Agribank, Vietinbank, Sacombank, ACB, Á Châu, TPBank, SHB, HDBank, MB, Eximbank, Nam Á, Nam A Bank, Đông Á, DongA Bank,
+   Đại Dương, OceanBank, SeABank, VIB, OCB, Phương Đông, ABBank, An Bình, Bảo Việt, Bảo Minh, PNJ, SJC, DOJI, Bảo Tín, Bảo Tín Minh Châu,
+   Phú Quý, Mi Hồng, Hưng Thịnh, Novaland, Nam Long, Khang Điền, Đất Xanh, Phát Đạt, Sun Group, Phú Mỹ Hưng, Vạn Thịnh Phát, Tân Hoàng Minh,
+   FLC, Hoàng Anh Gia Lai, Trường Hải, Thaco, Thiên Long, Minh Long, An Phát, Tân Á, Tân Á Đại Thành, Hoàng Quân, Hòa Bình, Coteccons,
+   Sông Đà, Petrolimex, PetroVietnam, EVN, Sabeco, Habeco, Kinh Đô, Biti's, Tường An, Hồng Hà, Lam Sơn, Đại Nam, Tín Nghĩa,
+   Phúc Long, Highlands Coffee, The Coffee House, Cộng Cà Phê, Long Châu, Pharmacity, Medlatec, Saigon Co.op, Co.opmart, Satra,
+   Mai Linh, Vinasun, Phương Trang, Thành Bưởi, MoMo, ZaloPay, Zalo, VNG, Tiki, Sendo, Shopee, Lazada, Grab, Be, Vissan, Hapro, Bến Thành]

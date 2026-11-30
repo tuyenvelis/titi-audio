@@ -9,7 +9,7 @@ from pathlib import Path
 from unittest import mock
 
 from titi import config as C
-from titi import llm, remake, thumb, vnguard
+from titi import llm, thumb, vnguard  # noqa: F401
 from titi.lint import lint
 from titi.project import Story
 from titi.script import parse
@@ -153,56 +153,6 @@ class TmpStory(unittest.TestCase):
 
 
 class RemakeRules(TmpStory):
-    def test_split_and_variants(self):
-        b = {"parts": [{"part": 1, "beats": [1, 2], "target_min": 2}, {"part": 2, "beats": [3], "target_min": 2}],
-             "characters": copy.deepcopy(BIBLE["characters"])}
-        remake.split_minutes(b, 5)
-        self.assertAlmostEqual(sum(p["target_min"] for p in b["parts"]), 5, places=1)
-        remake.fill_variants(b)
-        v = next(c for c in b["characters"] if c["key"] == "Lan_8tuoi")
-        self.assertEqual((v["voice"], v["archetype"]), ("NỮ_trẻ", "con_dau_que"))
-
-    def test_bible_rejects_chinese_appearance(self):
-        b = copy.deepcopy(BIBLE)
-        b["characters"][0]["appearance"] = "young woman in a red qipao with jade hairpin"
-        with self.assertRaises(AssertionError):
-            remake._vn_bible(b)
-        remake._vn_bible(BIBLE)
-
-    def test_shorten_keeps_hook_twist_ending(self):
-        b = {"target_minutes": 1, "hook": {"peak_moment_beat": 3},
-             "beats": [{"n": i, "new_twist": i == 2} for i in range(1, 6)],
-             "parts": [{"part": 1, "beats": [1, 2, 3, 4, 5], "target_min": 1}]}
-        line = "[DẪN] " + "một hai ba bốn năm sáu bảy tám chín mười " * 3 + "."
-        text = "[PART:1]\n" + "".join(f"[BEAT:{n}]\n[SCENE:villa_living]\n" + "\n".join([line] * 6) + "\n" for n in range(1, 6))
-        asked = []
-
-        def comp(cfg, prompt, **kw):
-            asked.append(prompt)
-            return "[BEAT:4]\n[SCENE:villa_living]\n[DẪN] Ngắn.\n"
-
-        with mock.patch.object(llm, "complete", comp):
-            out = remake.shorten(self.cfg, self.st, b, text)
-        self.assertEqual(len(asked), 1)
-        self.assertIn("CHỈ VIẾT LẠI các nhịp 4", asked[0])               # 1 hook, 2 twist, 3 cao trào, 5 kết: giữ nguyên
-        self.assertIn("RÚT GỌN", asked[0])
-        self.assertLess(len(out), len(text))
-
-    def test_fix_targets_lint_beats(self):
-        b = {"beats": [{"n": 1}, {"n": 2}], "parts": [{"part": 1, "beats": [1, 2], "target_min": 1}], "characters": BIBLE["characters"]}
-        text = "[PART:1]\n[BEAT:1]\n[SCENE:villa_living]\n[DẪN] a.\n[BEAT:2]\n[NAM:Minh|vui] Chào.\n[DẪN] b.\n"
-        asked = []
-
-        def comp(cfg, prompt, **kw):
-            asked.append(prompt)
-            return "[BEAT:2]\n[NỮ:Lan|vui] Chào.\n[DẪN] b.\n"
-
-        with mock.patch.object(llm, "complete", comp):
-            out = remake.run_fix(self.cfg, self.st, b, text, {"issues": []})
-        self.assertIn("CHỈ VIẾT LẠI các nhịp 2", asked[0])
-        self.assertIn("Minh", asked[0])
-        self.assertIn("[NỮ:Lan|vui] Chào.", out)
-
     def test_gate1_blocked_by_lint(self):
         from titi import cli
         self.st.p("bible.json").write_text(json.dumps(BIBLE, ensure_ascii=False), encoding="utf-8")

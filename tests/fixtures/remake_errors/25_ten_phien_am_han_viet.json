@@ -1,0 +1,117 @@
+{
+ "id": "25_ten_phien_am_han_viet",
+ "error_type": "tên phiên âm Hán-Việt thay cho tên trong bảng",
+ "description": "宋佳 bị phiên thành 'Tống Giai' thay vì 'Diệp Anh' (họ Tống nằm trong danh sách họ phiên âm cấm).",
+ "expected_check": "tên_lạ",
+ "mode": "cứng",
+ "runner": "g1",
+ "input": {
+  "loc": {
+   "persons": [
+    {
+     "key": "Hà_My",
+     "entity": "E1",
+     "name": "Trần Hà My",
+     "given": "Hà My",
+     "gender": "nữ",
+     "age": 28,
+     "narrator": true,
+     "src": "许晴",
+     "role_short": "kế toán",
+     "role_vn": "kế toán công ty nội thất"
+    },
+    {
+     "key": "Quân",
+     "entity": "E2",
+     "name": "Phạm Minh Quân",
+     "given": "Quân",
+     "gender": "nam",
+     "age": 34,
+     "src": "周凯",
+     "role_short": "trưởng phòng",
+     "role_vn": "trưởng phòng kinh doanh"
+    },
+    {
+     "key": "Diệp_Anh",
+     "entity": "E3",
+     "name": "Lê Diệp Anh",
+     "given": "Diệp Anh",
+     "gender": "nữ",
+     "age": 24,
+     "src": "宋佳",
+     "role_short": "thực tập sinh",
+     "role_vn": "thực tập sinh phòng kinh doanh"
+    },
+    {
+     "key": "Tuấn",
+     "entity": "E4",
+     "name": "Đỗ Văn Tuấn",
+     "given": "Tuấn",
+     "gender": "nam",
+     "age": 45,
+     "src": "老陈",
+     "role_short": "bảo vệ",
+     "role_vn": "bảo vệ tòa nhà"
+    }
+   ],
+   "money": [
+    {
+     "cny": 5000,
+     "zh": [
+      "五千块"
+     ],
+     "what": [
+      "tiền cọc khách đặt bộ sofa"
+     ],
+     "kinds": [
+      "cọc"
+     ],
+     "lines": [
+      2
+     ],
+     "vnd": 6200000,
+     "words": "sáu triệu hai trăm nghìn"
+    }
+   ]
+  },
+  "source": [
+   {
+    "n": 1,
+    "zh": "许晴走进会议室的时候，周凯已经坐在里面等她了。"
+   },
+   {
+    "n": 2,
+    "zh": "周凯把账本推到她面前：“账上少了五千块，你给我解释清楚。”"
+   },
+   {
+    "n": 3,
+    "zh": "许晴说：“那笔钱是宋佳收的定金，收据还在我抽屉里。”"
+   },
+   {
+    "n": 4,
+    "zh": "周凯冷笑了一声，说他明天一早就去保安室查监控。"
+   }
+  ],
+  "pass": {
+   "lines": [
+    1,
+    4
+   ],
+   "starts": [
+    1
+   ],
+   "scenes": [
+    1
+   ]
+  },
+  "marked": "[BEAT:1]\n[SCENE:office_meeting]\n[DẪN] Lúc tôi bước vào phòng họp, anh Quân đã ngồi sẵn ở bên trong chờ tôi từ lúc nào rồi. ⟦1⟧\n[DẪN] Anh Quân đẩy cuốn sổ sách tới ngay trước mặt tôi. ⟦2⟧\n[NAM:Quân|giận @Hà_My] Sổ sách hụt mất sáu triệu hai trăm nghìn, em giải thích cho rõ ràng đi. ⟦2⟧\n[DẪN] Tôi đáp khẽ. ⟦3⟧\n[NỮ:Hà_My|sợ @Quân] Tống Giai nhận khoản đó làm tiền cọc của khách, biên nhận vẫn còn nằm trong ngăn kéo của em. ⟦3⟧\n[DẪN] Anh Quân cười lạnh một tiếng, nói sáng sớm mai anh ấy sẽ xuống phòng bảo vệ xem lại camera. ⟦4⟧\n"
+ },
+ "input_ok": {
+  "_patch": [
+   [
+    "Tống Giai nhận",
+    "Diệp Anh nhận"
+   ]
+  ]
+ }
+}

@@ -1,4 +1,4 @@
-"""Provider claude_code (phân loại kết quả `claude -p`) và remake chạy tiếp sau khi hết hạn mức — không gọi LLM thật."""
+"""Provider claude_code (phân loại kết quả `claude -p`) (remake mới: tests/test_adapt*.py) — không gọi LLM thật."""
 import copy
 import json
 import re
@@ -9,7 +9,7 @@ from pathlib import Path
 from unittest import mock
 
 from titi import config as C
-from titi import llm, remake
+from titi import llm
 from titi.project import Story
 
 
@@ -77,87 +77,6 @@ BIBLE = {"five_lines": ["a"] * 5, "twenty_lines": ["x"] * 20,
          "parts": [{"part": 1, "beats": [1], "target_min": 1}, {"part": 2, "beats": [2], "target_min": 1}, {"part": 3, "beats": [3], "target_min": 1}]}
 QA = {"pass": True, "issues": [], "rewrite_beats": [], "title_options": [{"type": "tò_mò", "title": "Tiêu đề | Ti Ti Audio 1"}],
       "summary": "s", "thumbnail_text_options": ["A"], "chapters": [], "shorts": [], "hashtags": ["#TiTiAudio"], "scores": {}}
-
-
-class Resume(unittest.TestCase):
-    def setUp(self):
-        self.tmp = Path(tempfile.mkdtemp())
-        base = C.load()
-        pipe = copy.deepcopy(base.pipeline)
-        pipe["paths"].update({"stories": str(self.tmp / "stories"), "registry": str(self.tmp / "registry.json")})
-        pipe["remake"]["max_fix_rounds"] = 0
-        pipe["remake"]["part_rewrite"] = False   # kịch bản giả rất ngắn: không viết lại theo ngân sách âm tiết
-        pipe["remake"]["logic_audit"] = False    # bible giả: không gọi vòng kiểm logic / sửa bible (đếm lần gọi bible)
-        pipe["remake"]["bible_fix_rounds"] = 0
-        self.cfg = C.Config(**{**base.__dict__, "pipeline": pipe})
-        self.st = Story.create(self.cfg, "thử chạy tiếp")
-        (self.st.p("source.txt")).write_text("原文", encoding="utf-8")
-        self.st.mark("ingest")
-
-    def tearDown(self):
-        shutil.rmtree(self.tmp, ignore_errors=True)
-
-    def test_quota_mid_write_then_resume(self):
-        calls = {"bible": 0, "part": [], "qa": 0}
-
-        def cj(cfg, prompt, **kw):
-            if kw.get("temperature") == 0.3:
-                calls["qa"] += 1
-                return QA
-            calls["bible"] += 1
-            return copy.deepcopy(BIBLE)
-
-        def make_complete(fail_on):
-            def comp(cfg, prompt, **kw):
-                m = re.search(r"Phần cần viết: (\d+)", prompt)
-                n = int(m.group(1)) if m else 0
-                if n == fail_on:
-                    raise llm.LLMQuotaError("Hết hạn mức Claude: usage limit reached", "15:00 29/11")
-                calls["part"].append(n)
-                return f"[PART:{n}]\n[BEAT:{n}]\n[SCENE:family_feast]\n[NL:VỪA]\n[DẪN] Phần {n}.\n"
-            return comp
-
-        with mock.patch.object(llm, "complete_json", cj), mock.patch.object(llm, "complete", make_complete(2)):
-            with self.assertRaises(llm.LLMQuotaError) as cm:
-                remake.remake(self.cfg, self.st)
-        msg = str(cm.exception)
-        self.assertIn(f"titi remake {self.st.index}", msg)
-        self.assertIn("15:00 29/11", msg)
-        self.assertIn("part_01.txt", msg)
-        self.assertTrue(self.st.p("bible.json").exists())
-        self.assertTrue(remake.part_file(self.st, 1).exists())
-        self.assertFalse(remake.part_file(self.st, 2).exists())
-        self.assertEqual((calls["bible"], calls["part"]), (1, [1]))
-
-        with mock.patch.object(llm, "complete_json", cj), mock.patch.object(llm, "complete", make_complete(-1)):
-            remake.remake(self.cfg, Story(self.cfg, str(self.st.dir)))
-        self.assertEqual(calls["bible"], 1)                 # bible không gọi lại
-        self.assertEqual(calls["part"], [1, 2, 3])          # phần 1 không viết lại
-        self.assertEqual(calls["qa"], 1)
-        text = self.st.p("script.txt").read_text(encoding="utf-8")
-        self.assertEqual([l for l in text.splitlines() if l.startswith("[PART")], ["[PART:1]", "[PART:2]", "[PART:3]"])
-
-        with mock.patch.object(llm, "complete_json", cj), mock.patch.object(llm, "complete", make_complete(-1)):
-            remake.remake(self.cfg, Story(self.cfg, str(self.st.dir)), from_step="qa")
-        self.assertEqual((calls["part"], calls["qa"]), ([1, 2, 3], 2))   # --from qa: chỉ chấm lại
-
-    def test_qa_reused_when_script_unchanged(self):
-        calls = {"qa": 0}
-
-        def cj(cfg, prompt, **kw):
-            if kw.get("temperature") == 0.3:
-                calls["qa"] += 1
-                return QA
-            return copy.deepcopy(BIBLE)
-
-        comp = lambda cfg, prompt, **kw: "[PART:1]\n[BEAT:1]\n[DẪN] x.\n"  # noqa: E731
-        with mock.patch.object(llm, "complete_json", cj), mock.patch.object(llm, "complete", comp):
-            b = remake.run_bible(self.cfg, self.st)
-            remake.run_qa(self.cfg, self.st, b, "[PART:1]\n[DẪN] a.\n")
-            remake.run_qa(self.cfg, self.st, b, "[PART:1]\n[DẪN] a.\n")
-            self.assertEqual(calls["qa"], 1)
-            remake.run_qa(self.cfg, self.st, b, "[PART:1]\n[DẪN] b.\n")
-            self.assertEqual(calls["qa"], 2)
 
 
 if __name__ == "__main__":

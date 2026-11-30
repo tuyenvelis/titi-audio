@@ -1,0 +1,145 @@
+{
+ "id": "11_dong_am_thanh_nhan_vat",
+ "error_type": "đồng âm gỡ băng thành nhân vật",
+ "description": "零点 (tên quán bar, 'líng diǎn') bị gom thành người '林殿' (đồng âm) — kiểu viết không có trong nguồn, câu căn cứ bịa, độ tin cậy thấp → code gắn cờ 'cần xác nhận' → localize đưa vào cần duyệt → plan_gate dừng G0. (Nếu LLM dùng đúng kiểu viết nguồn với độ tin cậy cao thì không cờ nào bật.)",
+ "expected_check": "cần_xác_nhận",
+ "mode": "mềm (LLM mock)",
+ "runner": "entities",
+ "decider": "code (kiểu viết + căn cứ phải có nguyên văn trong nguồn, ngưỡng conf)",
+ "input": {
+  "raw_lines": [
+   "许晴走进会议室周凯已经在等她",
+   "凯哥说账上少了五千块",
+   "晚上我约宋佳在零点酒吧见面"
+  ],
+  "llm": {
+   "G0.entities": {
+    "entities": [
+     {
+      "id": "E1",
+      "canon": "许晴",
+      "variants": [
+       "许晴"
+      ],
+      "type": "người",
+      "gender": "nữ",
+      "role": "kế toán",
+      "evidence": "许晴走进会议室",
+      "conf": 0.95
+     },
+     {
+      "id": "E2",
+      "canon": "周凯",
+      "variants": [
+       "周凯",
+       "凯哥"
+      ],
+      "type": "người",
+      "gender": "nam",
+      "role": "trưởng phòng",
+      "evidence": "周凯已经在等她",
+      "conf": 0.9
+     },
+     {
+      "id": "E3",
+      "canon": "宋佳",
+      "variants": [
+       "宋佳"
+      ],
+      "type": "người",
+      "gender": "nữ",
+      "role": "thực tập sinh",
+      "evidence": "我约宋佳",
+      "conf": 0.9
+     },
+     {
+      "id": "E5",
+      "canon": "林殿",
+      "variants": [
+       "林殿"
+      ],
+      "type": "người",
+      "gender": "nam",
+      "role": "chủ quán",
+      "evidence": "林殿说他认识宋佳",
+      "conf": 0.4
+     }
+    ],
+    "narrator": {
+     "entity": "E1",
+     "gender": "nữ",
+     "evidence": "许晴走进会议室",
+     "conf": 0.9
+    }
+   }
+  }
+ },
+ "input_ok": {
+  "raw_lines": [
+   "许晴走进会议室周凯已经在等她",
+   "凯哥说账上少了五千块",
+   "晚上我约宋佳在零点酒吧见面"
+  ],
+  "llm": {
+   "G0.entities": {
+    "entities": [
+     {
+      "id": "E1",
+      "canon": "许晴",
+      "variants": [
+       "许晴"
+      ],
+      "type": "người",
+      "gender": "nữ",
+      "role": "kế toán",
+      "evidence": "许晴走进会议室",
+      "conf": 0.95
+     },
+     {
+      "id": "E2",
+      "canon": "周凯",
+      "variants": [
+       "周凯",
+       "凯哥"
+      ],
+      "type": "người",
+      "gender": "nam",
+      "role": "trưởng phòng",
+      "evidence": "周凯已经在等她",
+      "conf": 0.9
+     },
+     {
+      "id": "E3",
+      "canon": "宋佳",
+      "variants": [
+       "宋佳"
+      ],
+      "type": "người",
+      "gender": "nữ",
+      "role": "thực tập sinh",
+      "evidence": "我约宋佳",
+      "conf": 0.9
+     },
+     {
+      "id": "E5",
+      "canon": "零点",
+      "variants": [
+       "零点"
+      ],
+      "type": "không_phải_tên",
+      "gender": "?",
+      "role": "tên quán bar",
+      "evidence": "零点酒吧",
+      "conf": 0.9
+     }
+    ],
+    "narrator": {
+     "entity": "E1",
+     "gender": "nữ",
+     "evidence": "许晴走进会议室",
+     "conf": 0.9
+    }
+   }
+  }
+ }
+}

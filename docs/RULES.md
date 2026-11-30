@@ -5,42 +5,41 @@ Số ngưỡng nằm ở `config/pipeline.yaml` mục `rules`, đổi ở đó c
 
 ## 1. Ngách và kênh
 - Kênh chính: hào môn, đại gia, dòng tộc, gia đình quyền quý, công sở, hiện đại Việt Nam. Kênh 2 (cổ trang Việt) để dành.
-- Nguồn: truyện trên Bilibili, chuyển thể lại cho người Việt. Giữ mạch kể; đổi bối cảnh, tên, chi tiết, lời thoại; thêm ít nhất 1 twist mới.
+- Nguồn: truyện trên Bilibili, DỊCH CHUYỂN THỂ cho người Việt: đủ nội dung nguồn, đổi bối cảnh/tên/tiền/luật cho đúng Việt Nam, rồi nâng kịch tính (không thêm sự kiện).
 
-## 2. Kịch bản
+## 2. Kịch bản = DỊCH CHUYỂN THỂ (`titi/adapt`, docs/ADAPT.md)
+Kịch bản Việt = bản dịch ĐỦ nội dung nguồn, đổi bối cảnh đúng người Việt / văn hóa Việt / luật Việt, rồi nâng kịch tính.
+**Cấm** tóm tắt, bỏ mắt xích, bịa sự kiện/nhân vật để lấp chỗ. Độ dài đi theo nguồn (vượt `localize.max_minutes` → tách tập).
+LLM đề xuất, code quyết; pass/fail do cổng G0/G1/G2 (`adapt/verdict.json`, gắn mã băm). Ngưỡng ở `config/adapt.yaml`.
+
 | Luật | Máy kiểm |
 |---|---|
-| Khung 5 dòng → 20 dòng → nhịp; mỗi nhịp phục vụ một dòng | R3 (LLM) |
-| Nhịp nối bằng "nhưng"/"vì vậy", không "rồi thì" | R3 |
-| Hook 3 bước trong 40 giây đầu; không chào hỏi, không intro kênh | lint (lời chào) + R3 |
-| Tối đa 2 vòng lặp mở cùng lúc (không tính L0); mỗi vòng đóng trong 5 phút; L0 mở ở hook, đóng ở cuối | lint |
-| Re-hook không cách nhau quá 3 phút | lint |
-| Một mức năng lượng không kéo quá 4 phút | lint |
-| Thoại 40–60%; lời dẫn liền không quá 90 giây | lint |
-| Câu dẫn ≤ 35 âm tiết, câu thoại ≤ 25 âm tiết; số viết bằng chữ | lint |
-| Không dùng sáo ngữ trong `config/banned_phrases.txt` | lint |
-| Tối đa 2 nam + 2 nữ thoại nhiều | R1 |
-| Việt hóa 100% (tên theo thế hệ, bối cảnh, tiền, phong tục, xưng hô) | R3 |
-| Kết: gọi lại hook → đóng L0 → bài học ≤ 3 câu → câu hỏi bình luận → "Đây là Ti Ti Audio, truyện số N." | lint (câu nhãn) + R3 |
-| Không [ENV] (không âm nền); [SFX] chỉ âm THẬT trong cảnh (cửa, gõ cửa, mưa, sấm, xe, điện thoại, bước chân, ly vỡ…), câu liền trước/sau phải kể đúng việc đó; không nốt nhấn/boom/whoosh/nhịp tim; thưa | lint (lỗi chặn: `[ENV]`, mã ngoài `rules.sfx_allowed`, SFX không có việc trong câu liền kề → autofix xóa dòng) |
-| Lần ĐẦU một nhân vật được nhắc tên hoặc lên tiếng: lời dẫn ở câu đó hoặc câu ngay trước nói tên + vai/quan hệ với nhân vật chính (`characters[].intro`, `role_short`); người kể ngôi thứ nhất tự giới thiệu trước lần đầu bị gọi tên; mỗi người một vai | R1 (schema) + lint (lỗi chặn `giới_thiệu`, autofix chèn câu intro) + kiểm logic |
-| Sổ tiền `bible.money` (thu nhập tháng, tiết kiệm, mọi khoản chuyển theo thời gian, số được nhắc): số dư không âm, tiết kiệm ≤ `rules.money.max_savings_months` tháng lương (hơn thì có lý do), chữ = số; mọi số tiền trong kịch bản phải có trong sổ | R1 + lint (lỗi chặn `sổ_tiền`, `tiền`) → `money.md` ở DUYỆT 1 |
-| Xưng hô ngoài gia đình: `family.ties` (thân, đồng_nghiệp, cấp_trên, người_yêu, đối_đầu, lạ) → code tính anh/chị/em/tôi/cô theo tuổi; đồng nghiệp/thân không xưng "tôi"; lời dẫn ngôi thứ nhất không mở câu bằng "Anh/Chị/Em" trần và nhắc người khác bằng tên hoặc "<x> ấy" đúng bảng | R1 + lint (lỗi chặn `xưng_hô`, autofix khi chỉ một cách đúng) |
-| Logic (kiểm riêng, `prompts/r3_logic.md`): gieo trước khi dùng và đã gieo thì phải trả; mốc thời gian ("kiếp trước" chỉ cho chuyện sau mốc tái sinh ở đời cũ); tiền đúng và thật; thủ tục Việt Nam (công ty không tự phong tỏa tài khoản, đòi bồi thường phải kiện ra tòa…); vai, nơi chốn, động cơ nhất quán; không cứu nguy kiểu từ trên trời rơi xuống | kiểm logic bible trước R2 (sửa bible) + kiểm logic kịch bản mỗi vòng sửa; lỗi high = lỗi chặn DUYỆT 1 |
-| R3 chưa đạt mà có lỗi high ở `causality`/`characters` (`remake.qa_blocking_checks`) | lỗi chặn DUYỆT 1 |
-| AD_BREAK ở điểm chuyển cảnh, cách nhau ≥ 6 phút | lint |
-| Bible: mỗi nhân vật có `appearance` ngắn (tiếng Anh: tuổi, vóc dáng, trang phục chính — chỉ để vẽ thumbnail), Việt Nam hiện đại (không từ cấm `config/vn_guard.yaml`) | R1 (kiểm schema) + lint |
-| Bible liệt kê MỌI nhân vật có thoại hoặc được kể tới như một người cụ thể | R1 + lint (nhân vật lạ = lỗi chặn) |
-| Mỗi phần có `target_min`, tổng = mục tiêu; R2 viết trong ±15% ngân sách âm tiết của phần; vượt mục tiêu > 20% → tự rút gọn nhịp dài nhất (giữ hook, cú lật, kết) trước R3 | R1/R2 + lint (thời lượng lệch > 20% = lỗi chặn) |
-| Cây gia phả `bible.family` (persons, parents, marriages, vùng, cách gọi bố mẹ, góc nhìn kể): LLM chỉ khai cây, **code tính quan hệ + danh xưng** (`titi/kinship.py`, `config/kinship.yaml`); `titi kinship N` → `family.md` xem ở DUYỆT 1 | R1 (kiểm schema) |
-| Cây đúng: mỗi người 1 bố 1 mẹ, không vòng tổ tiên, vợ giữ họ khai sinh, con theo họ bố, bố mẹ hơn con ≥ 16, ông bà hơn cháu ≥ 36, vợ chồng chênh > 15 phải có lý do, thứ nhất quán, không vừa nội vừa ngoại, không ai ngoài cây | R1 + lint (lỗi chặn, `rules.kinship`) |
-| Danh xưng đúng bảng xưng hô (cậu ≠ chú, mợ ≠ thiếm, dì ≠ cô, bác/chú theo tuổi so với bố); câu có danh xưng không kèm tên phải ghi người nghe `[NỮ:Lan\|khóc @bà_Hồng]`; lời dẫn ngôi thứ ba không dùng danh xưng trần | lint (lỗi chặn) + R3 |
-| Anh chị em ruột phải rõ ai lớn hơn (tuổi khác nhau, hoặc cùng tuổi thì khai `thu` cho cả nhà) để xưng anh/chị/em đúng | R1 + lint (lỗi chặn) |
-| Vòng sửa (tối đa 3) xử lý mọi lỗi chặn của lint + lỗi logic high + lỗi R3 chặn: sửa tất định trước (`titi/autofix.py`), chỉ gọi LLM cho phần còn lại, kèm lỗi chính xác + vòng lặp + tag bắt buộc + bảng xưng hô của nhịp; bản viết lại nhịp làm TĂNG lỗi chặn thì bỏ; cả vòng làm tăng tổng lỗi chặn thì quay về bản tốt nhất; còn lỗi chặn → dừng ở DUYỆT 1, `titi approve N 1` / `titi run` không cho đi tiếp (lỗi LLM chỉ tính khi chấm đúng bản script.txt hiện tại) | remake + cli |
-| Tag `[SHOT]` (hướng hình cũ) đã bỏ: còn trong kịch bản cũ = lỗi cú pháp chặn, vòng sửa tự xóa dòng | lint + autofix |
+| Làm sạch nguồn gỡ băng: mọi dòng gốc được dùng, chữ dựng lại = chữ gốc trừ chỗ sửa đã khai; đổi con số không khai = lỗi; tên biến thể gom thành thực thể; chỗ không chắc → "cần xác nhận" | G0 (code kiểm từng khúc) |
+| Bảng Việt hóa quyết một lần: tên người do code bốc (`config/names.yaml`, không tên AI hay dùng, không họ phiên âm Trung, không tên đã dùng), tên công ty kiểu Việt, địa danh trong danh sách; giữ giới tính/vai/quan hệ/đồ vật/thứ tự/cơ chế bằng chứng; mọi lệch → "cần duyệt" | G0 (`plan_gate`) |
+| Tiền theo SỨC MUA (`vn_context.yaml → money.factor_vnd_per_cny`), không theo tỷ giá; giữ tương quan giữa các khoản; mỗi số nguồn → một số Việt cố định; kịch bản chỉ được nói số trong bảng | G0 + G1/G2 (lỗi chặn `tiền`) |
+| Luật/thủ tục Việt: mỗi cơ chế tra `config/vn_context.yaml` (đã kiểm web, có nguồn + ngày); cơ chế không tương đương → cơ chế Việt đầy đủ + mọi câu bị ảnh hưởng → cần duyệt; không viết điều `must_not` | G0 + G2 mềm (`thủ_tục_vn`) |
+| Dịch theo cảnh (1–3 cảnh/lượt): mọi câu nguồn được phủ (⟦n⟧), chỉ "gộp vì lặp ý" có lý do; tỉ lệ âm tiết Việt / ký tự Hán 0,9–1,8 | G1 (lỗi chặn `phủ_dòng`, `tỉ_lệ`) |
+| Không chữ Hán, không dấu vết TQ (`vn_guard.yaml → cn_traces`), không tên viết hoa ngoài bảng, từ Latin phải có cách đọc (lexicon), số viết bằng chữ | G1 + G2 (lỗi chặn) |
+| Trung thành: không thiếu ý, sai ý, thêm ý ngoài bảng, sai người nói (LLM rẻ, trích nguyên văn) | G1 (S1/S2 chặn) |
+| Sổ trạng thái (tiền, đồ vật chuyển tay, ai biết gì, nhảy thời gian) phải khớp bản đồ nguồn; bản nâng phải TRÙNG sổ bản trung thành | G1 + nâng (quyết toán) |
+| Nâng kịch tính: ĐƯỢC mở đầu bằng khoảnh khắc căng nhất của chính truyện, câu móc, vòng lặp, câu treo, gọt lặp lời, thoại sắc, phản ứng nhỏ; CẤM đổi/thêm sự kiện, bằng chứng, nhân vật, con số, thứ tự nhân quả; không hay hơn rõ rệt (chấm cặp, model khác) → giữ bản trung thành | nâng (code + chấm cặp) |
+| Không kết bằng khẩu hiệu/bài học (`adapt.yaml → ending.slogan_patterns`); kết bằng hành động/hình ảnh cụ thể → một câu hỏi bình luận → câu nhãn "Đây là Ti Ti Audio, truyện số N." | G2 (lỗi chặn `kết_khẩu_hiệu`) + lint |
+| "Kiếp trước" chỉ ở cảnh mà nguồn nói chuyện kiếp trước; người lên tiếng phải có mặt/nói trong cảnh nguồn; không biết bí mật trước mốc biết trong nguồn; không thời gian nhập nhằng ("đêm này"), không khoảng thời gian mâu thuẫn | G2 cứng (`mốc_thời_gian`, `có_mặt`, `biết_sớm`, `thời_gian`) |
+| Nhân quả, động cơ, thủ tục VN, dấu vết TQ, nghe hiểu, vòng lặp, giọng AI — mỗi loại một lượt kiểm chỉ đọc | G2 mềm (S1/S2 chặn) |
+| Sửa: chỉ cảnh có lỗi, tối đa 3 vòng; 2 vòng S1/S2 không giảm → dừng "lỗi nằm ở bảng Việt hóa". Agent viết không tự kết luận "đã soát đạt" | G2 |
+| Hook: không chào hỏi, không intro kênh trong 40 giây đầu | lint |
+| Tối đa 2 vòng lặp mở cùng lúc (không tính L0); vòng đóng trong ~5 phút; L0 mở ở đoạn mở đầu, đóng ở cuối | lint |
+| Re-hook ≤ 3 phút; một mức năng lượng ≤ 4 phút; thoại 40–60%; câu dẫn ≤ 35 âm tiết, thoại ≤ 25 | lint (cảnh báo) |
+| Không [ENV]; [SFX] chỉ mã trong `config/sfx_whitelist.yaml`, câu liền trước/sau kể đúng việc đó; thưa | lint (lỗi chặn) |
+| Lần ĐẦU nhân vật được nhắc tên hoặc lên tiếng: lời dẫn ở câu đó/câu trước nói tên + vai (`role_short`); người kể tự giới thiệu | lint (lỗi chặn `giới_thiệu`) |
+| Cây gia phả (bảng Việt hóa → `bible.family`): code tính quan hệ + danh xưng (`titi/kinship.py`, `config/kinship.yaml`); cây đúng (một bố một mẹ, không vòng, họ khai sinh, tuổi bố mẹ ≥ con + 16…); danh xưng đúng bảng; câu có danh xưng không kèm tên ghi `@người_nghe` | G0 + lint (lỗi chặn) |
+| Xưng hô ngoài gia đình: mỗi cặp có thoại MỘT cách (bảng Việt hóa → `family.ties` + `a_goi_b/a_xung`), theo tuổi + quan hệ | lint (lỗi chặn `xưng_hô`) |
+| Câu nhắc tên kênh 1 lần giữa video (sau phút 8, gần AD_BREAK đầu, ≤ 5 s) — code chèn | lint |
+| AD_BREAK ở ranh giới cảnh, cách nhau ≥ 6 phút — code chèn | lint |
 | 3–5 đoạn Shorts, 10–18 s hoặc 40–62 s | lint |
+| Giọng dẫn theo giới người kể ngôi thứ nhất (`localization.json → narrator.gender`) | voice |
 
-Cú pháp tag: `prompts/r2_write.md`.
+Cú pháp tag: `prompts/adapt_translate.md` (bản trung thành) và `prompts/adapt_dramatize.md` (bản nâng); parser `titi/script.py`.
 
 ## 3. Giọng
 - VieNeu-TTS v3 Turbo chạy trên máy. Một giọng dẫn + giọng nhân vật theo slot (NỮ/NAM × trẻ/trung niên/già).
@@ -100,7 +99,7 @@ Cú pháp tag: `prompts/r2_write.md`.
 - Đăng TikTok bản sạch (không watermark chéo nền tảng).
 
 ## 8. Duyệt
-- **DUYỆT 1** (5–10 phút): hook, Việt hóa, twist mới, nhân vật, tag đúng (máy đã kiểm cú pháp).
+- **DUYỆT 1** (5–10 phút, chỉ khi verdict G2 đạt đúng mã băm script): đọc `remake/report.md` (dòng cần duyệt, tỉ lệ, phủ dòng, lỗi còn lại), bảng Việt hóa `adapt/localization.md`, `family.md`, nghe thử hook. `titi approve` chỉ chạy trong terminal, gõ lại số truyện; agent không tự duyệt.
 - **DUYỆT 2** (10–15 phút): theo `REVIEW.md` — 3 phút đầu, 3 điểm ngẫu nhiên, 2 phút cuối, các câu giọng bị gắn cờ, SFX, chọn tiêu đề/thumbnail, xem Shorts.
 
 ## 9. Đọc số (sau đăng)

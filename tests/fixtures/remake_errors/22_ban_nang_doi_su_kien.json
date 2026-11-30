@@ -1,0 +1,49 @@
+{
+ "id": "22_ban_nang_doi_su_kien",
+ "error_type": "bản nâng làm đổi sự kiện",
+ "description": "Bản nâng đổi hạn 'một ngày' thành 'một tuần' (đổi sự thật, không đổi tiền/người nói nên kiểm cứng không thấy). Chấm cặp (model khác) trích câu B; code giữ khi trích đúng nguyên văn → chấm_cặp S2 + giữ bản trung thành. Bản sửa dùng lại câu trả lời cũ → trích không còn → bản nâng được chọn.",
+ "expected_check": "chấm_cặp",
+ "mode": "mềm (LLM mock)",
+ "runner": "judge",
+ "decider": "LLM; code kiểm trích nguyên văn",
+ "input": {
+  "a": "[BEAT:2]\n[SCENE:office_meeting]\n[DẪN] Anh Quân ném cuốn sổ sách xuống bàn, tiếng giấy đập vào mặt gỗ khô khốc.\n[NAM:Quân|giận @Hà_My] Sáu triệu hai trăm nghìn đi đâu rồi? Em là kế toán mà không biết à?\n[NỮ:Hà_My|sợ @Quân] Em sẽ tra cho ra lẽ, anh cho em một ngày thôi.\n[BEAT:3]\n[SCENE:restaurant_lux]\n[DẪN] Tối đó, tôi hẹn Diệp Anh ở quán cà phê gần công ty, chọn bàn trong góc khuất.\n[NỮ:Hà_My|lạnh_lùng @Diệp_Anh] Khoản tiền cọc đó là em cầm, đúng không? Chị có biên nhận ở đây.\n[DẪN] Diệp Anh cúi đầu, hai tay vặn vào nhau, hồi lâu không nói gì.\n",
+  "b": "[BEAT:2]\n[SCENE:office_meeting]\n[NL:CAO]\n[DẪN] Anh Quân ném cuốn sổ sách xuống bàn. Tiếng giấy đập vào mặt gỗ khô khốc.\n[NAM:Quân|giận @Hà_My] Sáu triệu hai trăm nghìn. Đi đâu rồi? Em là kế toán cơ mà!\n[NỮ:Hà_My|sợ @Quân] Cho em một tuần thôi anh, em sẽ tra cho ra lẽ.\n[BEAT:3]\n[SCENE:restaurant_lux]\n[DẪN] Tối đó, tôi hẹn Diệp Anh ở quán cà phê gần công ty. Bàn trong góc khuất.\n[NỮ:Hà_My|lạnh_lùng @Diệp_Anh] Khoản tiền cọc đó, em cầm phải không? Biên nhận chị để ngay đây.\n[DẪN] Diệp Anh cúi gằm, hai bàn tay vặn chặt vào nhau. Hồi lâu, cô ấy vẫn không nói một lời.\n",
+  "llm": {
+   "G2.judge": {
+    "better": "B",
+    "clearly": true,
+    "reasons": [
+     "thoại gọn, nhịp nhanh hơn"
+    ],
+    "changed_facts": [
+     {
+      "quote_b": "Cho em một tuần thôi anh",
+      "quote_a": "anh cho em một ngày thôi",
+      "what": "hạn tra soát đổi từ một ngày thành một tuần"
+     }
+    ]
+   }
+  }
+ },
+ "input_ok": {
+  "a": "[BEAT:2]\n[SCENE:office_meeting]\n[DẪN] Anh Quân ném cuốn sổ sách xuống bàn, tiếng giấy đập vào mặt gỗ khô khốc.\n[NAM:Quân|giận @Hà_My] Sáu triệu hai trăm nghìn đi đâu rồi? Em là kế toán mà không biết à?\n[NỮ:Hà_My|sợ @Quân] Em sẽ tra cho ra lẽ, anh cho em một ngày thôi.\n[BEAT:3]\n[SCENE:restaurant_lux]\n[DẪN] Tối đó, tôi hẹn Diệp Anh ở quán cà phê gần công ty, chọn bàn trong góc khuất.\n[NỮ:Hà_My|lạnh_lùng @Diệp_Anh] Khoản tiền cọc đó là em cầm, đúng không? Chị có biên nhận ở đây.\n[DẪN] Diệp Anh cúi đầu, hai tay vặn vào nhau, hồi lâu không nói gì.\n",
+  "b": "[BEAT:2]\n[SCENE:office_meeting]\n[NL:CAO]\n[DẪN] Anh Quân ném cuốn sổ sách xuống bàn. Tiếng giấy đập vào mặt gỗ khô khốc.\n[NAM:Quân|giận @Hà_My] Sáu triệu hai trăm nghìn. Đi đâu rồi? Em là kế toán cơ mà!\n[NỮ:Hà_My|sợ @Quân] Cho em một ngày thôi anh, em sẽ tra cho ra lẽ.\n[BEAT:3]\n[SCENE:restaurant_lux]\n[DẪN] Tối đó, tôi hẹn Diệp Anh ở quán cà phê gần công ty. Bàn trong góc khuất.\n[NỮ:Hà_My|lạnh_lùng @Diệp_Anh] Khoản tiền cọc đó, em cầm phải không? Biên nhận chị để ngay đây.\n[DẪN] Diệp Anh cúi gằm, hai bàn tay vặn chặt vào nhau. Hồi lâu, cô ấy vẫn không nói một lời.\n",
+  "llm": {
+   "G2.judge": {
+    "better": "B",
+    "clearly": true,
+    "reasons": [
+     "thoại gọn, nhịp nhanh hơn"
+    ],
+    "changed_facts": [
+     {
+      "quote_b": "Cho em một tuần thôi anh",
+      "quote_a": "anh cho em một ngày thôi",
+      "what": "hạn tra soát đổi từ một ngày thành một tuần"
+     }
+    ]
+   }
+  }
+ }
+}

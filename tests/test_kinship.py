@@ -197,20 +197,5 @@ class ScriptTerms(unittest.TestCase):
         self.assertTrue(any("tag đã bỏ" in x for x in log))
 
 
-class RemakeHooks(unittest.TestCase):
-    def test_family_required_and_checked(self):
-        from titi import remake
-        with self.assertRaises(AssertionError):
-            remake._family_ok(CFG, {"characters": []})
-        b = bible(extra_chars=[{"key": "Như_Yên", "appearance": "x y z w v u"}])
-        with self.assertRaises(AssertionError) as cm:
-            remake._family_ok(CFG, b)
-        self.assertIn("Như_Yên", str(cm.exception))
-        remake._family_ok(CFG, bible())
-        tab = remake.kinship_table(bible(), ["Vy", "Quang"])
-        self.assertIn('Vy gọi "cậu", xưng "cháu"', tab)
-        self.assertIn("ngôi thứ ba", tab)
-
-
 if __name__ == "__main__":
     unittest.main()

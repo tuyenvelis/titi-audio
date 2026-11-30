@@ -1,0 +1,73 @@
+Bạn lập BẢNG VIỆT HÓA cho một truyện tiếng Trung sẽ được dịch chuyển thể thành truyện audio Việt Nam hiện đại. Bảng này quyết
+MỘT LẦN cho cả truyện; mọi bước sau chỉ tra bảng.
+
+NGUYÊN TẮC: chỉ đổi thứ người Việt nghe thấy lạ hoặc sai luật Việt Nam; còn lại GIỮ. Mặc định GIỮ giới tính, vai trò, quan hệ,
+đồ vật, thứ tự sự kiện và cơ chế bằng chứng. TÊN NGƯỜI và TÊN CÔNG TY do code bốc — bạn KHÔNG đặt tên. Tiền do code quy đổi.
+
+THỰC THỂ NGUỒN (id · tên gốc · loại · giới theo nguồn · vai · số lần nhắc · cờ):
+<entities>
+{{ENTITIES}}
+</entities>
+Người kể ngôi thứ nhất: {{NARRATOR}}
+
+CẶP CÓ THOẠI (người nói → người nghe · số câu) — MỖI cặp phải có trong "family" (họ hàng) hoặc "ties":
+<pairs>
+{{PAIRS}}
+</pairs>
+
+CẢNH (id · thời điểm · nơi chốn · tóm tắt):
+<scenes>
+{{SCENES}}
+</scenes>
+
+SỰ KIỆN CHÍNH:
+<events>
+{{EVENTS}}
+</events>
+
+CƠ CHẾ / THỂ CHẾ code đã dò thấy trong nguồn (khóa vn_context · thuật ngữ · các câu):
+<mechanisms_found>
+{{MECH_FOUND}}
+</mechanisms_found>
+Danh mục cơ chế Việt Nam có sẵn (khóa: tên — luật thật, đã kiểm):
+<vn_mechanisms>
+{{VN_MECH}}
+</vn_mechanisms>
+
+TẬP ĐÓNG
+- Loại công ty (kind): {{COMPANY_KINDS}}
+- Thành phố / khu vực (city): {{CITIES}}
+- Quan hệ xưng hô ngoài gia đình (quan_he): thân, đồng_nghiệp, cấp_trên (a là cấp trên của b), người_yêu, đối_đầu, lạ
+- Mã cảnh (code): {{SCENE_CODES}}
+
+YÊU CẦU
+1. persons: MỌI thực thể loại người (kể cả người chỉ được nhắc). age = tuổi ở hiện tại của truyện (số). gender giữ như nguồn; chỉ
+   đổi khi bắt buộc — khi đó ghi "gender_reason" và liệt kê hệ quả. role_vn = vai bằng tiếng Việt Việt Nam (vd "giám đốc chi
+   nhánh", "trợ lý tổng giám đốc"); role_short = 1–4 chữ nói được thành lời ("sếp của tôi", "bạn trai của chị Vy" KHÔNG — không
+   dùng tên). appearance = 6–15 từ TIẾNG ANH: tuổi, vóc dáng, trang phục chính (Việt Nam hiện đại).
+2. family: chỉ quan hệ huyết thống/hôn nhân thật trong nguồn (parents, marriages). Người ngoài gia đình KHÔNG đưa vào đây.
+3. ties: mọi cặp có thoại không phải họ hàng (và người kể với mọi nhân vật được nhắc). Có thể đề xuất một cách xưng duy nhất cho
+   từng chiều ("a_goi_b", "a_xung", "b_goi_a", "b_xung") — code chỉ nhận nếu đúng luật tuổi/quan hệ.
+4. companies / places: chọn kind / city trong tập đóng. Địa danh Trung Quốc → khu vực Việt Nam hợp vai trò trong truyện.
+5. mechanisms: mọi thể chế/luật/thủ tục mà truyện DÙNG (hợp đồng, cam kết, ngồi tù, kiện, phong tỏa, bồi thường, nợ…). key = khóa
+   có sẵn; nguồn có cơ chế không tương đương ở Việt Nam thì key "new" + "new_mechanism": cơ chế Việt ĐẦY ĐỦ (ai làm, thủ tục,
+   hậu quả) + "lines": MỌI câu nguồn bị ảnh hưởng. "how": truyện dùng cơ chế này thế nào bằng thủ tục Việt Nam đúng luật.
+6. terms: thứ người Việt nghe lạ (ứng dụng, lễ, món ăn, chức danh kiểu "X总", tiền tệ, nhà ở, trường học, mùa/khí hậu…) →
+   cách nói Việt. Chức danh kiểu 王总 → "chị"/"giám đốc" tùy người gọi (ghi trong terms cách dùng chung).
+7. loanwords: từ ngoại lai bản Việt sẽ dùng (email, file, wifi, modem, micro, laptop, Zalo…) + cách đọc kiểu Việt tách âm tiết
+   có dấu ("i meo", "phai", "oai phai").
+8. scene_codes: mỗi cảnh một mã trong tập đóng.
+9. region: "nam" hoặc "bac" (một vùng cho cả truyện, hợp với city chính). setting_city: thành phố chính.
+10. logline (1 câu), motifs (2–5 nhãn ngắn không dấu cách, vd "trọng_sinh_báo_thù").
+
+XUẤT DUY NHẤT MỘT JSON:
+{"region": "nam", "setting_city": "…", "logline": "…", "motifs": ["…"],
+ "persons": [{"entity": "E1", "age": 30, "gender": "nữ", "gender_reason": "", "role_vn": "…", "role_short": "…", "appearance": "…"}],
+ "family": {"parents": [{"con": "E3", "bo": "E4", "me": "E5"}], "marriages": [{"chong": "E4", "vo": "E5", "ly_do": ""}]},
+ "ties": [{"a": "E2", "b": "E1", "quan_he": ["cấp_trên"], "a_goi_b": "", "a_xung": "", "b_goi_a": "", "b_xung": ""}],
+ "companies": [{"entity": "E7", "kind": "tập_đoàn"}],
+ "places": [{"entity": "E9", "city": "…"}],
+ "mechanisms": [{"key": "thoa_thuan_khong_canh_tranh", "src_terms": ["竞业协议"], "lines": [120, 121], "how": "…", "new_mechanism": ""}],
+ "terms": [{"src": "周年晚会", "vn": "tiệc kỷ niệm thành lập công ty"}],
+ "loanwords": [{"word": "email", "reading": "i meo"}],
+ "scene_codes": [{"scene": 1, "code": "party_wedding"}]}

@@ -8,7 +8,7 @@ from pathlib import Path
 from unittest import mock
 
 from titi import config as C
-from titi import llm, remake
+from titi import llm  # noqa: F401
 from titi.autofix import autofix, blocking
 from titi.kinship import Family
 from titi.lint import lint
@@ -102,96 +102,6 @@ class AutoFix(unittest.TestCase):
         text = HEAD + "[NAM:Minh|vui] Chào.\n[DẪN] a.\n"
         new, _ = autofix(CFG, bible(), text, 1)
         self.assertLessEqual(len(errs(new)), len(errs(text)))
-
-
-class RestoreTags(unittest.TestCase):
-    def test_lost_and_extra_tags(self):
-        old = ("[BEAT:2]\n[SCENE:villa_living]\n[DẪN] a.\n[LOOP_OPEN:L1]\n[REHOOK]\n[DẪN] b.\n"
-               "[DẪN] c.\n")
-        new = "[BEAT:2]\n[DẪN] a2.\n[DẪN] b2.\n[LOOP_CLOSE:L0]\n[DẪN] c2.\n"
-        out = remake.restore_tags(old, new)
-        kinds = [(e.kind, e.value) for e in parse(out).events]
-        self.assertIn(("LOOP_OPEN", "L1"), kinds)
-        self.assertIn(("REHOOK", ""), kinds)
-        self.assertIn(("SCENE", "villa_living"), kinds)
-        self.assertNotIn(("LOOP_CLOSE", "L0"), kinds)
-        i = [k for k, _ in kinds]
-        self.assertLess(i.index("LOOP_OPEN"), i.index("REHOOK"))
-
-
-class Helpers(unittest.TestCase):
-    def test_salvage_strips_prompt_echo(self):
-        raw = "NHỊP 2:\n<beat>\n[BEAT:2]\n[DẪN] a.\n</beat>\nGiải thích thêm.\n"
-        self.assertEqual(remake.salvage(raw), "[BEAT:2]\n[DẪN] a.\n")
-        self.assertFalse(parse(remake.salvage(raw)).errors)
-
-    def test_score_penalises_duration_overshoot(self):
-        b = {"target_minutes": 0.1}
-        short = "[DẪN] một hai ba.\n"
-        long = "[DẪN] " + "một hai ba bốn năm " * 20 + ".\n"
-        self.assertEqual(remake.fix_score(CFG, b, short, [])[0], 0)
-        self.assertGreater(remake.fix_score(CFG, b, long, []), remake.fix_score(CFG, b, short, []))
-
-
-class FixLoop(unittest.TestCase):
-    def setUp(self):
-        self.tmp = Path(tempfile.mkdtemp())
-        pipe = copy.deepcopy(CFG.pipeline)
-        pipe["paths"].update({"stories": str(self.tmp / "stories"), "registry": str(self.tmp / "registry.json")})
-        self.cfg = C.Config(**{**CFG.__dict__, "pipeline": pipe})
-        self.st = Story.create(self.cfg, "thử hội tụ")
-        self.b = bible()
-
-    def tearDown(self):
-        shutil.rmtree(self.tmp, ignore_errors=True)
-
-    TEXT = (HEAD + "[DẪN] Mở đầu.\n[LOOP_OPEN:L0]\n"
-            "[BEAT:2]\n[NAM:Khang|vui] Chào Bốn.\n[NAM:Huy|vui] Chào.\n"
-            "[BEAT:3]\n[DẪN] Kết.\n[LOOP_CLOSE:L0]\n")
-
-    def test_rejects_worse_and_retries_with_fresh_errors(self):
-        asked = []
-        outs = [  # lần 1: thêm lỗi (2 key lạ) → bỏ; lần 2: sửa đúng
-            "[BEAT:2]\n[NAM:Huy|vui] a.\n[NAM:Bốn|vui] b.\n[NAM:Tư|vui] c.\n",
-            "[BEAT:2]\n[NAM:Khang|vui] Chào em.\n[NAM:Tín|vui] Chào anh.\n"]
-
-        def comp(cfg, prompt, **kw):
-            asked.append(prompt)
-            return outs.pop(0)
-
-        n0 = len(errs(self.TEXT, self.b))
-        stats = {}
-        with mock.patch.object(llm, "complete", comp):
-            out = remake.run_fix(self.cfg, self.st, self.b, self.TEXT, {"issues": []}, stats=stats)
-        self.assertEqual(len(asked), 2)
-        self.assertIn("LỖI CHẶN nhân_vật", asked[0])
-        self.assertIn("[NAM:Huy|vui] Chào.", asked[0])                  # dòng lỗi được trích nguyên văn
-        self.assertIn("Bản hiện tại", asked[0])
-        self.assertIn("VẪN CÒN LỖI", asked[1])
-        self.assertEqual(stats.get("rejected"), 1)
-        self.assertLess(len(errs(out, self.b)), n0)
-        self.assertNotIn("Huy", out)
-        self.assertIn("[LOOP_OPEN:L0]", out)
-
-    def test_family_fix_called_for_tree_errors(self):
-        b = bible()
-        for p in b["family"]["persons"]:
-            p.pop("thu", None)
-        good = copy.deepcopy(FAM)
-        calls = []
-
-        def cj(cfg, prompt, validate=None, **kw):
-            calls.append(prompt)
-            validate(good)
-            return good
-
-        text = HEAD + "[DẪN] a.\n"
-        with mock.patch.object(llm, "complete_json", cj), mock.patch.object(llm, "complete", lambda *a, **k: "[BEAT:1]\n"):
-            remake.run_fix(self.cfg, self.st, b, text, {"issues": []})
-        self.assertEqual(len(calls), 1)
-        self.assertIn("không rõ ai lớn hơn", calls[0])
-        self.assertEqual(b["family"], good)
-        self.assertTrue(self.st.p("bible.json").exists())
 
 
 if __name__ == "__main__":

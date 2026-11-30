@@ -1,0 +1,179 @@
+{
+  "id": "07b_doi_gioi_danh_xung_o_G1",
+  "error_type": "danh xưng họ hàng sai — ở cổng G1",
+  "description": "Cùng lỗi của 07 nhưng ở lượt dịch G1: hard.LINT_RULES_G1 không có 'danh_xưng' nên G1 không bắt, lỗi trôi tới G2 (đắt). LỖI KIỂM. (đã sửa kiểm 01/12/2026)",
+  "expected_check": "lint:danh_xưng",
+  "mode": "cứng",
+  "runner": "g1",
+  "input": {
+    "loc": {
+      "persons": [
+        {
+          "key": "Hà_My",
+          "entity": "E1",
+          "name": "Trần Hà My",
+          "given": "Hà My",
+          "gender": "nữ",
+          "age": 28,
+          "narrator": true,
+          "src": "许晴",
+          "role_short": "kế toán",
+          "role_vn": "kế toán công ty nội thất"
+        },
+        {
+          "key": "Thu",
+          "entity": "E5",
+          "name": "Võ Thị Thu",
+          "given": "Thu",
+          "gender": "nữ",
+          "gender_src": "nam",
+          "age": 49,
+          "src": "舅舅",
+          "role_short": "em của má"
+        },
+        {
+          "key": "Hạnh",
+          "entity": "E6",
+          "name": "Võ Thị Hạnh",
+          "given": "Hạnh",
+          "gender": "nữ",
+          "age": 54,
+          "src": "妈妈"
+        },
+        {
+          "key": "Sơn",
+          "entity": "E7",
+          "name": "Trần Văn Sơn",
+          "given": "Sơn",
+          "gender": "nam",
+          "age": 57,
+          "src": "爸爸"
+        },
+        {
+          "key": "ông_Lộc",
+          "entity": "E8",
+          "name": "Võ Văn Lộc",
+          "given": "Lộc",
+          "gender": "nam",
+          "age": 76,
+          "src": "外公"
+        },
+        {
+          "key": "bà_Năm",
+          "entity": "E9",
+          "name": "Huỳnh Thị Năm",
+          "given": "Năm",
+          "gender": "nữ",
+          "age": 74,
+          "src": "外婆"
+        }
+      ],
+      "family": {
+        "vung": "nam",
+        "goi_bo_me": "ba/má",
+        "goc_nhin": "ngôi thứ nhất:Hà_My",
+        "persons": [
+          {
+            "key": "ông_Lộc",
+            "ho_ten": "Võ Văn Lộc",
+            "gioi": "nam",
+            "tuoi": 76
+          },
+          {
+            "key": "bà_Năm",
+            "ho_ten": "Huỳnh Thị Năm",
+            "gioi": "nữ",
+            "tuoi": 74
+          },
+          {
+            "key": "Hạnh",
+            "ho_ten": "Võ Thị Hạnh",
+            "gioi": "nữ",
+            "tuoi": 54
+          },
+          {
+            "key": "Sơn",
+            "ho_ten": "Trần Văn Sơn",
+            "gioi": "nam",
+            "tuoi": 57
+          },
+          {
+            "key": "Thu",
+            "ho_ten": "Võ Thị Thu",
+            "gioi": "nữ",
+            "tuoi": 49
+          },
+          {
+            "key": "Hà_My",
+            "ho_ten": "Trần Hà My",
+            "gioi": "nữ",
+            "tuoi": 28
+          }
+        ],
+        "parents": [
+          {
+            "con": "Hạnh",
+            "bo": "ông_Lộc",
+            "me": "bà_Năm"
+          },
+          {
+            "con": "Thu",
+            "bo": "ông_Lộc",
+            "me": "bà_Năm"
+          },
+          {
+            "con": "Hà_My",
+            "bo": "Sơn",
+            "me": "Hạnh"
+          }
+        ],
+        "marriages": [
+          {
+            "chong": "ông_Lộc",
+            "vo": "bà_Năm"
+          },
+          {
+            "chong": "Sơn",
+            "vo": "Hạnh"
+          }
+        ],
+        "ties": []
+      }
+    },
+    "source": [
+      {
+        "n": 1,
+        "zh": "那天晚上我跑去舅舅家，把公司里的事全都告诉了他。"
+      },
+      {
+        "n": 2,
+        "zh": "舅舅说：“明天你把收据拿到经理办公室去，有事我陪你。”"
+      }
+    ],
+    "pass": {
+      "lines": [
+        1,
+        2
+      ],
+      "starts": [
+        1
+      ],
+      "scenes": [
+        1
+      ]
+    },
+    "marked": "[BEAT:1]\n[SCENE:villa_living]\n[DẪN] Tối hôm đó tôi tức tốc chạy qua nhà cậu Thu, kể lại hết mọi chuyện xảy ra ở công ty cho cậu nghe. ⟦1⟧\n[NỮ:Thu|lạnh_lùng @Hà_My] Sáng mai con cứ đem tờ biên nhận lên thẳng phòng giám đốc, có chuyện gì thì dì đi cùng với con. ⟦2⟧\n"
+  },
+  "input_ok": {
+    "_patch": [
+      [
+        "nhà cậu Thu",
+        "nhà dì Thu"
+      ],
+      [
+        "cho cậu nghe",
+        "cho dì nghe"
+      ]
+    ]
+  }
+}

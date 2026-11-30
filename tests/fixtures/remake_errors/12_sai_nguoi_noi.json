@@ -1,0 +1,151 @@
+{
+ "id": "12_sai_nguoi_noi",
+ "error_type": "sai người nói",
+ "description": "Câu 2 nguồn là lời Hà My (许晴) nhưng bản Việt gán cho Quân. Chỉ LLM trung thành phát hiện; code giữ S2 khi trích nguyên văn, hạ S4 khi trích không có trong bản Việt (bản sửa dùng lại câu trả lời cũ).",
+ "expected_check": "trung_thành",
+ "mode": "mềm (LLM mock)",
+ "runner": "faithful",
+ "expect_ok_findings": {
+  "trung_thành": "S4"
+ },
+ "decider": "LLM; code kiểm trích nguyên văn",
+ "input": {
+  "loc": {
+   "persons": [
+    {
+     "key": "Hà_My",
+     "entity": "E1",
+     "name": "Trần Hà My",
+     "given": "Hà My",
+     "gender": "nữ",
+     "age": 28,
+     "narrator": true,
+     "src": "许晴",
+     "role_short": "kế toán",
+     "role_vn": "kế toán công ty nội thất"
+    },
+    {
+     "key": "Quân",
+     "entity": "E2",
+     "name": "Phạm Minh Quân",
+     "given": "Quân",
+     "gender": "nam",
+     "age": 34,
+     "src": "周凯",
+     "role_short": "trưởng phòng",
+     "role_vn": "trưởng phòng kinh doanh"
+    },
+    {
+     "key": "Diệp_Anh",
+     "entity": "E3",
+     "name": "Lê Diệp Anh",
+     "given": "Diệp Anh",
+     "gender": "nữ",
+     "age": 24,
+     "src": "宋佳",
+     "role_short": "thực tập sinh",
+     "role_vn": "thực tập sinh phòng kinh doanh"
+    },
+    {
+     "key": "Tuấn",
+     "entity": "E4",
+     "name": "Đỗ Văn Tuấn",
+     "given": "Tuấn",
+     "gender": "nam",
+     "age": 45,
+     "src": "老陈",
+     "role_short": "bảo vệ",
+     "role_vn": "bảo vệ tòa nhà"
+    }
+   ],
+   "money": [
+    {
+     "cny": 5000,
+     "zh": [
+      "五千块"
+     ],
+     "what": [
+      "tiền cọc khách đặt bộ sofa"
+     ],
+     "kinds": [
+      "cọc"
+     ],
+     "lines": [
+      2
+     ],
+     "vnd": 6200000,
+     "words": "sáu triệu hai trăm nghìn"
+    }
+   ]
+  },
+  "sents": [
+   {
+    "n": 1,
+    "zh": "周凯：“五千块去哪儿了？”",
+    "speaker": "E2",
+    "listener": "E1",
+    "kind": "thoại"
+   },
+   {
+    "n": 2,
+    "zh": "许晴：“定金是宋佳收的。”",
+    "speaker": "E1",
+    "listener": "E2",
+    "kind": "thoại"
+   }
+  ],
+  "pass": {
+   "lines": [
+    1,
+    2
+   ]
+  },
+  "marked": "[BEAT:1]\n[SCENE:office_meeting]\n[NAM:Quân|giận @Hà_My] Sáu triệu hai trăm nghìn đi đâu rồi? ⟦1⟧\n[NAM:Quân|lạnh_lùng @Hà_My] Tiền cọc là Diệp Anh nhận. ⟦2⟧\n",
+  "llm": {
+   "G1.faithful": {
+    "issues": [
+     {
+      "type": "sai_người_nói",
+      "severity": "S2",
+      "src_lines": [
+       2
+      ],
+      "vi_line": 4,
+      "quote_vi": "[NAM:Quân|lạnh_lùng @Hà_My] Tiền cọc là Diệp Anh nhận.",
+      "quote_src": "许晴：“定金是宋佳收的。”",
+      "problem": "câu 2 là lời Hà My, bản Việt gán cho Quân",
+      "fix": "đổi người nói thành Hà My"
+     }
+    ]
+   }
+  }
+ },
+ "input_ok": {
+  "_patch": [
+   [
+    "[NAM:Quân|lạnh_lùng @Hà_My] Tiền cọc",
+    "[NỮ:Hà_My|sợ @Quân] Tiền cọc"
+   ]
+  ],
+  "_set": {
+   "llm": {
+    "G1.faithful": {
+     "issues": [
+      {
+       "type": "sai_người_nói",
+       "severity": "S2",
+       "src_lines": [
+        2
+       ],
+       "vi_line": 4,
+       "quote_vi": "[NAM:Quân|lạnh_lùng @Hà_My] Tiền cọc là Diệp Anh nhận.",
+       "quote_src": "许晴：“定金是宋佳收的。”",
+       "problem": "câu 2 là lời Hà My, bản Việt gán cho Quân",
+       "fix": "đổi người nói thành Hà My"
+      }
+     ]
+    }
+   }
+  }
+ }
+}

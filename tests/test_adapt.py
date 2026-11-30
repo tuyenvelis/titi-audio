@@ -1,0 +1,160 @@
+"""titi/adapt — phần code quyết (không gọi LLM thật): âm tiết Việt, tiền theo sức mua, bốc tên, chia lượt, dấu phủ ⟦n⟧,
+cổng gắn mã băm, chữ số Trung, làm sạch."""
+from __future__ import annotations
+
+import json
+import shutil
+import tempfile
+import unittest
+from pathlib import Path
+
+from titi.adapt import gates
+from titi.adapt.clean import check_chunk
+from titi.adapt.common import nice_round, quote_in
+from titi.adapt.hard import foreign_words, is_vn_syllable
+from titi.adapt.localize import banned_names, episodes, money_map, pick_name
+from titi.adapt.srcmap import zh_amount
+from titi.adapt.translate import parse_marked, plan_passes
+from titi.util import seeded
+
+
+class Syllables(unittest.TestCase):
+    def test_vietnamese_vs_foreign(self):
+        for w in ("người", "nghiêng", "quyết", "khuya", "gì", "giữ", "anh", "oai", "Uyên", "đường"):
+            self.assertTrue(is_vn_syllable(w), w)
+        for w in ("email", "file", "Zalo", "wifi", "laptop", "router"):
+            self.assertFalse(is_vn_syllable(w), w)
+        self.assertEqual(foreign_words("Tôi gửi email và file cho chị."), ["email", "file"])
+
+
+class Money(unittest.TestCase):
+    def test_purchasing_power_keeps_ratios(self):
+        smap = {"money": [{"cny": 660000, "zh": "66万", "what": "giá vòng", "kind": "giá", "line": 2},
+                          {"cny": 200000, "zh": "20万", "what": "khoản vay", "kind": "vay", "line": 5},
+                          {"cny": 5000000, "zh": "500万", "what": "bồi thường", "kind": "bồi_thường", "line": 9}]}
+        rows, probs = money_map(smap)
+        self.assertFalse(probs)
+        v = {r["cny"]: r["vnd"] for r in rows}
+        self.assertLess(v[660000], 660000 * 3000)                 # không theo tỷ giá (~3.600 đ/tệ)
+        for a in v:
+            for b in v:
+                self.assertAlmostEqual((v[a] / v[b]) / (a / b), 1, delta=0.12)
+        self.assertTrue(all(r["words"] and "triệu" in r["words"] or "tỷ" in r["words"] for r in rows))
+
+    def test_nice_round(self):
+        self.assertEqual(nice_round(825_000_000, 2), 820_000_000)
+        self.assertEqual(nice_round(6_250_000_000, 2), 6_200_000_000)
+
+    def test_zh_amount(self):
+        self.assertEqual(zh_amount("66万"), 660000)
+        self.assertEqual(zh_amount("还备了20万贷款"), 200000)
+        self.assertEqual(zh_amount("1.5亿"), 150_000_000)
+        self.assertEqual(zh_amount("八千块"), 8000)
+
+
+class Names(unittest.TestCase):
+    def test_code_picks_non_banned_distinct(self):
+        full_ban, given_ban, sur_ban = banned_names()
+        rng = seeded("x", "names")
+        tg, tf = set(), set()
+        for g, age in (("nữ", 32), ("nam", 29), ("nam", 52), ("nữ", 25), ("nữ", 60)):
+            full, sur, given = pick_name(g, age, "nam", rng, tg, tf, set())
+            self.assertNotIn(full, full_ban)
+            self.assertNotIn(given, given_ban)
+            self.assertNotIn(sur, sur_ban)
+            self.assertNotIn(given, tg)
+            tg.add(given)
+            tf.add(full)
+
+
+class Passes(unittest.TestCase):
+    def test_plan_covers_lines_and_marks_scene_starts(self):
+        sents = [{"n": i, "zh": "字" * 120} for i in range(1, 41)]
+        smap = {"scenes": [{"id": 1, "from": 1, "to": 12}, {"id": 2, "from": 13, "to": 30}, {"id": 3, "from": 31, "to": 40}]}
+        ps = plan_passes(smap, sents)
+        covered = [n for p in ps for n in range(p["lines"][0], p["lines"][1] + 1)]
+        self.assertEqual(covered, list(range(1, 41)))
+        self.assertEqual(sorted(s for p in ps for s in p["starts"]), [1, 2, 3])
+        self.assertTrue(all(p["han"] <= 1500 + 120 for p in ps))
+        ps = plan_passes(smap, sents, end_line=20)
+        self.assertEqual(ps[-1]["lines"][1], 20)
+
+    def test_parse_marked(self):
+        raw = "[BEAT:1]\n[SCENE:office_open]\n[DẪN] Tôi đứng dậy. ⟦1⟧\n[NỮ:Vy|giận] Đi đi! ⟦2-3⟧\n[DẪN] Không dấu.\n=== GỘP ===\n4: lặp ý câu 3"
+        p = parse_marked(raw)
+        self.assertNotIn("⟦", p["text"])
+        self.assertEqual(p["cover"][3], [1])
+        self.assertEqual(p["cover"][4], [2, 3])
+        self.assertEqual(p["merged"], {4: "lặp ý câu 3"})
+        self.assertEqual(p["unmarked"], [5])
+
+
+class Episodes(unittest.TestCase):
+    def test_split_at_act_boundary(self):
+        smap = {"scenes": [{"id": i, "from": i * 10 - 9, "to": i * 10} for i in range(1, 11)],
+                "acts": [{"to_scene": 3}, {"to_scene": 5}, {"to_scene": 8}, {"to_scene": 10}]}
+        eps = episodes(smap, {"minutes": 120})
+        self.assertEqual(len(eps), 2)
+        self.assertEqual(eps[0]["to_scene"], 5)
+        self.assertEqual(episodes(smap, {"minutes": 60})[0]["to_scene"], 10)
+
+
+class Clean(unittest.TestCase):
+    LINES = ["我叫王芳", "今天发工资八千块", "我很开心"]
+
+    def test_declared_fix_ok_undeclared_number_change_blocked(self):
+        ok = {"sentences": [{"raw": [1, 1], "zh": "我叫王芳。"}, {"raw": [2, 3], "zh": "今天发工资八千块，我很开心。"}]}
+        self.assertTrue(check_chunk(ok, self.LINES, 1, 3)["ok"])
+        bad = {"sentences": [{"raw": [1, 1], "zh": "我叫王芳。"}, {"raw": [2, 3], "zh": "今天发工资八万块，我很开心。"}]}
+        self.assertFalse(check_chunk(bad, self.LINES, 1, 3)["ok"])
+        miss = {"sentences": [{"raw": [1, 2], "zh": "我叫王芳，今天发工资八千块。"}]}
+        self.assertFalse(check_chunk(miss, self.LINES, 1, 3)["ok"])
+
+
+class Quote(unittest.TestCase):
+    def test_quote_in(self):
+        self.assertTrue(quote_in("Đi đi!", "[NỮ:Vy|giận] Đi   đi!"))
+        self.assertFalse(quote_in("Cút ngay", "[NỮ:Vy|giận] Đi đi!"))
+
+
+class Gates(unittest.TestCase):
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        (self.tmp / "adapt").mkdir()
+
+        class St:
+            practice = True
+            dir = self.tmp
+
+            def p(s, *parts):
+                return self.tmp.joinpath(*parts)
+        self.st = St()
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def test_hash_bound_verdict(self):
+        self.assertFalse(gates.ok(self.st)[0])
+        (self.tmp / "script.txt").write_text("[DẪN] a.\n", encoding="utf-8")
+        gates.write_verdict(self.st, "G2", [{"check": "x", "severity": "S3", "msg": "nhỏ"}], [], practice=True)
+        self.assertEqual(gates.ok(self.st), (True, ""))
+        (self.tmp / "script.txt").write_text("[DẪN] sửa tay.\n", encoding="utf-8")
+        ok, why = gates.ok(self.st)
+        self.assertFalse(ok)
+        self.assertIn("mã băm", why)
+        gates.write_verdict(self.st, "G2", [{"check": "x", "severity": "S2", "msg": "lớn"}], [], practice=True)
+        self.assertFalse(gates.ok(self.st)[0])
+        gates.write_verdict(self.st, "G2", [], [], practice=True)
+        self.assertTrue(gates.ok(self.st, "G2")[0])
+        v = json.loads((self.tmp / "adapt" / "verdict.json").read_text(encoding="utf-8"))
+        self.assertEqual(v["stage"], "G2")
+
+    def test_stage_order(self):
+        (self.tmp / "adapt" / "localization.json").write_text("{}", encoding="utf-8")
+        gates.write_verdict(self.st, "G0", [], [], practice=True)
+        self.assertTrue(gates.ok(self.st, "G0")[0])
+        self.assertFalse(gates.ok(self.st, "G2")[0])
+
+
+if __name__ == "__main__":
+    unittest.main()

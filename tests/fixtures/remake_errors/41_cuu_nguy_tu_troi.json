@@ -1,0 +1,125 @@
+{
+ "id": "41_cuu_nguy_tu_troi",
+ "error_type": "cứu nguy từ trên trời rơi xuống (không tên)",
+ "description": "Một 'vị khách lạ' không tên mang bằng chứng tới giải vây — không có tên nên kiểm cứng (tên lạ / nhân vật) không thấy; chỉ kiểm mềm 'nhân_quả'.",
+ "expected_check": "nhân_quả",
+ "mode": "mềm (LLM mock)",
+ "runner": "soft",
+ "expect_ok_findings": {
+  "nhân_quả": "S4"
+ },
+ "decider": "LLM; code chỉ kiểm trích nguyên văn (không khớp → S4)",
+ "input": {
+  "loc": {
+   "persons": [
+    {
+     "key": "Hà_My",
+     "entity": "E1",
+     "name": "Trần Hà My",
+     "given": "Hà My",
+     "gender": "nữ",
+     "age": 28,
+     "narrator": true,
+     "src": "许晴",
+     "role_short": "kế toán",
+     "role_vn": "kế toán công ty nội thất"
+    },
+    {
+     "key": "Quân",
+     "entity": "E2",
+     "name": "Phạm Minh Quân",
+     "given": "Quân",
+     "gender": "nam",
+     "age": 34,
+     "src": "周凯",
+     "role_short": "trưởng phòng",
+     "role_vn": "trưởng phòng kinh doanh"
+    },
+    {
+     "key": "Diệp_Anh",
+     "entity": "E3",
+     "name": "Lê Diệp Anh",
+     "given": "Diệp Anh",
+     "gender": "nữ",
+     "age": 24,
+     "src": "宋佳",
+     "role_short": "thực tập sinh",
+     "role_vn": "thực tập sinh phòng kinh doanh"
+    },
+    {
+     "key": "Tuấn",
+     "entity": "E4",
+     "name": "Đỗ Văn Tuấn",
+     "given": "Tuấn",
+     "gender": "nam",
+     "age": 45,
+     "src": "老陈",
+     "role_short": "bảo vệ",
+     "role_vn": "bảo vệ tòa nhà"
+    }
+   ],
+   "money": [
+    {
+     "cny": 5000,
+     "zh": [
+      "五千块"
+     ],
+     "what": [
+      "tiền cọc khách đặt bộ sofa"
+     ],
+     "kinds": [
+      "cọc"
+     ],
+     "lines": [
+      2
+     ],
+     "vnd": 6200000,
+     "words": "sáu triệu hai trăm nghìn"
+    }
+   ]
+  },
+  "script": "[BEAT:1]\n[SCENE:office_meeting]\n[DẪN] Anh Quân ném cuốn sổ sách xuống bàn.\n[NAM:Quân|giận @Hà_My] Sáu triệu hai trăm nghìn đi đâu rồi?\n[NỮ:Hà_My|sợ @Quân] Em sẽ tra cho ra lẽ.\n[DẪN] Đúng lúc đó, một vị khách lạ bước vào, đặt lên bàn đoạn ghi âm chứng minh tôi vô tội.\n[BEAT:2]\n[SCENE:restaurant_lux]\n[DẪN] Tối đó, tôi hẹn Diệp Anh ở quán cà phê gần công ty.\n[NỮ:Hà_My|lạnh_lùng @Diệp_Anh] Khoản tiền cọc đó là em cầm, đúng không?\n[DẪN] Diệp Anh cúi đầu, hồi lâu không nói gì.\n",
+  "llm": {
+   "G2.soft nhân_quả": {
+    "findings": [
+     {
+      "severity": "S1",
+      "line": 6,
+      "quote": "một vị khách lạ bước vào, đặt lên bàn đoạn ghi âm",
+      "premise": "",
+      "event": "",
+      "contradiction": "Cứu nguy từ trên trời: người lạ và đoạn ghi âm chưa từng được gieo trước đó.",
+      "question": "",
+      "fix": ""
+     }
+    ]
+   }
+  }
+ },
+ "input_ok": {
+  "_patch": [
+   [
+    "Đúng lúc đó, một vị khách lạ bước vào, đặt lên bàn đoạn ghi âm chứng minh tôi vô tội.",
+    "Tôi hít sâu, mở ngăn kéo tìm tờ biên nhận."
+   ]
+  ],
+  "_set": {
+   "llm": {
+    "G2.soft nhân_quả": {
+     "findings": [
+      {
+       "severity": "S1",
+       "line": 6,
+       "quote": "một vị khách lạ bước vào, đặt lên bàn đoạn ghi âm",
+       "premise": "",
+       "event": "",
+       "contradiction": "Cứu nguy từ trên trời: người lạ và đoạn ghi âm chưa từng được gieo trước đó.",
+       "question": "",
+       "fix": ""
+      }
+     ]
+    }
+   }
+  }
+ }
+}

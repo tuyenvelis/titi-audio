@@ -235,28 +235,5 @@ class LlmBlocking(unittest.TestCase):
             self.assertEqual(llm_blocking(CFG, st, SCRIPT + "\n[DẪN] sửa tay.\n"), [])
 
 
-class BibleProblems(unittest.TestCase):
-    def test_codes(self):
-        from titi.remake import bible_problems
-        b = new_bible()
-        p = bible_problems(CFG, b)
-        self.assertTrue(any("tiết kiệm" in x for x in p))
-        b["characters"][2]["intro"] = "Anh ta lo việc vặt."
-        p = bible_problems(CFG, b)
-        self.assertTrue(any("Vũ_Bảo" in x and "role_short" in x for x in p), p)
-        self.assertTrue(any("Vũ_Bảo" in x and "tên" in x for x in p), p)
-
-    def test_prompt_tables(self):
-        from titi.remake import intro_table, money_table, sfx_codes_text
-        b = new_bible()
-        t = intro_table(b, "[DẪN] Vũ Bảo là trợ lý riêng của Khải Minh.\n[NAM:Khang|bình_thường] Chị Vy.\n")
-        self.assertNotIn("Vũ_Bảo (", t)
-        self.assertNotIn("- Khang (", t)
-        self.assertIn("ông_Tâm", t)
-        self.assertIn("hai tỷ ba trăm triệu", money_table({**b, "money": {**b["money"], "entries": [
-            {**b["money"]["entries"][1], "words": "hai tỷ ba trăm triệu"}]}}))
-        self.assertNotIn("sting", sfx_codes_text(CFG))
-
-
 if __name__ == "__main__":
     unittest.main()

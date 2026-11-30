@@ -1,0 +1,125 @@
+{
+ "id": "19_thu_tuc_phap_ly_sai",
+ "error_type": "thủ tục pháp lý sai",
+ "description": "Trưởng phòng tuyên bố 'công ty phong tỏa tài khoản ngân hàng của em' — sai luật Việt Nam. Chỉ kiểm mềm 'thủ_tục_vn'.",
+ "expected_check": "thủ_tục_vn",
+ "mode": "mềm (LLM mock)",
+ "runner": "soft",
+ "expect_ok_findings": {
+  "thủ_tục_vn": "S4"
+ },
+ "decider": "LLM; code chỉ kiểm trích nguyên văn (không khớp → S4)",
+ "input": {
+  "loc": {
+   "persons": [
+    {
+     "key": "Hà_My",
+     "entity": "E1",
+     "name": "Trần Hà My",
+     "given": "Hà My",
+     "gender": "nữ",
+     "age": 28,
+     "narrator": true,
+     "src": "许晴",
+     "role_short": "kế toán",
+     "role_vn": "kế toán công ty nội thất"
+    },
+    {
+     "key": "Quân",
+     "entity": "E2",
+     "name": "Phạm Minh Quân",
+     "given": "Quân",
+     "gender": "nam",
+     "age": 34,
+     "src": "周凯",
+     "role_short": "trưởng phòng",
+     "role_vn": "trưởng phòng kinh doanh"
+    },
+    {
+     "key": "Diệp_Anh",
+     "entity": "E3",
+     "name": "Lê Diệp Anh",
+     "given": "Diệp Anh",
+     "gender": "nữ",
+     "age": 24,
+     "src": "宋佳",
+     "role_short": "thực tập sinh",
+     "role_vn": "thực tập sinh phòng kinh doanh"
+    },
+    {
+     "key": "Tuấn",
+     "entity": "E4",
+     "name": "Đỗ Văn Tuấn",
+     "given": "Tuấn",
+     "gender": "nam",
+     "age": 45,
+     "src": "老陈",
+     "role_short": "bảo vệ",
+     "role_vn": "bảo vệ tòa nhà"
+    }
+   ],
+   "money": [
+    {
+     "cny": 5000,
+     "zh": [
+      "五千块"
+     ],
+     "what": [
+      "tiền cọc khách đặt bộ sofa"
+     ],
+     "kinds": [
+      "cọc"
+     ],
+     "lines": [
+      2
+     ],
+     "vnd": 6200000,
+     "words": "sáu triệu hai trăm nghìn"
+    }
+   ]
+  },
+  "script": "[BEAT:1]\n[SCENE:office_meeting]\n[DẪN] Anh Quân ném cuốn sổ sách xuống bàn.\n[NAM:Quân|giận @Hà_My] Sáu triệu hai trăm nghìn đi đâu rồi?\n[NỮ:Hà_My|sợ @Quân] Em sẽ tra cho ra lẽ.\n[NAM:Quân|giận @Hà_My] Từ giờ công ty phong tỏa tài khoản ngân hàng của em, khi nào trả đủ tiền mới mở.\n[BEAT:2]\n[SCENE:restaurant_lux]\n[DẪN] Tối đó, tôi hẹn Diệp Anh ở quán cà phê gần công ty.\n[NỮ:Hà_My|lạnh_lùng @Diệp_Anh] Khoản tiền cọc đó là em cầm, đúng không?\n[DẪN] Diệp Anh cúi đầu, hồi lâu không nói gì.\n",
+  "llm": {
+   "G2.soft thủ_tục_vn": {
+    "findings": [
+     {
+      "severity": "S1",
+      "line": 6,
+      "quote": "Từ giờ công ty phong tỏa tài khoản ngân hàng của em",
+      "premise": "",
+      "event": "",
+      "contradiction": "Ở Việt Nam doanh nghiệp không có quyền phong tỏa tài khoản cá nhân; chỉ cơ quan có thẩm quyền mới được.",
+      "question": "",
+      "fix": ""
+     }
+    ]
+   }
+  }
+ },
+ "input_ok": {
+  "_patch": [
+   [
+    "Từ giờ công ty phong tỏa tài khoản ngân hàng của em, khi nào trả đủ tiền mới mở.",
+    "Chuyện này anh sẽ báo lên giám đốc, nếu cần thì công ty làm đơn trình báo công an."
+   ]
+  ],
+  "_set": {
+   "llm": {
+    "G2.soft thủ_tục_vn": {
+     "findings": [
+      {
+       "severity": "S1",
+       "line": 6,
+       "quote": "Từ giờ công ty phong tỏa tài khoản ngân hàng của em",
+       "premise": "",
+       "event": "",
+       "contradiction": "Ở Việt Nam doanh nghiệp không có quyền phong tỏa tài khoản cá nhân; chỉ cơ quan có thẩm quyền mới được.",
+       "question": "",
+       "fix": ""
+      }
+     ]
+    }
+   }
+  }
+ }
+}

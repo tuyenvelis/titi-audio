@@ -86,8 +86,8 @@ Phần này chỉ để báo cáo (và cho R3 tham chiếu cấu trúc tiêu đ�
   `xung_đột_phản_đòn`, `ngôi_thứ_nhất`, `có_số`, `câu_hỏi`… Ngoài ra thống kê tag (`snippet.tags`) và giờ đăng (giờ VN).
 - Kết quả đưa sang các bước khác:
   - `data/iq/hot_motifs.json`: n-gram đang thắng (chỉ để đọc; `titi discover` không dùng — chọn truyện chỉ dựa vào Bilibili).
-  - `data/iq/rivals_latest.json` → `titi/iq/refs.py: title_refs()` → placeholder `{{TITLE_REFS}}` của R3. Placeholder này chỉ có tác
-    dụng khi `prompts/r3_qa.md` có chỗ chứa nó.
+  - `data/iq/rivals_latest.json` → `titi/iq/refs.py: title_refs()` → placeholder `{{TITLE_REFS}}` của `prompts/adapt_seo.md`
+    (SEO nháp một lượt sau G2 — `titi/adapt/__init__.py: seo_draft`).
 
 ### Chấm tiêu đề trong `titi seo`
 - Từ khóa chính và 2–4 từ khóa phụ chọn từ kho iq, lấy các cụm chứa motif (`bible.motif_tags`) hoặc `title_options[].keyword`.

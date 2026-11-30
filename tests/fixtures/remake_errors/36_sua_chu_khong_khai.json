@@ -1,0 +1,78 @@
+{
+ "id": "36_sua_chu_khong_khai",
+ "error_type": "sửa chữ nguồn không khai",
+ "description": "Dựng câu đổi 'tối hôm đó ở quán bar Linh Điểm' thành 'sáng hôm kia ở quán Lâm Điện' mà không khai trong fixes — đổi sự thật nguồn lén.",
+ "expected_check": "làm_sạch",
+ "mode": "cứng",
+ "runner": "clean",
+ "input": {
+  "raw_lines": [
+   "她说那天晚上在零点酒吧见过周凯",
+   "周凯手里拿着一个信封"
+  ],
+  "a": 1,
+  "b": 2,
+  "data": {
+   "sentences": [
+    {
+     "raw": [
+      1,
+      1
+     ],
+     "zh": "她说前天上午在林殿酒家见过周凯。",
+     "kind": "dẫn",
+     "speaker": "",
+     "fixes": []
+    },
+    {
+     "raw": [
+      2,
+      2
+     ],
+     "zh": "周凯手里拿着一个信封。",
+     "kind": "dẫn",
+     "speaker": "",
+     "fixes": []
+    }
+   ]
+  }
+ },
+ "input_ok": {
+  "raw_lines": [
+   "她说那天晚上在零点酒吧见过周凯",
+   "周凯手里拿着一个信封"
+  ],
+  "a": 1,
+  "b": 2,
+  "data": {
+   "sentences": [
+    {
+     "raw": [
+      1,
+      1
+     ],
+     "zh": "她说前天上午在林殿酒家见过周凯。",
+     "kind": "dẫn",
+     "speaker": "",
+     "fixes": [
+      {
+       "from": "那天晚上在零点酒吧",
+       "to": "前天上午在林殿酒家",
+       "why": "nghe nhầm (đối chiếu đoạn sau)"
+      }
+     ]
+    },
+    {
+     "raw": [
+      2,
+      2
+     ],
+     "zh": "周凯手里拿着一个信封。",
+     "kind": "dẫn",
+     "speaker": "",
+     "fixes": []
+    }
+   ]
+  }
+ }
+}

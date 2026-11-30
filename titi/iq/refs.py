@@ -1,4 +1,4 @@
-"""Đoạn tham chiếu tiêu đề cho R3 (prompts/r3_qa.md → {{TITLE_REFS}}): tiêu đề vượt trội gần nhất của đối thủ, motif + mẫu
+"""Đoạn tham chiếu tiêu đề cho SEO nháp sau G2 (prompts/adapt_seo.md → {{TITLE_REFS}}, titi/adapt seo_draft): tiêu đề vượt trội gần nhất của đối thủ, motif + mẫu
 đang thắng. Chỉ để học CẤU TRÚC — không chép nguyên văn. Chưa có dữ liệu `titi iq rivals` → chuỗi báo chưa có."""
 from __future__ import annotations
 

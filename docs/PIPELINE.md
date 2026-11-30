@@ -36,18 +36,26 @@ Kiểm cứng: tiêu đề/từ khóa không được có thực thể truyện 
 
 `titi approve` chỉ chạy trong terminal tương tác (stdin + stdout là TTY), người duyệt gõ lại số truyện; `--force "lý do"` cũng vậy.
 
-## Remake
-- **R1** đọc truyện gốc, xuất bible JSON (được kiểm schema: voice/archetype/scene hợp lệ, có L0…). Sai thì gọi lại kèm lỗi.
-- **R2** viết từng phần (3–5 phút), nhận tóm tắt các phần trước từ bible + 15 dòng cuối để nối mạch. Sai cú pháp → viết lại phần đó.
-- **Lint** (không LLM) đo thời gian ước tính theo âm tiết và kiểm luật ở `docs/RULES.md`.
-- **R3** chấm 12 tiêu chí, chỉ ra nhịp cần viết lại; máy viết lại đúng các khối `[BEAT:n]` đó (`script.replace_beats`), tối đa
-  `remake.max_fix_rounds` vòng.
-- **Vòng sửa hội tụ**: mỗi vòng (1) sửa tất định `titi/autofix.py` (dòng tag đã bỏ như `[SHOT]`, vòng lặp mồ côi, mã lạ,
-  câu nhắc kênh, danh xưng trần/sai…), (2) lỗi cây gia phả → một lần gọi nhỏ sửa `bible.family` (`prompts/r1_family_fix.md`),
-  (3) thời lượng lệch → rút gọn / viết đầy, (4) nhịp còn lỗi + nhịp R3 đánh dấu → LLM viết lại kèm lỗi chính xác, vòng lặp đang mở,
-  tag bắt buộc, bảng xưng hô người có mặt và bản hiện tại; mỗi nhịp mới được lint lại ngay, làm tăng lỗi chặn thì bỏ; nhịp còn lỗi
-  gọi lại tối đa `remake.beat_fix_attempts` lần. Số liệu từng vòng ở `remake/fix_log.json`.
-- R3 cũng sinh tiêu đề, chữ thumbnail, mô tả ngắn, chương, móc Shorts, hashtag → `seo_draft.json`.
+## Remake = dịch chuyển thể (`titi/adapt`, chi tiết docs/ADAPT.md)
+`titi remake <id> [--practice] [--upto G0|G1|G2] [--scope 0.68|ep1]` → `adapt.run`. Mọi file ở `stories/<id>/adapt/`; chạy lại đi
+tiếp từ chỗ dừng (cache theo mã băm); hết hạn mức Claude → dừng sạch, chạy lại sau.
+- **G0** — làm sạch nguồn gỡ băng (`source_clean.jsonl`, `aliases.json`: thực thể gom trên toàn văn trước, rồi dựng câu + người nói
+  từng khúc ~1.200 ký tự; code kiểm phủ dòng gốc và chữ không bị đổi lén) → bản đồ nguồn (`source_map.json`: cảnh, hồi, sự kiện,
+  nhân quả, bằng chứng, tiền, đồ vật, bí mật) → bảng Việt hóa (`localization.json` + `.md`: tên do code bốc, tiền theo sức mua,
+  xưng hô một cặp một cách, cơ chế pháp lý Việt, thuật ngữ, cách đọc từ ngoại lai, giới giọng dẫn, tách tập, dòng "cần duyệt").
+  `plan_gate` bật và có dòng cần duyệt → dừng ở G0 tới khi chủ kênh duyệt (`plan_approval.json`, gắn mã băm).
+- **G1** — dịch theo cảnh (1–3 cảnh/lượt, model mạnh, mỗi dòng ghi ⟦câu nguồn⟧) → kiểm ngay sau lượt: cứng (phủ dòng 100%,
+  tỉ lệ âm tiết/Hán, tên/tiền/xưng hô/dấu vết TQ/từ ngoại lai/tag), trung thành (LLM rẻ), quyết toán sổ; lệch → viết lại đúng lượt
+  (tối đa 2 lần). Ra `script_faithful.txt`, `passes/`, `ledger.json`.
+- **Nâng kịch tính** theo hồi (`acts/`): mở đầu bằng khoảnh khắc căng nhất của chính truyện, vòng lặp, câu móc, Shorts; quyết toán
+  lại (sổ phải trùng), chấm cặp bằng model khác — không hay hơn rõ rệt thì giữ bản trung thành. Code chèn AD_BREAK, câu nhắc kênh,
+  câu nhãn → `script.txt`.
+- **G2** — kiểm toàn kịch bản: cứng (lint đầy đủ, có mặt, kiếp trước, biết sớm, thời gian, kết khẩu hiệu, tiền, dấu vết) + mềm
+  (nhân quả, động cơ, thủ tục VN, dấu vết TQ, nghe hiểu, vòng lặp, giọng AI — mỗi loại một lượt); sửa có mục tiêu theo cảnh, tối đa
+  3 vòng. Ra `verdict.json` (gắn sha1 `script.txt`), `content_facts.json`, `seo_draft.json`, `remake/report.md`, `family.md`,
+  `bible.json` (dạng cũ cho tts/thumb).
+- Mọi bước sau (voice → … → qa) từ chối chạy khi `adapt.gates.ok(st, "G2")` sai (verdict chưa đạt hoặc script đã đổi).
+- `--practice`: không cấp Số N, không ghi registry/used.json/motif/tên đã dùng/used_art/usage log/proof; cổng vẫn chặn.
 
 ## Timeline (quy tắc khoảng nghỉ)
 Sau mỗi câu 0,28 s; đổi người nói +0,22 s; đổi cảnh +0,9 s (ranh giới cảnh nằm giữa khoảng này); SFX có 0,7 s riêng;

@@ -414,14 +414,14 @@ FIXERS = [("tag đã bỏ", fix_removed_tags), ("lời thoại", fix_speech), ("
           ("giới thiệu", fix_intro), ("xưng hô", fix_address)]
 
 
-def autofix(cfg: Config, bible: dict | None, text: str, index: int | None = None) -> tuple[str, list[str]]:
+def autofix(cfg: Config, bible: dict | None, text: str, index: int | None = None, only: set | None = None) -> tuple[str, list[str]]:
     """→ (kịch bản đã sửa, nhật ký). Chỉ nhận thay đổi làm GIẢM số lỗi chặn."""
     text = nfc(text)
     errs = blocking(cfg, bible, text, index)
     done: list[str] = []
     for _ in range(4):
         before = len(errs)
-        for name, fx in FIXERS:
+        for name, fx in [f for f in FIXERS if only is None or f[0] in only]:
             if not errs:
                 break
             edits = fx(Ctx(cfg, bible or {}, text, errs, index))
