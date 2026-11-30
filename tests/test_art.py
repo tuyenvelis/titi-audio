@@ -1,0 +1,239 @@
+"""titi/art: trang tô màu — xác định theo seed, chống trùng, chia khung, màu không lem qua nét, render đúng thời lượng, lật trang."""
+import shutil
+import tempfile
+import unittest
+from pathlib import Path
+
+import numpy as np
+
+from titi.art import plan as PL
+from titi.art.conf import settings
+from titi.art.families import FAMILIES, build_page
+from titi.art.ledger import Ledger, choose
+from titi.art.page import hamming
+
+
+A = settings()
+PALS = list(A["palettes"])
+_CACHE: dict = {}
+
+
+def page(fam, seed, asp="square", pal=None):
+    k = (fam, seed, asp, pal or PALS[seed % len(PALS)])
+    if k not in _CACHE:
+        _CACHE[k] = build_page(fam, seed, asp, A, k[3])
+    return _CACHE[k]
+
+
+class TestPages(unittest.TestCase):
+    def test_same_seed_identical(self):
+        for fam in FAMILIES:
+            a = build_page(fam, 4242, "4:5", A, "dao_xuan")
+            b = build_page(fam, 4242, "4:5", A, "dao_xuan")
+            self.assertTrue(np.array_equal(a.alpha, b.alpha), fam)
+            self.assertTrue(np.array_equal(a.filled, b.filled), fam)
+            self.assertTrue(np.array_equal(a.rgb, b.rgb), fam)
+            self.assertEqual(a.fingerprint(), b.fingerprint())
+            c = build_page(fam, 4243, "4:5", A, "dao_xuan")
+            self.assertNotEqual(a.fingerprint(), c.fingerprint(), fam)
+
+    def test_region_counts_and_interface(self):
+        lo, hi = A["pages"]["min_regions"], A["pages"]["max_regions"]
+        for fam in FAMILIES:
+            for s in (1, 2, 3):
+                pg = page(fam, s, "4:5" if s % 2 else "square")
+                self.assertTrue(lo <= pg.N <= hi, f"{fam}/{s}: {pg.N} vùng")
+                self.assertEqual(pg.filled.max(), pg.N)
+                self.assertEqual(pg.alpha.shape, (pg.H * 2, pg.W * 2))   # nét ≥ 2× độ phân giải trang
+                self.assertEqual(pg.alpha.dtype, np.uint8)
+                self.assertTrue((pg.area[1:] >= A["pages"]["min_region_units2"] * 0.5).all())
+
+    def test_adjacent_regions_differ(self):
+        for fam in FAMILIES:
+            for s in (1, 2):
+                pg = page(fam, s)
+                for a, nb in pg.adj.items():
+                    for b in nb:
+                        self.assertNotEqual(pg.color[a], pg.color[b], f"{fam}/{s}: vùng {a}–{b}")
+                # kề nhau trên bản đồ hiển thị cũng khác màu
+                rm = pg.region_map(0.86)
+                for x, y in ((rm[:, :-1], rm[:, 1:]), (rm[:-1, :], rm[1:, :])):
+                    m = (x != y) & (x > 0) & (y > 0)
+                    self.assertFalse((pg.color[x[m]] == pg.color[y[m]]).any(), fam)
+
+    def test_color_never_crosses_strokes(self):
+        from titi.art.render import PageCanvas
+        from titi.art import scene as SC
+        for fam in FAMILIES:
+            pg = page(fam, 2)
+            pl = PL.build_plan(pg, A)
+            s = 0.86
+            ph, pw = int(round(pg.H * s)), int(round(pg.W * s))
+            cv = PageCanvas(pg, pl, s, SC.paper_texture(pw, ph, A["render"]["paper_rgb"], 1), A)
+            # ranh giới vùng (hai bên khác nhãn) luôn nằm dưới nét
+            rm, la = cv.rm, cv.la[..., 0]
+            for x, y, lx, ly in ((rm[:, :-1], rm[:, 1:], la[:, :-1], la[:, 1:]), (rm[:-1, :], rm[1:, :], la[:-1, :], la[1:, :])):
+                m = (x != y) & (x > 0) & (y > 0)
+                under = np.maximum(lx[m], ly[m]) > 0.25
+                self.assertGreater(under.mean(), 0.985, fam)
+            # tô từng vùng riêng: mực chỉ nằm trong đúng vùng đó
+            for i in range(0, len(pl["order"]), max(1, len(pl["order"]) // 12)):
+                cv.base[:] = 0
+                cv.draw_range(i, 0, cv.cum[i][-1] + 1)
+                cv._commit()
+                r = pl["order"][i]["r"]
+                inked = cv.base > 0
+                self.assertTrue(inked.any())
+                self.assertFalse((inked & (rm != r)).any(), f"{fam}: vùng {r} lem")
+
+
+class TestLedger(unittest.TestCase):
+    def setUp(self):
+        self.d = Path(tempfile.mkdtemp())
+
+    def tearDown(self):
+        shutil.rmtree(self.d, ignore_errors=True)
+
+    def _spec(self, fam, pal, fp, dh):
+        return {"family": fam, "seed": 1, "aspect": "square", "palette": pal, "fingerprint": fp, "dhash": dh, "regions": 100}
+
+    def test_rejections(self):
+        L = Ledger(self.d / "used.json", A)
+        h0 = "0" * 256
+        L.record("s1", 0, self._spec("mandala", "dao_xuan", "mandala:aaa", h0))
+        hist = L.history("s2", 0)
+        far = "1" * 256
+        self.assertIn("vân tay", L.reject_reason(self._spec("pattern", "men_su", "mandala:aaa", far), hist))
+        near = "1" * 5 + "0" * 251
+        self.assertIn("gần giống", L.reject_reason(self._spec("pattern", "men_su", "pattern:b", near), hist))
+        self.assertIn("cùng họ", L.reject_reason(self._spec("mandala", "men_su", "mandala:c", far), hist))
+        self.assertIn("bộ bút", L.reject_reason(self._spec("pattern", "dao_xuan", "pattern:d", far), hist))
+        self.assertIsNone(L.reject_reason(self._spec("pattern", "men_su", "pattern:e", far), hist))
+        # họ trùng với 1 trong 3 trang gần nhất
+        L.record("s1", 1, self._spec("florals", "men_su", "florals:x", "01" * 128))
+        L.record("s1", 2, self._spec("landscape", "ca_phe", "landscape:y", "10" * 128))
+        hist = L.history("s2", 0)
+        self.assertIn("cùng họ", L.reject_reason(self._spec("mandala", "re_cay", "mandala:z", "0011" * 64), hist))
+        L.record("s1", 3, self._spec("pattern", "re_cay", "pattern:w", "1100" * 64))
+        hist = L.history("s2", 0)
+        self.assertIsNone(L.reject_reason(self._spec("mandala", "dao_xuan", "mandala:z", "0110" * 64), hist))
+
+    def test_choose_records_and_reproduces(self):
+        L = Ledger(self.d / "used.json", A)
+        p0, e0 = choose("storyA", 0, L)
+        p1, e1 = choose("storyA", 1, L)
+        self.assertNotEqual(e0["family"], e1["family"])
+        self.assertNotEqual(e0["palette"], e1["palette"])
+        self.assertGreater(hamming(e0["dhash"], e1["dhash"]), A["ledger"]["dhash_max_dist"])
+        L2 = Ledger(self.d / "used.json", A)       # đọc lại từ đĩa: ghi sổ ngay khi chọn
+        self.assertEqual(len(L2.entries), 2)
+        p0b, e0b = choose("storyA", 0, L2)
+        self.assertEqual(e0b["fingerprint"], e0["fingerprint"])
+        self.assertTrue(np.array_equal(p0b.alpha, p0.alpha))
+        p2, e2 = choose("storyB", 0, L2)
+        self.assertNotIn(e2["family"], {e0["family"], e1["family"]})
+        self.assertNotEqual(e2["palette"], e1["palette"])
+
+
+class TestPlan(unittest.TestCase):
+    def test_pages_for_duration(self):
+        self.assertEqual(PL.pages_for_duration(15 * 60, A), 1)
+        self.assertEqual(PL.pages_for_duration(19.9 * 60, A), 1)
+        self.assertEqual(PL.pages_for_duration(20 * 60, A), 2)
+        self.assertEqual(PL.pages_for_duration(44 * 60, A), 2)
+        self.assertEqual(PL.pages_for_duration(46 * 60, A), 3)
+
+    def test_split_windows(self):
+        w = PL.split_windows(1800, 2, ad_breaks=[400, 940], scene_bounds=[880, 905])
+        self.assertEqual(w[0][1], 940)            # AD_BREAK trong dung sai
+        w = PL.split_windows(1800, 2, ad_breaks=[400], scene_bounds=[880, 1500])
+        self.assertEqual(w[0][1], 880)            # không có AD_BREAK gần → SCENE gần nhất
+        w = PL.split_windows(1800, 3)
+        self.assertEqual([round(a) for a, _ in w], [0, 600, 1200])
+        self.assertEqual(w[-1][1], 1800)
+
+    def test_schedule_timing(self):
+        pg = page("mandala", 1)
+        pl = PL.build_plan(pg, A)
+        for T in (20.0, 600.0):
+            ev = PL.schedule(pl, T, A, intro=1.2)
+            self.assertAlmostEqual(ev[-1]["t1"], T, places=2)
+            last_draw = max(e["t1"] for e in ev if e["k"] == "draw")
+            self.assertAlmostEqual(last_draw / T, A["color"]["finish_at"], delta=0.03)
+            self.assertEqual(sum(1 for e in ev if e["k"] == "draw"), len(pl["order"]))
+            for a, b in zip(ev, ev[1:]):
+                self.assertAlmostEqual(a["t1"], b["t0"], places=3)
+            # đổi bút: số lần = số nhóm màu liên tiếp (+1 về bút kẻ)
+            sw = [e for e in ev if e["k"] == "switch"]
+            groups = 1 + sum(1 for x, y in zip(pl["order"], pl["order"][1:]) if x["c"] != y["c"])
+            self.assertEqual(len(sw), groups + 1)
+
+    def test_overlay_avoids_cards(self):
+        from titi.art.text import build_overlay, overlay_boxes
+        cards = [{"at": 5 + 40 * i, "name": "Trần Minh Thư", "role": "con gái út"} for i in range(6)]
+        tcs = [{"at": 22 + 50 * i, "text": "Năm năm sau"} for i in range(4)]
+        ov = build_overlay("ngang", 260, A, seed="t", cards=cards, time_cards=tcs, num_text="Số 3")
+        hits = 0
+        for t in np.arange(0, 260, 0.25):
+            bx = overlay_boxes(ov, float(t))
+            wm = [b["box"] for b in bx if b["kind"] == "wm"][0]
+            for b in bx:
+                if b["kind"] != "wm":
+                    x0, x1, y0, y1 = b["box"]
+                    if wm[0] < x1 and wm[1] > x0 and wm[2] < y1 and wm[3] > y0:
+                        hits += 1
+        self.assertEqual(hits, 0)
+
+
+class TestRender(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        from titi.art.render import render_pages
+        cls.d = Path(tempfile.mkdtemp())
+        cls.fps = 10
+        cls.dur = 4.3
+        wins = [{"a": 0.0, "b": 2.0, "page": {"family": "mandala", "seed": 11, "aspect": "square", "palette": "dao_xuan"}},
+                {"a": 2.0, "b": cls.dur, "page": {"family": "pattern", "seed": 12, "aspect": "4:5", "palette": "men_su"}}]
+        cls.out = cls.d / "v.mp4"
+        render_pages(wins, cls.out, size=(480, 270), fps=cls.fps, parallel=2, A=A)
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.d, ignore_errors=True)
+
+    def _frames(self):
+        import cv2
+        cap = cv2.VideoCapture(str(self.out))
+        out = []
+        while True:
+            ok, f = cap.read()
+            if not ok:
+                break
+            out.append(f.astype(np.float32))
+        cap.release()
+        return out
+
+    def test_duration(self):
+        from titi.art.render import probe_duration
+        self.assertAlmostEqual(probe_duration(self.out), self.dur, delta=0.5 / self.fps)
+
+    def test_page_turn_no_flicker(self):
+        fr = self._frames()
+        self.assertEqual(len(fr), round(self.dur * self.fps))
+        k = round(2.0 * self.fps)
+        # nối khung: khung cuối trang 1 và khung đầu trang 2 gần như giống hệt (tờ mới còn ngoài màn hình)
+        self.assertLess(np.abs(fr[k] - fr[k - 1]).mean(), 2.0)
+        # suốt lúc lật: vùng giữa sổ luôn là giấy (sáng), không lộ mặt bàn / khung đen
+        from titi.art import scene as SC
+        L = SC.layout("ngang", (480, 270), 1000, 1000)
+        x, y, w, h = L.page
+        for i in range(k - 3, min(len(fr), k + round(1.6 * self.fps))):
+            c = fr[i][y + h // 3:y + 2 * h // 3, x + w // 3:x + 2 * w // 3]
+            self.assertGreater(c.mean(), 90, f"khung {i}")
+        # khác biệt giữa hai khung liên tiếp bị chặn (trượt mượt, không nhảy)
+        diffs = [np.abs(fr[i + 1] - fr[i]).mean() for i in range(k - 2, min(len(fr) - 1, k + round(1.4 * self.fps)))]
+        self.assertLess(max(diffs), 25)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,6 @@
+Phông chữ dùng trong titi/art (render chữ trên video). Giấy phép: SIL Open Font License 1.1 (OFL) — dùng thương mại, nhúng được.
+Nguồn: kho chính thức github.com/google/fonts (nhánh main), tải ngày 2026-11-30.
+
+BeVietnamPro-Regular.ttf, BeVietnamPro-SemiBold.ttf, BeVietnamPro-Bold.ttf   <- ofl/bevietnampro/        giấy phép: OFL-bevietnampro.txt
+PlayfairDisplay-VF.ttf          (đổi tên từ PlayfairDisplay[wght].ttf)        <- ofl/playfairdisplay/     giấy phép: OFL-playfairdisplay.txt
+PlayfairDisplay-Italic-VF.ttf   (đổi tên từ PlayfairDisplay-Italic[wght].ttf)

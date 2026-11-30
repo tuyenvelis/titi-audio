@@ -1,0 +1,84 @@
+# Hình "trang tô màu" (titi/art): một trang tranh tô bằng bút dạ, nhìn từ trên xuống, tô chậm suốt video.
+# Không GPU, không ảnh AI, không vẽ tay/người. Mọi số ở đây — code đọc, không hard-code.
+
+pages:
+  # số trang theo thời lượng video (phút): < 20 → 1; 20–45 → 2; > 45 → 3
+  by_minutes: [[20, 1], [45, 2], [100000, 3]]
+  families: [mandala, florals, stained_glass, landscape, pattern]
+  aspects: {square: 0.5, "4:5": 0.5}          # tỉ lệ trang (rộng 1000 đơn vị; 4:5 cao 1250)
+  min_regions: 60
+  max_regions: 250
+  min_region_units2: 260      # vùng nhỏ hơn (đơn vị² trên trang rộng 1000) → gộp vào vùng kề, không có kề thì bỏ
+  line_units: 2.8             # nét fineliner (đơn vị trang); kính màu dày hơn theo hệ số trong code
+  wobble_units: 1.3           # biên độ rung tay của nét (≈ 1–2 px ở 1080p)
+  master_px_per_unit: 2       # nét gốc vẽ ở 2× độ phân giải hiển thị
+  line_rgb: [38, 32, 30]      # mực fineliner (gần đen, ấm)
+
+ledger:
+  path: data/visual/used_art.json
+  dhash_max_dist: 34          # dHash 256 bit của nét: khoảng cách Hamming ≤ ngưỡng này với trang đã dùng → loại
+  recent_families: 3          # không trùng họ với N trang gần nhất
+  max_tries: 24
+
+color:
+  jitter: {h: 0.012, s: 0.04, l: 0.04}   # ±4% HSL mỗi vùng
+  marker_px_1080: 14          # bề ngang nét bút dạ ở 1080p
+  row_overlap: 0.72           # khoảng cách hàng zigzag = 0.72 × bề ngang nét (chồng nhau → đậm hơn như bút dạ)
+  overlap_darken: 0.38        # độ đậm thêm ở chỗ chồng nét
+  finish_at: 0.90             # tô xong ở 90% khung thời gian; 10% cuối: chấm sáng + đồ lại nét
+  switch_s: [0.5, 1.0]        # đổi bút: dừng, nhấc bút, đổi màu thân bút
+  switch_budget: 0.08         # tổng thời gian đổi bút ≤ 8% thời gian tô
+  move_budget: 0.12           # tổng thời gian di chuyển (nhấc bút) ≤ 12%
+  pen_rgb: [52, 50, 56]       # bút kẻ (pha hoàn thiện)
+  highlight_rgb: [252, 247, 236]
+  highlight_dots: 18
+
+render:
+  fps: 15
+  size: [1920, 1080]
+  short_size: [1080, 1920]
+  parallel: 3                 # số khung trang render song song (mỗi khung một tiến trình)
+  encoder: libx264            # libx264 | h264_nvenc
+  crf: 20
+  preset: veryfast
+  page_turn_s: 1.2
+  paper_rgb: [232, 222, 200]  # kem ấm, KHÔNG trắng sáng (người nghe lúc ngủ)
+  vignette: 0.30
+  marker:
+    length_px: 470
+    diameter_px: 40
+    tilt_deg: 30
+  desks:                      # 6 tông gỗ trầm ấm
+    - [92, 64, 46]
+    - [104, 78, 54]
+    - [110, 62, 48]
+    - [118, 86, 58]
+    - [76, 58, 47]
+    - [96, 82, 60]
+
+text:
+  card_hold_s: 3.5
+  tcard_hold_s: 2.8
+  accent: [201, 162, 74]
+  name_font: PlayfairDisplay-VF.ttf
+  name_weight: 600
+  role_font: BeVietnamPro-Regular.ttf
+  tcard_font: PlayfairDisplay-Italic-VF.ttf
+  wm_font: BeVietnamPro-SemiBold.ttf
+
+# ≥ 12 bộ bút (6–8 màu), pastel/ấm, dịu
+palettes:
+  dao_xuan:  ["#E8A598", "#F2C6A0", "#F4DFA6", "#B9CFA4", "#9DBFB5", "#C7B3D1", "#E6B7C1"]
+  hoang_hon: ["#E07A5F", "#F2A65A", "#F6CD8B", "#C9A26B", "#8E7DBE", "#D98C8C", "#F1B5A5"]
+  re_cay:    ["#7FA37A", "#A8C49A", "#D7C98A", "#C18F6A", "#8FB3B0", "#6E8B74", "#E1B07E"]
+  bien_lang: ["#7FB2C9", "#A7CFD9", "#D9E4C8", "#F0CDA0", "#E9A68E", "#9AA9C9", "#6F9FA8"]
+  tra_sua:   ["#C8A27C", "#DDBF9C", "#E9D6B9", "#A47D66", "#B7A28B", "#D6A58C", "#8E9A86"]
+  sen_hong:  ["#E7A3B0", "#F2C4CC", "#B6D3B0", "#8DB89A", "#F3D8A8", "#C9A3C9", "#E28E8E"]
+  thu_vang:  ["#D9894B", "#E8B04B", "#C9604A", "#A67C52", "#8C9A5B", "#E6C88F", "#B95F5F"]
+  oai_huong: ["#A99BC9", "#C9B8DE", "#E3CCE0", "#9DB8D4", "#F0D6B5", "#B5C9A6", "#8F86B3"]
+  ca_phe:    ["#8B6B55", "#B38B6D", "#D9BE9C", "#6F9A94", "#A9C3B6", "#E0A47C", "#C46F5B"]
+  keo_ngot:  ["#F2A7A1", "#F7D08A", "#A8D5BA", "#9FC5E8", "#CDB4DB", "#F6BFA0", "#E6E2A1"]
+  dat_nung:  ["#C86B4E", "#E39B6C", "#EBC392", "#8F9E74", "#6F8F8B", "#B2766A", "#D8B38A"]
+  suong_som: ["#9FB7B9", "#C3D3CF", "#E5D9C3", "#D7B29D", "#B8A1B5", "#8FA6C2", "#A9BF95"]
+  cam_quyt:  ["#F0A04B", "#F5C35B", "#B5C96A", "#7FB08A", "#E2785A", "#F3D9A4", "#D99A6C"]
+  men_su:    ["#5E86A8", "#8FB0CC", "#C2D6E4", "#E8D8B8", "#D3A06A", "#A37F66", "#7C9C8E"]

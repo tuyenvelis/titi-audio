@@ -1,0 +1,237 @@
+"""Lớp chữ của renderer: thẻ tên (tên + vai, không chân dung), thẻ mốc thời gian, chữ "Ti Ti Audio" trôi chống reup (+ "Số N").
+
+Chữ dựng sẵn một lần thành sprite RGBA rồi trộn alpha mỗi khung. Quỹ đạo chữ trôi dùng titi/watermark.py (trajectory,
+position, fit_nums) — né vùng thẻ theo thời gian. overlay_boxes(ov, t) trả các khung chữ nhật đang hiện để qa kiểm né nhau
+mà không cần trình duyệt. Mọi toạ độ trong overlay là toạ độ GỐC (1920×1080 hoặc 1080×1920); khi vẽ nhân hệ số f.
+"""
+from __future__ import annotations
+
+import math
+from functools import lru_cache
+
+import cv2
+import numpy as np
+from PIL import Image, ImageDraw, ImageFont
+
+from .. import watermark as WM
+from .conf import FONTS, watermark_settings
+
+FADE = 0.35
+
+
+@lru_cache(maxsize=64)
+def font(name: str, px: int, weight: int | None = None) -> ImageFont.FreeTypeFont:
+    f = ImageFont.truetype(str(FONTS / name), max(6, int(px)))
+    if weight is not None:
+        try:
+            f.set_variation_by_axes([weight])
+        except Exception:  # noqa: BLE001 — font tĩnh
+            pass
+    return f
+
+
+def _text_size(fnt, s: str) -> tuple[int, int, int]:
+    x0, y0, x1, y1 = fnt.getbbox(s)
+    return x1 - x0, y1 - y0, y0
+
+
+def _rrect_sprite(w: int, h: int, r: int, fill, pad: int, shadow: bool = True) -> np.ndarray:
+    im = Image.new("RGBA", (w + 2 * pad, h + 2 * pad), (0, 0, 0, 0))
+    out = np.zeros((h + 2 * pad, w + 2 * pad, 4), np.float32)
+    if shadow:
+        sh = Image.new("L", im.size, 0)
+        ImageDraw.Draw(sh).rounded_rectangle((pad + 3, pad + 6, pad + w + 3, pad + h + 6), r, fill=110)
+        s = cv2.GaussianBlur(np.asarray(sh, np.float32) / 255, (0, 0), max(1, pad / 3))
+        out[..., 3] = s
+    ImageDraw.Draw(im).rounded_rectangle((pad, pad, pad + w, pad + h), r, fill=tuple(fill) + (255,))
+    a = np.asarray(im, np.float32)
+    aa = a[..., 3:] / 255
+    out[..., :3] = a[..., :3]
+    out[..., 3:] = aa + out[..., 3:] * (1 - aa)
+    return out
+
+
+def _put_text(spr: np.ndarray, x: float, y: float, s: str, fnt, rgb) -> None:
+    h, w = spr.shape[:2]
+    im = Image.new("L", (w, h), 0)
+    ImageDraw.Draw(im).text((x, y), s, font=fnt, fill=255)
+    a = np.asarray(im, np.float32)[..., None] / 255
+    spr[..., :3] = spr[..., :3] * (1 - a) + np.asarray(rgb, np.float32) * a
+    spr[..., 3:] = np.maximum(spr[..., 3:], a)
+
+
+def card_sprite(name: str, role: str, f: float, A: dict, max_w: float = 460) -> np.ndarray:
+    T = A["text"]
+    pad = int(14 * f)
+    npx = 50
+    while True:
+        fn = font(T["name_font"], int(npx * f), T.get("name_weight"))
+        nw, nh, _ = _text_size(fn, name)
+        if nw <= (max_w - 64) * f or npx <= 26:
+            break
+        npx -= 2
+    fr = font(T["role_font"], int(26 * f))
+    rw, rh, _ = _text_size(fr, role or " ")
+    while role and rw > (max_w - 64) * f:
+        role = role[:-2] + "…"
+        rw, rh, _ = _text_size(fr, role)
+    w = int(max(nw, rw) + 64 * f)
+    h = int(nh + (rh + 14 * f if role else 0) + 46 * f)
+    spr = _rrect_sprite(w, h, int(10 * f), (241, 232, 213), pad)
+    ac = T["accent"]
+    spr[pad + int(12 * f):pad + h - int(12 * f), pad + int(14 * f):pad + int(19 * f), :3] = ac
+    spr[pad + int(12 * f):pad + h - int(12 * f), pad + int(14 * f):pad + int(19 * f), 3] = 1
+    _put_text(spr, pad + 32 * f, pad + 20 * f - fn.getbbox(name)[1], name, fn, (48, 40, 36))
+    if role:
+        _put_text(spr, pad + 32 * f, pad + 20 * f + nh + 14 * f - fr.getbbox(role)[1], role, fr, (110, 96, 86))
+    return spr
+
+
+def tcard_sprite(text: str, f: float, A: dict) -> np.ndarray:
+    T = A["text"]
+    pad = int(14 * f)
+    fn = font(T["tcard_font"], int(46 * f), 500)
+    tw, th, _ = _text_size(fn, text)
+    w, h = int(tw + 60 * f), int(th + 40 * f)
+    spr = _rrect_sprite(w, h, int(8 * f), (241, 232, 213), pad)
+    _put_text(spr, pad + 30 * f, pad + 20 * f - fn.getbbox(text)[1], text, fn, (60, 50, 44))
+    return spr
+
+
+# ------------------------------------------------------------------ overlay (toạ độ gốc)
+ANCHORS = {"ngang": {"card": (52, 952), "tcard": (52, 96)}, "doc": {"card": (40, 40), "tcard": (40, 40)}}
+
+
+def build_overlay(fmt: str, duration: float, A: dict, *, seed: str, cards=(), time_cards=(), num_text: str = "", bounds=None,
+                  W: dict | None = None) -> dict:
+    """cards = [{at, name, role}], time_cards = [{at, text}] (giây tuyệt đối). bounds = [(a, b)] khung trang — "Số N" nằm gọn
+    trong một khung (không vắt qua lúc lật trang)."""
+    W = W or watermark_settings()
+    T = A["text"]
+    out_cards, out_t, busy = [], [], []
+    ax, ay = ANCHORS[fmt]["card"]
+    cs = sorted(cards, key=lambda c: c["at"])
+    for i, c in enumerate(cs):
+        hold = float(c.get("hold", T["card_hold_s"]))
+        if i + 1 < len(cs):
+            hold = max(1.6, min(hold, cs[i + 1]["at"] - c["at"] - 0.5))
+        spr = card_sprite(c["name"], c.get("role", ""), 1.0, A)
+        h, w = spr.shape[:2]
+        x0, y1 = ax, ay
+        y0 = y1 - h if fmt == "ngang" else ay
+        if fmt != "ngang":
+            y1 = y0 + h
+        box = (x0, x0 + w, y0, y1 + 16)
+        out_cards.append({"at": float(c["at"]), "hold": hold, "name": c["name"], "role": c.get("role", ""), "box": box})
+        busy.append({"start": c["at"] - 0.3, "end": c["at"] + hold + 0.6, "box": box})
+    tx, ty = ANCHORS[fmt]["tcard"]
+    for c in time_cards:
+        hold = float(c.get("hold", T["tcard_hold_s"]))
+        spr = tcard_sprite(c["text"], 1.0, A)
+        h, w = spr.shape[:2]
+        box = (tx, tx + w, ty, ty + h + 16)
+        out_t.append({"at": float(c["at"]), "hold": hold, "text": c["text"], "box": box})
+        busy.append({"start": c["at"] - 0.3, "end": c["at"] + hold + 0.7, "box": box})
+    wm = None
+    if W.get("enabled", True):
+        wm = WM.trajectory(W, fmt, duration, busy, seed=seed)
+        wm["nums"] = WM.fit_nums(wm["nums"], list(bounds or [(0.0, duration)])) if num_text else []
+    return {"fmt": fmt, "duration": duration, "cards": out_cards, "tcards": out_t, "wm": wm, "num_text": num_text,
+            "W": {k: W[k] for k in ("text", "font_px", "blend", "size", "opacity")}}
+
+
+def _vis(at: float, hold: float, t: float) -> float:
+    if t < at or t > at + hold:
+        return 0.0
+    return min(1.0, (t - at) / FADE, (at + hold - t) / FADE)
+
+
+def overlay_boxes(ov: dict, t: float) -> list[dict]:
+    """Các khung đang hiện tại giây t (toạ độ gốc): [{kind, box: (x0, x1, y0, y1)}] — để qa kiểm chữ trôi né thẻ."""
+    out = [{"kind": "card", "box": c["box"]} for c in ov["cards"] if _vis(c["at"], c["hold"], t) > 0]
+    out += [{"kind": "tcard", "box": c["box"]} for c in ov["tcards"] if _vis(c["at"], c["hold"], t) > 0]
+    if ov.get("wm"):
+        p = WM.position(ov["wm"]["points"], t)
+        sw, sh = ov["W"]["size"][ov["fmt"]]
+        sc = p.get("sc", 1.0)
+        out.append({"kind": "wm", "box": (p["x"] - sw * sc / 2, p["x"] + sw * sc / 2, p["y"] - sh * sc / 2, p["y"] + sh * sc / 2)})
+    return out
+
+
+class OverlayRenderer:
+    """Vẽ overlay lên frame uint8 RGB ở hệ số f."""
+
+    def __init__(self, ov: dict, f: float, A: dict):
+        self.ov, self.f, self.A = ov, f, A
+        self.cards = [(c, card_sprite(c["name"], c["role"], f, A)) for c in ov["cards"]]
+        self.tcards = [(c, tcard_sprite(c["text"], f, A)) for c in ov["tcards"]]
+        self.wm = None
+        if ov.get("wm"):
+            T = A["text"]
+            Wc = ov["W"]
+            fpx = int(Wc["font_px"] * f)
+            fm = font(T["wm_font"], fpx)
+            fnum = font(T["wm_font"], int(fpx * 0.62))
+            sw, sh = Wc["size"][ov["fmt"]]
+            w, h = int(sw * f * 1.25), int(sh * f * 1.4)
+            main = Image.new("L", (w, h), 0)
+            tw, th, ty = _text_size(fm, Wc["text"])
+            ImageDraw.Draw(main).text(((w - tw) / 2, h / 2 - th - 4 * f - ty), Wc["text"], font=fm, fill=255)
+            num = Image.new("L", (w, h), 0)
+            if ov.get("num_text"):
+                nw, nh, ny = _text_size(fnum, ov["num_text"])
+                ImageDraw.Draw(num).text(((w - nw) / 2, h / 2 + 8 * f - ny), ov["num_text"], font=fnum, fill=255)
+            self.wm = (np.asarray(main, np.float32) / 255, np.asarray(num, np.float32) / 255)
+
+    def draw(self, frame: np.ndarray, t: float) -> None:
+        f = self.f
+        for c, spr in self.cards:
+            v = _vis(c["at"], c["hold"], t)
+            if v > 0:
+                x0, x1, y0, y1 = c["box"]
+                dy = (1 - v) * 14
+                _over(frame, x0 * f, (y0 + dy) * f, spr, v)
+        for c, spr in self.tcards:
+            v = _vis(c["at"], c["hold"], t)
+            if v > 0:
+                x0, x1, y0, y1 = c["box"]
+                _over(frame, x0 * f, (y0 + (1 - v) * 14) * f, spr, v)
+        if self.wm is not None:
+            self._wm(frame, t)
+
+    def _wm(self, frame, t):
+        ov = self.ov
+        p = WM.position(ov["wm"]["points"], t)
+        main, num = self.wm
+        k = max([_vis(n["at"], n["hold"], t) for n in ov["wm"]["nums"]] or [0.0])
+        a = main + num * k if k > 0 else main
+        h, w = a.shape
+        M = cv2.getRotationMatrix2D((w / 2, h / 2), -p["rot"], p["sc"])
+        a = cv2.warpAffine(a, M, (w, h), flags=cv2.INTER_LINEAR)
+        x0, y0 = int(round(p["x"] * self.f - w / 2)), int(round(p["y"] * self.f - h / 2))
+        H, Wf = frame.shape[:2]
+        fx0, fy0, fx1, fy1 = max(0, x0), max(0, y0), min(Wf, x0 + w), min(H, y0 + h)
+        if fx1 <= fx0 or fy1 <= fy0:
+            return
+        aa = a[fy0 - y0:fy1 - y0, fx0 - x0:fx1 - x0][..., None] * p["op"]
+        reg = frame[fy0:fy1, fx0:fx1].astype(np.float32) / 255
+        if ov["W"].get("blend", "soft-light") == "normal":
+            res = np.ones_like(reg)
+        else:   # soft-light với chữ trắng (W3C): a + (D(a) − a)
+            D = np.where(reg <= 0.25, ((16 * reg - 12) * reg + 4) * reg, np.sqrt(reg))
+            res = reg + (D - reg) * (1.0 if ov["W"].get("blend") == "soft-light" else 1.6)
+        frame[fy0:fy1, fx0:fx1] = np.clip((reg * (1 - aa) + res * aa) * 255, 0, 255).astype(np.uint8)
+
+
+def _over(frame, x, y, spr, v):
+    H, W = frame.shape[:2]
+    x, y = int(round(x)), int(round(y))
+    h, w = spr.shape[:2]
+    fx0, fy0, fx1, fy1 = max(0, x), max(0, y), min(W, x + w), min(H, y + h)
+    if fx1 <= fx0 or fy1 <= fy0:
+        return
+    s = spr[fy0 - y:fy1 - y, fx0 - x:fx1 - x]
+    a = s[..., 3:] * v
+    reg = frame[fy0:fy1, fx0:fx1].astype(np.float32)
+    rgb = np.where(s[..., 3:] > 0, s[..., :3], reg)
+    frame[fy0:fy1, fx0:fx1] = np.clip(reg * (1 - a) + rgb * a, 0, 255).astype(np.uint8)
