@@ -1,11 +1,14 @@
-"""Cắt Shorts / TikTok từ các đoạn [SHORT_START:k] … [SHORT_END:k]: khung dọc 9:16, camera đổi mỗi 3 s,
-không phụ đề, không kêu gọi, kết ngang đúng chỗ cao trào (chỉ chống tiếng 'bụp' bằng 30 ms)."""
+"""Cắt Shorts / TikTok từ các đoạn [SHORT_START:k] … [SHORT_END:k]: khung dọc 9:16, cùng bộ dựng tranh tô màu (titi/art) —
+tua nhanh tô TRỌN trang của khung trang chứa đoạn clip trong đúng thời lượng Short; cùng nhãn sổ, chữ trôi chống reup;
+không phụ đề, không thẻ, không kêu gọi, kết ngang đúng chỗ cao trào (chỉ chống tiếng 'bụp' bằng 30 ms)."""
 from __future__ import annotations
+
+import os
 
 from .config import Config
 from .project import Story
-from .util import log, read_json, write_json
-from .visual import mux, plan, render_specs
+from .util import log, read_json, sha1, write_json
+from .visual import label_of, mux
 
 
 def cut(cfg: Config, st: Story) -> list[dict]:
@@ -17,12 +20,27 @@ def cut(cfg: Config, st: Story) -> list[dict]:
     out = []
     d = st.p("shorts")
     d.mkdir(exist_ok=True)
+    from .art import story as ART
+    from .art.conf import settings
+    from .art.text import build_overlay
+    A = settings()
+    art = read_json(st.p("visual", "art.json"))          # khung trang của video dài (titi visual)
+    wins = art["windows"]
+    label = label_of(st)
     for s in tl["shorts"]:
         a, b = s["start"], s["end"]
-        specs = plan(cfg, st, tl, fmt="doc", window=(a, b), tag=f"short{s['k']}")
-        write_json(d / f"short_{s['k']}.scenes.json", specs)   # titi qa soát vùng an toàn trên chính các spec này
-        vid = render_specs(cfg, specs, d / f"short_{s['k']}.video.mp4")
-        f = mux(vid, st.p("audio", "mix.wav"), d / f"short_{s['k']}.mp4", start=a, dur=round(b - a, 3))
+        dur = round(b - a, 3)
+        w = ART.window_for(wins, a, b)
+        seed = f"{st.id}|short{s['k']}"
+        ov = build_overlay("doc", dur, A, seed=seed, num_text=f"Số {st.index}")
+        write_json(d / f"short_{s['k']}.art.json", {"window": w, "duration": dur, "overlay": ov, "label": label})   # titi qa soát vùng an toàn
+        vid = d / f"short_{s['k']}.video.mp4"
+        h = int(sha1("desk", st.id), 16)
+        from .art.render import render_window
+        render_window({"out": str(vid), "fmt": "doc", "size": tuple(A["render"]["short_size"]), "fps": int(art.get("fps", A["render"]["fps"])),
+                       "a": 0.0, "b": dur, "page": w["page"], "plan_path": w.get("plan_path"), "prev": None, "overlay": ov, "overlay_rel": True,
+                       "label": label, "desk": h % len(A["render"]["desks"]), "seed": h % 100000, "threads": os.cpu_count() or 8, "A": A})
+        f = mux(vid, st.p("audio", "mix.wav"), d / f"short_{s['k']}.mp4", start=a, dur=dur)
         vid.unlink(missing_ok=True)
         title = fmt.format(hook=hooks.get(str(s["k"]), "").strip() or st.state.get("title", ""), n=st.index)
         out.append({"k": s["k"], "file": f.name, "start": a, "end": b, "duration": round(b - a, 1), "title": title})

@@ -159,7 +159,8 @@ class PageCanvas:
 class Driver:
     """Đi theo lịch: đóng dấu nét tới thời điểm t, và cho tư thế bút (vị trí, độ nhấc, màu)."""
 
-    def __init__(self, events: list[dict], canvas: PageCanvas, plan: dict):
+    def __init__(self, events: list[dict], canvas: PageCanvas, plan: dict, t_off: float = 0.0):
+        self.t_off = t_off
         self.ev = events
         self.cv = canvas
         self.plan = plan
@@ -218,11 +219,12 @@ class Driver:
         c_a, c_b, mix = e.get("c", -1), None, 0.0
         if k in ("idle",):
             x, y = e["p"]
-            x += 4 * math.sin(t * 0.9) + 2 * math.sin(t * 2.3)
-            y += 3 * math.sin(t * 0.7 + 1)
+            ta = t + self.t_off                      # trôi nhẹ theo giây TUYỆT ĐỐI → nối khung trang liền mạch
+            x += 4 * math.sin(ta * 0.9) + 2 * math.sin(ta * 2.3)
+            y += 3 * math.sin(ta * 0.7 + 1)
         elif k == "switch":
             x, y = e["p"]
-            x += 3 * math.sin(t * 1.1)
+            x += 3 * math.sin((t + self.t_off) * 1.1)
             lift = max(lift, math.sin(math.pi * u) ** 0.5)
             c_a, c_b, mix = e["a"], e["b"], _ease((u - 0.3) / 0.4)
         elif k == "move":
@@ -256,8 +258,9 @@ class Driver:
             c_a = -1
         else:
             x, y = e.get("p", (0, 0))
-        jx = 0.5 * math.sin(t * 9.1) + 0.35 * math.sin(t * 13.7 + 1)
-        jy = 0.5 * math.sin(t * 8.3 + 2) + 0.35 * math.sin(t * 11.9)
+        ta = t + self.t_off
+        jx = 0.5 * math.sin(ta * 9.1) + 0.35 * math.sin(ta * 13.7 + 1)
+        jy = 0.5 * math.sin(ta * 8.3 + 2) + 0.35 * math.sin(ta * 11.9)
         return {"x": x + jx / max(self.cv.s, 1e-6) * 0.8, "y": y + jy / max(self.cv.s, 1e-6) * 0.8, "lift": lift, "c_a": c_a, "c_b": c_b, "mix": mix}
 
 
@@ -284,18 +287,26 @@ def _page_and_plan(spec: dict, A: dict, plan_path=None):
     return pg, pl
 
 
-def _book(L: SC.Layout, pg, pl: dict, seed: int, A: dict):
-    """Sổ + canvas trang dùng CHUNG vân giấy (không lộ mép vùng tranh)."""
-    nb = SC.Notebook(L, A["render"]["paper_rgb"], seed)
-    ox, oy = nb.page_off
-    paper = nb.rgb[oy:oy + L.page[3], ox:ox + L.page[2]].copy()
-    cv = PageCanvas(pg, pl, L.s, paper, A)
-    return nb, cv
+def _book(L: SC.Layout, pg, pl: dict, seed: int, A: dict, label: np.ndarray | None):
+    """Tờ giấy của trang (vân giấy riêng, nhãn in) + canvas trang dùng CHUNG vân giấy (không lộ mép vùng tranh)."""
+    nb = SC.Notebook(L, A["render"]["paper_rgb"], 0)
+    sheet = nb.sheet(seed, label)
+    cv = PageCanvas(pg, pl, L.s, nb.page_view(sheet).copy(), A)
+    return nb, sheet, cv
+
+
+def label_for(L: SC.Layout, A: dict, job: dict) -> np.ndarray | None:
+    lab = job.get("label")
+    if lab is None:
+        return None
+    from .text import label_ink
+    return label_ink(L.label[2], L.label[3], L.f, A, num_text=lab.get("num", ""), title=lab.get("title", ""), seed=int(job.get("seed", 0)))
 
 
 def render_window(job: dict) -> dict:
     """Render một khung trang ra mp4. job: out, fmt, size, fps, a, b (giây tuyệt đối), page {family, seed, aspect, palette},
-    plan_path, prev (None | {page, plan_path, a, b}), overlay (None | dict), desk (chỉ số), seed (int), threads, A (tuỳ chọn)."""
+    plan_path, prev (None | {page, plan_path, a, b, has_prev}), overlay (None | dict), label (None | {num, title}), desk (chỉ số),
+    seed (int), threads, A (tuỳ chọn). Sổ cố định: cùng khổ giấy, cùng vị trí cho mọi trang; lật trang = tờ cũ gập lên qua gáy."""
     t_start = time.time()
     A = job.get("A") or settings()
     fps = int(job["fps"])
@@ -312,12 +323,13 @@ def render_window(job: dict) -> dict:
     desk_tone = A["render"]["desks"][int(job.get("desk", 0)) % len(A["render"]["desks"])]
     desk = SC.desk(L, desk_tone, int(job.get("seed", 0)))
     vig = SC.vignette(L, float(A["render"]["vignette"]))
-    nb, cv = _book(L, pg, pl, int(job["page"]["seed"]), A)
-    nb.set_page(cv.page_rgb)
+    label = label_for(L, A, job)
+    nb, sheet, cv = _book(L, pg, pl, int(job["page"]["seed"]), A, label)
+    nb.set_page(sheet, cv.page_rgb)
     static = desk.copy()
-    nb.composite(static)
+    nb.composite(static, sheet)
     scene = np.clip(static * vig, 0, 255).astype(np.uint8)
-    old_static = None
+    old_sheet = None
     if job.get("prev"):
         pv = job["prev"]
         pg0, pl0 = _page_and_plan(pv["page"], A, pv.get("plan_path"))
@@ -325,30 +337,26 @@ def render_window(job: dict) -> dict:
         T0 = (int(round(pv["b"] * fps)) - int(round(pv["a"] * fps))) / fps
         ev0 = PL.schedule(pl0, T0, A, intro=float(A["render"]["page_turn_s"]) if pv.get("has_prev") else 0.0,
                           rest=L0.to_units(*L0.rest), seed=int(pv["page"]["seed"]))
-        nb0, cv0 = _book(L0, pg0, pl0, int(pv["page"]["seed"]), A)
+        nb0, old_sheet, cv0 = _book(L0, pg0, pl0, int(pv["page"]["seed"]), A, label)
         cv0.run_all(ev0)
-        nb0.set_page(cv0.page_rgb)
-        old_static = desk.copy()
-        nb0.composite(old_static)
-    drv = Driver(ev, cv, pl)
+        nb0.set_page(old_sheet, cv0.page_rgb)
+    drv = Driver(ev, cv, pl, t_off=n0 / fps)
     mk = SC.Marker(L, A)
     colors = {-1: tuple(pl["pen"]), **{i: tuple(c) for i, c in enumerate(pl["markers"])}}
     ovr = None
     if job.get("overlay"):
         from .text import OverlayRenderer
         ovr = OverlayRenderer(job["overlay"], L.f, A)
-    slide = L.w - L.paper[0] + 80 * L.f
     proc = _open_ffmpeg(Path(job["out"]), L.w, L.h, fps, A, int(job.get("threads", 4)))
     px, py = L.page[0], L.page[1]
-    t_draw = 0.0
     try:
         for i in range(nfr):
             t = i / fps
             drv.advance(t)
             b = cv.compose()
-            if old_static is not None and t < turn:
-                fr = old_static.copy()
-                nb.composite(fr, dx=(1 - _ease_out(t / turn)) * slide)
+            if old_sheet is not None and t < turn:
+                fr = desk.copy()
+                nb.flip(fr, sheet, old_sheet, t / turn)
                 out = np.clip(fr * vig, 0, 255).astype(np.uint8)
             else:
                 if b is not None:
@@ -376,7 +384,7 @@ def render_window(job: dict) -> dict:
 # ------------------------------------------------------------------ cả video / Shorts
 def render_pages(windows: list[dict], out: Path, *, fmt: str = "ngang", size=None, fps=None, overlay: dict | None = None,
                  desk: int = 0, seed: int = 0, parallel: int | None = None, A: dict | None = None, work: Path | None = None,
-                 keep_parts: bool = False) -> dict:
+                 keep_parts: bool = False, label: dict | None = None) -> dict:
     """windows = [{a, b, page: {family, seed, aspect, palette}, plan_path?}] theo thứ tự. Mỗi khung một tiến trình; nối -c copy."""
     A = A or settings()
     R = A["render"]
@@ -394,7 +402,7 @@ def render_pages(windows: list[dict], out: Path, *, fmt: str = "ngang", size=Non
             pw = windows[k - 1]
             prev = {"page": pw["page"], "plan_path": pw.get("plan_path"), "a": pw["a"], "b": pw["b"], "has_prev": k - 1 > 0}
         jobs.append({"out": str(work / f"part{k:02d}.mp4"), "fmt": fmt, "size": size, "fps": fps, "a": w["a"], "b": w["b"], "page": w["page"],
-                     "plan_path": w.get("plan_path"), "prev": prev, "overlay": overlay, "desk": desk, "seed": seed, "threads": threads, "A": A})
+                     "plan_path": w.get("plan_path"), "prev": prev, "overlay": overlay, "label": label, "desk": desk, "seed": seed, "threads": threads, "A": A})
     t0 = time.time()
     if par == 1 or len(jobs) == 1:
         stats = [render_window(j) for j in jobs]
@@ -414,7 +422,7 @@ def render_pages(windows: list[dict], out: Path, *, fmt: str = "ngang", size=Non
 
 
 def render_short(page: dict, out: Path, duration: float, *, plan_path=None, seed: str = "short", num_text: str = "", fps=None, size=None,
-                 desk: int = 0, A: dict | None = None) -> dict:
+                 desk: int = 0, A: dict | None = None, label: dict | None = None) -> dict:
     """Shorts 9:16: tua nhanh tô TRỌN trang (trang của khung chứa đoạn clip) trong đúng thời lượng Short. Không phụ đề, không thẻ."""
     from .text import build_overlay
     A = A or settings()
@@ -423,7 +431,7 @@ def render_short(page: dict, out: Path, duration: float, *, plan_path=None, seed
     size = tuple(size or R["short_size"])
     ov = build_overlay("doc", duration, A, seed=seed, num_text=num_text)
     job = {"out": str(out), "fmt": "doc", "size": size, "fps": fps, "a": 0.0, "b": float(duration), "page": page, "plan_path": plan_path,
-           "prev": None, "overlay": ov, "desk": desk, "seed": int(sha1("short", seed), 16) % 100000, "threads": os.cpu_count() or 8, "A": A}
+           "prev": None, "overlay": ov, "label": label, "desk": desk, "seed": int(sha1("short", seed), 16) % 100000, "threads": os.cpu_count() or 8, "A": A}
     return render_window(job)
 
 

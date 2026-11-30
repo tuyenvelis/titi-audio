@@ -1,13 +1,16 @@
-"""Hình: lập cảnh từ timeline → dựng từng cảnh bằng HyperFrames (render/) → ghép → ghép tiếng.
+"""Hình: TRANH TÔ MÀU (titi/art) — một trang tranh nét được tô chậm bằng bút dạ trên cuốn sổ lò xo, nhìn từ trên xuống.
 
-TẠM THỜI (hướng hình cũ — ảnh theo [SHOT] — đã bỏ): nền trơn trung tính, giữ thẻ nhân vật (chỉ chữ), thẻ mốc thời gian, màu theo
-năng lượng, hạt theo cảnh và chữ trôi chống reup. Bộ dựng tranh tô màu (titi/art) sẽ thay phần nền khi chủ kênh duyệt.
-Mỗi cảnh render riêng và được cache theo nội dung spec, nên sửa một cảnh chỉ render lại cảnh đó; nhiều cảnh render song song.
+titi visual <id>: chọn trang (sổ chống trùng data/visual/used_art.json) → kế hoạch tô (visual/art/<k>/plan.json) → render từng
+khung trang song song (Python + OpenCV → ffmpeg, không trình duyệt) → nối → ghép mix.wav → final.mp4.
+Trang lật ở mốc AD_BREAK (không có thì ranh giới SCENE) gần điểm chia đều. Thẻ tên (khi nhân vật nói lần đầu), thẻ mốc thời gian,
+chữ trôi chống reup ("Ti Ti Audio" + "Số N") và nhãn in trên sổ ("Ti Ti Audio" · "Số N" · tên truyện) do renderer vẽ.
+visual/art.json lưu toàn bộ thông số (khung, trang, overlay, nhãn) — qa đọc vùng thẻ/chữ trôi từ đây; giống hệt thì không render lại.
+HyperFrames (render/) giờ chỉ còn dùng cho thumbnail (_render_one).
 """
 from __future__ import annotations
 
+import json
 import os
-from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
 from .config import Config
@@ -15,81 +18,83 @@ from .project import Story
 from .util import IS_WIN, ROOT, TitiError, ffmpeg, log, read_json, run, sha1, write_json
 
 RENDER_DIR = ROOT / "render"
+ART_SRC = ROOT / "titi" / "art"
 
 
-def _frames(t: float, fps: int) -> float:
-    return round(t * fps) / fps
+def story_title(st: Story) -> str:
+    """Tiêu đề cho nhãn sổ: upload/metadata.json (sau titi seo), chưa có thì tiêu đề trong state."""
+    meta = read_json(st.p("upload", "metadata.json"), default={}) or {}
+    return (meta.get("title") or st.state.get("title") or "").strip()
 
 
-def plan(cfg: Config, st: Story, tl: dict, *, fmt: str = "ngang", window: tuple[float, float] | None = None, tag: str = "main") -> list[dict]:
+def label_of(st: Story) -> dict:
+    return {"num": f"Số {st.index}", "title": story_title(st)}
+
+
+def _art_code_hash() -> str:
+    """Băm mã nguồn + cấu hình art: sửa renderer/config thì render lại."""
+    parts = [sha1(p.read_text(encoding="utf-8")) for p in sorted(ART_SRC.rglob("*.py"))]
+    parts.append(sha1((ROOT / "config" / "art.yaml").read_text(encoding="utf-8")))
+    return sha1(parts)
+
+
+def art_spec(cfg: Config, st: Story, tl: dict) -> dict:
+    """Thông số đầy đủ để dựng video tranh tô màu (xác định theo truyện): khung trang, overlay (thẻ + chữ trôi), nhãn."""
+    from .art import story as ART
+    from .art.conf import settings
+    A = settings()
     Vc = cfg.pipeline["visual"]
-    fps = int(Vc["fps"])
-    bible = st.bible()
-    chars = {c["key"]: c for c in bible.get("characters", [])}
-    w0, w1 = window or (0.0, tl["duration"])
-    first_line: dict[str, dict] = {}
-    for l in tl["lines"]:
-        if l["key"] and l["key"] not in first_line:
-            first_line[l["key"]] = l
-
-    specs = []
-    scenes = [s for s in tl["scenes"] if s["end"] > w0 and s["start"] < w1]
-    for idx, s in enumerate(scenes):
-        a, b = max(s["start"], w0) - w0, min(s["end"], w1) - w0
-        a, b = _frames(a, fps), _frames(b, fps)
-        dur = round(b - a, 4)
-        if dur <= 0:
-            continue
-        rel = lambda t: round(t - w0 - a, 3)  # noqa: E731  (giây trong cảnh)
-        inside = lambda t: 0 <= rel(t) < dur  # noqa: E731
-        sc = cfg.scenes["scenes"][s["code"]]
-
-        punches = [rel(x) for x in tl["rehooks"] if inside(x)] + [rel(p["start"] + p["dur"]) for p in tl["pauses"] if inside(p["start"] + p["dur"])]
-        cards = []
-        for k, l in first_line.items():
-            show = inside(l["start"]) if fmt == "ngang" else (inside(l["start"]) or (idx == 0 and l["start"] < w0 and any(x["key"] == k and w0 <= x["start"] < w1 for x in tl["lines"])))
-            if show and k in chars:
-                at = max(0.3, rel(l["start"])) if inside(l["start"]) else 0.4
-                cards.append({"name": chars[k]["name"], "role": chars[k].get("role", ""), "at": at, "hold": Vc["card_hold_s"]})
-        # thẻ cùng vị trí không được chồng nhau: rút ngắn thẻ trước, hoặc lùi thẻ sau
-        cards.sort(key=lambda c: c["at"])
-        for c, nxt in zip(cards, cards[1:]):
-            room = nxt["at"] - c["at"] - 0.45
-            if room < c["hold"]:
-                c["hold"] = max(1.6, room)
-                nxt["at"] = max(nxt["at"], round(c["at"] + c["hold"] + 0.45, 3))
-        cards = [c for c in cards if c["at"] < dur - 1.0]
-        texts = [{"text": c["text"], "at": rel(c["at"])} for c in tl["time_cards"] if inside(c["at"])]
-
-        fade = Vc["fade_s"] if fmt == "ngang" else 0
-        vars_ = {
-            "seed": int(sha1(st.id, tag, idx), 16) % 2_000_000_000,
-            "backgrounds": [], "camera": [], "punches": sorted(set(punches)), "particles": sc.get("particles", "none"),
-            "cards": cards, "texts": texts, "grade": Vc["grade_by_energy"].get(s.get("energy", "VỪA"), "transparent"),
-            "fadeIn": (0.8 if idx == 0 and fmt == "ngang" else fade), "fadeOut": fade,
-        }
-        specs.append({"format": fmt, "duration": dur, "accent": Vc["accent"], "vars": vars_, "scene": s["code"], "start": round(a + w0, 3)})
-    attach_watermark(cfg, st, specs, fmt, w0, w1, tag)
-    return specs
+    wins = ART.prepare(st.id, tl["duration"], ad_breaks=tl.get("ad_breaks", []), scene_bounds=[s["start"] for s in tl["scenes"][1:]],
+                       out_dir=st.p("visual", "art"), A=A)
+    cards = ART.cards_from_timeline(tl, st.bible())
+    for c in cards:
+        c["hold"] = float(Vc.get("card_hold_s", A["text"]["card_hold_s"]))
+    ov = ART.overlay_for(tl["duration"], cards, tl.get("time_cards", []), st.id, f"Số {st.index}", wins, A=A)
+    fps = int(Vc.get("fps", A["render"]["fps"]))
+    size = list(Vc.get("size") or A["render"]["size"])
+    return {"fps": fps, "size": size, "duration": tl["duration"], "windows": wins, "overlay": ov, "label": label_of(st)}
 
 
-def attach_watermark(cfg: Config, st: Story, specs: list[dict], fmt: str, w0: float, w1: float, tag: str) -> None:
-    """Chữ "Ti Ti Audio" trôi (chống reup): một quỹ đạo liền cho cả đoạn [w0, w1), né thẻ của mọi cảnh, cắt cho từng cảnh."""
-    from . import watermark as WM
-    W = WM.settings(cfg)
-    if not W.get("enabled", True) or not specs:
-        return
-    busy = []
-    for sp in specs:
-        off = sp["start"] - w0
-        busy += WM.busy_from_cards(sp["vars"].get("cards", []), sp["vars"].get("texts", []), W, fmt, off)
-    traj = WM.trajectory(W, fmt, w1 - w0, busy, seed=f"{st.id}|{tag}|{fmt}")
-    traj["nums"] = WM.fit_nums(traj["nums"], [(sp["start"] - w0, sp["start"] - w0 + sp["duration"]) for sp in specs])
-    num_text = f"Số {st.index}"
-    for sp in specs:
-        a = sp["start"] - w0
-        sp["vars"]["watermark"] = {**WM.for_window(traj, a, a + sp["duration"]), "text": W["text"], "num": num_text,
-                                   "blend": W["blend"], "font": W["font_px"]}
+def render(cfg: Config, st: Story, *, force: bool = False) -> Path:
+    from .art import story as ART
+    from .art.conf import settings
+    st.require("visual")
+    tl = read_json(st.p("timeline.json"))
+    spec = json.loads(json.dumps(art_spec(cfg, st, tl), ensure_ascii=False))   # dạng đúng như ghi ra art.json
+    key = sha1(spec, _art_code_hash())
+    video = st.p("visual", "video.mp4")
+    old = read_json(st.p("visual", "art.json"), default={}) or {}
+    if force or old.get("key") != key or not video.exists():
+        A = settings()
+        Vc = cfg.pipeline["visual"]
+        if Vc.get("parallel_renders"):
+            A["render"]["parallel"] = int(Vc["parallel_renders"])
+        if Vc.get("gpu_encode"):
+            A["render"]["encoder"] = "h264_nvenc"
+        log(f"Dựng tranh tô màu: {len(spec['windows'])} trang · {tl['duration'] / 60:.1f} phút · "
+            + ", ".join(f"{w['page']['family']}/{w['page']['palette']}" for w in spec["windows"]))
+        stt = ART.render(spec["windows"], spec["overlay"], video, st.id, A=A, fps=spec["fps"], size=tuple(spec["size"]), label=spec["label"])
+        log(f"  {stt['frames']} khung hình trong {stt['wall_s']:.0f}s ({stt['fps']} fps)")
+    else:
+        log("  hình không đổi (visual/art.json) — dùng lại visual/video.mp4")
+    write_json(st.p("visual", "art.json"), {**spec, "key": key})
+    final = mux(video, st.p("audio", "mix.wav"), st.p("final.mp4"))
+    log("✔ final.mp4")
+    st.mark("visual", pages=len(spec["windows"]), families=[w["page"]["family"] for w in spec["windows"]])
+    return final
+
+
+def refresh_label(cfg: Config, st: Story) -> bool:
+    """Sau titi seo: tiêu đề đổi → nhãn sổ đổi → dựng lại video + Shorts (nếu đã dựng). Trả True nếu đã dựng lại."""
+    art = read_json(st.p("visual", "art.json"), default={}) or {}
+    if not art or (art.get("label") or {}).get("title") == story_title(st):
+        return False
+    log(f"Tiêu đề mới → in lại nhãn sổ: {story_title(st)}")
+    render(cfg, st)
+    if st.p("shorts", "shorts.json").exists():
+        from .shorts import cut
+        cut(cfg, st)
+    return True
 
 
 def _render_one(cfg: Config, spec: dict, cache: Path) -> Path:
@@ -124,39 +129,8 @@ def _render_one(cfg: Config, spec: dict, cache: Path) -> Path:
     return out
 
 
-def render_specs(cfg: Config, specs: list[dict], out_video: Path) -> Path:
-    cache = cfg.path("cache") / "scenes"
-    cache.mkdir(parents=True, exist_ok=True)
-    results: dict[int, Path] = {}
-    par = int(cfg.pipeline["visual"].get("parallel_renders", 2))
-    total_s = sum(s["duration"] for s in specs)
-    log(f"Dựng {len(specs)} cảnh ({total_s / 60:.1f} phút), {par} cảnh song song …")
-    with ThreadPoolExecutor(max_workers=par) as ex:
-        futs = {ex.submit(_render_one, cfg, s, cache): i for i, s in enumerate(specs)}
-        for n, f in enumerate(as_completed(futs), 1):
-            results[futs[f]] = f.result()
-            log(f"  cảnh {n}/{len(specs)} xong")
-    lst = out_video.with_suffix(".concat.txt")
-    lst.write_text("".join(f"file '{results[i].resolve().as_posix()}'\n" for i in range(len(specs))), encoding="utf-8")
-    ffmpeg("-f", "concat", "-safe", "0", "-i", str(lst), "-c", "copy", str(out_video))
-    lst.unlink(missing_ok=True)
-    return out_video
-
-
 def mux(video: Path, audio: Path, out: Path, *, start: float = 0.0, dur: float | None = None, fade_out: float = 0.0) -> Path:
     a = ["-ss", f"{start:.3f}"] + (["-t", f"{dur:.3f}"] if dur else []) + ["-i", str(audio)]
     af = ["-af", f"afade=t=in:d=0.02,afade=t=out:st={max(0, (dur or 0) - max(fade_out, 0.03)):.3f}:d={max(fade_out, 0.03)}"] if dur else []
     ffmpeg("-i", str(video), *a, "-map", "0:v:0", "-map", "1:a:0", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", *af, "-shortest", "-movflags", "+faststart", str(out))
     return out
-
-
-def render(cfg: Config, st: Story) -> Path:
-    st.require("visual")
-    tl = read_json(st.p("timeline.json"))
-    specs = plan(cfg, st, tl)
-    write_json(st.p("visual", "scenes.json"), specs)
-    video = render_specs(cfg, specs, st.p("visual", "video.mp4"))
-    final = mux(video, st.p("audio", "mix.wav"), st.p("final.mp4"))
-    log(f"✔ final.mp4")
-    st.mark("visual", scenes=len(specs))
-    return final

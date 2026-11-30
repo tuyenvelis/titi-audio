@@ -30,8 +30,9 @@ def cmd_gallery(cfg, a) -> Path:
     from .render import finished_page_rgb, lineart_rgb
     from .text import font
     A = settings()
-    fams = list(A["pages"]["families"])
-    n = max(12, min(20, int(a.n)))
+    from .registry import enabled
+    fams = enabled(A)
+    n = max(12, min(60, int(a.n)))
     base = int(a.seed) if a.seed is not None else int(time.time()) % 100000
     rng = random.Random(base)
     pals = list(A["palettes"])
@@ -51,7 +52,7 @@ def cmd_gallery(cfg, a) -> Path:
         items.append((fam, seed, asp, pal, pg.N, np.hstack([la, np.full((th, 10, 3), 70, np.float32), co])))
         _log(f"  {fam:13s} seed {seed:<10d} {asp:6s} {pal:10s} {pg.N:3d} vùng  {time.time() - t:.1f}s")
     items.sort(key=lambda x: fams.index(x[0]))
-    per_row = 4
+    per_row = 4 if n <= 20 else 5
     rows = []
     fl = font("BeVietnamPro-SemiBold.ttf", 20)
     for r in range(0, len(items), per_row):
@@ -78,15 +79,16 @@ def cmd_gallery(cfg, a) -> Path:
 
 def cmd_preview(cfg, a) -> Path:
     from .conf import settings
-    from .families import FAMILIES
+    from .registry import names
     from .render import probe_duration, render_pages
     from .text import build_overlay
     A = settings()
     seed = int(a.seed) if a.seed is not None else random.randrange(1, 2_000_000_000)
     rng = random.Random(seed)
-    fam = a.family or rng.choice(list(FAMILIES))
+    FAMILIES = names()
+    fam = a.family or rng.choice(FAMILIES)
     if fam not in FAMILIES:
-        raise SystemExit(f"họ lạ '{fam}' — chọn: {', '.join(FAMILIES)}")
+        raise SystemExit(f"bố cục lạ '{fam}' — chọn: {', '.join(FAMILIES)}")
     pal = a.palette or rng.choice(list(A["palettes"]))
     asp = a.aspect or rng.choice(["square", "4:5"])
     dur = float(a.dur)
@@ -96,14 +98,15 @@ def cmd_preview(cfg, a) -> Path:
     pages = int(a.pages)
     wins = []
     for k in range(pages):
-        pg = dict(page) if k == 0 else {"family": list(FAMILIES)[(list(FAMILIES).index(fam) + k) % 5], "seed": seed + k,
+        pg = dict(page) if k == 0 else {"family": FAMILIES[(FAMILIES.index(fam) + k) % len(FAMILIES)], "seed": seed + k,
                                         "aspect": rng.choice(["square", "4:5"]), "palette": rng.choice([p for p in A["palettes"] if p != pal])}
         wins.append({"a": dur * k / pages, "b": dur * (k + 1) / pages, "page": pg})
     ov = build_overlay("ngang", dur, A, seed=f"preview|{seed}", cards=[{"at": 1.5, "name": "Trần Minh Thư", "role": "con gái út nhà họ Trần"}],
                        time_cards=[{"at": dur * 0.5, "text": "Năm năm sau"}], num_text="Số 12", bounds=[(w["a"], w["b"]) for w in wins])
     _log(f"Preview: {fam} · seed {seed} · {asp} · {pal} · {dur:.0f}s · {pages} trang …")
     st = render_pages(wins, out, fmt="ngang", size=(int(a.width), int(a.width) * 9 // 16), fps=int(a.fps) if a.fps else None, overlay=ov,
-                      desk=seed % 6, seed=seed, parallel=a.parallel, A=A)
+                      desk=seed % 6, seed=seed, parallel=a.parallel, A=A,
+                      label={"num": "Số 12", "title": a.title})
     for p in st["parts"]:
         _log(f"  khung {Path(p['out']).name}: {p['frames']} khung hình, {p['seconds']}s → {p['fps']} fps/tiến trình, {p['regions']} vùng")
     _log(f"✔ {out}  ({probe_duration(out):.2f}s video, {out.stat().st_size / 1e6:.1f} MB, tổng {st['wall_s']}s → {st['fps']} fps)")
@@ -111,7 +114,7 @@ def cmd_preview(cfg, a) -> Path:
 
 
 def _add_args(s_gal, s_pre) -> None:
-    s_gal.add_argument("--n", type=int, default=16, help="số trang (12–20)")
+    s_gal.add_argument("--n", type=int, default=16, help="số trang (12–60)")
     s_gal.add_argument("--seed", type=int, default=None)
     s_gal.add_argument("--out", default=None)
     s_gal.set_defaults(fn=cmd_gallery)
@@ -124,6 +127,7 @@ def _add_args(s_gal, s_pre) -> None:
     s_pre.add_argument("--width", type=int, default=1920)
     s_pre.add_argument("--fps", type=int, default=None)
     s_pre.add_argument("--parallel", type=int, default=None)
+    s_pre.add_argument("--title", default="Đêm tân hôn, chồng tôi để lại một tờ giấy | Ti Ti Audio 12", help="tiêu đề mẫu cho nhãn sổ")
     s_pre.add_argument("--out", default=None)
     s_pre.set_defaults(fn=cmd_preview)
 

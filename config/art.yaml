@@ -4,10 +4,13 @@
 pages:
   # số trang theo thời lượng video (phút): < 20 → 1; 20–45 → 2; > 45 → 3
   by_minutes: [[20, 1], [45, 2], [100000, 3]]
-  families: [mandala, florals, stained_glass, landscape, pattern]
+  families: all               # "all" = mọi bố cục trong registry (titi/art/registry.py), hoặc danh sách tên
+  disabled: []                # tắt bớt bố cục theo tên
+  weights: {}                 # nhân trọng số khi chọn, vd {mandala: 0.5}
   aspects: {square: 0.5, "4:5": 0.5}          # tỉ lệ trang (rộng 1000 đơn vị; 4:5 cao 1250)
-  min_regions: 60
+  min_regions: 55             # (vùng ≥ 1,5 × bút làm landscape ít vùng hơn)
   max_regions: 250
+  min_region_marker: 1.5     # vùng nhỏ nhất ≥ (1,5 × bề ngang bút)² — còn nhỏ hơn → gộp
   min_region_units2: 260      # vùng nhỏ hơn (đơn vị² trên trang rộng 1000) → gộp vào vùng kề, không có kề thì bỏ
   line_units: 2.8             # nét fineliner (đơn vị trang); kính màu dày hơn theo hệ số trong code
   wobble_units: 1.3           # biên độ rung tay của nét (≈ 1–2 px ở 1080p)
@@ -24,7 +27,8 @@ color:
   jitter: {h: 0.012, s: 0.04, l: 0.04}   # ±4% HSL mỗi vùng
   marker_px_1080: 14          # bề ngang nét bút dạ ở 1080p
   row_overlap: 0.72           # khoảng cách hàng zigzag = 0.72 × bề ngang nét (chồng nhau → đậm hơn như bút dạ)
-  overlap_darken: 0.38        # độ đậm thêm ở chỗ chồng nét
+  overlap_darken: 0.38
+  min_mean_luma: 168          # độ sáng trung bình (0–255, theo diện tích) của màu tô; thấp hơn → pha sáng cả trang        # độ đậm thêm ở chỗ chồng nét
   finish_at: 0.90             # tô xong ở 90% khung thời gian; 10% cuối: chấm sáng + đồ lại nét
   switch_s: [0.5, 1.0]        # đổi bút: dừng, nhấc bút, đổi màu thân bút
   switch_budget: 0.08         # tổng thời gian đổi bút ≤ 8% thời gian tô
@@ -39,7 +43,7 @@ render:
   short_size: [1080, 1920]
   parallel: 3                 # số khung trang render song song (mỗi khung một tiến trình)
   encoder: libx264            # libx264 | h264_nvenc
-  crf: 20
+  crf: 24                     # đo trên mẫu 10 phút tô thật: 20 → ~176 MB/giờ; 24 không thấy khối/vệt trên bàn, vignette, nét mảnh
   preset: veryfast
   page_turn_s: 1.2
   paper_rgb: [232, 222, 200]  # kem ấm, KHÔNG trắng sáng (người nghe lúc ngủ)
@@ -56,6 +60,15 @@ render:
     - [76, 58, 47]
     - [96, 82, 60]
 
+label:                        # nhãn in trên sổ (dải giữa lò xo và khung tranh), cố định — lớp thứ hai cạnh chữ trôi chống reup
+  brand_px: 60                # "Ti Ti Audio": cỡ chữ ở 1080p (chữ hoa cao ≈ 42 px)
+  num_px: 46                  # "Số N" kiểu con dấu
+  title_px: 34                # dòng 2: tên truyện (tự thu nhỏ, không xuống dòng)
+  title_max_chars: 45
+  ink_rgb: [66, 44, 32]       # mực nâu sẫm (nhân lên giấy)
+  stamp_rgb: [128, 50, 38]
+  tilt_deg: 0.35              # ≤ 0,5°
+
 text:
   card_hold_s: 3.5
   tcard_hold_s: 2.8
@@ -66,19 +79,19 @@ text:
   tcard_font: PlayfairDisplay-Italic-VF.ttf
   wm_font: BeVietnamPro-SemiBold.ttf
 
-# ≥ 12 bộ bút (6–8 màu), pastel/ấm, dịu
+# ≥ 12 bộ bút (6–8 màu), tươi nhẹ, pastel — không bộ nặng/đục (đã bỏ dat_nung, tra_sua, thu_vang, ca_phe, re_cay)
 palettes:
-  dao_xuan:  ["#E8A598", "#F2C6A0", "#F4DFA6", "#B9CFA4", "#9DBFB5", "#C7B3D1", "#E6B7C1"]
-  hoang_hon: ["#E07A5F", "#F2A65A", "#F6CD8B", "#C9A26B", "#8E7DBE", "#D98C8C", "#F1B5A5"]
-  re_cay:    ["#7FA37A", "#A8C49A", "#D7C98A", "#C18F6A", "#8FB3B0", "#6E8B74", "#E1B07E"]
-  bien_lang: ["#7FB2C9", "#A7CFD9", "#D9E4C8", "#F0CDA0", "#E9A68E", "#9AA9C9", "#6F9FA8"]
-  tra_sua:   ["#C8A27C", "#DDBF9C", "#E9D6B9", "#A47D66", "#B7A28B", "#D6A58C", "#8E9A86"]
-  sen_hong:  ["#E7A3B0", "#F2C4CC", "#B6D3B0", "#8DB89A", "#F3D8A8", "#C9A3C9", "#E28E8E"]
-  thu_vang:  ["#D9894B", "#E8B04B", "#C9604A", "#A67C52", "#8C9A5B", "#E6C88F", "#B95F5F"]
-  oai_huong: ["#A99BC9", "#C9B8DE", "#E3CCE0", "#9DB8D4", "#F0D6B5", "#B5C9A6", "#8F86B3"]
-  ca_phe:    ["#8B6B55", "#B38B6D", "#D9BE9C", "#6F9A94", "#A9C3B6", "#E0A47C", "#C46F5B"]
-  keo_ngot:  ["#F2A7A1", "#F7D08A", "#A8D5BA", "#9FC5E8", "#CDB4DB", "#F6BFA0", "#E6E2A1"]
-  dat_nung:  ["#C86B4E", "#E39B6C", "#EBC392", "#8F9E74", "#6F8F8B", "#B2766A", "#D8B38A"]
-  suong_som: ["#9FB7B9", "#C3D3CF", "#E5D9C3", "#D7B29D", "#B8A1B5", "#8FA6C2", "#A9BF95"]
-  cam_quyt:  ["#F0A04B", "#F5C35B", "#B5C96A", "#7FB08A", "#E2785A", "#F3D9A4", "#D99A6C"]
-  men_su:    ["#5E86A8", "#8FB0CC", "#C2D6E4", "#E8D8B8", "#D3A06A", "#A37F66", "#7C9C8E"]
+  dao_xuan:   ["#F0B3A6", "#F6CFAE", "#F7E3AE", "#C4DCB0", "#A9CFC4", "#CDBBDD", "#EEC1CB"]
+  oai_huong:  ["#B3A6D6", "#D2C3E6", "#EBD5E8", "#A9C6E0", "#F4DDBE", "#C1D6B2", "#9C93C4"]
+  keo_ngot:   ["#F4B0AA", "#F8D795", "#B2DCC3", "#A9CDEB", "#D5BEE3", "#F8C8AC", "#ECE8AC"]
+  bien_lang:  ["#8CBDD3", "#B2D7E0", "#DDE9CF", "#F3D5AC", "#EDB29C", "#A7B5D3", "#86B7BD"]
+  sen_hong:   ["#EBADBA", "#F4CDD4", "#BFDAB9", "#9CC5A8", "#F5DFB3", "#D0AFD0", "#E89F9F"]
+  suong_som:  ["#A9C2C4", "#CADBD7", "#EADFCB", "#DDBCA9", "#C3AEC1", "#9DB3CE", "#B5CBA2"]
+  men_su:     ["#7FA2C1", "#A3C0D8", "#CCDDE9", "#EDE0C4", "#DDB283", "#B99A86", "#93B3A6"]
+  hoa_cuc:    ["#F7DC8F", "#F3C08A", "#BFD9A3", "#9FCBC6", "#E8B4C4", "#C9C3E8", "#F2E6B8"]
+  bac_ha:     ["#A8DCC8", "#CBEBD9", "#F4E7B8", "#F2C3B2", "#B9D3EE", "#D9C6EA", "#8FCAB7"]
+  dao_tien:   ["#F6B8A0", "#F9D7B9", "#FBE9C4", "#C9E1B9", "#B4D6DB", "#E3BFD9", "#F2A99B"]
+  may_chieu:  ["#C7B8E0", "#E3C6DE", "#F6D6C8", "#F7E6C1", "#BFD6E6", "#B6D9C8", "#A8B7DE"]
+  ngoc_bich:  ["#93CBC0", "#B9DED2", "#E2EEDB", "#F4DDB9", "#E9B9AE", "#B6C6E3", "#7DB8AE"]
+  nang_som:   ["#F9D98C", "#F6B98D", "#EFA2A2", "#B9D7A0", "#A3CBE0", "#D1BEE3", "#F5E3B0"]
+  hoa_giay:   ["#EFA3C1", "#F6C7D9", "#C6E0B2", "#F6E1A6", "#A8CDE6", "#D6B9E6", "#F2B58F"]

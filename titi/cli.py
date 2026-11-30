@@ -102,7 +102,10 @@ def cmd_shorts(cfg, a):
 
 def cmd_seo(cfg, a):
     from .seo import build
-    build(cfg, _story(cfg, a.id), choose=a.title)
+    st = _story(cfg, a.id)
+    build(cfg, st, choose=a.title)
+    from .visual import refresh_label
+    refresh_label(cfg, st)   # tiêu đề đổi → in lại nhãn sổ (video + Shorts)
 
 
 def cmd_iq(cfg, a):

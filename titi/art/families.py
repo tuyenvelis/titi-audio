@@ -13,6 +13,7 @@ from scipy.spatial import Voronoi
 
 from . import geom as G
 from .page import Sketch
+from .registry import get, register
 
 TAU = G.TAU
 
@@ -197,11 +198,11 @@ def florals(rng: random.Random, W: int, H: int, detail: int = 0) -> Sketch:
             side = 1 if j % 2 else -1
             p0 = (cx + R * math.cos(a), cy + R * math.sin(a))
             d = a + side * 0.9 + math.pi / 2 * (1 if side > 0 else -1) * 0.0
-            L = rng.uniform(55, 80)
+            L = rng.uniform(72, 100)
             dirv = a + (0.75 if side > 0 else -0.75)
             out = 1 if j % 4 < 2 else -1
             tip = (p0[0] + L * math.cos(dirv) * out, p0[1] + L * math.sin(dirv) * out)
-            poly, vein = G.leaf(p0, tip, rng.uniform(13, 19), bend=rng.uniform(-6, 6))
+            poly, vein = G.leaf(p0, tip, rng.uniform(18, 24), bend=rng.uniform(-6, 6))
             S.add(poly, "leaf", hint=110, details=[vein])
         nf = rng.randint(5, 9)
         fk_list = [rng.choice(kinds[:3]) for _ in range(2)]
@@ -209,7 +210,7 @@ def florals(rng: random.Random, W: int, H: int, detail: int = 0) -> Sketch:
         for j in range(nf):
             a = a0 + TAU * j / nf + rng.uniform(-0.08, 0.08)
             kd = fk_list[j % 2]
-            flower(S, kd, cx + R * math.cos(a), cy + R * math.sin(a), rng.uniform(46, 70), rng.uniform(0, TAU), rng, f"f{j % 2}")
+            flower(S, kd, cx + R * math.cos(a), cy + R * math.sin(a), rng.uniform(62, 88), rng.uniform(0, TAU), rng, f"f{j % 2}")
         bow = rng.random() < 0.5
         if bow:
             bx, by = cx, cy + R + 10
@@ -224,9 +225,9 @@ def florals(rng: random.Random, W: int, H: int, detail: int = 0) -> Sketch:
                 rr = math.sqrt(rng.random()) * (R - 95)
                 aa = rng.uniform(0, TAU)
                 x, y = cx + rr * math.cos(aa), cy + rr * math.sin(aa)
-                if all(math.hypot(x - px, y - py) > 70 for px, py in S.params.get("_pts", [])):
+                if all(math.hypot(x - px, y - py) > 100 for px, py in S.params.get("_pts", [])):
                     S.params.setdefault("_pts", []).append((x, y))
-                    flower(S, "five", x, y, rng.uniform(22, 30), rng.uniform(0, TAU), rng, "small")
+                    flower(S, "five", x, y, rng.uniform(36, 46), rng.uniform(0, TAU), rng, "small")
                     break
         pts = S.params.pop("_pts", [])
         S.params = {"mode": mode, "frame": fk, "R": _r(R), "nl": nl, "nf": nf, "kinds": fk_list, "bow": bow, "small": len(pts), "a0": _r(a0, 2)}
@@ -235,13 +236,8 @@ def florals(rng: random.Random, W: int, H: int, detail: int = 0) -> Sketch:
     x0, y0, x1, y1 = m, m, W - m, H - m
     F = G.frame(fk, x0, y0, x1, y1)
     yt = H * rng.uniform(0.76, 0.82)
-    stripes = []
-    if rng.random() < 0.6:
-        ns = rng.randint(6, 11)
-        for j in range(1, ns):
-            x = x0 + (x1 - x0) * j / ns
-            stripes.append(np.array([[x, y0 - 5], [x, yt + 5]]))
-    S.add(F, "wall", details=stripes)
+    stripes = []                         # nền tường trơn (sọc cũ làm chìm hoa) → một vùng lớn, được tô màu sáng
+    S.add(F, "wall")
     clip_add(S, G.rounded_rect(x0 - 10, yt, x1 + 10, y1 + 10, 0), F, group="table", hint=30)
     cx = W / 2 + rng.uniform(-60, 60)
     yb = yt + (y1 - yt) * 0.45
@@ -273,12 +269,12 @@ def florals(rng: random.Random, W: int, H: int, detail: int = 0) -> Sketch:
                 p0 = path[k]
                 d = path[k + 1] - path[k - 1]
                 ang = math.atan2(d[1], d[0]) + side * 0.9
-                L = rng.uniform(45, 70)
-                poly, vein = G.leaf(p0, (p0[0] + L * math.cos(ang), p0[1] + L * math.sin(ang)), rng.uniform(12, 17))
+                L = rng.uniform(62, 88)
+                poly, vein = G.leaf(p0, (p0[0] + L * math.cos(ang), p0[1] + L * math.sin(ang)), rng.uniform(17, 23))
                 S.add(poly, "leaf", hint=110, details=[vein])
     for j, (hx, hy, a) in enumerate(heads):
         k = kd[j % 3]
-        flower(S, k, hx, hy, rng.uniform(42, 62), a if k == "tulip" else rng.uniform(0, TAU), rng, f"f{j % 3}")
+        flower(S, k, hx, hy, rng.uniform(58, 80), a if k == "tulip" else rng.uniform(0, TAU), rng, f"f{j % 3}")
     nb = rng.randint(2, 4)
     tb = sorted(rng.uniform(0.12, 0.8) for _ in range(nb))
     bands = []
@@ -288,10 +284,10 @@ def florals(rng: random.Random, W: int, H: int, detail: int = 0) -> Sketch:
     S.add(vase, "vase", details=bands)
     i = int((tb[0] if tb else 0.4) * 59 * 0.5) + 2
     yd = yb - t[i] * hv
-    nd = int(2 * r[i] / 34)
+    nd = int(2 * r[i] / 46)
     for j in range(nd):
         x = cx - r[i] + (j + 0.5) * 2 * r[i] / nd
-        S.add(G.circle(x, yd - 2, 9), "vdots")
+        S.add(G.circle(x, yd - 2, 14), "vdots")
     S.params = {"mode": mode, "frame": fk, "stripes": len(stripes), "vase": [_r(base), _r(belly), _r(neck), _r(lip)], "nst": nst, "kinds": kd,
                 "bands": [_r(x, 2) for x in tb], "cx": _r(cx)}
     return S
@@ -414,7 +410,7 @@ def landscape(rng: random.Random, W: int, H: int, detail: int = 0) -> Sketch:
         for j in range(rng.randint(5, 9)):
             px, py = rng.uniform(x0 + 40, x1 - 40), rng.uniform(y0 + 30, y0 + (y1 - y0) * 0.4)
             if math.hypot(px - sx, py - sy) > rs * 1.8:
-                clip_add(S, G.star(px, py, 6, 15, 5), F, group="star", hint=50)
+                clip_add(S, G.star(px, py, 10, 24, 5), F, group="star", hint=50)
         S.add(_crescent(sx, sy, rs), "moon", hint=50)
         sun_kind = "moon"
     else:
@@ -456,7 +452,7 @@ def landscape(rng: random.Random, W: int, H: int, detail: int = 0) -> Sketch:
         dets = []
         if li == nh - 2 and rng.random() < 0.7:
             for k in range(1, 4):
-                ln = np.c_[xs, prof + 32 * k + 6 * np.sin(0.01 * xs + k)]
+                ln = np.c_[xs, prof + 42 * k + 6 * np.sin(0.01 * xs + k)]
                 ln = ln[G.inside(G.shrink(F, 1.5), ln)]     # khung lồi → phần trong khung liền một đoạn
                 if len(ln) > 2:
                     a_ = math.atan2(*(ln[0] - ln[1])[::-1])
@@ -470,7 +466,7 @@ def landscape(rng: random.Random, W: int, H: int, detail: int = 0) -> Sketch:
             ty = float(np.interp(tx, xs, prof)) + 6
             if ty > y1 - 30:
                 continue
-            sc = rng.uniform(0.7, 1.15) * (0.75 + 0.15 * li)
+            sc = rng.uniform(0.9, 1.35) * (0.85 + 0.15 * li)
             if rng.random() < 0.5:
                 clip_add(S, G.rounded_rect(tx - 6 * sc, ty - 55 * sc, tx + 6 * sc, ty, 2), F, group="trunk", hint=25)
                 rr = 34 * sc
@@ -484,7 +480,7 @@ def landscape(rng: random.Random, W: int, H: int, detail: int = 0) -> Sketch:
                     clip_add(S, np.array([[tx - w_ * sc, yb], [tx, yb - h_ * sc], [tx + w_ * sc, yb]]), F, group="pine", hint=130)
     # nhà trên đồi trước
     prof = profiles[house_on]
-    hw_, hh = rng.uniform(150, 200), rng.uniform(95, 130)
+    hw_, hh = rng.uniform(200, 250), rng.uniform(125, 160)
     hx = rng.uniform(x0 + 120 + hw_ / 2, x1 - 120 - hw_ / 2)
     hy = float(np.interp(hx, xs, prof)) + 25
     S.add(G.rounded_rect(hx + hw_ * 0.18, hy - hh - 75, hx + hw_ * 0.32, hy - hh, 0), "chimney", hint=10)
@@ -494,17 +490,27 @@ def landscape(rng: random.Random, W: int, H: int, detail: int = 0) -> Sketch:
         S.add(np.array([[hx - hw_ / 2 - 18, hy - hh], [hx, hy - hh - 80], [hx + hw_ / 2 + 18, hy - hh]]), "roof", hint=5)
     else:
         S.add(np.array([[hx - hw_ / 2 - 18, hy - hh], [hx - hw_ / 2 + 25, hy - hh - 65], [hx + hw_ / 2 - 25, hy - hh - 65], [hx + hw_ / 2 + 18, hy - hh]]), "roof", hint=5)
-    dw, dh = 34, 58
+    dw, dh = 46, 74
     dxp = hx + rng.choice([-1, 1]) * hw_ * 0.22
     S.add(G.rounded_rect(dxp - dw / 2, hy - dh, dxp + dw / 2, hy, 3), "door", hint=20)
     S.add(G.circle(dxp + dw * 0.28, hy - dh * 0.45, 3.5), "knob", fill=False)
     wx = hx - (dxp - hx) * 1.0
-    for k in range(1 if hw_ < 170 else 2):
-        ws = 38
-        cxw = wx + (k - 0.5) * 50 if hw_ >= 170 else wx
-        cyw = hy - hh * 0.62
-        S.add(G.rounded_rect(cxw - ws / 2, cyw - ws / 2, cxw + ws / 2, cyw + ws / 2, 2), "window", hint=200,
-              details=[np.array([[cxw, cyw - ws / 2], [cxw, cyw + ws / 2]]), np.array([[cxw - ws / 2, cyw], [cxw + ws / 2, cyw]])])
+    ws = 64
+    cyw = hy - hh * 0.6
+    S.add(G.rounded_rect(wx - ws / 2, cyw - ws / 2, wx + ws / 2, cyw + ws / 2, 2), "window", hint=200,
+          details=[np.array([[wx, cyw - ws / 2], [wx, cyw + ws / 2]]), np.array([[wx - ws / 2, cyw], [wx + ws / 2, cyw]])])
+    if roof == "tri":
+        S.add(G.circle(hx, hy - hh - 32, 19), "attic", hint=200)
+    # bụi cây trên đồi trước (thêm theo detail)
+    for _ in range(rng.randint(2, 4) + 2 * detail):
+        bx = rng.uniform(x0 + 50, x1 - 50)
+        if abs(bx - hx) < hw_ / 2 + 40:
+            continue
+        by = float(np.interp(bx, xs, prof)) + rng.uniform(20, 70)
+        rr = rng.uniform(24, 34)
+        tt = np.linspace(0, TAU, 48, endpoint=False)
+        rad = rr * (1 + 0.1 * np.sin(5 * tt + bx))
+        clip_add(S, np.c_[bx + rad * np.cos(tt) * 1.3, by + rad * np.sin(tt)], F, group="bush", hint=115)
     # lối đi
     pl = G.bezier((dxp - 14, hy), (dxp - 60, (hy + y1) / 2), (dxp - 120, y1 + 20), 30)
     pr = G.bezier((dxp + 14, hy), (dxp + 30, (hy + y1) / 2), (dxp + 60, y1 + 20), 30)
@@ -512,17 +518,17 @@ def landscape(rng: random.Random, W: int, H: int, detail: int = 0) -> Sketch:
     fence = rng.random() < 0.65
     if fence:
         yf = y1 - rng.uniform(70, 110)
-        clip_add(S, G.rounded_rect(x0 - 10, yf - 42, x1 + 10, yf - 30, 0), F, group="rail", hint=28)
-        clip_add(S, G.rounded_rect(x0 - 10, yf - 16, x1 + 10, yf - 4, 0), F, group="rail", hint=28)
-        npst = rng.randint(9, 14)
+        clip_add(S, G.rounded_rect(x0 - 10, yf - 46, x1 + 10, yf - 28, 0), F, group="rail", hint=28)
+        clip_add(S, G.rounded_rect(x0 - 10, yf - 18, x1 + 10, yf, 0), F, group="rail", hint=28)
+        npst = rng.randint(8, 11)
         for k in range(npst):
             px = x0 + (x1 - x0) * (k + 0.5) / npst
-            clip_add(S, np.array([[px - 9, yf + 20], [px - 9, yf - 55], [px, yf - 68], [px + 9, yf - 55], [px + 9, yf + 20]]), F, group="post", hint=30)
+            clip_add(S, np.array([[px - 13, yf + 22], [px - 13, yf - 60], [px, yf - 76], [px + 13, yf - 60], [px + 13, yf + 22]]), F, group="post", hint=30)
     else:
         for k in range(rng.randint(5, 9)):
             fx = x0 + (x1 - x0) * (k + 0.5) / 8 + rng.uniform(-20, 20)
             fy = y1 - rng.uniform(40, 80)
-            flower(S, "five", fx, fy, rng.uniform(16, 22), rng.uniform(0, TAU), rng, "wild")
+            flower(S, "five", fx, fy, rng.uniform(30, 38), rng.uniform(0, TAU), rng, "wild")
     S.params = {"frame": fk, "night": night, "sun": [sun_kind, _r(sx), _r(sy), _r(rs)], "clouds": nc, "hills": nh, "house": [_r(hx), _r(hw_), _r(hh), roof],
                 "fence": fence}
     return S
@@ -543,7 +549,7 @@ def pattern(rng: random.Random, W: int, H: int, detail: int = 0) -> Sketch:
     F = inner
     x0, y0 = F.min(0)
     x1, y1 = F.max(0)
-    kind = rng.choice(["scales", "waves", "hex", "leaves", "diamonds"])
+    kind = rng.choice(["scales", "waves", "hex", "diamonds"])      # "leaves" bỏ (lá dày, khó nhìn)
     s = 1 - 0.12 * detail
     info: dict = {}
     if kind == "scales":
@@ -657,12 +663,14 @@ def pattern(rng: random.Random, W: int, H: int, detail: int = 0) -> Sketch:
 
 
 FAMILIES = {"mandala": mandala, "florals": florals, "stained_glass": stained_glass, "landscape": landscape, "pattern": pattern}
+for _n, _b in FAMILIES.items():
+    register(_n, _b, kind="family")
 
 
 def build_sketch(family: str, seed: int, aspect: str, detail: int = 0) -> Sketch:
     W, H = 1000, (1250 if aspect == "4:5" else 1000)
     rng = random.Random(seed * 1_000_003 + detail * 7919 + sum(map(ord, family)))
-    S = FAMILIES[family](rng, W, H, detail)
+    S = get(family).builder(rng, W, H, detail)
     S.params = {"aspect": aspect, "detail": detail, **S.params}
     return S
 

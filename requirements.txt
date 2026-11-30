@@ -1,6 +1,10 @@
 # Lõi (bắt buộc)
 pyyaml>=6
 numpy>=1.24
+# Tranh tô màu (titi/art): vẽ trang, renderer khung hình → ffmpeg
+opencv-python-headless>=4.8
+scipy>=1.11
+pillow>=10
 # Nhận diện giọng (ingest tiếng Trung + kiểm tra giọng tiếng Việt)
 faster-whisper>=1.1
 # Tải audio Bilibili

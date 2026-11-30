@@ -23,6 +23,11 @@ Tóm tắt điều kiện dùng cho kênh YouTube kiếm tiền. Đây là ghi c
 | Stable Audio Open 1.0 | sinh SFX | Stability AI Community License | Được khi doanh thu năm < 1 triệu USD, **phải đăng ký** tại stability.ai/community-license |
 | t5-base | bộ mã hóa chữ cho Stable Audio | Apache-2.0 | Được |
 | soundfetch | lấy âm CC0 | MIT | Công cụ; âm lấy về chỉ nhận CC0 |
-| HyperFrames, GSAP | dựng hình | xem `render/node_modules/*/LICENSE` | GSAP miễn phí cho mọi mục đích (kể cả thương mại) từ 2025 |
+| NumPy | tranh tô màu (titi/art), âm thanh | BSD-3-Clause | Được |
+| OpenCV (`opencv-python-headless`) | tranh tô màu: raster nét, vùng, renderer | Apache-2.0 (OpenCV ≥ 4.5) / MIT (gói wheel) | Được |
+| SciPy | tranh tô màu: Voronoi, lấp vùng | BSD-3-Clause | Được |
+| Pillow | chữ trên video (thẻ, nhãn sổ, chữ trôi) | MIT-CMU (HPND) | Được |
+| Be Vietnam Pro, Playfair Display (`titi/art/fonts/`, từ github.com/google/fonts) | chữ trên video | SIL Open Font License 1.1 | Được, nhúng/render vào video; kèm `OFL-*.txt`, nguồn ở `SOURCES.txt` |
+| HyperFrames, GSAP | chỉ còn dựng thumbnail | xem `render/node_modules/*/LICENSE` | GSAP miễn phí cho mọi mục đích (kể cả thương mại) từ 2025 |
 
 Nguyên tắc chung của kênh: không ảnh giống người thật, không mạo danh; khi đăng trả lời đúng câu hỏi "nội dung đã thay đổi/tổng hợp" của YouTube Studio (giọng AI; hình video là tranh do code vẽ, không chân thật).

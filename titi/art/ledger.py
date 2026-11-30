@@ -42,18 +42,28 @@ class Ledger:
             if hamming(e["dhash"], cand["dhash"]) <= int(L["dhash_max_dist"]):
                 return f"nét gần giống {e['story']}#{e['k']}"
         recent = hist[-int(L["recent_families"]):] if hist else []
-        if any(e["family"] == cand["family"] for e in recent):
-            return f"cùng họ {cand['family']} với {len(recent)} trang gần nhất"
+        g = _group(cand)
+        if any(_group(e) == g for e in recent):
+            return f"cùng nhóm {g} với {len(recent)} trang gần nhất"
         if hist and hist[-1].get("palette") == cand.get("palette"):
             return "cùng bộ bút với trang ngay trước"
         return None
 
     def record(self, story: str, k: int, spec: dict) -> dict:
         e = {"story": story, "k": int(k), **{x: spec[x] for x in ("family", "seed", "aspect", "palette", "fingerprint", "dhash", "regions")},
+             "group": _group(spec),
              "at": time.strftime("%Y-%m-%d %H:%M:%S")}
         self.entries = [x for x in self.entries if not (x["story"] == story and int(x["k"]) == int(k))] + [e]
         self.save()
         return e
+
+
+def _group(e: dict) -> str:
+    """Nhóm để so luật "không trùng 3 trang gần nhất": lấy từ registry (mặc định = tên bố cục)."""
+    if e.get("group"):
+        return e["group"]
+    from .registry import group_of
+    return group_of(e["family"])
 
 
 def base_seed(story: str, k: int) -> int:
@@ -72,7 +82,7 @@ def choose(story: str, k: int, ledger: Ledger, *, aspect: str | None = None, bui
     if old:
         return build(old["family"], old["seed"], old["aspect"], old["palette"]), old
     hist = ledger.history(story, k)
-    fams = list(A["pages"]["families"])
+    from .registry import pick
     pals = list(A["palettes"])
     asp_w = A["pages"].get("aspects") or {"square": 1}
     s0 = base_seed(story, k)
@@ -80,9 +90,8 @@ def choose(story: str, k: int, ledger: Ledger, *, aspect: str | None = None, bui
     for i in range(int(A["ledger"]["max_tries"])):
         seed = (s0 + i * 7919) % 2_000_000_000
         rng = _r.Random(seed)
-        recent = {e["family"] for e in hist[-int(A["ledger"]["recent_families"]):]}
-        fam_ok = [f for f in fams if f not in recent] or fams
-        fam = rng.choice(fam_ok)
+        recent = {_group(e) for e in hist[-int(A["ledger"]["recent_families"]):]}
+        fam = pick(rng, A, exclude_groups=recent)
         prev_pal = hist[-1]["palette"] if hist else None
         pal = rng.choice([p for p in pals if p != prev_pal] or pals)
         asp = aspect or rng.choices(list(asp_w), weights=list(asp_w.values()))[0]

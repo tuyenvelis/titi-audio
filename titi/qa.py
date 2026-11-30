@@ -44,12 +44,24 @@ def run_qa(cfg: Config, st: Story) -> dict:
         res["checks"]["final_duration"] = dv
         if abs(dv - tl["duration"]) > 1.0:
             err(f"final.mp4 dài {dv:.1f}s, timeline {tl['duration']:.1f}s")
+        da = ffprobe_duration(mix)
+        res["checks"]["mix_duration"] = da
+        vid = st.p("visual", "video.mp4")
+        vv = ffprobe_duration(vid) if vid.exists() else dv
+        res["checks"]["video_duration"] = vv
+        if abs(vv - da) > 0.5:
+            err(f"Hình dài {vv:.1f}s, mix.wav {da:.1f}s (lệch > 0,5 s)")
         fz = freezes(final, 30.0)
         if fz:
             warn(f"Hình đứng yên ≥ 30s ở: {', '.join(mmss(a) for a, _ in fz[:5])}")
     else:
         err("Chưa có final.mp4")
 
+    art = read_json(st.p("visual", "art.json"), default={}) or {}
+    if art:
+        from .visual import story_title
+        if (art.get("label") or {}).get("title") != story_title(st):
+            err("Nhãn sổ in tiêu đề cũ — chạy lại `titi visual` (và `titi shorts`)")
     if cfg.pipeline.get("qa", {}).get("safe_zone", True):
         sz = safe_zone(cfg, st)
         res["checks"]["safe_zone"] = sz
@@ -134,47 +146,50 @@ def _review_md(cfg: Config, st: Story, tl: dict, flagged: list, res: dict, meta:
 
 
 def safe_zone(cfg: Config, st: Story) -> dict:
-    """Dựng lại từng cảnh (video dài + Shorts) và chạy render/qa/safe-zone.cjs: chữ trôi không chồng thẻ, không ra vùng cấm;
-    thẻ không vào vùng app. Trả {scenes, errors, warnings}."""
-    import json
-    import shutil
-    import subprocess
-    import tempfile
-    from pathlib import Path
-    from .util import ROOT
+    """Vùng an toàn, không cần trình duyệt: đọc overlay từ visual/art.json (video dài) và shorts/short_*.art.json, lấy khung chữ
+    trôi + thẻ theo thời gian (titi.art.text.overlay_boxes) mỗi `qa.safe_zone_step_s` giây: chữ trôi không chồng thẻ, nằm trong
+    vùng an toàn (tránh thanh tua YouTube / vùng app Shorts); thẻ nằm trong khung hình. Trả {samples, errors, warnings}."""
+    from . import watermark as WM
+    from .art.text import overlay_boxes
     step = float(cfg.pipeline.get("qa", {}).get("safe_zone_step_s", 0.5))
-    sets = [("video", st.p("visual", "scenes.json"))] + [(f.stem.split(".")[0], f) for f in sorted(st.p("shorts").glob("short_*.scenes.json"))]
-    out = {"scenes": 0, "errors": [], "warnings": []}
-    env = {**__import__("os").environ}
-    if cfg.pipeline["visual"].get("hyperframes_browser"):
-        env["HYPERFRAMES_BROWSER_PATH"] = cfg.pipeline["visual"]["hyperframes_browser"]
-    tmp = Path(tempfile.mkdtemp(prefix="titi-sz-"))
-    try:
-        for name, f in sets:
-            if not f.exists():
-                continue
-            for i, spec in enumerate(read_json(f)):
-                d = tmp / f"{name}_{i}"
-                sp = tmp / f"{name}_{i}.json"
-                sp.write_text(json.dumps(spec, ensure_ascii=False), encoding="utf-8")
-                subprocess.run(["node", str(ROOT / "render" / "build-scene.mjs"), str(sp), str(d)], capture_output=True, check=True)
-                r = subprocess.run(["node", str(ROOT / "render" / "qa" / "safe-zone.cjs"), str(d / "index.html"), "--step", str(step), "--json"],
-                                   capture_output=True, text=True, encoding="utf-8", errors="replace", env=env)
-                out["scenes"] += 1
-                try:
-                    res = json.loads(r.stdout.strip().splitlines()[-1])
-                except (ValueError, IndexError):
-                    out["errors"].append(f"vùng an toàn {name} cảnh {i}: không chạy được ({(r.stderr or r.stdout)[-200:]})")
-                    continue
-                t0 = spec.get("start", 0)
-                if (spec.get("vars") or {}).get("watermark") and not res.get("wm_visible"):
-                    out["errors"].append(f"vùng an toàn {name} cảnh {i}: chữ trôi chống reup không hiện (template thiếu #wm?)")
-                for it in res["issues"]:
-                    msg = f"vùng an toàn {name} ~{mmss(t0 + it['at'])}: {it['msg']}"
-                    (out["errors"] if it["level"] == "error" else out["warnings"]).append(msg)
-                for e in res.get("page_errors", []):
-                    out["errors"].append(f"vùng an toàn {name} cảnh {i}: lỗi trang {e[:120]}")
-    finally:
-        shutil.rmtree(tmp, ignore_errors=True)
-    log(f"  vùng an toàn: {out['scenes']} cảnh · {len(out['errors'])} lỗi · {len(out['warnings'])} cảnh báo")
+    W = WM.settings(cfg)
+    sets = []
+    art = read_json(st.p("visual", "art.json"), default={}) or {}
+    if art.get("overlay"):
+        sets.append(("video", art["overlay"]))
+    for f in sorted(st.p("shorts").glob("short_*.art.json")):
+        sets.append((f.stem.split(".")[0], read_json(f)["overlay"]))
+    out = {"samples": 0, "errors": [], "warnings": []}
+    if not sets:
+        out["errors"].append("Chưa có visual/art.json (chạy `titi visual`)")
+        return out
+    for name, ov in sets:
+        fmt = ov["fmt"]
+        bw, bh = (1920, 1080) if fmt == "ngang" else (1080, 1920)
+        sx0, sx1, sy0, sy1 = W["safe"][fmt]
+        if not ov.get("wm"):
+            out["errors"].append(f"vùng an toàn {name}: thiếu chữ trôi chống reup")
+        bad: dict[str, float] = {}
+        t = 0.0
+        while t < ov["duration"]:
+            bx = overlay_boxes(ov, t)
+            out["samples"] += 1
+            wm = [b["box"] for b in bx if b["kind"] == "wm"]
+            for b in bx:
+                x0, x1, y0, y1 = b["box"]
+                if b["kind"] != "wm":
+                    if x0 < 0 or y0 < 0 or x1 > bw or y1 > bh:
+                        bad.setdefault(f"thẻ ra ngoài khung hình", t)
+                    for w in wm:
+                        if w[0] < x1 and w[1] > x0 and w[2] < y1 and w[3] > y0:
+                            bad.setdefault(f"chữ trôi chồng {b['kind']}", t)
+            for w in wm:
+                cx, cy = (w[0] + w[1]) / 2, (w[2] + w[3]) / 2
+                if not (sx0 - 12 <= cx - (w[1] - w[0]) / 2 and cx + (w[1] - w[0]) / 2 <= sx1 + 12 and sy0 - 12 <= cy - (w[3] - w[2]) / 2
+                        and cy + (w[3] - w[2]) / 2 <= sy1 + 12):   # ±12 px: co giãn "thở" 0,95–1,05
+                    bad.setdefault("chữ trôi ra ngoài vùng an toàn", t)
+            t += step
+        for msg, at in bad.items():
+            out["errors"].append(f"vùng an toàn {name} ~{mmss(at)}: {msg}")
+    log(f"  vùng an toàn: {out['samples']} mốc · {len(out['errors'])} lỗi · {len(out['warnings'])} cảnh báo")
     return out

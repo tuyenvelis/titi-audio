@@ -98,6 +98,75 @@ def tcard_sprite(text: str, f: float, A: dict) -> np.ndarray:
     return spr
 
 
+# ------------------------------------------------------------------ nhãn in trên sổ
+def story_name(title: str, limit: int = 45) -> str:
+    """Tên truyện trên nhãn = phần hook của tiêu đề (trước "|"), cắt ≤ limit ký tự (theo từ, thêm "…")."""
+    t = " ".join((title or "").split("|")[0].split())
+    if len(t) <= limit:
+        return t
+    cut = t[:limit - 1].rsplit(" ", 1)[0] if " " in t[:limit - 1] else t[:limit - 1]
+    return cut.rstrip(" ,.;:–-") + "…"
+
+
+def label_ink(w: int, h: int, f: float, A: dict, num_text: str = "", title: str = "", seed: int = 0) -> np.ndarray:
+    """Dải nhãn in trên giấy (w×h px đầu ra) → hệ số nhân RGB (mực nâu sẫm, nhân lên giấy, nghiêng ≤ 0,5°).
+    Dòng 1: "Ti Ti Audio" (trái, chữ cao ≥ 40 px ở 1080p) + "Số N" (phải, kiểu con dấu). Dòng 2: tên truyện, tự thu nhỏ, không xuống dòng."""
+    T = A["text"]
+    L = A.get("label", {})
+    ink = np.asarray(L.get("ink_rgb", [66, 44, 32]), np.float32)
+    stamp = np.asarray(L.get("stamp_rgb", [128, 50, 38]), np.float32)
+    S = 2  # vẽ 2× rồi thu nhỏ cho mịn
+    W2, H2 = int(w * S), int(h * S)
+    a_ink = Image.new("L", (W2, H2), 0)
+    a_st = Image.new("L", (W2, H2), 0)
+    d = ImageDraw.Draw(a_ink)
+    ds = ImageDraw.Draw(a_st)
+    k = f * S
+    brand = font(T.get("label_brand_font", "BeVietnamPro-Bold.ttf"), int(L.get("brand_px", 60) * k))
+    bw, bh, by = _text_size(brand, "Ti Ti Audio")
+    y1 = int(8 * k)
+    d.text((int(4 * k), y1 - by), "Ti Ti Audio", font=brand, fill=255)
+    right = W2 - int(4 * k)
+    if num_text:
+        fs = font(T.get("label_num_font", "PlayfairDisplay-VF.ttf"), int(L.get("num_px", 46) * k), 800)
+        nw, nh, ny = _text_size(fs, num_text)
+        pad = int(12 * k)
+        bx1, by0 = right, y1 - int(2 * k)
+        bx0, by1 = bx1 - nw - 2 * pad, by0 + nh + 2 * pad
+        ds.rounded_rectangle((bx0, by0, bx1, by1), int(8 * k), outline=255, width=max(2, int(3.2 * k)))
+        ds.rounded_rectangle((bx0 + int(6 * k), by0 + int(6 * k), bx1 - int(6 * k), by1 - int(6 * k)), int(5 * k), outline=255,
+                             width=max(1, int(1.4 * k)))
+        ds.text((bx0 + pad, by0 + pad - ny), num_text, font=fs, fill=255)
+        right = bx0 - int(16 * k)
+    name = story_name(title, int(L.get("title_max_chars", 45)))
+    if name:
+        y2 = y1 + max(bh, int(42 * k)) + int(16 * k)
+        avail_h = H2 - y2 - int(6 * k)
+        px = int(L.get("title_px", 34) * k)
+        while True:
+            fn = font(T.get("label_title_font", "PlayfairDisplay-Italic-VF.ttf"), px, 500)
+            tw, th, ty = _text_size(fn, name)
+            if (tw <= W2 - int(8 * k) and th <= avail_h) or px <= int(14 * k):
+                break
+            px -= max(1, int(k))
+        d.text((int(4 * k), y2 - ty), name, font=fn, fill=255)
+        d.line((int(4 * k), y2 - int(9 * k), min(W2 - int(4 * k), int(4 * k) + bw), y2 - int(9 * k)), fill=110, width=max(1, int(1.2 * k)))
+    ai = np.asarray(a_ink, np.float32) / 255
+    ast = np.asarray(a_st, np.float32) / 255
+    rng = np.random.default_rng(seed + 5)
+    grain = cv2.GaussianBlur(rng.random((H2, W2)).astype(np.float32), (0, 0), 1.2 * k)
+    ast *= np.clip(0.55 + 0.9 * grain, 0, 1)            # con dấu: mực không đều
+    ai *= 0.92 + 0.08 * grain
+    tilt = float(L.get("tilt_deg", 0.35))
+    M = cv2.getRotationMatrix2D((W2 / 2, H2 / 2), tilt, 1.0)
+    ai = cv2.warpAffine(ai, M, (W2, H2), flags=cv2.INTER_LINEAR)
+    ast = cv2.warpAffine(ast, M, (W2, H2), flags=cv2.INTER_LINEAR)
+    ai = cv2.resize(ai, (w, h), interpolation=cv2.INTER_AREA)[..., None]
+    ast = cv2.resize(ast, (w, h), interpolation=cv2.INTER_AREA)[..., None] * 0.85
+    mult = (1 - ai * (1 - ink / 255)) * (1 - ast * (1 - stamp / 255))
+    return mult.astype(np.float32)
+
+
 # ------------------------------------------------------------------ overlay (toạ độ gốc)
 ANCHORS = {"ngang": {"card": (52, 952), "tcard": (52, 96)}, "doc": {"card": (40, 40), "tcard": (40, 40)}}
 
@@ -216,6 +285,10 @@ class OverlayRenderer:
         aa = a[fy0 - y0:fy1 - y0, fx0 - x0:fx1 - x0][..., None] * p["op"]
         reg = frame[fy0:fy1, fx0:fx1].astype(np.float32) / 255
         if ov["W"].get("blend", "soft-light") == "normal":
+            # chữ trắng + quầng tối mềm phía dưới → đọc được cả trên bàn tối lẫn giấy kem
+            sh = cv2.GaussianBlur(a, (0, 0), 2.2 * self.f)
+            sh = np.roll(sh, (int(2 * self.f), int(2 * self.f)), axis=(0, 1))[fy0 - y0:fy1 - y0, fx0 - x0:fx1 - x0][..., None]
+            reg = reg * (1 - np.clip(sh * 1.6, 0, 1) * p["op"] * 0.9)
             res = np.ones_like(reg)
         else:   # soft-light với chữ trắng (W3C): a + (D(a) − a)
             D = np.where(reg <= 0.25, ((16 * reg - 12) * reg + 4) * reg, np.sqrt(reg))

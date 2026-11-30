@@ -82,7 +82,7 @@ class Watermark(unittest.TestCase):
             for _, p in self.path(tr):
                 self.assertTrue(x0 + sw / 2 - 1 <= p["x"] <= x1 - sw / 2 + 1, (fmt, p))
                 self.assertTrue(y0 + sh / 2 - 1 <= p["y"] <= y1 - sh / 2 + 1, (fmt, p))
-                self.assertTrue(0.14 - 1e-6 <= p["op"] <= 0.24 + 1e-6)
+                self.assertTrue(self.W["opacity"][0] - 1e-6 <= p["op"] <= self.W["opacity"][1] + 1e-6)   # theo pipeline.yaml
                 self.assertTrue(-3.01 <= p["rot"] <= 3.01)
                 self.assertTrue(0.95 - 1e-6 <= p["sc"] <= 1.05 + 1e-6)
             if fmt == "ngang":

@@ -126,7 +126,9 @@ class Page:
             nb.setdefault(b, {})[a] = c
         ar = area.copy()
         ar[0] = 0
-        thr = float(P["min_region_units2"])
+        from .plan import marker_units
+        mw = marker_units(self.H, A, self.W)
+        thr = max(float(P["min_region_units2"]), (float(P.get("min_region_marker", 1.5)) * mw) ** 2)   # vùng ≥ (1,5 × bề ngang bút)²
         alive = set(np.unique(filled).tolist()) - {0}   # thành phần quá nhỏ biến mất khi về 1 px/đơn vị → bỏ
 
         def merge_small(limit_count: int | None):
@@ -230,6 +232,7 @@ class Page:
                 continue
             # tô từng vùng (DSatur trong nhóm)
             rest = list(g)
+            gfrac = sum(self.area[r] for r in g) / total
             while rest:
                 rest.sort(key=lambda r: -len({col[j] for j in self.adj[r] if col[j] >= 0}))
                 r = rest.pop(0)
@@ -237,7 +240,7 @@ class Page:
                 ok = [c for c in range(P) if c not in forb]
                 if not ok:   # hết màu: thêm bút phụ (màu bộ, sáng hơn) — vẫn khác chỉ số
                     ok = [c for c in range(P, P + 16) if c not in forb][:1]
-                c = pick(ok, self.hint[r], self.area[r] / total)
+                c = pick(ok, self.hint[r], max(self.area[r] / total, gfrac))
                 col[r] = c
                 use[c] += 1
         self.color = col
@@ -257,6 +260,17 @@ class Page:
             l = min(1, max(0, l * (1 + rng.uniform(-J["l"], J["l"]))))
             s = min(1, max(0, s * (1 + rng.uniform(-J["s"], J["s"]))))
             rgbs[r] = [int(round(255 * x)) for x in colorsys.hls_to_rgb(h, l, s)]
+        # trang tô xong không được tối: độ sáng trung bình (theo diện tích) ≥ color.min_mean_luma — thiếu thì pha sáng cả bộ
+        need = float(A["color"].get("min_mean_luma", 0))
+        luma = lambda c: 0.299 * c[..., 0] + 0.587 * c[..., 1] + 0.114 * c[..., 2]  # noqa: E731
+        Y = float((luma(rgbs[1:].astype(float)) * self.area[1:]).sum() / max(1.0, self.area[1:].sum()))
+        self.lightened = 0.0
+        if Y < need:
+            t = (need - Y) / max(1.0, 255 - Y)
+            rgbs = np.clip(rgbs + (255 - rgbs.astype(float)) * t, 0, 255).astype(np.uint8)
+            self.markers = [tuple(int(round(x + (255 - x) * t)) for x in m) for m in self.markers]
+            self.lightened = round(t, 3)
+        self.mean_luma = float((luma(rgbs[1:].astype(float)) * self.area[1:]).sum() / max(1.0, self.area[1:].sum()))
         self.rgb = rgbs
 
     # ---------------- tiện ích ----------------

@@ -58,10 +58,16 @@ Cú pháp tag: `prompts/r2_write.md`.
 ## 5. Hình
 - **Hướng cũ đã bỏ (30/11/2026)**: ảnh AI chân thật theo `[SHOT]` từng câu, chân dung gốc, IP-Adapter, tự duyệt ảnh bằng `claude -p`,
   thư viện nền dự phòng — gỡ khỏi code, config và `titi run`. Truyện audio được NGHE, không cần minh họa từng câu.
-- **Hướng mới (đang xây, chờ chủ kênh duyệt)**: tranh tô màu do code vẽ, được tô dần bằng bút dạ — không GPU, không ảnh AI, không
-  người. Xem docs/VISUAL.md mục "Tranh tô màu (đang xây)". Tới khi nối vào `titi visual`: nền trơn, giữ thẻ nhân vật (chỉ chữ),
-  thẻ mốc thời gian, màu theo năng lượng, hạt theo cảnh, chữ trôi chống reup. **Không phụ đề** (cả video dài lẫn Shorts).
-- Không intro logo đầu video. Không đoạn hình đứng yên ≥ 30 s *(máy: qa — cảnh báo; nền trơn tạm thời sẽ bị nhắc)*.
+- **Tranh tô màu** (chủ kênh đã duyệt): suốt video là một cuốn sổ lò xo trên bàn, nhìn từ trên xuống, một trang tranh nét do code vẽ
+  được tô chậm bằng bút dạ — không GPU, không ảnh AI, không vẽ tay/người. < 20 phút: 1 trang; 20–45: 2; > 45: 3; lật trang ở mốc
+  AD_BREAK (không có thì ranh giới SCENE) gần điểm chia đều. Sổ cố định (khổ, vị trí); lật = tờ cũ gập lên qua gáy. Chi tiết docs/VISUAL.md.
+- **Không lặp tranh giữa các video** *(máy: sổ `data/visual/used_art.json`)*: không trùng vân tay (bố cục + tham số), nét không gần
+  giống trang đã dùng (dHash), không cùng nhóm bố cục với 3 trang gần nhất, không cùng bộ bút với trang ngay trước.
+- Màu tươi nhẹ (14 bộ pastel), hai vùng kề khác màu, trang tô xong không tối (độ sáng trung bình ≥ ngưỡng); vùng ≥ (1,5 × bút)².
+- Nhãn in trên sổ: "Ti Ti Audio" + "Số N" + tên truyện (hook của tiêu đề); chữ "Ti Ti Audio" trôi chống reup là lớp thứ hai
+  (độ mờ 25–35%, né thẻ, trong vùng an toàn) *(máy: qa)*. Thẻ tên (chỉ chữ) khi nhân vật nói lần đầu, thẻ mốc thời gian.
+  **Không phụ đề** (cả video dài lẫn Shorts). Shorts: cùng sổ, tua nhanh tô trọn trang trong đúng thời lượng Short.
+- Không intro logo đầu video. Không đoạn hình đứng yên ≥ 30 s; độ dài hình = mix.wav *(máy: qa)*.
 - **Thumbnail** (`titi thumb`): ảnh Z-Image Turbo Q5 từ `thumbnail_scene` của R3 (khoảnh khắc cao trào) + tuổi/ngoại hình ngắn của
   nhân vật được nhắc + mỏ neo Việt Nam của cảnh cao trào (`scenes.yaml → vn_anchors`) + negative chống Trung/Nhật/cổ trang/kinh dị
   (`vn_guard.yaml`); Z-Image lỗi → RealVisXL dự phòng; xong thì `/free`. 3 phương án chữ, chủ kênh chọn ở DUYỆT 2 — **không** tự duyệt

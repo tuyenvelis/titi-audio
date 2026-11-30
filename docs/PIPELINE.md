@@ -8,7 +8,7 @@
 | ✅ 1 | `titi approve N 1` | | | |
 | voice | `titi voice N [--flagged]` | `script.txt`, `bible.json`, `config/voices.yaml` | `voice/lines/*.wav`, `voice/lines.json` | `titi/tts.py` |
 | audio | `titi audio N` | voice + thư viện SFX/ENV | `timeline.json`, `transcript.json`, `audio/mix.wav`, `audio/mix.json` | `titi/timeline.py`, `titi/mix.py` |
-| visual | `titi visual N` | timeline (tạm thời nền trơn; tranh tô màu `titi/art` sẽ nối sau) | `visual/scenes.json`, `visual/video.mp4`, `final.mp4` | `titi/visual.py`, `render/` |
+| visual | `titi visual N` | timeline, mix.wav, bible, tiêu đề | `visual/art.json`, `visual/art/<k>/plan.json`, `visual/video.mp4`, `final.mp4`, sổ `data/visual/used_art.json` | `titi/visual.py`, `titi/art/` |
 | shorts | `titi shorts N` | timeline, mix | `shorts/short_k.mp4`, `shorts/shorts.json` | `titi/shorts.py` |
 | seo | `titi seo N [--title i]` | `seo_draft.json`, timeline | `upload/metadata.{md,json}`, `captions.srt`, `chapters.txt`, `ad_breaks.txt`, `chapters.json` | `titi/seo.py` |
 | thumb | `titi thumb N [--no-comfy]` | `seo_draft.json` (thumbnail_scene, chữ), `bible.json` | `upload/thumb_base_*.png`, `upload/thumbnail_{1,2,3}.png` | `titi/thumb.py`, `titi/vnguard.py`, ComfyUI |
@@ -37,15 +37,16 @@ Lint dùng cùng quy tắc nên thời lượng ước tính sát thực tế (s
 
 ## Cache
 - Giọng: theo băm (chữ đã chuẩn hóa + giọng + cảm xúc + cao độ). Sửa một câu chỉ đọc lại câu đó.
-- Cảnh hình: theo băm spec + template; sửa một cảnh chỉ render lại cảnh đó. Cache ở `.cache/scenes/`.
+- Hình: `visual/art.json` = băm (khung trang, overlay, nhãn, mã nguồn `titi/art`, `config/art.yaml`); không đổi thì dùng lại
+  `visual/video.mp4`. Kế hoạch tô cache ở `visual/art/<k>/plan.json`. `titi seo` đổi tiêu đề → nhãn sổ đổi → tự dựng lại video + Shorts.
 
 ## Hiệu năng (ước tính)
-Render HyperFrames tỉ lệ với số khung: video 40 phút @24 fps ≈ 57.600 khung. Tăng `visual.parallel_renders` theo số nhân CPU/RAM,
-bật `visual.gpu_encode` nếu ffmpeg có NVENC. Máy test (CPU yếu) dựng 45 s video mất ~3,5 phút; máy mạnh nhanh hơn nhiều lần.
+Tranh tô màu dựng bằng Python (không trình duyệt): video 40 phút @15 fps = 36.000 khung; mỗi khung trang một tiến trình (~40–58
+khung/s), 3 trang song song ~120 khung/s → ~5 phút (máy 20 luồng). `visual.gpu_encode` → NVENC. Dung lượng ~95 MB/giờ (CRF 24).
 
 Đo trên máy RTX 2060 6 GB · 20 luồng CPU · NVENC (`python tools/e2e_smoke.py --engine vieneu`, truyện mẫu 76 s, 20 câu, 3 cảnh):
-voice 34 s (gồm nạp VieNeu + Whisper large-v3-turbo ~20 s; đọc ~3× thời gian thực) · audio 5 s · visual 81 s (≈ 1 s dựng / 1 s video,
-`parallel_renders: 3`) · shorts 20 s · thumb 56 s (gồm ComfyUI ~45 s) · qa 2 s. Ước tính video 40 phút: voice ~15 phút, visual ~40 phút.
+voice 34 s (gồm nạp VieNeu + Whisper large-v3-turbo ~20 s; đọc ~3× thời gian thực) · audio 5 s · visual 81 s (đo với HyperFrames cũ; tranh tô màu
+nhanh hơn ~8×) · shorts 20 s · thumb 56 s (gồm ComfyUI ~45 s) · qa 2 s. Ước tính video 40 phút: voice ~15 phút, visual ~5 phút.
 ComfyUI chỉ còn dùng cho thumbnail (Z-Image Q5, một ảnh/truyện) và `titi sfx gen`. Bước voice tự bảo ComfyUI nhả VRAM trước khi nạp model.
 
 ## Bilibili

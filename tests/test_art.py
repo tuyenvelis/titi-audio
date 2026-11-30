@@ -9,6 +9,7 @@ import numpy as np
 from titi.art import plan as PL
 from titi.art.conf import settings
 from titi.art.families import FAMILIES, build_page
+from titi.art import registry as REG
 from titi.art.ledger import Ledger, choose
 from titi.art.page import hamming
 
@@ -106,15 +107,15 @@ class TestLedger(unittest.TestCase):
         self.assertIn("vân tay", L.reject_reason(self._spec("pattern", "men_su", "mandala:aaa", far), hist))
         near = "1" * 5 + "0" * 251
         self.assertIn("gần giống", L.reject_reason(self._spec("pattern", "men_su", "pattern:b", near), hist))
-        self.assertIn("cùng họ", L.reject_reason(self._spec("mandala", "men_su", "mandala:c", far), hist))
+        self.assertIn("cùng nhóm", L.reject_reason(self._spec("mandala", "men_su", "mandala:c", far), hist))
         self.assertIn("bộ bút", L.reject_reason(self._spec("pattern", "dao_xuan", "pattern:d", far), hist))
         self.assertIsNone(L.reject_reason(self._spec("pattern", "men_su", "pattern:e", far), hist))
         # họ trùng với 1 trong 3 trang gần nhất
         L.record("s1", 1, self._spec("florals", "men_su", "florals:x", "01" * 128))
-        L.record("s1", 2, self._spec("landscape", "ca_phe", "landscape:y", "10" * 128))
+        L.record("s1", 2, self._spec("landscape", "bac_ha", "landscape:y", "10" * 128))
         hist = L.history("s2", 0)
-        self.assertIn("cùng họ", L.reject_reason(self._spec("mandala", "re_cay", "mandala:z", "0011" * 64), hist))
-        L.record("s1", 3, self._spec("pattern", "re_cay", "pattern:w", "1100" * 64))
+        self.assertIn("cùng nhóm", L.reject_reason(self._spec("mandala", "hoa_cuc", "mandala:z", "0011" * 64), hist))
+        L.record("s1", 3, self._spec("pattern", "hoa_cuc", "pattern:w", "1100" * 64))
         hist = L.history("s2", 0)
         self.assertIsNone(L.reject_reason(self._spec("mandala", "dao_xuan", "mandala:z", "0110" * 64), hist))
 
@@ -185,6 +186,39 @@ class TestPlan(unittest.TestCase):
         self.assertEqual(hits, 0)
 
 
+class TestNotebook(unittest.TestCase):
+    def test_notebook_fixed_across_pages(self):
+        from titi.art import scene as SC
+        for fmt, size in (("ngang", (1920, 1080)), ("doc", (1080, 1920)), ("ngang", (640, 360))):
+            a = SC.layout(fmt, size, 1000, 1000)
+            b = SC.layout(fmt, size, 1000, 1250)
+            self.assertEqual(a.paper, b.paper)
+            self.assertEqual(a.label, b.label)
+            for L in (a, b):   # tranh nằm trong giấy, dưới dải nhãn
+                x, y, w, h = L.page
+                self.assertGreaterEqual(y, L.label[1] + L.label[3])
+                self.assertLessEqual(x + w, L.paper[0] + L.paper[2])
+                self.assertLessEqual(y + h, L.paper[1] + L.paper[3])
+            self.assertGreaterEqual(a.label[3] / a.f, 120)
+
+    def test_label_text(self):
+        from titi.art.text import label_ink, story_name
+        self.assertEqual(story_name("Đêm tân hôn | Ti Ti Audio 12"), "Đêm tân hôn")
+        long = "Mẹ chồng ép tôi ký giấy ly hôn ngay trong đêm giao thừa và cái kết không ai ngờ | Ti Ti Audio 3"
+        n = story_name(long)
+        self.assertLessEqual(len(n), 45)
+        self.assertTrue(n.endswith("…"))
+        ink = label_ink(732, 128, 1.0, A, num_text="Số 12", title=long)
+        dark = ink.mean(axis=2) < 0.6
+        rows = np.flatnonzero(dark.any(axis=1))
+        self.assertGreater(rows.max() - rows.min(), 60)          # hai dòng
+        cols = np.flatnonzero(dark.any(axis=0))
+        self.assertLess(cols.max(), 732)                          # không tràn khỏi dải
+        ys = np.flatnonzero(dark[:, :300].any(axis=1))            # "Ti Ti Audio": chữ cao ≥ 40 px
+        top = ys[ys < 70]
+        self.assertGreaterEqual(top.max() - top.min(), 40)
+
+
 class TestRender(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -222,7 +256,9 @@ class TestRender(unittest.TestCase):
         self.assertEqual(len(fr), round(self.dur * self.fps))
         k = round(2.0 * self.fps)
         # nối khung: khung cuối trang 1 và khung đầu trang 2 gần như giống hệt (tờ mới còn ngoài màn hình)
-        self.assertLess(np.abs(fr[k] - fr[k - 1]).mean(), 2.0)
+        # (khung đầu mỗi phần là keyframe → nhiễu nén nhỏ; so với chênh lệch thường ngày giữa các khung)
+        base = np.median([np.abs(fr[i] - fr[i - 1]).mean() for i in range(k - 6, k - 1)])
+        self.assertLess(np.abs(fr[k] - fr[k - 1]).mean(), max(2.5, 1.5 * base))
         # suốt lúc lật: vùng giữa sổ luôn là giấy (sáng), không lộ mặt bàn / khung đen
         from titi.art import scene as SC
         L = SC.layout("ngang", (480, 270), 1000, 1000)
@@ -230,7 +266,13 @@ class TestRender(unittest.TestCase):
         for i in range(k - 3, min(len(fr), k + round(1.6 * self.fps))):
             c = fr[i][y + h // 3:y + 2 * h // 3, x + w // 3:x + 2 * w // 3]
             self.assertGreater(c.mean(), 90, f"khung {i}")
-        # khác biệt giữa hai khung liên tiếp bị chặn (trượt mượt, không nhảy)
+        # chỉ MỘT cuốn sổ: dải bàn sát hai bên mép giấy luôn là mặt bàn (tối) suốt lúc lật
+        px, py, pw, ph = L.paper
+        for i in range(k - 2, min(len(fr), k + round(1.4 * self.fps))):
+            for xa, xb in ((px - 18, px - 6), (px + pw + 14, px + pw + 26)):
+                strip = fr[i][py + ph // 4:py + 3 * ph // 4, xa:xb]
+                self.assertLess(strip.mean(), 120, f"khung {i}: lộ sổ/giấy thứ hai")
+        # khác biệt giữa hai khung liên tiếp bị chặn (lật mượt, không nhảy)
         diffs = [np.abs(fr[i + 1] - fr[i]).mean() for i in range(k - 2, min(len(fr) - 1, k + round(1.4 * self.fps)))]
         self.assertLess(max(diffs), 25)
 

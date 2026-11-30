@@ -104,34 +104,28 @@ mix:
   sfx_db_by_class: {impact: -7, accent: -9, transition: -12, ui: -14}
   chunk_s: 30
 
-visual:
-  fps: 24
-  accent: "#c9a24a"
-  watermark:                  # chữ "Ti Ti Audio" trôi chống reup (titi/watermark.py, docs/RULES.md §10)
+visual:                       # titi visual — tranh tô màu (titi/art, thông số chi tiết ở config/art.yaml)
+  fps: 15                     # khung hình/giây video dài + Shorts
+  size: [1920, 1080]
+  accent: "#c9a24a"           # màu nhấn thumbnail (HyperFrames chỉ còn dùng cho thumbnail)
+  watermark:                  # chữ "Ti Ti Audio" trôi chống reup (titi/watermark.py, docs/RULES.md §10) — lớp thứ hai cạnh nhãn in trên sổ
     enabled: true
     text: "Ti Ti Audio"
     speed: [20, 40]           # px/giây
     seg_s: [4, 8]             # mỗi đoạn đường đi (sine.inOut)
-    opacity: [0.14, 0.24]     # "thở" theo chu kỳ dài
+    opacity: [0.25, 0.35]     # "thở" theo chu kỳ dài — đủ đọc ở 480p
     rot_deg: 3
     scale: [0.95, 1.05]
-    blend: soft-light         # soft-light | overlay | normal
+    blend: normal             # normal (chữ trắng, đọc được ở 480p) | soft-light (rất mờ trên bàn tối)
     font_px: 46
     num_times: [2, 3]         # số lần hiện kèm "Số N" mỗi video
     num_hold_s: 4
     margin: 28                # khoảng cách tối thiểu tới thẻ nhân vật / thẻ mốc thời gian
   card_hold_s: 3.5
-  fade_s: 0.45
-  grade_by_energy:
-    CAO: "rgba(110,25,15,.20)"
-    TĂNG: "rgba(90,40,20,.14)"
-    VỪA: "rgba(0,0,0,0)"
-    TRẦM: "rgba(15,25,45,.32)"
-  parallel_renders: 2         # số cảnh render cùng lúc
-  workers_per_render: auto
-  hyperframes_browser: ""     # đường dẫn Chrome nếu hyperframes không tự tìm (HYPERFRAMES_BROWSER_PATH)
-  gpu_encode: false
-  hf_fast_capture: false      # drawElement của HyperFrames; bật = nhanh hơn nhưng lỗi với Chrome 158 khi render 1 worker
+  parallel_renders: 3         # số khung trang render song song (mỗi khung một tiến trình)
+  gpu_encode: false           # true = h264_nvenc thay libx264
+  hyperframes_browser: ""     # Chrome cho HyperFrames (chỉ còn dùng cho thumbnail)
+  hf_fast_capture: false      # drawElement của HyperFrames (thumbnail)
 
 thumb:                        # titi thumb — ảnh nền thumbnail từ thumbnail_scene của R3 (docs/VISUAL.md §Thumbnail)
   workflow: config/comfy_workflow_zimage.json      # Z-Image Turbo Q5 GGUF + Qwen3-4B (lumina2) + ae VAE, 8 bước, CFG 1
@@ -263,7 +257,7 @@ proof:                        # gói bằng chứng chống reup (titi/proof.py)
   commit: true                # commit git riêng stories/<id>/proof (chỉ file chữ)
 
 qa:
-  safe_zone: true             # titi qa dựng lại từng cảnh, soát chữ trôi/thẻ với vùng an toàn (render/qa/safe-zone.cjs)
+  safe_zone: true             # titi qa soát chữ trôi/thẻ theo thời gian từ visual/art.json (không cần trình duyệt)
   safe_zone_step_s: 0.5
 
 iq:                           # titi iq (titi/iq/, docs/IQ.md) — nhu cầu là ƯỚC LƯỢNG từ gợi ý tìm kiếm, không phải lượng tìm kiếm thật

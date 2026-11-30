@@ -8,7 +8,7 @@ from dataclasses import dataclass
 import cv2
 import numpy as np
 
-from .plan import REF_PAGE_H_PX
+from .plan import PIC_H, PIC_W
 
 
 @dataclass
@@ -18,8 +18,9 @@ class Layout:
     h: int
     f: float                 # px đầu ra / px gốc (1080)
     s: float                 # px đầu ra / đơn vị trang
-    page: tuple              # x, y, w, h (px đầu ra) vùng tranh
-    paper: tuple             # x, y, w, h giấy
+    page: tuple              # x, y, w, h (px đầu ra) vùng tranh (vuông hoặc 4:5, căn giữa vùng tranh)
+    paper: tuple             # x, y, w, h giấy — CỐ ĐỊNH theo định dạng khung (không đổi theo trang)
+    label: tuple             # x, y, w, h dải nhãn in trên giấy (giữa lò xo và khung tranh)
     rest: tuple              # chỗ nghỉ của đầu bút (px đầu ra)
     base: tuple              # kích thước gốc (1920,1080) | (1080,1920)
 
@@ -27,27 +28,30 @@ class Layout:
         return ((x - self.page[0]) / self.s, (y - self.page[1]) / self.s)
 
 
+# khổ giấy cố định (px gốc): rộng, cao, tâm x, mép trên; vùng tranh tối đa (rộng, cao)
+PAPER = {"ngang": {"w": 800, "h": 1012, "cx": 1010, "y0": 34, "pic": (PIC_W, PIC_H), "rest": (1660.0, 870.0), "base": (1920, 1080)},
+         "doc": {"w": 1000, "h": 1389, "cx": 540, "y0": 190, "pic": (932, 1165), "rest": (800.0, 1740.0), "base": (1080, 1920)}}
+SPIRAL_H = 54          # phần lò xo + lỗ ở đầu giấy
+LABEL_H = 128          # dải nhãn
+LABEL_GAP = 8
+MARGIN = 34
+
+
 def layout(fmt: str, size: tuple[int, int], W: int, H: int) -> Layout:
     w, h = int(size[0]), int(size[1])
-    if fmt == "doc":
-        f = w / 1080
-        pw = 940.0
-        ph = pw * H / W
-        cx, cy = 540.0, 880.0
-        rest = (800.0, 1740.0)
-        base = (1080, 1920)
-    else:
-        f = h / 1080
-        ph = float(REF_PAGE_H_PX)
-        pw = ph * W / H
-        cx, cy = 1010.0, 544.0
-        rest = (1660.0, 870.0)
-        base = (1920, 1080)
-    paw, pah = pw + 68, ph + 126
-    px0, py0 = cx - paw / 2, cy - pah / 2
-    page = (round((px0 + 34) * f), round((py0 + 92) * f), round(pw * f), round(ph * f))
-    paper = (round(px0 * f), round(py0 * f), round(paw * f), round(pah * f))
-    return Layout(fmt, w, h, f, page[3] / H, page, paper, (rest[0] * f, rest[1] * f), base)
+    P = PAPER["doc" if fmt == "doc" else "ngang"]
+    f = (w / 1080) if fmt == "doc" else (h / 1080)
+    pw0, ph0 = P["pic"]
+    sc = min(pw0 / W, ph0 / H)
+    pw, ph = W * sc, H * sc
+    x0, y0 = P["cx"] - P["w"] / 2, P["y0"]
+    ay = y0 + SPIRAL_H + LABEL_H + LABEL_GAP
+    px = x0 + MARGIN + (pw0 - pw) / 2
+    py = ay + (ph0 - ph) / 2
+    page = (round(px * f), round(py * f), round(pw * f), round(ph * f))
+    paper = (round(x0 * f), round(y0 * f), round(P["w"] * f), round(P["h"] * f))
+    label = (round((x0 + MARGIN) * f), round((y0 + SPIRAL_H) * f), round(pw0 * f), round(LABEL_H * f))
+    return Layout(fmt, w, h, f, page[3] / H, page, paper, label, (P["rest"][0] * f, P["rest"][1] * f), P["base"])
 
 
 # ------------------------------------------------------------------ nền
@@ -96,26 +100,30 @@ def _rrect_alpha(h, w, x0, y0, x1, y1, r) -> np.ndarray:
 
 
 class Notebook:
-    """Lớp sổ (giấy + lò xo + bóng) trong khung chữ nhật quanh giấy; ghép lên nền ở độ lệch bất kỳ (lật trang)."""
+    """MỘT cuốn sổ cố định suốt video (kích thước, vị trí không đổi): đế (các tờ bên dưới + bóng đổ), tờ trên cùng (giấy + lỗ +
+    nhãn in + tranh), lò xo vẽ đè. Lật trang: tờ cũ (đã tô xong) gập lên qua gáy lò xo ở mép trên rồi biến mất, lộ tờ mới."""
 
     def __init__(self, L: Layout, paper_rgb, seed: int):
         f = L.f
+        self.L, self.f = L, f
+        self.paper_rgb = paper_rgb
         m = int(60 * f)
         px, py, pw, ph = L.paper
+        self.m = m
         self.x0, self.y0 = px - m, py - m
         self.w, self.h = pw + 2 * m, ph + 2 * m
         h, w = self.h, self.w
         r = 9 * f
-        a_main = _rrect_alpha(h, w, m, m, m + pw, m + ph, r)
+        self.a_sheet = _rrect_alpha(h, w, m, m, m + pw, m + ph, r)[..., None]
         a_s1 = _rrect_alpha(h, w, m + 3 * f, m + 4 * f, m + pw + 3 * f, m + ph + 4 * f, r)
         a_s2 = _rrect_alpha(h, w, m + 6 * f, m + 8 * f, m + pw + 6 * f, m + ph + 8 * f, r)
-        tex = paper_texture(w, h, paper_rgb, seed)
-        rgb = tex * 0.80
-        rgb = rgb * (1 - a_s1[..., None]) + tex * 0.86 * a_s1[..., None]
-        rgb = rgb * (1 - a_main[..., None]) + tex * a_main[..., None]
-        alpha = np.maximum(np.maximum(a_main, a_s1), a_s2)
-        # lỗ và lò xo
+        tex = paper_texture(w, h, paper_rgb, seed + 991)
+        back = tex * 0.80
+        back = back * (1 - a_s1[..., None]) + tex * 0.86 * a_s1[..., None]
+        self.back_rgb = back.astype(np.float32)
+        self.back_a = np.maximum(a_s1, a_s2)[..., None]
         yh = m + 26 * f
+        self.hinge = yh
         step = 30 * f
         n = int((pw - 50 * f) / step)
         xs = m + (pw - (n - 1) * step) / 2 + np.arange(n) * step
@@ -132,42 +140,104 @@ class Notebook:
             cv2.polylines(sh, [np.round((curve + (4 * f, 5 * f)) * 4).astype(np.int32)], False, 255, max(1, int(6 * f)), cv2.LINE_AA, 2)
             cv2.polylines(wire, [np.round(curve * 4).astype(np.int32)], False, 255, max(2, int(6 * f)), cv2.LINE_AA, 2)
             cv2.polylines(hi, [np.round((curve - (1.2 * f, 0)) * 4).astype(np.int32)], False, 255, max(1, int(1.6 * f)), cv2.LINE_AA, 2)
-        sh = cv2.GaussianBlur(sh.astype(np.float32) / 255, (0, 0), 2 * f)
-        rgb *= (1 - 0.35 * sh * a_main)[..., None]
-        ha = hole.astype(np.float32)[..., None] / 255
-        rgb = rgb * (1 - ha * a_main[..., None]) + np.array([58, 50, 44], np.float32) * ha * a_main[..., None]
+        self.wire_sh = cv2.GaussianBlur(sh.astype(np.float32) / 255, (0, 0), 2 * f)[..., None]
+        self.holes = hole.astype(np.float32)[..., None] / 255
         wa = wire.astype(np.float32)[..., None] / 255
-        rgb = rgb * (1 - wa) + np.array([138, 138, 146], np.float32) * wa
         hh = hi.astype(np.float32)[..., None] / 255
-        rgb = rgb * (1 - hh) + np.array([222, 222, 228], np.float32) * hh
-        alpha = np.maximum(alpha, wa[..., 0])
-        self.rgb = rgb.astype(np.float32)
-        self.alpha = alpha[..., None].astype(np.float32)
-        sa = cv2.GaussianBlur(alpha, (0, 0), 11 * f)
+        wr = np.zeros((h, w, 3), np.float32) + np.array([138, 138, 146], np.float32)
+        wr = wr * (1 - hh) + np.array([222, 222, 228], np.float32) * hh
+        self.wire_rgb, self.wire_a = wr, np.maximum(wa, hh)
+        allA = np.maximum(self.back_a[..., 0], self.a_sheet[..., 0])
+        sa = cv2.GaussianBlur(allA, (0, 0), 11 * f)
         M = np.float32([[1, 0, 10 * f], [0, 1, 15 * f]])
         self.shadow = (cv2.warpAffine(sa, M, (w, h)) * 0.5)[..., None]
         self.page_off = (L.page[0] - self.x0, L.page[1] - self.y0)
+        self.label_off = (L.label[0] - self.x0, L.label[1] - self.y0)
+        self.page_size = (L.page[2], L.page[3])
 
-    def set_page(self, page_rgb: np.ndarray) -> None:
+    # ---- tờ giấy
+    def sheet(self, seed: int, label: np.ndarray | None = None) -> np.ndarray:
+        """Tờ giấy mới (vân giấy riêng theo seed) + lỗ + bóng lò xo + nhãn in (ink: HxWx3 hệ số nhân, cỡ dải nhãn)."""
+        rgb = paper_texture(self.w, self.h, self.paper_rgb, seed)
+        rgb *= (1 - 0.35 * self.wire_sh)
+        rgb = rgb * (1 - self.holes) + np.array([58, 50, 44], np.float32) * self.holes
+        if label is not None:
+            lx, ly = self.label_off
+            lh, lw = label.shape[:2]
+            rgb[ly:ly + lh, lx:lx + lw] *= label
+        return rgb.astype(np.float32)
+
+    def page_view(self, sheet: np.ndarray, page_shape=None) -> np.ndarray:
+        """Vùng tranh trên tờ (view — sửa vào đây là sửa tờ)."""
+        ox, oy = self.page_off
+        pw, ph = (page_shape[1], page_shape[0]) if page_shape is not None else self.page_size
+        return sheet[oy:oy + ph, ox:ox + pw]
+
+    def set_page(self, sheet: np.ndarray, page_rgb: np.ndarray) -> None:
         ox, oy = self.page_off
         ph, pw = page_rgb.shape[:2]
-        self.rgb[oy:oy + ph, ox:ox + pw] = page_rgb
+        sheet[oy:oy + ph, ox:ox + pw] = page_rgb
 
-    def composite(self, frame: np.ndarray, dx: float = 0.0) -> None:
-        """Ghép lên frame (float32, sửa tại chỗ) với độ lệch ngang dx (px)."""
+    # ---- ghép
+    def _region(self, frame):
         H, Wf = frame.shape[:2]
-        x0 = self.x0 + int(round(dx))
-        y0 = self.y0
-        fx0, fy0 = max(0, x0), max(0, y0)
-        fx1, fy1 = min(Wf, x0 + self.w), min(H, y0 + self.h)
-        if fx1 <= fx0 or fy1 <= fy0:
-            return
-        sx0, sy0 = fx0 - x0, fy0 - y0
-        sl = (slice(sy0, sy0 + fy1 - fy0), slice(sx0, sx0 + fx1 - fx0))
-        reg = frame[fy0:fy1, fx0:fx1]
+        fx0, fy0 = max(0, self.x0), max(0, self.y0)
+        fx1, fy1 = min(Wf, self.x0 + self.w), min(H, self.y0 + self.h)
+        sl = (slice(fy0 - self.y0, fy1 - self.y0), slice(fx0 - self.x0, fx1 - self.x0))
+        return frame[fy0:fy1, fx0:fx1], sl
+
+    def composite(self, frame: np.ndarray, sheet: np.ndarray, wires: bool = True) -> None:
+        """Bàn → bóng → các tờ dưới → tờ trên cùng → lò xo (frame float32, sửa tại chỗ)."""
+        reg, sl = self._region(frame)
         reg *= 1 - self.shadow[sl]
-        a = self.alpha[sl]
-        reg[:] = reg * (1 - a) + self.rgb[sl] * a
+        a = self.back_a[sl]
+        reg[:] = reg * (1 - a) + self.back_rgb[sl] * a
+        a = self.a_sheet[sl]
+        reg[:] = reg * (1 - a) + sheet[sl] * a
+        if wires:
+            self.wires(frame)
+
+    def wires(self, frame: np.ndarray) -> None:
+        reg, sl = self._region(frame)
+        a = self.wire_a[sl]
+        reg[:] = reg * (1 - a) + self.wire_rgb[sl] * a
+
+    def flip(self, frame: np.ndarray, new_sheet: np.ndarray, old_sheet: np.ndarray, u: float) -> None:
+        """Khung lật trang (u 0→1): tờ cũ gập lên quanh gáy lò xo (co theo cos θ, sáng/tối theo góc, đổ bóng lên tờ mới),
+        qua 90° thì thấy mặt sau giấy lật ngược lên phía trên rồi mờ đi. Sổ (đế, khổ, vị trí) không đổi."""
+        u = min(1.0, max(0.0, u))
+        th = math.pi * (u * u * (3 - 2 * u))
+        H, Wf = frame.shape[:2]
+        self.composite(frame, new_sheet, wires=False)
+        k = math.cos(th)
+        sx = 1 + 0.05 * math.sin(th)
+        cx = self.x0 + self.w / 2
+        yh = self.y0 + self.hinge
+        if abs(k) < 0.02:
+            k = 0.02 if k >= 0 else -0.02
+        M = np.float32([[sx, 0, self.x0 * sx + cx * (1 - sx)], [0, k, (self.y0 - yh) * k + yh]])
+        a = cv2.warpAffine(self.a_sheet[..., 0], M, (Wf, H), flags=cv2.INTER_LINEAR)[..., None]
+        # bóng tờ đang lật đổ lên tờ mới
+        sk = math.sin(th)
+        if k > 0:
+            sh = cv2.GaussianBlur(a[..., 0], (0, 0), (4 + 16 * sk) * self.f)
+            Ms = np.float32([[1, 0, 10 * sk * self.f], [0, 1, 26 * sk * self.f]])
+            sh = cv2.warpAffine(sh, Ms, (Wf, H))[..., None]
+            frame *= 1 - 0.45 * sk * sh
+            src = old_sheet
+            shade = 0.78 + 0.22 * k
+            img = cv2.warpAffine(src, M, (Wf, H), flags=cv2.INTER_LINEAR) * shade
+            frame[:] = frame * (1 - a) + img * a
+            self.wires(frame)
+        else:
+            self.wires(frame)
+            if not hasattr(self, "_back_tex"):
+                self._back_tex = paper_texture(self.w, self.h, self.paper_rgb, 7)
+            back = self._back_tex * (0.86 + 0.1 * (-k))
+            img = cv2.warpAffine(back, M, (Wf, H), flags=cv2.INTER_LINEAR)
+            fade = min(1.0, (1 - u) / 0.25)        # 25% cuối: mặt sau mờ dần (đã lật qua gáy)
+            a = a * fade
+            frame[:] = frame * (1 - a) + img * a
 
 
 # ------------------------------------------------------------------ bút dạ

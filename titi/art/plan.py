@@ -17,11 +17,17 @@ import numpy as np
 from ..util import read_json, write_json
 
 PLAN_VERSION = 1
-REF_PAGE_H_PX = 860          # chiều cao trang ở khung 1080p ngang (scene.layout) — quy đổi bề ngang bút sang đơn vị trang
+# vùng tranh trên khổ giấy cố định ở khung 1080p ngang (scene.layout): tranh vuông / 4:5 vừa khít trong PIC_W × PIC_H
+PIC_W, PIC_H = 732, 788
 
 
-def marker_units(H: int, A: dict) -> float:
-    return float(A["color"]["marker_px_1080"]) / (REF_PAGE_H_PX / H)
+def ref_scale(W: int, H: int) -> float:
+    """px (1080p ngang) / đơn vị trang."""
+    return min(PIC_W / W, PIC_H / H)
+
+
+def marker_units(H: int, A: dict, W: int = 1000) -> float:
+    return float(A["color"]["marker_px_1080"]) / ref_scale(W, H)
 
 
 # ---------------------------------------------------------------- số trang, chia khung
@@ -98,7 +104,7 @@ def _nn(items: list[dict], start: np.ndarray) -> list[dict]:
 
 def build_plan(page, A: dict) -> dict:
     rng = random.Random(page.seed * 13 + 5)
-    mw = marker_units(page.H, A)
+    mw = marker_units(page.H, A, page.W)
     sp = mw * float(A["color"]["row_overlap"])
     f = page.filled
     by_col: dict[int, list[dict]] = {}
@@ -142,7 +148,7 @@ def build_plan(page, A: dict) -> dict:
             continue
         p = (float(x + sl[1].start), float(y + sl[0].start))
         if all(math.hypot(p[0] - d["x"], p[1] - d["y"]) > 90 for d in dots) and len(dots) < int(A["color"]["highlight_dots"]):
-            dots.append({"x": round(p[0], 1), "y": round(p[1], 1), "rad": round(min(5.5, dt[y, x] * 0.35), 1), "r": r})
+            dots.append({"x": round(p[0], 1), "y": round(p[1], 1), "rad": round(float(min(5.5, dt[y, x] * 0.35)), 1), "r": r})
     for r in sorted(range(1, page.N + 1), key=lambda r: -page.area[r])[:40]:
         sl = page.bbox[r]
         if sl is None:
