@@ -136,17 +136,8 @@ visual:                       # titi visual — tranh tô màu (titi/art, thông
   hyperframes_browser: ""     # Chrome cho HyperFrames (chỉ còn dùng cho thumbnail)
   hf_fast_capture: false      # drawElement của HyperFrames (thumbnail)
 
-thumb:                        # titi thumb — ảnh nền thumbnail từ thumbnail_scene của R3 (docs/VISUAL.md §Thumbnail)
-  workflow: config/comfy_workflow_zimage.json      # Z-Image Turbo Q5 GGUF + Qwen3-4B (lumina2) + ae VAE, 8 bước, CFG 1
-  cfg: 1.0                    # Turbo chưng cất cho CFG 1 (negative không tác dụng; > 1 chậm gấp đôi)
-  base_pixels: 1327104        # cỡ sinh gốc tối đa ~1536×864 (thumbnail 1344×768 sinh thẳng đúng cỡ)
-  mult: 16
-  fallback_workflow: config/comfy_workflow_realvis.json   # Z-Image / ComfyUI-GGUF lỗi → RealVisXL V5 Lightning (5 bước)
-  fallback_cfg: 1.5           # > 1 thì negative (config/vn_guard.yaml → negative) mới có tác dụng
-  fallback_base_pixels: 1048576
-  fallback_mult: 64
-  size: [1344, 768]
-  negative_extra: ""          # thêm vào negative chung (vn_guard.yaml)
+# thumb: chuyển sang config/thumb.yaml (docs/THUMB.md)
+
 gpu_lock_wait_s: 7200         # việc GPU (giọng/ảnh/âm) chờ nhau tối đa chừng này
 
 comfy:                        # ComfyUI trên máy: thumbnail + titi sfx gen. Workflow API-format, chỗ thay %PROMPT% %NEG% "%SEED%" "%W%" "%H%" "%GW%" "%GH%" "%CFG%"
