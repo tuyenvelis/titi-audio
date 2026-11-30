@@ -539,6 +539,22 @@ def narrator_gender(st: Story) -> str:
     return str((nar or {}).get("gender") or "") if isinstance(nar, dict) else ""
 
 
+def story_lexicon(cfg: Config, st: Story) -> dict[str, str]:
+    """Từ điển phát âm của truyện: config/lexicon.yaml < config/adapt_lexicon.yaml < adapt/localization.json["lexicon"]
+    (bảng Việt hóa quyết cách đọc từ ngoại lai riêng từng truyện, vd router → rau tơ)."""
+    from .util import ROOT
+    lex = {str(k): str(v) for k, v in (cfg.lexicon or {}).items()}
+    extra = ROOT / "config" / "adapt_lexicon.yaml"
+    if extra.exists():
+        import yaml
+        data = yaml.safe_load(extra.read_text(encoding="utf-8")) or {}
+        lex.update({str(k): str(v) for k, v in (data.get("lexicon", data) or {}).items() if isinstance(v, (str, int, float))})
+    loc = read_json(st.p("adapt", "localization.json"), default={}) or {}
+    if isinstance(loc, dict) and isinstance(loc.get("lexicon"), dict):
+        lex.update({str(k): str(v) for k, v in loc["lexicon"].items() if str(v).strip()})
+    return lex
+
+
 def synth(cfg: Config, st: Story, *, only_flagged: bool = False) -> dict:
     st.require("voice")
     T = cfg.pipeline["tts"]
@@ -548,7 +564,7 @@ def synth(cfg: Config, st: Story, *, only_flagged: bool = False) -> dict:
     vm = VoiceMap(cfg, st.bible(), sc.events, narrator_gender=narrator_gender(st))
     if vm.narrator_raw is not cfg.voices["narrator"]:
         log(f"  người kể là nam → giọng dẫn {slot_spec(vm.narrator_raw)['voices'][0]}")
-    lex = {str(k): str(v) for k, v in (cfg.lexicon or {}).items()}
+    lex = story_lexicon(cfg, st)
     d = st.p("voice", "lines")
     d.mkdir(parents=True, exist_ok=True)
     prev = {x["hash"]: x for x in read_json(st.p("voice", "lines.json"), default={"lines": []})["lines"]}

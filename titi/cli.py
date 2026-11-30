@@ -138,9 +138,15 @@ def cmd_approve(cfg, a):
     force = a.force or None
     if force is not None and not str(force).strip():
         raise TitiError('--force cần lý do: --force "lý do"')
-    ans = input(f"Duyệt {a.gate} cho {st.id}. Gõ lại số truyện ({st.ref}) để xác nhận: ").strip().lower()
+    what = "bảng Việt hóa" if a.gate == "plan" else a.gate
+    ans = input(f"Duyệt {what} cho {st.id}. Gõ lại số truyện ({st.ref}) để xác nhận: ").strip().lower()
     if ans not in (st.ref.lower(), str(st.index)) or (st.practice and ans != st.ref.lower()):
         raise TitiError("Số truyện không khớp — chưa duyệt.")
+    if a.gate == "plan":   # bảng Việt hóa có dòng "cần duyệt" (plan_gate) → duyệt gắn mã băm localization.json
+        from .adapt import gates
+        gates.approve_plan(st, a.note or "")
+        log(f"✔ đã duyệt bảng Việt hóa cho {st.id} — chạy tiếp `titi remake {st.ref}`")
+        return
     approve_gate(cfg, st, a.gate, note=a.note or "", force=force)
 
 
@@ -577,7 +583,7 @@ def main(argv=None):
     s = sp.add_parser("remake", help="chuyển thể (titi/adapt): cổng máy G0 → G1 → G2; chạy lại đi tiếp theo mã băm"); s.add_argument("id"); s.add_argument("--upto", choices=["G0", "G1", "G2"], default="G2"); s.add_argument("--scope", help="0..1 (vd. 0.68) hoặc ep1/ep2 — chỉ chuyển thể một phần"); s.add_argument("--practice", action="store_true", help="đánh dấu truyện bài tập"); s.add_argument("--from", dest="from_step", choices=["auto", "bible", "write", "qa"], default="auto", help="(remake cũ, khi chưa có titi/adapt)"); s.set_defaults(fn=cmd_remake)
     s = sp.add_parser("lint", help="kiểm tra kịch bản (không gọi LLM)"); s.add_argument("id"); s.set_defaults(fn=cmd_lint)
     s = sp.add_parser("kinship", help="cây gia phả + bảng xưng hô (bible.family) → family.md"); s.add_argument("id"); s.set_defaults(fn=cmd_kinship)
-    s = sp.add_parser("approve", help="duyệt (1: kịch bản + chữ đóng băng, 2: thành phẩm) — chỉ ở terminal, gõ lại số truyện"); s.add_argument("id"); s.add_argument("gate", choices=["1", "2"]); s.add_argument("--note"); s.add_argument("--force", metavar="LÝ_DO", default=None, help="DUYỆT 2: chấp nhận QA kỹ thuật chưa đạt (ghi lý do); không bỏ qua được cổng nội dung"); s.set_defaults(fn=cmd_approve)
+    s = sp.add_parser("approve", help="duyệt (plan: bảng Việt hóa có dòng cần duyệt, 1: kịch bản + chữ đóng băng, 2: thành phẩm) — chỉ ở terminal, gõ lại số truyện"); s.add_argument("id"); s.add_argument("gate", choices=["plan", "1", "2"]); s.add_argument("--note"); s.add_argument("--force", metavar="LÝ_DO", default=None, help="DUYỆT 2: chấp nhận QA kỹ thuật chưa đạt (ghi lý do); không bỏ qua được cổng nội dung"); s.set_defaults(fn=cmd_approve)
     s = sp.add_parser("proof", help="đóng gói bằng chứng (băm SHA-256) vào stories/<id>/proof và commit riêng"); s.add_argument("id"); s.add_argument("--no-commit", action="store_true"); s.set_defaults(fn=cmd_proof)
     s = sp.add_parser("voice", help="đọc giọng từng câu (VieNeu)"); s.add_argument("id"); s.add_argument("--flagged", action="store_true", help="chỉ đọc lại câu nghi lỗi"); s.set_defaults(fn=cmd_voice)
     s = sp.add_parser("audio", help="dựng timeline + trộn âm"); s.add_argument("id"); s.set_defaults(fn=cmd_audio)
