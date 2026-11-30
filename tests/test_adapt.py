@@ -67,6 +67,25 @@ class Names(unittest.TestCase):
             tf.add(full)
 
 
+class Address(unittest.TestCase):
+    def test_code_picks_symmetric_pair_by_age(self):
+        from itertools import product
+
+        from titi.adapt.localize import PAIR_OK, _age_first, address_problems
+        from titi.kinship import Family
+        fam = {"vung": "nam", "persons": [{"key": "Quân", "ho_ten": "Phạm Minh Quân", "gioi": "nam", "tuoi": 30},
+                                          {"key": "ông_Hải", "ho_ten": "Lê Văn Hải", "gioi": "nam", "tuoi": 54}],
+               "ties": [{"a": "Quân", "b": "ông_Hải", "quan_he": ["cấp_dưới"]}]}
+        F = Family.from_bible({"family": fam, "characters": []})
+        cx = _age_first(F, "Quân", "ông_Hải", list(F.address("Quân", "ông_Hải")["calls"]))
+        cy = _age_first(F, "ông_Hải", "Quân", list(F.address("ông_Hải", "Quân")["calls"]))
+        pick = next(p for p in product(cx, cy) if p in PAIR_OK)
+        self.assertEqual(pick, ("chú", "cháu"))
+        bad = [{"a": "Quân", "b": "ông_Hải", "a_goi_b": "anh", "a_xung": "tôi"},
+               {"a": "ông_Hải", "b": "Quân", "a_goi_b": "cháu", "a_xung": "tôi"}]
+        self.assertTrue(address_problems(bad))
+
+
 class Passes(unittest.TestCase):
     def test_plan_covers_lines_and_marks_scene_starts(self):
         sents = [{"n": i, "zh": "字" * 120} for i in range(1, 41)]

@@ -104,6 +104,9 @@ def g0_verdict(ctx: Ctx, loc: dict) -> dict:
     KR = (ctx.cfg.pipeline.get("rules") or {}).get("kinship") or {}
     for m in fam.check(KR, [p["key"] for p in loc["persons"]]) + fam.check_ties([p["key"] for p in loc["persons"]]):
         F.append({"check": "gia_phả", "severity": "chặn", "msg": m, "line": 0})
+    from .localize import address_problems
+    for m in address_problems(loc.get("address") or []):
+        F.append({"check": "xưng_hô", "severity": "chặn", "msg": m, "line": 0})
     full_ban, given_ban, sur_ban = banned_names()
     for p in loc["persons"]:
         if p["name"] in full_ban or p["given"] in given_ban or p["surname"] in sur_ban:

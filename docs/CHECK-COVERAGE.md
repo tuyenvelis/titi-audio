@@ -40,6 +40,7 @@ Trả lời trung thực câu hỏi "loại lỗi nào được bắt, bằng g�
 | Số năm mâu thuẫn | LLM trích cụm + chủ đề + khoảng; code thấy cùng chủ đề hai khoảng khác → S2 | `g2.py:times` | 🟡 (code quyết) | chặn | 16 |
 | "Đêm này" nhập nhằng | LLM gắn `ambiguous`; code chỉ kiểm trích | `g2.py:times` | 🟡 | chặn (S2) | 17 |
 | Xưng hô lệch tuổi (ngoài gia đình) | quan hệ (tập đóng) + tuổi → bảng xưng hô; lint thoại theo @người_nghe | `lint.py:address_check` | 🟢 | chặn | 18 |
+| Xưng hô một cặp không đối xứng (A gọi B "anh", B gọi A "cháu") / xưng lệch với cách người kia gọi | code chọn cặp hai chiều trong tập hợp lệ (anh↔em, chú↔cháu…), ưu tiên theo tuổi; kiểm lại bảng | `localize.py:address_problems` (G0) | 🟢 | chặn | 47 |
 | Gia phả sai tuổi / cấu trúc | `Family.check` (tuổi bố mẹ–con, họ, thứ, tổ tiên vòng…) | `kinship.py:Family.check` qua `lint.py:kin_check`; G0 `localize.py:build` | 🟢 | cần duyệt (G0) + chặn (G2) | 31 |
 | Thủ tục pháp lý sai | cơ chế khóa trong `vn_context.yaml` (cần duyệt nếu mới/chưa xác minh) + kiểm mềm `thủ_tục_vn` | `localize.py:build`, `g2.py:soft_checks` | 🟡 | chặn nếu S1/S2 và trích đúng | 19 |
 | Vòng lặp đóng muộn / câu trả lời sai chỗ | lint: chỉ CẢNH BÁO khi treo > `loop_close_within_min` (S4); vị trí câu trả lời: kiểm mềm `vòng_lặp` | `lint.py:lint`, `g2.py:soft_checks` | 🟡 | ghi chú (lint) / chặn nếu LLM S1/S2 | 20 |
@@ -125,12 +126,13 @@ lời đó nên câu trích không còn khớp → code phải hạ S4/bỏ (ki�
 | 41_cuu_nguy_tu_troi | cứu nguy từ trên trời (không tên) | nhân_quả | mềm (LLM mock) | soft_checks | đạt (ống dẫn) |
 | 42_beat_sai_canh | [BEAT] sai cảnh | lint:cú_pháp | cứng | g1_hard | đạt |
 | 43_sua_so_tien_mot_chu | sửa số tiền 1 chữ không khai | làm_sạch | cứng | check_chunk | đạt (đã sửa 01/12) |
+| 47_xung_ho_khong_doi_xung | anh ↔ cháu trong bảng Việt hóa | xưng_hô | cứng | address_problems (G0) | đạt |
 
 "đạt (ống dẫn)": chỉ chứng minh code giữ phát hiện khi trích đúng và hạ S4/bỏ khi trích bịa — KHÔNG chứng minh LLM thật sẽ thấy lỗi.
 
 ## 3. Tóm tắt
 
-🟢 33 loại cứng + 🟡 16 mềm + 🔴 4 chưa có (53 dòng ở bảng 1; 46 phản ví dụ: 45 đạt, 1 lỗ hổng đã biết — 10b).
+🟢 34 loại cứng + 🟡 16 mềm + 🔴 4 chưa có (54 dòng ở bảng 1; 47 phản ví dụ: 46 đạt, 1 lỗ hổng đã biết — 10b).
 
 ## 4. Lỗ hổng và lỗi kiểm đã biết
 

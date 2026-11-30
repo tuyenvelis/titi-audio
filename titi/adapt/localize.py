@@ -262,21 +262,27 @@ def build(ctx: Ctx, al: dict, smap: dict, sents: list[dict], d: dict, pairs: Cou
     fam["ties"] = [{"a": pk[t["a"]], "b": pk[t["b"]], "quan_he": [_norm_kind(q) for q in t.get("quan_he") or ["lạ"]]} for t in raw_ties]
     F = Family.from_bible({"family": fam, "characters": []})
     address = []
-    for t, ft in zip(raw_ties, fam["ties"]):     # một cặp một cách: đề xuất của LLM nếu nằm trong tập code cho phép, không thì mặc định
-        a, b = ft["a"], ft["b"]
-        for x, y, gk, xk in ((a, b, "a_goi_b", "a_xung"), (b, a, "b_goi_a", "b_xung")):
-            r = F.address(x, y)
-            if not r:
-                continue
-            calls, me = list(r["calls"]), list(r["self"])
-            want_c, want_s = nfc(str(t.get(gk) or "")).strip().lower(), nfc(str(t.get(xk) or "")).strip().lower()
-            ac, am = _age_terms(F, x, y)        # theo tuổi đứng trước: 29 gọi 52 là "chú" chứ không "anh"
-            calls = sorted(calls, key=lambda w: (w not in ac, calls.index(w)))
-            me = sorted(me, key=lambda w: (w not in am, me.index(w)))
-            c = want_c if want_c in calls else _pref(calls, r["kinds"], call=True)
-            s = want_s if want_s in me else _pref(me, r["kinds"], call=False)
+    for t, ft in zip(raw_ties, fam["ties"]):     # một cặp một cách, ĐỐI XỨNG: code chọn cặp (x gọi y, y gọi x) hợp lệ, ưu tiên theo tuổi
+        x, y = ft["a"], ft["b"]
+        rx, ry = F.address(x, y), F.address(y, x)
+        if not rx or not ry:
+            continue
+        cx = _age_first(F, x, y, list(rx["calls"]))
+        cy = _age_first(F, y, x, list(ry["calls"]))
+        want = (nfc(str(t.get("a_goi_b") or "")).strip().lower(), nfc(str(t.get("b_goi_a") or "")).strip().lower())
+        cands = [(p, q) for p in cx for q in cy if (p, q) in PAIR_OK]
+        pick = want if want in cands else (cands[0] if cands else None)
+        if pick is None:
+            review.append({"kind": "xưng_hô", "msg": f"{x}–{y}: không có cặp xưng hô đối xứng trong tập hợp lệ ({cx} / {cy})", "src_lines": []})
+            pick = (cx[0] if cx else "", cy[0] if cy else "")
+        for (u, v, r, c, q, gk, xk) in ((x, y, rx, pick[0], pick[1], "a_goi_b", "a_xung"), (y, x, ry, pick[1], pick[0], "b_goi_a", "b_xung")):
+            me = list(r["self"])
+            if "tôi" in me and set(r["kinds"]) & {"đối_đầu", "lạ"}:
+                s = "tôi"                       # đối đầu / người lạ: xưng "tôi"
+            else:                               # còn lại: xưng = điều người kia gọi mình (anh↔em, chú↔cháu)
+                s = q if q in me else ("tôi" if "tôi" in me else (me[0] if me else ""))
             ft[gk], ft[xk] = c, s
-            address.append({"a": x, "b": y, "kinds": r["kinds"], "a_goi_b": c, "a_xung": s, "narr": r.get("narr") or []})
+            address.append({"a": u, "b": v, "kinds": r["kinds"], "a_goi_b": c, "a_xung": s, "narr": r.get("narr") or []})
     # cặp có thoại thiếu khai → cần duyệt (code không tự đoán quan hệ)
     for (x, y), n in pairs.items():
         kx, ky = pk.get(x), pk.get(y)
@@ -380,6 +386,34 @@ def build(ctx: Ctx, al: dict, smap: dict, sents: list[dict], d: dict, pairs: Cou
            "orgs": orgs, "terms": terms, "lexicon": lex, "scene_codes": {str(k): v for k, v in sorted(scene_codes.items())},
            "estimate": est, "episodes": eps, "needs_review": review}
     return loc
+
+
+# Cặp gọi nhau hợp lệ (X gọi Y, Y gọi X) — xưng hô ngoài gia đình phải ĐỐI XỨNG (anh↔em, chú↔cháu…).
+PAIR_OK = {("anh", "em"), ("em", "anh"), ("chị", "em"), ("em", "chị"), ("chú", "cháu"), ("cháu", "chú"), ("bác", "cháu"),
+           ("cháu", "bác"), ("cô", "cháu"), ("cháu", "cô"), ("ông", "cháu"), ("cháu", "ông"), ("bà", "cháu"), ("cháu", "bà"),
+           ("cô", "em"), ("em", "cô"), ("anh", "anh"), ("chị", "chị"), ("anh", "chị"), ("chị", "anh"), ("anh", "cô"), ("cô", "anh"),
+           ("ông", "ông"), ("bà", "bà"), ("ông", "bà"), ("bà", "ông"), ("anh", "cậu"), ("cậu", "anh"), ("em", "em")}
+
+
+def _age_first(F, x: str, y: str, calls: list[str]) -> list[str]:
+    ac, _ = _age_terms(F, x, y)        # theo tuổi đứng trước: 29 gọi 52 là "chú", không "anh"
+    return sorted(calls, key=lambda w: (w not in ac, calls.index(w)))
+
+
+def address_problems(address: list[dict]) -> list[str]:
+    """Kiểm cứng G0: mỗi cặp hai chiều phải là cặp gọi nhau hợp lệ; X xưng = điều Y gọi X (hoặc "tôi")."""
+    by = {(r["a"], r["b"]): r for r in address}
+    out = []
+    for (a, b), r in by.items():
+        o = by.get((b, a))
+        if not o or a > b:
+            continue
+        if (r["a_goi_b"], o["a_goi_b"]) not in PAIR_OK:
+            out.append(f"{a} gọi {b} \"{r['a_goi_b']}\" nhưng {b} gọi {a} \"{o['a_goi_b']}\" — xưng hô không đối xứng")
+        for u, v, x, y in ((a, b, r, o), (b, a, o, r)):
+            if x["a_xung"] not in (y["a_goi_b"], "tôi"):
+                out.append(f"{u} xưng \"{x['a_xung']}\" với {v} nhưng {v} gọi {u} là \"{y['a_goi_b']}\"")
+    return out
 
 
 def _pref(opts: list[str], kinds: list[str], call: bool) -> str:

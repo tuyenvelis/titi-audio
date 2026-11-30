@@ -170,7 +170,12 @@ def run_entities(inp, ctx):
     return [{"check": "cần_xác_nhận", "severity": "cần_duyệt", "msg": f"{e['canon']}: {f}"} for e in ents for f in e["flags"]]
 
 
-RUNNERS = {"g1": run_g1, "g2": run_g2, "soft": run_soft, "act": run_act, "judge": run_judge, "faithful": run_faithful,
+def run_address(inp, ctx):
+    from titi.adapt.localize import address_problems
+    return [{"check": "xưng_hô", "severity": "chặn", "msg": m} for m in address_problems(inp["address"])]
+
+
+RUNNERS = {"address": run_address, "g1": run_g1, "g2": run_g2, "soft": run_soft, "act": run_act, "judge": run_judge, "faithful": run_faithful,
            "settle": run_settle, "clean": run_clean, "entities": run_entities}
 
 

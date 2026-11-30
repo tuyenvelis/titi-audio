@@ -1,0 +1,16 @@
+{
+  "id": "47_xung_ho_khong_doi_xung",
+  "error_type": "xưng hô cặp không đối xứng (anh ↔ cháu)",
+  "description": "Bảng Việt hóa: Minh Quân (30) gọi giám đốc Văn Hải (54) là \"anh\", ông Hải gọi lại \"cháu\" — một cặp hai cách gọi lệch nhau. Code phải chặn ở G0; bản đúng: chú ↔ cháu.",
+  "expected_check": "xưng_hô",
+  "mode": "cứng",
+  "runner": "address",
+  "input": {"address": [
+    {"a": "Quân", "b": "ông_Hải", "kinds": ["cấp_dưới"], "a_goi_b": "anh", "a_xung": "tôi"},
+    {"a": "ông_Hải", "b": "Quân", "kinds": ["cấp_trên"], "a_goi_b": "cháu", "a_xung": "tôi"}
+  ]},
+  "input_ok": {"address": [
+    {"a": "Quân", "b": "ông_Hải", "kinds": ["cấp_dưới"], "a_goi_b": "chú", "a_xung": "cháu"},
+    {"a": "ông_Hải", "b": "Quân", "kinds": ["cấp_trên"], "a_goi_b": "cháu", "a_xung": "chú"}
+  ]}
+}
