@@ -33,7 +33,7 @@ Commit này là ảnh chụp "WIP: trạng thái trước khi review" — có ph
 new · scout · go · discover · ingest · remake · lint · kinship · approve (plan|1|2) · proof · voice · audio · visual · shorts ·
 seo · hook · thumb · qa · run · status · tts-calibrate · voices (list|preview|clone|test) · sfx (status|import|fetch|gen|review|…) ·
 doctor · iq (keywords|rivals|track|audit|daily) · style (bench|genres|pick) · art (gallery|preview).
-Công cụ rời: `python -m titi.thumb_bench`, `python -m titi.brand.mascot`, `tools/sfx_listen.py`, `tools/yt/`.
+Công cụ rời: `python -m titi.brand.mascot` (đo benchmark/thumbnail: legacy/style/), `tools/sfx_listen.py`, `tools/yt/`.
 
 ## 3. Cấu hình quan trọng
 - `config/pipeline.yaml` (+ `pipeline.local.yaml` theo máy, không commit): `llm` (claude_code, model, timeout_s, retries, fallback,

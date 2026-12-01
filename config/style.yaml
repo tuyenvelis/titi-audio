@@ -1,39 +1,5 @@
-# titi style — benchmark phong cách truyện thắng + gói thể loại (docs/STYLE.md).
-# Mọi ngưỡng lint/kiểm về sau ĐỌC từ data/style/benchmark.json → thresholds (sinh từ phân phối), không viết cứng ở đây.
-
-bench:
-  target_videos: 20
-  max_per_channel: 3            # trải nhiều kênh
-  per_genre: 4                  # mỗi thể loại ưu tiên N video; thiếu thì lấp bằng video vượt trội nhất còn lại
-  outlier_x: 2.0                # lượt xem ≥ N × trung vị video của chính kênh đó
-  min_age_days: 3               # video quá mới chưa đủ lượt xem để so
-  min_duration_s: 1800          # "truyện full dài": ≥ 30 phút
-  max_duration_s: 12600         # ≤ 3,5 giờ (dài hơn thường là tuyển tập nhiều truyện)
-  story_words: [truyện, audio, đọc truyện, kể chuyện, full, trọn bộ]
-  exclude_words: [phim, hoạt hình, vietsub, review, manhwa, truyện ma, tiktok, gaixinh, "#shorts", tập 1, tuyển tập]
-  # tìm thêm (search.list = 100 đơn vị) chỉ cho thể loại còn thiếu ứng viên sau khi dùng dữ liệu titi iq
-  search_max_calls: 5
-  search_queries:
-    trong_sinh: "truyện audio trọng sinh"
-    me_chong_nang_dau: "truyện audio mẹ chồng nàng dâu"
-    hao_mon: "truyện audio hào môn"
-    thien_kim_that_gia: "truyện audio thiên kim thật giả"
-    cong_so_bao_thu: "truyện audio công sở báo thù"
-  channel_sample: 50            # video gần nhất của kênh mới (playlist uploads) để tính trung vị kênh
-  quota_budget: 2000            # đơn vị YouTube Data API cho cả việc dựng benchmark (sổ data/iq/quota.json, by.style)
-  llm_budget: 60                # tối đa số lượt gọi LLM cho một lần `titi style bench` + `titi style genres`
-  model_main: sonnet            # phân tích mở đầu/hook (titi.llm, claude -p)
-  model_cheap: haiku            # gắn nhãn câu (câu treo, thoại/dẫn, mốc cấu trúc)
-  # đo
-  sentence_gap_s: 1.2           # tách câu: dấu . ? ! … hoặc khoảng lặng ≥ N giây giữa hai từ
-  sentence_max_syl: 60          # câu ASR không dấu kéo quá dài → cắt ở khoảng lặng lớn nhất
-  opening_window_s: 600         # gửi LLM 10 phút đầu để tìm mốc xung đột + phân tích hook
-  opening_s: 120                # đếm tên riêng/thuật ngữ trong 2 phút đầu truyện …
-  opening_syl: 300              # … và trong 300 âm tiết đầu truyện
-  hook_s: 90                    # cửa sổ hook (60–90 s đầu truyện)
-  dialogue_windows: [0.25, 0.5, 0.75]   # 3 cửa sổ mẫu (vị trí tương đối trong truyện) để gắn nhãn thoại/dẫn
-  dialogue_window_n: 40         # câu mỗi cửa sổ
-  flag_required_share: 0.6      # cờ hook có ở ≥ 60 % video thắng → "bắt buộc" trong thresholds
+# Gói thể loại: motif của truyện → config/genres/<gói>.md (titi/adapt/genre.py). Phần đo benchmark (titi style) đã cất ở legacy/style/.
+# Ngưỡng nhịp kể đọc từ data/style/benchmark.json → thresholds (dữ liệu đã đo).
 
 genres:
   trong_sinh:
@@ -85,10 +51,3 @@ motif_keywords:              # dự phòng: chuỗi con (bỏ dấu) → gói; x
 
 # >>> genre_keywords (titi style genres tự ghi — đừng sửa tay trong khối này)
 # từ khóa thể loại người nghe hay gặp trong tiêu đề video vượt trội (n tiêu đề: trong_sinh 19, me_chong_nang_dau 37, hao_mon 37, thien_kim_that_gia 16, cong_so_bao_thu 17; 2026-12-01)
-genre_keywords:
-  trong_sinh: [trọng sinh, trùng sinh, kiếp trước, kiếp này]
-  me_chong_nang_dau: [ly hôn, nhà chồng, tiểu tam, chị dâu, ngoại tình, mẹ chồng, con dâu, em chồng, bố chồng, nàng dâu, sính lễ, hủy cưới]
-  hao_mon: [hào môn, tổng tài, gia tộc, thiếu gia, chủ tịch, nghìn tỷ, giả nghèo, thái tử gia, ông trùm, thẻ đen, sát thủ, xuyên thành]
-  thien_kim_that_gia: [thiên kim, bị tráo, giới ngầm, cá mặn, hào môn]
-  cong_so_bao_thu: [sếp, thực tập sinh, công ty, đồng nghiệp, cướp công, nghỉ việc, tăng ca, khách hàng, dự án]
-# <<< genre_keywords

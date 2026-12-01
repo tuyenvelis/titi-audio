@@ -178,11 +178,6 @@ def cmd_iq(cfg, a):
     iq_main(cfg, a)
 
 
-def cmd_style(cfg, a):
-    from .style.cli import main as style_main
-    style_main(cfg, a)
-
-
 def cmd_hook(cfg, a):
     from . import resilience
     from .hooks import propose
@@ -630,10 +625,6 @@ def main(argv=None):
     s.add_argument("action", choices=["keywords", "rivals", "track", "audit", "daily"]); s.add_argument("args", nargs="*")
     s.add_argument("--limit", type=int, help="rivals/daily: chỉ N kênh đầu danh sách"); s.add_argument("--video", help="track: gắn video id cho truyện")
     s.add_argument("--offline", action="store_true", help="keywords: chỉ dùng cache gợi ý, không gọi mạng"); s.set_defaults(fn=cmd_iq)
-    s = sp.add_parser("style", help="benchmark phong cách: bench (data/style/benchmark.json) | genres (config/genres/*.md) | pick <motif…> (docs/STYLE.md)")
-    s.add_argument("action", choices=["bench", "genres", "pick"]); s.add_argument("args", nargs="*")
-    s.add_argument("--reselect", action="store_true", help="bench: chọn lại danh sách video"); s.add_argument("--select-only", action="store_true", help="bench: chỉ chọn video + lấy phụ đề, không gọi LLM"); s.add_argument("--reanalyze", action="store_true", help="bench: gọi LLM lại cho video có cách tách câu đã đổi (mặc định dùng cache data/style/subs/*.analysis.json)")
-    s.add_argument("--workers", type=int, default=3, help="bench: số video phân tích song song"); s.set_defaults(fn=cmd_style)
     try:   # lệnh `titi art …` của bộ dựng tranh tô màu (titi/art, đang xây) — chưa có thì bỏ qua
         from .art import cli as art_cli
         art_cli.register(sp)

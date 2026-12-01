@@ -1,6 +1,6 @@
 # Thumbnail — mẫu cố định của kênh (`titi hook N` → `titi seo N` → `titi thumb N`)
 
-Code: `titi/hooks.py` (câu móc), `titi/thumb.py` (dàn trang + kiểm), `titi/thumb_bench.py` (đo thumbnail video thắng) · cấu hình:
+Code: `titi/hooks.py` (câu móc), `titi/thumb.py` (dàn trang + kiểm), `legacy/style/thumb_bench.py` (đã cất: đo thumbnail video thắng) · cấu hình:
 `config/thumb.yaml` · prompt: `prompts/hook_translate.md`, `prompts/hook_check.md`, `prompts/hook_fix.md`, `prompts/thumb.md` ·
 linh vật: `titi/brand/mascot.py` (xuất `assets/brand/mascot/*.png`, không commit).
 Áp cho mọi truyện, không luật riêng truyện nào.
@@ -11,7 +11,7 @@ linh vật: `titi/brand/mascot.py` (xuất `assets/brand/mascot/*.png`, không c
 - Phải: linh vật Ti Ti (8 biểu cảm vẽ bằng code, đã duyệt), ngăn với giấy bằng mép xé. Model chọn biểu cảm theo cảm xúc chính của
   câu móc, kèm lý do. Chỉ một ảnh: `upload/thumbnail.png`. Mẫu B minh họa (ComfyUI) đã cất ở `legacy/titi_thumb_b/`, chỉ dùng lại
   khi chủ kênh yêu cầu thử A/B. Cấm ảnh tải từ mạng (Pinterest, Douyin, ảnh diễn viên, sticker có chủ).
-- Tỉ lệ bề ngang giấy, số dòng, cỡ chữ tối thiểu KHÔNG viết cứng: `python -m titi.thumb_bench` tải thumbnail của ~20 video thắng
+- Tỉ lệ bề ngang giấy, số dòng, cỡ chữ tối thiểu KHÔNG viết cứng: công cụ đã cất `legacy/style/thumb_bench.py` từng tải thumbnail của ~20 video thắng
   trong `data/style/benchmark.json` (chỉ để đo, ảnh ở `data/style/thumbs/` không commit), claude -p đo khối chữ/số dòng/chiều cao chữ
   → `data/style/thumb_bench.json` (phân phối). `thumb.bench_layout`: giấy = trung vị bề ngang khối chữ + 2 lề; số dòng = [p25, p75];
   cỡ chữ tối thiểu = chữ hoa cao bằng p25. Đo 2026-12-01 (n = 20): khối chữ rộng 47% (p25–p75 43–55%), 3–4 dòng, chữ hoa cao 7–13%
@@ -36,4 +36,4 @@ Trượt → tự sửa MỘT vòng (bớt cụm đỏ / dàn chặt cho chữ t
 
 ## 5. Lệnh
 `titi hook N` · `titi seo N` · `titi thumb N [--no-llm]` ·
-`python -m titi.thumb_bench` · `python -m titi.brand.mascot`.
+`python -m titi.brand.mascot`.

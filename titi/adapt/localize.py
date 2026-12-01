@@ -213,7 +213,7 @@ def run_localize(ctx: Ctx) -> dict:
     smap = {"scenes": scenes, "acts": [], "money": source_money(d.get("money") or [], by_n)}
     loc = build(ctx, al, smap, sents, d, pairs, mech, terms0)
     try:
-        from ..style.genres import pick
+        from .genre import pick
         g = pick(loc.get("motifs") or [])
         loc["genre"] = {k: g[k] for k in ("genre", "name", "path", "matched")} if g else None
     except Exception:  # noqa: BLE001 — thiếu gói thể loại không chặn
