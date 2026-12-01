@@ -4,9 +4,9 @@ Pipeline biến một truyện gốc trên Bilibili thành video truyện audio 
 Máy làm hết các bước; người chỉ duyệt ở **2 điểm**: kịch bản (DUYỆT 1) và thành phẩm (DUYỆT 2).
 
 ```
-ingest → remake (R1 bible → R2 viết → R3 QA + tự sửa) → ✅ DUYỆT 1
+ingest → remake (G0 làm sạch + bảng Việt hóa → G2 dịch theo cảnh + kiểm + sửa theo câu) → hook → seo → ✅ DUYỆT 1
 → voice (VieNeu, kiểm tra Whisper) → audio (timeline + trộn)
-→ visual (tranh tô màu do code vẽ: sổ lò xo, bút dạ tô chậm, nhãn "Ti Ti Audio · Số N", chữ trôi chống reup — titi/art) → shorts → seo → thumb → qa (+ gói bằng chứng) → ✅ DUYỆT 2
+→ visual (tranh tô màu do code vẽ: sổ lò xo, bút dạ tô chậm, nhãn "Ti Ti Audio · Số N", chữ trôi chống reup — titi/art) → shorts → seo → thumb → qa → ✅ DUYỆT 2
 → bạn tự đăng
 ```
 

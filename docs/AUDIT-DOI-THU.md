@@ -13,7 +13,7 @@ Mục nào chưa có số đo cụ thể ghi rõ "chưa đo" — bổ sung khi c
 ## 2. Công thức tiêu đề
 - Phần móc nằm trong ~45 ký tự đầu (mobile cắt phần sau), dùng **từ khóa search intent** (mục 6).
 - Dạng thắng nhất: **ngôi thứ nhất, xung đột → phản đòn** — "Mẹ Chồng …, Tôi …".
-- Mỗi truyện 4 phương án; ≥ 2 phương án dạng xung đột → phản đòn; mỗi phương án ghi `keyword` = từ khóa nó nhắm tới.
+- (Đã thay, audit mục 20) Tiêu đề = câu móc dịch từ tiêu đề nguồn + nhãn kênh; seo_draft ghi `keyword` = từ khóa nhắm tới.
 - Mô tả: dòng 1 = móc + từ khóa chính (không lặp nguyên văn tiêu đề), 2–3 câu tóm tắt cho người đọc, không câu hướng dẫn
   kiểu "tìm số truyện"/"kênh này sẽ…".
 
@@ -26,7 +26,7 @@ Mục nào chưa có số đo cụ thể ghi rõ "chưa đo" — bổ sung khi c
 ## 4. Khoảng trống: drama Việt hóa 100%
 - Đối thủ remake truyện Trung thường còn lộ chất Trung (tên, xưng hô, bối cảnh, tiền tệ, phong tục).
 - Ti Ti Audio chiếm khoảng trống **drama hào môn/gia đình Việt hóa 100%**: tên theo thế hệ, bối cảnh Việt, tiền đồng, phong tục
-  (đám giỗ, mâm cỗ, cưới hỏi), xưng hô đúng vai — R3 chấm mục "Việt hóa" và R1 bắt buộc thêm ≥ 1 twist mới.
+  (đám giỗ, mâm cỗ, cưới hỏi), xưng hô đúng vai — (remake cũ R1/R3 đã bỏ; nay Việt hóa theo bảng ở G0).
 
 ## 5. Nhịp đăng của đối thủ
 - Kênh dẫn đầu ngách đăng **1+ video/ngày**.

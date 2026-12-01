@@ -5,10 +5,10 @@ Số ngưỡng nằm ở `config/pipeline.yaml` mục `rules`, đổi ở đó c
 
 ## 1. Ngách và kênh
 - Kênh chính: hào môn, đại gia, dòng tộc, gia đình quyền quý, công sở, hiện đại Việt Nam. Kênh 2 (cổ trang Việt) để dành.
-- Nguồn: truyện trên Bilibili, DỊCH CHUYỂN THỂ cho người Việt: đủ nội dung nguồn, đổi bối cảnh/tên/tiền/luật cho đúng Việt Nam, rồi nâng kịch tính (không thêm sự kiện).
+- Nguồn: truyện trên Bilibili, DỊCH CHUYỂN THỂ cho người Việt: đủ nội dung nguồn, đổi bối cảnh/tên/tiền/luật cho đúng Việt Nam (không thêm sự kiện).
 
 ## 2. Kịch bản = DỊCH CHUYỂN THỂ (`titi/adapt`, docs/ADAPT.md)
-Kịch bản Việt = bản dịch ĐỦ nội dung nguồn, đổi bối cảnh đúng người Việt / văn hóa Việt / luật Việt, rồi nâng kịch tính.
+Kịch bản Việt = bản dịch ĐỦ nội dung nguồn, đổi bối cảnh đúng người Việt / văn hóa Việt / luật Việt. Mở đầu chỉ làm sắc vài câu đầu tại chỗ.
 **Cấm** tóm tắt, bỏ mắt xích, bịa sự kiện/nhân vật để lấp chỗ. Độ dài đi theo nguồn (vượt `localize.max_minutes` → tách tập).
 LLM đề xuất, code quyết; pass/fail do cổng G0/G1/G2 (`adapt/verdict.json`, gắn mã băm). Ngưỡng ở `config/adapt.yaml`.
 
@@ -21,8 +21,7 @@ LLM đề xuất, code quyết; pass/fail do cổng G0/G1/G2 (`adapt/verdict.jso
 | Dịch theo cảnh (1–3 cảnh/lượt): mọi câu nguồn được phủ (⟦n⟧), chỉ "gộp vì lặp ý" có lý do; tỉ lệ âm tiết Việt / ký tự Hán 0,9–1,8 | G1 (lỗi chặn `phủ_dòng`, `tỉ_lệ`) |
 | Không chữ Hán, không dấu vết TQ (`vn_guard.yaml → cn_traces`), không tên viết hoa ngoài bảng, từ Latin phải có cách đọc (lexicon), số viết bằng chữ | G1 + G2 (lỗi chặn) |
 | Trung thành: không thiếu ý, sai ý, thêm ý ngoài bảng, sai người nói (LLM rẻ, trích nguyên văn) | G1 (S1/S2 chặn) |
-| Sổ trạng thái (tiền, đồ vật chuyển tay, ai biết gì, nhảy thời gian) phải khớp bản đồ nguồn; bản nâng phải TRÙNG sổ bản trung thành | G1 + nâng (quyết toán) |
-| Nâng kịch tính: ĐƯỢC mở đầu bằng khoảnh khắc căng nhất của chính truyện, câu móc, vòng lặp, câu treo, gọt lặp lời, thoại sắc, phản ứng nhỏ; CẤM đổi/thêm sự kiện, bằng chứng, nhân vật, con số, thứ tự nhân quả; không hay hơn rõ rệt (chấm cặp, model khác) → giữ bản trung thành | nâng (code + chấm cặp) |
+| Mở đầu: mặc định chỉ làm sắc vài câu đầu tại chỗ; trích một cảnh sau hồi 1 chỉ khi phút đầu không có móc và có đủ truyện; câu mở đầu giống ≥ 80% một câu trong 5 phút sau = lỗi chặn | G2 (code) |
 | Không kết bằng khẩu hiệu/bài học (`adapt.yaml → ending.slogan_patterns`); kết bằng hành động/hình ảnh cụ thể → một câu hỏi bình luận → câu nhãn "Đây là Ti Ti Audio, truyện số N." | G2 (lỗi chặn `kết_khẩu_hiệu`) + lint |
 | "Kiếp trước" chỉ ở cảnh mà nguồn nói chuyện kiếp trước; người lên tiếng phải có mặt/nói trong cảnh nguồn; không biết bí mật trước mốc biết trong nguồn; không thời gian nhập nhằng ("đêm này"), không khoảng thời gian mâu thuẫn | G2 cứng (`mốc_thời_gian`, `có_mặt`, `biết_sớm`, `thời_gian`) |
 | Nhân quả, động cơ, thủ tục VN, dấu vết TQ, nghe hiểu, vòng lặp, giọng AI — mỗi loại một lượt kiểm chỉ đọc | G2 mềm (S1/S2 chặn) |
@@ -38,7 +37,7 @@ LLM đề xuất, code quyết; pass/fail do cổng G0/G1/G2 (`adapt/verdict.jso
 | AD_BREAK ở ranh giới cảnh, cách nhau ≥ 6 phút — code chèn | lint |
 | 3–5 đoạn Shorts, 10–18 s hoặc 40–62 s | lint |
 
-Cú pháp tag: `prompts/adapt_translate.md` (bản trung thành) và `prompts/adapt_dramatize.md` (bản nâng); parser `titi/script.py`.
+Cú pháp tag: `prompts/adapt_translate.md`; parser `titi/script.py`. `[BEAT]` do code đặt theo cảnh nguồn.
 
 ## 3. Giọng
 - VieNeu-TTS v3 Turbo chạy trên máy. **Một giọng** `narrator` (clone, `titi voices clone`) cho mọi tag dẫn và thoại
@@ -51,7 +50,7 @@ Cú pháp tag: `prompts/adapt_translate.md` (bản trung thành) và `prompts/ad
 
 ## 4. Âm thanh
 - **Không nhạc nền, không âm nền (ENV).** Chỉ SFX tiếng động cụ thể đang xảy ra trong truyện, trong `config/sfx_whitelist.yaml`;
-  boom/sting/whoosh/nhịp tim/xì xào bị bỏ. *(máy: timeline + mix; kịch bản: lint chặn `[ENV]` và mã ngoài danh sách, autofix xóa)*
+  boom/sting/whoosh/nhịp tim/xì xào bị bỏ. *(máy: timeline + mix; kịch bản: lint chặn `[ENV]` và mã ngoài danh sách)*
 - SFX ở khoảng nghỉ, nhỏ hơn giọng 12 dB (RMS 400 ms), lọc trầm 100 Hz, đỉnh ≤ −16 dBFS trước master; không ducking.
 - Mỗi mã có 3–5 biến thể; trong một truyện xoay vòng không lặp. *(máy: qa)*
 - Giọng: tốc độ chung ×1,10 (`voices.yaml → speed`), không đổi cao độ.
@@ -77,7 +76,7 @@ Cú pháp tag: `prompts/adapt_translate.md` (bản trung thành) và `prompts/ad
 ## 6. Tiêu đề, mô tả, tag
 - Tiêu đề ≤ 100 ký tự, câu móc = bản dịch Việt hóa của tiêu đề video nguồn, qua kiểm đọc là hiểu (docs/THUMB.md §2) (từ khóa search intent: full, trọn bộ, đêm khuya, mẹ chồng độc ác,
   con dâu phản công, giả nghèo, sủng vợ, gia đấu, thế gia, nghìn tỷ, báo thù, nhân quả), kết thúc bằng `| Ti Ti Audio Số N`;
-  viết hoa chữ đầu mỗi từ, không viết hoa toàn bộ. 4 phương án, ≥ 2 kể ngôi thứ nhất xung đột → phản đòn. *(máy)*
+  viết hoa chữ đầu mỗi từ, không viết hoa toàn bộ. Tiêu đề = câu móc + nhãn kênh (một phương án). *(máy)*
 - N là số duy nhất trong `data/registry.json`, không bao giờ dùng lại; Shorts mang cùng số với video gốc.
 - Chữ thumbnail không trùng chữ tiêu đề. *(máy: cảnh báo)*
 - Mô tả: dòng 1 = móc tiêu đề + từ khóa chính (không lặp nguyên văn tiêu đề), 2–3 câu tóm tắt cho người đọc, không lộ twist,

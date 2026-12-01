@@ -3,7 +3,7 @@
     source.txt        truyện gốc (tiếng Trung)          ← ingest
     bible.json        kế hoạch remake                   ← remake (R1)
     script.txt        kịch bản có tag                   ← remake (R2 + sửa)
-    lint.json, qa_llm.json, seo_draft.json              ← remake (R3)
+    adapt/…, seo_draft.json                             ← remake (titi/adapt)
     ── DUYỆT 1 ──
     voice/, timeline.json, transcript.json              ← voice
     audio/mix.wav                                       ← audio

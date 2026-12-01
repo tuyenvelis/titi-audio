@@ -49,7 +49,7 @@ Mỗi lệnh ghi phần kết quả của mình vào `data/iq/YYYY-MM-DD.json`, 
 ### Đối thủ — chỉ để báo cáo
 **"Đối thủ" = nhóm channelId xuất hiện trong video top kết quả tìm kiếm của các từ khóa đang theo dõi.** Kênh luôn là
 **channelId của video** trả về. Không có danh sách đối thủ gõ tay, không ghim theo tên, không tìm/resolve kênh theo tên ở bất kỳ đâu.
-Phần này chỉ để báo cáo (và cho R3 tham chiếu cấu trúc tiêu đề) — không ảnh hưởng `titi discover`.
+Phần này chỉ để báo cáo — không ảnh hưởng `titi discover`.
 
 1. **Nguồn ứng viên:**
    - kết quả tìm kiếm VN (regionCode=VN, relevanceLanguage=vi, top 20) của các từ khóa trong `data/iq/watch.json`;
@@ -92,7 +92,7 @@ Phần này chỉ để báo cáo (và cho R3 tham chiếu cấu trúc tiêu đ�
 ### Chấm tiêu đề trong `titi seo`
 - Từ khóa chính và 2–4 từ khóa phụ chọn từ kho iq, lấy các cụm chứa motif (`bible.motif_tags`) hoặc `keyword` của SEO nháp.
 - **Chỉ cụm hợp truyện** (`titles.relevant`, không LLM): lõi cụm = từ bỏ dấu trừ từ dừng và từ vỏ ("truyện", "trọn bộ", "full",
-  "về"…); lõi phải ghép được từ các CẶP từ liền nhau có trong truyện (bible, `adapt/content_facts.json`, kịch bản, tiêu đề/tóm tắt R3;
+  "về"…); lõi phải ghép được từ các CẶP từ liền nhau có trong truyện (bible, `adapt/content_facts.json`, kịch bản, tiêu đề/tóm tắt seo_draft;
   tối đa max(1, lõi/3) từ lẻ) — "mẹ chồng" cần đúng cụm "mẹ chồng", không nhận "mẹ" và "chồng" rời. Cụm quan hệ hôn nhân (mẹ chồng,
   nàng dâu, con rể, ly hôn…) cần gia phả có hôn nhân. Cụm chỉ có từ vỏ không làm từ khóa chính; seed "trọn bộ" không kéo theo mọi
   cụm "… trọn bộ" của kho. Cụm bị bỏ ghi ở metadata.md ("Bỏ (không hợp truyện)"). Ví dụ full10 (truyện công sở, không hôn nhân):

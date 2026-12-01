@@ -1,4 +1,4 @@
-"""Đọc kịch bản có tag (cú pháp ở prompts/r2_write.md) thành danh sách sự kiện.
+"""Đọc kịch bản có tag (cú pháp ở prompts/adapt_translate.md) thành danh sách sự kiện.
 
 Mỗi dòng không rỗng là một tag hoặc một lời nói:
     [SCENE:villa_living]

@@ -3,8 +3,8 @@
 ## Hướng cũ — ĐÃ BỎ (30/11/2026)
 Truyện audio được nghe, không được xem: chủ kênh bỏ hẳn hướng "hình đi theo câu chuyện" bằng ảnh AI chân thật. Đã gỡ khỏi code,
 config, prompt và `titi run`:
-- tag `[SHOT: góc | nhân vật | mô tả | đồ vật]` trong kịch bản (parser, lint, autofix, vòng sửa remake, prompt R1/R2/R3) và
-  luật tỉ lệ cận cảnh; kịch bản cũ còn `[SHOT]` → lint báo "tag đã bỏ" (lỗi chặn), `titi remake` / autofix tự xóa dòng;
+- tag `[SHOT: góc | nhân vật | mô tả | đồ vật]` trong kịch bản (parser, lint, prompt remake cũ) và
+  luật tỉ lệ cận cảnh; kịch bản cũ còn `[SHOT]` → lint báo "tag đã bỏ" (lỗi chặn), `titi remake` viết lại không có [SHOT];
 - bước `titi shots` (Z-Image cho SHOT có người, RealVisXL cho SHOT không người, sinh theo lô, bản 9:16 cho Shorts), chân dung gốc
   từng nhân vật, IP-Adapter, nét mặt cố định, trang phục theo cảnh, tuổi/"cùng một người" tự duyệt bằng `claude -p` (`review.json`,
   mục ảnh gắn cờ trong REVIEW.md);
