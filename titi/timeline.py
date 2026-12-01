@@ -23,7 +23,7 @@ def build(cfg: Config, st: Story) -> dict:
     energy = "VỪA"
     cur_scene: dict | None = None
     allowed = whitelist(cfg)
-    out: dict = {"lines": [], "sfx": [], "sfx_dropped": [], "scenes": [], "env": [], "silences": [], "rehooks": [],
+    out: dict = {"lines": [], "sfx": [], "sfx_dropped": [], "scenes": [], "silences": [], "rehooks": [],
                  "pauses": [], "loops": [], "ad_breaks": [], "shorts": {}, "beats": [], "parts": [], "energy": [],
                  "time_cards": []}
 

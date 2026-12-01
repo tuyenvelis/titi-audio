@@ -148,7 +148,6 @@ class MixRules(unittest.TestCase):
         pipe = copy.deepcopy(base.pipeline)
         pipe["paths"].update({"stories": str(self.tmp / "stories"), "registry": str(self.tmp / "r.json"),
                               "sfx": str(self.tmp / "sfx")})
-        pipe["mix"]["env_enabled"] = False   # test này chỉ kiểm SFX + master; lớp nền có test riêng (test_mix_env)
         self.cfg = C.Config(**{**base.__dict__, "pipeline": pipe})
 
     def tearDown(self):
@@ -167,9 +166,6 @@ class MixRules(unittest.TestCase):
         t = np.arange(int(0.6 * sr)) / sr
         self._sfx("door_open", 0.5 * np.sin(2 * np.pi * 900 * t) * np.exp(-4 * t) + 0.4 * np.sin(2 * np.pi * 40 * t))
         self._sfx("reveal_boom", 0.9 * np.sin(2 * np.pi * 45 * t))
-        env = sfxlib.code_dir(self.cfg, "cafe")
-        env.mkdir(parents=True, exist_ok=True)
-        A.save_wav(env / "cafe_01.wav", (0.3 * np.random.default_rng(0).standard_normal((sr * 5, 2))).astype(np.float32))
 
         st = Story.create(self.cfg, "thử âm")
         script = ("[PART:1]\n[BEAT:1]\n[SCENE:cafe]\n[ENV:cafe]\n[DẪN] Một hai ba bốn năm sáu.\n[SFX:door_open]\n"
@@ -192,7 +188,7 @@ class MixRules(unittest.TestCase):
             st.mark(s)
 
         info = render(self.cfg, Story(self.cfg, str(st.dir)))
-        self.assertEqual(info["beds"], [])
+        self.assertNotIn("beds", info)                     # không âm nền ở mọi ngữ cảnh
         self.assertEqual([s["code"] for s in info["sfx"]], ["door_open"])
         self.assertIn("reveal_boom", [d["code"] for d in info["sfx_dropped"]])
         tl = __import__("json").loads(st.p("timeline.json").read_text("utf-8"))

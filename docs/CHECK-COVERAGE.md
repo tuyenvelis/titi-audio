@@ -57,7 +57,7 @@ Trả lời trung thực câu hỏi "loại lỗi nào được bắt, bằng g�
 | Chữ số trong lời | `\d` trong lời | `hard.py:digits` | 🟢 | chặn | 27 |
 | [BEAT] sai cảnh của lượt | dãy [BEAT] = các cảnh bắt đầu ở lượt | `translate.py:g1_hard` | 🟢 | chặn | 42 |
 | SFX không gắn việc có thật | mã SFX cần từ khóa ở câu liền kề | `lint.py:lint` (sfx_nghĩa) | 🟢 | chặn | 33 |
-| Tag [ENV] (đã bỏ) | `rules.env_allowed` | `lint.py:lint` (mã_env) | 🟢 | chặn | 34 |
+| Tag [ENV] (đã bỏ hẳn) | — | `lint.py:lint` (mã_env) | 🟢 | chặn | 34 |
 | Giới thiệu nhân vật thiếu | lần đầu nhắc/lên tiếng: lời dẫn câu đó hoặc câu trước có tên + vai | `lint.py:intro_check` | 🟢 | chặn | 32 |
 | Shorts thiếu START/END, trùng số | lint | `lint.py:lint` (short) | 🟢 | chặn | 40 |
 | Làm sạch bỏ dòng gỡ băng | mọi dòng gốc a..b dùng đúng thứ tự | `clean.py:check_chunk` | 🟢 | chặn (gọi lại → dừng G0) | 35 |

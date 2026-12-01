@@ -1,7 +1,7 @@
 """Tự tìm âm CC0 cho thư viện SFX/ENV, đưa vào hàng chờ duyệt (assets/sfx/_inbox/<mã>/), người nghe rồi chọn.
 
     titi sfx fetch <mã|all> [-n 8]   tìm theo keywords trong config/sfx_manifest.yaml qua soundfetch
-                                     (Openverse + Freesound + Internet Archive cho ENV), CHỈ CC0, lọc độ dài, tải về _inbox
+                                     (Openverse + Freesound), CHỈ CC0, lọc độ dài, tải về _inbox
     titi sfx review <mã>             ghép ứng viên thành 1 file nghe thử, giọng VieNeu đọc số thứ tự trước mỗi ứng viên
     titi sfx accept <mã> 1,3,5       nhập ứng viên đã chọn qua sfxlib.import_files (ghi nguồn + giấy phép vào sources.json)
 
@@ -27,8 +27,8 @@ CC0_RX = re.compile(r"(^|[^a-z])cc0([^a-z]|$)|publicdomain/zero|creative ?common
 
 # ---------------- cấu hình / đường dẫn ----------------
 def settings(cfg: Config) -> dict:
-    d = {"env_min_s": 30, "fx_max_s": 6, "fx_min_s": 0.2, "max_file_mb": 200, "per_keyword": 6, "providers_env": ["openverse", "freesound", "archive"],
-         "providers_fx": ["openverse", "freesound"], "rate_delay_s": 0.6, "review_clip_env_s": 12, "review_clip_fx_s": 6}
+    d = {"fx_max_s": 6, "fx_min_s": 0.2, "max_file_mb": 200, "per_keyword": 6, 
+         "providers_fx": ["openverse", "freesound"], "rate_delay_s": 0.6, "review_clip_fx_s": 6}
     d.update(cfg.pipeline.get("sfx_fetch") or {})
     return d
 
@@ -80,7 +80,7 @@ def duration_ok(kind: str, dur: float | None, S: dict) -> bool:
     """None = chưa biết (Internet Archive) → để đo sau khi tải."""
     if dur is None:
         return True
-    return dur >= S["env_min_s"] if kind == "env" else S["fx_min_s"] <= dur <= S["fx_max_s"]
+    return S["fx_min_s"] <= dur <= S["fx_max_s"]
 
 
 def filter_candidates(cands: list[dict], kind: str, S: dict, seen: set[str]) -> tuple[list[dict], dict]:
@@ -134,7 +134,7 @@ def fetch(cfg: Config, code: str, n: int = 8) -> list[dict]:
     d = inbox(cfg, code)
     d.mkdir(parents=True, exist_ok=True)
     provs = _providers(cfg)
-    names = [p for p in S["providers_env" if kind == "env" else "providers_fx"] if p != "freesound" or "freesound" in provs]
+    names = [p for p in S["providers_fx"] if p != "freesound" or "freesound" in provs]
     if "freesound" not in provs:
         log("  (không có FREESOUND_API_KEY trong .env → bỏ Freesound)")
     seen = seen_urls(cfg, code)
@@ -144,7 +144,7 @@ def fetch(cfg: Config, code: str, n: int = 8) -> list[dict]:
         for prov in names:
             kw_args: dict = {"license": "cc0", "max_results": int(S["per_keyword"])}
             if prov == "freesound":
-                kw_args["duration"] = f"[{S['env_min_s']} TO *]" if kind == "env" else f"[{S['fx_min_s']} TO {S['fx_max_s']}]"
+                kw_args["duration"] = f"[{S['fx_min_s']} TO {S['fx_max_s']}]"
             try:
                 refs = soundfetch.search(kw, provider=prov, providers=provs or None, **kw_args)
             except Exception as e:  # noqa: BLE001
@@ -238,8 +238,7 @@ def review(cfg: Config, code: str) -> Path:
     items = [x for x in load_manifest(cfg, code) if x.get("status") == "new" and (inbox(cfg, code) / x["file"]).exists()]
     if not items:
         raise TitiError(f"Hàng chờ {code} trống — chạy `titi sfx fetch {code}` trước")
-    kind = cfg.sfx["codes"][code]["kind"]
-    clip = float(S["review_clip_env_s" if kind == "env" else "review_clip_fx_s"])
+    clip = float(S["review_clip_fx_s"])
     cache = cfg.path("cache") / "sfx_review"
     eng = make_engine(cfg)
     v = VoiceMap(cfg, {}, []).narrator()
@@ -300,16 +299,13 @@ def gen_prompt(cfg: Config, code: str) -> tuple[str, str, float]:
     kws = [k.strip() for k in meta.get("keywords", []) if k.strip()]
     if not kws:
         raise TitiError(f"Mã {code} không có keywords tiếng Anh trong sfx_manifest.yaml")
-    kind = meta["kind"]
-    style = G["env_style"] if kind == "env" else G["fx_style"]
-    prompt = f"{kws[0]}, {', '.join(kws[1:3])}, {style}".replace(", ,", ",").strip(", ")
-    secs = float(meta.get("gen_seconds") or (G["env_seconds"] if kind == "env" else G["fx_seconds"]))
+    prompt = f"{kws[0]}, {', '.join(kws[1:3])}, {G['fx_style']}".replace(", ,", ",").strip(", ")
+    secs = float(meta.get("gen_seconds") or G["fx_seconds"])
     return prompt, G["negative"], min(secs, 47.0)
 
 
 def gen_settings(cfg: Config) -> dict:
-    d = {"workflow": "config/comfy_audio_workflow.json", "env_seconds": 45, "fx_seconds": 4,
-         "env_style": "ambient field recording, continuous background ambience, realistic, stereo, high quality",
+    d = {"workflow": "config/comfy_audio_workflow.json", "fx_seconds": 4,
          "fx_style": "single isolated sound effect, close mic, clean, realistic, high quality",
          "negative": "music, melody, speech, voice, singing, low quality, distortion, noise, clipping"}
     d.update(cfg.pipeline.get("sfx_gen") or {})

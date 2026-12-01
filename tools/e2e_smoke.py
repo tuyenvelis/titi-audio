@@ -198,7 +198,7 @@ def main() -> None:
     codes = {e.value for e in sc.events if e.kind in ("SFX", "ENV")}
     codes |= {cfg.scenes["scenes"][e.value].get("env") for e in sc.events if e.kind == "SCENE" and e.value in cfg.scenes["scenes"]}
     codes |= {(cfg.pipeline.get("mix") or {}).get("env_fallback")}
-    codes = {c for c in codes if c}                           # ENV theo cảnh (docs/AUDIO.md) + SFX whitelist
+    codes = {c for c in codes if c}                           # SFX whitelist (không âm nền)
     fake = prep_sfx(real, cfg, codes)
     notes = ["hình: tranh tô màu (titi/art)"]
     times.append(("chuẩn bị thư viện", time.time() - t0))

@@ -62,12 +62,10 @@ sting, boom, giấy, xé giấy, bấm bút, đồng hồ, chuông, đếm tiề
 Góp ý trên bản thử 10 phút: *"nền ồn, vô nghĩa, nhiều tiếng đùng đoàng, quá to; chỉ cần tiếng động cần thiết — mở cửa,
 mưa, sấm, xe, điện thoại rung, gõ cửa, gõ bàn…; chỗ chuyển cảnh có tiếng đùng đùng không rõ là gì"*.
 
-- **Âm nền (ENV) BẬT LẠI từ 12/2026** (lệnh chủ kênh "giọng và âm thanh", chi tiết `docs/AUDIO.md`): mỗi `[SCENE:…]` có ENV
-  theo `config/scenes.yaml → env` (`[ENV:mã]` trong cảnh ghi đè; mã thiếu âm → `room_tone`), luôn dưới giọng và tự hạ khi có lời
-  (ducking theo timeline câu), đổi cảnh crossfade mềm, kẹp đỉnh nền; mức nền chọn một lần bằng `tools/mix_levels.py`
-  (`nho`/`vua`/`ro` → `mix.env_level`). Bộ kiểm chuyển cảnh trong `mix.json → transitions` bắt mọi bước nhảy năng lượng
-  (tiếng "đùng"). `[NL]`, `[AD_BREAK]`, `[LOOP_*]`, `[REHOOK]` không chèn âm gì; `[IM_LẶNG]` tắt cả nền.
-- Nghe nhanh cả thư viện để loại file dở: `python tools/sfx_listen.py` → `.cache/sfx_listen/{fx,env}.mp3` + `index.md`
+- **KHÔNG âm nền (ENV) ở mọi ngữ cảnh và quy trình** (chủ kênh 12/2026, sau lần thử bật lại: nền phòng/mưa/văn phòng
+  không đạt). `[ENV:…]` là lỗi lint (autofix xóa dòng), mix bỏ qua; không có thư viện nền, không có lệnh sinh nền. Đổi cảnh,
+  `[NL]`, `[AD_BREAK]`, `[LOOP_*]`, `[REHOOK]`, `[IM_LẶNG]` không chèn âm gì — khoảng nghỉ là im lặng thật. File giọng chỉ là giọng.
+- Nghe nhanh cả thư viện để loại file dở: `python tools/sfx_listen.py` → `.cache/sfx_listen/fx.mp3` + `index.md`
   (mỗi file: giọng đọc "số N, mã" + 5 giây âm), rồi `titi sfx reject <mã>` cho file cần bỏ.
 - **Chỉ SFX trong danh sách cho phép: `config/sfx_whitelist.yaml`** (`allowed`). Đó là tiếng động cụ thể đang thật sự
   xảy ra trong truyện — cửa mở/đóng/gõ cửa, gõ/đập bàn, ly vỡ, rót trà, giấy, bút, tiền, bàn phím, vali, chuông/rung/tin

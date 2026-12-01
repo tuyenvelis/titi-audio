@@ -100,10 +100,8 @@ def lint(script: Script, cfg: Config, bible: dict | None = None, times: list[flo
     for e in ev:
         if e.kind == "SCENE" and e.value not in cfg.scene_codes:
             rep.add("error", "mã_cảnh", f"SCENE '{e.value}' không có trong config/scenes.yaml", e)
-        elif e.kind == "ENV" and R.get("env_allowed", False) is not True:
-            rep.add("error", "mã_env", f"[ENV:{e.value}] đã bỏ (không dùng âm nền) — xóa dòng", e)
-        elif e.kind == "ENV" and e.value not in cfg.env_codes:
-            rep.add("error", "mã_env", f"ENV '{e.value}' không có trong sfx_manifest", e)
+        elif e.kind == "ENV":
+            rep.add("error", "mã_env", f"[ENV:{e.value}] đã bỏ (không dùng âm nền ở mọi ngữ cảnh) — xóa dòng", e)
         elif e.kind == "SFX" and e.value not in cfg.fx_codes:
             rep.add("error", "mã_sfx", f"SFX '{e.value}' không có trong sfx_manifest", e)
         elif e.kind == "SFX" and e.value not in allowed_fx:

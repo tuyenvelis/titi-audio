@@ -161,8 +161,7 @@ class Sound(unittest.TestCase):
     def test_env_and_nondiegetic(self):
         b = new_bible()
         env = errs(SCRIPT, b, "mã_env")
-        self.assertEqual(len(env), sum(1 for l in SCRIPT.splitlines()   # ENV bật lại: chỉ mã lạ là lỗi
-                                       if l.startswith("[ENV:") and l[5:-1].strip() not in CFG.env_codes))
+        self.assertEqual(len(env), sum(1 for l in SCRIPT.splitlines() if l.startswith("[ENV:")))   # ENV đã bỏ: mọi tag là lỗi
         bad = {i.message.split("'")[1] for i in errs(SCRIPT, b, "mã_sfx")}
         self.assertTrue({"heartbeat", "sting", "reveal_boom"} <= bad, bad)
         self.assertFalse(bad & set(sfx_allowed(CFG)))
@@ -178,8 +177,7 @@ class Sound(unittest.TestCase):
     def test_autofix_removes(self):
         b = new_bible()
         new, _ = autofix(CFG, b, SCRIPT, 1)
-        if not CFG.pipeline["rules"].get("env_allowed"):
-            self.assertNotIn("[ENV:", new)
+        self.assertNotIn("[ENV:", new)
         for code in ("heartbeat", "sting", "reveal_boom"):
             self.assertNotIn(f"[SFX:{code}]", new)
         self.assertFalse(errs(new, b, "mã_env") + errs(new, b, "mã_sfx") + errs(new, b, "sfx_nghĩa"))

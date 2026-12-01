@@ -1,11 +1,10 @@
-"""Thư viện âm thanh: assets/sfx/{env,fx}/<mã>/*.wav theo config/sfx_manifest.yaml.
+"""Thư viện âm thanh: assets/sfx/fx/<mã>/*.wav theo config/sfx_manifest.yaml (KHÔNG âm nền ENV ở mọi ngữ cảnh).
 
 - `status`: mã nào thiếu biến thể, kèm từ khóa để đi tìm.
 - `import_files`: chuẩn hóa file mới (lọc trầm, cắt lặng, độ dài, mức âm) vào đúng mã.
 - `import_legacy`: lấy lại tiếng dùng được từ thư viện edit-bds (sfx/catalog.json) theo trường `legacy`.
-- `make_loop`: ENV thành vòng lặp liền mạch (crossfade đuôi vào đầu).
 - `Picker`: chọn biến thể xoay vòng TẤT ĐỊNH theo truyện (thứ tự trộn theo mã truyện + mã âm), không lặp một file quá
-  `rules.sfx_max_repeat_per_story` lần/truyện (FX), tránh ENV mở đầu trùng truyện liền trước.
+  `rules.sfx_max_repeat_per_story` lần/truyện.
 """
 from __future__ import annotations
 
@@ -27,7 +26,6 @@ CLASS = {
     "accent": {"rms": -20, "max": 4.0},
     "transition": {"rms": -22, "max": 6.0},
     "ui": {"rms": -22, "max": 2.0},
-    "env": {"rms": -20, "max": None},
 }
 EXTS = {".wav", ".mp3", ".flac", ".ogg", ".aif", ".aiff", ".m4a"}
 
@@ -68,39 +66,17 @@ def files(cfg: Config, code: str) -> list[Path]:
 
 def status(cfg: Config) -> list[dict]:
     need = int(cfg.sfx.get("variants_default", 4))
-    need_env = int(cfg.sfx.get("variants_env", min(3, need)))
     rows = []
     for code, meta in cfg.sfx["codes"].items():
         n = len(files(cfg, code))
-        rows.append({"code": code, "kind": meta["kind"], "have": n, "need": meta.get("variants", need) if meta["kind"] == "fx" else need_env,
+        rows.append({"code": code, "kind": meta["kind"], "have": n, "need": meta.get("variants", need),
                      "desc": meta.get("desc", ""), "keywords": meta.get("keywords", [])})
     return rows
 
 
-def make_loop(x: np.ndarray, xf_s: float, sr: int = A.SR) -> np.ndarray:
-    """Vòng lặp liền mạch: đoạn đuôi dài xf_s được crossfade năng lượng không đổi vào đầu file rồi cắt bỏ.
-    Phát nối đuôi → đầu, mẫu cuối của kết quả nối thẳng vào mẫu đầu (cũng là chỗ tiếp nối gốc) nên không có mối nối."""
-    n = len(x)
-    k = min(int(xf_s * sr), n // 3)
-    if k < 2:
-        return x.copy()
-    t = np.linspace(0, np.pi / 2, k, dtype=np.float32)
-    fi, fo = np.sin(t), np.cos(t)
-    if x.ndim == 2:
-        fi, fo = fi[:, None], fo[:, None]
-    y = x[: n - k].copy()
-    y[:k] = x[:k] * fi + x[n - k :] * fo
-    return y.astype(np.float32)
-
-
-def env_loop_s(cfg: Config | None) -> float:
-    M = (cfg.pipeline.get("mix") or {}) if cfg is not None else {}
-    return float(M.get("env_loop_crossfade_s", 2.0))
-
-
-def _normalize(src: Path, dst: Path, kind: str, klass: str, loop_xf_s: float = 2.0) -> dict:
-    c = CLASS["env" if kind == "env" else klass]
-    ch = 2 if kind == "env" else 1
+def _normalize(src: Path, dst: Path, klass: str) -> dict:
+    c = CLASS[klass]
+    ch = 1
     tmp = dst.with_suffix(".tmp.wav")
     ffmpeg("-i", str(src), "-af", "highpass=f=40", "-ac", str(ch), "-ar", str(A.SR), "-c:a", "pcm_f32le", str(tmp))
     x = A.load(tmp, A.SR, ch)
@@ -110,17 +86,11 @@ def _normalize(src: Path, dst: Path, kind: str, klass: str, loop_xf_s: float = 2
         raise TitiError(f"{src.name}: toàn khoảng lặng")
     if c["max"] and len(x) > c["max"] * A.SR:
         x = A.fade(x[: int(c["max"] * A.SR)], 0, 0.25)
-    if kind == "env" and len(x) < 30 * A.SR:
-        log(f"  ⚠ {src.name}: ENV chỉ {len(x) / A.SR:.0f}s (nên ≥ 30s để vòng lặp khó nhận ra)")
     g = A.gain(c["rms"]) / max(A.rms_active(x, -60), 1e-6)
     x = x * g
     peak = float(np.abs(x).max())
     if peak > 0.89:  # chặn đỉnh -1 dBFS
         x = x * (0.89 / peak)
-    if kind == "env":   # nền: vòng lặp liền mạch, không fade đầu/cuối (fade sẽ thành chỗ hụt mỗi vòng)
-        x = make_loop(x, loop_xf_s)
-        A.save_wav(dst, x)
-        return {"duration": round(len(x) / A.SR, 3), "loop": True}
     A.save_wav(dst, A.fade(x, 0.005, 0.02))
     return {"duration": round(len(x) / A.SR, 3)}
 
@@ -145,7 +115,7 @@ def import_files(cfg: Config, code: str, srcs: list[Path], source_note: str | li
         while (d / f"{code}_{slot:02d}.wav").exists():
             slot += 1
         name = f"{code}_{slot:02d}.wav"
-        info = _normalize(s, d / name, meta["kind"], meta.get("class", "accent"), env_loop_s(cfg))
+        info = _normalize(s, d / name, meta.get("class", "accent"))
         note = source_note[i] if isinstance(source_note, list) else source_note
         extra = {k2: v for k2, v in ((metas or [])[i] if metas and i < len(metas) else {}).items() if v not in (None, "")}
         cat[name] = {"from": s.name, "source": note, **extra, **info}
@@ -182,8 +152,8 @@ class Picker:
 
     - Thứ tự mỗi mã = trộn danh sách file theo (mã truyện, mã âm): chạy lại cùng truyện → cùng lựa chọn.
     - Lần thứ k dùng mã → file thứ k mod n: dùng hết mọi biến thể mới lặp, không bao giờ lặp liền file vừa dùng (n ≥ 2).
-    - FX: một file không quá `rules.sfx_max_repeat_per_story` lần/truyện → vượt thì `pick` trả None (mix bỏ SFX, ghi lý do).
-    - ENV mở đầu (lần đầu của mã): né file mà truyện LIỀN TRƯỚC (mã truyện nhỏ hơn gần nhất trong usage_log) mở đầu.
+    - Một file không quá `rules.sfx_max_repeat_per_story` lần/truyện → vượt thì `pick` trả None (mix bỏ SFX, ghi lý do).
+    - Lần đầu của mã: né file mà truyện LIỀN TRƯỚC (mã truyện nhỏ hơn gần nhất trong usage_log) dùng đầu tiên.
     """
 
     def __init__(self, cfg: Config, story_id: str):
@@ -215,8 +185,7 @@ class Picker:
         fs = self.order(code)
         used = self.used.setdefault(code, [])
         f = fs[len(used) % len(fs)]
-        kind = (self.cfg.sfx["codes"].get(code) or {}).get("kind", "fx")
-        if kind == "fx" and self.cap and used.count(f.name) >= self.cap:
+        if self.cap and used.count(f.name) >= self.cap:
             return None
         used.append(f.name)
         return f

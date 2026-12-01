@@ -77,13 +77,6 @@ def run_qa(cfg: Config, st: Story) -> dict:
         warn(f"{len(flagged)} câu giọng nghi đọc sai (CER > {cfg.pipeline['tts']['max_cer']})")
 
     mixinfo = read_json(st.p("audio", "mix.json"))
-    usage = read_json(cfg.sfx_root / "usage_log.json", default={"stories": {}})["stories"]
-    prev = [k for k in sorted(usage) if k < st.id]
-    if prev and mixinfo.get("beds"):   # mix.json mới: "beds": [] (không còn nền) — vẫn đọc được bản cũ
-        first_prev = usage[prev[-1]].get("first", {})
-        b0 = mixinfo["beds"][0]
-        if first_prev.get(b0["code"]) == b0["name"]:
-            err(f"ENV mở đầu trùng truyện trước ({b0['name']})")
     tp = (mixinfo.get("master") or {}).get("true_peak")
     tp_cap = float(M.get("master_tp", -1.5))
     if tp is not None and tp > tp_cap + 0.5:

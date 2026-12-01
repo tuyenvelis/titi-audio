@@ -630,7 +630,7 @@ def cmd_doctor(cfg, a):
             chk(name, cond, hint)
     from . import sfxlib
     miss = [r["code"] for r in sfxlib.status(cfg) if r["have"] == 0]
-    chk(f"SFX/ENV: {len(miss)} mã chưa có file", not miss, "titi sfx status")
+    chk(f"SFX: {len(miss)} mã chưa có file", not miss, "titi sfx status")
     print("\nSẵn sàng." if ok else "\nCòn mục cần xử lý (pipeline vẫn chạy được tới bước cần mục đó).")
 
 

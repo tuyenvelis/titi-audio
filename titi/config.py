@@ -41,10 +41,6 @@ class Config:
 
     # ---- tra cứu ----
     @property
-    def env_codes(self) -> list[str]:
-        return [k for k, v in self.sfx["codes"].items() if v["kind"] == "env"]
-
-    @property
     def fx_codes(self) -> list[str]:
         return [k for k, v in self.sfx["codes"].items() if v["kind"] == "fx"]
 

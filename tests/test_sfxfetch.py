@@ -42,9 +42,9 @@ class Normalize(unittest.TestCase):
     def test_filter(self):
         mk = lambda url, lic="cc0", dur=None, size=None: {"url": url, "download_url": url, "license": lic, "license_url": "",  # noqa: E731
                                                          "duration": dur, "size_mb": size, "provider": "openverse"}
-        cands = [mk("a", dur=45), mk("b", dur=12), mk("c", lic="cc-by", dur=60), mk("d", dur=None), mk("a", dur=50),
-                 mk("e", dur=90, size=500), mk("seen", dur=60)]
-        keep, why = F.filter_candidates(cands, "env", S, {"seen"})
+        cands = [mk("a", dur=2), mk("b", dur=12), mk("c", lic="cc-by", dur=3), mk("d", dur=None), mk("a", dur=2.5),
+                 mk("e", dur=3, size=500), mk("seen", dur=3)]
+        keep, why = F.filter_candidates(cands, "fx", S, {"seen"})   # không còn ENV: chỉ lọc theo độ dài FX
         self.assertEqual([c["url"] for c in keep], ["a", "d"])
         self.assertEqual(why, {"not_cc0": 1, "duration": 1, "too_big": 1, "dup": 2})
         fx = [mk("f1", dur=1.5), mk("f2", dur=8), mk("f3", dur=0.1)]

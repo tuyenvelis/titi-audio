@@ -1,7 +1,7 @@
-"""File nghe nhanh toàn bộ thư viện SFX/ENV để chủ kênh loại file dở một lần.
+"""File nghe nhanh toàn bộ thư viện SFX để chủ kênh loại file dở một lần.
 
     python tools/sfx_listen.py [--sec 5] [--out .cache/sfx_listen]
-→ <out>/fx.mp3 + env.mp3: mỗi file = giọng narrator đọc "số N, <mã>" + 5 giây âm (cắt/đệm, fade), nối liền;
+→ <out>/fx.mp3: mỗi file = giọng narrator đọc "số N, <mã>" + 5 giây âm (cắt/đệm, fade), nối liền;
   <out>/index.md: bảng số → mã → file → mốc thời gian trong mp3 (để ghi lại số cần loại, rồi `titi sfx reject <mã>`).
 Đọc bằng giọng narrator trong config/voices.yaml (VieNeu, giữ gpu_lock). Không sửa thư viện.
 """
@@ -74,14 +74,14 @@ def main() -> None:
     lib = cfg.path("sfx")
     d = Path(a.out)
     d.mkdir(parents=True, exist_ok=True)
-    rows, idx = [], ["# Nghe nhanh thư viện SFX/ENV", "", "| Số | Loại | Mã | File | Mốc |", "|---|---|---|---|---|"]
-    for kind in ("fx", "env"):
+    rows, idx = [], ["# Nghe nhanh thư viện SFX", "", "| Số | Loại | Mã | File | Mốc |", "|---|---|---|---|---|"]
+    for kind in ("fx",):
         for f in sorted((lib / kind).glob("*/*.wav")):
             rows.append((kind, f.parent.name, f))
     log(f"{len(rows)} file — đọc mã bằng giọng narrator…")
     says = say_all(cfg, [f"Số {i}, {code.replace('_', ' ')}" for i, (_, code, _) in enumerate(rows, 1)], d)
     gap = np.zeros(int(0.4 * A.SR), np.float32)
-    for kind in ("fx", "env"):
+    for kind in ("fx",):
         parts, t = [], 0.0
         for i, ((k, code, f), s) in enumerate(zip(rows, says), 1):
             if k != kind:
