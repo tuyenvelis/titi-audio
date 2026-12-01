@@ -22,6 +22,10 @@ SPEECH = ("[DẪN]", "[NAM", "[NỮ")
 PAST = ("前世", "上一世", "上辈子", "前一世", "重生前")
 PAST_VN = ("kiếp trước", "đời trước", "kiếp đó", "kiếp ấy")
 PHONE = ("điện thoại", "gọi", "nhắn", "tin nhắn", "loa", "video", "màn hình", "email", "zalo", "nhóm")
+# Cụm chỉ thời điểm KHÔNG tự xác định (người nghe phải đoán hôm/đêm nào) — chỉ các cụm này mới bị coi là nhập nhằng; giờ cụ thể
+# ("mười một giờ ba phút") hay khoảng ("tháng nào cũng") thì không.
+DEICTIC = ("đêm này", "đêm đó", "đêm ấy", "hôm đó", "hôm ấy", "bữa đó", "bữa ấy", "tối đó", "tối ấy", "sáng đó", "sáng ấy",
+           "chiều đó", "chiều ấy", "ngày đó", "ngày ấy", "lúc đó", "lúc ấy", "khi đó", "hồi đó", "dạo đó", "dạo ấy")
 REL_DAYS = {"hôm qua": -1, "tối qua": -1, "đêm qua": -1, "hôm kia": -2, "hôm nay": 0, "tối nay": 0, "đêm nay": 0, "sáng nay": 0,
             "chiều nay": 0, "ngày mai": 1, "sáng mai": 1, "tối mai": 1}
 
@@ -197,7 +201,7 @@ def knowledge(ctx: Ctx, text: str, loc: dict, smap: dict) -> list[dict]:
                 continue
             ka = known_at.get((who, sid))
             if ka is None:
-                out.append({"check": "biết_sớm", "severity": "S2", "msg": f"'{who}' tỏ ra biết {sid} mà trong nguồn người này không biết",
+                out.append({"check": "biết_sớm", "severity": "S3", "msg": f"'{who}' tỏ ra biết {sid} mà bản đồ nguồn không ghi người này biết (bản đồ có thể thiếu — ghi chú)",
                             "line": n, "quote": q})
             elif sc < ka:
                 out.append({"check": "biết_sớm", "severity": "S1", "msg": f"'{who}' tỏ ra biết {sid} ở cảnh {sc}, nguồn: mới biết ở cảnh {ka}",
@@ -222,7 +226,7 @@ def times(ctx: Ctx, text: str, loc: dict) -> list[dict]:
             if not quote_in(q, plain):
                 continue
             n = off + int(r.get("line") or 0)
-            if r.get("ambiguous"):
+            if r.get("ambiguous") and any(re.search(rf"(?<!\w){d}(?!\w)", ph) for d in DEICTIC):
                 out.append({"check": "thời_gian", "severity": "S2", "msg": f"\"{ph}\" nhập nhằng — người nghe không biết chỉ hôm/đêm nào "
                             f"({r.get('refers_to')})", "line": n, "quote": q})
             if ph in REL_DAYS and r.get("offset_days") is not None and int(r["offset_days"]) != REL_DAYS[ph]:

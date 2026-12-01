@@ -475,7 +475,9 @@ def kin_check(rep: Report, script: Script, bible: dict, cfg: Config) -> None:
             if e.speaker == "DẪN":
                 if not x:
                     rep.add("error", "danh_xưng", f"lời dẫn ngôi thứ ba dùng danh xưng trần \"{term}\" — kèm tên hoặc \"{term.lower()} của <tên>\"", e)
-                elif not any((r := fam.relation(x, y)) and addr_ok(r, term) for y in fam.persons):
+                elif not any((r := fam.relation(x, y)) and addr_ok(r, term) for y in fam.persons) and not any(
+                        (a := fam.address(x, y)) and base(term) in (a.get("calls") or []) + (a.get("narr") or [])
+                        for y in fam.persons):     # ngoài gia đình: "chú Tân" theo bảng xưng hô (family.ties) là hợp lệ
                     rep.add("error", "danh_xưng", f"lời dẫn (ngôi thứ nhất: {x}) gọi \"{term}\" nhưng {x} không có {term.lower()} trong cây", e)
                 continue
             if not e.listener:

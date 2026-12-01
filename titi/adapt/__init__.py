@@ -174,6 +174,10 @@ def run_g2(ctx: Ctx, end_line: int | None, sents: list[dict]) -> dict:
     fs = set(G.get("fail_severities") or ["S1", "S2", "chặn"])
     best = None
     for rnd in range(int(G.get("max_fix_rounds", 3)) + 1):
+        from ..autofix import autofix      # sửa tất định trước khi kiểm (giới thiệu, @người nghe, vòng lặp mồ côi, Shorts, nhắc kênh…)
+        text, fixlog = autofix(ctx.cfg, bible, text, None if ctx.practice else ctx.st.index)
+        if fixlog:
+            log("  autofix: " + "; ".join(fixlog))
         write_text(ctx.st.p("script.txt"), text)
         res = run_checks(ctx, text, loc, smap, sents, bible, partial)
         F = res["failures"]
