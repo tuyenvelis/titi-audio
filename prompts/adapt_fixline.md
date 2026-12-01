@@ -12,6 +12,8 @@ LUẬT
 - Một ID có thể thành 1–3 dòng (ngăn bằng \n); không xóa câu (thay bằng câu đúng). Câu trùng ý câu khác → viết lại thành ý
   khác của đúng câu nguồn hoặc rút còn phần mới.
 - Số viết bằng chữ. Tên, tiền, xưng hô đúng bảng.
+- Gợi ý sửa (→) chỉ là hướng nghĩa: viết bằng tiếng Việt thuần, không phiên âm Hán-Việt (phong sát, trọng sinh…) dù gợi ý có chữ đó;
+  giữ đúng mức nghĩa nguồn (không làm dịu).
 
 BẢNG:
 {{PEOPLE}}

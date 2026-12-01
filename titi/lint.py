@@ -438,7 +438,7 @@ SFX_CUES = {
     "crowd_murmur": ["xì xào", "bàn tán", "rì rầm", "xôn xao"], "clock_tick": ["đồng hồ", "tích tắc"],
     "cry_sob": ["khóc", "nấc"], "bell_temple": ["chuông chùa", "chuông"], "envelope_open": ["phong bì"],
     "cash_count": ["đếm tiền", "tiền", "cọc tiền"], "door_close": ["cửa", "đóng"], "car_brake": ["phanh", "thắng", "xe"],
-    "car_engine": ["xe", "nổ máy", "động cơ", "máy xe"], "keyboard_type": ["gõ phím", "bàn phím", "gõ"],
+    "car_engine": ["xe", "nổ máy", "động cơ", "máy xe"], "keyboard_type": ["gõ phím", "bàn phím", "gõ", "đăng nhập", "máy tính", "laptop"],
     "table_knock": ["gõ", "bàn"], "tea_pour": ["rót", "trà", "nước"],
 }
 

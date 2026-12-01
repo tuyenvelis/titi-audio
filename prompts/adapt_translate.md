@@ -40,6 +40,8 @@ LUẬT
    tên phiên âm Hán-Việt, chi tiết Trung Quốc (tệ, WeChat, Weibo…). Từ ngoại lai chỉ dùng từ có trong bảng.
 6. Giữ thứ tự sự kiện, nhân quả, ai biết gì lúc nào như nguồn. Không bình luận, không giảng giải, không lộ trước điều nguồn chưa nói.
 7. Thoại của nguồn giữ là thoại; nghĩ thầm giữ trong lời dẫn.
+8. Giữ đúng MỨC nghĩa của nguồn ở MỌI lần nhắc lại, không làm dịu, không làm nặng: 行业封杀 / 被封杀 = "bị cả ngành cấm cửa" (không
+   phải "mất tiếng trong nghề", "khó xin việc"); 坐牢 = "ngồi tù"; 骂 = "mắng" (không phải "chửi rủa thậm tệ").
 
 CÚ PHÁP (mỗi tag hoặc lời một dòng riêng)
 [BEAT:số_cảnh]  — đầu mỗi cảnh nguồn bắt đầu ở đoạn này (số cảnh như trong "Cảnh:")
