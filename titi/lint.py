@@ -426,8 +426,8 @@ SFX_NON_DIEGETIC = ("sting", "reveal_boom", "whoosh_soft", "heartbeat")
 SFX_CUES = {
     "door_slam": ["cửa", "sập", "đóng sầm"], "door_knock": ["gõ cửa", "gõ"], "door_open": ["cửa"],
     "steps_heels": ["bước", "giày", "gót"], "steps_leather": ["bước", "giày"],
-    "phone_ring": ["chuông", "reo", "đổ chuông", "gọi", "điện thoại"], "phone_vibrate": ["rung", "điện thoại"],
-    "message_notify": ["tin nhắn", "nhắn", "thông báo", "tin"], "hang_up": ["cúp máy", "tắt máy", "dập máy", "cúp"],
+    "phone_ring": ["chuông", "reo", "đổ chuông", "gọi", "điện thoại"], "phone_vibrate": ["rung", "điện thoại", "gọi", "cuộc gọi"],
+    "message_notify": ["tin nhắn", "nhắn", "thông báo", "tin", "email", "thư"], "hang_up": ["cúp máy", "tắt máy", "dập máy", "cúp"],
     "slap": ["tát"], "glass_break": ["vỡ", "ly", "cốc", "kính"], "table_slam": ["đập", "bàn"],
     "papers_throw": ["ném", "giấy", "hồ sơ", "xấp", "tập", "báo cáo", "tài liệu", "văn bản"], "paper_tear": ["xé"], "pen_sign": ["ký", "bút"],
     "champagne_pop": ["sâm panh", "champagne", "rượu", "khui"], "glass_clink": ["cụng ly", "chạm ly", "ly", "nâng ly"],
