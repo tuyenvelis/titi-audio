@@ -138,13 +138,12 @@ class RunLogPreflight(unittest.TestCase):
     def test_preflight(self):
         from titi import preflight
         self.st.p("script.txt").write_text("[PART:1]\n[BEAT:1]\n[SCENE:lobby]\n[NL:VỪA]\n[DẪN] Xin chào.\n[SFX:door_knock]\n", encoding="utf-8")
-        with mock.patch("titi.comfy.comfy_free", return_value=False), mock.patch("titi.comfy.comfy_alive", return_value=False), \
+        with mock.patch("titi.comfy.comfy_free", return_value=False), \
                 mock.patch.object(preflight.shutil, "disk_usage", return_value=mock.Mock(free=4e9)):
             errs, warns = preflight.check(self.cfg, self.st)
         self.assertIn("4.0 GB", "\n".join(errs))       # ổ đĩa = lỗi chặn
         self.assertIn("door_knock", "\n".join(warns))  # SFX thiếu âm = cảnh báo (mix bỏ qua)
         self.assertNotIn("lobby", "\n".join(errs))   # thiếu âm nền theo cảnh chỉ là cảnh báo, không chặn
-        self.assertTrue(any("thumbnail" in w for w in warns))   # ComfyUI tắt → thumbnail nền trơn
 
 
 if __name__ == "__main__":

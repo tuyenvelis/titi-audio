@@ -1,0 +1,94 @@
+# Thumbnail (titi thumb N) — docs/THUMB.md. MẪU CỐ ĐỊNH CỦA KÊNH: trái tờ giấy kẻ ô sáng in CÂU MÓC của tiêu đề (IN HOA, ngắt theo cụm,
+# tô tối đa 2 cụm đỏ trọn nghĩa), phải hình — 2 phương án để A/B: A linh vật Ti Ti (mặc định) · B minh họa cảnh then chốt (Z-Image,
+# phong cách tranh). Tỉ lệ khối chữ / số dòng / cỡ chữ lấy từ phân phối đo thumbnail video thắng (data/style/thumb_bench.json).
+# Cấm ảnh tải từ mạng. Câu móc do `titi hook` sinh, chủ kênh chọn, seo.plan đóng băng; bước thumbnail không đổi câu móc.
+size: [1280, 720]
+
+# ---- 0. Câu móc = DỊCH TIÊU ĐỀ NGUỒN (titi/hooks.py; prompts/hook_translate.md, hook_check.md, hook_fix.md).
+hooks:
+  fix_rounds: 2                # kiểm trượt → chỉ sửa câu chữ, tối đa chừng này lượt
+  opening_lines: 40            # số câu đầu kịch bản đưa cho model kiểm (phần mở đầu đã duyệt)
+  source_strip:                # nhãn không phải nội dung trong tiêu đề Bilibili (regex)
+    - '【[^】]*】'
+    - '\[[^\]]*\]'
+    - '（[^）]*(?:完结|合集|全集|集|期|更新|连载)[^）]*）'
+    - '\([^)]*(?:完结|合集|全集|集|期|更新|连载)[^)]*\)'
+    - '第\s*[0-9一二三四五六七八九十百]+\s*[集期话部章回P]'
+    - '(?:完结|合集|全集|一口气看完|一口气听完|连载|更新中|已完结|大结局)'
+    - '#\S+'
+    - '[★☆♥❤✨🔥]+'
+
+# ---- 1. Phân tích câu móc: MỘT lượt LLM (prompts/thumb.md) → cụm từ (để ngắt dòng), từ khóa tô màu, màu nhấn, biểu cảm linh vật,
+#         cảnh (B). Cache upload/thumb_spec.json (băm câu móc + facts). LLM lỗi → cắt cụm bằng `compounds` + từ khóa `genre_words`.
+spec:
+  prompt: thumb
+  max_highlights: 2             # tối đa 2 cụm tô đỏ (ưu tiên: từ khóa thể loại → chi tiết gây sốc → cụm phản đòn)
+  mascots: [vui, khoc, gian, soc, nghi, dac_thang, so, tim]
+  mascot_default: nghi
+# Cụm không được tách khi xuống dòng (dùng khi LLM lỗi; LLM vẫn bị kiểm các cụm này không bị cắt đôi).
+compounds: [mẹ chồng, nàng dâu, con dâu, em dâu, chị dâu, em chồng, bố chồng, mẹ kế, con riêng, trà xanh, hào môn, thiên kim, thiên kim thật,
+            thiên kim giả, tổng tài, trọng sinh, sống lại, báo thù, phản đòn, nhà chồng, nhà vợ, bạn trai, bạn gái,
+            vị hôn phu, hôn thê, sắp cưới, thiếu gia, tiểu thư, công ty, giám đốc, tổng giám đốc, đồng nghiệp, cả nhà, dòng họ,
+            ly hôn, ngoại tình, cưng chiều, phát điên, lạnh lùng, kiếp trước, kiếp này, giữa đêm]
+# Từ không được tách khỏi cụm nó bổ nghĩa khi tô màu (phủ định, mức độ) — luật ngôn ngữ chung, không riêng truyện nào.
+modifiers: [không, chưa, chẳng, chả, đừng, chớ, hề, rất, quá, cực, hơi, khá, siêu, thật, càng]
+genre_words: [mẹ chồng, nàng dâu, con dâu, trà xanh, hào môn, thiên kim thật, thiên kim, tổng tài, trọng sinh, sống lại, báo thù,
+              phản đòn, ly hôn, ngoại tình, mẹ kế, thiếu gia, kiếp trước]
+
+# ---- 2. Dàn trang (Pillow, px ở 1280×720). Font OFL đủ glyph tiếng Việt (kiểm bằng fontTools trước khi vẽ, thiếu → lỗi).
+card:
+  bench: data/style/thumb_bench.json   # bề ngang giấy, số dòng, cỡ chữ tối thiểu lấy từ phân phối đo thumbnail video thắng
+  fallback: {paper_frac: 0.6, lines: [3, 5], size_min: 60}   # chỉ dùng khi chưa có file đo
+  tear_amp: 14                  # biên độ mép xé (px)
+  paper: "#F6EFDF"              # giấy kẻ ô sáng — đồng bộ sổ tô màu trong video
+  grid: "#DDD2BA"
+  grid_step: 34
+  margin: 44
+  font: titi/art/fonts/BarlowCondensed-Black.ttf
+  ui_font: titi/art/fonts/BarlowCondensed-ExtraBold.ttf
+  size_max: 260                 # trần tìm cỡ chữ — thực tế chữ tự tăng tới sát giới hạn khối chữ
+  block_gap: 18                 # khoảng FULL → khối chữ → nhãn kênh
+  autofix: {ui_scale: 0.8, gap_scale: 0.5, margin_cut: 12}   # đọc 168×94 trượt → thu FULL/nhãn/khoảng/lề để chữ to hơn (1 vòng)
+  line_gap: 0.02                # khoảng giữa dòng (theo cỡ chữ)
+  balance_tol: 0.30             # độ lệch bề ngang giữa dòng dài nhất và ngắn nhất (tỉ lệ) — chọn cách ngắt đều nhất
+  ink: "#141B34"                # chữ chính: xanh rất đậm
+  accents: {red: "#D7192A"}      # cụm tô màu: đỏ
+  stroke_dark_bg: 3             # viền sáng mỏng khi nền chữ tối (giấy sáng → 0)
+  badge: {text: "FULL", fill: "#D7192A", ink: "#FFFFFF", size: 58, angle: -4}
+  pill: {text: "Ti Ti Audio · Số {n}", practice_text: "Ti Ti Audio · Bài tập", fill: "#141B34", ink: "#FFFFFF", size: 34}
+  logo: assets/brand/logo.png   # không có → đầu linh vật "vui" trong vòng tròn; không có linh vật → bỏ
+  mascot_dir: assets/brand/mascot
+  mascot_bg: ["#FBD9D3", "#F4A9A0"]   # nền phương án A (chuyển màu trên → dưới)
+
+# ---- 3. Hình B/C: Z-Image Turbo Q5 (CFG 1 → mọi ràng buộc ở prompt dương) → dự phòng RealVisXL. Sinh đứng cho khung phải.
+gen:
+  workflow: config/comfy_workflow_zimage.json
+  cfg: 1.0
+  base_pixels: 786432
+  mult: 16
+  fallback_workflow: config/comfy_workflow_realvis.json
+  fallback_cfg: 1.5
+  fallback_base_pixels: 786432
+  fallback_mult: 64
+  negative_extra: "photo, photograph, photorealistic, celebrity, text, letters, watermark, logo, signature"
+  scene_size: [768, 960]
+art:
+  scene: >-
+    Digital illustration, hand-painted Korean webtoon style, clean line art, soft cel shading, warm cinematic light, clearly a
+    drawing and NOT a photograph, original characters not resembling any real person or celebrity. {scene}. {people}.
+    Present-day Vietnam, Vietnamese people, Vietnamese setting. Vertical composition, the main character's face large, close and
+    clearly emotional (readable at thumbnail size), or a clear face-to-face confrontation with both faces visible. Characters do
+    not touch each other: no hand holding, no grabbing wrists, no pulling or pushing.
+    Absolutely no text, no letters, no numbers, no signs, no screens, no printed paper.
+setting_strip: [crowd of guests, crowd, guests, audience, people, onlookers, colleagues, staff, employees, attendees]
+strip_en: [veins, veiny, vein, sweat, sweating, sweaty, "skin texture", "natural skin texture", pores, wrinkles, wrinkled, scar, scars,
+           blood, bloody, wound, bruise, pale, ghostly, "tears streaming", sobbing, frail, trembling, photorealistic, photograph, photo]
+
+# ---- 4. Kiểm tự động (upload/thumbnails.json → check.tests): glyph, chữ không đè hình, FULL + nhãn, câu móc = tiêu đề, tô cụm trọn
+#         nghĩa, không dòng một chữ, claude -p đọc đúng toàn bộ ở 320×180 và 168×94, "chỉ đọc chữ đỏ", hình sinh không chữ. Không tự đổi câu móc.
+check:
+  sizes: [[320, 180], [168, 94]]
+  read_min: 1.0                 # claude -p phải đọc đúng TOÀN BỘ câu móc ở cả hai cỡ
+  judge_model: sonnet           # phép thử "chỉ đọc chữ đỏ"
+  model: sonnet
+

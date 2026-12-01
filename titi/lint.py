@@ -10,7 +10,7 @@ from dataclasses import dataclass, field
 from .config import Config
 from .script import Event, Script
 from .textnorm import syllables
-from .util import mmss, nfc
+from .util import ROOT, mmss, nfc, read_yaml
 
 GREETING = re.compile(r"\b(xin chào|chào mừng|chào các bạn|chào cả nhà)\b", re.I)
 DIGIT = re.compile(r"\d")
@@ -283,7 +283,6 @@ def find_terms(text: str, terms) -> list[str]:
 
 def char_names(bible: dict) -> dict[str, set[str]]:
     """Tên gọi (viết hoa, như trong mô tả) → các key nhân vật mang tên đó; biến thể tuổi mang tên của nhân vật gốc."""
-    from .vnguard import guard
     hon = {h.lower() for h in guard().get("honorifics", [])}
     chars = {c["key"]: c for c in bible.get("characters", []) if isinstance(c, dict) and c.get("key")}
     out: dict[str, set[str]] = {}
@@ -465,9 +464,19 @@ def sfx_cues(cfg: Config) -> dict[str, list[str]]:
     return {**SFX_CUES, **(R.get("sfx_cues") or {})}
 
 
+_GUARD: dict | None = None
+
+
+def guard() -> dict:
+    """config/vn_guard.yaml (đọc một lần): danh xưng, từ ghép trùng chữ đầu tên…"""
+    global _GUARD
+    if _GUARD is None:
+        _GUARD = read_yaml(ROOT / "config" / "vn_guard.yaml")
+    return _GUARD
+
+
 # ---------------- tên nhân vật trong lời ----------------
 def _name_compounds() -> set[str]:
-    from .vnguard import guard
     return {nfc(x).lower() for x in guard().get("name_compounds", [])}
 
 
@@ -534,7 +543,6 @@ def _bare_tokens(text: str, words, skip_after: set) -> list[tuple[int, str, str]
 
 def display_name(bible: dict, fam, key: str) -> str:
     """Tên gọi trong lời kể: phần tên của key ("Khải_Minh" → "Khải Minh", "Vũ_Bảo" → "Bảo" vì Vũ là họ)."""
-    from .vnguard import guard
     hon = {h.lower() for h in guard().get("honorifics", [])}
     parts = [x for x in re.split(r"[_\s]+", key) if x and x.lower() not in hon and x[:1].isupper()]
     sur = (fam.persons.get(key) or {}).get("surname", "") if fam else ""

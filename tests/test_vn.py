@@ -1,5 +1,5 @@
-"""Việt hóa ảnh THUMBNAIL (config/vn_guard.yaml, scenes.yaml → vn_anchors, negative chung — titi/vnguard.py, titi/thumb.py),
-lint appearance của bible, và các luật remake (thời lượng, vòng sửa, chặn DUYỆT 1). Không gọi LLM/ComfyUI thật."""
+"""Lint không còn luật shot, và luật DUYỆT 1 (chặn bằng cổng nội dung, chỉ chạy trong terminal). Phần Việt hóa ảnh thumbnail
+mẫu B đã cất ở legacy/titi_thumb_b/. Không gọi LLM thật."""
 import copy
 import json
 import shutil
@@ -9,11 +9,10 @@ from pathlib import Path
 from unittest import mock
 
 from titi import config as C
-from titi import llm, thumb, vnguard  # noqa: F401
 from titi.lint import lint
 from titi.project import Story
 from titi.script import parse
-from titi.util import ROOT, TitiError
+from titi.util import TitiError
 
 CFG = C.load()
 BIBLE = {"target_minutes": 1,
@@ -34,90 +33,6 @@ def script(body: str) -> str:
 def issues(text: str, bible=None, rules=("việt_hóa", "nhân_vật")):
     rep = lint(parse(text), CFG, bible or BIBLE, index=1)
     return [i for i in rep.issues if i.rule in rules]
-
-
-class Guard(unittest.TestCase):
-    def test_negative_shared(self):
-        neg = vnguard.negative_prompt(CFG, "extra thing")
-        for w in ("chinese characters", "hanzi", "kanji", "calligraphy", "couplets", "red lanterns", "pagoda", "temple", "hanfu",
-                  "qipao", "kimono", "japanese", "oriental", "dim sum", "pale skin", "ghostly", "horror", "scars", "deformed",
-                  "painting", "cartoon", "extra thing"):
-            self.assertIn(w, neg)
-        self.assertNotIn("photorealistic", neg)
-
-    def test_single_style(self):
-        self.assertEqual(vnguard.style_text(CFG), CFG.characters["style_prompt"])
-        for k in ("emotions_for_portraits", "face_traits", "style_presets"):
-            self.assertNotIn(k, CFG.characters)
-
-    def test_every_scene_has_anchors(self):
-        for code, sc in CFG.scenes["scenes"].items():
-            va = sc.get("vn_anchors") or {}
-            self.assertGreaterEqual(len(va.get("interior") or []) + len(va.get("exterior") or []), 4, code)
-            self.assertTrue(va.get("exterior" if sc.get("outdoor") else "interior"), code)
-
-    def test_anchors_interior_exterior(self):
-        for seed in range(6):
-            out = vnguard.vn_anchors(CFG, "villa_night", seed, "Khang đứng trước cổng biệt thự trong mưa")
-            self.assertTrue(all(a in CFG.scenes["scenes"]["villa_night"]["vn_anchors"]["exterior"] for a in out), out)
-            inn = vnguard.vn_anchors(CFG, "street_night_rain", seed, "Bảo ngồi trong phòng nhìn mưa")
-            self.assertTrue(all(a in CFG.scenes["scenes"]["street_night_rain"]["vn_anchors"]["interior"] for a in inn), inn)
-        self.assertTrue(vnguard.is_exterior(CFG, "countryside", ""))
-        self.assertFalse(vnguard.is_exterior(CFG, "villa_living", ""))
-
-    def test_anchors_topic(self):
-        a = vnguard.vn_anchors(CFG, "cafe", 1, "cả nhà gói bánh chưng đón Tết")
-        self.assertTrue(any(x in CFG.scenes["vn_topics"]["tet"]["anchors"] for x in a))
-        self.assertLessEqual(len(a), 3)
-
-    def test_age_words(self):
-        self.assertEqual(vnguard.num_en(56), "fifty-six")
-        self.assertIn("fifty-eight year old woman", vnguard.age_hint(BIBLE["characters"][2]))
-        self.assertIn("eight year old Vietnamese girl", vnguard.age_hint({**BIBLE["characters"][1], "voice": "NỮ_trẻ"}))
-
-
-class ThumbPrompt(unittest.TestCase):
-    def test_prompt(self):
-        p = thumb.thumb_prompt(CFG, BIBLE, "Mrs Hồng angrily throws a red envelope at Lan under warm lantern light", 5)
-        self.assertTrue(p.startswith(vnguard.style_text(CFG)))
-        self.assertIn("Southeast Asian facial features", p)
-        self.assertNotIn("lantern", p.lower())
-        self.assertIn("twenty-seven year old young woman", p)            # Lan được nhắc → tuổi + appearance
-        self.assertIn("fifty-eight year old woman", p)                    # "Hồng" = tên gọi của bà_Hồng
-        anchors = [a for a in CFG.scenes["scenes"]["family_feast"]["vn_anchors"].get("interior", []) if a in p]
-        self.assertGreaterEqual(len(anchors), 1)                          # mỏ neo của cảnh cao trào (beat 2)
-        self.assertIn("negative space", p)
-        self.assertEqual(p, thumb.thumb_prompt(CFG, BIBLE, "Mrs Hồng angrily throws a red envelope at Lan under warm lantern light", 5))
-
-    def test_zimage_then_realvis_then_free(self):
-        calls, freed = [], []
-
-        def run(cfg, wf, out, kinds):
-            calls.append(json.dumps(wf))
-            if len(calls) == 1:
-                raise TitiError("UnetLoaderGGUF missing")
-            out.write_bytes(b"png")
-            return out
-
-        with tempfile.TemporaryDirectory() as d, mock.patch("titi.comfy.comfy_run", run), \
-                mock.patch("titi.comfy.comfy_free", lambda cfg: freed.append(1) or True), \
-                mock.patch("titi.thumb.gpu_lock", mock.MagicMock()):
-            name = thumb.generate(CFG, "a prompt", Path(d) / "x.png", 7)
-        self.assertEqual(name, "realvis")
-        self.assertIn("z_image_turbo", calls[0])
-        self.assertIn("RealVisXL", calls[1])
-        self.assertIn("painting", calls[1])                               # negative chung
-        self.assertTrue(freed)
-        for c in calls:
-            self.assertNotIn("RealESRGAN", c)
-
-    def test_workflows_no_removed_models(self):
-        for f in ("comfy_workflow_zimage.json", "comfy_workflow_realvis.json"):
-            t = (ROOT / "config" / f).read_text(encoding="utf-8")
-            for w in ("RealESRGAN", "IPAdapter", "CLIPVision", "sd_xl_base", "sdxl_lightning"):
-                self.assertNotIn(w, t, f)
-        for f in ("comfy_workflow.json", "comfy_workflow_lightning.json", "comfy_workflow_realvis_ipa.json"):
-            self.assertFalse((ROOT / "config" / f).exists(), f)
 
 
 class LintVN(unittest.TestCase):

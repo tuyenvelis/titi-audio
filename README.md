@@ -37,10 +37,7 @@ Giấy phép model: [`docs/LICENSES.md`](docs/LICENSES.md) · Chỉnh Windows ch
      phần đã viết lưu ở `stories/<id>/remake/`, chạy lại là đi tiếp.
    Dự phòng (không bắt buộc): `llm.provider: anthropic` + `ANTHROPIC_API_KEY` trong `.env`, hoặc `openai_compat` + `llm.base_url`
    cho LLM chạy trên máy, đặt trong `config/pipeline.local.yaml`.
-6. **ComfyUI** (chỉ cho ảnh thumbnail và `titi sfx gen`; không có thì thumbnail nền trơn): `start_comfy.bat`. Thumbnail dùng
-   `config/comfy_workflow_zimage.json` (Z-Image Turbo Q5 GGUF + Qwen3-4B + ae VAE, cần custom node ComfyUI-GGUF), dự phòng
-   `config/comfy_workflow_realvis.json` (RealVisXL V5 Lightning). Model + giấy phép: [`docs/LICENSES.md`](docs/LICENSES.md);
-   cách dựng ảnh thumbnail: [`docs/VISUAL.md`](docs/VISUAL.md).
+6. **ComfyUI** (chỉ cho `titi sfx gen`, không bắt buộc): `start_comfy.bat`. Model + giấy phép: [`docs/LICENSES.md`](docs/LICENSES.md).
 7. Chạy `titi doctor` để xem còn thiếu gì.
 
 ## Chuẩn bị thư viện (làm một lần, bổ sung dần)

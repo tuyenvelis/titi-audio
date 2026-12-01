@@ -71,7 +71,7 @@ def legacy_cfg():
     base = C.load()
     v = {**copy.deepcopy(base.voices), **copy.deepcopy(LEGACY_VOICES)}
     v["narrator"] = {"voice": "preset:Ngọc Huyền"}
-    return C.Config(channel=base.channel, pipeline=base.pipeline, voices=v, scenes=base.scenes, characters=base.characters,
+    return C.Config(channel=base.channel, pipeline=base.pipeline, voices=v, scenes=base.scenes,
                     sfx=base.sfx, lexicon=base.lexicon, banned=base.banned)
 
 

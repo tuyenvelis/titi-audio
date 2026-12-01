@@ -58,10 +58,9 @@ vẽ tay/người**. Video < 20 phút: 1 trang; 20–45: 2; > 45: 3 (`art.yaml �
 - `visual/art.json` giữ toàn bộ thông số (khung trang, overlay, nhãn) + băm mã nguồn/cấu hình: không đổi thì không render lại.
 
 ## Thumbnail — `titi thumb N` (titi/thumb.py)
-Xem docs/THUMB.md (concept LLM 1 lần → 3 ảnh Z-Image riêng, bố cục ép một bên, dàn chữ Pillow, kiểm đọc 168×94). Workflow Z-Image giờ
-sinh thẳng 1280×720, 8 bước, KHÔNG còn bước tinh chỉnh denoise 0,33 (bước đó làm mặt lấm tấm như mồ hôi). Không còn dùng HyperFrames.
+Xem docs/THUMB.md: mẫu A (giấy + câu móc + linh vật), dàn chữ Pillow, kiểm đọc 320×180 và 168×94. Không dùng ComfyUI.
 
 ## ComfyUI
-`start_comfy.bat` bật ComfyUI (mặc định `D:\ComfyUI\ComfyUI_windows_portable`, đổi bằng biến `COMFY_DIR`). Chỉ dùng cho thumbnail và
+`start_comfy.bat` bật ComfyUI (mặc định `D:\ComfyUI\ComfyUI_windows_portable`, đổi bằng biến `COMFY_DIR`). Chỉ dùng cho
 `titi sfx gen` (Stable Audio Open). Workflow API-format dùng chỗ thay `%PROMPT%` `%NEG%` `"%SEED%"` `"%W%"` `"%H%"` `"%GW%"` `"%GH%"`
 `"%CFG%"`. Model và giấy phép: docs/LICENSES.md.

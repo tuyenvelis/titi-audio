@@ -34,7 +34,7 @@ def cfg_with(voices: dict, tmp: Path | None = None):
     pipe = copy.deepcopy(base.pipeline)
     if tmp is not None:
         pipe["paths"]["voices"] = str(tmp)
-    return C.Config(channel=base.channel, pipeline=pipe, voices=voices, scenes=base.scenes, characters=base.characters,
+    return C.Config(channel=base.channel, pipeline=pipe, voices=voices, scenes=base.scenes,
                     sfx=base.sfx, lexicon=base.lexicon, banned=base.banned)
 
 

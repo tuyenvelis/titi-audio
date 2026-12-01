@@ -1,6 +1,4 @@
-# Chốt "Việt Nam hiện đại" cho ảnh THUMBNAIL (docs/VISUAL.md §Thumbnail). Một chỗ, mọi nơi dùng chung (titi/vnguard.py):
-# - lint (titi/lint.py) + R1 (titi/remake.py): quét bible.characters[].appearance (và scenes[].look nếu có).
-# - prompt thumbnail (titi/thumb.py): negative chung, thay cụm rủi ro, câu chèn người Việt.
+# Từ cấm / danh xưng / dấu vết Trung Quốc cho kịch bản: lint (titi/lint.py → guard()) và kiểm cứng remake (titi/adapt/hard.py).
 # So khớp: chữ thường, Unicode NFC, theo ranh giới từ (vd "chùa" không khớp "canh chua", "đình" không khớp "gia đình").
 
 # Có trong appearance / look → LỖI (model sẽ vẽ thành Trung/Nhật/cổ trang). Viết lại bằng chi tiết Việt Nam hiện đại.
@@ -24,9 +22,6 @@ warn:
 # Bàn thờ phải là bàn thờ Việt có ảnh thờ, không chữ Hán. Lint cảnh báo khi nhắc bàn thờ mà thiếu một trong `altar_ok`.
 altar: [bàn thờ, altar]
 altar_ok: [ảnh, photo, portrait, picture]
-# Bộ dựng prompt thay cụm nhắc bàn thờ bằng câu này (khi chưa có "photo").
-altar_en: "Vietnamese ancestral altar with framed family photos, incense sticks, fruit and flowers"
-
 # Từ chỉ trẻ em: khi một tên ứng với nhiều key (nhân vật + biến thể tuổi), autofix chọn đúng key theo ngữ cảnh.
 child_words: [cô bé, cậu bé, đứa trẻ, đứa bé, em bé, bé gái, bé trai, trẻ con, hồi nhỏ, lúc nhỏ, thuở nhỏ, hồi bé, lúc bé,
               tuổi thơ, học sinh tiểu học, girl, boy, child, kid, little girl, little boy]
@@ -37,42 +32,6 @@ honorifics: [ông, bà, anh, chị, cô, cậu, chú, bác, dì, mợ, thím, em
 # SHOT có nhân vật mà còn tả thêm một người CỤ THỂ không gắn (vd "đôi vợ chồng nông dân", "ba nuôi") → CẢNH BÁO: nếu là nhân vật,
 # thêm vào bible (kèm appearance) và gắn vào cột nhân vật.
 extra_people_warn: [vợ chồng, ba nuôi, mẹ nuôi, bố nuôi, cha nuôi, cha mẹ, bố mẹ, em trai, em gái, anh trai, chị gái, ông nội, bà nội, ông ngoại, bà ngoại, cậu ruột, dì ruột]
-
-# Prompt thumbnail: thay cụm tiếng Anh rủi ro (từ thumbnail_scene / appearance) trước khi gửi ComfyUI.
-replace_en:
-  "traditional vietnamese family house": "modern Vietnamese family townhouse"
-  "traditional vietnamese house": "modern Vietnamese townhouse"
-  "traditional house": "modern Vietnamese townhouse"
-  "pagoda gate": "old stone gate"
-  "pagoda": "old village gate"
-  "temple": "old village gate"
-  "lantern light": "lamp light"
-  "lanterns": "lamps"
-  "lantern": "lamp"
-  "calligraphy": "framed photo"
-  "couplets": "framed photos"
-  "scroll painting": "framed photo"
-  "hanging scroll": "framed photo"
-  "shrine": "ancestral altar"
-  "mandarin collar": "stand-up collar"
-  "jade bracelet": "thin gold bracelet"
-  "jade pendant": "small gold pendant"
-  "oriental": "Vietnamese"
-
-# Negative cho ảnh thumbnail. CFG > 1 (RealVisXL dự phòng) thì negative mới có tác dụng; Z-Image CFG 1 bỏ qua.
-negative:
-  text: [text, letters, words, writing, caption, banner, sign, signage, signature, artist signature, watermark, logo]
-  china: [chinese characters, hanzi, kanji, calligraphy, couplets, scroll painting, hanging scroll, red lanterns, chinese lantern,
-          chinese architecture, curved roof, pagoda, temple, hanfu, qipao, cheongsam, kimono, chinese palace, ancient china, japanese,
-          korean hanbok, oriental, imperial, dim sum]
-  horror: [pale skin, grey skin, ghostly, horror, creepy, zombie, scars, wounds, blemishes, red marks, dirty skin, gloomy, blood,
-           bruise, scratch, rash, skin spots, freckles, red marks on face, deformed, extra fingers, deformed hands, distorted face, duplicate person, twins, clone, blurry]
-  # chất liệu chân thật: chặn nét vẽ
-  realistic: [painting, sketch, brush strokes, drawing, cartoon, flat colors, illustration, anime]
-
-# Chèn vào prompt dương thumbnail.
-people_en: "Vietnamese people, Southeast Asian facial features, modern Vietnamese fashion"
-context_en: "set in present-day Vietnam"
 
 # Tên nhân vật trùng chữ đầu một từ ghép thường gặp (ở đầu câu được viết hoa): "Bảo vệ", "Hạnh phúc"… → không tính là nhắc tên
 # (lint giới thiệu nhân vật / xưng hô). So khớp chữ thường.

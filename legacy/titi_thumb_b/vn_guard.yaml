@@ -1,0 +1,102 @@
+# Chốt "Việt Nam hiện đại" cho ảnh THUMBNAIL (docs/VISUAL.md §Thumbnail). Một chỗ, mọi nơi dùng chung (titi/vnguard.py):
+# - lint (titi/lint.py) + R1 (titi/remake.py): quét bible.characters[].appearance (và scenes[].look nếu có).
+# - prompt thumbnail (titi/thumb.py): negative chung, thay cụm rủi ro, câu chèn người Việt.
+# So khớp: chữ thường, Unicode NFC, theo ranh giới từ (vd "chùa" không khớp "canh chua", "đình" không khớp "gia đình").
+
+# Có trong appearance / look → LỖI (model sẽ vẽ thành Trung/Nhật/cổ trang). Viết lại bằng chi tiết Việt Nam hiện đại.
+banned:
+  vi: [chữ hán, chữ nho, câu đối, hoành phi, liễn, thư pháp, tranh chữ, cuộn tranh, đèn lồng, lồng đèn, sườn xám, xường xám,
+       hán phục, cổ phục, cổ trang, kimono, yukata, hanbok, mái cong, mái đao, mái ngói cong, lầu các, đình làng, chùa, miếu,
+       cung điện, hoàng cung, hậu cung, kiệu hoa, phượng quan, khăn voan đỏ, hồng bao, há cảo, xíu mại, sủi cảo, vịt quay bắc kinh,
+       múa lân, múa rồng, câu liêm, kiếm hiệp]
+  en: [chinese, hanzi, kanji, calligraphy, couplet, couplets, scroll painting, hanging scroll, lantern, lanterns, qipao, cheongsam,
+       hanfu, kimono, yukata, hanbok, pagoda, temple, curved roof, upturned eaves, pavilion, palace, imperial, emperor, concubine,
+       ancient china, oriental, dim sum, dumplings, lion dance, dragon dance, moon gate, torii, tatami, shoji, geisha, samurai,
+       wuxia, japanese, korean]
+
+# Có trong appearance / look → CẢNH BÁO (dễ ra ảnh "ma quỷ" hoặc chữ giả; cân nhắc bỏ hoặc tả nhẹ đi).
+warn:
+  vi: [sẹo, vết bỏng, bỏng, vết xước, tay rách, máu, vết thương, bầm, tái nhợt, mặt tái, ma, quỷ, bùa, giấy vàng mã, lịch treo tường,
+       biển hiệu, băng rôn, sách báo]
+  en: [scar, scars, burn marks, burned, wound, wounds, blood, bruise, bruises, pale skin, pale face, ghost, ghostly, talisman, banner, signboard,
+       newspaper, calendar, jade, dragon, traditional, ancient, antique, red pillars, folding screen, incense burner, shrine]
+
+# Bàn thờ phải là bàn thờ Việt có ảnh thờ, không chữ Hán. Lint cảnh báo khi nhắc bàn thờ mà thiếu một trong `altar_ok`.
+altar: [bàn thờ, altar]
+altar_ok: [ảnh, photo, portrait, picture]
+# Bộ dựng prompt thay cụm nhắc bàn thờ bằng câu này (khi chưa có "photo").
+altar_en: "Vietnamese ancestral altar with framed family photos, incense sticks, fruit and flowers"
+
+# Từ chỉ trẻ em: khi một tên ứng với nhiều key (nhân vật + biến thể tuổi), autofix chọn đúng key theo ngữ cảnh.
+child_words: [cô bé, cậu bé, đứa trẻ, đứa bé, em bé, bé gái, bé trai, trẻ con, hồi nhỏ, lúc nhỏ, thuở nhỏ, hồi bé, lúc bé,
+              tuổi thơ, học sinh tiểu học, girl, boy, child, kid, little girl, little boy]
+child_age_max: 15            # nhân vật (hoặc biến thể) tuổi ≤ chừng này là trẻ em
+
+# Danh xưng đứng trước tên (vd "bà_Hồng" → tên "Hồng"): lint/autofix nhận tên nhân vật trong bible.
+honorifics: [ông, bà, anh, chị, cô, cậu, chú, bác, dì, mợ, thím, em, bé, con]
+# SHOT có nhân vật mà còn tả thêm một người CỤ THỂ không gắn (vd "đôi vợ chồng nông dân", "ba nuôi") → CẢNH BÁO: nếu là nhân vật,
+# thêm vào bible (kèm appearance) và gắn vào cột nhân vật.
+extra_people_warn: [vợ chồng, ba nuôi, mẹ nuôi, bố nuôi, cha nuôi, cha mẹ, bố mẹ, em trai, em gái, anh trai, chị gái, ông nội, bà nội, ông ngoại, bà ngoại, cậu ruột, dì ruột]
+
+# Prompt thumbnail: thay cụm tiếng Anh rủi ro (từ thumbnail_scene / appearance) trước khi gửi ComfyUI.
+replace_en:
+  "traditional vietnamese family house": "modern Vietnamese family townhouse"
+  "traditional vietnamese house": "modern Vietnamese townhouse"
+  "traditional house": "modern Vietnamese townhouse"
+  "pagoda gate": "old stone gate"
+  "pagoda": "old village gate"
+  "temple": "old village gate"
+  "lantern light": "lamp light"
+  "lanterns": "lamps"
+  "lantern": "lamp"
+  "calligraphy": "framed photo"
+  "couplets": "framed photos"
+  "scroll painting": "framed photo"
+  "hanging scroll": "framed photo"
+  "shrine": "ancestral altar"
+  "mandarin collar": "stand-up collar"
+  "jade bracelet": "thin gold bracelet"
+  "jade pendant": "small gold pendant"
+  "oriental": "Vietnamese"
+
+# Negative cho ảnh thumbnail. CFG > 1 (RealVisXL dự phòng) thì negative mới có tác dụng; Z-Image CFG 1 bỏ qua.
+negative:
+  text: [text, letters, words, writing, caption, banner, sign, signage, signature, artist signature, watermark, logo]
+  china: [chinese characters, hanzi, kanji, calligraphy, couplets, scroll painting, hanging scroll, red lanterns, chinese lantern,
+          chinese architecture, curved roof, pagoda, temple, hanfu, qipao, cheongsam, kimono, chinese palace, ancient china, japanese,
+          korean hanbok, oriental, imperial, dim sum]
+  horror: [pale skin, grey skin, ghostly, horror, creepy, zombie, scars, wounds, blemishes, red marks, dirty skin, gloomy, blood,
+           bruise, scratch, rash, skin spots, freckles, red marks on face, deformed, extra fingers, deformed hands, distorted face, duplicate person, twins, clone, blurry]
+  # chất liệu chân thật: chặn nét vẽ
+  realistic: [painting, sketch, brush strokes, drawing, cartoon, flat colors, illustration, anime]
+
+# Chèn vào prompt dương thumbnail.
+people_en: "Vietnamese people, Southeast Asian facial features, modern Vietnamese fashion"
+context_en: "set in present-day Vietnam"
+
+# Tên nhân vật trùng chữ đầu một từ ghép thường gặp (ở đầu câu được viết hoa): "Bảo vệ", "Hạnh phúc"… → không tính là nhắc tên
+# (lint giới thiệu nhân vật / xưng hô). So khớp chữ thường.
+name_compounds: [hạnh phúc, hạnh kiểm, tâm sự, tâm trạng, tâm lý, tâm huyết, tâm hồn, tâm điểm, phúc đáp, phúc lợi, phúc hậu,
+                 bảo vệ, bảo hiểm, bảo lãnh, bảo đảm, bảo quản, bảo mật, bảo hành, bảo tàng, bảo trì, bảo dưỡng, bảo hộ,
+                 minh bạch, minh chứng, minh họa, khang trang, an toàn, an ninh, an tâm, an ủi, lan can, lan truyền, lan tỏa,
+                 hùng hồn, ngọc ngà, hoa hồng, thanh toán, thanh lý, thanh tra, thanh niên, thành phố, thành công, thành thật,
+                 đức tin, vy vu, linh hoạt, linh tinh, linh cảm, nam giới, quang cảnh, sơn hà, hải quan, hòa giải, hòa bình,
+                 tiến độ, tiến hành, trung thực, trung tâm, phong tỏa, phong bì, mai mối, hà tiện, khải hoàn, dũng cảm, hiếu thảo,
+                 nghĩa vụ, tín dụng, lộc lá, thảo luận, thảo nào, liên lạc, liên tục, liên quan, phương án, phương tiện, kiên nhẫn,
+                 trâm cài, cường độ, hưng thịnh, thắng lợi, quân đội, tuấn tú, nhân viên, nhân viên, đông người]
+
+# Dấu vết Trung Quốc trong KỊCH BẢN Việt (titi/adapt/hard.py, kiểm cứng G1/G2). So khớp chữ thường, theo ranh giới từ.
+cn_traces:
+  block: [nhân dân tệ, đồng tệ, ndt, phong sát, bị phong sát, trọng sinh, bạch nguyệt quang, chu sa nốt ruồi, wechat, weibo, alipay, taobao, douyin, didi, bắc kinh, thượng hải, quảng châu, thâm quyến,
+          hàng châu, trùng khánh, thành đô, nam kinh, tô châu, thiên tân, hồng kông, đài loan, tiên sinh, lão gia, thiếu gia,
+          đại tiểu thư, tiểu thư nhà, thiếu phu nhân, tổng tài, chủ tịch tập đoàn lục, kháng chiến chống nhật, hán phục, sườn xám,
+          cổ phục, hộ khẩu thành thị, cao khảo, thi đại học gaokao, mạt chược, bánh bao nhân thịt, sủi cảo, hồng bao, lì xì đỏ trung]
+  warn: [phu nhân, tiểu thư, đại ca, huynh, muội, tỷ tỷ, ca ca, nha đầu, lão bà, lão công, tiểu tam, bạch nguyệt quang, chu sa,
+         trà xanh, nữ phụ, hào môn, gia tộc, thế gia, lão phu nhân, thiếu chủ]
+  patterns: ['(?<!\w)[A-ZĐ][a-zà-ỹđ]+ tổng(?!\w)', '(?<!\w)[A-ZĐ][a-zà-ỹđ]+ gia(?= (đã|có|là|không|cũng|vốn)\b)', '(?<!\w)tập đoàn [A-ZĐ][a-zà-ỹđ]+ thị(?!\w)']
+
+# Từ viết hoa giữa câu được phép (không phải tên lạ): thương hiệu/ứng dụng/địa danh chung người Việt hay nói.
+capital_ok: [Ti Ti Audio, Việt Nam, Hà Nội, Sài Gòn, TP.HCM, Hồ Chí Minh, Đà Nẵng, Hải Phòng, Cần Thơ, Tết, Trung thu, Nguyên đán,
+             Zalo, Facebook, TikTok, Shopee, Grab, MoMo, Messenger, Google, iPhone, Samsung, Excel, Word, Valentine, Noel, Giáng sinh,
+             Chúa, Phật, Trời, Ông Trời, Tòa án, Công an, Viện kiểm sát, Nhà nước, Bộ luật, Luật, Điều, Thông tư, Nghị định,
+             Mỹ, Pháp, Nhật, Hàn Quốc, Singapore, Thái Lan, Anh, Úc, Bạn, Ngân hàng, Vietcombank, Techcombank, Agribank, Sổ hồng]

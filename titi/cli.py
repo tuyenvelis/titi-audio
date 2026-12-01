@@ -193,7 +193,7 @@ def cmd_hook(cfg, a):
 
 def cmd_thumb(cfg, a):
     from .thumb import make
-    make(cfg, _story(cfg, a.id), use_comfy=not a.no_comfy, use_llm=not getattr(a, "no_llm", False), only=(getattr(a, "only", None) or "ABC").upper())
+    make(cfg, _story(cfg, a.id), use_llm=not getattr(a, "no_llm", False))
 
 
 def cmd_qa(cfg, a):
@@ -498,13 +498,10 @@ def _doctor_llm(cfg) -> list[tuple[str, bool | None, str]]:
 
 
 def _doctor_comfy(cfg) -> list[tuple[str, bool | None, str]]:
-    """ComfyUI: chỉ cho thumbnail (Z-Image Q5 + Qwen3-4B + ae VAE qua ComfyUI-GGUF; dự phòng RealVisXL) và `titi sfx gen`
-    (Stable Audio Open + t5-base). Thiếu thì chỉ ảnh hưởng hai việc đó (thumbnail rơi về nền trơn)."""
+    """ComfyUI: chỉ cho `titi sfx gen` (Stable Audio Open + t5-base). Thiếu thì chỉ ảnh hưởng việc đó."""
     import json
     import urllib.request
-    from .thumb import settings as thumb_settings
     C = cfg.pipeline["comfy"]
-    T = thumb_settings(cfg)
 
     def info(node: str) -> dict:
         with urllib.request.urlopen(C["url"].rstrip("/") + f"/object_info/{node}", timeout=5) as r:
@@ -520,13 +517,12 @@ def _doctor_comfy(cfg) -> list[tuple[str, bool | None, str]]:
     try:
         info("CheckpointLoaderSimple")
     except Exception:  # noqa: BLE001
-        return [(f"ComfyUI không chạy ở {C['url']}", None, "chạy start_comfy.bat khi cần thumbnail (không có thì nền trơn) hoặc titi sfx gen")]
+        return [(f"ComfyUI không chạy ở {C['url']}", None, "chạy start_comfy.bat khi cần titi sfx gen")]
     out.append((f"ComfyUI chạy ở {C['url']}", True, ""))
     have = {"UnetLoaderGGUF": choices("UnetLoaderGGUF", "unet_name"), "CLIPLoaderGGUF": choices("CLIPLoaderGGUF", "clip_name"),
             "VAELoader": choices("VAELoader", "vae_name"), "CheckpointLoaderSimple": choices("CheckpointLoaderSimple", "ckpt_name")}
     field = {"UnetLoaderGGUF": "unet_name", "CLIPLoaderGGUF": "clip_name", "VAELoader": "vae_name", "CheckpointLoaderSimple": "ckpt_name"}
-    wfs = {"thumbnail (Z-Image)": T.get("workflow", ""), "thumbnail dự phòng (RealVisXL)": T.get("fallback_workflow", ""),
-           "sinh âm (Stable Audio)": (cfg.pipeline.get("sfx_gen") or {}).get("workflow", "")}
+    wfs = {"sinh âm (Stable Audio)": (cfg.pipeline.get("sfx_gen") or {}).get("workflow", "")}
     for label, w in wfs.items():
         p = Path(w) if Path(w).is_absolute() else ROOT / w
         if not w or not p.exists():
@@ -630,7 +626,7 @@ def main(argv=None):
     s = sp.add_parser("shorts", help="cắt Shorts/TikTok"); s.add_argument("id"); s.set_defaults(fn=cmd_shorts)
     s = sp.add_parser("seo", help="đóng băng chữ (tiêu đề, từ khóa, mô tả ngắn, chữ thumbnail, nhãn, hashtag → upload/plan.json); có audio thì đóng gói (chương, srt, mốc QC → metadata)"); s.add_argument("id"); s.add_argument("--title", type=int, default=None, help="chọn phương án tiêu đề (0,1,2…); bỏ trống = điểm titi iq cao nhất"); s.set_defaults(fn=cmd_seo)
     s = sp.add_parser("hook", help="câu móc = dịch tiêu đề video nguồn, Việt hóa theo bảng của truyện; kiểm đọc là hiểu + không lộ kết (dùng cho tiêu đề và thumbnail)"); s.add_argument("id"); s.set_defaults(fn=cmd_hook)
-    s = sp.add_parser("thumb", help="3 thumbnail mẫu kênh (giấy trái + câu móc tiêu đề, hình phải): A linh vật / B minh họa Z-Image / C đồ vật; kiểm claude -p đọc 168×94"); s.add_argument("id"); s.add_argument("--no-comfy", action="store_true", help="bỏ B/C"); s.add_argument("--no-llm", action="store_true", help="cắt cụm theo bảng, không kiểm đọc"); s.add_argument("--only", help="vd. A hoặc BC"); s.set_defaults(fn=cmd_thumb)
+    s = sp.add_parser("thumb", help="thumbnail mẫu kênh (giấy trái + câu móc tiêu đề, linh vật phải) → upload/thumbnail.png; kiểm claude -p đọc 320×180 và 168×94"); s.add_argument("id"); s.add_argument("--no-llm", action="store_true", help="cắt cụm theo bảng, không kiểm đọc"); s.set_defaults(fn=cmd_thumb)
     s = sp.add_parser("qa", help="QA tổng + REVIEW.md"); s.add_argument("id"); s.set_defaults(fn=cmd_qa)
     s = sp.add_parser("run", help="chạy tiếp tới điểm duyệt kế tiếp"); s.add_argument("id"); s.add_argument("--no-comfy", action="store_true"); s.add_argument("--skip-check", action="store_true", help="bỏ kiểm tra trước khi chạy"); s.set_defaults(fn=cmd_run)
     s = sp.add_parser("status", help="trạng thái"); s.add_argument("id", nargs="?"); s.set_defaults(fn=cmd_status)

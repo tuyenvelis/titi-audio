@@ -40,12 +40,6 @@ def comfy_free(cfg: Config) -> bool:
         return False
 
 
-def gen_size(w: int, h: int, base_pixels: int = 1024 * 1024, mult: int = 64) -> tuple[int, int]:
-    """Kích thước sinh gốc (%GW%×%GH%): cùng tỉ lệ với w×h, ~base_pixels điểm ảnh, bội số `mult`, không vượt w×h."""
-    s = min(1.0, (base_pixels / (w * h)) ** 0.5)
-    return max(mult, round(w * s / mult) * mult), max(mult, round(h * s / mult) * mult)
-
-
 def fill_workflow(path: Path, values: dict) -> dict:
     """Workflow API-format + chỗ thay: chuỗi %KEY% (trong văn bản) và "%KEY%" (cả ngoặc kép → số)."""
     if not path.exists():

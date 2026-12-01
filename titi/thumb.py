@@ -2,36 +2,24 @@
 
 Trái ~60%: tờ giấy kẻ ô sáng, mép phải xé, in CÂU MÓC của tiêu đề (IN HOA, 3–6 dòng ngắt theo cụm từ, dòng dài gần bằng nhau, tự co
 cỡ chữ), 1–3 cụm từ khóa tô đỏ/xanh lá; huy hiệu "FULL" góc trên; nhãn viên thuốc "Ti Ti Audio · Số N" + logo nhỏ dưới khối chữ.
-Phải ~40%: hình — 3 phương án cho A/B của YouTube:
-  A linh vật Ti Ti (assets/brand/mascot/<biểu cảm>.png, vẽ bằng code titi/brand/mascot.py)
-  B minh họa nhân vật/cảnh then chốt (Z-Image, phong cách tranh, không ảnh như người thật)
-  C đồ vật biểu tượng của truyện trên nền giấy kraft (Z-Image)
+Phải ~40%: linh vật Ti Ti (assets/brand/mascot/<biểu cảm>.png, vẽ bằng code titi/brand/mascot.py).
+Mẫu B minh họa (ComfyUI) đã cất ở legacy/titi_thumb_b/ — chỉ dùng lại khi chủ kênh yêu cầu thử A/B.
 Chữ thumbnail = câu móc của tiêu đề đã đóng băng ở seo.plan ("CÂU MÓC | Ti Ti Audio Số N").
-Một lượt LLM (prompts/thumb.md) phân tích câu móc: cụm từ, từ khóa tô màu, màu nhấn, biểu cảm linh vật, cảnh B, vật C.
+Một lượt LLM (prompts/thumb.md) phân tích câu móc: cụm từ, từ khóa tô màu, biểu cảm linh vật.
 Kiểm tự động: font đủ glyph tiếng Việt (fontTools), chữ không đè hình (dàn trang), claude -p đọc bản 320×180 và 168×94 phải đúng
-≥ 80% chữ câu móc, hình sinh không có chữ rác. Trượt → co câu móc (bỏ vế sau dấu phẩy) rồi dựng lại; vẫn trượt → cảnh báo.
+toàn bộ chữ câu móc, "chỉ đọc chữ đỏ" không ngược nghĩa. Trượt → co câu móc (bỏ vế sau dấu phẩy) rồi dựng lại; vẫn trượt → cảnh báo.
 """
 from __future__ import annotations
 
 import json
 import random
 import re
-import time
 from pathlib import Path
 
 from .config import Config
 from .project import Story
-from .util import ROOT, TitiError, gpu_lock, log, nfc, read_json, read_yaml, sha1, write_json
-from .vnguard import age_hint, guard, negative_prompt, scrub_en, style_text, vn_anchors, vn_text
+from .util import ROOT, TitiError, log, nfc, read_json, read_yaml, sha1, write_json
 
-COMPOSITION = ("dramatic thumbnail composition, strong facial emotion, main subject on the left third, "
-               "empty dark negative space on the right side")
-_GEN = {"workflow": "config/comfy_workflow_zimage.json", "cfg": 1.0, "base_pixels": 1024 * 768, "mult": 16,
-        "fallback_workflow": "config/comfy_workflow_realvis.json", "fallback_cfg": 1.5, "fallback_base_pixels": 1024 * 768,
-        "fallback_mult": 64, "negative_extra": ""}
-_LEGACY = ("workflow", "cfg", "base_pixels", "mult", "fallback_workflow", "fallback_cfg", "fallback_base_pixels", "fallback_mult",
-           "negative_extra")
-VARIANTS = {"A": "linh vật", "B": "minh họa"}
 _FILE: dict | None = None
 
 
@@ -44,12 +32,9 @@ def _file() -> dict:
 
 
 def settings(cfg: Config) -> dict:
-    """config/thumb.yaml (thắng) ← khối `thumb:` cũ trong pipeline.yaml. Khóa sinh ảnh có cả ở gốc (cho `titi doctor`) và ở `gen`."""
-    F = json.loads(json.dumps(_file()))
-    old = cfg.pipeline.get("thumb") or {}
-    gen = {**_GEN, **{k: old[k] for k in _LEGACY if k in old}, **(F.get("gen") or {})}
-    T = {**F, "gen": gen, **gen}
-    T["size"] = list(F.get("size") or [1280, 720])
+    """config/thumb.yaml."""
+    T = json.loads(json.dumps(_file()))
+    T["size"] = list(T.get("size") or [1280, 720])
     T["card"] = bench_layout(T.get("card") or {}, T["size"])
     return T
 
@@ -141,8 +126,7 @@ def validate_spec(d: dict, hook: str, T: dict) -> dict:
     hl = [extend_modifiers(hook, h, T) for h in hl][: int(S.get("max_highlights", 2))]   # không tách phủ định/mức độ khỏi cụm
     assert hl, "highlights phải lấy nguyên văn từ câu móc"
     mas = d.get("mascot") if d.get("mascot") in S.get("mascots", []) else S.get("mascot_default", "nghi")
-    return {"phrases": ph, "highlights": hl, "accent": "red", "mascot": mas, "mascot_reason": str(d.get("mascot_reason") or "").strip(),
-            "scene_en": str(d.get("scene_en") or "").strip(), "people": [str(p) for p in d.get("people") or []][:2]}
+    return {"phrases": ph, "highlights": hl, "accent": "red", "mascot": mas, "mascot_reason": str(d.get("mascot_reason") or "").strip()}
 
 
 def _mods(T: dict) -> set[str]:
@@ -178,8 +162,7 @@ def fallback_spec(hook: str, T: dict) -> dict:
     gw = sorted({nfc(g).upper() for g in T.get("genre_words") or []}, key=len, reverse=True)
     hl = [g for g in gw if f" {g} " in f" {_bare(hook)} "][:2] or [max(fallback_phrases(hook, T), key=len)]
     return {"phrases": fallback_phrases(hook, T), "highlights": [extend_modifiers(hook, h, T) for h in hl], "accent": "red",
-            "mascot": (T.get("spec") or {}).get("mascot_default", "nghi"), "mascot_reason": "mặc định (LLM lỗi)",
-            "scene_en": "", "people": [], "source": "fallback"}
+            "mascot": (T.get("spec") or {}).get("mascot_default", "nghi"), "mascot_reason": "mặc định (LLM lỗi)", "source": "fallback"}
 
 
 def card_spec(cfg: Config, st: Story, hook: str, T: dict, *, use_llm: bool = True) -> dict:
@@ -480,91 +463,7 @@ def compose(panel, hook: str, spec: dict, label: str, C: dict, out: Path, seed: 
 
 
 # ----------------------------------------------------------------------------------------------------------------------
-# 4. sinh ảnh (Z-Image → RealVisXL)
-# ----------------------------------------------------------------------------------------------------------------------
-def generate(cfg: Config, prompt: str, out: Path, seed: int, size: tuple[int, int] | None = None) -> str:
-    """Z-Image trước; lỗi → RealVisXL. Trả tên model đã dùng. Luôn /free sau cùng."""
-    from .comfy import comfy_free, comfy_run, fill_workflow, gen_size
-    T = settings(cfg)
-    G = T["gen"]
-    w, h = size or T["size"]
-    neg = negative_prompt(cfg, G.get("negative_extra") or "")
-    plans = [("zimage", G["workflow"], G["cfg"], G["base_pixels"], G["mult"])]
-    if G.get("fallback_workflow"):
-        plans.append(("realvis", G["fallback_workflow"], G["fallback_cfg"], G["fallback_base_pixels"], G["fallback_mult"]))
-    last = None
-    try:
-        with gpu_lock(cfg, "thumb"):
-            for name, wf, c, bp, mult in plans:
-                gw, gh = gen_size(w, h, int(bp), int(mult))
-                try:
-                    comfy_run(cfg, fill_workflow(_wf(wf), {"PROMPT": prompt, "NEG": neg, "SEED": seed, "W": w, "H": h,
-                                                           "GW": gw, "GH": gh, "CFG": float(c)}), out, ("images",))
-                    return name
-                except TitiError as e:
-                    last = e
-                    log(f"  ⚠ thumbnail {name} lỗi: {str(e)[:160]}")
-                    comfy_free(cfg)
-    finally:
-        comfy_free(cfg)
-    raise TitiError(f"Không sinh được ảnh thumbnail: {last}")
-
-
-def _strip(text: str, T: dict) -> str:
-    for w in sorted(T.get("strip_en") or [], key=len, reverse=True):
-        text = re.sub(rf"(?<!\w){re.escape(w)}(?!\w)", "", text, flags=re.I)
-    return re.sub(r"\s+([,.;])", r"\1", re.sub(r"\s{2,}", " ", text)).strip(" ,;")
-
-
-def scene_prompt(b: dict, spec: dict, T: dict) -> str:
-    chars = {c.get("key"): c for c in b.get("characters", []) if isinstance(c, dict)}
-    people = []
-    for k in spec.get("people") or []:
-        c = chars.get(k)
-        if c:
-            look = _strip(scrub_en(vn_text(str(c.get("appearance") or ""))), T)
-            look = re.sub(r"(?<!\w)\d{1,2}(?:[- ]years?[- ]old)?(?!\w),?\s*", "", look, flags=re.I).strip(" ,")
-            people.append(", ".join(x for x in (age_hint(c).split(",")[0], look) if x))
-    who = "; ".join(f"({p})" for p in people) or "Vietnamese characters"
-    return (T.get("art") or {}).get("scene", "{scene}. {people}.").format(scene=_strip(scrub_en(spec["scene_en"]), T).rstrip("."), people=who)
-
-
-def thumb_prompt(cfg: Config, b: dict, scene_text: str, seed: int, side: str = "left") -> str:
-    """Prompt ảnh từ một đoạn mô tả tiếng Anh + neo Việt hóa (vn_guard) — giữ cho `titi doctor`/kiểm Việt hóa."""
-    G = guard()
-    scene = peak_scene(b)
-    people = [", ".join(x for x in (age_hint(c), scrub_en(vn_text(str(c.get("appearance") or "")))) if x) for c in mentioned(b, scene_text)]
-    parts = [style_text(cfg), scrub_en(vn_text(scene_text))]
-    if people:
-        parts.append("; ".join(people))
-    parts.append(G.get("people_en", ""))
-    parts += [vn_text(a) for a in vn_anchors(cfg, scene, seed, scene_text)]
-    comp = COMPOSITION if side == "left" else COMPOSITION.replace("left third", "right third").replace("right side", "left side")
-    parts += [G.get("context_en", ""), comp, "no text, no letters, no printed paper"]
-    return ", ".join(p.strip().rstrip(",.") for p in parts if p and p.strip())
-
-
-def mentioned(b: dict, text: str, limit: int = 2) -> list[dict]:
-    """Nhân vật bible được nhắc trong mô tả (key, key bỏ "_", tên gọi cuối); tối đa `limit`."""
-    low = (text or "").lower()
-    out = []
-    for c in b.get("characters", []) or []:
-        if not isinstance(c, dict) or not c.get("key"):
-            continue
-        names = {c["key"].lower(), c["key"].replace("_", " ").lower(), str(c.get("name") or "").split()[-1:][0].lower() if c.get("name") else ""}
-        if any(n and re.search(rf"(?<!\w){re.escape(n)}(?!\w)", low) for n in names):
-            out.append(c)
-    return out[:limit]
-
-
-def peak_scene(b: dict) -> str | None:
-    beats = b.get("beats") or []
-    pk = (b.get("hook") or {}).get("peak_moment_beat")
-    return next((x.get("scene") for x in beats if x.get("n") == pk), beats[0].get("scene") if beats else None)
-
-
-# ----------------------------------------------------------------------------------------------------------------------
-# 5. kiểm
+# 4. kiểm
 # ----------------------------------------------------------------------------------------------------------------------
 def read_ratio(hook: str, read: str) -> float:
     """Phần chữ câu móc đọc đúng (theo thứ tự, có dấu) = LCS(từ) / số từ câu móc."""
@@ -591,8 +490,6 @@ def previews(png: Path, T: dict) -> list[Path]:
 
 READ_PROMPT = ("Đây là thumbnail YouTube ở cỡ rất nhỏ như trên điện thoại. Chép lại NGUYÊN VĂN, có dấu tiếng Việt, mọi chữ to ở khối chữ "
                "chính mà bạn đọc được chắc chắn, theo thứ tự. Chữ nào không đọc rõ thì bỏ, đừng đoán. Chỉ trả chữ, không giải thích.")
-PANEL_PROMPT = ('Ảnh minh họa này có chữ, ký tự, con số, chữ ký hay logo nào không (kể cả chữ vô nghĩa, nét giống chữ)? '
-                'Trả JSON: {"text": true|false, "what": "mô tả ngắn"}')
 
 
 RED_PROMPT = """Câu móc của một truyện audio: «{hook}».
@@ -610,8 +507,7 @@ def red_only(cfg: Config, hook: str, highlights: list[str], K: dict) -> dict:
     return extract_json(txt) or {}
 
 
-def check(cfg: Config, png: Path, hook: str, meta: dict, T: dict, *, title_hook: str | None = None, panel: Path | None = None,
-          use_llm: bool = True) -> dict:
+def check(cfg: Config, png: Path, hook: str, meta: dict, T: dict, *, title_hook: str | None = None, use_llm: bool = True) -> dict:
     """Mọi phép kiểm của một thumbnail → {tests: {tên: {ok, ...}}, errors, warnings, pass}."""
     C = T.get("card") or {}
     K = T.get("check") or {}
@@ -649,19 +545,12 @@ def check(cfg: Config, png: Path, hook: str, meta: dict, T: dict, *, title_hook:
             test("chi_doc_chu_do", bool(j.get("ok")), str(j.get("why") or ""), why=j.get("why"))
         except Exception as e:  # noqa: BLE001
             res["warnings"].append(f"không chấm được phép thử chữ đỏ: {str(e)[:100]}")
-        if panel is not None and panel.exists():
-            try:
-                from .llm import extract_json
-                j = extract_json(see(cfg, PANEL_PROMPT, [panel], model=K.get("model", "sonnet"))) or {}
-                test("hinh_khong_chu", not j.get("text"), f"hình sinh có chữ: {j.get('what', '')}")
-            except Exception as e:  # noqa: BLE001
-                res["warnings"].append(f"không soi được chữ trong hình: {str(e)[:100]}")
     res["pass"] = not res["errors"]
     return res
 
 
 # ----------------------------------------------------------------------------------------------------------------------
-# 6. chạy
+# 5. chạy
 # ----------------------------------------------------------------------------------------------------------------------
 def label_text(st: Story, C: dict) -> str:
     P = C.get("pill") or {}
@@ -705,10 +594,10 @@ def resilience_optional(fn):
     return resilience.optional("thumb: phép thử chữ đỏ", fn)
 
 
-def make(cfg: Config, st: Story, *, use_comfy: bool = True, use_llm: bool = True, only: str = "AB") -> list:
-    """Sau seo.plan (câu móc đã đóng băng): A linh vật (mặc định) + B minh họa. Không tự đổi câu móc; kiểm trượt → lỗi để sửa."""
+def make(cfg: Config, st: Story, *, use_llm: bool = True) -> list:
+    """Sau seo.plan (câu móc đã đóng băng): mẫu A linh vật → upload/thumbnail.png. Không tự đổi câu móc; kiểm trượt → sửa một vòng
+    rồi cảnh báo."""
     st.require("thumb")
-    from PIL import Image
     T = settings(cfg)
     C = T["card"]
     from .seo import frozen
@@ -723,69 +612,30 @@ def make(cfg: Config, st: Story, *, use_comfy: bool = True, use_llm: bool = True
     spec = card_spec(cfg, st, hook, T, use_llm=use_llm)
     up = st.p("upload")
     up.mkdir(exist_ok=True)
-    b = st.bible() if st.p("bible.json").exists() else {}
-    alive = False
-    if use_comfy and "B" in only:
-        from .comfy import comfy_alive
-        alive = comfy_alive(cfg)
-        if not alive:
-            log("  ⚠ ComfyUI không chạy — bỏ phương án B (chạy start_comfy.bat rồi titi thumb lại)")
-    G = T["gen"]
+    m = _wf(C.get("mascot_dir", "assets/brand/mascot")) / f"{spec['mascot']}.png"
+    if not m.exists():
+        raise TitiError(f"Chưa có linh vật {m.name} (chạy python -m titi.brand.mascot)")
     x_img = int(1280 * float(C.get("paper_frac", 0.6))) - int(C.get("tear_amp", 14)) - 30
-    out, report = [], []
-    for k, v in enumerate("AB", 1):
-        if v not in only:
-            continue
-        seed = int(sha1(st.id, "thumb", v)[:8], 16) % 2**31
-        panel_src, prompt, model, secs = None, "", "", 0.0
-        if v == "A":
-            m = _wf(C.get("mascot_dir", "assets/brand/mascot")) / f"{spec['mascot']}.png"
-            if not m.exists():
-                log(f"  ⚠ chưa có linh vật {m.name} (chạy python -m titi.brand.mascot) — bỏ phương án A")
-                continue
-            panel = panel_mascot(m, 1280 - x_img, 720, C.get("mascot_bg") or ["#FBD9D3", "#F4A9A0"])
-            model = f"mascot:{spec['mascot']}"
-        else:
-            if not alive or not spec.get("scene_en"):
-                if alive:
-                    log("  ⚠ phương án B: thiếu mô tả cảnh (LLM lỗi) — bỏ")
-                continue
-            prompt = scene_prompt(b, spec, T)
-            size = tuple(G.get("scene_size") or (768, 960))
-            panel_src = up / f"thumb_{v}_{sha1(prompt, seed, size)[:10]}.png"
-            if not panel_src.exists():
-                t0 = time.time()
-                try:
-                    model = generate(cfg, prompt, panel_src, seed, size)
-                except TitiError as e:
-                    log(f"  ⚠ phương án B: {e}")
-                    continue
-                secs = time.time() - t0
-            else:
-                model = "cache"
-            panel = Image.open(panel_src).convert("RGB")
-        png = up / ("thumbnail.png" if v == "A" else "thumbnail_B.png")   # mặc định chỉ A → upload/thumbnail.png
-        meta = compose(panel, hook, spec, label_text(st, C), C, png, seed)
-        chk = check(cfg, png, hook, meta, T, title_hook=hook_of(title), panel=panel_src, use_llm=use_llm)
-        if not chk["pass"] and use_llm:   # kiểm trượt → sửa MỘT vòng rồi kiểm lại (không đổi câu móc)
-            spec2, C2, fixed = autofix_layout(cfg, hook, spec, C, chk, T)
-            if fixed:
-                log(f"  thumbnail_{k}: tự sửa — {'; '.join(fixed)}")
-                meta = compose(panel, hook, spec2, label_text(st, C2), C2, png, seed)
-                chk = {**check(cfg, png, hook, meta, T, title_hook=hook_of(title), panel=panel_src, use_llm=use_llm),
-                       "first_try": {k2: chk[k2] for k2 in ("tests", "errors")}, "fixed": fixed}
-        for w in chk["errors"] + chk["warnings"]:
-            log(f"  ⚠ thumbnail_{k} ({VARIANTS[v]}): {w}")
-        out.append(png)
-        report.append({"file": png.name, "variant": v, "kind": VARIANTS[v], "hook": hook, "model": model, "gen_s": round(secs, 1),
-                       "prompt": prompt, "panel": panel_src.name if panel_src else model,
-                       "mascot_reason": spec.get("mascot_reason") if v == "A" else None, "layout": meta, "check": chk})
-        log(f"  {'✔' if chk['pass'] else '✘'} {png.name} ({VARIANTS[v]}, {meta['size']} px, {len(meta['lines'])} dòng)"
-            + "".join(f" · đọc {s} {r['ratio']:.0%}" for s, r in chk["read"].items()))
-    keep = [r for r in read_json(up / "thumbnails.json", default=[]) or [] if r.get("variant") in set("AB") - set(only)]
-    report = sorted(keep + report, key=lambda r: r["file"])   # --only: giữ kết quả phương án không dựng lại
-    write_json(up / "thumbnails.json", report)
-    for f in up.glob("thumbnail_[0-9]*.png"):   # tên cũ thumbnail_1/2/3 (+ ảnh xem trước) — dọn để không duyệt nhầm ảnh cũ
+    panel = panel_mascot(m, 1280 - x_img, 720, C.get("mascot_bg") or ["#FBD9D3", "#F4A9A0"])
+    seed = int(sha1(st.id, "thumb", "A")[:8], 16) % 2**31
+    png = up / "thumbnail.png"
+    meta = compose(panel, hook, spec, label_text(st, C), C, png, seed)
+    chk = check(cfg, png, hook, meta, T, title_hook=hook, use_llm=use_llm)
+    if not chk["pass"] and use_llm:   # kiểm trượt → sửa MỘT vòng rồi kiểm lại (không đổi câu móc)
+        spec2, C2, fixed = autofix_layout(cfg, hook, spec, C, chk, T)
+        if fixed:
+            log(f"  thumbnail: tự sửa — {'; '.join(fixed)}")
+            meta = compose(panel, hook, spec2, label_text(st, C2), C2, png, seed)
+            chk = {**check(cfg, png, hook, meta, T, title_hook=hook, use_llm=use_llm),
+                   "first_try": {k: chk[k] for k in ("tests", "errors")}, "fixed": fixed}
+    for w in chk["errors"] + chk["warnings"]:
+        log(f"  ⚠ thumbnail: {w}")
+    write_json(up / "thumbnails.json", [{"file": png.name, "variant": "A", "kind": "linh vật", "hook": hook,
+                                         "model": f"mascot:{spec['mascot']}", "mascot_reason": spec.get("mascot_reason"),
+                                         "layout": meta, "check": chk}])
+    for f in [*up.glob("thumbnail_[0-9]*.png"), *up.glob("thumbnail_B*.png"), *up.glob("thumb_B_*.png")]:   # ảnh cũ (1/2/3, mẫu B)
         f.unlink()
-    st.mark("thumb", count=len(report))
-    return out
+    log(f"  {'✔' if chk['pass'] else '✘'} {png.name} (linh vật, {meta['size']} px, {len(meta['lines'])} dòng)"
+        + "".join(f" · đọc {s} {r['ratio']:.0%}" for s, r in chk["read"].items()))
+    st.mark("thumb", count=1)
+    return [png]

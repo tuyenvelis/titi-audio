@@ -16,7 +16,6 @@ class Config:
     pipeline: dict
     voices: dict
     scenes: dict
-    characters: dict
     sfx: dict
     lexicon: dict
     banned: list[str] = field(default_factory=list)
@@ -56,10 +55,6 @@ class Config:
     def voice_slots(self) -> list[str]:
         return list(self.voices["slots"].keys())
 
-    @property
-    def archetypes(self) -> list[str]:
-        return list(self.characters["archetypes"].keys())
-
     def get(self, dotted: str, default: Any = None) -> Any:
         cur: Any = self.pipeline
         for k in dotted.split("."):
@@ -89,7 +84,6 @@ def load() -> Config:
         pipeline=pipeline,
         voices=read_yaml(c / "voices.yaml"),
         scenes=read_yaml(c / "scenes.yaml"),
-        characters=read_yaml(c / "characters.yaml"),
         sfx=read_yaml(c / "sfx_manifest.yaml"),
         lexicon=read_yaml(c / "lexicon.yaml"),
         banned=banned,

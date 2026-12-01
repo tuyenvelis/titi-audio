@@ -1,0 +1,200 @@
+# Mã cảnh dùng trong [SCENE:...]. Mỗi cảnh: ENV mặc định, hạt (none|rain|dust|snow), mô tả cảnh tiếng Anh (prompt),
+# outdoor (cảnh mặc định ngoài trời), vn_anchors = chi tiết nhận diện VIỆT NAM HIỆN ĐẠI (tiếng Anh) cho ảnh THUMBNAIL, tách
+#   interior: dùng khi khung hình trong nhà · exterior: dùng khi ngoài trời (cảnh outdoor, hoặc mô tả nhắc cổng/sân/phố…).
+# Prompt thumbnail (titi/thumb.py → titi/vnguard.vn_anchors) chọn 2 chi tiết đúng loại theo seed + 1 chi tiết chủ đề (vn_topics)
+# của cảnh cao trào (hook.peak_moment_beat). Bàn thờ gia tiên KHÔNG nằm trong mỏ neo cảnh thường (vn_topics.altar).
+scenes:
+  villa_living:
+    particles: dust
+    label: "Phòng khách biệt thự"
+    prompt: "spacious modern tropical villa living room in Ho Chi Minh City, ceramic tiled floor, large glass doors, evening warm light"
+    vn_anchors:
+      interior: ["modern tropical villa interior", "glossy ceramic tiled floor", "large glass doors opening to a garden",
+                 "potted areca palms", "slow ceiling fan", "rosewood sofa set with mother-of-pearl inlay"]
+      exterior: ["modern Vietnamese villa facade with balconies", "potted bougainvillea", "sliding iron gate", "areca palms"]
+  villa_night:
+    particles: none
+    label: "Biệt thự ban đêm"
+    prompt: "modern Vietnamese villa at night, dim lamps, long corridor, moonlight through tall glass doors"
+    vn_anchors:
+      interior: ["modern tropical villa interior", "glossy ceramic tiled floor", "large glass doors with rain outside",
+                 "potted areca palms in the dark", "ceiling fan"]
+      exterior: ["modern Vietnamese villa facade at night", "wet concrete driveway", "sliding iron gate under a yellow street lamp",
+                 "motorbike parked by the gate", "frangipani tree in the dark"]
+  villa_bedroom:
+    particles: none
+    label: "Phòng ngủ biệt thự"
+    prompt: "master bedroom in a modern Vietnamese villa, night, soft lamp light"
+    vn_anchors:
+      interior: ["ceiling fan", "mosquito net folded above the bed", "wooden wardrobe", "air conditioner on the wall",
+                 "ceramic tiled floor", "window with decorative iron grille"]
+      exterior: ["balcony with potted plants", "Saigon city lights in the distance"]
+  villa_garden:
+    particles: dust
+    label: "Sân vườn biệt thự"
+    prompt: "garden of a modern Vietnamese villa, tropical plants, golden hour"
+    outdoor: true
+    vn_anchors:
+      interior: ["large glass doors opening to the garden", "ceramic tiled terrace"]
+      exterior: ["frangipani trees", "potted bougainvillea", "areca palms", "ceramic tiled courtyard", "sliding iron gate",
+                 "motorbike parked in the yard"]
+  office_open:
+    particles: none
+    label: "Văn phòng tập đoàn"
+    prompt: "modern corporate open office in a Saigon skyscraper, glass walls, city view, daytime"
+    vn_anchors:
+      interior: ["Ho Chi Minh City skyline through the window", "Vietnamese office workers in modern business attire",
+                 "potted money plants on desks", "glass partitions", "Saigon river view"]
+      exterior: ["glass office tower in District 1", "rows of motorbikes in front of the building", "Saigon street with trees"]
+  office_ceo:
+    particles: none
+    label: "Phòng chủ tịch"
+    prompt: "chairman's executive office in Saigon, dark wood desk, panoramic city skyline window"
+    vn_anchors:
+      interior: ["Ho Chi Minh City skyline through floor-to-ceiling windows", "Saigon river view", "potted orchid on the desk",
+                 "dark wood desk", "leather executive chair"]
+      exterior: ["glass office tower in District 1", "Saigon skyline at dusk"]
+  office_meeting:
+    particles: none
+    label: "Phòng họp"
+    prompt: "corporate boardroom in a Saigon office tower, long table, leather chairs, blank projector screen"
+    vn_anchors:
+      interior: ["Ho Chi Minh City skyline through the window", "Vietnamese staff in modern business attire",
+                 "bottled water on the table", "glass meeting room walls"]
+      exterior: ["glass office tower in District 1", "Saigon street with trees"]
+  lobby:
+    particles: none
+    label: "Sảnh tòa nhà/khách sạn"
+    prompt: "modern hotel lobby in Vietnam, high ceiling, reception desk, warm lights"
+    vn_anchors:
+      interior: ["tropical plants in large ceramic pots", "white orchids", "glossy stone floor", "wooden ceiling fans",
+                 "Vietnamese staff in modern uniforms"]
+      exterior: ["hotel entrance with palm trees", "taxis and motorbikes at the curb", "tropical sunlight"]
+  restaurant_lux:
+    particles: none
+    label: "Nhà hàng sang"
+    prompt: "upscale modern Vietnamese restaurant, round tables with white cloth, warm pendant lights, night"
+    vn_anchors:
+      interior: ["round table with Vietnamese dishes", "rice bowls, chopsticks and spoons", "fish sauce dipping bowls",
+                 "clay pot of caramelized fish", "warm pendant lamps", "tropical plants"]
+      exterior: ["restaurant terrace with string lights", "tropical plants", "motorbikes parked along the street"]
+  party_wedding:
+    particles: dust
+    label: "Tiệc / đám cưới"
+    prompt: "modern Vietnamese wedding banquet hall in a hotel, round tables, flowers, stage"
+    vn_anchors:
+      interior: ["modern Vietnamese wedding banquet hall", "round banquet tables with white cloth", "ao dai for the bride's family",
+                 "fresh flower arch on the stage", "guests in modern Vietnamese fashion"]
+      exterior: ["flower arch at the venue entrance", "guests in ao dai and suits", "rows of motorbikes and cars outside"]
+  family_feast:
+    particles: none
+    label: "Mâm cỗ / đám giỗ"
+    prompt: "Vietnamese family gathering around a death-anniversary feast in a modern Vietnamese home, ancestral altar with framed family photos and incense"
+    vn_anchors:
+      interior: ["Vietnamese family meal on a round tray", "rice bowls, chopsticks and spoons", "boiled chicken and sticky rice on plates",
+                 "fish sauce bowl", "Vietnamese ancestral altar with framed family photos and incense sticks", "ceramic tiled floor"]
+      exterior: ["modern Vietnamese townhouse front yard", "plastic stools and folding tables in the yard", "motorbikes parked at the gate"]
+  cafe:
+    particles: none
+    label: "Quán cà phê"
+    prompt: "cozy Saigon coffee shop, wooden tables, street view window, afternoon light"
+    vn_anchors:
+      interior: ["Vietnamese iced coffee with a phin filter", "potted plants", "wooden tables", "street view window with motorbikes passing"]
+      exterior: ["small plastic stools on the sidewalk", "motorbikes passing", "old tube house facade", "Vietnamese iced coffee with a phin filter"]
+  car_inside:
+    particles: none
+    label: "Trong xe hơi"
+    prompt: "interior of a car at night in a Vietnamese city, city lights passing outside the window"
+    vn_anchors:
+      interior: ["motorbikes passing outside the window", "Vietnamese city street lights through the window",
+                 "rows of narrow tube houses outside the window"]
+      exterior: ["Vietnamese city street at night", "rows of motorbikes", "narrow tube houses"]
+  street_night_rain:
+    particles: rain
+    label: "Phố đêm mưa"
+    prompt: "rainy Vietnamese city street at night, wet asphalt reflections, motorbike riders in plastic raincoats"
+    outdoor: true
+    vn_anchors:
+      interior: ["rain on the window", "street lights outside"]
+      exterior: ["Vietnamese street", "rows of motorbikes", "riders in colorful plastic raincoats", "narrow tube houses",
+                 "tangled power lines", "street food stall under a tarp"]
+  hospital:
+    particles: none
+    label: "Bệnh viện"
+    prompt: "Vietnamese hospital corridor, fluorescent light, waiting chairs, quiet tense atmosphere"
+    vn_anchors:
+      interior: ["rows of metal waiting chairs", "Vietnamese nurses in white uniforms", "ceiling fan", "relatives with plastic food bags",
+                 "tiled corridor wall"]
+      exterior: ["hospital gate with motorbikes parked outside", "street vendors near the hospital gate"]
+  countryside:
+    particles: dust
+    label: "Nhà quê"
+    prompt: "rural Vietnamese house in the Mekong Delta, coconut trees, rice field, morning"
+    outdoor: true
+    vn_anchors:
+      interior: ["simple house with tiled floor", "electric fan", "hammock", "wooden bed with a woven mat"]
+      exterior: ["coconut palms", "green rice paddies", "small concrete house with corrugated metal roof", "motorbike on a dirt path",
+                 "water buffalo in the field", "conical hats drying on the porch", "banana trees"]
+  airport:
+    particles: none
+    label: "Sân bay"
+    prompt: "Tan Son Nhat international airport terminal, large windows, airplanes outside"
+    vn_anchors:
+      interior: ["modern Vietnamese airport terminal", "travellers with rolling suitcases", "Vietnamese families seeing travellers off",
+                 "large glass windows with tropical sunlight"]
+      exterior: ["airport drop-off lane with taxis", "travellers with rolling suitcases", "tropical sunlight"]
+  law_office:
+    particles: none
+    label: "Văn phòng luật sư"
+    prompt: "lawyer's office in Saigon, bookshelves, documents on desk, a sealed envelope, somber light"
+    vn_anchors:
+      interior: ["shelves of binders", "ceiling fan", "window with decorative iron grille", "cup of green tea on the desk",
+                 "Saigon street visible through the window"]
+      exterior: ["narrow tube house office facade", "motorbikes parked on the sidewalk"]
+  funeral:
+    particles: none
+    label: "Đám tang"
+    prompt: "Vietnamese funeral at home, white flowers, framed portrait on the altar, incense smoke, mourners in white headbands"
+    vn_anchors:
+      interior: ["white mourning headbands", "framed portrait photo on the altar", "white chrysanthemums", "incense sticks",
+                 "rows of plastic chairs"]
+      exterior: ["funeral tent in front of the house", "rows of plastic chairs", "white mourning headbands"]
+  apartment_small:
+    particles: none
+    label: "Phòng trọ / nhà nhỏ"
+    prompt: "small rented room in Saigon, simple bed, small window, single bulb light"
+    vn_anchors:
+      interior: ["small rented room with tiled floor", "electric fan", "window with iron grille", "motorbike parked inside the doorway",
+                 "plastic shelves"]
+      exterior: ["narrow alley with motorbikes", "tangled power lines", "potted plants by the doors"]
+  street_day:
+    particles: none
+    label: "Phố ban ngày"
+    prompt: "busy Saigon street in daytime, motorbikes, shops, sunlight"
+    outdoor: true
+    vn_anchors:
+      interior: ["shop front open to the street", "plastic stools"]
+      exterior: ["Vietnamese street", "rows of motorbikes", "narrow tube houses", "tangled power lines", "plastic stools",
+                 "street food stalls", "banh mi cart"]
+
+# Từ trong mô tả SHOT (tiếng Việt) / bản dịch (tiếng Anh) cho biết khung hình ở ngoài trời / trong nhà (ưu tiên hơn cờ outdoor).
+exterior_words: [cổng, sân, vỉa hè, con đường, đường phố, đường đất, phố, ngoài trời, ngoài sân, bãi đỗ, ban công, mái hiên, cánh đồng, bờ, ruộng,
+                 gate, yard, street, sidewalk, road, outside, outdoors, driveway, courtyard, balcony, field, alley, porch]
+interior_words: [phòng, trong nhà, bàn ăn, giường, sofa, hành lang, bếp, room, indoors, inside, kitchen, bedroom, corridor, sofa,
+                 dining table]
+
+# Mỏ neo theo chủ đề (dò trong mô tả SHOT tiếng Việt + bản dịch tiếng Anh, khớp `when`): thêm 1 chi tiết, bất kể mã cảnh.
+vn_topics:
+  meal:
+    when: [mâm cơm, bữa cơm, ăn cơm, mâm cỗ, family meal, dinner table]
+    anchors: ["Vietnamese family meal on a round tray", "rice bowls, chopsticks and spoons", "canh chua soup", "fish sauce bowl"]
+  tet:
+    when: [tết, giao thừa, bánh chưng, hoa mai, hoa đào, lunar new year, banh chung]
+    anchors: ["apricot blossom (hoa mai) branches", "peach blossom branches", "bánh chưng wrapped in green dong leaves",
+              "red-and-gold decorations without Chinese text"]
+  wedding:
+    when: [đám cưới, cô dâu, chú rể, đám hỏi, wedding, bride, groom]
+    anchors: ["modern Vietnamese wedding banquet hall", "ao dai for the bride's family", "round banquet tables"]
+  altar:
+    when: [bàn thờ, thắp hương, giỗ, altar, incense]
+    anchors: ["Vietnamese ancestral altar with framed family photos and incense sticks"]

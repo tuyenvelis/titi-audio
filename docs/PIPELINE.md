@@ -12,7 +12,7 @@
 | seo (gói đăng) | `titi seo N` (tự chạy trong `titi run`) | `plan.json`, timeline | `upload/metadata.{md,json}`, `captions.srt`, `chapters.txt`, `ad_breaks.txt`, `chapters.json` | `titi/seo.py` (`pack`) |
 | visual | `titi visual N` | timeline, mix.wav, bible, tiêu đề đóng băng | `visual/art.json`, `visual/art/<k>/plan.json`, `visual/video.mp4`, `final.mp4`, sổ `data/visual/used_art.json` | `titi/visual.py`, `titi/art/` |
 | shorts | `titi shorts N` | timeline, mix, `visual/art.json` | `shorts/short_k.mp4`, `shorts/shorts.json` (+ mục Shorts của metadata.md) | `titi/shorts.py` |
-| thumb | `titi thumb N [--no-comfy] [--no-llm]` | `plan.json → thumb_texts`, `adapt/content_facts.json`, `bible.json` | `upload/thumbnail_{1,2,3}.png`, `upload/thumbnails.json` | `titi/thumb.py` (docs/THUMB.md) |
+| thumb | `titi thumb N [--no-llm]` | tiêu đề đóng băng (`upload/plan.json`), `adapt/content_facts.json` | `upload/thumbnail.png`, `upload/thumbnails.json` | `titi/thumb.py` (docs/THUMB.md) |
 | qa | `titi qa N` | tất cả | `qa_final.json` (kỹ thuật + `content`), `REVIEW.md` | `titi/qa.py`, `titi/content_gate.py` |
 | ✅ 2 | `titi approve N 2 [--force "lý do"]` (terminal) | nội dung đạt (không bỏ qua được); kỹ thuật đạt hoặc --force | | |
 

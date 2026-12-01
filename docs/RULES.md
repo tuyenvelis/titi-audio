@@ -73,10 +73,8 @@ Cú pháp tag: `prompts/adapt_translate.md` (bản trung thành) và `prompts/ad
   (độ mờ 25–35%, né thẻ, trong vùng an toàn) *(máy: qa)*. Thẻ tên (chỉ chữ) khi nhân vật nói lần đầu, thẻ mốc thời gian.
   **Không phụ đề** (cả video dài lẫn Shorts). Shorts: cùng sổ, tua nhanh tô trọn trang trong đúng thời lượng Short.
 - Không intro logo đầu video. Không đoạn hình đứng yên ≥ 30 s; độ dài hình = mix.wav *(máy: qa)*.
-- **Thumbnail** (`titi thumb`): ảnh Z-Image Turbo Q5 từ `thumbnail_scene` của R3 (khoảnh khắc cao trào) + tuổi/ngoại hình ngắn của
-  nhân vật được nhắc + mỏ neo Việt Nam của cảnh cao trào (`scenes.yaml → vn_anchors`) + negative chống Trung/Nhật/cổ trang/kinh dị
-  (`vn_guard.yaml`); Z-Image lỗi → RealVisXL dự phòng; xong thì `/free`. 3 phương án chữ, chủ kênh chọn ở DUYỆT 2 — **không** tự duyệt
-  ảnh bằng LLM. ComfyUI không chạy → nền trơn.
+- **Thumbnail** (`titi thumb`): mẫu A — giấy trái in câu móc của tiêu đề + linh vật Ti Ti bên phải → `upload/thumbnail.png`
+  (docs/THUMB.md). Không sinh ảnh bằng ComfyUI (mẫu B cất ở legacy/titi_thumb_b/).
 
 ## 6. Tiêu đề, mô tả, tag
 - Tiêu đề ≤ 100 ký tự, câu móc = bản dịch Việt hóa của tiêu đề video nguồn, qua kiểm đọc là hiểu + không lộ kết (docs/THUMB.md §2) (từ khóa search intent: full, trọn bộ, đêm khuya, mẹ chồng độc ác,

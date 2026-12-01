@@ -60,32 +60,8 @@ card:
   mascot_dir: assets/brand/mascot
   mascot_bg: ["#FBD9D3", "#F4A9A0"]   # nền phương án A (chuyển màu trên → dưới)
 
-# ---- 3. Hình B/C: Z-Image Turbo Q5 (CFG 1 → mọi ràng buộc ở prompt dương) → dự phòng RealVisXL. Sinh đứng cho khung phải.
-gen:
-  workflow: config/comfy_workflow_zimage.json
-  cfg: 1.0
-  base_pixels: 786432
-  mult: 16
-  fallback_workflow: config/comfy_workflow_realvis.json
-  fallback_cfg: 1.5
-  fallback_base_pixels: 786432
-  fallback_mult: 64
-  negative_extra: "photo, photograph, photorealistic, celebrity, text, letters, watermark, logo, signature"
-  scene_size: [768, 960]
-art:
-  scene: >-
-    Digital illustration, hand-painted Korean webtoon style, clean line art, soft cel shading, warm cinematic light, clearly a
-    drawing and NOT a photograph, original characters not resembling any real person or celebrity. {scene}. {people}.
-    Present-day Vietnam, Vietnamese people, Vietnamese setting. Vertical composition, the main character's face large, close and
-    clearly emotional (readable at thumbnail size), or a clear face-to-face confrontation with both faces visible. Characters do
-    not touch each other: no hand holding, no grabbing wrists, no pulling or pushing.
-    Absolutely no text, no letters, no numbers, no signs, no screens, no printed paper.
-setting_strip: [crowd of guests, crowd, guests, audience, people, onlookers, colleagues, staff, employees, attendees]
-strip_en: [veins, veiny, vein, sweat, sweating, sweaty, "skin texture", "natural skin texture", pores, wrinkles, wrinkled, scar, scars,
-           blood, bloody, wound, bruise, pale, ghostly, "tears streaming", sobbing, frail, trembling, photorealistic, photograph, photo]
-
-# ---- 4. Kiểm tự động (upload/thumbnails.json → check.tests): glyph, chữ không đè hình, FULL + nhãn, câu móc = tiêu đề, tô cụm trọn
-#         nghĩa, không dòng một chữ, claude -p đọc đúng toàn bộ ở 320×180 và 168×94, "chỉ đọc chữ đỏ", hình sinh không chữ. Không tự đổi câu móc.
+# ---- 3. Kiểm tự động (upload/thumbnails.json → check.tests): glyph, chữ không đè hình, FULL + nhãn, câu móc = tiêu đề, tô cụm trọn
+#         nghĩa, không dòng một chữ, claude -p đọc đúng toàn bộ ở 320×180 và 168×94, "chỉ đọc chữ đỏ". Không tự đổi câu móc.
 check:
   sizes: [[320, 180], [168, 94]]
   read_min: 1.0                 # claude -p phải đọc đúng TOÀN BỘ câu móc ở cả hai cỡ

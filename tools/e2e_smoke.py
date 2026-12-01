@@ -2,11 +2,11 @@
 
     python tools/e2e_smoke.py --engine dummy            # tiếng giả, không cần GPU cho giọng
     python tools/e2e_smoke.py --engine vieneu           # VieNeu thật (+ kiểm tra Whisper nếu tts.asr_check)
-    python tools/e2e_smoke.py --engine vieneu --no-comfy --no-asr
+    python tools/e2e_smoke.py --engine vieneu --no-asr
 
 Không đụng số Ti Ti Audio thật hay thư viện thật: truyện, registry, thư viện âm/hình nằm trong .cache/e2e/<engine>/.
 - Âm: chép file thật từ assets/sfx cho các mã kịch bản dùng; mã nào thư viện chưa có thì sinh âm giả (ghi rõ).
-- Hình: nền trơn tạm thời (hướng ảnh theo [SHOT] đã bỏ); thumbnail sinh bằng ComfyUI (Z-Image), --no-comfy thì nền trơn.
+- Hình: nền trơn tạm thời (hướng ảnh theo [SHOT] đã bỏ); thumbnail mẫu A (linh vật).
 Không gọi LLM: bible/kịch bản/seo_draft viết sẵn dưới đây (bước remake + DUYỆT 1 được đánh dấu tay).
 """
 from __future__ import annotations
@@ -123,7 +123,7 @@ def make_cfg(root: Path, engine: str, no_asr: bool):
     pipe["tts"]["engine"] = engine
     if no_asr:
         pipe["tts"]["asr_check"] = False
-    return C.Config(channel=base.channel, pipeline=pipe, voices=base.voices, scenes=base.scenes, characters=base.characters,
+    return C.Config(channel=base.channel, pipeline=pipe, voices=base.voices, scenes=base.scenes,
                     sfx=base.sfx, lexicon=base.lexicon, banned=base.banned)
 
 
@@ -150,7 +150,6 @@ def prep_sfx(real, cfg, codes: set[str]) -> list[str]:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--engine", choices=["dummy", "vieneu"], default="dummy")
-    ap.add_argument("--no-comfy", action="store_true", help="không gọi ComfyUI (thumbnail nền trơn)")
     ap.add_argument("--no-asr", action="store_true", help="bỏ kiểm tra Whisper")
     ap.add_argument("--keep", action="store_true", help="giữ truyện cũ (chỉ chạy lại bước thiếu, dùng cache)")
     ap.add_argument("--source", help="link Bilibili: chạy THẬT ingest + remake (LLM) thay cho kịch bản mẫu")
@@ -212,7 +211,7 @@ def main() -> None:
     from titi.visual import render as visual_render
     steps = [("voice", lambda s: synth(cfg, s)), ("audio", lambda s: audio_render(cfg, s)), ("visual", lambda s: visual_render(cfg, s)),
              ("shorts", lambda s: shorts_cut(cfg, s)), ("seo", lambda s: seo_build(cfg, s, choose=0)),
-             ("thumb", lambda s: thumb_make(cfg, s, use_comfy=not a.no_comfy)), ("qa", lambda s: run_qa(cfg, s))]
+             ("thumb", lambda s: thumb_make(cfg, s)), ("qa", lambda s: run_qa(cfg, s))]
     qa = None
     for name, fn in steps:
         st = Story(cfg, str(st.dir))

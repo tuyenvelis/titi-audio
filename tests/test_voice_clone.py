@@ -28,7 +28,7 @@ def cfg_with(tmp: Path, voices: dict | None = None, engine: str | None = None):
     if engine:
         pipe["tts"]["engine"] = engine
     v = copy.deepcopy(voices if voices is not None else base.voices)
-    return C.Config(channel=base.channel, pipeline=pipe, voices=v, scenes=base.scenes, characters=base.characters,
+    return C.Config(channel=base.channel, pipeline=pipe, voices=v, scenes=base.scenes,
                     sfx=base.sfx, lexicon=base.lexicon, banned=base.banned)
 
 
