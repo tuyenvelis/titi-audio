@@ -115,6 +115,12 @@ class Address(unittest.TestCase):
         self.assertIn(252, msgs)                         # lời dẫn "Anh xoay màn hình" — Khang nhỏ tuổi hơn người kể
         self.assertIn("đại từ trần", msgs[252])
 
+    def test_reported_speech_after_colon(self):
+        """[DẪN] nêu người nói (vai không tên) rồi thuật lời sau dấu hai chấm: đại từ trong lời thuật không phải lời dẫn."""
+        b = new_bible()
+        t = SCRIPT.replace("[DẪN] Anh xoay màn hình về phía tôi.", "[DẪN] Người bên đó hỏi lại tôi: Anh chắc chứ?")
+        self.assertFalse([i for i in errs(t, b, "xưng_hô") if i.lineno == 252])
+
     def test_narrator_wrong_pronoun(self):
         b = new_bible()
         t = SCRIPT.replace("[DẪN] Anh xoay màn hình về phía tôi.", "[DẪN] Anh ấy xoay màn hình về phía tôi.")

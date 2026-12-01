@@ -429,7 +429,7 @@ SFX_CUES = {
     "phone_ring": ["chuông", "reo", "đổ chuông", "gọi", "điện thoại"], "phone_vibrate": ["rung", "điện thoại"],
     "message_notify": ["tin nhắn", "nhắn", "thông báo", "tin"], "hang_up": ["cúp máy", "tắt máy", "dập máy", "cúp"],
     "slap": ["tát"], "glass_break": ["vỡ", "ly", "cốc", "kính"], "table_slam": ["đập", "bàn"],
-    "papers_throw": ["ném", "giấy", "hồ sơ", "xấp", "tập"], "paper_tear": ["xé"], "pen_sign": ["ký", "bút"],
+    "papers_throw": ["ném", "giấy", "hồ sơ", "xấp", "tập", "báo cáo", "tài liệu", "văn bản"], "paper_tear": ["xé"], "pen_sign": ["ký", "bút"],
     "champagne_pop": ["sâm panh", "champagne", "rượu", "khui"], "glass_clink": ["cụng ly", "chạm ly", "ly", "nâng ly"],
     "car_arrive": ["xe"], "car_door": ["cửa xe", "xe"], "suitcase_roll": ["vali", "va li"], "thunder": ["sấm", "sét"],
     "rain_window": ["mưa"], "heart_monitor": ["máy đo", "nhịp tim", "máy theo dõi", "monitor"],
@@ -649,6 +649,8 @@ def _narr_check(rep: Report, e: Event, fam, shown: dict, after_no: set, window: 
         head = not t[:pos].strip() or re.search(r"[.!?…:;]\s*$", t[:pos])
         if lw in ("anh", "chị", "em") and ln not in after_no:
             if not head:          # "tin anh", "đòi anh viết ra": tân ngữ chung chung — không bắt
+                continue
+            if ":" in t[:pos]:    # [DẪN] X hỏi tôi: Anh chắc chứ? — lời thuật của người khác (vai không tên), không phải lời dẫn
                 continue
             y = ref("nam" if lw == "anh" else "nữ" if lw == "chị" else None)
             rep.add("error", "xưng_hô", f"lời dẫn ngôi thứ nhất mở câu bằng đại từ trần \"{w}\" — gọi tên hoặc \"<đại từ> ấy\" theo bảng"
