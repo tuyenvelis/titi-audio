@@ -39,5 +39,5 @@ Get-Content "stories\<id>\run.log" -Tail 20
 ```powershell
 titi run <id>
 ```
-`run.log` ghi giờ bắt đầu/kết thúc và lỗi của từng bước. Hết hạn mức Claude ở bước remake: chạy lại `titi remake <id>`
-sau giờ được báo — các phần đã viết được giữ.
+`run.log` ghi giờ bắt đầu/kết thúc và lỗi của từng bước. Hết hạn mức Claude: lệnh báo giờ có lại, tự chờ
+rồi chạy tiếp từ chỗ dở (cache theo bước) — CLAUDE.md §VẬN HÀNH.

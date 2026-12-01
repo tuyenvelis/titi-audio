@@ -44,12 +44,7 @@ Công cụ rời: `python -m titi.thumb_bench`, `python -m titi.brand.mascot`, `
 - `config/style.yaml` + `config/genres/*.md` (gói thể loại), `data/style/benchmark.json`, `data/style/thumb_bench.json`.
 
 ## 4. Lệnh đã giao mà CHƯA làm hoặc làm dở
-- **Tự xử lý lỗi (lệnh "SỬA titi hook + CƠ CHẾ TỰ XỬ LÝ LỖI")** — làm dở, chưa chạy toàn bộ test sau khi sửa:
-  - Đã có: `llm._claude_code` thử lại chờ tăng dần + nới hạn + model dự phòng + tự chờ hạn mức; `llm.see` thử lại;
-    `titi/resilience.py` (note/optional/report); `titi run` làm tiếp việc không phụ thuộc, thử lại cuối, báo tổng kết;
-    `Ctx.llm` in tiến độ từng lượt gọi; `titi hook` gọn (dịch 1 lượt, kiểm gộp 1 lượt, sửa câu chữ 1 lần).
-  - Chưa: "rút gọn đầu vào / chia nhỏ việc" khi lỗi kéo dài (mới có đổi model); chưa bọc mọi bước kiểm phụ khác bằng
-    `resilience.optional` (thumb dùng try/except riêng); chưa có test cho resilience/hooks mới.
+- Luật vận hành (tự xử lý lỗi, tiến độ, hạn mức, tác vụ con, quyền): CLAUDE.md §VẬN HÀNH.
 - **Thumbnail A cho truyện bài tập theo câu móc mới**: đã dựng nhưng trượt 2 kiểm (đọc 168×94 = 79%: "ĐI TÙ" đọc thành "DÌ TỬ";
   phép thử "chỉ đọc chữ đỏ"). Vòng tự sửa thumbnail (bỏ bớt cụm đỏ, dàn chặt để chữ to hơn) CHƯA viết.
 - **Chọn mức âm nền**: 3 bản nhỏ/vừa/rõ bằng giọng clone đã có ở `.cache/mix_levels/` — chưa gửi chủ kênh chọn (đang để `vua`).

@@ -38,7 +38,7 @@ Kiểm cứng: tiêu đề/từ khóa không được có thực thể truyện 
 
 ## Remake = dịch chuyển thể (`titi/adapt`, chi tiết docs/ADAPT.md)
 `titi remake <id> [--practice] [--upto G0|G1|G2] [--scope 0.68|ep1]` → `adapt.run`. Mọi file ở `stories/<id>/adapt/`; chạy lại đi
-tiếp từ chỗ dừng (cache theo mã băm); hết hạn mức Claude → dừng sạch, chạy lại sau.
+tiếp từ chỗ dừng (cache theo mã băm); hết hạn mức Claude → báo giờ có lại, tự chờ rồi chạy tiếp (CLAUDE.md §VẬN HÀNH).
 Luồng rút gọn 12/2026 (~50 lượt gọi model / truyện thay vì ~400; sai câu nào sửa câu đó, không viết lại cả khối):
 1. **Làm sạch nguồn** (`source_clean.jsonl`, `aliases.json`; cache) + **chia cảnh bằng code** (`scenes.json`, mốc thời gian/nơi
    chốn ở `config/adapt.yaml → scenes`).
