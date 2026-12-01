@@ -145,12 +145,10 @@ class TestApprove(Base):
         from titi.seo import plan
         st = self.story()
         a = mock.Mock(id=str(st.dir), gate="1", note="", force=None)
-        with mock.patch.object(cli, "_tty", return_value=True), mock.patch("builtins.input", return_value="99"), \
-                mock.patch("titi.lint.gate_errors", return_value=[]):
+        with mock.patch.object(cli, "_tty", return_value=True), mock.patch("builtins.input", return_value="99"):
             with self.assertRaises(TitiError):                      # gõ sai số truyện
                 cli.cmd_approve(self.cfg, a)
-        with mock.patch.object(cli, "_tty", return_value=True), mock.patch("builtins.input", return_value=str(st.index)), \
-                mock.patch("titi.lint.gate_errors", return_value=[]):
+        with mock.patch.object(cli, "_tty", return_value=True), mock.patch("builtins.input", return_value=str(st.index)):
             with self.assertRaises(TitiError) as cm:                # chưa có verdict
                 cli.cmd_approve(self.cfg, a)
             self.assertIn("G2", str(cm.exception))
@@ -181,7 +179,7 @@ class TestApprove(Base):
         from titi.project import Story
         from titi.seo import plan
         st = self.story(practice=True)
-        with mock.patch("titi.lint.gate_errors", return_value=[]):
+        if True:   # cổng lint trùng đã bỏ — chỉ còn cổng nội dung
             self.assertFalse(cli.auto_approve_practice(self.cfg, st, "1"))   # chưa có verdict → không tự duyệt
             self.verdict(st)
             plan(self.cfg, Story(self.cfg, str(st.dir)))

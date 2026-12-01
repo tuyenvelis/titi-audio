@@ -39,20 +39,12 @@ def _scope(x):
 
 
 def cmd_remake(cfg, a):
-    """Chuyển thể (titi/adapt: cổng máy G0 → G1 → G2, chạy lại đi tiếp theo mã băm). Chưa có titi.adapt → remake cũ."""
+    """Chuyển thể (titi/adapt: cổng máy G0 → G2, chạy lại đi tiếp theo mã băm)."""
     st = _story(cfg, a.id)
     if getattr(a, "practice", False) and not st.practice:
         st.set_practice(True)
         log(f"  {st.id}: đánh dấu BÀI TẬP (không Số N, không ghi sổ thật)")
-    try:
-        from . import adapt
-        run = getattr(adapt, "run", None)
-    except ImportError:
-        run = None
-    if run is None:
-        from .remake import remake
-        remake(cfg, st, from_step=getattr(a, "from_step", "auto") or "auto")
-        return
+    from .adapt import run
     upto = getattr(a, "upto", None) or "G2"
     v = run(cfg, st, upto=upto, practice=st.practice, scope=_scope(getattr(a, "scope", None))) or {}
     st = _story(cfg, a.id)
@@ -93,14 +85,6 @@ def approve_gate(cfg, st: Story, gate: str, *, note: str = "", force: str | None
     if gate == "1":
         if not st.done("remake"):
             raise TitiError("Chưa có kịch bản để duyệt")
-        try:
-            from .lint import format_errors, gate_errors
-        except ImportError:
-            gate_errors = None
-        if gate_errors:
-            errs = gate_errors(cfg, st)
-            if errs:
-                raise TitiError(f"Kịch bản còn {len(errs)} lỗi chặn của lint — sửa rồi `titi remake {st.ref}`:\n" + format_errors(errs))
         need_content(cfg, st, "gate1")
         if not st.done("seo_plan"):
             raise TitiError(f"Chưa đóng băng chữ (tiêu đề, từ khóa, chữ thumbnail, nhãn) — chạy `titi seo {st.ref}`")
@@ -268,7 +252,7 @@ def cmd_go(cfg, a):
         Registry(cfg).set(st.index, source_bvid=v.bvid)   # titi discover bỏ BV đã làm
     log(f"✔ tạo {st.id} ({'bài tập ' + st.ref if practice else f'số {st.index}'})")
     ingest(cfg, st, a.link)
-    cmd_remake(cfg, argparse.Namespace(id=str(st.dir), practice=practice, upto="G2", scope=None, from_step="auto"))
+    cmd_remake(cfg, argparse.Namespace(id=str(st.dir), practice=practice, upto="G2", scope=None))
     log(f"→ dừng ở DUYỆT 1: đọc {st.p('script.txt')} rồi `titi run {st.ref}` (đóng băng chữ) và `titi approve {st.ref} 1`")
 
 
@@ -312,7 +296,7 @@ def cmd_run(cfg, a):
     st = _story(cfg, a.id)
     if not st.done("remake"):
         with run_log(st, "remake"):
-            cmd_remake(cfg, argparse.Namespace(id=a.id, from_step="auto", upto="G2", scope=None, practice=st.practice))
+            cmd_remake(cfg, argparse.Namespace(id=a.id, upto="G2", scope=None, practice=st.practice))
         st = _story(cfg, a.id)
         if not st.done("remake"):
             log("→ dừng: chuyển thể chưa tới G2")
@@ -335,13 +319,6 @@ def cmd_run(cfg, a):
             log(f"→ dừng ở DUYỆT 1: đọc script.txt, adapt/report.md, upload/plan.json rồi `titi approve {st.ref} 1`")
             return
         st = _story(cfg, a.id)
-    try:
-        from .lint import format_errors, gate_errors
-        errs = [] if st.done("voice") else gate_errors(cfg, st)
-    except ImportError:
-        errs = []
-    if errs:   # kịch bản bị sửa sau khi duyệt mà sinh lỗi chặn → không sang voice
-        raise TitiError(f"Kịch bản còn {len(errs)} lỗi chặn của lint — không chạy tiếp voice:\n" + format_errors(errs))
     fns = {"voice": cmd_voice, "audio": cmd_audio, "seo_pack": cmd_seo_pack, "visual": cmd_visual, "shorts": cmd_shorts,
            "thumb": cmd_thumb, "qa": cmd_qa}
     if not getattr(a, "skip_check", False):
@@ -642,7 +619,7 @@ def main(argv=None):
     s = sp.add_parser("go", help="chấm điểm → tạo truyện → lấy phụ đề → remake (dừng ở DUYỆT 1)"); s.add_argument("link"); s.add_argument("--title"); s.add_argument("--yes", action="store_true", help="làm cả khi điểm ở mức cân nhắc"); s.add_argument("--force", action="store_true"); s.add_argument("--practice", action="store_true", help="truyện bài tập"); s.set_defaults(fn=cmd_go)
     s = sp.add_parser("discover", help="săn truyện MỚI ĐĂNG đã nổ trên Bilibili (chỉ dựa vào Bilibili) → data/discover/<ngày_giờ>.md; used | unuse <BV> (docs/DISCOVER.md)"); s.add_argument("action", nargs="?", default="run", choices=["run", "used", "unuse"]); s.add_argument("bv", nargs="?"); s.add_argument("--keywords", help="danh sách từ khóa, phân cách bằng dấu phẩy (mặc định discover.keywords)"); s.add_argument("--window-days", type=int, help="chỉ video đăng trong N ngày (3–5, mặc định discover.window_days)"); s.add_argument("--auto", type=int, default=0, help="chạy titi go cho N truyện điểm cao nhất (dừng ở DUYỆT 1)"); s.add_argument("--no-llm", action="store_true", help="bỏ gắn key/kiểm thể loại/đã kết/chữ ký bằng Claude (ghi 'chưa kiểm')"); s.add_argument("--vn", action="store_true", help="tham khảo bản Việt trên YouTube cho top 5 SAU khi xếp hạng (tốn hạn mức YouTube, không đổi điểm)"); s.add_argument("--no-yt", action="store_true", help=argparse.SUPPRESS); s.set_defaults(fn=cmd_discover)
     s = sp.add_parser("ingest", help="lấy truyện gốc từ link Bilibili hoặc file text"); s.add_argument("id"); s.add_argument("source"); s.set_defaults(fn=cmd_ingest)
-    s = sp.add_parser("remake", help="chuyển thể (titi/adapt): cổng máy G0 → G1 → G2; chạy lại đi tiếp theo mã băm"); s.add_argument("id"); s.add_argument("--upto", choices=["G0", "G2"], default="G2"); s.add_argument("--scope", help="0..1 (vd. 0.68) hoặc ep1/ep2 — chỉ chuyển thể một phần"); s.add_argument("--practice", action="store_true", help="đánh dấu truyện bài tập"); s.add_argument("--from", dest="from_step", choices=["auto", "bible", "write", "qa"], default="auto", help="(remake cũ, khi chưa có titi/adapt)"); s.set_defaults(fn=cmd_remake)
+    s = sp.add_parser("remake", help="chuyển thể (titi/adapt): cổng máy G0 → G2; chạy lại đi tiếp theo mã băm"); s.add_argument("id"); s.add_argument("--upto", choices=["G0", "G2"], default="G2"); s.add_argument("--scope", help="0..1 (vd. 0.68) hoặc ep1/ep2 — chỉ chuyển thể một phần"); s.add_argument("--practice", action="store_true", help="đánh dấu truyện bài tập"); s.set_defaults(fn=cmd_remake)
     s = sp.add_parser("lint", help="kiểm tra kịch bản (không gọi LLM)"); s.add_argument("id"); s.set_defaults(fn=cmd_lint)
     s = sp.add_parser("kinship", help="cây gia phả + bảng xưng hô (bible.family) → family.md"); s.add_argument("id"); s.set_defaults(fn=cmd_kinship)
     s = sp.add_parser("approve", help="duyệt (1: kịch bản + chữ đóng băng, 2: thành phẩm) — chỉ ở terminal, gõ lại số truyện"); s.add_argument("id"); s.add_argument("gate", choices=["1", "2"]); s.add_argument("--note"); s.add_argument("--force", metavar="LÝ_DO", default=None, help="DUYỆT 2: chấp nhận QA kỹ thuật chưa đạt (ghi lý do); không bỏ qua được cổng nội dung"); s.set_defaults(fn=cmd_approve)

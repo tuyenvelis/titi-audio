@@ -764,17 +764,6 @@ def _num_words(n: int) -> str:
     return read_int(n)
 
 
-def gate_errors(cfg: Config, st) -> list[Issue]:
-    """Lỗi chặn của lint trên script.txt hiện tại (DUYỆT 1 / `titi run` không cho đi tiếp khi còn)."""
-    from .script import parse
-    from .util import read_json, read_text
-    if not st.p("script.txt").exists():
-        return [Issue("error", "rỗng", "Chưa có script.txt")]
-    bible = read_json(st.p("bible.json"), default={}) or None
-    text = read_text(st.p("script.txt"))
-    return lint(parse(text), cfg, bible, index=st.index).errors + llm_blocking(cfg, st, text)
-
-
 def qa_blocking_issues(cfg: Config, qa: dict) -> list[dict]:
     """R3 chưa đạt mà có lỗi mức high ở mục nhân quả/nhân vật (remake.qa_blocking_checks) → chặn như lỗi lint."""
     if not qa or qa.get("pass"):
@@ -803,10 +792,3 @@ def llm_blocking(cfg: Config, st, text: str) -> list[Issue]:
         for i in qa_blocking_issues(cfg, qa):
             out.append(Issue("error", f"qa_{i.get('check')}", f"nhịp {i.get('beat')}: {i.get('problem')}"))
     return out
-
-
-def format_errors(errs: list[Issue], limit: int = 30) -> str:
-    lines = [f"  - {i}" for i in errs[:limit]]
-    if len(errs) > limit:
-        lines.append(f"  … và {len(errs) - limit} lỗi nữa (xem lint.json)")
-    return "\n".join(lines)

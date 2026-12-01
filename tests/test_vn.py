@@ -153,7 +153,8 @@ class TmpStory(unittest.TestCase):
 
 
 class RemakeRules(TmpStory):
-    def test_gate1_blocked_by_lint(self):
+    def test_gate1_blocked_without_content_verdict(self):
+        """Cổng lint trùng đã bỏ (audit mục 14): DUYỆT 1 chặn bằng cổng nội dung (verdict G2 + mã băm script)."""
         from titi import cli
         self.st.p("bible.json").write_text(json.dumps(BIBLE, ensure_ascii=False), encoding="utf-8")
         self.st.p("script.txt").write_text(script("[NAM:Minh|vui] Chào."), encoding="utf-8")
@@ -162,7 +163,7 @@ class RemakeRules(TmpStory):
         with mock.patch.object(cli, "_tty", return_value=True), mock.patch("builtins.input", return_value=str(self.st.index)):
             with self.assertRaises(TitiError) as cm:
                 cli.cmd_approve(self.cfg, a)
-        self.assertIn("lỗi chặn", str(cm.exception))
+        self.assertIn("nội dung", str(cm.exception))
         self.assertFalse(Story(self.cfg, str(self.st.dir)).done("gate1"))
 
     def test_approve_refused_without_tty(self):
