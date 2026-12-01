@@ -148,6 +148,7 @@ class MixRules(unittest.TestCase):
         pipe = copy.deepcopy(base.pipeline)
         pipe["paths"].update({"stories": str(self.tmp / "stories"), "registry": str(self.tmp / "r.json"),
                               "sfx": str(self.tmp / "sfx")})
+        pipe["mix"]["env_enabled"] = False   # test này chỉ kiểm SFX + master; lớp nền có test riêng (test_mix_env)
         self.cfg = C.Config(**{**base.__dict__, "pipeline": pipe})
 
     def tearDown(self):

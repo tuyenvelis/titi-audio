@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import time
 import shutil
 import sys
 from pathlib import Path
@@ -200,22 +201,16 @@ def cmd_iq(cfg, a):
 
 
 def cmd_style(cfg, a):
-    if a.action == "titles":   # khuôn câu tiêu đề từ ~50 tiêu đề thắng → config/title_patterns.{md,json}
-        from .title_patterns import build
-        build(cfg)
-        return
     from .style.cli import main as style_main
     style_main(cfg, a)
 
 
 def cmd_hook(cfg, a):
-    from .hooks import pick, propose
+    from . import resilience
+    from .hooks import propose
     st = _story(cfg, a.id)
-    if a.pick:
-        log(f"✔ câu móc đã chọn: {pick(st, a.pick, tty=_tty())} — chạy `titi seo {st.ref}` để đóng băng tiêu đề")
-        return
     propose(cfg, st)
-    log(f"→ chọn: `titi hook {st.ref} --pick K`")
+    resilience.report(st, title="titi hook")
 
 
 def cmd_thumb(cfg, a):
@@ -310,6 +305,8 @@ def cmd_discover(cfg, a):
 LOGGED = {"ingest", "remake", "voice", "audio", "visual", "shorts", "seo", "thumb", "qa"}   # ghi run.log
 # sau DUYỆT 1. seo_plan (đóng băng chữ) chạy trước DUYỆT 1; seo_pack sau audio; tiêu đề chốt TRƯỚC visual → nhãn sổ in đúng ngay
 AUTO = ["voice", "audio", "seo_pack", "visual", "shorts", "thumb", "qa"]
+RUN_DEPS = {"audio": ["voice"], "seo_pack": ["audio"], "visual": ["audio", "seo_pack"], "shorts": ["audio", "visual"], "thumb": [],
+            "qa": ["voice", "audio", "seo_pack", "visual", "shorts", "thumb"]}   # thumb chỉ cần câu móc đã đóng băng
 CONTENT_GATED = {"seo", "voice", "audio", "visual", "shorts", "thumb", "qa"}   # lệnh CLI sau G2: cần verdict nội dung đạt
 
 
@@ -331,7 +328,11 @@ def cmd_run(cfg, a):
         log(f"→ dừng: nội dung chưa qua G2 — {cs['reason']}")
         return
     if not st.done("seo_plan"):
+        from .hooks import chosen, propose
         from .seo import plan
+        if not chosen(st):   # câu móc = dịch tiêu đề nguồn (dùng cho tiêu đề + thumbnail), trước khi đóng băng chữ
+            with run_log(st, "hook"):
+                propose(cfg, st)
         with run_log(st, "seo"):
             plan(cfg, st)
         st = _story(cfg, a.id)
@@ -356,14 +357,46 @@ def cmd_run(cfg, a):
             log(f"  ℹ {w}")
         if errs:
             raise TitiError("Chưa chạy được — xử lý trước (hoặc --skip-check):\n  " + "\n  ".join(errs))
-    for s in AUTO:
+    from . import resilience
+    from .llm import LLMQuotaError
+    failed: dict[str, str] = {}
+
+    def attempt(s: str) -> bool:
         st = _story(cfg, a.id)
-        if not st.done(s):
-            need_content(cfg, st, s)
-            ns = argparse.Namespace(id=a.id, flagged=False, title=None, no_comfy=a.no_comfy, no_llm=False)
+        if st.done(s):
+            return True
+        if any(d in failed or not st.done(d) for d in RUN_DEPS.get(s, [])):
+            return False   # phụ thuộc việc đã hỏng / chưa xong → để vòng cuối
+        need_content(cfg, st, s)
+        ns = argparse.Namespace(id=a.id, flagged=False, title=None, no_comfy=a.no_comfy, no_llm=False)
+        t0 = time.time()
+        log(f"▶ {s}…")
+        try:
             with run_log(st, "seo" if s == "seo_pack" else s):
                 fns[s](cfg, ns)
+        except (KeyboardInterrupt, LLMQuotaError):
+            raise   # hạn mức đã tự chờ tới trần → dừng sạch, chạy lại sẽ đi tiếp
+        except Exception as e:  # noqa: BLE001 — việc hỏng: làm tiếp việc không phụ thuộc, cuối cùng thử lại
+            failed[s] = str(e)[:200]
+            resilience.note("việc hỏng", f"{s}: {failed[s]} — làm tiếp việc khác, thử lại ở cuối")
+            return False
+        log(f"✔ {s} · {time.time() - t0:.0f}s")
+        return True
+    for s in AUTO:
+        attempt(s)
+    retry = [s for s in AUTO if not _story(cfg, a.id).done(s)]
+    for s in retry:   # vòng cuối: thử lại một lần các việc hỏng / bị chặn vì phụ thuộc
+        was = failed.pop(s, None)
+        if was:
+            resilience.note("thử lại cuối", f"{s}")
+        if attempt(s) and was:
+            resilience.note("xong sau khi thử lại", s)
     st = _story(cfg, a.id)
+    pending = [s for s in AUTO if not st.done(s)]
+    resilience.report(st, pending=pending, title="titi run")
+    if pending:
+        log(f"→ còn chưa xong: {', '.join(pending)} — chạy lại `titi run {st.ref}` (đi tiếp từ chỗ dở)")
+        return
     if st.practice and not st.done("gate2") and auto_approve_practice(cfg, st, "2"):
         log(f"→ bài tập xong (máy đã duyệt 2): {st.p('REVIEW.md')}")
         return
@@ -625,7 +658,7 @@ def main(argv=None):
     s = sp.add_parser("visual", help="dựng hình + ghép final.mp4"); s.add_argument("id"); s.set_defaults(fn=cmd_visual)
     s = sp.add_parser("shorts", help="cắt Shorts/TikTok"); s.add_argument("id"); s.set_defaults(fn=cmd_shorts)
     s = sp.add_parser("seo", help="đóng băng chữ (tiêu đề, từ khóa, mô tả ngắn, chữ thumbnail, nhãn, hashtag → upload/plan.json); có audio thì đóng gói (chương, srt, mốc QC → metadata)"); s.add_argument("id"); s.add_argument("--title", type=int, default=None, help="chọn phương án tiêu đề (0,1,2…); bỏ trống = điểm titi iq cao nhất"); s.set_defaults(fn=cmd_seo)
-    s = sp.add_parser("hook", help="3 câu móc (tiêu đề + thumbnail) từ phần mở đầu: model viết → model chấm riêng (chung chung/lộ kết/cụ thể); --pick K để chọn"); s.add_argument("id"); s.add_argument("--pick", type=int); s.set_defaults(fn=cmd_hook)
+    s = sp.add_parser("hook", help="câu móc = dịch tiêu đề video nguồn, Việt hóa theo bảng của truyện; kiểm đọc là hiểu + không lộ kết (dùng cho tiêu đề và thumbnail)"); s.add_argument("id"); s.set_defaults(fn=cmd_hook)
     s = sp.add_parser("thumb", help="3 thumbnail mẫu kênh (giấy trái + câu móc tiêu đề, hình phải): A linh vật / B minh họa Z-Image / C đồ vật; kiểm claude -p đọc 168×94"); s.add_argument("id"); s.add_argument("--no-comfy", action="store_true", help="bỏ B/C"); s.add_argument("--no-llm", action="store_true", help="cắt cụm theo bảng, không kiểm đọc"); s.add_argument("--only", help="vd. A hoặc BC"); s.set_defaults(fn=cmd_thumb)
     s = sp.add_parser("qa", help="QA tổng + REVIEW.md"); s.add_argument("id"); s.set_defaults(fn=cmd_qa)
     s = sp.add_parser("run", help="chạy tiếp tới điểm duyệt kế tiếp"); s.add_argument("id"); s.add_argument("--no-comfy", action="store_true"); s.add_argument("--skip-check", action="store_true", help="bỏ kiểm tra trước khi chạy"); s.set_defaults(fn=cmd_run)
@@ -639,7 +672,7 @@ def main(argv=None):
     s.add_argument("--limit", type=int, help="rivals/daily: chỉ N kênh đầu danh sách"); s.add_argument("--video", help="track: gắn video id cho truyện")
     s.add_argument("--offline", action="store_true", help="keywords: chỉ dùng cache gợi ý, không gọi mạng"); s.set_defaults(fn=cmd_iq)
     s = sp.add_parser("style", help="benchmark phong cách: bench (data/style/benchmark.json) | genres (config/genres/*.md) | pick <motif…> (docs/STYLE.md)")
-    s.add_argument("action", choices=["bench", "genres", "pick", "titles"]); s.add_argument("args", nargs="*")
+    s.add_argument("action", choices=["bench", "genres", "pick"]); s.add_argument("args", nargs="*")
     s.add_argument("--reselect", action="store_true", help="bench: chọn lại danh sách video"); s.add_argument("--select-only", action="store_true", help="bench: chỉ chọn video + lấy phụ đề, không gọi LLM"); s.add_argument("--reanalyze", action="store_true", help="bench: gọi LLM lại cho video có cách tách câu đã đổi (mặc định dùng cache data/style/subs/*.analysis.json)")
     s.add_argument("--workers", type=int, default=3, help="bench: số video phân tích song song"); s.set_defaults(fn=cmd_style)
     try:   # lệnh `titi art …` của bộ dựng tranh tô màu (titi/art, đang xây) — chưa có thì bỏ qua

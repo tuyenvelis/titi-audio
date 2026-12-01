@@ -128,12 +128,13 @@ def make_cfg(root: Path, engine: str, no_asr: bool):
 
 
 def prep_sfx(real, cfg, codes: set[str]) -> list[str]:
-    """Chép âm thật cho các mã SFX trong whitelist. KHÔNG sinh âm giả (nhiễu giả từng là nguồn tiếng "ầm/đùng" nền
-    trong bản thử): mã thiếu âm thì mix tự bỏ. Trả về danh sách mã thiếu."""
+    """Chép âm thật cho các mã SFX trong whitelist và mã ENV (cảnh + nền dự phòng). KHÔNG sinh âm giả (nhiễu giả từng là
+    nguồn tiếng "ầm/đùng" nền trong bản thử): mã thiếu âm thì mix tự bỏ (ENV: nền dự phòng/không nền). Trả mã thiếu."""
     from titi import sfxlib
     allowed = sfxlib.whitelist(real)
+    env = {c for c in codes if (real.sfx["codes"].get(c) or {}).get("kind") == "env"}
     missing = []
-    for code in sorted(c for c in codes if c in allowed):
+    for code in sorted(c for c in codes if c in allowed or c in env):
         src = sfxlib.files(real, code)
         if not src:
             missing.append(code)
@@ -194,7 +195,10 @@ def main() -> None:
     sc = parse(read_text(st.p("script.txt")))
     assert not sc.errors, sc.errors
     bible = st.bible()
-    codes = {e.value for e in sc.events if e.kind == "SFX"}   # không âm nền (ENV)
+    codes = {e.value for e in sc.events if e.kind in ("SFX", "ENV")}
+    codes |= {cfg.scenes["scenes"][e.value].get("env") for e in sc.events if e.kind == "SCENE" and e.value in cfg.scenes["scenes"]}
+    codes |= {(cfg.pipeline.get("mix") or {}).get("env_fallback")}
+    codes = {c for c in codes if c}                           # ENV theo cảnh (docs/AUDIO.md) + SFX whitelist
     fake = prep_sfx(real, cfg, codes)
     notes = ["hình: tranh tô màu (titi/art)"]
     times.append(("chuẩn bị thư viện", time.time() - t0))

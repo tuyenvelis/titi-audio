@@ -319,20 +319,31 @@ def gen_settings(cfg: Config) -> dict:
 def gen(cfg: Config, code: str, n: int = 4, seed: int | None = None) -> list[dict]:
     """Sinh n biến thể bằng Stable Audio Open (ComfyUI) vào _inbox/<mã>/ để duyệt như ứng viên tải về."""
     import random
-    import time
-    from .comfy import comfy_free, comfy_run, fill_workflow
+    from .comfy import comfy_free
     from .util import ROOT
     G = gen_settings(cfg)
     wf_path = Path(G["workflow"])
     wf_path = wf_path if wf_path.is_absolute() else ROOT / wf_path
-    prompt, neg, secs = gen_prompt(cfg, code)
-    kind = cfg.sfx["codes"][code]["kind"]
+    from .sfxgen import prompt_for
+    prompt, neg, secs = prompt_for(cfg, code)   # gen_prompt riêng của mã (manifest) nếu có
     d = inbox(cfg, code)
     d.mkdir(parents=True, exist_ok=True)
     items = load_manifest(cfg, code)
     nxt = max([x["n"] for x in items], default=0) + 1
     rng = random.Random(seed)
     log(f"Sinh {n} biến thể {code} ({secs:.0f}s): {prompt}")
+    from .util import gpu_lock
+    with gpu_lock(cfg, "sfx gen"):   # GPU 6 GB: một việc nặng mỗi lúc (giọng / ảnh / âm)
+        _gen_loop(cfg, code, n, rng, wf_path, prompt, neg, secs, d, items, nxt)
+    comfy_free(cfg)
+    log(f"✔ {code}: {n} bản sinh trong {d} → `titi sfx review {code}`")
+    return items
+
+
+def _gen_loop(cfg: Config, code: str, n: int, rng, wf_path: Path, prompt: str, neg: str, secs: float, d: Path,
+              items: list[dict], nxt: int) -> None:
+    import time
+    from .comfy import comfy_run, fill_workflow
     for i in range(n):
         s = rng.randrange(2**31)
         t = time.time()
@@ -348,6 +359,3 @@ def gen(cfg: Config, code: str, n: int = 4, seed: int | None = None) -> list[dic
         save_manifest(cfg, code, items)
         log(f"  + {nxt:>2}. {dur:5.1f}s  seed {s}  ({time.time() - t:.0f} s)")
         nxt += 1
-    comfy_free(cfg)
-    log(f"✔ {code}: {n} bản sinh trong {d} → `titi sfx review {code}`")
-    return items

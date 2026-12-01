@@ -143,7 +143,7 @@ class RunLogPreflight(unittest.TestCase):
             errs, warns = preflight.check(self.cfg, self.st)
         self.assertIn("4.0 GB", "\n".join(errs))       # ổ đĩa = lỗi chặn
         self.assertIn("door_knock", "\n".join(warns))  # SFX thiếu âm = cảnh báo (mix bỏ qua)
-        self.assertNotIn("lobby", "\n".join(errs + warns))   # không còn âm nền (ENV) theo cảnh
+        self.assertNotIn("lobby", "\n".join(errs))   # thiếu âm nền theo cảnh chỉ là cảnh báo, không chặn
         self.assertTrue(any("thumbnail" in w for w in warns))   # ComfyUI tắt → thumbnail nền trơn
 
 

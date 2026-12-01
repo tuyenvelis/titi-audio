@@ -119,50 +119,100 @@ def classify_cc(res: dict | None, stdout: str, stderr: str) -> tuple[str, str]:
     return "error", text or json.dumps(res, ensure_ascii=False)[:500]
 
 
+class _Transient(TitiError):
+    """Quá hạn / lỗi tạm thời sau khi đã thử lại hết với một model → đổi model dự phòng."""
+
+
+def fallback_chain(cfg: Config, model: str) -> list[str]:
+    """Model chính → các model dự phòng (llm.fallback: {opus: [sonnet], sonnet: [haiku], …}), không lặp."""
+    L = cfg.pipeline["llm"]
+    m = str(model or L.get("model") or "")
+    out = [m]
+    for x in (L.get("fallback") or {}).get(m, []) or []:
+        if x not in out:
+            out.append(x)
+    return out
+
+
+def _cc_once(cfg: Config, cmd: list[str], prompt: str, cwd: Path, timeout: int) -> tuple[str, str]:
+    try:
+        r = subprocess.run(cmd, input=prompt.encode("utf-8"), capture_output=True, cwd=cwd, timeout=timeout)
+        out, err = r.stdout.decode("utf-8", "replace"), r.stderr.decode("utf-8", "replace")
+    except subprocess.TimeoutExpired:
+        return "transient", f"quá hạn {timeout}s"
+    try:
+        res = json.loads(out) if out.strip() else None
+    except json.JSONDecodeError:
+        res = None
+    kind, text = classify_cc(res, out, err)
+    if kind == "ok" and res and res.get("stop_reason") == "max_tokens":
+        log("  ⚠ Claude dừng vì chạm giới hạn độ dài; nội dung có thể thiếu")
+    return kind, text
+
+
+def wait_quota(cfg: Config, text: str, waited_s: float) -> float:
+    """Hết hạn mức: tự chờ tới giờ có lại (nếu thông báo có giờ) hoặc theo nhịp llm.quota_poll_s, tối đa llm.quota_wait_max_h.
+    Trả số giây đã chờ thêm; vượt trần → LLMQuotaError (tiến độ đã lưu theo cache từng bước, chạy lại sẽ đi tiếp)."""
+    L = cfg.pipeline["llm"]
+    cap = float(L.get("quota_wait_max_h", 6)) * 3600
+    when = quota_reset(text)
+    if not L.get("quota_wait", True) or waited_s >= cap:
+        raise LLMQuotaError(f"Hết hạn mức Claude: {text[:200]}", when)
+    m = re.search(r"\|(\d{10})\b", text)
+    wait = (int(m.group(1)) - time.time() + 60) if m else float(L.get("quota_poll_s", 600))
+    wait = max(60.0, min(wait, cap - waited_s))
+    from . import resilience
+    resilience.note("chờ hạn mức", f"hết hạn mức Claude{' (có lại ' + when + ')' if when else ''} — tự chờ {wait / 60:.0f} phút rồi chạy tiếp")
+    time.sleep(wait)
+    return wait
+
+
 def _claude_code(cfg: Config, prompt: str, system: str, *, model: str = "",
                  timeout_s: int | None = None, tries: int | None = None) -> str:
-    """TẮT mọi công cụ (--tools ""), cwd ngoài repo."""
+    """`claude -p`, TẮT mọi công cụ (--tools ""), cwd ngoài repo. Tự xử lý lỗi, không dừng chờ người:
+    mỗi lượt có thời hạn (llm.timeout_s); quá hạn / lỗi tạm thời → thử lại, chờ tăng dần, nới thời hạn; vẫn lỗi → model dự phòng
+    (llm.fallback); hết hạn mức → tự chờ rồi gọi lại. In tiến độ ngay (model, giây)."""
     L = cfg.pipeline["llm"]
     exe = claude_bin(cfg)
     if not exe:
         raise TitiError("Không tìm thấy lệnh `claude` (Claude Code). Cài Claude Code hoặc đặt llm.claude_bin — xem README.")
-    cmd = [exe, "-p", "--output-format", "json", "--tools", "", "--strict-mcp-config", "--disable-slash-commands",
-           "--no-session-persistence", "--system-prompt", system or CC_SYSTEM]
-    if model or L.get("model"):
-        cmd += ["--model", str(model or L["model"])]
     cwd = Path(tempfile.gettempdir()) / "titi-llm"   # ngoài repo: không nạp CLAUDE.md, không đụng file dự án
     cwd.mkdir(exist_ok=True)
-    tries = int(L.get("retries", 6)) if tries is None else tries
-    for attempt in range(tries + 1):
-        try:
-            r = subprocess.run(cmd, input=prompt.encode("utf-8"), capture_output=True, cwd=cwd,
-                               timeout=int(timeout_s or L.get("timeout_s", 1200)))
-            out, err = r.stdout.decode("utf-8", "replace"), r.stderr.decode("utf-8", "replace")
-        except subprocess.TimeoutExpired:
-            out, err = "", "timed out"
-        try:
-            res = json.loads(out) if out.strip() else None
-        except json.JSONDecodeError:
-            res = None
-        kind, text = classify_cc(res, out, err)
-        if kind == "ok":
-            if res and res.get("stop_reason") == "max_tokens":
-                log("  ⚠ Claude dừng vì chạm giới hạn độ dài; nội dung có thể thiếu")
-            return text
-        if kind == "login":
-            raise TitiError(f"Claude Code chưa đăng nhập ({text[:120]}). Mở terminal, chạy `\"{exe}\"` rồi gõ /login — xem README.")
-        if kind == "quota":
-            when = quota_reset(text)
-            raise LLMQuotaError(f"Hết hạn mức Claude: {text[:200]}", when)
-        if kind == "transient" and attempt < tries:
-            wait = min(120, 10 * 2 ** attempt)
-            log(f"  Claude bận/lỗi tạm thời ({text[:80]}), thử lại sau {wait}s ({attempt + 1}/{tries})")
+    tries = int(L.get("retries", 3)) if tries is None else tries
+    base_to = int(timeout_s or L.get("timeout_s", 600))
+    waited = 0.0
+    last = ""
+    chain = fallback_chain(cfg, model)
+    for mi, m in enumerate(chain):
+        cmd = [exe, "-p", "--output-format", "json", "--tools", "", "--strict-mcp-config", "--disable-slash-commands",
+               "--no-session-persistence", "--system-prompt", system or CC_SYSTEM] + (["--model", m] if m else [])
+        attempt = 0
+        while attempt <= tries:
+            to = int(base_to * (1.5 ** attempt))   # nới thời hạn mỗi lần thử lại
+            t0 = time.time()
+            kind, text = _cc_once(cfg, cmd, prompt, cwd, to)
+            dt = time.time() - t0
+            if kind == "ok":
+                if attempt or mi:
+                    log(f"    ✓ {m or 'model mặc định'} trả lời sau {dt:.0f}s" + (f" (lần thử {attempt + 1})" if attempt else ""))
+                return text
+            if kind == "login":
+                raise TitiError(f"Claude Code chưa đăng nhập ({text[:120]}). Mở terminal, chạy `\"{exe}\"` rồi gõ /login — xem README.")
+            if kind == "quota":
+                waited += wait_quota(cfg, text, waited)
+                continue   # gọi lại đúng lượt này, không tính là một lần thử
+            last = text
+            attempt += 1
+            if attempt > tries:
+                break
+            wait = min(float(L.get("backoff_max_s", 120)), float(L.get("backoff_s", 10)) * 2 ** (attempt - 1))
+            log(f"    ⟳ {m or 'model'} {'lỗi tạm thời' if kind == 'transient' else 'lỗi'} ({text[:80]}) sau {dt:.0f}s — "
+                f"thử lại sau {wait:.0f}s, hạn {int(base_to * 1.5 ** attempt)}s ({attempt}/{tries})")
             time.sleep(wait)
-            continue
-        if kind == "transient":
-            raise LLMQuotaError(f"Claude lỗi tạm thời kéo dài: {text[:200]}", "vài phút nữa")
-        raise TitiError(f"Claude Code lỗi: {text[:300]}")
-    raise TitiError("Claude Code không trả lời")
+        if mi + 1 < len(chain):
+            from . import resilience
+            resilience.note("đổi model", f"{m} lỗi sau {tries + 1} lần ({last[:80]}) → dùng {chain[mi + 1]}")
+    raise LLMQuotaError(f"Claude lỗi kéo dài ({', '.join(x or 'mặc định' for x in chain)}): {last[:200]}", "vài phút nữa")
 
 
 def see(cfg: Config, prompt: str, images: list, *, model: str = "sonnet", timeout_s: int = 300) -> str:
@@ -179,20 +229,37 @@ def see(cfg: Config, prompt: str, images: list, *, model: str = "sonnet", timeou
            "--strict-mcp-config", "--disable-slash-commands", "--no-session-persistence", "--system-prompt", CC_SYSTEM, "--model", model]
     cwd = Path(tempfile.gettempdir()) / "titi-llm"
     cwd.mkdir(exist_ok=True)
-    try:
-        r = subprocess.run(cmd, input=msg.encode("utf-8"), capture_output=True, cwd=cwd, timeout=timeout_s)
-    except subprocess.TimeoutExpired as e:
-        raise TitiError("Claude đọc ảnh quá thời gian") from e
-    for line in r.stdout.decode("utf-8", "replace").splitlines():
+    L = cfg.pipeline["llm"]
+    tries, last, waited = int(L.get("retries", 3)), "", 0.0
+    attempt = 0
+    while attempt <= tries:   # tự thử lại (chờ tăng dần, nới hạn); hết hạn mức → tự chờ; vẫn lỗi → TitiError (bước kiểm phụ tự bỏ qua)
+        to = int(timeout_s * (1.5 ** attempt))
+        t0 = time.time()
         try:
-            d = json.loads(line)
-        except json.JSONDecodeError:
+            r = subprocess.run(cmd, input=msg.encode("utf-8"), capture_output=True, cwd=cwd, timeout=to)
+            out = r.stdout.decode("utf-8", "replace")
+            res = next((d for d in (_jl(x) for x in out.splitlines()) if d and d.get("type") == "result"), None)
+            if res and res.get("subtype") == "success" and not res.get("is_error"):
+                return str(res.get("result") or "")
+            last = str((res or {}).get("result") or r.stderr.decode("utf-8", "replace")[-200:])
+        except subprocess.TimeoutExpired:
+            last = f"quá hạn {to}s"
+        if _QUOTA.search(last):
+            waited += wait_quota(cfg, last, waited)
             continue
-        if d.get("type") == "result":
-            if d.get("subtype") != "success" or d.get("is_error"):
-                raise TitiError(f"Claude đọc ảnh lỗi: {str(d.get('result'))[:200]}")
-            return str(d.get("result") or "")
-    raise TitiError(f"Claude đọc ảnh không trả lời: {r.stderr.decode('utf-8', 'replace')[-200:]}")
+        attempt += 1
+        if attempt <= tries:
+            wait = min(float(L.get("backoff_max_s", 120)), float(L.get("backoff_s", 10)) * 2 ** (attempt - 1))
+            log(f"    ⟳ đọc ảnh lỗi ({last[:80]}) sau {time.time() - t0:.0f}s — thử lại sau {wait:.0f}s ({attempt}/{tries})")
+            time.sleep(wait)
+    raise TitiError(f"Claude đọc ảnh lỗi sau {tries + 1} lần: {last[:200]}")
+
+
+def _jl(line: str):
+    try:
+        return json.loads(line)
+    except json.JSONDecodeError:
+        return None
 
 
 def complete(cfg: Config, prompt: str, *, system: str = "", max_tokens: int | None = None, temperature: float | None = None) -> str:

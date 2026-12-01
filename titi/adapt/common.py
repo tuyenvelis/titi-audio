@@ -96,10 +96,13 @@ class Ctx:
             if cf.exists() and attempt == 0:
                 txt = cf.read_text(encoding="utf-8")
                 cached = True
+                log(f"  · {step}: dùng cache")
             else:
                 t0 = time.time()
                 p = prompt if attempt == 0 else prompt + f"\n\nLẦN TRƯỚC LỖI: {last}. Làm lại, đúng định dạng yêu cầu."
+                log(f"  · {step}: gọi {model or 'model mặc định'} ({len(p):,} ký tự vào)…")
                 txt = _complete(self.cfg, p, system, model)
+                log(f"    ✓ {step}: {time.time() - t0:.0f}s")
                 cached = False
                 with self._lock:
                     with open(self.p("calls.jsonl"), "a", encoding="utf-8") as fh:

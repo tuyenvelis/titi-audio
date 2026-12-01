@@ -4,11 +4,19 @@
 # Cấm ảnh tải từ mạng. Câu móc do `titi hook` sinh, chủ kênh chọn, seo.plan đóng băng; bước thumbnail không đổi câu móc.
 size: [1280, 720]
 
-# ---- 0. Câu móc (titi/hooks.py, prompts/hook_write.md + hook_judge.md): viết nhiều → chấm riêng → giữ 3 cho chủ kênh chọn.
+# ---- 0. Câu móc = DỊCH TIÊU ĐỀ NGUỒN (titi/hooks.py; prompts/hook_translate.md, hook_check.md, hook_fix.md).
 hooks:
-  candidates: 10
-  keep: 3
-  opening_lines: 40            # số câu đầu kịch bản đưa cho model (phần mở đầu đã duyệt)
+  fix_rounds: 2                # kiểm trượt → chỉ sửa câu chữ, tối đa chừng này lượt
+  opening_lines: 40            # số câu đầu kịch bản đưa cho model kiểm (phần mở đầu đã duyệt)
+  source_strip:                # nhãn không phải nội dung trong tiêu đề Bilibili (regex)
+    - '【[^】]*】'
+    - '\[[^\]]*\]'
+    - '（[^）]*(?:完结|合集|全集|集|期|更新|连载)[^）]*）'
+    - '\([^)]*(?:完结|合集|全集|集|期|更新|连载)[^)]*\)'
+    - '第\s*[0-9一二三四五六七八九十百]+\s*[集期话部章回P]'
+    - '(?:完结|合集|全集|一口气看完|一口气听完|连载|更新中|已完结|大结局)'
+    - '#\S+'
+    - '[★☆♥❤✨🔥]+'
 
 # ---- 1. Phân tích câu móc: MỘT lượt LLM (prompts/thumb.md) → cụm từ (để ngắt dòng), từ khóa tô màu, màu nhấn, biểu cảm linh vật,
 #         cảnh (B). Cache upload/thumb_spec.json (băm câu móc + facts). LLM lỗi → cắt cụm bằng `compounds` + từ khóa `genre_words`.
@@ -81,14 +89,4 @@ check:
   sizes: [[320, 180], [168, 94]]
   read_min: 1.0                 # claude -p phải đọc đúng TOÀN BỘ câu móc ở cả hai cỡ
   judge_model: sonnet           # phép thử "chỉ đọc chữ đỏ"
-  model: sonnet
-
-# ---- 5. Khuôn câu tiêu đề (titi/title_patterns.py → config/title_patterns.md/.json): học CẤU TRÚC từ ~50 tiêu đề video thắng.
-title_patterns:
-  count: 50
-  min_ratio: 3                  # lượt xem ≥ 3 × trung vị kênh mới tính là thắng
-  min_views: 5000
-  min_channel_videos: 5
-  exclude: [hoạt hình, phim, vietsub, manhwa, review, "#phimai", "có thật 100"]
-  label_words: [audio, đọc truyện, truyện audio, full, đêm khuya, kể chuyện, có thật, nghe mà, càng nghe, hay nhức]
   model: sonnet

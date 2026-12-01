@@ -1,7 +1,7 @@
 {
  "id": "34_env_tag",
- "error_type": "tag [ENV] đã bỏ",
- "description": "Bản dịch chèn [ENV:office_open] (âm nền đã bỏ khỏi pipeline).",
+ "error_type": "tag [ENV] mã lạ",
+ "description": "Bản dịch chèn [ENV:office_chatter] — mã không có trong sfx_manifest (ENV được phép khi rules.env_allowed bật, nhưng chỉ mã env có thật).",
  "expected_check": "lint:mã_env",
  "mode": "cứng",
  "runner": "g1",
@@ -104,7 +104,7 @@
     1
    ]
   },
-  "marked": "[BEAT:1]\n[SCENE:office_meeting]\n[DẪN] Lúc tôi bước vào phòng họp, anh Quân đã ngồi sẵn ở bên trong chờ tôi từ lúc nào rồi. ⟦1⟧\n[ENV:office_open]\n[DẪN] Anh Quân đẩy cuốn sổ sách tới ngay trước mặt tôi. ⟦2⟧\n[NAM:Quân|giận @Hà_My] Sổ sách hụt mất sáu triệu hai trăm nghìn, em giải thích cho rõ ràng đi. ⟦2⟧\n[NỮ:Hà_My|sợ @Quân] Khoản đó là tiền cọc Diệp Anh nhận của khách, biên nhận vẫn còn nằm trong ngăn kéo của em. ⟦3⟧\n[DẪN] Anh Quân cười lạnh một tiếng, nói sáng sớm mai anh ấy sẽ xuống phòng bảo vệ xem lại camera. ⟦4⟧\n"
+  "marked": "[BEAT:1]\n[SCENE:office_meeting]\n[DẪN] Lúc tôi bước vào phòng họp, anh Quân đã ngồi sẵn ở bên trong chờ tôi từ lúc nào rồi. ⟦1⟧\n[ENV:office_chatter]\n[DẪN] Anh Quân đẩy cuốn sổ sách tới ngay trước mặt tôi. ⟦2⟧\n[NAM:Quân|giận @Hà_My] Sổ sách hụt mất sáu triệu hai trăm nghìn, em giải thích cho rõ ràng đi. ⟦2⟧\n[NỮ:Hà_My|sợ @Quân] Khoản đó là tiền cọc Diệp Anh nhận của khách, biên nhận vẫn còn nằm trong ngăn kéo của em. ⟦3⟧\n[DẪN] Anh Quân cười lạnh một tiếng, nói sáng sớm mai anh ấy sẽ xuống phòng bảo vệ xem lại camera. ⟦4⟧\n"
  },
  "input_ok": {
   "loc": {
