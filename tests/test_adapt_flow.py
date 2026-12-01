@@ -135,10 +135,16 @@ class FixByLine(unittest.TestCase):
         r = self.fix({"lines": {"4": "[DẪN] Anh Quân nhìn tôi. ⟦2⟧", "5": self.LINES[4]}})
         self.assertTrue(r["applied"])
 
-    def test_fix_that_adds_code_errors_is_cancelled(self):
-        r = self.fix({"lines": {"4": "[DẪN] Anh Quân nhìn tôi lúc 9 giờ. ⟦2⟧"}},
-                     recheck=lambda ls: sum(1 for l in ls if any(c.isdigit() for c in TR.MARK.sub("", l))))
-        self.assertFalse(r["applied"])
+    def test_line_whose_fix_adds_new_error_is_reverted(self):
+        """Sai câu nào sửa câu đó: câu sửa xong sinh lỗi chặn mới → giữ bản cũ của riêng câu đó; câu sửa tốt vẫn nhận."""
+        digits = lambda ls: [{"check": "chữ_số", "line": i} for i, l in enumerate(ls, 1)  # noqa: E731
+                             if any(c.isdigit() for c in TR.MARK.sub("", l))]
+        self.ERR = self.ERR + [{"check": "kiểm:sai_ý", "severity": "S2", "msg": "x", "line": 5, "src_lines": [3]}]
+        r = self.fix({"lines": {"4": "[DẪN] Anh Quân nhìn tôi lúc 9 giờ. ⟦2⟧", "5": "[NAM:Quân|lạnh_lùng] Em đến muộn rồi. ⟦3⟧"}},
+                     recheck=digits)
+        self.assertEqual(r["lines"][3], self.LINES[3])                                  # câu 4 sinh chữ số → bản cũ
+        self.assertEqual(r["lines"][4], "[NAM:Quân|lạnh_lùng] Em đến muộn rồi. ⟦3⟧")   # câu 5 sửa tốt → giữ
+        self.assertEqual(r["ids"], [5])
 
 
 def _long_script() -> list[str]:

@@ -337,7 +337,8 @@ def model_check(ctx: Ctx, loc: dict, sents: list[dict], p: dict, lines: list[str
 # ---------------- 5: sửa theo câu, 1 vòng ----------------
 def fix_lines(ctx: Ctx, loc: dict, sents: list[dict], lines: list[str], findings: list[dict], keys: dict, step: str,
               recheck=None) -> dict:
-    """Sửa đúng các câu có lỗi (id). recheck(lines) → số lỗi code chặn: bản sửa làm TĂNG lỗi code thì hủy.
+    """Sửa đúng các câu có lỗi (id). recheck(lines) → danh sách lỗi code chặn (có "line"): câu nào sau khi sửa sinh lỗi chặn
+    MỚI (loại lỗi chưa có ở câu đó trước khi sửa) thì trả riêng câu đó về bản cũ; tổng lỗi vẫn tăng thì hủy cả lần sửa.
     → {lines, applied: bool, ids: [...], reason, where}"""
     sev = set(acfg()["translate"].get("fix_severities") or ["chặn", "S1", "S2", "S3"])
     by: dict[int, list[dict]] = {}
@@ -371,10 +372,20 @@ def fix_lines(ctx: Ctx, loc: dict, sents: list[dict], lines: list[str], findings
         log(f"  ⚠ {step}: {e}")
         return {"lines": lines, "applied": False, "ids": [], "reason": str(e), "where": None}
     if recheck is not None:
-        b0, b1 = recheck(lines), recheck(new)
-        if b1 > b0:
-            log(f"  ⚠ {step}: bản sửa làm tăng lỗi code ({b0} → {b1}) — hủy lần sửa")
-            return {"lines": lines, "applied": False, "ids": [], "reason": f"lỗi code tăng {b0} → {b1}", "where": None}
+        f0, f1 = recheck(lines), recheck(new)
+        bad = [k for k in fixes if 1 <= k <= len(lines) and
+               {f["check"] for f in f1 if f.get("line") in where.get(k, [])} - {f["check"] for f in f0 if f.get("line") == k}]
+        if bad:
+            log(f"  ⚠ {step}: {len(bad)} câu sửa xong sinh lỗi chặn mới ({bad}) — giữ bản cũ của riêng các câu đó")
+            fixes = {k: v for k, v in fixes.items() if k not in bad}
+            try:
+                new, where = apply_fixes(lines, fixes, set(by))
+            except LineFixError as e:
+                return {"lines": lines, "applied": False, "ids": [], "reason": str(e), "where": None}
+            f1 = recheck(new)
+        if len(f1) > len(f0):
+            log(f"  ⚠ {step}: bản sửa làm tăng lỗi code ({len(f0)} → {len(f1)}) — hủy lần sửa")
+            return {"lines": lines, "applied": False, "ids": [], "reason": f"lỗi code tăng {len(f0)} → {len(f1)}", "where": None}
     return {"lines": new, "applied": True, "ids": sorted(fixes), "reason": "", "where": where}
 
 
@@ -420,7 +431,7 @@ def check_and_fix(ctx: Ctx, loc: dict, bible: dict, sents: list[dict], p: dict, 
         return code_checks(ctx, loc, bible, p, parse_lines(ls, merged), prev_text)
 
     def nblock(ls):
-        return sum(1 for f in code(ls)[0] if f["severity"] == "chặn")
+        return [f for f in code(ls)[0] if f["severity"] == "chặn"]
     c0, _ = code(lines)
     m0 = model_check(ctx, loc, sents, p, lines, keys, f"check p{p['id']}")
     fx = fix_lines(ctx, loc, sents, lines, c0 + m0, keys, f"fix p{p['id']}", recheck=nblock)

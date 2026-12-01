@@ -153,7 +153,7 @@ def run_script(ctx: Ctx, end_line: int, partial: bool = False) -> dict:
         return code_checks(ctx, loc, bible, whole, parse_lines(ls, merged))[0]
 
     def nblock(ls):
-        return sum(1 for f in code(ls) if f["severity"] == "chặn")
+        return [f for f in code(ls) if f["severity"] == "chặn"]
     # 6: đọc toàn truyện → sửa theo câu 1 vòng
     t0 = time.time()
     R = review_story(ctx, loc, lines)
