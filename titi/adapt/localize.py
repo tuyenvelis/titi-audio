@@ -87,6 +87,7 @@ def money_words(v: int) -> str:
 
 
 def money_map(smap: dict) -> tuple[list[dict], list[str]]:
+    """smap: {"money": [{line, zh, cny, what, kind}]} (bảng Việt hóa đã xác nhận; code kiểm chữ nguyên văn)."""
     """Mỗi con số nguồn → một con số Việt cố định = làm tròn(cny × hệ số sức mua). Kiểm tương quan mọi cặp sau làm tròn."""
     M = vn_context().get("money") or {}
     k = float(M.get("factor_vnd_per_cny") or 1250)
@@ -151,10 +152,14 @@ def find_terms(sents: list[dict]) -> list[dict]:
 
 # ---------------- chính ----------------
 def run_localize(ctx: Ctx) -> dict:
-    al, smap = ctx.read("aliases.json"), ctx.read("source_map.json")
+    from .clean import load_scenes
+    from .common import money_candidates
+    al = ctx.read("aliases.json")
     sents = load_clean(ctx)
-    if not (al and smap and sents):
-        raise TitiError("Thiếu aliases.json / source_map.json — chạy làm sạch + bản đồ trước")
+    if not (al and sents):
+        raise TitiError("Thiếu aliases.json / source_clean.jsonl — chạy làm sạch trước")
+    scenes = load_scenes(ctx)
+    by_n = {s["n"]: s for s in sents}
     ents = {e["id"]: e for e in al["entities"]}
     persons = [e for e in al["entities"] if e["type"] == "người"]
     nid = al["narrator"]["entity"]
@@ -173,8 +178,9 @@ def run_localize(ctx: Ctx) -> dict:
     ent_rows = "\n".join(f"{e['id']} · {e['canon']} ({'/'.join(e['variants'][:4])}) · {e['type']} · {e['gender']} · {e.get('role', '')} · "
                          f"{e.get('count', 0)} · {'; '.join(e.get('flags') or [])}" for e in al["entities"] if e["type"] != "không_phải_tên")
     pair_rows = "\n".join(f"{a} ↔ {b} · {c}" for (a, b), c in pairs.most_common())
-    sc_rows = "\n".join(f"{s['id']} · {s['time']} · {s['place']} · {s['summary']}" for s in smap["scenes"])
-    ev_rows = "\n".join(f"{e['id']} · cảnh {e['scene']} · {e.get('what', '')}" for e in smap["events"])
+    sc_rows = "\n".join(f"{s['id']} · {s['from']}–{s['to']} · {by_n[s['from']]['zh'][:40]}" for s in scenes)
+    src_rows = "\n".join(f"{s['n']} · {s.get('speaker') or '-'}→{s.get('listener') or '-'} · {s['zh']}" for s in sents)
+    money_rows = "\n".join(f"{m['line']} · {m['zh']} · {m['cny']}" for m in money_candidates(sents)) or "(không có)"
     mech_rows = "\n".join(f"{m['key']} · {', '.join(m['terms'])} · {m['lines'][:12]}" for m in mech) or "(không có)"
     vn_mech = "\n".join(f"{k}: {v.get('vn')}" for k, v in (V.get("mechanisms") or {}).items())
     cities = [c["name"] for c in V.get("cities") or []]
@@ -201,15 +207,37 @@ def run_localize(ctx: Ctx) -> dict:
 
     log("G0 · bảng Việt hóa (một lượt model mạnh)")
     d = ctx.llm(tpl("adapt_localize", ENTITIES=ent_rows, NARRATOR=f"{nid} ({ents[nid]['canon']}, {al['narrator']['gender']})",
-                    PAIRS=pair_rows or "(không có)", SCENES=sc_rows, EVENTS=ev_rows, MECH_FOUND=mech_rows, VN_MECH=vn_mech,
+                    PAIRS=pair_rows or "(không có)", SCENES=sc_rows, SOURCE=src_rows, MONEY_FOUND=money_rows, MECH_FOUND=mech_rows, VN_MECH=vn_mech,
                     COMPANY_KINDS=", ".join(kinds), CITIES=" | ".join(cities), SCENE_CODES=", ".join(codes)),
                 role="localize", step="G0.localize", as_json=True, validate=val)
+    smap = {"scenes": scenes, "acts": [], "money": source_money(d.get("money") or [], by_n)}
     loc = build(ctx, al, smap, sents, d, pairs, mech, terms0)
+    try:
+        from ..style.genres import pick
+        g = pick(loc.get("motifs") or [])
+        loc["genre"] = {k: g[k] for k in ("genre", "name", "path", "matched")} if g else None
+    except Exception:  # noqa: BLE001 — thiếu gói thể loại không chặn
+        loc["genre"] = None
     ctx.write("localization.json", loc)
     write_json(ctx.st.p("bible.json"), bible_view(loc))
     log(f"  → {len(loc['persons'])} người, {len(loc['address'])} cặp xưng hô, {len(loc['money'])} số tiền, "
         f"{len(loc['needs_review'])} dòng cần duyệt, ước {loc['estimate']['minutes']} phút")
     return loc
+
+
+
+def source_money(rows: list[dict], by_n: dict) -> list[dict]:
+    """Khoản tiền model khai: code giữ khoản có chữ nguyên văn trong đúng câu và số khớp chữ (zh_amount)."""
+    from .common import zh_amount
+    out = []
+    for m in rows:
+        try:
+            n, zh, cny = int(m.get("line") or 0), str(m.get("zh") or ""), int(m.get("cny") or 0)
+        except (TypeError, ValueError):
+            continue
+        if n in by_n and zh and zh in by_n[n]["zh"] and cny > 0 and zh_amount(zh) == cny:
+            out.append({"line": n, "zh": zh, "cny": cny, "what": str(m.get("what") or ""), "kind": str(m.get("kind") or "")})
+    return out
 
 
 def build(ctx: Ctx, al: dict, smap: dict, sents: list[dict], d: dict, pairs: Counter, mech: list, terms0: list) -> dict:
@@ -243,7 +271,6 @@ def build(ctx: Ctx, al: dict, smap: dict, sents: list[dict], d: dict, pairs: Cou
                "age": age, "role_vn": p.get("role_vn") or "", "role_short": nfc(str(p.get("role_short") or "")).strip(),
                "appearance": p.get("appearance") or "", "voice": voice, "src": e["canon"], "variants": e["variants"],
                "narrator": e["id"] == nid}
-        row["intro"] = (f"Tôi là {full}, {row['role_vn']}." if row["narrator"] else f"{given} là {row['role_vn']}.")
         P.append(row)
         if e["gender"] in ("nam", "nữ") and g != e["gender"]:
             review.append({"kind": "đổi_giới", "msg": f"{e['canon']} ({e['gender']} → {g}): {p.get('gender_reason') or 'không ghi lý do'}",
@@ -460,7 +487,7 @@ def episodes(smap: dict, est: dict) -> list[dict]:
 def bible_view(loc: dict) -> dict:
     """bible.json dạng cũ (cho tts/thumb/lint): characters + family. Không có beats/parts (remake mới không dùng)."""
     chars = [{"key": p["key"], "name": p["name"], "age": p["age"], "gender": p["gender"], "role": p["role_vn"],
-              "role_short": p["role_short"], "intro": p["intro"], "appearance": p["appearance"], "voice": p["voice"],
+              "role_short": p["role_short"], "appearance": p["appearance"], "voice": p["voice"],
               "archetype": ""} for p in loc["persons"]]
     return {"source": "adapt", "logline": loc.get("logline", ""), "motif_tags": loc.get("motifs", []), "characters": chars,
             "family": loc["family"]}

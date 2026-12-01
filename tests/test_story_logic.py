@@ -96,31 +96,11 @@ class Money(unittest.TestCase):
 
 
 class Intro(unittest.TestCase):
-    def test_full10_unintroduced(self):
-        b = new_bible()
-        e = errs(SCRIPT, b, "giới_thiệu")
-        who = {i.message.split("'")[1]: i.lineno for i in e}
-        self.assertIn("Vũ_Bảo", who)                  # "Vũ Bảo đứng bên cạnh, cười khẩy." — không vai
-        self.assertEqual(who["Vũ_Bảo"], 35)
-        self.assertIn("ông_Tâm", who)                 # "bác Tâm" do Bảo nhắc trước khi người kể giới thiệu ba
-        self.assertIn("Vy", who)                      # người kể chưa từng nói mình là ai trước khi bị gọi tên
-        self.assertIn("Khang", who)                   # "Tôi gọi Khang bên phòng…" — không nói vai kỹ thuật viên
-        self.assertIn("Khải_Minh", who)               # vai chỉ có trong thoại, lời dẫn không giới thiệu
-        self.assertIn("Hạnh", who)                    # "văn phòng luật sư Hạnh" — không nói ai thuê
-        self.assertNotIn("Thanh_Hà", who)             # không được nhắc → không bắt
-
-    def test_autofix_inserts_intro(self):
-        b = new_bible()
-        new, done = autofix(CFG, b, SCRIPT, 1)
-        self.assertFalse(errs(new, b, "giới_thiệu"), done)
-        self.assertIn("[DẪN] Vũ Bảo là trợ lý riêng của Khải Minh.\n[DẪN] Vũ Bảo đứng bên cạnh, cười khẩy.", new)
-        self.assertIn("[DẪN] Ba tôi, ông Phạm Văn Tâm, sống một mình ở Cần Thơ.", new)
-
-    def test_intro_ok_when_narrated(self):
-        b = new_bible()
-        t = SCRIPT.replace("[DẪN] Vũ Bảo đứng bên cạnh, cười khẩy.",
-                           "[DẪN] Vũ Bảo, trợ lý riêng của anh ta, đứng bên cạnh, cười khẩy.")
-        self.assertNotIn("Vũ_Bảo", " ".join(i.message for i in errs(t, b, "giới_thiệu")))
+    """Luật "giới thiệu nhân vật lần đầu" (lint.intro_check, autofix.fix_intro) đã bỏ 12/2026 — lint không còn bắt."""
+    def test_intro_rule_removed(self):
+        self.assertFalse(errs(SCRIPT, new_bible(), "giới_thiệu"))
+        new, done = autofix(CFG, new_bible(), SCRIPT, 1)
+        self.assertNotIn("[DẪN] Vũ Bảo là trợ lý riêng của Khải Minh.", new)
 
     def test_old_bible_not_checked(self):
         self.assertFalse(errs(SCRIPT, OLD, "giới_thiệu"))

@@ -13,7 +13,7 @@ import json
 
 
 from ..util import TitiError, log, nfc, read_json, read_text
-from .common import ZH_PUNCT, Ctx, acfg, text_sha, tpl
+from .common import HAN, ZH_PUNCT, Ctx, acfg, text_sha, tpl
 
 
 def raw_lines(ctx: Ctx) -> list[str]:
@@ -244,3 +244,41 @@ def load_clean(ctx: Ctx) -> list[dict]:
     if not f.exists():
         return []
     return [json.loads(x) for x in f.read_text(encoding="utf-8").splitlines() if x.strip()]
+
+
+# ---------------- chia cảnh (lấy từ bước làm sạch, không gọi model) ----------------
+def split_scenes(sents: list[dict], S: dict | None = None) -> list[dict]:
+    """Cảnh = đoạn câu đã làm sạch liền nhau. Cắt trước câu DẪN mở bằng mốc thời gian / nơi chốn (config/adapt.yaml → scenes.markers)
+    khi cảnh hiện tại đã đủ `min_han` ký tự Hán; cảnh vượt `max_han` thì cắt ở câu dẫn kế tiếp. → [{id, from, to, han}]"""
+    S = S or acfg().get("scenes") or {}
+    marks = [nfc(m) for m in S.get("markers") or []]
+    head = int(S.get("marker_head", 12))
+    lo, hi = int(S.get("min_han", 500)), int(S.get("max_han", 2500))
+    out: list[dict] = []
+    cur_from, n = None, 0
+    for s in sents:
+        h = len(HAN.findall(s["zh"]))
+        narr = s.get("kind") != "thoại"
+        if cur_from is not None and narr and ((n >= lo and any(m in s["zh"][:head] for m in marks)) or n >= hi):
+            out.append({"id": len(out) + 1, "from": cur_from, "to": s["n"] - 1, "han": n})
+            cur_from, n = None, 0
+        if cur_from is None:
+            cur_from = s["n"]
+        n += h
+    if cur_from is not None:
+        if out and n < lo // 3:            # đuôi quá ngắn: gộp vào cảnh trước
+            out[-1]["to"], out[-1]["han"] = sents[-1]["n"], out[-1]["han"] + n
+        else:
+            out.append({"id": len(out) + 1, "from": cur_from, "to": sents[-1]["n"], "han": n})
+    return out
+
+
+def load_scenes(ctx: Ctx) -> list[dict]:
+    """adapt/scenes.json (dựng lại khi source_clean.jsonl đổi)."""
+    sents = load_clean(ctx)
+    sha = text_sha(json.dumps([[s["n"], s["zh"], s.get("kind")] for s in sents], ensure_ascii=False) + json.dumps(acfg().get("scenes") or {}))
+    d = ctx.read("scenes.json")
+    if d.get("sha") != sha:
+        d = {"sha": sha, "scenes": split_scenes(sents)}
+        ctx.write("scenes.json", d)
+    return d["scenes"]

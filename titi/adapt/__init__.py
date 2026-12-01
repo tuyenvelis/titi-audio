@@ -1,11 +1,12 @@
-"""Dịch chuyển thể (remake mới) — docs/ADAPT.md.
+"""Dịch chuyển thể (remake) — docs/ADAPT.md. Luồng rút gọn 12/2026 (~50 lượt gọi model / truyện):
 
     from titi import adapt
     adapt.run(cfg, st, upto="G2", practice=None, scope=None)   # → verdict (dict), ghi stories/<id>/adapt/verdict.json
     adapt.gates.verdict(st) / adapt.gates.ok(st, need="G2")
 
-Chuỗi: G0 (làm sạch → bản đồ nguồn → bảng Việt hóa) → G1 (dịch theo cảnh + kiểm từng lượt) → nâng kịch tính → G2 (kiểm toàn
-kịch bản + sửa có mục tiêu). Cổng fail là dừng. Chạy lại = đi tiếp từ chỗ dừng (cache theo mã băm).
+1 làm sạch nguồn (cache) + chia cảnh bằng code → 2 bảng Việt hóa (G0) → 3 dịch + viết cho tai nghe theo lượt → 4 kiểm mỗi lượt
+(code + MỘT lượt model) → 5 sửa theo câu 1 vòng → 6 đọc toàn truyện + sửa theo câu 1 vòng → 7 mở đầu + câu treo + Shorts →
+cổng (G2): kiểm code sạch và không còn S1. Còn S1 vẫn ghi bản nháp script.txt + verdict (danh sách S1 kèm vị trí), không lặp sửa.
 """
 from __future__ import annotations
 
@@ -19,6 +20,8 @@ from .common import Ctx, acfg, file_sha, text_sha, tpl
 
 __all__ = ["run", "gates"]
 
+CODE_CHECKS = ("phủ_dòng", "tỉ_lệ", "lint:", "dấu_vết", "tên_lạ", "từ_ngoại", "chữ_số", "tiền", "câu_trùng", "kết_khẩu_hiệu")
+
 
 def _counts(ctx: Ctx, extra: dict | None = None) -> dict:
     calls = ctx.calls()
@@ -31,8 +34,14 @@ def _counts(ctx: Ctx, extra: dict | None = None) -> dict:
     return {"llm_calls": len(calls), "llm_seconds": round(sum(float(c.get("s") or 0) for c in calls), 1), "by_step": by, **(extra or {})}
 
 
+def _step(ctx: Ctx, name: str, t0: float) -> None:
+    """Ghi thời gian thật (đồng hồ) của từng bước vào adapt/steps.jsonl (báo cáo)."""
+    with open(ctx.p("steps.jsonl"), "a", encoding="utf-8") as fh:
+        fh.write(json.dumps({"step": name, "s": round(time.time() - t0, 1), "at": time.strftime("%H:%M:%S")}, ensure_ascii=False) + "\n")
+
+
 def run(cfg, st, *, upto: str = "G2", practice: bool | None = None, scope=None, force_stage: str | None = None) -> dict:
-    """Chạy tới cổng `upto`. scope: None | 0..1 (mốc % nguồn) | "epK". Trả verdict."""
+    """Chạy tới cổng `upto` (G0 = bảng Việt hóa; G2 = kịch bản). scope: None | 0..1 (mốc % nguồn). Trả verdict."""
     practice = bool(st.practice) if practice is None else bool(practice)
     ctx = Ctx(cfg, st, practice=practice)
     t0 = time.time()
@@ -41,88 +50,63 @@ def run(cfg, st, *, upto: str = "G2", practice: bool | None = None, scope=None, 
     v = run_g0(ctx)
     if not v["pass"] or upto == "G0":
         return v
-    from .clean import load_clean
-    from .srcmap import scope_end
-    smap = ctx.read("source_map.json")
-    end = scope_end(smap, _scope(scope, ctx))
-    v = run_g1(ctx, end)
-    if not v["pass"] or upto == "G1":
-        return v
-    v = run_g2(ctx, end, load_clean(ctx))
+    from .clean import load_scenes
+    sc = load_scenes(ctx)
+    end = _scope_end(sc, scope)
+    v = run_script(ctx, end, partial=end < sc[-1]["to"])
     log(f"adapt xong {v['stage']} · {'ĐẠT' if v['pass'] else 'CHƯA ĐẠT'} · {time.time() - t0:.0f}s")
     return v
 
 
-def _scope(scope, ctx: Ctx):
-    if isinstance(scope, str) and scope.startswith("ep"):
-        loc = ctx.read("localization.json")
-        k = int(scope[2:] or 1)
-        ep = next((e for e in loc.get("episodes") or [] if e["n"] == k), None)
-        if ep:
-            smap = ctx.read("source_map.json")
-            to = next(s for s in smap["scenes"] if s["id"] == ep["to_scene"])["to"]
-            return to / smap["scenes"][-1]["to"]
-        return None
-    return scope
+def _scope_end(scenes: list[dict], scope) -> int:
+    total = scenes[-1]["to"]
+    if isinstance(scope, (int, float)) and not isinstance(scope, bool) and 0 < scope < 1:
+        cands = [s for s in scenes if s["to"] >= float(scope) * total]
+        return (cands[0] if cands else scenes[-1])["to"]
+    return total
 
 
 def _reset(ctx: Ctx, stage: str) -> None:
-    drop = {"G0": ["aliases.json", "source_clean.jsonl", "source_map.json", "localization.json"],
-            "G1": ["script_faithful.txt", "faithful_map.json", "ledger.json"], "G2": ["script_dramatized.txt"]}
-    order = ["G0", "G1", "G2"]
-    for s in order[order.index(stage):]:
-        for f in drop[s]:
+    if stage == "G0":
+        for f in ("aliases.json", "source_clean.jsonl", "scenes.json", "localization.json"):
             ctx.p(f).unlink(missing_ok=True)
-    if stage in ("G0", "G1"):
-        for f in ctx.p("passes").glob("*.json") if ctx.p("passes").exists() else []:
-            f.unlink()
+    for f in ctx.p("passes").glob("*.json") if ctx.p("passes").exists() else []:
+        f.unlink()
 
 
-# ---------------- G0 ----------------
+# ---------------- G0: làm sạch + bảng Việt hóa ----------------
 def run_g0(ctx: Ctx) -> dict:
-    from .clean import run_clean, raw_lines
+    from .clean import load_scenes, raw_lines, run_clean
     from .localize import run_localize
-    from .srcmap import run_map
+    t0 = time.time()
     al = ctx.read("aliases.json")
     if not al or al.get("source_sha") != text_sha("\n".join(raw_lines(ctx))):
-        for f in ("source_map.json", "localization.json"):
-            ctx.p(f).unlink(missing_ok=True)
-        run_clean(ctx)
-    if not ctx.p("source_map.json").exists():
         ctx.p("localization.json").unlink(missing_ok=True)
-        run_map(ctx)
+        run_clean(ctx)
+    load_scenes(ctx)
+    _step(ctx, "1 làm sạch + chia cảnh", t0)
+    t0 = time.time()
     loc = ctx.read("localization.json") if ctx.p("localization.json").exists() else run_localize(ctx)
+    _step(ctx, "2 bảng Việt hóa", t0)
     return g0_verdict(ctx, loc)
 
 
 def g0_verdict(ctx: Ctx, loc: dict) -> dict:
     from ..kinship import Family
-    from .localize import banned_names, table_md
-    smap = ctx.read("source_map.json")
+    from .localize import address_problems, banned_names, table_md
     F = []
     fam = Family.from_bible({"family": loc["family"], "characters": []})
     KR = (ctx.cfg.pipeline.get("rules") or {}).get("kinship") or {}
     for m in fam.check(KR, [p["key"] for p in loc["persons"]]) + fam.check_ties([p["key"] for p in loc["persons"]]):
         F.append({"check": "gia_phả", "severity": "chặn", "msg": m, "line": 0})
-    from .localize import address_problems
     for m in address_problems(loc.get("address") or []):
         F.append({"check": "xưng_hô", "severity": "chặn", "msg": m, "line": 0})
     full_ban, given_ban, sur_ban = banned_names()
     for p in loc["persons"]:
         if p["name"] in full_ban or p["given"] in given_ban or p["surname"] in sur_ban:
             F.append({"check": "tên", "severity": "chặn", "msg": f"tên {p['name']} nằm trong danh sách cấm", "line": 0})
-    for pr in smap.get("problems") or []:
-        F.append({"check": f"nguồn:{pr['kind']}", "severity": "S4", "msg": f"(mâu thuẫn có sẵn/trích sai ở nguồn) câu {pr.get('line')}: {pr['msg']}",
-                  "line": 0})
-    for o in smap.get("orphans") or []:
-        F.append({"check": "nguồn:mồ_côi", "severity": "S4", "msg": f"sự kiện {o} không nối nhân quả (bản đồ nguồn)", "line": 0})
-    review = loc.get("needs_review") or []
-    L = acfg()["localize"]
-    gate_on = L.get("plan_gate_practice", False) if ctx.practice else L.get("plan_gate", True)
+    review = loc.get("needs_review") or []   # không dừng: liệt kê ở đầu báo cáo lần duyệt 1 (adapt/report.md)
     loc_sha = file_sha(ctx.p("localization.json"))
-    if review and gate_on and not gates.plan_approved(ctx.st, loc_sha):
-        F.append({"check": "cần_duyệt", "severity": "chặn", "msg": f"bảng Việt hóa có {len(review)} dòng cần duyệt — xem adapt/localization.md, "
-                  "duyệt bằng `titi approve <id> plan` (TTY)", "line": 0})
     write_text(ctx.p("localization.md"), table_md(loc))
     v = gates.write_verdict(ctx.st, "G0", F, review, practice=ctx.practice, inputs={"localization_sha": loc_sha},
                             counts=_counts(ctx, {"needs_review": len(review)}))
@@ -130,87 +114,70 @@ def g0_verdict(ctx: Ctx, loc: dict) -> dict:
     return v
 
 
-# ---------------- G1 ----------------
-def run_g1(ctx: Ctx, end_line: int | None) -> dict:
-    from .translate import run_translate
+# ---------------- kịch bản: mục 3–7 ----------------
+def run_script(ctx: Ctx, end_line: int, partial: bool = False) -> dict:
+    from .clean import load_scenes
+    from .localize import record_used_names
+    from .review import final_checks, finalize, plain, review_story
+    from .translate import code_checks, fix_lines, open_findings, parse_lines, resolve, run_translate
+    t0 = time.time()
     tr = run_translate(ctx, end_line)
-    F = []
+    _step(ctx, "3–5 dịch + kiểm + sửa theo lượt", t0)
+    loc, bible, sents, keys = tr["loc"], tr["bible"], tr["sents"], tr["keys"]
+    # ghép: id câu toàn truyện; lỗi MODEL còn lại của từng lượt đổi sang id toàn truyện (lỗi code: kiểm lại trên cả truyện)
+    lines, merged, M, off = [], {}, [], 0
     for r in tr["passes"]:
-        for f in r["failures"]:
-            F.append({**f, "where": f"lượt {r['pass']['id']} (câu nguồn {r['pass']['lines'][0]}–{r['pass']['lines'][1]})"})
-    han = sum(r["pass"]["han"] for r in tr["passes"])
-    syl = sum(r["stats"]["syllables"] for r in tr["passes"])
-    need = sum(r["pass"]["lines"][1] - r["pass"]["lines"][0] + 1 for r in tr["passes"])
-    miss = sum(len(r["stats"].get("missing") or []) for r in tr["passes"])
-    smap = ctx.read("source_map.json")
-    v = gates.write_verdict(ctx.st, "G1", F, ctx.read("localization.json").get("needs_review") or [], practice=ctx.practice,
-                            inputs={"localization_sha": file_sha(ctx.p("localization.json")), "end_line": end_line,
-                                    "scope_total": smap["scenes"][-1]["to"]},
-                            counts=_counts(ctx, {"coverage": round((need - miss) / max(1, need), 4), "ratio": round(syl / max(1, han), 3),
-                                                 "han": han, "syllables": syl, "passes": len(tr["passes"])}))
-    log(f"G1 · {'ĐẠT' if v['pass'] else 'CHƯA ĐẠT'} · {len(gates.blocking(F))} lỗi chặn · phủ {v['counts']['coverage']:.1%} · "
-        f"tỉ lệ {v['counts']['ratio']}")
-    if not v["pass"]:          # cổng dừng ở G1: vẫn ghi báo cáo để biết dừng vì đâu
-        report(ctx, v, tr, {"acts": []}, [])
-    return v
+        w = f"lượt {r['pass']['id']} (câu nguồn {r['pass']['lines'][0]}–{r['pass']['lines'][1]})"
+        for f in open_findings(r["issues"]):
+            M.append({**f, "line": off + f["line"] if f.get("line") else 0, "where": w})
+        merged.update({int(k): v for k, v in (r.get("merged") or {}).items()})
+        lines += r["lines"]
+        off += len(r["lines"])
+    starts = [sc["id"] for sc in load_scenes(ctx) if sc["from"] <= end_line]
+    whole = {"lines": [1, end_line], "starts": starts, "han": sum(r["pass"]["han"] for r in tr["passes"])}
 
+    def code(ls):
+        return code_checks(ctx, loc, bible, whole, parse_lines(ls, merged))[0]
 
-# ---------------- G2 ----------------
-def run_g2(ctx: Ctx, end_line: int | None, sents: list[dict]) -> dict:
-    from .dramatize import blocks_by_scene, finalize, run_dramatize
-    from .g2 import context_text, run_checks, scene_of_line
-    from .localize import bible_view, record_used_names
-    from .translate import run_translate
-    loc, smap = ctx.read("localization.json"), ctx.read("source_map.json")
-    bible = bible_view(loc)
-    tr = run_translate(ctx, end_line)      # cache: không gọi lại
-    G = acfg()["g2"]
-    drm = run_dramatize(ctx, tr, smap, loc, bible, end_line) if acfg()["dramatize"].get("enabled", True) else \
-        {"acts": [], "text": tr["text"], "partial": end_line is not None and end_line < smap["scenes"][-1]["to"]}
-    partial = drm["partial"]
-    text = finalize(ctx, drm["text"], partial)
-    fb = blocks_by_scene(tr["text"])
-    rounds = []
-    fs = set(G.get("fail_severities") or ["S1", "S2", "chặn"])
-    best = None
-    for rnd in range(int(G.get("max_fix_rounds", 3)) + 1):
-        from ..autofix import autofix      # sửa tất định trước khi kiểm (giới thiệu, @người nghe, vòng lặp mồ côi, Shorts, nhắc kênh…)
-        text, fixlog = autofix(ctx.cfg, bible, text, None if ctx.practice else ctx.st.index)
-        if fixlog:
-            log("  autofix: " + "; ".join(fixlog))
-        write_text(ctx.st.p("script.txt"), text)
-        res = run_checks(ctx, text, loc, smap, sents, bible, partial)
-        F = res["failures"]
-        s12 = sum(1 for f in F if f["severity"] in ("S1", "S2"))
-        nb = sum(1 for f in F if f["severity"] in fs)
-        rounds.append({"round": rnd, "blocking": nb, "s1s2": s12, "by_check": _by_check(F)})
-        log(f"G2 · vòng {rnd}: {nb} lỗi chặn (S1/S2 {s12})")
-        if best is None or nb <= best["nb"]:
-            best = {"nb": nb, "text": text, "F": F, "round": rnd}
-        if nb == 0 or rnd == int(G.get("max_fix_rounds", 3)):
-            break
-        if rnd >= int(G.get("stall_rounds", 2)) and rounds[-1]["s1s2"] >= rounds[-1 - int(G.get("stall_rounds", 2))]["s1s2"] > 0:
-            F.append({"check": "dừng_sửa", "severity": "chặn", "msg": f"sau {G.get('stall_rounds', 2)} vòng sửa S1/S2 không giảm — lỗi nằm ở bảng "
-                      "Việt hóa (localization.json), sửa bảng rồi chạy lại", "line": 0})
-            best = {"nb": nb + 1, "text": text, "F": F, "round": rnd}
-            break
-        text = _fix_round(ctx, text, F, fb, loc, fs, context_text(loc), scene_of_line)
-    text, F = best["text"], best["F"]
+    def nblock(ls):
+        return sum(1 for f in code(ls) if f["severity"] == "chặn")
+    # 6: đọc toàn truyện → sửa theo câu 1 vòng
+    t0 = time.time()
+    R = review_story(ctx, loc, lines)
+    fx = fix_lines(ctx, loc, sents, lines, R, keys, "review.fix", recheck=nblock)
+    if fx["applied"]:
+        M = resolve(M, fx)
+        lines = fx["lines"]
+    R = resolve(R, fx)
+    write_text(ctx.p("script_marked.txt"), "\n".join(lines) + "\n")
+    _step(ctx, "6 đọc toàn truyện + sửa", t0)
+    # 7: AD_BREAK + mở đầu + câu treo + Shorts
+    t0 = time.time()
+    final, orep = finalize(ctx, loc, plain(lines))
+    text = "\n".join(final) + "\n"
     write_text(ctx.st.p("script.txt"), text)
-    write_json(ctx.p("g2_rounds.json"), rounds)
+    _step(ctx, "7 mở đầu + câu treo + Shorts", t0)
+    # cổng: kiểm code cuối + S1 còn lại
+    t0 = time.time()
+    C = code(lines)          # phủ ⟦n⟧ / trùng / tiền thiếu — trên bản còn ⟦n⟧ (id = dòng của adapt/script_marked.txt)
+    FC = final_checks(ctx, text, loc, bible, partial)
+    failures = ([{**f, "where": "adapt/script_marked.txt"} for f in C if f["check"] in ("phủ_dòng", "câu_trùng", "tiền", "tỉ_lệ")]
+                + [{**f, "where": "script.txt"} for f in FC]
+                + [{**f, "where": f.get("where") or "", "id_in": "adapt/script_marked.txt"} for f in open_findings(M)]
+                + [{**f, "where": "đọc toàn truyện", "id_in": "adapt/script_marked.txt"} for f in open_findings(R)])
     write_json(ctx.st.p("bible.json"), bible)
-    facts = content_facts(ctx, loc, smap, text)
-    v = gates.write_verdict(ctx.st, "G2", F, loc.get("needs_review") or [], practice=ctx.practice,
-                            inputs={"localization_sha": file_sha(ctx.p("localization.json")), "faithful_sha": file_sha(ctx.p("script_faithful.txt")),
-                                    "end_line": end_line, "partial": partial},
-                            counts=_counts(ctx, {**read_json(ctx.p("verdict.json"), default={}).get("counts", {}),
-                                                 "g2_rounds": len(rounds), "acts": [{k: a[k] for k in ("act", "chosen", "syl_faithful", "syl_dramatized")}
-                                                                                    for a in drm["acts"]]}))
+    facts = content_facts(ctx, loc, text)
+    v = gates.write_verdict(ctx.st, "G2", failures, loc.get("needs_review") or [], practice=ctx.practice,
+                            inputs={"localization_sha": file_sha(ctx.p("localization.json")), "end_line": end_line, "partial": partial},
+                            counts=_counts(ctx, {"passes": len(tr["passes"]), "open": orep, "severity": _sev_count(failures)}))
+    _step(ctx, "cổng (kiểm code cuối)", t0)
+    t0 = time.time()
     try:
         seo_draft(ctx, facts, text)
     except Exception as e:  # noqa: BLE001 — SEO nháp lỗi không làm hỏng verdict
         log(f"  ⚠ seo_draft lỗi: {e}")
-    report(ctx, v, tr, drm, rounds)
+    _step(ctx, "seo_draft", t0)
+    report(ctx, v, tr, R, orep)
     if v["pass"] and not ctx.practice and not partial:
         record_used_names(loc)
         try:
@@ -225,6 +192,13 @@ def run_g2(ctx: Ctx, end_line: int | None, sents: list[dict]) -> dict:
     return v
 
 
+def _sev_count(F: list[dict]) -> dict:
+    out: dict[str, int] = {}
+    for f in F:
+        out[f.get("severity", "?")] = out.get(f.get("severity", "?"), 0) + 1
+    return out
+
+
 def _by_check(F: list[dict]) -> dict:
     out: dict[str, dict] = {}
     for f in F:
@@ -233,43 +207,9 @@ def _by_check(F: list[dict]) -> dict:
     return out
 
 
-def _fix_round(ctx: Ctx, text: str, F: list[dict], fb: dict, loc: dict, fs: set, ctxt: str, scene_of_line) -> str:
-    """Chỉ viết lại các cảnh có lỗi chặn (theo số dòng); lỗi không định vị được thì bỏ qua vòng này."""
-    from .dramatize import blocks_by_scene
-    by_scene: dict[int, list[dict]] = {}
-    for f in F:
-        if f["severity"] not in fs or not f.get("line"):
-            continue
-        sid = scene_of_line(text, int(f["line"]))
-        if sid is not None:
-            by_scene.setdefault(sid, []).append(f)
-    if not by_scene:
-        return text
-    cur = blocks_by_scene(text)
-
-    def one(sid):
-        errs = "\n".join(f"- [{f['severity']}] {f['check']}: {f['msg']}" + (f" — \"{f['quote']}\"" if f.get("quote") else "")
-                         + (f" → {f['fix']}" if f.get("fix") else "") for f in by_scene[sid])
-        out = ctx.llm(tpl("adapt_fix", ERRORS=errs, CONTEXT=ctxt, FAITHFUL=fb.get(sid, "(đoạn mở đầu — lấy từ cảnh khác)"),
-                          SCENE=cur[sid]), role="write", step=f"G2.fix c{sid}")
-        new = "\n".join(l.rstrip() for l in out.strip().splitlines() if l.strip() and not l.startswith("```"))
-        return sid, new if new.startswith(f"[BEAT:{sid}]") else cur[sid]
-
-    for sid, new in ctx.pmap(one, sorted(by_scene)):
-        cur[sid] = new
-    lines = text.splitlines()
-    pre = []
-    for l in lines:
-        if l.startswith("[BEAT:"):
-            break
-        pre.append(l)
-    body = "\n".join(cur[k] for k in cur)
-    return ("\n".join(pre) + "\n" if pre else "") + body + "\n"
-
-
 # ---------------- facts / seo / báo cáo ----------------
-def content_facts(ctx: Ctx, loc: dict, smap: dict, text: str) -> dict:
-    """adapt/content_facts.json — người/quan hệ/motif/địa danh/tiền CÓ trong kịch bản (seo.plan + thumbnail chỉ được dùng các mục này)."""
+def content_facts(ctx: Ctx, loc: dict, text: str) -> dict:
+    """adapt/content_facts.json — người/quan hệ/motif/địa danh/tiền CÓ trong script (seo.plan + thumbnail chỉ dùng các mục này)."""
     from ..lint import mentions, name_index
     from .localize import bible_view
     b = bible_view(loc)
@@ -286,10 +226,16 @@ def content_facts(ctx: Ctx, loc: dict, smap: dict, text: str) -> dict:
     low = text.lower()
     money = [{"words": m["words"], "what": (m["what"] or [""])[0]} for m in loc["money"] if m["words"] in low]
     places = [x["vn"] for x in loc["places"] if x["vn"] and x["vn"].split(",")[0].lower() in low]
-    peak = smap.get("peak") or {}
+    opening = []
+    for l in text.splitlines():
+        if l.startswith("[BEAT:1]"):
+            break
+        if l.startswith(("[DẪN]", "[NAM", "[NỮ")):
+            opening.append(re.sub(r"^\[[^\]]*\]\s*", "", l))
     facts = {"logline": loc.get("logline", ""), "characters": chars, "relations": rels, "motifs": loc.get("motifs", []),
-             "places": places, "companies": [c["vn"] for c in loc["companies"] if c["vn"].lower() in low], "money": money,
-             "peak_moment": {"scene": peak.get("scene"), "why": peak.get("why", "")}, "episodes": loc.get("episodes", []),
+             "genre": (loc.get("genre") or {}).get("genre"), "places": places,
+             "companies": [c["vn"] for c in loc["companies"] if c["vn"].lower() in low], "money": money,
+             "peak_moment": {"scene": 0, "why": " ".join(opening)[:400]}, "episodes": loc.get("episodes", []),
              "script_sha": file_sha(ctx.st.p("script.txt"))}
     write_json(ctx.p("content_facts.json"), facts)
     return facts
@@ -297,7 +243,7 @@ def content_facts(ctx: Ctx, loc: dict, smap: dict, text: str) -> dict:
 
 def seo_draft(ctx: Ctx, facts: dict, text: str) -> dict:
     """stories/<id>/seo_draft.json (seo.plan đọc) — một lượt rẻ từ kịch bản cuối + content_facts."""
-    from .g2 import scene_lines
+    from .review import scene_lines
     ch = ctx.cfg.channel
     from ..seo import title_label
     label_fmt = title_label(ctx.cfg, ctx.st)   # bài tập: "| Ti Ti Audio · Bài tập" (không "Số")
@@ -311,7 +257,7 @@ def seo_draft(ctx: Ctx, facts: dict, text: str) -> dict:
     d = ctx.llm(tpl("adapt_seo", CHANNEL=ch.get("name", "Ti Ti Audio"), FACTS=json.dumps(facts, ensure_ascii=False)[:6000],
                     BEATS="\n".join(beats), SHORTS="\n".join(shorts) or "(không có)", LABEL_FORMAT=label_fmt,
                     TITLE_REFS=_title_refs(ctx, facts)),
-                role="check", step="G2.seo", as_json=True,
+                role="seo", step="seo", as_json=True,
                 validate=lambda d: (len(d.get("title_options") or []) == 4) or (_ for _ in ()).throw(AssertionError("cần đúng 4 title_options")))
     d["script_sha"] = file_sha(ctx.st.p("script.txt"))
     write_json(ctx.st.p("seo_draft.json"), d)
@@ -327,47 +273,67 @@ def _title_refs(ctx: Ctx, facts: dict) -> str:
         return "(chưa có dữ liệu đối thủ)"
 
 
-def report(ctx: Ctx, v: dict, tr: dict, drm: dict, rounds: list) -> None:
+
+
+def report(ctx: Ctx, v: dict, tr: dict, R: list, orep: dict) -> None:
+    """adapt/report.md (+ remake/report.md, family.md): lượt gọi + giây từng bước, lỗi còn lại theo mức/loại kèm vị trí."""
     loc = ctx.read("localization.json")
     from ..kinship import family_md
+    from ..textnorm import syllables
+    from .common import speech_text
     from .localize import bible_view
     calls = _counts(ctx)
-    han = sum(r["pass"]["han"] for r in tr["passes"])
-    syl_f = sum(r["stats"]["syllables"] for r in tr["passes"])
-    from .dramatize import _syl
-    syl_d = _syl(read_text(ctx.st.p("script.txt"))) if v["stage"] == "G2" and ctx.st.p("script.txt").exists() else 0
+    text = read_text(ctx.st.p("script.txt")) if ctx.st.p("script.txt").exists() else ""
+    syl = sum(syllables(speech_text(l)) for l in text.splitlines() if l.startswith(("[DẪN]", "[NAM", "[NỮ")))
     spm = float(ctx.cfg.pipeline["tts"].get("syllables_per_minute", 230))
+    han = sum(r["pass"]["han"] for r in tr["passes"])
+    steps = []
+    if ctx.p("steps.jsonl").exists():
+        steps = [json.loads(x) for x in read_text(ctx.p("steps.jsonl")).splitlines() if x.strip()]
+    F = v["failures"]
     L = [f"# Báo cáo chuyển thể — {ctx.st.id}{' (BÀI TẬP)' if ctx.practice else ''}", "",
-         f"- Cổng: **{v['stage']} · {'ĐẠT' if v['pass'] else 'CHƯA ĐẠT'}** · mã băm script {v['script_sha'][:12]}",
-         f"- Phạm vi: câu nguồn tới {v['inputs'].get('end_line')} / {ctx.read('source_map.json')['scenes'][-1]['to']}"
-         + (" (một phần)" if v["inputs"].get("partial") else ""),
-         f"- Nguồn {han} ký tự Hán → bản trung thành {syl_f} âm tiết (tỉ lệ {syl_f / max(1, han):.2f}) → bản cuối {syl_d} âm tiết "
-         f"(~{syl_d / spm:.0f} phút ở {spm:.0f} âm tiết/phút)",
-         f"- Phủ dòng: {sum(len(r['stats'].get('missing') or []) for r in tr['passes'])} câu nguồn chưa dịch / "
-         f"{sum(r['pass']['lines'][1] - r['pass']['lines'][0] + 1 for r in tr['passes'])}", "", "## Lượt dịch", "",
-         "| lượt | câu nguồn | cảnh | Hán | âm tiết | tỉ lệ | phủ | lỗi chặn | thử |", "|---|---|---|---|---|---|---|---|---|"]
+         f"- Cổng: **{v['stage']} · {'ĐẠT' if v['pass'] else 'CHƯA ĐẠT (bản nháp)'}** · mã băm script {v['script_sha'][:12]}",
+         f"- Phạm vi: câu nguồn tới {v['inputs'].get('end_line')}" + (" (một phần)" if v["inputs"].get("partial") else ""),
+         f"- Nguồn {han} ký tự Hán → {syl} âm tiết (tỉ lệ {syl / max(1, han):.2f}, ~{syl / spm:.0f} phút ở {spm:.0f} âm tiết/phút)",
+         f"- Mở đầu {orep.get('open', 0)} câu · {orep.get('ad_breaks', 0)} điểm quảng cáo · câu treo {len(orep.get('cliffs') or [])} · "
+         f"Shorts {orep.get('shorts')}" + (f" · cảnh báo: {'; '.join(orep['warnings'])}" if orep.get("warnings") else ""),
+         f"- Gói thể loại: {(loc.get('genre') or {}).get('name') or '(không)'}", "",
+         "## Lượt gọi model và thời gian", "", f"- Tổng: **{calls['llm_calls']} lượt**, {calls['llm_seconds']:.0f} giây gọi model", ""]
+    L += [f"- {k}: {r['calls']} lượt, {r['seconds']:.0f} s" for k, r in sorted(calls["by_step"].items())]
+    L += ["", "Thời gian đồng hồ từng bước (lần chạy gần nhất):", ""] + [f"- {s['step']}: {s['s']:.0f} s" for s in steps[-8:]]
+    L += ["", "## Lượt dịch", "", "| lượt | câu nguồn | cảnh | Hán | âm tiết | phủ | lỗi code trước → sau | lỗi model | sửa câu |",
+          "|---|---|---|---|---|---|---|---|---|"]
     for r in tr["passes"]:
         p, s = r["pass"], r["stats"]
+        nb0 = sum(1 for f in r["code_before"] if f["severity"] == "chặn")
+        nb1 = sum(1 for f in r["code"] if f["severity"] == "chặn")
+        nm = sum(1 for f in r["issues"] if f["severity"] in ("S1", "S2", "S3"))
         L.append(f"| {p['id']} | {p['lines'][0]}–{p['lines'][1]} | {','.join(map(str, p['scenes']))} | {p['han']} | {s['syllables']} | "
-                 f"{s['ratio']} | {s['coverage']:.0%} | {r['blocking']} | {len(r.get('attempts') or [])} |")
-    L += ["", "## Hồi (bản nâng)", ""]
-    for a in drm["acts"]:
-        L.append(f"- Hồi {a['act']} (cảnh {a['scenes'][0]}–{a['scenes'][-1]}): chọn **{a['chosen']}**, {a['syl_faithful']} → "
-                 f"{a['syl_dramatized']} âm tiết; chấm cặp: {a['judge'].get('better')} ({'; '.join(a['judge'].get('reasons') or [])[:200]})")
-    L += ["", "## Lỗi còn lại theo loại", ""]
-    by = _by_check(v["failures"])
-    for k, r in sorted(by.items()):
-        L.append(f"- {k}: " + ", ".join(f"{s} {n}" for s, n in sorted(r.items())))
-    L += ["", "### Lỗi chặn", ""]
-    L += [f"- [{f['severity']}] {f['check']}" + (f" ({f['where']})" if f.get('where') else '') + f": {f['msg']}" + (f" — \"{f.get('quote', '')[:80]}\"" if f.get("quote") else "")
-          + (f" (dòng {f['line']})" if f.get("line") else "") for f in gates.blocking(v["failures"])[:80]]
-    L += ["", "## Vòng sửa G2", ""] + [f"- vòng {r['round']}: {r['blocking']} lỗi chặn, S1/S2 {r['s1s2']}" for r in rounds]
+                 f"{s['coverage']:.0%} | {nb0} → {nb1} | {nm} | {len(r['fix']['ids'])}{'' if r['fix']['applied'] or not r['fix']['reason'] else ' (hủy: ' + r['fix']['reason'][:60] + ')'} |")
+    L += ["", f"Đọc toàn truyện: {sum(1 for f in R if f['severity'] in ('S1', 'S2', 'S3'))} lỗi, đã sửa "
+          f"{sum(1 for f in R if f.get('status') == 'đã_sửa')}", "", "## Lỗi còn lại theo mức", ""]
+    by: dict[str, dict] = {}
+    for f in F:
+        if f.get("status") == "đã_sửa":
+            continue
+        by.setdefault(f["severity"], {}).setdefault(f["check"], 0)
+        by[f["severity"]][f["check"]] += 1
+    for s in ("chặn", "S1", "S2", "S3", "S4"):
+        if s in by:
+            L.append(f"- **{s}**: " + ", ".join(f"{k} {n}" for k, n in sorted(by[s].items())))
+    L += ["", "### Chặn + S1 (vị trí)", ""]
+    L += [f"- [{f['severity']}] {f['check']} — {f.get('where', '')}{' dòng ' + str(f['line']) if f.get('line') else ''}: {f['msg']}"
+          + (f" — \"{str(f.get('quote', ''))[:80]}\"" if f.get("quote") else "") for f in gates.blocking(F)[:80]]
+    L += ["", "### S2 (cảnh báo)", ""]
+    L += [f"- {f['check']} — {f.get('where', '')}{' dòng ' + str(f['line']) if f.get('line') else ''}: {f['msg']}" for f in F
+          if f["severity"] == "S2"][:60]
     L += ["", f"## Cần duyệt ({len(loc.get('needs_review') or [])})", ""] + [f"- [{r['kind']}] {r['msg']}" for r in loc.get("needs_review") or []]
     L += ["", "## Bảng xưng hô", ""] + [f"- {a['a']} gọi {a['b']} \"{a['a_goi_b']}\", xưng \"{a['a_xung']}\"" for a in loc["address"]]
     L += ["", "## Gia phả", "", family_md(bible_view(loc))]
-    L += ["", "## Lượt gọi LLM và thời gian", "", f"- Tổng: {calls['llm_calls']} lượt, {calls['llm_seconds']:.0f} giây gọi LLM", ""]
-    L += [f"- {k}: {r['calls']} lượt, {r['seconds']:.0f} s" for k, r in sorted(calls["by_step"].items())]
     md = "\n".join(L) + "\n"
     write_text(ctx.p("report.md"), md)
     write_text(ctx.st.p("remake", "report.md"), md)
     write_text(ctx.st.p("family.md"), family_md(bible_view(loc)))
+
+
+_ = (read_json, tpl)

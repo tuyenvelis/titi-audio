@@ -1,53 +1,62 @@
-# Dịch chuyển thể (titi/adapt, docs/ADAPT.md) — mọi núm của remake mới nằm ở đây.
-# Nguyên tắc: LLM đề xuất, CODE quyết trên tập đóng; mỗi loại lỗi kiểm riêng một lượt; pass/fail do code.
+# Dịch chuyển thể (titi/adapt, docs/ADAPT.md) — mọi núm của remake nằm ở đây.
+# Luồng rút gọn (12/2026): làm sạch → bảng Việt hóa → dịch+viết cho tai nghe theo lượt → kiểm mỗi lượt (code + MỘT lượt model)
+# → sửa theo câu 1 vòng → đọc toàn truyện → sửa theo câu 1 vòng → mở đầu + câu treo + Shorts. Pass/fail do code.
 
 models:
-  write: opus            # mục 5 (dịch theo cảnh) và 7 (nâng kịch tính) — model mạnh
-  localize: opus         # mục 4 (bảng Việt hóa) — quyết định một lần cho cả truyện
-  check: haiku           # mục 3, 6, 8 — model rẻ (rỗng = llm.model_check trong pipeline.yaml, rồi llm.model)
-  entities: opus         # mục 2: gom tên trên TOÀN VĂN (một lượt). Bản thử 11/2026: haiku gom sai người kể + giới tính → đổi lên
-  clean: sonnet          # mục 2: dựng câu + gán người nói. haiku gán người nói sai nhiều (~38% câu độ tin cậy < 0,6) → sonnet
-  judge: sonnet          # chấm cặp bản trung thành / bản nâng — model KHÁC model viết, chỉ đọc
+  write: opus            # mục 3 (dịch + viết cho tai nghe) và mục 5 (sửa theo câu) — model mạnh
+  localize: opus         # bảng Việt hóa — quyết định một lần cho cả truyện
+  check: sonnet          # mục 4b: kiểm gộp mỗi lượt (thiếu/sai ý, sai người nói, nghe một giọng không biết ai nói, lệch bảng). KHÔNG haiku
+  review: opus           # mục 6: đọc toàn truyện (mâu thuẫn thời gian/tiền/ai biết gì, lặp ý, lộ trước, nhân vật không rõ)
+  open: opus             # mục 7: mở đầu + câu treo + đoạn Shorts
+  seo: sonnet            # seo_draft.json (seo.plan đọc)
+  entities: opus         # làm sạch: gom tên trên TOÀN VĂN (một lượt). Bản thử 11/2026: haiku gom sai người kể + giới tính → đổi lên
+  clean: sonnet          # làm sạch: dựng câu + gán người nói. haiku gán người nói sai nhiều (~38% câu độ tin cậy < 0,6) → sonnet
 
-parallel: 4              # số lượt gọi LLM chạy song song ở các bước độc lập (làm sạch, bản đồ, kiểm mềm)
+budget:
+  max_calls: 70          # trần lượt gọi model THẬT (không tính cache) cho một truyện — chạm trần thì dừng, báo lỗi
+
+parallel: 4              # số lượt gọi chạy song song ở các bước độc lập (làm sạch, kiểm + sửa từng lượt)
 
 clean:
   chunk_chars: 1200      # khúc nguồn gỡ băng ~1.200 ký tự / lượt
   context_lines: 6       # số câu đã dựng của khúc trước đưa kèm để nối mạch
   min_conf: 0.6          # độ tin cậy dưới mức này → cờ "cần xác nhận"
 
-map:
-  chunk_chars: 3500      # khúc câu đã làm sạch / lượt trích bản đồ
-  acts: [0.25, 0.5, 0.75]   # mốc hồi gợi ý (code bám vào ranh giới cảnh gần nhất)
+scenes:                  # chia cảnh bằng CODE trên câu đã làm sạch (không gọi model)
+  min_han: 600           # cảnh ngắn hơn chừng này ký tự Hán thì chưa cắt ở mốc
+  max_han: 2200          # cảnh dài hơn thì cắt ở câu dẫn kế tiếp
+  marker_head: 8        # mốc phải nằm trong chừng này ký tự đầu câu dẫn
+  markers: ["第二天", "第三天", "次日", "翌日", "隔天", "当晚", "那晚", "晚上", "深夜", "第二天一早", "几天后", "两天后",
+            "三天后", "一周后", "一个月", "半个月", "不到半", "一年后", "下班", "回到家", "到了公司", "会议室", "会客室",
+            "办公室", "周年庆", "重生后", "周末", "过了"]
 
 localize:
-  plan_gate: true          # có dòng "cần duyệt" → DỪNG ở G0 chờ chủ kênh
-  plan_gate_practice: false  # --practice: liệt kê "cần duyệt" nhưng không dừng
-  max_minutes: 75          # vượt → đề xuất tách tập tại mốc hồi (cần duyệt)
+  max_minutes: 75          # vượt → đề xuất tách tập tại ranh giới cảnh (cần duyệt)
   est_syllables_per_han: 1.25   # ước độ dài bản Việt từ nguồn (âm tiết / ký tự Hán)
   money_round_sig: 2       # làm tròn tiền Việt còn 2 chữ số có nghĩa
   money_ratio_tol: 0.12    # tương quan giữa hai khoản tiền sau làm tròn lệch tối đa 12% so với nguồn
 
 translate:
-  pass_chars: [1200, 1500]   # mỗi lượt 1–3 cảnh liền nhau, ~1.200–1.500 ký tự Hán
+  pass_chars: [1600, 2200]   # mỗi lượt 1–3 cảnh liền nhau, ~1.600–2.200 ký tự Hán
   max_scenes_per_pass: 3
-  tail_chars: 400            # ~400 chữ Việt cuối lượt trước
-  ratio: [0.9, 1.8]          # âm tiết Việt / ký tự Hán của lượt: thấp = tóm tắt, cao = độn
-  max_rewrites: 2            # G1 lệch → viết lại đúng lượt đó tối đa chừng này lần
+  tail_chars: 400            # ~400 chữ Việt cuối lượt trước (nối mạch)
+  ratio_warn: [0.9, 1.8]     # âm tiết Việt / ký tự Hán ngoài khoảng → CẢNH BÁO S3 (không chặn; phủ ⟦n⟧ + kiểm model lo thiếu ý)
+  unmarked_max: 0.15         # tỉ lệ lời không ghi ⟦n⟧ vượt mức → chặn (nghi thêm ý)
+  near_dup: 0.88             # hai câu lời giống nhau ≥ mức này (cùng lượt) = câu trùng / gần trùng
+  near_dup_min_syl: 6        # câu ngắn hơn chừng này âm tiết không xét trùng
+  near_dup_window: 80        # gần trùng: so với chừng này câu lời trước đó (trùng y hệt: so cả phần)
+  fix_severities: [chặn, S1, S2, S3]   # lỗi đưa vào lượt sửa theo câu
 
-dramatize:
-  enabled: true
-  ratio_vs_faithful: [0.85, 1.35]   # âm tiết bản nâng / bản trung thành của hồi
-  cold_open_sim: 0.55        # câu trong đoạn mở đầu (BEAT:0) phải giống một câu của bản trung thành ≥ mức này
-  max_rewrites: 1
+review:
+  max_chars: 140000          # kịch bản dài hơn → đọc toàn truyện thành 2 lượt (cắt ở ranh giới cảnh)
 
-g2:
-  soft_checks: [nhân_quả, động_cơ, thủ_tục_vn, dấu_vết_tq, nghe_hiểu, vòng_lặp, giọng_ai]
-  chunk_lines: 260           # mỗi lượt kiểm mềm đọc tối đa chừng này dòng kịch bản (theo ranh giới [BEAT])
-  max_fix_rounds: 3
-  stall_rounds: 2            # sau 2 vòng mà S1/S2 không giảm → dừng, báo "lỗi nằm ở bảng Việt hóa"
-  ad_break_every_min: 9      # code chèn [AD_BREAK] ở ranh giới cảnh gần mốc này
-  fail_severities: [S1, S2, chặn]
+open:
+  ad_break_every_min: 9      # code đặt [AD_BREAK] ở ranh giới cảnh gần mốc này
+  short_lines: [6, 18]       # đoạn Shorts: số câu lời
+  shorts: 2                  # số đoạn Shorts đánh dấu
+
+gate:
+  fail_severities: [S1, chặn]   # cổng cuối: kiểm code sạch + không còn S1
 
 ending:                        # cấm kết bằng khẩu hiệu (kiểm cứng 8 câu cuối, trước câu nhãn)
   slogan_patterns: ["bài học", "hãy luôn", "hãy nhớ", "cuộc đời là", "cuộc sống là", "ác giả ác báo", "gieo nhân nào",

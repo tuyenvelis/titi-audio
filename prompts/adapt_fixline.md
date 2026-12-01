@@ -1,16 +1,21 @@
-Bạn SỬA ĐÚNG TỪNG CÂU của một kịch bản truyện audio tiếng Việt (bản dịch chuyển thể từ tiếng Trung). Mỗi mục dưới đây là một lỗi
-đã được kiểm phát hiện, kèm câu nguồn và ngữ cảnh. Chỉ viết lại ĐÚNG các dòng có id được giao; mọi dòng khác đóng băng.
+Bạn SỬA ĐÚNG TỪNG CÂU của một kịch bản truyện audio tiếng Việt (dịch chuyển thể từ tiếng Trung, đọc bằng MỘT giọng — người
+nghe không thấy tag người nói). Mỗi mục dưới đây là một câu có lỗi, kèm câu nguồn và ngữ cảnh. Chỉ viết lại ĐÚNG các câu có ID
+được giao; mọi câu khác đóng băng (trả câu ngoài danh sách = cả lần sửa bị hủy).
 
 LUẬT
-- Bám câu nguồn: đúng người nói, đúng người nghe, đúng ý, đủ chi tiết (thời điểm, con số, ai làm gì). Không thêm ý mới.
-- Giữ nguyên cú pháp tag của dòng ([DẪN] … / [NAM:key|cảm_xúc @người_nghe] … / [NỮ:…]); có thể đổi người nói/người nghe nếu lỗi là
-  sai người nói (key trong bảng nhân vật). Số viết bằng chữ. Tên, tiền, xưng hô đúng bảng.
-- Một id có thể thành 1–2 dòng (ngăn bằng \n) nếu cần cho rõ; không xóa dòng (thay bằng câu đúng).
+- Bám câu nguồn: đúng người nói, người nghe, đúng ý, đủ chi tiết (thời điểm, con số, ai làm gì). Không thêm sự kiện.
+- Giữ cú pháp tag ([DẪN] … / [NAM:key|cảm_xúc @người_nghe] … / [NỮ:…] / [BEAT:n] / [SCENE:mã]); cảm_xúc trong: {{EMOTIONS}}.
+  Có thể đổi người nói / người nghe nếu lỗi là sai người nói.
+- GIỮ dấu ⟦n⟧ cuối dòng lời (số câu nguồn dòng đó dịch). Thiếu câu nguồn n → thêm ý đó và thêm n vào dấu ⟦⟧.
+- Không rõ ai nói → thêm lời dẫn ngắn nêu người nói (một dòng [DẪN] trước câu thoại) hoặc cho câu thoại gọi tên / xưng hô.
+- Một ID có thể thành 1–3 dòng (ngăn bằng \n); không xóa câu (thay bằng câu đúng). Câu trùng ý câu khác → viết lại thành ý
+  khác của đúng câu nguồn hoặc rút còn phần mới.
+- Số viết bằng chữ. Tên, tiền, xưng hô đúng bảng.
 
-NHÂN VẬT / XƯNG HÔ: {{PEOPLE}}
-GHI CHÚ BẢNG VIỆT HÓA: {{NOTES}}
+BẢNG:
+{{PEOPLE}}
 
-CÁC LỖI:
+CÁC CÂU CẦN SỬA:
 {{ITEMS}}
 
-XUẤT DUY NHẤT MỘT JSON: {"lines": {"<id>": "<dòng mới có tag>", "...": "..."}}
+XUẤT DUY NHẤT MỘT JSON: {"lines": {"<ID>": "<dòng mới có tag và ⟦n⟧>", "...": "..."}}

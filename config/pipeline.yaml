@@ -205,8 +205,6 @@ rules:                         # docs/RULES.md
     parent_min_gap: 16        # bố/mẹ hơn con ít nhất
     grandparent_min_gap: 36   # ông bà hơn cháu ít nhất
     spouse_max_gap: 15        # vợ chồng chênh hơn → bible phải ghi ly_do
-  intro:                      # giới thiệu nhân vật lần đầu (characters[].intro/role_short) — lỗi chặn
-    enabled: true
   money:                      # sổ tiền bible.money — lỗi chặn
     enabled: true
     max_savings_months: 36    # tiết kiệm ban đầu ≤ chừng này tháng thu nhập (hơn thì phải có wealth_reason)

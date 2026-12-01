@@ -98,6 +98,9 @@ class Ctx:
                 cached = True
                 log(f"  · {step}: dùng cache")
             else:
+                cap = int((acfg().get("budget") or {}).get("max_calls") or 0)
+                if cap and len(self.calls()) >= cap:
+                    raise TitiError(f"[{step}] chạm ngân sách {cap} lượt gọi model cho truyện này (config/adapt.yaml → budget.max_calls) — dừng")
                 t0 = time.time()
                 p = prompt if attempt == 0 else prompt + f"\n\nLẦN TRƯỚC LỖI: {last}. Làm lại, đúng định dạng yêu cầu."
                 log(f"  · {step}: gọi {model or 'model mặc định'} ({len(p):,} ký tự vào)…")
@@ -183,3 +186,88 @@ def write_md(p: Path, s: str) -> None:
 def clip(s: str, n: int) -> str:
     s = str(s or "")
     return s if len(s) <= n else s[: n - 1] + "…"
+
+
+# ---------------- số tiền Trung + tra bảng (chuyển từ srcmap/ledger cũ — legacy/titi_adapt) ----------------
+_ZH_NUM = {"零": 0, "一": 1, "二": 2, "两": 2, "三": 3, "四": 4, "五": 5, "六": 6, "七": 7, "八": 8, "九": 9}
+
+
+def zh_amount(s: str) -> int | None:
+    """'66万' → 660000, '20万' → 200000, '3000块' → 3000, '1.5亿' → 150000000, '八千' → 8000. Không đọc được → None."""
+    s = nfc(s or "")
+    m = re.search(r"(\d+(?:\.\d+)?)\s*(亿|万|千|百)?", s)
+    if m:
+        v = float(m[1])
+        mult = {"亿": 10 ** 8, "万": 10 ** 4, "千": 10 ** 3, "百": 100}.get(m[2] or "", 1)
+        if m[2] == "万" and "千万" in s:
+            mult = 10 ** 7
+        return int(round(v * mult))
+    m = re.search(r"([零一二两三四五六七八九十百千]+)(亿|万)?", s)
+    if not m:
+        return None
+    total, cur = 0, 0
+    for ch in m[1]:
+        if ch in _ZH_NUM:
+            cur = _ZH_NUM[ch]
+        elif ch in "十百千":
+            total += (cur or 1) * {"十": 10, "百": 100, "千": 1000}[ch]
+            cur = 0
+    total += cur
+    mult = {"亿": 10 ** 8, "万": 10 ** 4}.get(m[2] or "", 1)
+    return total * mult if total else None
+
+
+MONEY_RE = re.compile(r"(?:\d+(?:\.\d+)?|[零一二两三四五六七八九十百千]+)\s*(?:亿|万|千)*\s*(?:块钱|块|元|万|亿)")
+
+
+def money_candidates(sents: list[dict]) -> list[dict]:
+    """Ứng viên số tiền trong nguồn (code dò; bước bảng Việt hóa xác nhận khoản nào là tiền và là gì)."""
+    out = []
+    for s in sents:
+        for m in MONEY_RE.finditer(s["zh"]):
+            v = zh_amount(m.group(0))
+            if v and v >= 10:
+                out.append({"line": s["n"], "zh": m.group(0), "cny": v})
+    return out
+
+
+def ent_keys(loc: dict) -> dict[str, str]:
+    """id thực thể nguồn (E3) → key/tên Việt trong bảng Việt hóa."""
+    out = {p["entity"]: p["key"] for p in loc["persons"]}
+    for c in loc.get("companies") or []:
+        out[c["entity"]] = c["vn"]
+    for p in loc.get("places") or []:
+        out[p["entity"]] = p["vn"]
+    for o in loc.get("orgs") or []:
+        out.setdefault(o["entity"], o["vn"])
+    return out
+
+
+def vn_ids(text: str, keys: dict[str, str], money: list[dict] | None = None) -> str:
+    """Mô tả có id thực thể / số tiền Trung → tiếng Việt thuần: E3 → key; "500万" → số Việt trong bảng; bỏ chữ Hán còn sót."""
+    s = re.sub(r"\bE\d+\b", lambda m: keys.get(m.group(0), m.group(0)), str(text or ""))
+    by = {int(m["cny"]): m["words"] for m in money or []}
+
+    def num(m):
+        v = zh_amount(m.group(0))
+        return by.get(int(v), "") if v else ""
+    s = re.sub(r"\d+(?:\.\d+)?\s*(?:万|亿|千|元|块)+(?:元)?", num, s)
+    return re.sub(r"\s{2,}", " ", re.sub(r"[㐀-鿿]+", "", s)).strip()
+
+
+SPEECH = ("[DẪN]", "[NAM", "[NỮ")
+
+
+def speech_text(line: str) -> str:
+    """Lời của một dòng (bỏ tag đầu dòng và dấu phủ ⟦n⟧)."""
+    t = re.sub(r"^\[[^\]]*\]\s*", "", line)
+    return re.sub(r"\s*⟦[^⟧]*⟧\s*", " ", t).strip()
+
+
+def bench_thresholds() -> dict:
+    """Ngưỡng phong cách đo từ video thắng (data/style/benchmark.json → thresholds). Không có file → {}."""
+    try:
+        from ..util import read_json as _rj
+        return (_rj(ROOT / "data" / "style" / "benchmark.json", default={}) or {}).get("thresholds") or {}
+    except Exception:  # noqa: BLE001
+        return {}

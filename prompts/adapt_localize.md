@@ -15,15 +15,20 @@ CẶP CÓ THOẠI (người nói → người nghe · số câu) — MỖI cặp
 {{PAIRS}}
 </pairs>
 
-CẢNH (id · thời điểm · nơi chốn · tóm tắt):
+CẢNH (code chia theo câu nguồn: id · câu từ–đến · câu mở cảnh):
 <scenes>
 {{SCENES}}
 </scenes>
 
-SỰ KIỆN CHÍNH:
-<events>
-{{EVENTS}}
-</events>
+TOÀN VĂN NGUỒN ĐÃ LÀM SẠCH (số câu · người nói → người nghe · chữ):
+<source>
+{{SOURCE}}
+</source>
+
+SỐ TIỀN code dò được trong nguồn (câu · chữ nguyên văn · số đồng nhân dân tệ) — có thể có số không phải tiền:
+<money_found>
+{{MONEY_FOUND}}
+</money_found>
 
 CƠ CHẾ / THỂ CHẾ code đã dò thấy trong nguồn (khóa vn_context · thuật ngữ · các câu):
 <mechanisms_found>
@@ -58,7 +63,9 @@ YÊU CẦU
    có dấu ("i meo", "phai", "oai phai").
 8. scene_codes: mỗi cảnh một mã trong tập đóng.
 9. region: "nam" hoặc "bac" (một vùng cho cả truyện, hợp với city chính). setting_city: thành phố chính.
-10. logline (1 câu), motifs (2–5 nhãn ngắn không dấu cách, vd "trọng_sinh_báo_thù").
+10. money: MỌI con số tiền trong nguồn (lấy từ money_found, bỏ số không phải tiền, thêm khoản code bỏ sót). "zh" = chữ NGUYÊN
+   VĂN trong câu đó (vd "66万"), "cny" = số nguyên đồng (万 = 10 000), "what" = khoản gì (tiếng Việt, không tên gốc).
+11. logline (1 câu), motifs (2–5 nhãn ngắn không dấu cách, vd "trọng_sinh_báo_thù").
 
 XUẤT DUY NHẤT MỘT JSON:
 {"region": "nam", "setting_city": "…", "logline": "…", "motifs": ["…"],
@@ -70,4 +77,5 @@ XUẤT DUY NHẤT MỘT JSON:
  "mechanisms": [{"key": "thoa_thuan_khong_canh_tranh", "src_terms": ["竞业协议"], "lines": [120, 121], "how": "…", "new_mechanism": ""}],
  "terms": [{"src": "周年晚会", "vn": "tiệc kỷ niệm thành lập công ty"}],
  "loanwords": [{"word": "email", "reading": "i meo"}],
- "scene_codes": [{"scene": 1, "code": "party_wedding"}]}
+ "scene_codes": [{"scene": 1, "code": "party_wedding"}],
+ "money": [{"line": 12, "zh": "66万", "cny": 660000, "what": "giá chiếc vòng"}]}

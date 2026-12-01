@@ -1,5 +1,5 @@
 """Kiểm CỨNG (code, không tốn lượt gọi) dùng chung cho G1 và G2: chữ Hán, dấu vết Trung Quốc, tên lạ, từ Latin chưa có cách
-đọc, chữ số, tiền ngoài bảng, tỉ lệ âm tiết / ký tự Hán, lint tag + gia phả + xưng hô + giới thiệu nhân vật.
+đọc, chữ số, tiền ngoài bảng, tỉ lệ âm tiết / ký tự Hán, lint tag + gia phả + xưng hô.
 
 Mỗi phát hiện: {"check", "severity": "chặn|S1..S4", "msg", "line" (số dòng kịch bản), "quote"}.
 """
@@ -204,12 +204,12 @@ def money_values(text: str) -> set[int]:
     return {v for l in text.splitlines() for _, v in find_amounts(_speech_only(l))}
 
 
-LINT_RULES_G1 = {"cú_pháp", "mã_cảnh", "mã_env", "mã_sfx", "nhân_vật", "cảm_xúc", "sfx_nghĩa", "gia_phả", "giới_thiệu", "xưng_hô", "danh_xưng"}
+LINT_RULES_G1 = {"cú_pháp", "mã_cảnh", "mã_env", "mã_sfx", "nhân_vật", "cảm_xúc", "sfx_nghĩa", "gia_phả", "xưng_hô", "danh_xưng"}
 
 
 def lint_issues(cfg, text: str, bible: dict, rules: set[str] | None = None, line_range: tuple[int, int] | None = None,
                 index: int | None = None) -> list[dict]:
-    """Lint cũ (tag, mã, gia phả, xưng hô, giới thiệu, SFX…) → phát hiện; chỉ lỗi (error) mới chặn."""
+    """Lint cũ (tag, mã, gia phả, xưng hô, SFX…) → phát hiện; chỉ lỗi (error) mới chặn."""
     from ..lint import lint
     from ..script import parse
     rep = lint(parse(text), cfg, bible, index=index)

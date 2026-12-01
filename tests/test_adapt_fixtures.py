@@ -21,18 +21,15 @@ from pathlib import Path
 
 from titi import config as C
 from titi.adapt import clean as CL
-from titi.adapt import dramatize as DR
-from titi.adapt import g2 as G2
-from titi.adapt import hard as H
+from titi.adapt import review as RV
 from titi.adapt import translate as TR
 from titi.adapt.common import Ctx, han_count
-from titi.adapt.ledger import ent_keys, expected, settle
 from titi.adapt.localize import bible_view
 from titi.util import TitiError
 
 FX = Path(__file__).parent / "fixtures" / "remake_errors"
 CFG = C.load()
-BLOCK = {"S1", "S2", "chặn", "cần_duyệt"}
+BLOCK = {"S1", "chặn", "cần_duyệt"}       # cổng rút gọn: S1 + lỗi code (S2/S3 là cảnh báo)
 
 
 # ---------------- dựng dữ liệu tối thiểu ----------------
@@ -78,8 +75,7 @@ class FakeCtx(Ctx):
     """Ctx thật (thư mục tạm) nhưng .llm trả câu trả lời ghi sẵn theo bước; vẫn chạy validate như Ctx.llm thật
     (không hợp lệ → TitiError, như sau khi hết lượt gọi lại)."""
 
-    DEFAULT = {"G2.knows": {"knows": []}, "G2.times": {"times": []}, "G2.soft": {"findings": []}, "G1.faithful": {"issues": []},
-               "G1.settle": {"items": [], "extra": []}, "G2.settle": {"items": [], "extra": []}}
+    DEFAULT = {"check": {"issues": []}, "review": {"issues": []}}
 
     def __init__(self, replies: dict | None, tmp: Path):
         super().__init__(CFG, _St(tmp), practice=True)
@@ -106,53 +102,21 @@ class FakeCtx(Ctx):
 
 # ---------------- chạy đúng hàm kiểm của pipeline ----------------
 def run_g1(inp, ctx):
+    """Kiểm code mỗi lượt (mục 4a): translate.code_checks."""
     loc = mk_loc(inp["loc"])
     src = {s["n"]: s["zh"] for s in inp["source"]}
     a, b = inp["pass"]["lines"]
     p = {"id": 1, "scenes": inp["pass"].get("scenes", [1]), "starts": inp["pass"].get("starts", [1]), "lines": [a, b],
          "han": sum(han_count(src.get(n, "")) for n in range(a, b + 1))}
     parsed = TR.parse_marked(inp["marked"])
-    fails, stats = TR.g1_hard(ctx, loc, mk_bible(loc), p, parsed, inp.get("prev_text", ""))
+    fails, stats = TR.code_checks(ctx, loc, mk_bible(loc), p, parsed, inp.get("prev_text", ""))
     return fails
 
 
 def run_g2(inp, ctx):
+    """Kiểm code cuối trên script.txt: review.final_checks."""
     loc = mk_loc(inp["loc"])
-    smap = {"scenes": [], "secrets": []} | (inp.get("smap") or {})
-    return G2.run_checks(ctx, inp["script"], loc, smap, inp.get("sents") or [], mk_bible(loc), bool(inp.get("partial")), soft=False)["failures"]
-
-
-def run_soft(inp, ctx):
-    return G2.soft_checks(ctx, inp["script"], mk_loc(inp["loc"]))
-
-
-def run_act(inp, ctx):
-    loc = mk_loc(inp["loc"])
-    return DR.check_act(ctx, loc, mk_bible(loc), inp["faithful"], inp["dram"], inp["scenes"], bool(inp.get("cold")),
-                        bool(inp.get("last")), inp.get("full_faithful") or inp["faithful"])
-
-
-def run_judge(inp, ctx):
-    jd = DR.judge(ctx, inp["a"], inp["b"], 1)
-    # đúng như run_dramatize: mỗi sự thật bị đổi (trích đúng nguyên văn B) → chấm_cặp S2, và không chọn bản nâng
-    out = [{"check": "chấm_cặp", "severity": "S2", "msg": c.get("what"), "quote": c.get("quote_b")} for c in jd["changed_facts"]]
-    use_b = jd["better"] == "B" and jd["clearly"] and not jd["changed_facts"]
-    out.append({"check": "chọn_bản", "severity": "S4", "msg": "nâng" if use_b else "trung_thành"})
-    return out
-
-
-def run_faithful(inp, ctx):
-    loc = mk_loc(inp["loc"])
-    a, b = inp["pass"]["lines"]
-    p = {"id": 1, "lines": [a, b]}
-    return TR.g1_faithful(ctx, loc, inp["sents"], p, inp["marked"], ent_keys(loc))
-
-
-def run_settle(inp, ctx):
-    loc = mk_loc(inp["loc"])
-    exp = expected(inp["smap"], loc, set(inp["lines"]), inp.get("prev_day"))
-    lines = H.numbered(inp["script"])
-    return settle(ctx, loc, exp, lines, "G1.settle p1")["findings"]
+    return RV.final_checks(ctx, inp["script"], loc, mk_bible(loc), bool(inp.get("partial")))
 
 
 def run_clean(inp, ctx):
@@ -175,8 +139,7 @@ def run_address(inp, ctx):
     return [{"check": "xưng_hô", "severity": "chặn", "msg": m} for m in address_problems(inp["address"])]
 
 
-RUNNERS = {"address": run_address, "g1": run_g1, "g2": run_g2, "soft": run_soft, "act": run_act, "judge": run_judge, "faithful": run_faithful,
-           "settle": run_settle, "clean": run_clean, "entities": run_entities}
+RUNNERS = {"address": run_address, "g1": run_g1, "g2": run_g2, "clean": run_clean, "entities": run_entities}
 
 
 def _patch(obj, pairs):
@@ -224,7 +187,7 @@ def _show(fs) -> str:
 class Fixtures(unittest.TestCase):
     def test_inventory(self):
         fxs = load_all()
-        self.assertGreaterEqual(len(fxs), 30)
+        self.assertGreaterEqual(len(fxs), 25)
         ids = [f["id"] for f in fxs]
         self.assertEqual(len(ids), len(set(ids)))
         for f in fxs:

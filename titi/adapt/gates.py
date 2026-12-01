@@ -17,25 +17,12 @@ ARTIFACT = {"G0": ("adapt", "localization.json"), "G1": ("adapt", "script_faithf
 
 
 def fail_sev() -> set[str]:
-    return set((acfg().get("g2") or {}).get("fail_severities") or ["S1", "S2", "chặn"])
+    return set((acfg().get("gate") or {}).get("fail_severities") or ["S1", "chặn"])
 
 
 def blocking(failures: list[dict]) -> list[dict]:
     fs = fail_sev()
     return [f for f in failures if f.get("severity") in fs]
-
-
-def plan_approved(st, loc_sha: str) -> bool:
-    a = read_json(st.p("adapt", "plan_approval.json"), default={}) or {}
-    return bool(a.get("localization_sha")) and a["localization_sha"] == loc_sha
-
-
-def approve_plan(st, note: str = "") -> dict:
-    """Chủ kênh duyệt các dòng "cần duyệt" của bảng Việt hóa HIỆN TẠI (gắn mã băm). Chỉ gọi từ lệnh có TTY (cli kiểm)."""
-    d = {"localization_sha": file_sha(st.p("adapt", "localization.json")), "at": datetime.now().isoformat(timespec="seconds"),
-         "note": note}
-    write_json(st.p("adapt", "plan_approval.json"), d)
-    return d
 
 
 def write_verdict(st, stage: str, failures: list[dict], needs_review: list[dict], *, practice: bool, inputs: dict | None = None,

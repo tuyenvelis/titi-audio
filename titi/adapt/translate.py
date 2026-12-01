@@ -1,41 +1,48 @@
-"""Mục 5 + 6 — DỊCH CHUYỂN THỂ THEO CẢNH (script_faithful.txt) và KIỂM NGAY SAU MỖI LƯỢT (G1).
+"""Mục 3–5 — DỊCH + VIẾT CHO TAI NGHE theo lượt, KIỂM mỗi lượt, SỬA THEO CÂU (docs/ADAPT.md).
 
-Mỗi lượt 1–3 cảnh liền nhau (~1.200–1.500 ký tự Hán), model mạnh; đầu vào: TOÀN VĂN các cảnh đó, bảng Việt hóa (phần liên quan),
-sổ trạng thái, ~400 chữ Việt cuối của lượt trước. Mỗi dòng Việt ghi ⟦n⟧ = câu nguồn nó dịch → bản đồ phủ dòng.
-G1 ngay sau lượt: CỨNG (code) phủ dòng 100%, tỉ lệ âm tiết/Hán, tên/tiền/xưng hô/dấu vết TQ/từ ngoại lai/tag; TRUNG THÀNH (LLM rẻ,
-chỉ đọc); QUYẾT TOÁN (LLM rẻ trích nguyên văn, code so sổ). Lệch → viết lại đúng lượt đó (tối đa translate.max_rewrites lần).
+- Lượt = 1–3 cảnh liền nhau (cảnh lấy từ bước làm sạch, `clean.load_scenes`). Một lượt model mạnh dịch ĐỦ ý từng câu và viết luôn
+  để NGHE bằng MỘT giọng; mỗi dòng ghi ⟦n⟧ = câu nguồn nó dịch (kiểm phủ dòng).
+- Kiểm (a) CODE `code_checks`: phủ ⟦n⟧, chữ Hán / dấu vết Trung, tên lạ, từ ngoại lai, tiền đúng bảng, số bằng chữ, câu trùng /
+  gần trùng, tag + xưng hô + gia phả (lint); (b) MỘT lượt model (`check`, sonnet) gộp: thiếu/sai ý, sai người nói, chỗ nghe
+  một giọng không biết ai nói, lệch bảng — lỗi theo id câu, mức S1/S2/S3.
+- Sửa theo câu 1 vòng (`fix_lines`): model chỉ trả các câu có id trong danh sách lỗi; code so theo id (linefix) — đổi câu ngoài
+  danh sách thì hủy lần sửa. Lỗi còn lại thành cảnh báo, không lặp tiếp.
+id câu = số dòng (1-based) trong bản đang xét (lượt: trong lượt; toàn truyện: trong cả kịch bản).
 """
 from __future__ import annotations
 
+import difflib
 import json
 import re
 
 from ..textnorm import syllables
-from ..util import TitiError, log, nfc, read_text, write_text
+from ..util import TitiError, log, nfc
 from . import hard
-from .clean import load_clean
-from .common import Ctx, acfg, han_count, quote_in, text_sha, tpl
-from .ledger import apply, ent_keys, expected, settle, summary, vn_ids
+from .clean import load_clean, load_scenes
+from .common import SPEECH, Ctx, acfg, bench_thresholds, ent_keys, han_count, quote_in, speech_text, text_sha, tpl
+from .linefix import LineFixError, apply_fixes
 
 MARK = re.compile(r"\s*⟦([0-9,\-–\s]+)⟧\s*$")
-FAIL_SEV = {"S1", "S2", "chặn"}
+LINT_RULES = {"cú_pháp", "mã_cảnh", "mã_env", "mã_sfx", "nhân_vật", "cảm_xúc", "sfx_nghĩa", "gia_phả", "xưng_hô", "danh_xưng"}
+CHECK_TYPES = {"thiếu_ý", "sai_ý", "thêm_ý", "sai_người_nói", "không_rõ_ai_nói", "lệch_bảng"}
 
 
 def code_sha() -> str:
-    """Băm mã kiểm + cấu hình: sửa luật kiểm thì kết quả lượt cũ (lưu trong passes/) được kiểm lại (bản dịch vẫn lấy từ cache)."""
+    """Băm mã + prompt + cấu hình: sửa luật thì lượt cũ (passes/) được làm lại phần kiểm (bản viết vẫn lấy từ cache gọi model)."""
     from ..util import ROOT
-    files = sorted((ROOT / "titi" / "adapt").glob("*.py")) + sorted((ROOT / "prompts").glob("adapt_*.md")) + [ROOT / "titi" / "lint.py", ROOT / "titi" / "kinship.py",
-                                                               ROOT / "config" / "adapt.yaml", ROOT / "config" / "vn_guard.yaml"]
+    files = sorted((ROOT / "titi" / "adapt").glob("*.py")) + sorted((ROOT / "prompts").glob("adapt_*.md")) + [
+        ROOT / "titi" / "lint.py", ROOT / "titi" / "kinship.py", ROOT / "config" / "adapt.yaml", ROOT / "config" / "vn_guard.yaml"]
     return text_sha("".join(f.read_text(encoding="utf-8") for f in files if f.exists()))[:16]
 
 
 # ---------------- chia lượt ----------------
 def plan_passes(smap: dict, sents: list[dict], end_line: int | None = None) -> list[dict]:
+    """smap: {"scenes": [{id, from, to}]}. Cảnh dài cắt theo câu; mỗi lượt ≤ max_scenes_per_pass cảnh, ~pass_chars ký tự Hán."""
     T = acfg()["translate"]
-    lo, hi = T.get("pass_chars", [1200, 1500])
+    lo, hi = T.get("pass_chars", [1600, 2200])
     mx = int(T.get("max_scenes_per_pass", 3))
     han = {s["n"]: han_count(s["zh"]) for s in sents}
-    units = []        # (scene_id, from, to, starts_scene) — cảnh dài cắt theo câu
+    units = []        # (scene_id, from, to, starts_scene)
     for sc in smap["scenes"]:
         if end_line and sc["from"] > end_line:
             break
@@ -60,45 +67,71 @@ def plan_passes(smap: dict, sents: list[dict], end_line: int | None = None) -> l
             cur, n = [], 0
     if cur:
         passes.append(cur)
-    out = []
-    for k, p in enumerate(passes, 1):
-        out.append({"id": k, "scenes": list(dict.fromkeys(u[0] for u in p)), "starts": [u[0] for u in p if u[3]],
-                    "lines": [p[0][1], p[-1][2]], "han": sum(han.get(i, 0) for i in range(p[0][1], p[-1][2] + 1))})
-    return out
+    return [{"id": k, "scenes": list(dict.fromkeys(u[0] for u in p)), "starts": [u[0] for u in p if u[3]],
+             "lines": [p[0][1], p[-1][2]], "han": sum(han.get(i, 0) for i in range(p[0][1], p[-1][2] + 1))}
+            for k, p in enumerate(passes, 1)]
+
+
+# ---------------- dấu phủ ----------------
+def split_raw(raw: str) -> tuple[list[str], dict[int, str]]:
+    """Bản model trả → (dòng thân bài CÒN ⟦n⟧, {n: lý do gộp})."""
+    body, _, mg = nfc(raw).partition("=== GỘP ===")
+    merged = {}
+    for l in mg.splitlines():
+        m = re.match(r"\s*(\d+)\s*[:：]\s*(.+)", l)
+        if m:
+            merged[int(m[1])] = m[2].strip()
+    lines = [l.rstrip() for l in body.strip().splitlines() if l.strip() and not l.strip().startswith("```")]
+    return lines, merged
+
+
+def marks_of(line: str) -> list[int]:
+    m = MARK.search(line)
+    if not m:
+        return []
+    ns = []
+    for part in re.split(r"[,\s]+", m[1].replace("–", "-")):
+        if "-" in part:
+            x, _, y = part.partition("-")
+            if x.isdigit() and y.isdigit() and int(y) >= int(x) and int(y) - int(x) < 40:
+                ns += list(range(int(x), int(y) + 1))
+        elif part.isdigit():
+            ns.append(int(part))
+    return ns
+
+
+def parse_lines(lines: list[str], merged: dict | None = None) -> dict:
+    """Dòng có ⟦n⟧ → {text (không dấu), lines (còn dấu), cover {id: [n…]}, merged, unmarked [id]}."""
+    out, cover, unmarked = [], {}, []
+    for l in lines:
+        clean = MARK.sub("", l).rstrip()
+        out.append(clean)
+        ns = marks_of(l)
+        if ns:
+            cover[len(out)] = ns
+        elif clean.strip().startswith(SPEECH):
+            unmarked.append(len(out))
+    return {"text": "\n".join(out) + "\n" if out else "", "lines": list(lines), "cover": cover, "merged": dict(merged or {}),
+            "unmarked": unmarked}
+
+
+def parse_marked(raw: str) -> dict:
+    lines, merged = split_raw(raw)
+    return parse_lines(lines, merged)
 
 
 # ---------------- bảng Việt hóa rút gọn cho một lượt ----------------
-def first_lines(sents: list[dict], al: dict) -> dict[str, int]:
-    out: dict[str, int] = {}
-    for e in al["entities"]:
-        if e["type"] != "người":
-            continue
-        for s in sents:
-            if s.get("speaker") == e["id"] or (e["id"] != al["narrator"]["entity"] and any(v in s["zh"] for v in e["variants"])):
-                out[e["id"]] = s["n"]
-                break
-    return out
-
-
-def loc_for_pass(loc: dict, al: dict, sents: list[dict], p: dict, firsts: dict) -> tuple[str, list[str]]:
+def loc_for_pass(loc: dict, sents: list[dict], p: dict) -> str:
     a, b = p["lines"]
     seg = [s for s in sents if a <= s["n"] <= b]
     zh = "".join(s["zh"] for s in seg)
     ids = {s.get("speaker") for s in seg} | {s.get("listener") for s in seg}
-    byent = {x["entity"]: x for x in loc["persons"]}
-    rel = []
-    for pe in loc["persons"]:
-        if pe["entity"] in ids or pe["narrator"] or any(v in zh for v in pe["variants"]):
-            rel.append(pe)
-    intro_here = [pe["key"] for pe in rel if a <= firsts.get(pe["entity"], 10 ** 9) <= b]
+    rel = [pe for pe in loc["persons"] if pe["entity"] in ids or pe["narrator"] or any(v in zh for v in pe["variants"])]
     keys = {pe["key"] for pe in rel}
     L = ["NHÂN VẬT (key · họ tên · tên gọi · giới · tuổi · vai · tên gốc):"]
     for pe in rel:
         L.append(f"- {pe['key']} · {pe['name']} · {pe['given']} · {pe['gender']} · {pe['age']} · {pe['role_vn']} ({pe['role_short']}) · "
                  f"{'/'.join(pe['variants'][:4])}" + (" · NGƯỜI KỂ (tôi)" if pe["narrator"] else ""))
-    if intro_here:
-        L.append("GIỚI THIỆU Ở ĐOẠN NÀY (lần đầu xuất hiện trong truyện): " + "; ".join(
-            f"{k}: \"{next(x['intro'] for x in rel if x['key'] == k)}\"" for k in intro_here))
     L.append("XƯNG HÔ (X gọi Y / X xưng) — dùng đúng, một cặp một cách:")
     for r in loc["address"]:
         if r["a"] in keys and r["b"] in keys:
@@ -114,9 +147,8 @@ def loc_for_pass(loc: dict, al: dict, sents: list[dict], p: dict, firsts: dict) 
     ps = [x for x in loc["places"] if any(v in zh for v in x["variants"])]
     if cs or ps:
         L.append("CÔNG TY / ĐỊA DANH: " + "; ".join(f"{c['src']} → {c['vn']}" for c in cs + ps))
-    L.append(f"TIỀN (chỉ dùng các số này; nguồn → Việt): " + "; ".join(f"{'/'.join(m['zh'][:2])} → {m['words']}" for m in loc["money"]))
-    ms = [m for m in loc["mechanisms"] if any(a <= int(n) <= b for n in m.get("lines") or [])]
-    for m in ms:
+    L.append("TIỀN (chỉ dùng các số này; nguồn → Việt): " + "; ".join(f"{'/'.join(m['zh'][:2])} → {m['words']}" for m in loc["money"]))
+    for m in [m for m in loc["mechanisms"] if any(a <= int(n) <= b for n in m.get("lines") or [])]:
         L.append(f"CƠ CHẾ {m['key']}: {m.get('vn') or ''} — {m.get('rule') or m.get('new_mechanism') or ''} Truyện dùng: {m.get('how')} "
                  f"KHÔNG viết: {'; '.join(m.get('must_not') or [])}")
     ts = [t for t in loc["terms"] if t["src"] in zh]
@@ -125,238 +157,293 @@ def loc_for_pass(loc: dict, al: dict, sents: list[dict], p: dict, firsts: dict) 
     if loc.get("lexicon"):
         L.append("TỪ NGOẠI LAI được dùng: " + ", ".join(loc["lexicon"]))
     L.append("MÃ CẢNH: " + "; ".join(f"cảnh {sid}: {loc['scene_codes'].get(str(sid), 'office_open')}" for sid in p["scenes"]))
-    return "\n".join(L), intro_here
+    return "\n".join(L)
 
 
-def source_rows(sents: list[dict], p: dict, keys: dict) -> str:
-    a, b = p["lines"]
+def loc_brief(loc: dict) -> str:
+    """Tóm tắt bảng cho các lượt kiểm / đọc: tên, vai, xưng hô, tiền."""
+    names = "; ".join(f"{x['key']} = {x['name']} ({x['role_vn']}, {x['gender']}, {x['age']} tuổi{', NGƯỜI KỂ' if x['narrator'] else ''}; gốc "
+                      f"{'/'.join(x['variants'][:3])})" for x in loc["persons"])
+    other = "; ".join(f"{'/'.join(x['variants'][:2])} → {x['vn']}" for x in loc["companies"] + loc.get("orgs", []) + loc["places"])
+    addr = "; ".join(f"{r['a']} gọi {r['b']} \"{r['a_goi_b']}\", xưng \"{r['a_xung']}\"" for r in loc["address"])
+    money = "; ".join(f"{'/'.join(m['zh'][:1])} → {m['words']}" for m in loc["money"])
+    return f"Nhân vật: {names}.\nCông ty/địa danh: {other or '(không)'}.\nXưng hô: {addr}.\nTiền: {money or '(không)'}."
+
+
+def source_rows(sents: list[dict], a: int, b: int, keys: dict) -> str:
     return "\n".join(f"{s['n']} · {keys.get(s['speaker'], s['speaker'] or '-')}→{keys.get(s['listener'], s['listener'] or '-')} · "
                      f"{s['kind']} · {s['zh']}" for s in sents if a <= s["n"] <= b)
 
 
-# ---------------- tách dấu phủ ----------------
-def parse_marked(raw: str) -> dict:
-    """Bản có ⟦n⟧ → {text (không dấu), cover: {dòng_việt: [n…]}, merged: {n: lý do}, unmarked: [dòng]}"""
-    body, _, mg = nfc(raw).partition("=== GỘP ===")
-    merged = {}
-    for l in mg.splitlines():
-        m = re.match(r"\s*(\d+)\s*[:：]\s*(.+)", l)
-        if m:
-            merged[int(m[1])] = m[2].strip()
-    out, cover, unmarked = [], {}, []
-    for l in body.strip().splitlines():
-        l = l.rstrip()
-        if not l.strip() or l.strip().startswith("```"):
-            continue
-        m = MARK.search(l)
-        clean = MARK.sub("", l).rstrip() if m else l
-        out.append(clean)
-        if m:
-            ns = []
-            for part in re.split(r"[,\s]+", m[1].replace("–", "-")):
-                if "-" in part:
-                    x, _, y = part.partition("-")
-                    if x.isdigit() and y.isdigit() and int(y) >= int(x) and int(y) - int(x) < 40:
-                        ns += list(range(int(x), int(y) + 1))
-                elif part.isdigit():
-                    ns.append(int(part))
-            cover[len(out)] = ns
-        elif clean.strip().startswith(("[DẪN]", "[NAM", "[NỮ")):
-            unmarked.append(len(out))
-    return {"text": "\n".join(out) + "\n", "cover": cover, "merged": merged, "unmarked": unmarked}
-
-
-AUTOFIX_G1 = {"lời thoại", "danh xưng", "giới thiệu", "xưng hô"}
-
-
-def local_autofix(ctx: Ctx, bible: dict, parsed: dict, prev_text: str) -> dict:
-    """Sửa tất định (titi/autofix.py: chèn câu giới thiệu, thêm @người_nghe, danh xưng/xưng hô khi chỉ một cách đúng) trên
-    phần mới của lượt — chỉ nhận khi phần trước không đổi; dấu phủ ⟦n⟧ giữ theo nội dung dòng."""
-    from ..autofix import autofix
-    full = (prev_text or "") + parsed["text"]
-    new, log_ = autofix(ctx.cfg, bible, full, None, only=AUTOFIX_G1)
-    if new == full or not new.startswith(prev_text or ""):
-        return parsed
-    text = new[len(prev_text or ""):]
-    old_lines = parsed["text"].splitlines()
-    pool: dict[str, list[list[int]]] = {}
-    for i, l in enumerate(old_lines, 1):
-        if i in parsed["cover"]:
-            pool.setdefault(l, []).append(parsed["cover"][i])
-    cover, unmarked = {}, []
-    for i, l in enumerate(text.splitlines(), 1):
-        if pool.get(l):
-            cover[i] = pool[l].pop(0)
-        elif l.startswith(("[DẪN]", "[NAM", "[NỮ")):
-            unmarked.append(i)
-    lost = [n for v in pool.values() for ns in v for n in ns]       # dòng bị sửa chữ: giữ phủ theo vị trí cũ
-    if lost:
-        cover[0] = lost
-    return {**parsed, "text": text, "cover": cover, "unmarked": unmarked, "autofix": log_}
-
-
-# ---------------- G1 cứng ----------------
-def g1_hard(ctx: Ctx, loc: dict, bible: dict, p: dict, parsed: dict, prev_text: str) -> tuple[list[dict], dict]:
-    a, b = p["lines"]
-    text = parsed["text"]
-    fail = []
-    need = set(range(a, b + 1))
-    covered = {n for ns in parsed["cover"].values() for n in ns}
-    outside = sorted(n for n in covered if n not in need)
-    merged = {n: r for n, r in parsed["merged"].items() if n in need}
-    bad_merge = [n for n in merged if not ({n - 1, n + 1} & covered)]
-    miss = sorted(need - covered - set(merged))
-    cov = (len(need) - len(miss)) / max(1, len(need))
-    if miss:
-        fail.append({"check": "phủ_dòng", "severity": "chặn", "msg": f"câu nguồn chưa dịch: {miss[:30]}", "line": 0, "src_lines": miss})
-    if outside:
-        fail.append({"check": "phủ_dòng", "severity": "S3", "msg": f"dấu ⟦⟧ trỏ ra ngoài đoạn: {outside[:10]}", "line": 0})
-    for n in bad_merge:
-        fail.append({"check": "phủ_dòng", "severity": "chặn", "msg": f"câu {n} khai 'gộp vì lặp ý' nhưng câu kề không được dịch", "line": 0})
-    speech = [l for l in text.splitlines() if l.startswith(("[DẪN]", "[NAM", "[NỮ"))]
-    syl = sum(syllables(re.sub(r"^\[[^\]]*\]\s*", "", l)) for l in speech)
-    ratio = syl / max(1, p["han"])
-    lo, hi = acfg()["translate"].get("ratio", [0.9, 1.8])
-    if not lo <= ratio <= hi:
-        fail.append({"check": "tỉ_lệ", "severity": "chặn", "msg": f"tỉ lệ âm tiết/Hán {ratio:.2f} ngoài {lo}–{hi} "
-                     f"({'thấp = tóm tắt' if ratio < lo else 'cao = độn'})", "line": 0})
-    un_syl = sum(syllables(re.sub(r"^\[[^\]]*\]\s*", "", text.splitlines()[i - 1])) for i in parsed["unmarked"])
-    if syl and un_syl / syl > 0.15:
-        fail.append({"check": "phủ_dòng", "severity": "chặn", "msg": f"{un_syl / syl:.0%} lời không ghi câu nguồn ⟦n⟧ (nghi thêm ý)", "line": 0})
-    off = len(prev_text.splitlines()) if prev_text else 0
-    lines = [(off + i, l) for i, l in enumerate(text.splitlines(), 1) if l.startswith(("[DẪN]", "[NAM", "[NỮ"))]
-    fail += hard.han_traces(lines) + hard.cn_traces(lines) + hard.strange_names(lines, loc) + hard.latin_readings(lines, loc)
-    fail += hard.digits(lines) + hard.money_in_table(lines, loc)
-    exp_money = {int(m["vnd"]) for m in loc["money"] if any(a <= int(x or 0) <= b for x in m.get("lines") or [])}
-    have = hard.money_values(text)
-    for v in sorted(exp_money - have):
-        w = next(m["words"] for m in loc["money"] if int(m["vnd"]) == v)
-        fail.append({"check": "tiền", "severity": "chặn", "msg": f"nguồn có số tiền này trong đoạn mà bản Việt không nói: {w}", "line": 0})
-    full = (prev_text or "") + text
-    fail += hard.lint_issues(ctx.cfg, full, bible, hard.LINT_RULES_G1, (off + 1, off + len(text.splitlines())))
-    beats = [int(x) for x in re.findall(r"^\[BEAT:(\d+)\]", text, re.M)]
-    if beats != p["starts"]:
-        fail.append({"check": "lint:cú_pháp", "severity": "chặn", "msg": f"[BEAT] phải đúng các cảnh bắt đầu ở đoạn này {p['starts']}, "
-                     f"bản dịch có {beats}", "line": 0})
-    return fail, {"coverage": round(cov, 4), "ratio": round(ratio, 3), "syllables": syl, "han": p["han"], "missing": miss,
-                  "merged": merged}
-
-
-def g1_faithful(ctx: Ctx, loc: dict, sents: list[dict], p: dict, raw_marked: str, keys: dict) -> list[dict]:
-    a, b = p["lines"]
-    vi = "\n".join(f"{i} · {l}" for i, l in enumerate(nfc(raw_marked).split("=== GỘP ===")[0].strip().splitlines(), 1))
-    names = "; ".join(f"{'/'.join(x['variants'][:8])}→{x.get('name') or x.get('vn')}" for x in loc['persons'] + loc['companies'] + loc.get('orgs', []) + loc['places'])
-    money = "; ".join(f"{'/'.join(m['zh'][:1])}→{m['words']}" for m in loc["money"])
-    roles = "; ".join(f"{x['given']}: {x['role_vn']}" for x in loc["persons"])
-    d = ctx.llm(tpl("adapt_faithful", LOC=f"Tên: {names}. Vai: {roles}. Tiền: {money}.", SOURCE=source_rows(sents, p, keys), VI=vi),
-                role="check", step="G1.faithful", as_json=True,
-                validate=lambda d: (isinstance(d.get("issues"), list) or (_ for _ in ()).throw(AssertionError("thiếu issues"))))
+def style_notes() -> str:
+    """Nhịp câu / tỉ lệ thoại / cách báo người nói — lấy từ data/style/benchmark.json (không số cứng trong prompt)."""
+    T = bench_thresholds()
     out = []
-    plain = re.sub(r"⟦[^⟧]*⟧", "", vi)
-    for i in d.get("issues") or []:
-        sev = i.get("severity") if i.get("severity") in ("S1", "S2", "S3", "S4") else "S3"
-        q = str(i.get("quote_vi") or "")
-        if i.get("type") != "thiếu_ý" and q and not quote_in(q, plain):
-            sev, note = "S4", " (trích không đúng nguyên văn — không tính)"
-        else:
-            note = ""
-        out.append({"check": "trung_thành", "type": i.get("type"), "severity": sev, "msg": f"{i.get('type')}: {i.get('problem')}{note}",
-                    "fix": i.get("fix") or "", "line": 0, "src_lines": i.get("src_lines") or [], "quote": q,
-                    "quote_src": i.get("quote_src") or ""})
+    s, s75 = T.get("sentence_syl_median") or {}, T.get("sentence_syl_p75") or {}
+    if s and s75:
+        out.append(f"Độ dài câu ở các truyện audio thắng: trung vị khoảng {s.get('target'):g} âm tiết, ba phần tư số câu không quá "
+                   f"{s75.get('max'):g} âm tiết.")
+    d = T.get("dialogue_share_sent") or {}
+    if d:
+        out.append(f"Lời thoại chiếm khoảng {d.get('min', 0):.0%}–{d.get('max', 0):.0%} số câu (theo nguồn, không ép).")
+    at = T.get("attribution") or {}
+    if at.get("truoc"):
+        out.append(f"Ở truyện thắng, khoảng {at['truoc'].get('target', 0):.0%} câu thoại có lời dẫn nêu người nói NGAY TRƯỚC; phần còn lại "
+                   f"rõ nhờ gọi tên/xưng hô hoặc ngữ cảnh; hầu như không đặt \"… anh ta nói\" SAU câu thoại.")
+    return "\n".join(f"- {x}" for x in out) or "- (chưa có benchmark)"
+
+
+def genre_text(loc: dict) -> str:
+    g = loc.get("genre") or {}
+    if not g.get("path"):
+        return "(không có gói thể loại khớp motif)"
+    from ..util import ROOT
+    p = ROOT / g["path"]
+    t = p.read_text(encoding="utf-8") if p.exists() else ""
+    t = re.sub(r"<!--.*?-->", "", t, flags=re.S).strip()
+    return f"Gói thể loại: {g.get('name')}\n{t}" if t else "(không có gói thể loại khớp motif)"
+
+
+# ---------------- 4a: kiểm bằng CODE ----------------
+def near_dups(lines: list[tuple[int, str]], th: float, min_syl: int, window: int = 80) -> list[dict]:
+    """Câu lời trùng / gần trùng: trùng y hệt so cả phần đang xét; gần trùng so với `window` câu lời trước đó."""
+    out, seen, exact = [], [], {}
+    for n, l in lines:
+        t = re.sub(r"[^\w\s]", "", nfc(speech_text(l)).lower()).strip()
+        if syllables(t) < min_syl:
+            continue
+        hit = (exact[t], 1.0) if t in exact else None
+        if hit is None:
+            for m, u in seen[-window:][::-1]:
+                sm = difflib.SequenceMatcher(None, t, u)
+                if sm.quick_ratio() >= th and sm.ratio() >= th:
+                    hit = (m, sm.ratio())
+                    break
+        if hit:
+            out.append({"check": "câu_trùng", "severity": "chặn", "msg": f"trùng / gần trùng câu {hit[0]} ({hit[1]:.0%})", "line": n,
+                        "quote": speech_text(l)[:80]})
+        exact.setdefault(t, n)
+        seen.append((n, t))
     return out
 
 
-# ---------------- một lượt ----------------
-def _fix_note(fails: list[dict], prev_marked: str) -> str:
-    rows = [f"- [{f['severity']}] {f['check']}: {f['msg']}" + (f" — \"{f['quote']}\"" if f.get("quote") else "")
-            + (f" → {f['fix']}" if f.get("fix") else "") for f in fails if f["severity"] in FAIL_SEV][:40]
-    return ("\nBẢN TRƯỚC BỊ LỖI — viết lại TOÀN BỘ đoạn, sửa đúng các lỗi sau, giữ nguyên phần đã đúng (kể cả mọi câu giới thiệu tên + vai và dấu ⟦n⟧):\n" + "\n".join(rows)
-            + "\n<previous>\n" + prev_marked.strip() + "\n</previous>\n")
-
-
-def run_pass(ctx: Ctx, loc: dict, bible: dict, al: dict, smap: dict, sents: list[dict], p: dict, firsts: dict, keys: dict,
-             prev_text: str, ledger: dict) -> dict:
+def code_checks(ctx: Ctx, loc: dict, bible: dict, p: dict, parsed: dict, prev_text: str = "") -> tuple[list[dict], dict]:
+    """Kiểm code một phần kịch bản (một lượt hoặc cả truyện). `line` trong phát hiện = id câu TRONG phần này (0 = không định vị)."""
     T = acfg()["translate"]
-    locs, intro_here = loc_for_pass(loc, al, sents, p, firsts)
+    a, b = p["lines"]
+    text = parsed["text"]
+    tl = text.splitlines()
+    fail = []
+    need = set(range(a, b + 1))
+    covered = {n for ns in parsed["cover"].values() for n in ns}
+    merged = {n: r for n, r in parsed["merged"].items() if n in need}
+    miss = sorted(need - covered - set(merged))
+    anchor = {}
+    for i, ns in sorted(parsed["cover"].items()):
+        for n in ns:
+            anchor.setdefault(n, i)
+    for n in miss:
+        prev = max((x for x in anchor if x < n), default=None)
+        fail.append({"check": "phủ_dòng", "severity": "chặn", "msg": f"câu nguồn {n} chưa dịch", "line": anchor.get(prev, 0) if prev else 0,
+                     "src_lines": [n]})
+    outside = sorted(n for n in covered if n not in need)
+    if outside:
+        fail.append({"check": "phủ_dòng", "severity": "S3", "msg": f"dấu ⟦⟧ trỏ ra ngoài đoạn: {outside[:10]}", "line": 0})
+    for n in merged:
+        if not ({n - 1, n + 1} & covered):
+            fail.append({"check": "phủ_dòng", "severity": "chặn", "msg": f"câu {n} khai 'gộp vì lặp ý' nhưng câu kề không được dịch", "line": 0})
+    speech = [(i, l) for i, l in enumerate(tl, 1) if l.startswith(SPEECH)]
+    syl = sum(syllables(speech_text(l)) for _, l in speech)
+    han = p.get("han") or 0
+    ratio = syl / max(1, han)
+    lo, hi = T.get("ratio_warn", [0.9, 1.8])
+    if han and not lo <= ratio <= hi:
+        fail.append({"check": "tỉ_lệ", "severity": "S3", "msg": f"tỉ lệ âm tiết/Hán {ratio:.2f} ngoài {lo}–{hi}", "line": 0})
+    un_syl = sum(syllables(speech_text(tl[i - 1])) for i in parsed["unmarked"])
+    if syl and un_syl / syl > float(T.get("unmarked_max", 0.15)):
+        fail.append({"check": "phủ_dòng", "severity": "chặn", "msg": f"{un_syl / syl:.0%} lời không ghi câu nguồn ⟦n⟧ (nghi thêm ý)", "line": 0})
+    fail += hard.han_traces(speech) + hard.cn_traces(speech) + hard.strange_names(speech, loc) + hard.latin_readings(speech, loc)
+    fail += hard.digits(speech) + hard.money_in_table(speech, loc)
+    have = hard.money_values(text)
+    for m in loc["money"]:
+        src = [int(x or 0) for x in m.get("lines") or []]
+        if int(m["vnd"]) not in have and any(a <= x <= b for x in src):
+            n = min(x for x in src if a <= x <= b)
+            fail.append({"check": "tiền", "severity": "chặn", "msg": f"nguồn câu {n} có số tiền mà bản Việt không nói: {m['words']}",
+                         "line": anchor.get(n, 0), "src_lines": [n]})
+    fail += near_dups(speech, float(T.get("near_dup", 0.88)), int(T.get("near_dup_min_syl", 6)), int(T.get("near_dup_window", 80)))
+    off = len(prev_text.splitlines()) if prev_text else 0
+    for f in hard.lint_issues(ctx.cfg, (prev_text or "") + text, bible, LINT_RULES, (off + 1, off + len(tl))):
+        fail.append({**f, "line": (f["line"] - off) if f.get("line") else 0})
+    beats = [int(x) for x in re.findall(r"^\[BEAT:(\d+)\]", text, re.M) if x != "0"]
+    if beats != p["starts"]:
+        fail.append({"check": "lint:cú_pháp", "severity": "chặn", "msg": f"[BEAT] phải đúng các cảnh bắt đầu ở đoạn này {p['starts']}, "
+                     f"bản viết có {beats}", "line": 0})
+    return fail, {"coverage": round((len(need) - len(miss)) / max(1, len(need)), 4), "ratio": round(ratio, 3), "syllables": syl,
+                  "han": han, "missing": miss, "merged": merged}
+
+
+# ---------------- 4b: MỘT lượt model kiểm gộp ----------------
+def numbered_vi(lines: list[str]) -> str:
+    return "\n".join(f"{i} · {l}" for i, l in enumerate(lines, 1))
+
+
+def model_check(ctx: Ctx, loc: dict, sents: list[dict], p: dict, lines: list[str], keys: dict, step: str) -> list[dict]:
+    n = len(lines)
+
+    def val(d):
+        assert isinstance(d.get("issues"), list), "thiếu issues"
+    d = ctx.llm(tpl("adapt_check", LOC=loc_brief(loc), SOURCE=source_rows(sents, p["lines"][0], p["lines"][1], keys), VI=numbered_vi(lines)),
+                role="check", step=step, as_json=True, validate=val)
+    out = []
+    for i in d.get("issues") or []:
+        try:
+            lid = int(i.get("id") or 0)
+        except (TypeError, ValueError):
+            lid = 0
+        typ = str(i.get("type") or "")
+        sev = i.get("severity") if i.get("severity") in ("S1", "S2", "S3") else "S3"
+        q = str(i.get("quote") or "")
+        note = ""
+        if not 1 <= lid <= n or typ not in CHECK_TYPES:
+            sev, note = "S4", " (id/loại ngoài tập đóng — không tính)"
+        elif q and typ != "thiếu_ý" and not quote_in(q, re.sub(r"⟦[^⟧]*⟧", "", lines[lid - 1])):
+            sev, note = "S4", " (trích không đúng nguyên văn câu đó — không tính)"
+        out.append({"check": f"kiểm:{typ}", "severity": sev, "msg": f"{typ}: {i.get('problem')}{note}", "fix": str(i.get("fix") or ""),
+                    "line": lid if 1 <= lid <= n else 0, "quote": q, "src_lines": i.get("src_lines") or []})
+    return out
+
+
+# ---------------- 5: sửa theo câu, 1 vòng ----------------
+def fix_lines(ctx: Ctx, loc: dict, sents: list[dict], lines: list[str], findings: list[dict], keys: dict, step: str,
+              recheck=None) -> dict:
+    """Sửa đúng các câu có lỗi (id). recheck(lines) → số lỗi code chặn: bản sửa làm TĂNG lỗi code thì hủy.
+    → {lines, applied: bool, ids: [...], reason, where}"""
+    sev = set(acfg()["translate"].get("fix_severities") or ["chặn", "S1", "S2", "S3"])
+    by: dict[int, list[dict]] = {}
+    for f in findings:
+        if f.get("severity") in sev and f.get("line") and 1 <= int(f["line"]) <= len(lines):
+            by.setdefault(int(f["line"]), []).append(f)
+    if not by:
+        return {"lines": lines, "applied": False, "ids": [], "reason": "không có lỗi định vị được", "where": None}
+    src = {s["n"]: s for s in sents}
+    items = []
+    for lid in sorted(by):
+        ns = sorted({n for f in by[lid] for n in f.get("src_lines") or []} | set(marks_of(lines[lid - 1])))
+        ctxl = "\n".join(f"   {j} · {lines[j - 1]}" for j in range(max(1, lid - 2), min(len(lines), lid + 2) + 1) if j != lid)
+        errs = "\n".join(f"   - [{f['severity']}] {f['msg']}" + (f" → {f['fix']}" if f.get("fix") else "") for f in by[lid])
+        srcs = "\n".join(f"   nguồn {n} · {keys.get(src[n]['speaker'], src[n]['speaker'] or '-')}→"
+                         f"{keys.get(src[n]['listener'], src[n]['listener'] or '-')} · {src[n]['zh']}" for n in ns if n in src)
+        items.append(f"ID {lid}: {lines[lid - 1]}\n  LỖI:\n{errs}\n  NGUỒN:\n{srcs or '   (không có)'}\n  NGỮ CẢNH:\n{ctxl}")
+
+    def val(d):
+        assert isinstance(d.get("lines"), dict), "thiếu lines"
+    d = ctx.llm(tpl("adapt_fixline", PEOPLE=loc_brief(loc), ITEMS="\n\n".join(items), EMOTIONS=", ".join(ctx.cfg.emotions)),
+                role="write", step=step, as_json=True, validate=val)
+    fixes = {}
+    for k, v in (d.get("lines") or {}).items():
+        if str(k).strip().isdigit() and str(v).strip():
+            fixes[int(k)] = nfc(str(v)).strip()
+    fixes = {k: v for k, v in fixes.items() if not 1 <= k <= len(lines) or v != lines[k - 1]}   # câu trả lại y nguyên = không đổi
+    try:
+        new, where = apply_fixes(lines, fixes, set(by))
+    except LineFixError as e:
+        log(f"  ⚠ {step}: {e}")
+        return {"lines": lines, "applied": False, "ids": [], "reason": str(e), "where": None}
+    if recheck is not None:
+        b0, b1 = recheck(lines), recheck(new)
+        if b1 > b0:
+            log(f"  ⚠ {step}: bản sửa làm tăng lỗi code ({b0} → {b1}) — hủy lần sửa")
+            return {"lines": lines, "applied": False, "ids": [], "reason": f"lỗi code tăng {b0} → {b1}", "where": None}
+    return {"lines": new, "applied": True, "ids": sorted(fixes), "reason": "", "where": where}
+
+
+def resolve(findings: list[dict], fix: dict) -> list[dict]:
+    """Phát hiện của MODEL trên câu đã được sửa → trạng thái đã_sửa (không còn tính); còn lại giữ nguyên. Id theo bản mới."""
+    done = set(fix.get("ids") or [])
+    where = fix.get("where") or {}
+    out = []
+    for f in findings:
+        g = dict(f)
+        if f.get("line") and int(f["line"]) in done:
+            g["status"] = "đã_sửa"
+        if where and f.get("line"):
+            g["line"] = (where.get(int(f["line"])) or [f["line"]])[0]
+        out.append(g)
+    return out
+
+
+def open_findings(F: list[dict]) -> list[dict]:
+    return [f for f in F if f.get("status") != "đã_sửa"]
+
+
+# ---------------- một lượt ----------------
+def write_pass(ctx: Ctx, loc: dict, sents: list[dict], p: dict, keys: dict, prev_text: str) -> str:
+    T = acfg()["translate"]
     tail = (prev_text or "")[-int(T.get("tail_chars", 400)):]
     scenes = ", ".join(f"{sid} ({'bắt đầu — viết [BEAT:%d]' % sid if sid in p['starts'] else 'tiếp cảnh trước, KHÔNG viết [BEAT]'})"
                        for sid in p["scenes"])
-    fx = ", ".join(sorted(__import__("titi.lint", fromlist=["sfx_allowed"]).sfx_allowed(ctx.cfg)))
-    exp = expected(smap, loc, set(range(p["lines"][0], p["lines"][1] + 1)), ledger.get("day"))
-    best, attempts = None, []
-    note = ""
-    for k in range(int(T.get("max_rewrites", 2)) + 1):
-        prompt = tpl("adapt_translate", LOC=locs, LEDGER=summary(ledger), TAIL=tail or "(đầu truyện)", SCENES=scenes,
-                     SOURCE=source_rows(sents, p, keys), FIX_NOTE=note, EMOTIONS=", ".join(ctx.cfg.emotions), SFX=fx)
-        raw = ctx.llm(prompt, role="write", step=f"G1.write p{p['id']}" + (f" r{k}" if k else ""))
-        parsed = local_autofix(ctx, bible, parse_marked(raw), prev_text)
-        fails, stats = g1_hard(ctx, loc, bible, p, parsed, prev_text)
-        hard_block = [f for f in fails if f["severity"] in FAIL_SEV]
-        if not hard_block or k == int(T.get("max_rewrites", 2)):
-            fails += g1_faithful(ctx, loc, sents, p, raw, keys)
-            off = len(prev_text.splitlines()) if prev_text else 0
-            sl = [(off + i, l) for i, l in enumerate(parsed["text"].splitlines(), 1) if l.startswith(("[DẪN]", "[NAM", "[NỮ"))]
-            st = settle(ctx, loc, exp, sl, f"G1.settle p{p['id']}", extra_blocks=False)
-            fails += st["findings"]
-        else:
-            st = None
-        nblock = sum(1 for f in fails if f["severity"] in FAIL_SEV)
-        attempts.append({"try": k, "blocking": nblock, "stats": stats, "fails": fails})
-        log(f"  lượt {p['id']} (câu {p['lines'][0]}–{p['lines'][1]}, cảnh {p['scenes']}) thử {k}: tỉ lệ {stats['ratio']}, "
-            f"phủ {stats['coverage']:.0%}, {nblock} lỗi chặn")
-        if best is None or nblock < best["blocking"] or (nblock == best["blocking"] and st is not None and best.get("settle") is None):
-            best = {"raw": raw, "parsed": parsed, "fails": fails, "stats": stats, "blocking": nblock, "settle": st, "try": k}
-        if nblock == 0:
-            break
-        note = _fix_note(fails, raw)
-    if best["settle"] is None:      # bản tốt nhất chưa qua kiểm mềm (dừng sớm) → kiểm cho đủ
-        best["fails"] += g1_faithful(ctx, loc, sents, p, best["raw"], keys)
-        off = len(prev_text.splitlines()) if prev_text else 0
-        sl = [(off + i, l) for i, l in enumerate(best["parsed"]["text"].splitlines(), 1) if l.startswith(("[DẪN]", "[NAM", "[NỮ"))]
-        best["settle"] = settle(ctx, loc, exp, sl, f"G1.settle p{p['id']}", extra_blocks=False)
-        best["fails"] += best["settle"]["findings"]
-        best["blocking"] = sum(1 for f in best["fails"] if f["severity"] in FAIL_SEV)
-    new_ledger = apply(ledger, exp, best["settle"]["found"])
-    return {"pass": p, "text": best["parsed"]["text"], "marked": best["raw"], "cover": best["parsed"]["cover"],
-            "merged": best["parsed"]["merged"], "stats": best["stats"], "failures": best["fails"], "blocking": best["blocking"],
-            "expected": exp, "found": best["settle"]["found"], "extra": best["settle"]["extra"], "ledger_after": new_ledger,
-            "attempts": [{k: v for k, v in a.items() if k != "fails"} for a in attempts], "intro_here": intro_here, "chosen_try": best["try"]}
+    from ..lint import sfx_allowed
+    prompt = tpl("adapt_translate", LOC=loc_for_pass(loc, sents, p), TAIL=tail or "(đầu truyện)", SCENES=scenes,
+                 SOURCE=source_rows(sents, p["lines"][0], p["lines"][1], keys), EMOTIONS=", ".join(ctx.cfg.emotions),
+                 SFX=", ".join(sorted(sfx_allowed(ctx.cfg))), STYLE=style_notes(), GENRE=genre_text(loc))
+    return ctx.llm(prompt, role="write", step=f"write p{p['id']}")
+
+
+def check_and_fix(ctx: Ctx, loc: dict, bible: dict, sents: list[dict], p: dict, keys: dict, raw: str, prev_text: str) -> dict:
+    lines, merged = split_raw(raw)
+
+    def code(ls):
+        return code_checks(ctx, loc, bible, p, parse_lines(ls, merged), prev_text)
+
+    def nblock(ls):
+        return sum(1 for f in code(ls)[0] if f["severity"] == "chặn")
+    c0, _ = code(lines)
+    m0 = model_check(ctx, loc, sents, p, lines, keys, f"check p{p['id']}")
+    fx = fix_lines(ctx, loc, sents, lines, c0 + m0, keys, f"fix p{p['id']}", recheck=nblock)
+    lines2 = fx["lines"]
+    c1, stats = code(lines2)
+    issues = resolve(m0, fx)
+    parsed = parse_lines(lines2, merged)
+    nb = sum(1 for f in c1 if f["severity"] == "chặn")
+    log(f"  lượt {p['id']} (câu {p['lines'][0]}–{p['lines'][1]}): code {sum(1 for f in c0 if f['severity'] == 'chặn')} → {nb} lỗi chặn; "
+        f"model {sum(1 for f in m0 if f['severity'] in ('S1', 'S2', 'S3'))} lỗi, sửa {len(fx['ids'])} câu"
+        + ("" if fx["applied"] or not (c0 or m0) else f" (không sửa: {fx['reason']})"))
+    return {"pass": p, "raw": raw, "lines": lines2, "merged": merged, "text": parsed["text"], "cover": parsed["cover"], "stats": stats,
+            "code_before": c0, "code": c1, "issues": issues, "fix": {k: fx[k] for k in ("applied", "ids", "reason")}}
 
 
 def run_translate(ctx: Ctx, end_line: int | None = None) -> dict:
-    """Dịch lần lượt từng lượt (tuần tự: cần đuôi lượt trước + sổ). Đã có kết quả cùng mã băm đầu vào → dùng lại."""
-    loc, smap, al = ctx.read("localization.json"), ctx.read("source_map.json"), ctx.read("aliases.json")
+    """Viết tuần tự (cần đuôi lượt trước) rồi kiểm + sửa song song. Kết quả từng lượt lưu adapt/passes/ (khóa băm đầu vào)."""
+    loc, al = ctx.read("localization.json"), ctx.read("aliases.json")
     sents = load_clean(ctx)
     if not loc:
         raise TitiError("Chưa có localization.json")
     from .localize import bible_view
     bible = bible_view(loc)
-    passes = plan_passes(smap, sents, end_line)
-    firsts = first_lines(sents, al)
+    passes = plan_passes({"scenes": load_scenes(ctx)}, sents, end_line)
     keys = ent_keys(loc)
     loc_sha = text_sha(json.dumps(loc, ensure_ascii=False, sort_keys=True))
-    log(f"G1 · dịch theo cảnh: {len(passes)} lượt (tới câu {end_line or sents[-1]['n']})")
-    prev_text, ledger, results = "", {"day": 0}, []
-    (ctx.p("passes")).mkdir(exist_ok=True)
+    csha = code_sha()
+    log(f"Dịch + viết cho tai nghe: {len(passes)} lượt (tới câu {end_line or sents[-1]['n']})")
+    ctx.p("passes").mkdir(exist_ok=True)
+    raws, prevs, prev_text = [], [], ""
     for p in passes:
-        key = text_sha(f"{loc_sha}|{json.dumps(p)}|{text_sha(prev_text)}|{code_sha()}")
-        f = ctx.p("passes", f"pass_{p['id']:02d}.json")
-        old = ctx.read(f"passes/pass_{p['id']:02d}.json") if f.exists() else {}
+        raw = write_pass(ctx, loc, sents, p, keys, prev_text)
+        raws.append(raw)
+        prevs.append(prev_text)
+        prev_text += parse_marked(raw)["text"]
+
+    def one(k):
+        p, raw = passes[k], raws[k]
+        key = text_sha(f"{loc_sha}|{json.dumps(p)}|{text_sha(raw)}|{text_sha(prevs[k])}|{csha}")
+        old = ctx.read(f"passes/pass_{p['id']:02d}.json")
         if old.get("key") == key:
-            r = old
-        else:
-            r = run_pass(ctx, loc, bible, al, smap, sents, p, firsts, keys, prev_text, ledger)
-            r["key"] = key
-            ctx.write(f"passes/pass_{p['id']:02d}.json", r)
-        results.append(r)
-        prev_text += r["text"]
-        ledger = r["ledger_after"]
-    write_text(ctx.p("script_faithful.txt"), prev_text)
-    ctx.write("ledger.json", ledger)
-    fmap = {"passes": [{"id": r["pass"]["id"], "lines": r["pass"]["lines"], "scenes": r["pass"]["scenes"], "stats": r["stats"],
-                        "blocking": r["blocking"]} for r in results]}
-    ctx.write("faithful_map.json", fmap)
-    return {"passes": results, "text": prev_text, "ledger": ledger}
-
-
-_ = (read_text, vn_ids)
+            return old
+        r = check_and_fix(ctx, loc, bible, sents, p, keys, raw, prevs[k])
+        r["key"] = key
+        ctx.write(f"passes/pass_{p['id']:02d}.json", r)
+        return r
+    results = ctx.pmap(one, list(range(len(passes))))
+    _ = al
+    return {"passes": results, "sents": sents, "loc": loc, "bible": bible, "keys": keys}

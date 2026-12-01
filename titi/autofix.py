@@ -14,7 +14,6 @@ Bộ sửa:
 - Danh xưng: "chú Dũng" sai bảng → đổi đúng danh xưng code tính; lời dẫn dùng danh xưng trần → thêm tên người được nhắc gần nhất
   bằng chính danh xưng đó; thoại có danh xưng trần thiếu @người_nghe → gắn người nghe khi chỉ MỘT người hợp bảng.
 - [ENV], SFX ngoài danh sách được dùng, SFX không có việc trong câu liền kề → xóa dòng.
-- Nhân vật xuất hiện lần đầu chưa được giới thiệu → chèn câu `characters[].intro` ngay trước.
 - Xưng hô ngoài gia đình: xưng "tôi" sai bảng (bảng chỉ có một cách xưng) → đổi; lời dẫn mở câu bằng "Anh/Chị/Em" trần chỉ một
   người → tên người đó; "<x> ấy" sai bảng → đổi <x>.
 """
@@ -353,25 +352,6 @@ def fix_kin(ctx: Ctx) -> list[Edit]:
     return [(ln, "set", s) for ln, s in edits.items()]
 
 
-# ---------------- giới thiệu nhân vật ----------------
-def fix_intro(ctx: Ctx) -> list[Edit]:
-    """Nhân vật xuất hiện lần đầu chưa được giới thiệu → chèn câu dẫn `characters[].intro` ngay trước câu đó."""
-    by_key = {k: c for k, c in ctx.chars.items()}
-    edits = []
-    for i in ctx.errs_of("giới_thiệu"):
-        m = re.match(r"^'(.+?)' xuất hiện lần đầu", i.message)
-        e = ctx.by_line.get(i.lineno)
-        if not m or not e:
-            continue
-        intro = str((by_key.get(m[1]) or {}).get("intro") or "").strip()
-        if not intro:
-            continue
-        if intro[-1] not in ".!?…":
-            intro += "."
-        edits.append((e.lineno, "ins_before", f"[DẪN] {intro}"))
-    return edits
-
-
 # ---------------- xưng hô ngoài gia đình ----------------
 def _replace_word(line: str, word: str, new: str, start: int = 0) -> str:
     body = line.index("]") + 1 if line.startswith("[") else 0
@@ -411,7 +391,7 @@ def fix_address(ctx: Ctx) -> list[Edit]:
 
 FIXERS = [("tag đã bỏ", fix_removed_tags), ("lời thoại", fix_speech), ("mã", fix_codes), ("vòng lặp mở bù", fix_loop_reopen),
           ("vòng lặp", fix_loops), ("shorts", fix_shorts), ("nhắc kênh", fix_channel), ("danh xưng", fix_kin),
-          ("giới thiệu", fix_intro), ("xưng hô", fix_address)]
+          ("xưng hô", fix_address)]
 
 
 def autofix(cfg: Config, bible: dict | None, text: str, index: int | None = None, only: set | None = None) -> tuple[str, list[str]]:

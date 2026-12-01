@@ -10,7 +10,7 @@ Trả lời trung thực câu hỏi "loại lỗi nào được bắt, bằng g�
 - 🔴 **chưa có** — không kiểm nào nhắm tới; nếu có bị bắt là do may (LLM kiểm mềm tình cờ thấy).
 
 **Xử lý**: *chặn* = S1/S2 hoặc "chặn" của kiểm cứng → cổng fail (G1 viết lại lượt, G2 sửa cảnh, hết vòng thì dừng);
-*cần duyệt* = vào `needs_review` của G0 → `plan_gate` dừng tới khi chủ kênh duyệt; *ghi chú* = S3/S4 hoặc `problems`, không chặn.
+*cần duyệt* = vào `needs_review` của G0 → liệt kê ở đầu báo cáo lần duyệt 1 (không dừng); *ghi chú* = S3/S4 hoặc `problems`, không chặn.
 
 ## 1. Bảng phủ
 

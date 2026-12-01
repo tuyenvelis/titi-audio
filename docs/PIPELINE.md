@@ -39,21 +39,22 @@ Kiểm cứng: tiêu đề/từ khóa không được có thực thể truyện 
 ## Remake = dịch chuyển thể (`titi/adapt`, chi tiết docs/ADAPT.md)
 `titi remake <id> [--practice] [--upto G0|G1|G2] [--scope 0.68|ep1]` → `adapt.run`. Mọi file ở `stories/<id>/adapt/`; chạy lại đi
 tiếp từ chỗ dừng (cache theo mã băm); hết hạn mức Claude → dừng sạch, chạy lại sau.
-- **G0** — làm sạch nguồn gỡ băng (`source_clean.jsonl`, `aliases.json`: thực thể gom trên toàn văn trước, rồi dựng câu + người nói
-  từng khúc ~1.200 ký tự; code kiểm phủ dòng gốc và chữ không bị đổi lén) → bản đồ nguồn (`source_map.json`: cảnh, hồi, sự kiện,
-  nhân quả, bằng chứng, tiền, đồ vật, bí mật) → bảng Việt hóa (`localization.json` + `.md`: tên do code bốc, tiền theo sức mua,
-  xưng hô một cặp một cách, cơ chế pháp lý Việt, thuật ngữ, cách đọc từ ngoại lai, giới giọng dẫn, tách tập, dòng "cần duyệt").
-  `plan_gate` bật và có dòng cần duyệt → dừng ở G0 tới khi chủ kênh duyệt (`plan_approval.json`, gắn mã băm).
-- **G1** — dịch theo cảnh (1–3 cảnh/lượt, model mạnh, mỗi dòng ghi ⟦câu nguồn⟧) → kiểm ngay sau lượt: cứng (phủ dòng 100%,
-  tỉ lệ âm tiết/Hán, tên/tiền/xưng hô/dấu vết TQ/từ ngoại lai/tag), trung thành (LLM rẻ), quyết toán sổ; lệch → viết lại đúng lượt
-  (tối đa 2 lần). Ra `script_faithful.txt`, `passes/`, `ledger.json`.
-- **Nâng kịch tính** theo hồi (`acts/`): mở đầu bằng khoảnh khắc căng nhất của chính truyện, vòng lặp, câu móc, Shorts; quyết toán
-  lại (sổ phải trùng), chấm cặp bằng model khác — không hay hơn rõ rệt thì giữ bản trung thành. Code chèn AD_BREAK, câu nhắc kênh,
-  câu nhãn → `script.txt`.
-- **G2** — kiểm toàn kịch bản: cứng (lint đầy đủ, có mặt, kiếp trước, biết sớm, thời gian, kết khẩu hiệu, tiền, dấu vết) + mềm
-  (nhân quả, động cơ, thủ tục VN, dấu vết TQ, nghe hiểu, vòng lặp, giọng AI — mỗi loại một lượt); sửa có mục tiêu theo cảnh, tối đa
-  3 vòng. Ra `verdict.json` (gắn sha1 `script.txt`), `content_facts.json`, `seo_draft.json`, `remake/report.md`, `family.md`,
-  `bible.json` (dạng cũ cho tts/thumb).
+Luồng rút gọn 12/2026 (~50 lượt gọi model / truyện thay vì ~400; sai câu nào sửa câu đó, không viết lại cả khối):
+1. **Làm sạch nguồn** (`source_clean.jsonl`, `aliases.json`; cache) + **chia cảnh bằng code** (`scenes.json`, mốc thời gian/nơi
+   chốn ở `config/adapt.yaml → scenes`).
+2. **Bảng Việt hóa** (G0, 1 lượt opus): tên do code bốc, tiền theo sức mua (code dò số tiền, model xác nhận), xưng hô, thể chế,
+   mã cảnh, gói thể loại theo motif. Dòng "cần duyệt" không dừng — liệt kê ở đầu báo cáo lần duyệt 1.
+3. **Dịch + viết cho tai nghe** theo lượt 1–3 cảnh (opus, mỗi dòng ⟦n⟧; một giọng: đổi người nói phải rõ qua chữ; gói thể loại;
+   nhịp câu từ `data/style/benchmark.json`).
+4. **Kiểm mỗi lượt**: code (phủ ⟦n⟧, chữ Hán/dấu vết Trung, tên/tiền/xưng hô, số bằng chữ, câu trùng/gần trùng, tag) + MỘT lượt
+   sonnet (thiếu/sai ý, sai người nói, nghe không rõ ai nói, lệch bảng) → lỗi theo id câu, S1/S2/S3.
+5. **Sửa theo câu** 1 vòng (`linefix`: đổi câu ngoài danh sách → hủy lần sửa); lỗi còn lại = cảnh báo.
+6. **Đọc toàn truyện** (1–2 lượt opus: thời gian/tiền/ai biết gì/lặp ý/lộ trước/nhân vật không rõ) → sửa theo câu 1 vòng.
+7. **Mở đầu + câu treo + Shorts** (1 lượt): code đặt [AD_BREAK] ở ranh giới cảnh, model viết đoạn mở đầu từ câu móc mạnh nhất có
+   trong truyện, sửa đúng câu trước mỗi [AD_BREAK], chọn đoạn Shorts; chèn/thay theo id câu.
+- **Cổng G2**: đạt khi kiểm code cuối sạch và không còn S1. Còn S1 → vẫn ra `script.txt` nháp + `verdict.json` (danh sách S1 kèm
+  vị trí). Ra `bible.json`, `seo_draft.json`, `adapt/content_facts.json`, `adapt/report.md`, `adapt/calls.jsonl` (lượt + giây),
+  `adapt/steps.jsonl` (giờ đồng hồ từng bước). Trần lượt gọi: `config/adapt.yaml → budget.max_calls`.
 - Mọi bước sau (voice → … → qa) từ chối chạy khi `adapt.gates.ok(st, "G2")` sai (verdict chưa đạt hoặc script đã đổi).
 - `--practice`: không cấp Số N, không ghi registry/used.json/motif/tên đã dùng/used_art/usage log/proof; cổng vẫn chặn.
 

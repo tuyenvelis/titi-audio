@@ -282,8 +282,8 @@ def lint(script: Script, cfg: Config, bible: dict | None = None, times: list[flo
     # ---- gia phả + danh xưng (chỉ khi bible có family) ----
     kin_check(rep, script, bible or {}, cfg)
 
-    # ---- giới thiệu nhân vật lần đầu, sổ tiền, xưng hô ngoài gia đình (chỉ khi bible có intro / money / family.ties) ----
-    intro_check(rep, script, bible or {}, cfg)
+    # ---- sổ tiền, xưng hô ngoài gia đình (chỉ khi bible có money / family.ties). Luật "giới thiệu nhân vật lần đầu" đã bỏ 12/2026:
+    # nhân vật được biết qua hành động / lời nói (prompts/adapt_translate.md); chỗ nghe không rõ ai do lượt kiểm model bắt. ----
     money_check(rep, script, bible or {}, cfg)
     address_check(rep, script, bible or {}, cfg)
 
@@ -535,7 +535,7 @@ def sfx_cues(cfg: Config) -> dict[str, list[str]]:
     return {**SFX_CUES, **(R.get("sfx_cues") or {})}
 
 
-# ---------------- giới thiệu nhân vật lần đầu ----------------
+# ---------------- tên nhân vật trong lời ----------------
 def _name_compounds() -> set[str]:
     from .vnguard import guard
     return {nfc(x).lower() for x in guard().get("name_compounds", [])}
@@ -574,62 +574,6 @@ def mentions(text: str, idx: list[tuple[str, str]], compounds: set[str] | None =
             taken.append((a, b))
             out.append((a, nm, k))
     return sorted(out)
-
-
-def intro_terms(bible: dict, key: str, fam=None) -> list[str]:
-    """Cụm chỉ vai/quan hệ phải đi cùng tên ở câu giới thiệu: role_short, + quan hệ với người kể ngôi thứ nhất ("ba tôi")."""
-    c = next((x for x in bible.get("characters", []) if isinstance(x, dict) and x.get("key") == key), {})
-    out = []
-    rs = nfc(str(c.get("role_short") or "")).strip().lower()
-    if rs:
-        out.append(rs)
-    if c.get("role"):     # vai đầy đủ (bảng Việt hóa: role_vn) — 2–3 chữ đầu ("trợ lý riêng", "tổng giám đốc")
-        w = nfc(str(c["role"])).lower().replace(",", " ").split()
-        out.append(" ".join(w[:3]))
-    if fam is not None and fam.pov and key != fam.pov:
-        r = fam.relation(fam.pov, key)
-        if r:
-            out += [f"{r.address} tôi", f"{r.label} tôi", f"{r.address} của tôi"]
-    return [x for x in dict.fromkeys(out) if x]
-
-
-def intro_check(rep: Report, script: Script, bible: dict, cfg: Config) -> None:
-    """Lần đầu một nhân vật được nhắc tên hoặc lên tiếng, câu đó hoặc câu ngay trước phải giới thiệu: tên + vai/quan hệ
-    (characters[].intro, role_short). Người kể ngôi thứ nhất: câu giới thiệu ở bất kỳ đâu trước lần đầu được gọi tên/lên tiếng."""
-    chars = [c for c in bible.get("characters", []) if isinstance(c, dict) and c.get("key")]
-    if not any(c.get("intro") for c in chars):
-        return
-    R = (cfg.pipeline.get("rules") or {}).get("intro") or {}
-    if R.get("enabled") is False:
-        return
-    from .kinship import Family
-    fam = Family.from_bible(bible)
-    pov = fam.pov if fam else ""
-    idx = name_index(bible)
-    comp = _name_compounds()
-    base = {c["key"]: (c.get("variant_of") or c["key"]) for c in chars}
-    by_key = {c["key"]: c for c in chars}
-    sp = list(script.speech())
-    first: dict[str, int] = {}          # key → chỉ số câu (trong sp) lần đầu xuất hiện
-    named: dict[int, set] = {}
-    for i, e in enumerate(sp):
-        ks = {k for _, _, k in mentions(e.text, idx, comp)}
-        named[i] = ks
-        if e.speaker != "DẪN" and e.key:
-            ks = ks | {base.get(e.key, e.key)}
-        for k in ks:
-            first.setdefault(k, i)
-    for k, i in sorted(first.items(), key=lambda x: x[1]):
-        if k not in by_key or by_key[k].get("variant_of"):
-            continue
-        terms = intro_terms(bible, k, fam)
-        lo = 0 if k == pov else max(0, i - 1)
-        ok = any(sp[j].speaker == "DẪN" and k in named[j] and any(t in nfc(sp[j].text).lower() for t in terms)
-                 for j in range(lo, i + 1))
-        if not ok:
-            intro = by_key[k].get("intro") or ""
-            rep.add("error", "giới_thiệu", f"'{k}' xuất hiện lần đầu mà người nghe chưa biết là ai — lời dẫn ở câu này hoặc câu "
-                    f"ngay trước phải nói tên + vai ({' / '.join(terms[:2]) or 'vai'}), vd: \"{intro}\"", sp[i])
 
 
 # ---------------- sổ tiền ----------------

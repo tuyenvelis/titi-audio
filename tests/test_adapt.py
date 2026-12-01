@@ -13,7 +13,7 @@ from titi.adapt.clean import check_chunk
 from titi.adapt.common import nice_round, quote_in
 from titi.adapt.hard import foreign_words, is_vn_syllable
 from titi.adapt.localize import banned_names, episodes, money_map, pick_name
-from titi.adapt.srcmap import zh_amount
+from titi.adapt.common import zh_amount
 from titi.adapt.translate import parse_marked, plan_passes
 from titi.util import seeded
 
@@ -94,7 +94,7 @@ class Passes(unittest.TestCase):
         covered = [n for p in ps for n in range(p["lines"][0], p["lines"][1] + 1)]
         self.assertEqual(covered, list(range(1, 41)))
         self.assertEqual(sorted(s for p in ps for s in p["starts"]), [1, 2, 3])
-        self.assertTrue(all(p["han"] <= 1500 + 120 for p in ps))
+        self.assertTrue(all(p["han"] <= 2200 + 120 for p in ps))
         ps = plan_passes(smap, sents, end_line=20)
         self.assertEqual(ps[-1]["lines"][1], 20)
 
@@ -161,7 +161,9 @@ class Gates(unittest.TestCase):
         ok, why = gates.ok(self.st)
         self.assertFalse(ok)
         self.assertIn("mã băm", why)
-        gates.write_verdict(self.st, "G2", [{"check": "x", "severity": "S2", "msg": "lớn"}], [], practice=True)
+        gates.write_verdict(self.st, "G2", [{"check": "x", "severity": "S2", "msg": "cảnh báo"}], [], practice=True)
+        self.assertTrue(gates.ok(self.st)[0])            # cổng rút gọn: S2 là cảnh báo
+        gates.write_verdict(self.st, "G2", [{"check": "x", "severity": "S1", "msg": "lớn"}], [], practice=True)
         self.assertFalse(gates.ok(self.st)[0])
         gates.write_verdict(self.st, "G2", [], [], practice=True)
         self.assertTrue(gates.ok(self.st, "G2")[0])
