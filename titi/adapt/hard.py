@@ -97,11 +97,13 @@ def cn_traces(lines: list[tuple[int, str]]) -> list[dict]:
         low = t.lower()
         for w in block:
             if re.search(rf"(?<!\w){re.escape(w)}(?!\w)", low):
-                out.append({"check": "dấu_vết_TQ", "severity": "chặn", "msg": f"chi tiết Trung Quốc '{w}'", "line": n, "quote": t[:80]})
+                out.append({"check": "dấu_vết_TQ", "severity": "chặn", "msg": f"chi tiết Trung Quốc '{w}'", "line": n, "quote": t[:80],
+                            "fix": f"bỏ từ '{w}', nói bằng cách nói Việt thường ngày cùng nghĩa, cùng mức độ"})
         for p in pats:
             m = p.search(t)
             if m:
-                out.append({"check": "dấu_vết_TQ", "severity": "chặn", "msg": f"kiểu nói Trung Quốc '{m.group(0)}'", "line": n, "quote": t[:80]})
+                out.append({"check": "dấu_vết_TQ", "severity": "chặn", "msg": f"kiểu nói Trung Quốc '{m.group(0)}'", "line": n, "quote": t[:80],
+                            "fix": "nói theo kiểu Việt (chức danh/xưng hô Việt), giữ nguyên ý"})
         for w in warn:
             if re.search(rf"(?<!\w){re.escape(w)}(?!\w)", low):
                 out.append({"check": "dấu_vết_TQ", "severity": "S3", "msg": f"nghe như văn dịch '{w}'", "line": n, "quote": t[:80]})
@@ -147,7 +149,8 @@ def strange_names(lines: list[tuple[int, str]], loc: dict) -> list[dict]:
             if re.search(r"(?<!\w)(thứ|chủ|tháng|mùng|Rằm|rằm)\s+$", t[: m.start()], re.I) and w.lower() in _CAL_WORDS:
                 continue        # "thứ Hai", "Chủ nhật", "tháng Giêng"
             out.append({"check": "tên_lạ", "severity": "chặn", "msg": f"'{w}' viết hoa mà không có trong bảng Việt hóa (tên/địa danh/thuật ngữ)",
-                        "line": n, "quote": t[:80]})
+                        "line": n, "quote": t[:80], "fix": "dùng tên trong bảng Việt hóa, hoặc gọi chung (bệnh viện, công ty, quán…) — "
+                        "không phiên âm Hán-Việt tên Trung"})
     return out
 
 

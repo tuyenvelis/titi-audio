@@ -698,8 +698,9 @@ def address_check(rep: Report, script: Script, bible: dict, cfg: Config) -> None
                     how = "gọi tên"
             if not y:
                 sps = beat_speakers.get(b, set())
-                if len(sps) == 2 and x in sps:
-                    y = next(iter(sps - {x}))
+                turns = {k for ks in recent[-RECENT_LINES:] for k in ks}
+                if len(sps) == 2 and x in sps and (sps - {x}) <= turns:   # chỉ đoán khi người kia VỪA có mặt trong lượt lời
+                    y = next(iter(sps - {x}))                             # gần đây (đang nói với luật sư/bảo vệ… thì không đoán)
                     how = "nhịp hai người"
             if y and y != x and not fam.relation(x, y):
                 a = fam.address(x, y)
