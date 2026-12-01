@@ -46,14 +46,18 @@ def _decade(age: int) -> str:
 
 
 def pick_name(gender: str, age: int, region: str, rng, taken_given: set, taken_full: set, avoid: set) -> tuple[str, str, str]:
-    """→ (họ tên, họ, tên gọi). Code bốc theo thế hệ + vùng; loại tên cấm, tên đã dùng, trùng tên gọi trong truyện."""
+    """→ (họ tên, họ, tên gọi). Code bốc theo thế hệ + vùng; loại tên cấm, tên đã dùng, trùng tên gọi trong truyện, tên gọi trùng
+    đại từ/danh xưng (vn_guard.yaml → honorifics: "Anh", "Em"…)."""
     N = names_cfg()
     full_ban, given_ban, sur_ban = banned_names()
     g = "nữ" if gender == "nữ" else "nam"
     dec = _decade(age)
     pool = N["given"][g].get(dec) or N["given"][g]["1990s"]
     cands = list(pool.get("chung") or []) + list(pool.get(region) or [])
-    cands = [nfc(x) for x in cands if nfc(x) not in given_ban and nfc(x) not in taken_given]
+    from ..lint import guard
+    pron = {nfc(h).lower() for h in guard().get("honorifics", [])}   # tên gọi trùng đại từ/danh xưng (Anh, Em, Chị…) → nghe lẫn
+    cands = [nfc(x) for x in cands if nfc(x) not in given_ban and nfc(x) not in taken_given
+             and nfc(x).split()[-1].lower() not in pron]
     rng.shuffle(cands)
     sur = [(nfc(s), float(w)) for s, w in N["surnames"]["common"] if nfc(s) not in sur_ban]
     boost = dict((nfc(s), float(w)) for s, w in (N["surnames"].get("region_boost") or {}).get(region, []))

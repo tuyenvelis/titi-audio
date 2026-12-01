@@ -66,6 +66,15 @@ class Names(unittest.TestCase):
             tg.add(given)
             tf.add(full)
 
+    def test_no_given_name_equal_to_pronoun(self):
+        """Tên gọi "Anh"/"Em"… nghe lẫn với đại từ ("Anh này, …") → code không bốc."""
+        for seed in range(40):
+            rng = seeded(str(seed), "names")
+            for g in ("nam", "nữ"):
+                for age in (20, 29, 45):
+                    given = pick_name(g, age, "nam", rng, set(), set(), set())[2]
+                    self.assertNotIn(given.split()[-1].lower(), {"anh", "em", "chị", "cô", "bé", "con", "ông", "bà"}, given)
+
 
 class Address(unittest.TestCase):
     def test_code_picks_symmetric_pair_by_age(self):
