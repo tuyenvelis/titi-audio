@@ -79,7 +79,8 @@ def cut(cfg: Config, st: Story) -> list[dict]:
     for s, a, b, a0, b0, vid in metas:
         f = mux(vid, st.p("audio", "mix.wav"), d / f"short_{s['k']}.mp4", start=a, dur=round(b - a, 3), abr=audio_bitrate(cfg))
         vid.unlink(missing_ok=True)
-        title = fmt.format(hook=hooks.get(str(s["k"]), "").strip() or st.state.get("title", ""), n=st.index)
+        title = fmt.replace("Số {n}", "{num}").replace("{n}", "{num}").format(   # bài tập: "Bài tập", không "Số N"
+            hook=hooks.get(str(s["k"]), "").strip() or st.state.get("title", ""), num=st.num_text)
         row = {"k": s["k"], "file": f.name, "start": a, "end": b, "duration": round(b - a, 1), "title": title}
         if (a, b) != (a0, b0):
             row["extended_from"] = [a0, b0]

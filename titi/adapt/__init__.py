@@ -299,8 +299,8 @@ def seo_draft(ctx: Ctx, facts: dict, text: str) -> dict:
     """stories/<id>/seo_draft.json (seo.plan đọc) — một lượt rẻ từ kịch bản cuối + content_facts."""
     from .g2 import scene_lines
     ch = ctx.cfg.channel
-    fmt = ch.get("label_format") or ch.get("title", {}).get("label_format") or "| Ti Ti Audio Số {n}"
-    label_fmt = fmt.replace("{n}", "Bài Tập" if ctx.st.practice else str(ctx.st.index))
+    from ..seo import title_label
+    label_fmt = title_label(ctx.cfg, ctx.st)   # bài tập: "| Ti Ti Audio · Bài tập" (không "Số")
     beats = []
     for sid, ls in scene_lines(text).items():
         first = next((re.sub(r"^\[[^\]]*\]\s*", "", l) for _, l in ls if l.startswith(("[DẪN]", "[NAM", "[NỮ"))), "")
