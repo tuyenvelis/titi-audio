@@ -100,6 +100,26 @@ def marks_of(line: str) -> list[int]:
     return ns
 
 
+def place_beats(lines: list[str], scenes: list[dict], a: int, b: int) -> list[str]:
+    """[BEAT] là CẤU TRÚC, code đặt (model không đánh số được khi một lượt bắt đầu giữa cảnh → trùng số / nhịp rỗng): bỏ mọi
+    [BEAT:*] model viết, chèn [BEAT:id] trước câu đầu tiên (theo ⟦n⟧) của mỗi cảnh nguồn BẮT ĐẦU trong lượt [a, b]; lùi qua các
+    dòng tag [SCENE]/[NL] ngay trước câu đó để [BEAT] đứng đầu cảnh."""
+    out = [l for l in lines if not l.startswith("[BEAT:")]
+    pos = []
+    for sc in scenes:
+        if not a <= int(sc["from"]) <= b:
+            continue
+        i = next((k for k, l in enumerate(out) if marks_of(l) and max(marks_of(l)) >= int(sc["from"])), None)
+        if i is None:
+            continue
+        while i > 0 and out[i - 1].startswith(("[SCENE:", "[NL:")):
+            i -= 1
+        pos.append((i, int(sc["id"])))
+    for i, sid in sorted(set(pos), reverse=True):
+        out.insert(i, f"[BEAT:{sid}]")
+    return out
+
+
 def parse_lines(lines: list[str], merged: dict | None = None) -> dict:
     """Dòng có ⟦n⟧ → {text (không dấu), lines (còn dấu), cover {id: [n…]}, merged, unmarked [id]}."""
     out, cover, unmarked = [], {}, []
@@ -390,8 +410,11 @@ def write_pass(ctx: Ctx, loc: dict, sents: list[dict], p: dict, keys: dict, prev
     return ctx.llm(prompt, role="write", step=f"write p{p['id']}")
 
 
-def check_and_fix(ctx: Ctx, loc: dict, bible: dict, sents: list[dict], p: dict, keys: dict, raw: str, prev_text: str) -> dict:
+def check_and_fix(ctx: Ctx, loc: dict, bible: dict, sents: list[dict], p: dict, keys: dict, raw: str, prev_text: str,
+                  scenes: list[dict] | None = None) -> dict:
     lines, merged = split_raw(raw)
+    if scenes:
+        lines = place_beats(lines, scenes, p["lines"][0], p["lines"][1])
 
     def code(ls):
         return code_checks(ctx, loc, bible, p, parse_lines(ls, merged), prev_text)
@@ -421,7 +444,8 @@ def run_translate(ctx: Ctx, end_line: int | None = None) -> dict:
         raise TitiError("Chưa có localization.json")
     from .localize import bible_view
     bible = bible_view(loc)
-    passes = plan_passes({"scenes": load_scenes(ctx)}, sents, end_line)
+    scenes = load_scenes(ctx)
+    passes = plan_passes({"scenes": scenes}, sents, end_line)
     keys = ent_keys(loc)
     loc_sha = text_sha(json.dumps(loc, ensure_ascii=False, sort_keys=True))
     csha = code_sha()
@@ -440,7 +464,7 @@ def run_translate(ctx: Ctx, end_line: int | None = None) -> dict:
         old = ctx.read(f"passes/pass_{p['id']:02d}.json")
         if old.get("key") == key:
             return old
-        r = check_and_fix(ctx, loc, bible, sents, p, keys, raw, prevs[k])
+        r = check_and_fix(ctx, loc, bible, sents, p, keys, raw, prevs[k], scenes)
         r["key"] = key
         ctx.write(f"passes/pass_{p['id']:02d}.json", r)
         return r

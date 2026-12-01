@@ -286,3 +286,14 @@ class ReviewSplitAndScope(unittest.TestCase):
             _scope_end(sc, "ep2", eps)
         with self.assertRaises(TitiError):
             _scope_end(sc, "ep1", [])
+
+
+class PlaceBeats(unittest.TestCase):
+    def test_code_owns_beats(self):
+        lines = ["[BEAT:1]", "[SCENE:office_open]", "[DẪN] Tiếp cảnh cũ ⟦40⟧", "[BEAT:1]", "[SCENE:villa_night]",
+                 "[NL:TRẦM]", "[DẪN] Cảnh mới ⟦44⟧", "[DẪN] Câu nữa ⟦45⟧", "[BEAT:1]", "[DẪN] Vẫn cảnh mới ⟦46⟧"]
+        sc = [{"id": 1, "from": 1}, {"id": 2, "from": 44}]
+        out = TR.place_beats(lines, sc, 40, 46)                       # lượt bắt đầu giữa cảnh 1 → không có [BEAT:1]
+        self.assertEqual([l for l in out if l.startswith("[BEAT:")], ["[BEAT:2]"])
+        k = out.index("[BEAT:2]")
+        self.assertEqual(out[k + 1:k + 4], ["[SCENE:villa_night]", "[NL:TRẦM]", "[DẪN] Cảnh mới ⟦44⟧"])
