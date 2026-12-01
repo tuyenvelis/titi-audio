@@ -64,6 +64,19 @@ def genre_keywords(cfg: Config, st: Story) -> list[str]:
     return list((read_yaml(ROOT / "config" / "thumb.yaml") or {}).get("genre_words") or [])
 
 
+def win_titles() -> list[str]:
+    """Tiêu đề video thắng trong benchmark (data/style/benchmark.json) — mẫu CÁCH VIẾT cho model, bỏ nhãn kênh/tiền tố."""
+    b = read_json(ROOT / "data" / "style" / "benchmark.json", default={}) or {}
+    out = []
+    for v in b.get("videos") or []:
+        t = re.sub(r"\[[^\]]*\]|#\S+", " ", str(v.get("title") or ""))
+        parts = [x.strip(" |:-") for x in re.split(r"\|\|?|\s:\s", t) if x.strip(" |:-")]
+        core = max(parts, key=len) if parts else ""
+        if len(core.split()) >= 4:
+            out.append(core)
+    return out
+
+
 def _facts(st: Story) -> str:
     f = read_json(st.p("adapt", "content_facts.json"), default={}) or {}
     return json.dumps({k: f.get(k) for k in ("logline", "characters", "relations", "motifs", "peak_moment")}, ensure_ascii=False)[:5000]
@@ -84,7 +97,8 @@ def propose(cfg: Config, st: Story, *, n: int | None = None) -> dict:
     tpl = (ROOT / "prompts" / "hook_write.md").read_text(encoding="utf-8")
     prompt = (tpl.replace("{{CHANNEL}}", cfg.channel["name"]).replace("{{OPENING}}", op).replace("{{FACTS}}", _facts(st))
               .replace("{{GENRE_KEYWORDS}}", ", ".join(kws)).replace("{{SECRETS}}", sec_txt)
-              .replace("{{N}}", str(int(H.get("candidates", 6)))).replace("{{MAX_CHARS}}", str(room)))
+              .replace("{{N}}", str(int(H.get("candidates", 6)))).replace("{{MAX_CHARS}}", str(room))
+              .replace("{{WIN_TITLES}}", "\n".join(f"- {t}" for t in win_titles()) or "(chưa có benchmark)"))
 
     def ok_write(d):
         assert len(d.get("hooks") or []) >= keep, f"cần ít nhất {keep} câu móc"
@@ -99,12 +113,22 @@ def propose(cfg: Config, st: Story, *, n: int | None = None) -> dict:
     def ok_judge(d):
         assert {v.get("id") for v in d.get("verdicts") or []} >= {h["id"] for h in cands}, "thiếu phán cho một số câu"
     ver = {v["id"]: v for v in ctx.llm(jp, role="judge", step="hook.judge", as_json=True, validate=ok_judge)["verdicts"]}
+    # ĐỌC LẠNH: model khác, KHÔNG cho xem gì về truyện — người lạ đọc lướt một lần phải hiểu ai làm gì với ai
+    ct = (ROOT / "prompts" / "hook_cold.md").read_text(encoding="utf-8").replace("{{HOOKS}}", "\n".join(f"{h['id']} · {h['text']}" for h in cands))
+
+    def ok_cold(d):
+        assert {v.get("id") for v in d.get("reads") or []} >= {h["id"] for h in cands}, "thiếu câu"
+    cold = {v["id"]: v for v in ctx.llm(ct, role="judge", step="hook.cold", as_json=True, validate=ok_cold)["reads"]}
     corpus = story_corpus_full(st, read_json(st.p("seo_draft.json"), default={}))
     sec_ids = {s["id"] for s in secrets}
     for h in cands:
         v = ver.get(h["id"], {})
         h["judge"] = v
+        c = cold.get(h["id"], {})
+        h["cold_read"] = c
         why = []
+        if not c.get("understood"):
+            why.append("người lạ đọc không hiểu" + (f" ({', '.join(c.get('confusing') or [])})" if c.get("confusing") else ""))
         if v.get("generic"):
             why.append(f"chung chung: {v.get('generic_why', '')}")
         if not v.get("concrete", False):
@@ -123,7 +147,7 @@ def propose(cfg: Config, st: Story, *, n: int | None = None) -> dict:
             why.append("thiếu từ khóa thể loại")
         why += [f"thực thể: {e}" for e in entity_problems(cfg, h["text"], corpus)]
         h["rejected"] = why
-        h["score"] = int(v.get("score") or 0)
+        h["score"] = int(v.get("score") or 0) + int(c.get("want_to_click") or 0)   # chấm trong truyện + muốn bấm khi đọc lạnh
     good = sorted([h for h in cands if not h["rejected"]], key=lambda h: -h["score"])
     if len(good) < keep:
         log(f"  ⚠ chỉ {len(good)} câu móc qua kiểm (cần {keep}) — bổ sung câu trượt ít lỗi nhất, ghi rõ lỗi")
@@ -136,7 +160,8 @@ def propose(cfg: Config, st: Story, *, n: int | None = None) -> dict:
     st.p("upload").mkdir(exist_ok=True)
     write_json(st.p("upload", "hooks.json"), out)
     for k, h in enumerate(out["hooks"], 1):
-        log(f"  {k}. {h['text']}  (điểm {h['score']}" + (f"; ⚠ {'; '.join(h['rejected'])}" if h["rejected"] else "") + ")")
+        log(f"  {k}. {h['text']}  (điểm {h['score']}/20" + (f"; ⚠ {'; '.join(h['rejected'])}" if h["rejected"] else "") + ")")
+        log(f"     người lạ hiểu là: {(h.get('cold_read') or {}).get('retell', '')}")
     return out
 
 
