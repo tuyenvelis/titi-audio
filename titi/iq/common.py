@@ -2,11 +2,11 @@
 from __future__ import annotations
 
 import re
-import statistics
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from ..config import Config
+from ..discover_heat import median  # noqa: F401  (iq.* nhập median từ đây)
 from ..seo import ascii_fold
 from ..util import ROOT, nfc, read_json, write_json
 
@@ -154,11 +154,6 @@ def strip_label(title: str) -> str:
     if not keep:
         return parts[0] if parts else t
     return max(keep, key=len) if len(keep) > 1 and len(parts) > 2 else keep[0]
-
-
-def median(xs) -> float:
-    xs = [x for x in xs if x is not None]
-    return float(statistics.median(xs)) if xs else 0.0
 
 
 def now_vn() -> datetime:

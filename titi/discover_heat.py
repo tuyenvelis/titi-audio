@@ -93,16 +93,6 @@ def rel_by_age(items: list[dict], edges: list[float], min_n: int = 5) -> dict[in
 
 
 # ---------------- tỉ lệ tương tác co về nền ----------------
-def wilson_lower(k: float, n: float, z: float = 1.96) -> float:
-    if n <= 0:
-        return 0.0
-    p = min(1.0, k / n)
-    d = 1 + z * z / n
-    c = p + z * z / (2 * n)
-    r = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n))
-    return max(0.0, (c - r) / d)
-
-
 def shrink(k: float, n: float, p0: float, m: float) -> float:
     """Bayesian shrinkage: (k + m·p0) / (n + m). Video ít view → kéo về tỉ lệ nền p0 của key."""
     return (float(k) + m * p0) / (float(n) + m) if n + m > 0 else p0

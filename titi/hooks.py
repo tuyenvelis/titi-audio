@@ -5,7 +5,7 @@ và chữ thumbnail. Không sinh nhiều phương án, không tự sáng tác.
 1. Tiêu đề gốc của video nguồn (scout.json do ingest ghi; thiếu thì data/discover/used.json) → bỏ nhãn không phải nội dung
    (config/thumb.yaml hooks.source_strip + tên kênh).
 2. DỊCH (một lượt, adapt models.write): giữ cấu trúc + ý móc, Việt hóa theo bảng Việt hóa của truyện.
-3. KIỂM gộp (một lượt, models.judge): đọc là hiểu (kể lại từ riêng câu móc, phải đúng tình huống) + không lộ kết (bảng bí mật).
+3. KIỂM gộp (một lượt, models.judge): đọc là hiểu (kể lại từ riêng câu móc, phải đúng tình huống).
    Trượt → sửa CÂU CHỮ một lần (giữ ý tiêu đề gốc, ghi đã sửa gì) rồi kiểm lại một lượt. Bước kiểm là phụ: lỗi mãi → bỏ qua,
    ghi cảnh báo (titi.resilience), vẫn ra câu móc.
 → upload/hooks.json {source_title, clean, translation, literal, check, fix, text, title, calls}.
@@ -40,24 +40,6 @@ def opening(st: Story, max_lines: int) -> str:
         if len(out) >= max_lines:
             break
     return "\n".join(out)
-
-
-def late_secrets(st: Story) -> list[dict]:
-    """Bí mật người nghe chỉ biết SAU hồi 1 — chỉ có ở truyện chạy luồng cũ (adapt/source_map.json). Luồng remake mới không còn
-    bản đồ nguồn → rỗng; khi đó phép kiểm "không lộ kết" so với phần mở đầu và tiêu đề gốc (prompts/hook_check.md)."""
-    smap = read_json(st.p("adapt", "source_map.json"), default={}) or {}
-    loc = read_json(st.p("adapt", "localization.json"), default={}) or {}
-    if not smap.get("secrets") or not loc:
-        return []
-    try:
-        from .adapt.common import ent_keys, vn_ids
-    except ImportError:
-        return []
-    keys = ent_keys(loc)
-    act1 = (smap.get("acts") or [{}])[0].get("to_scene")
-    end = max((s["to"] for s in smap.get("scenes", []) if act1 and s["id"] <= act1), default=0)
-    return [{"id": k["id"], "fact": vn_ids(k["fact"], keys, loc.get("money"))} for k in smap["secrets"]
-            if k.get("listener_learns_line") and int(k["listener_learns_line"]) > end]
 
 
 def source_title(st: Story) -> tuple[str, str]:
@@ -110,25 +92,19 @@ def _clean(text: str) -> str:
     return re.sub(r"\s+", " ", nfc(str(text))).strip(" .\"'“”")
 
 
-def check(ctx, text: str, *, source: str, op: str, loc: str, secrets: list[dict], step: str = "hook.check") -> dict | None:
-    """MỘT lượt: đọc là hiểu + không lộ kết. Lỗi mãi → None (bỏ kiểm, ghi cảnh báo)."""
-    sec_txt = "\n".join(f"{s['id']} · {s['fact']}" for s in secrets) or "(không có)"
-
+def check(ctx, text: str, *, source: str, op: str, loc: str, step: str = "hook.check") -> dict | None:
+    """MỘT lượt: đọc là hiểu. Lỗi mãi → None (bỏ kiểm, ghi cảnh báo)."""
     def run():
-        return ctx.llm(_fill(_prompt("hook_check"), TEXT=text, SOURCE=source, OPENING=op, LOC=loc, SECRETS=sec_txt),
+        return ctx.llm(_fill(_prompt("hook_check"), TEXT=text, SOURCE=source, OPENING=op, LOC=loc),
                        role="judge", step=step, as_json=True,
                        validate=lambda d: "retell" in d or (_ for _ in ()).throw(AssertionError("thiếu retell")))
-    v = resilience.optional(f"{step} (đọc là hiểu + lộ kết)", run)
+    v = resilience.optional(f"{step} (đọc là hiểu)", run)
     if v is None:
         return None
-    sec_ids = {s["id"] for s in secrets}
-    tests = {"doc_la_hieu": bool(v.get("understood")) and bool(v.get("retell_correct")),
-             "khong_lo_ket": not [x for x in v.get("spoiler") or [] if x in sec_ids]}
+    tests = {"doc_la_hieu": bool(v.get("understood")) and bool(v.get("retell_correct"))}
     probs = []
     if not tests["doc_la_hieu"]:
         probs.append(f"người lạ hiểu sai/không hiểu (kể: «{v.get('retell', '')}»; khựng ở: {', '.join(v.get('confusing') or []) or '—'})")
-    if not tests["khong_lo_ket"]:
-        probs.append("lộ điều người nghe chưa biết: " + ", ".join(v.get("spoiler") or []))
     if v.get("fix_hint") and probs:
         probs.append(f"gợi ý: {v['fix_hint']}")
     return {"ok": all(tests.values()), "tests": tests, "problems": probs, "retell": v.get("retell"), "raw": v}
@@ -148,13 +124,12 @@ def propose(cfg: Config, st: Story) -> dict:
     room = int(cfg.channel["title"]["max_chars"]) - len(full_title(cfg, "", label)) - 1
     loc = loc_brief(st)
     op = opening(st, int(H.get("opening_lines", 40)))
-    secrets = late_secrets(st)
     tr = ctx.llm(_fill(_prompt("hook_translate"), CHANNEL=cfg.channel["name"], SOURCE=src, LOC=loc, MAX_CHARS=room),
                  role="write", step="hook.translate", as_json=True,
                  validate=lambda d: str(d.get("text") or "").strip() or (_ for _ in ()).throw(AssertionError("thiếu text")))
     first = text = _clean(tr["text"])
     log(f"  bản dịch:    {text}  ({len(text)}/{room} ký tự)")
-    chk = check(ctx, text, source=src, op=op, loc=loc, secrets=secrets)
+    chk = check(ctx, text, source=src, op=op, loc=loc)
     fix = None
     if chk and not chk["ok"]:
         log("  kiểm trượt: " + "; ".join(chk["problems"]))
@@ -168,11 +143,11 @@ def propose(cfg: Config, st: Story) -> dict:
             fix = {"from": text, "to": _clean(fx["text"]), "changed": fx.get("changed", ""), "because": chk["problems"]}
             text = fix["to"]
             log(f"  sửa câu chữ: «{fix['from']}» → «{text}» — {fix['changed']}")
-            chk2 = check(ctx, text, source=src, op=op, loc=loc, secrets=secrets, step="hook.recheck")
+            chk2 = check(ctx, text, source=src, op=op, loc=loc, step="hook.recheck")
             if chk2:
                 chk = {**chk2, "before_fix": chk}
     if chk is None:
-        resilience.note("bỏ kiểm", "câu móc chưa được kiểm đọc là hiểu / lộ kết (model lỗi mãi) — dùng bản dịch")
+        resilience.note("bỏ kiểm", "câu móc chưa được kiểm đọc là hiểu (model lỗi mãi) — dùng bản dịch")
     elif not chk["ok"]:
         log("  ⚠ vẫn trượt sau một lần sửa câu chữ: " + "; ".join(chk["problems"]))
     if len(text) > room:

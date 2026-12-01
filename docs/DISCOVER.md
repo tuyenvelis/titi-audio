@@ -15,9 +15,7 @@ titi discover used                              # liệt kê sổ truyện đã 
 titi discover unuse BV1xxxxxxxxx                # gỡ truyện khỏi sổ khi ghi nhầm (cả cụm)
 ```
 
-Gọi thẳng module (không qua `titi`):
-`python -m titi.discover run --keywords 婆媳,豪门 [--no-llm] [--vn] [--auto N]`, `python -m titi.discover used`,
-`python -m titi.discover unuse <BV>`.
+Không qua cài đặt `titi`: `python -m titi discover …` (cùng tham số).
 
 ## Nguyên tắc
 - Đơn vị tìm kiếm là **từ khóa → video**. Không lấy kênh làm nguồn tìm, không resolve kênh theo tên ở bất kỳ đâu. Kênh chỉ là
@@ -94,7 +92,7 @@ Gọi thẳng module (không qua `titi`):
 - Mọi ngưỡng ở `config/pipeline.yaml → discover`.
 
 ## Chạy mỗi sáng bằng Windows Task Scheduler
-`discover_daily.bat` chạy `python -m titi.discover run` rồi `titi iq daily`. Log: `data\discover\logs\<ngày>_<giờ>.log`.
+`discover_daily.bat` chạy `python -m titi discover` (thêm tham số nào thì chuyển nguyên cho lệnh này) rồi `titi iq daily`. Log: `data\discover\logs\<ngày>_<giờ>.log`.
 1. Mở **Task Scheduler** → **Create Task…** (không dùng "Basic Task").
 2. Tab **General**: Name `Ti Ti Audio discover`; chọn **Run only when user is logged on** (cần cùng tài khoản đã đăng nhập
    Claude Code và có cookie Bilibili).

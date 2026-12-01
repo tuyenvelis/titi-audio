@@ -5,7 +5,7 @@ import unittest
 from titi import config as C
 from titi.kinship import Family, family_md
 from titi.lint import lint
-from titi.script import parse, render_event
+from titi.script import parse
 
 CFG = C.load()
 
@@ -151,7 +151,6 @@ class ScriptTerms(unittest.TestCase):
         self.assertFalse(sc.errors)
         e = sc.events[0]
         self.assertEqual((e.key, e.emotion, e.listener, e.text), ("Vy", "khóc", "Quang", "Cậu ơi."))
-        self.assertEqual(render_event(e), "[NỮ:Vy|khóc @Quang] Cậu ơi.")
         self.assertEqual(sc.events[1].emotion, "bình_thường")
 
     def test_wrong_terms(self):

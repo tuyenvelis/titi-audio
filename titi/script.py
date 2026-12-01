@@ -70,21 +70,6 @@ class Script:
     def of(self, kind: str) -> list[Event]:
         return [e for e in self.events if e.kind == kind]
 
-    def character_keys(self) -> set[str]:
-        return {e.key for e in self.speech() if e.speaker != "DẪN"}
-
-    def to_text(self) -> str:
-        return "\n".join(render_event(e) for e in self.events) + "\n"
-
-
-def render_event(e: Event) -> str:
-    if e.is_speech:
-        if e.speaker == "DẪN":
-            return f"[DẪN] {e.text}"
-        to = f" @{e.listener}" if e.listener else ""
-        return f"[{e.speaker}:{e.key}|{e.emotion}{to}] {e.text}"
-    return f"[{e.kind}:{e.value}]" if e.kind in NEEDS_VALUE else f"[{e.kind}]"
-
 
 def parse(text: str) -> Script:
     s = Script()
@@ -128,22 +113,3 @@ def parse(text: str) -> Script:
         else:
             s.errors.append(ParseError(n, "Dòng không có tag (mọi lời nói phải mở đầu bằng [DẪN] / [NAM:..] / [NỮ:..])", line))
     return s
-
-
-def beat_blocks(text: str) -> list[tuple[int | None, str]]:
-    """Tách kịch bản theo [BEAT:n] để viết lại từng nhịp. Phần trước BEAT đầu tiên có số None."""
-    blocks: list[tuple[int | None, list[str]]] = [(None, [])]
-    for line in nfc(text).splitlines():
-        m = re.match(r"^\[BEAT:(\d+)\]\s*$", line.strip())
-        if m:
-            blocks.append((int(m[1]), [line]))
-        else:
-            blocks[-1][1].append(line)
-    return [(n, "\n".join(ls)) for n, ls in blocks if n is not None or any(x.strip() for x in ls)]
-
-
-def replace_beats(text: str, new_beats: str) -> str:
-    """Thay các khối [BEAT:n] trong text bằng khối cùng số trong new_beats."""
-    repl = {n: body for n, body in beat_blocks(new_beats) if n is not None}
-    out = [repl.get(n, body) if n is not None else body for n, body in beat_blocks(text)]
-    return "\n".join(out).strip() + "\n"

@@ -5,7 +5,6 @@ import hashlib
 import json
 import os
 import random
-import shutil
 import subprocess
 import sys
 import unicodedata
@@ -68,13 +67,6 @@ def sha1(*parts: Any) -> str:
 
 def seeded(*parts: Any) -> random.Random:
     return random.Random(int(sha1(*parts), 16))
-
-
-def need_bin(name: str) -> str:
-    p = shutil.which(name)
-    if not p:
-        raise TitiError(f"Thiếu chương trình '{name}' trong PATH (cài ffmpeg / node theo README).")
-    return p
 
 
 def run(cmd: list[str], *, cwd: Path | None = None, capture: bool = False, env: dict | None = None, check: bool = True) -> subprocess.CompletedProcess:

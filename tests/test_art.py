@@ -4,6 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
+import cv2
 import numpy as np
 
 from titi.art import plan as PL
@@ -57,7 +58,7 @@ class TestPages(unittest.TestCase):
                     for b in nb:
                         self.assertNotEqual(pg.color[a], pg.color[b], f"{fam}/{s}: vùng {a}–{b}")
                 # kề nhau trên bản đồ hiển thị cũng khác màu
-                rm = pg.region_map(0.86)
+                rm = cv2.resize(pg.filled, (int(round(pg.W * 0.86)), int(round(pg.H * 0.86))), interpolation=cv2.INTER_NEAREST)
                 for x, y in ((rm[:, :-1], rm[:, 1:]), (rm[:-1, :], rm[1:, :])):
                     m = (x != y) & (x > 0) & (y > 0)
                     self.assertFalse((pg.color[x[m]] == pg.color[y[m]]).any(), fam)

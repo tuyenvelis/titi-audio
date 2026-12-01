@@ -94,24 +94,6 @@ def render(cfg: Config, st: Story, *, force: bool = False) -> Path:
     return final
 
 
-def refresh_label(cfg: Config, st: Story) -> bool:
-    """Sau titi seo: nếu ĐÃ dựng hình mà tiêu đề đổi (vd. chủ kênh đổi phương án ở DUYỆT 2) → nhãn sổ đổi → dựng lại video + Shorts.
-    `titi run` chạy seo TRƯỚC visual nên lần dựng đầu đã in đúng tiêu đề — bình thường hàm này không làm gì. Trả True nếu đã dựng lại.
-
-    Không vá riêng dải nhãn: nhãn in lên giấy (nhân vào vân giấy), thân bút dạ đi ngang qua nó khi tô mép trên tranh, tờ giấy lật
-    ở mỗi lần lật trang — vá đúng cần dựng lại các khung đó và vẫn phải mã hoá lại cả video; nên dựng lại cả video (song song theo
-    đoạn thời gian, ~150 khung/s trên máy 20 luồng)."""
-    art = read_json(st.p("visual", "art.json"), default={}) or {}
-    if not art or (art.get("label") or {}).get("title") == story_title(st):
-        return False
-    log(f"Tiêu đề mới → in lại nhãn sổ: {story_title(st)}")
-    render(cfg, st)
-    if st.p("shorts", "shorts.json").exists():
-        from .shorts import cut
-        cut(cfg, st)
-    return True
-
-
 def audio_bitrate(cfg: Config | None = None) -> str:
     """AAC của final.mp4 / Shorts: mặc định 128 kb/s (giọng đọc + nền; YouTube phát lại ~128 kb/s). visual.audio_kbps để đổi."""
     try:

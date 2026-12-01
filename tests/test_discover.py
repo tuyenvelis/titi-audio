@@ -68,7 +68,6 @@ class Heat(unittest.TestCase):
         big = H.engagement({"views": 50000, "favorite": 2500, "like": 5000}, base, 3000)
         self.assertLess(tiny, big)
         self.assertLess(tiny, 2.0)
-        self.assertLess(H.wilson_lower(5, 10), 0.5)
         self.assertEqual(H.confidence(8, 50000, self.S), "thấp")       # < 12 giờ
         self.assertEqual(H.confidence(40, 800, self.S), "thấp")        # < 1.000 view
         self.assertEqual(H.confidence(20, 3000, self.S), "vừa")

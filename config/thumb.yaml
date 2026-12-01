@@ -6,7 +6,6 @@ size: [1280, 720]
 
 # ---- 0. Câu móc = DỊCH TIÊU ĐỀ NGUỒN (titi/hooks.py; prompts/hook_translate.md, hook_check.md, hook_fix.md).
 hooks:
-  fix_rounds: 2                # kiểm trượt → chỉ sửa câu chữ, tối đa chừng này lượt
   opening_lines: 40            # số câu đầu kịch bản đưa cho model kiểm (phần mở đầu đã duyệt)
   source_strip:                # nhãn không phải nội dung trong tiêu đề Bilibili (regex)
     - '【[^】]*】'
@@ -53,7 +52,6 @@ card:
   balance_tol: 0.30             # độ lệch bề ngang giữa dòng dài nhất và ngắn nhất (tỉ lệ) — chọn cách ngắt đều nhất
   ink: "#141B34"                # chữ chính: xanh rất đậm
   accents: {red: "#D7192A"}      # cụm tô màu: đỏ
-  stroke_dark_bg: 3             # viền sáng mỏng khi nền chữ tối (giấy sáng → 0)
   badge: {text: "FULL", fill: "#D7192A", ink: "#FFFFFF", size: 58, angle: -4}
   pill: {text: "Ti Ti Audio · Số {n}", practice_text: "Ti Ti Audio · Bài tập", fill: "#141B34", ink: "#FFFFFF", size: 34}
   logo: assets/brand/logo.png   # không có → đầu linh vật "vui" trong vòng tròn; không có linh vật → bỏ

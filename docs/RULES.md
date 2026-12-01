@@ -75,7 +75,7 @@ Cú pháp tag: `prompts/adapt_translate.md` (bản trung thành) và `prompts/ad
   (docs/THUMB.md). Không sinh ảnh bằng ComfyUI (mẫu B cất ở legacy/titi_thumb_b/).
 
 ## 6. Tiêu đề, mô tả, tag
-- Tiêu đề ≤ 100 ký tự, câu móc = bản dịch Việt hóa của tiêu đề video nguồn, qua kiểm đọc là hiểu + không lộ kết (docs/THUMB.md §2) (từ khóa search intent: full, trọn bộ, đêm khuya, mẹ chồng độc ác,
+- Tiêu đề ≤ 100 ký tự, câu móc = bản dịch Việt hóa của tiêu đề video nguồn, qua kiểm đọc là hiểu (docs/THUMB.md §2) (từ khóa search intent: full, trọn bộ, đêm khuya, mẹ chồng độc ác,
   con dâu phản công, giả nghèo, sủng vợ, gia đấu, thế gia, nghìn tỷ, báo thù, nhân quả), kết thúc bằng `| Ti Ti Audio Số N`;
   viết hoa chữ đầu mỗi từ, không viết hoa toàn bộ. 4 phương án, ≥ 2 kể ngôi thứ nhất xung đột → phản đòn. *(máy)*
 - N là số duy nhất trong `data/registry.json`, không bao giờ dùng lại; Shorts mang cùng số với video gốc.
@@ -95,7 +95,7 @@ Cú pháp tag: `prompts/adapt_translate.md` (bản trung thành) và `prompts/ad
 - Đăng TikTok bản sạch (không watermark chéo nền tảng).
 
 ## 8. Duyệt
-- **DUYỆT 1** (5–10 phút, chỉ khi verdict G2 đạt đúng mã băm script): đọc `remake/report.md` (dòng cần duyệt, tỉ lệ, phủ dòng, lỗi còn lại), bảng Việt hóa `adapt/localization.md`, `family.md`, nghe thử hook. `titi approve` chỉ chạy trong terminal, gõ lại số truyện; agent không tự duyệt.
+- **DUYỆT 1** (5–10 phút, chỉ khi verdict G2 đạt đúng mã băm script): đọc `adapt/report.md` (dòng cần duyệt, tỉ lệ, phủ dòng, lỗi còn lại), bảng Việt hóa `adapt/localization.md`, `family.md`, nghe thử hook. `titi approve` chỉ chạy trong terminal, gõ lại số truyện; agent không tự duyệt.
 - **DUYỆT 2** (10–15 phút): theo `REVIEW.md` — 3 phút đầu, 3 điểm ngẫu nhiên, 2 phút cuối, các câu giọng bị gắn cờ, SFX, chọn tiêu đề/thumbnail, xem Shorts.
 
 ## 9. Đọc số (sau đăng)
@@ -114,17 +114,15 @@ Ngưỡng: giữ ở giây 30 ≥ 70% ổn, ≥ 80% rất tốt. Shorts: xem/lư
 |---|---|---|
 | Chữ "Ti Ti Audio" trôi | Trôi chậm suốt video theo đường cong mượt, ngẫu nhiên nhưng xác định theo id truyện (mỗi video một đường, render lại y hệt), 20–40 px/s, opacity 0,14–0,24, xoay ±3°, scale 0,95–1,05, blend soft-light; 2–3 lần hiện kèm "Số N" vài giây. Né thẻ nhân vật/thẻ mốc thời gian khi thẻ đang hiện; video ngang không xuống dưới y 980 (thanh tua YouTube); Shorts chỉ trong x 60–940, y 250–1440. Cấu hình `visual.watermark`. | qa (safe-zone) |
 | Câu nhắc tên kênh bằng giọng | 1 câu ≤ 5 s giữa video (sau phút 8, gần AD_BREAK đầu), vd "Bạn đang nghe Ti Ti Audio." + câu nhãn cuối truyện | lint |
-| Gói bằng chứng | Khi QA tổng đạt: `stories/<id>/proof/` = bible, kịch bản, timeline, `manifest.json` + `SHA256SUMS.txt` (băm SHA-256 + thời điểm tạo mọi file giọng/ảnh/video); commit git riêng thư mục proof (không commit video/ảnh nặng). Làm lại: `titi proof <id>` | máy |
 
 **Sao lưu** (bằng chứng chỉ có giá trị khi còn file gốc khớp băm):
 - Sau DUYỆT 2 mỗi truyện, chép nguyên thư mục `stories/<id>/` ra **ổ ngoài** và **một nơi cloud** (Google Drive / OneDrive). Ví dụ:
   `robocopy "D:\TI TI AUDIO\titi-audio\stories" "E:\TiTiAudio-backup\stories" /E /XO` (chỉ chép file mới/đổi).
-- Đẩy repo git (có các commit proof) lên một remote riêng tư (GitHub private) để mốc thời gian commit nằm ngoài máy.
 - Giữ cả file dự án gốc: `script.txt`, `voice/lines/*.wav`, `upload/thumbnail_*.png` — reup không có các file này.
 
 **Khi bị reup**:
 - **YouTube**: YouTube Studio → **Bản quyền** (Copyright) → **Yêu cầu gỡ bỏ mới** (New removal request) → dán link video vi phạm,
-  chọn video gốc của kênh, mốc thời gian trùng, cam kết. Đính kèm/nhắc bằng chứng nếu được hỏi (proof/manifest.json, SHA256SUMS).
+  chọn video gốc của kênh, mốc thời gian trùng, cam kết. Đính kèm/nhắc bằng chứng nếu được hỏi (file dự án gốc ở trên).
 - **Copyright Match**: khi kênh vào YPP, YouTube Studio → Bản quyền → tab **Kết quả trùng khớp** tự quét các bản đăng lại video
   dài của kênh; bật và xử lý (liên hệ / yêu cầu gỡ / lưu trữ) từ đó.
 - **TikTok**: báo cáo vi phạm bản quyền qua biểu mẫu Intellectual Property của TikTok (Copyright infringement report), kèm link

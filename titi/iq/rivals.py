@@ -30,8 +30,6 @@ from .titles import best_hours, fmt_window, structure_stats, winning_ngrams
 from .yt import YT, NoKey, QuotaBudget, iso_dur
 
 NICHE = ("đối thủ trực tiếp", "đối thủ gần")
-LIST_NOTE = ("Đối thủ chỉ để báo cáo: nhóm channelId xuất hiện trong video top kết quả tìm kiếm VN của từ khóa đang theo dõi "
-             "(data/iq/rivals_auto.json). Không ghim, không danh sách tên. exclude_channel_ids: channelId (UC…) bỏ khỏi báo cáo.")
 
 
 # ---------------- đường dẫn ----------------

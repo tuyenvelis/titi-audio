@@ -129,14 +129,6 @@ def cmd_approve(cfg, a):
     approve_gate(cfg, st, a.gate, note=a.note or "", force=force)
 
 
-def cmd_proof(cfg, a):
-    from .proof import build
-    st = _story(cfg, a.id)
-    if st.practice:
-        raise TitiError("Truyện bài tập không đóng gói bằng chứng (proof)")
-    build(cfg, st, commit=not a.no_commit)
-
-
 def cmd_voice(cfg, a):
     from .tts import synth
     synth(cfg, _story(cfg, a.id), only_flagged=a.flagged)
@@ -162,7 +154,7 @@ def cmd_seo(cfg, a):
     cần xác nhận ở terminal; các bước đó thành ↻ và `titi run` làm lại (vd. đổi tiêu đề ở DUYỆT 2 → dựng lại video + Shorts)."""
     from .seo import pack, plan
     st = _story(cfg, a.id)
-    plan(cfg, st, choose=a.title)
+    plan(cfg, st)
     st = _story(cfg, a.id)
     if st.done("audio"):
         pack(cfg, st)
@@ -203,7 +195,6 @@ def cmd_qa(cfg, a):
 def cmd_scout(cfg, a):
     """Chấm điểm độ win một hoặc nhiều link Bilibili, xếp hạng."""
     from . import bilibili as B
-    from .util import write_json
     cli = B.Client(cfg)
     rows = []
     for ref in a.links:
@@ -218,30 +209,20 @@ def cmd_scout(cfg, a):
         print("XẾP HẠNG")
         for sc, v, s in sorted(rows, key=lambda r: -r[0]):
             print(f"  {sc:>5}  {s['verdict']:<9} {v.bvid}  {v.title[:50]}")
-    log_path = ROOT / "data" / "scout_log.json"
-    data = read_json(log_path, default={})
-    for _, v, s in rows:
-        data[v.bvid] = {"title": v.title, "owner": v.owner, "score": s["score"], "verdict": s["verdict"], "stat": s["stat"]}
-    write_json(log_path, data)
 
 
 def cmd_go(cfg, a):
-    """Một lệnh: chấm điểm → (đạt) tạo truyện → lấy phụ đề → remake → dừng ở DUYỆT 1."""
+    """Một lệnh: tạo truyện → lấy phụ đề → remake → dừng ở DUYỆT 1 (chọn nguồn là việc của titi discover / titi scout)."""
     from . import bilibili as B
     from .ingest import ingest
     from .util import write_json
     cli = B.Client(cfg)
     ref = B.parse_ref(a.link)
-    v = B.fetch_info(cli, ref)
-    sc = B.score(cfg, v)
-    print(B.report(v, sc))
-    if sc["verdict"] == "BỎ" and not a.force:
-        raise TitiError("Điểm thấp → không làm (thêm --force nếu vẫn muốn)")
-    if sc["verdict"] == "CÂN NHẮC" and not (a.force or a.yes):
-        raise TitiError("Điểm ở mức cân nhắc → thêm --yes để làm tiếp")
+    v = B.fetch_info(cli, ref, with_channel=False)
+    print(f"{v.title}\nhttps://www.bilibili.com/video/{v.bvid} · {v.owner}")
     practice = bool(getattr(a, "practice", False))
     st = Story.create(cfg, a.title or f"bilibili {v.bvid}", practice=practice)
-    write_json(st.p("scout.json"), {"bvid": v.bvid, "title": v.title, "owner": v.owner, **sc})
+    write_json(st.p("scout.json"), {"bvid": v.bvid, "title": v.title, "owner": v.owner})
     if not practice:
         from .project import Registry
         Registry(cfg).set(st.index, source_bvid=v.bvid)   # titi discover bỏ BV đã làm
@@ -269,8 +250,8 @@ def cmd_discover(cfg, a):
     if a.auto:
         for c in res["top"][: a.auto]:
             log(f"── titi go {c['link']} ──")
-            try:   # discover đã chọn theo tiêu chí Bilibili → không chặn lại bằng điểm scout cũ
-                cmd_go(cfg, argparse.Namespace(link=c["link"], title=None, yes=True, force=True, practice=False))
+            try:
+                cmd_go(cfg, argparse.Namespace(link=c["link"], title=None, practice=False))
             except TitiError as e:
                 log(f"  ✘ {c['bvid']}: {e}")
 
@@ -433,10 +414,6 @@ def cmd_sfx(cfg, a):
         files = [Path(f) for x in a.files for f in (sorted(Path(x).glob("*")) if Path(x).is_dir() else [x])]
         n = sfxlib.import_files(cfg, a.code, files, a.source or "")
         log(f"✔ nhập {n} file vào {a.code}")
-    elif a.action == "import-legacy":
-        if not a.code:
-            raise TitiError("dùng: titi sfx import-legacy <thư mục sfx/ của edit-bds>")
-        sfxlib.import_legacy(cfg, Path(a.code))
     elif a.action == "fetch":
         from . import sfxfetch
         codes = [c for c, m in cfg.sfx["codes"].items() if len(sfxlib.files(cfg, c)) < int(m.get("variants", cfg.sfx.get("variants_default", 4)))]             if a.code in (None, "all") else [a.code]
@@ -597,29 +574,28 @@ def cmd_doctor(cfg, a):
 def main(argv=None):
     p = argparse.ArgumentParser(prog="titi", description="Ti Ti Audio — pipeline truyện audio")
     sp = p.add_subparsers(dest="cmd", required=True)
-    s = sp.add_parser("new", help="tạo truyện mới (cấp số Ti Ti Audio; --practice = bài tập, không số)"); s.add_argument("title"); s.add_argument("--source"); s.add_argument("--practice", action="store_true", help="truyện bài tập: không Số N, không ghi registry/sổ chống trùng/proof"); s.set_defaults(fn=cmd_new)
+    s = sp.add_parser("new", help="tạo truyện mới (cấp số Ti Ti Audio; --practice = bài tập, không số)"); s.add_argument("title"); s.add_argument("--source"); s.add_argument("--practice", action="store_true", help="truyện bài tập: không Số N, không ghi registry/sổ chống trùng"); s.set_defaults(fn=cmd_new)
     s = sp.add_parser("scout", help="chấm điểm độ win link Bilibili (nhiều link → xếp hạng)"); s.add_argument("links", nargs="+"); s.set_defaults(fn=cmd_scout)
-    s = sp.add_parser("go", help="chấm điểm → tạo truyện → lấy phụ đề → remake (dừng ở DUYỆT 1)"); s.add_argument("link"); s.add_argument("--title"); s.add_argument("--yes", action="store_true", help="làm cả khi điểm ở mức cân nhắc"); s.add_argument("--force", action="store_true"); s.add_argument("--practice", action="store_true", help="truyện bài tập"); s.set_defaults(fn=cmd_go)
-    s = sp.add_parser("discover", help="săn truyện MỚI ĐĂNG đã nổ trên Bilibili (chỉ dựa vào Bilibili) → data/discover/<ngày_giờ>.md; used | unuse <BV> (docs/DISCOVER.md)"); s.add_argument("action", nargs="?", default="run", choices=["run", "used", "unuse"]); s.add_argument("bv", nargs="?"); s.add_argument("--keywords", help="danh sách từ khóa, phân cách bằng dấu phẩy (mặc định discover.keywords)"); s.add_argument("--window-days", type=int, help="chỉ video đăng trong N ngày (3–5, mặc định discover.window_days)"); s.add_argument("--auto", type=int, default=0, help="chạy titi go cho N truyện điểm cao nhất (dừng ở DUYỆT 1)"); s.add_argument("--no-llm", action="store_true", help="bỏ gắn key/kiểm thể loại/đã kết/chữ ký bằng Claude (ghi 'chưa kiểm')"); s.add_argument("--vn", action="store_true", help="tham khảo bản Việt trên YouTube cho top 5 SAU khi xếp hạng (tốn hạn mức YouTube, không đổi điểm)"); s.add_argument("--no-yt", action="store_true", help=argparse.SUPPRESS); s.set_defaults(fn=cmd_discover)
+    s = sp.add_parser("go", help="tạo truyện → lấy phụ đề → remake (dừng ở DUYỆT 1)"); s.add_argument("link"); s.add_argument("--title"); s.add_argument("--practice", action="store_true", help="truyện bài tập"); s.set_defaults(fn=cmd_go)
+    s = sp.add_parser("discover", help="săn truyện MỚI ĐĂNG đã nổ trên Bilibili (chỉ dựa vào Bilibili) → data/discover/<ngày_giờ>.md; used | unuse <BV> (docs/DISCOVER.md)"); s.add_argument("action", nargs="?", default="run", choices=["run", "used", "unuse"]); s.add_argument("bv", nargs="?"); s.add_argument("--keywords", help="danh sách từ khóa, phân cách bằng dấu phẩy (mặc định discover.keywords)"); s.add_argument("--window-days", type=int, help="chỉ video đăng trong N ngày (3–5, mặc định discover.window_days)"); s.add_argument("--auto", type=int, default=0, help="chạy titi go cho N truyện điểm cao nhất (dừng ở DUYỆT 1)"); s.add_argument("--no-llm", action="store_true", help="bỏ gắn key/kiểm thể loại/đã kết/chữ ký bằng Claude (ghi 'chưa kiểm')"); s.add_argument("--vn", action="store_true", help="tham khảo bản Việt trên YouTube cho top 5 SAU khi xếp hạng (tốn hạn mức YouTube, không đổi điểm)"); s.set_defaults(fn=cmd_discover)
     s = sp.add_parser("ingest", help="lấy truyện gốc từ link Bilibili hoặc file text"); s.add_argument("id"); s.add_argument("source"); s.set_defaults(fn=cmd_ingest)
     s = sp.add_parser("remake", help="chuyển thể (titi/adapt): cổng máy G0 → G2; chạy lại đi tiếp theo mã băm"); s.add_argument("id"); s.add_argument("--upto", choices=["G0", "G2"], default="G2"); s.add_argument("--scope", help="0..1 (vd. 0.68) hoặc ep1/ep2 — chỉ chuyển thể một phần"); s.add_argument("--practice", action="store_true", help="đánh dấu truyện bài tập"); s.set_defaults(fn=cmd_remake)
     s = sp.add_parser("lint", help="kiểm tra kịch bản (không gọi LLM)"); s.add_argument("id"); s.set_defaults(fn=cmd_lint)
     s = sp.add_parser("kinship", help="cây gia phả + bảng xưng hô (bible.family) → family.md"); s.add_argument("id"); s.set_defaults(fn=cmd_kinship)
     s = sp.add_parser("approve", help="duyệt (1: kịch bản + chữ đóng băng, 2: thành phẩm) — chỉ ở terminal, gõ lại số truyện"); s.add_argument("id"); s.add_argument("gate", choices=["1", "2"]); s.add_argument("--note"); s.add_argument("--force", metavar="LÝ_DO", default=None, help="DUYỆT 2: chấp nhận QA kỹ thuật chưa đạt (ghi lý do); không bỏ qua được cổng nội dung"); s.set_defaults(fn=cmd_approve)
-    s = sp.add_parser("proof", help="đóng gói bằng chứng (băm SHA-256) vào stories/<id>/proof và commit riêng"); s.add_argument("id"); s.add_argument("--no-commit", action="store_true"); s.set_defaults(fn=cmd_proof)
     s = sp.add_parser("voice", help="đọc giọng từng câu (VieNeu)"); s.add_argument("id"); s.add_argument("--flagged", action="store_true", help="chỉ đọc lại câu nghi lỗi"); s.set_defaults(fn=cmd_voice)
     s = sp.add_parser("audio", help="dựng timeline + trộn âm"); s.add_argument("id"); s.set_defaults(fn=cmd_audio)
     s = sp.add_parser("visual", help="dựng hình + ghép final.mp4"); s.add_argument("id"); s.set_defaults(fn=cmd_visual)
     s = sp.add_parser("shorts", help="cắt Shorts/TikTok"); s.add_argument("id"); s.set_defaults(fn=cmd_shorts)
-    s = sp.add_parser("seo", help="đóng băng chữ (tiêu đề, từ khóa, mô tả ngắn, chữ thumbnail, nhãn, hashtag → upload/plan.json); có audio thì đóng gói (chương, srt, mốc QC → metadata)"); s.add_argument("id"); s.add_argument("--title", type=int, default=None, help="chọn phương án tiêu đề (0,1,2…); bỏ trống = điểm titi iq cao nhất"); s.set_defaults(fn=cmd_seo)
-    s = sp.add_parser("hook", help="câu móc = dịch tiêu đề video nguồn, Việt hóa theo bảng của truyện; kiểm đọc là hiểu + không lộ kết (dùng cho tiêu đề và thumbnail)"); s.add_argument("id"); s.set_defaults(fn=cmd_hook)
+    s = sp.add_parser("seo", help="đóng băng chữ (tiêu đề, từ khóa, mô tả ngắn, chữ thumbnail, nhãn, hashtag → upload/plan.json); có audio thì đóng gói (chương, srt, mốc QC → metadata)"); s.add_argument("id"); s.set_defaults(fn=cmd_seo)
+    s = sp.add_parser("hook", help="câu móc = dịch tiêu đề video nguồn, Việt hóa theo bảng của truyện; kiểm đọc là hiểu (dùng cho tiêu đề và thumbnail)"); s.add_argument("id"); s.set_defaults(fn=cmd_hook)
     s = sp.add_parser("thumb", help="thumbnail mẫu kênh (giấy trái + câu móc tiêu đề, linh vật phải) → upload/thumbnail.png; kiểm claude -p đọc 320×180 và 168×94"); s.add_argument("id"); s.add_argument("--no-llm", action="store_true", help="cắt cụm theo bảng, không kiểm đọc"); s.set_defaults(fn=cmd_thumb)
     s = sp.add_parser("qa", help="QA tổng + REVIEW.md"); s.add_argument("id"); s.set_defaults(fn=cmd_qa)
     s = sp.add_parser("run", help="chạy tiếp tới điểm duyệt kế tiếp"); s.add_argument("id"); s.add_argument("--no-comfy", action="store_true"); s.add_argument("--skip-check", action="store_true", help="bỏ kiểm tra trước khi chạy"); s.set_defaults(fn=cmd_run)
     s = sp.add_parser("status", help="trạng thái"); s.add_argument("id", nargs="?"); s.set_defaults(fn=cmd_status)
     s = sp.add_parser("tts-calibrate", help="đo âm tiết/phút của giọng dẫn"); s.add_argument("--text"); s.set_defaults(fn=cmd_tts)
     s = sp.add_parser("voices", help="giọng: list (preset VieNeu) | clone --sample <f> --consent <f> (hoặc --ai-generated) | test (đoạn kiểm tra cố định + CER) — docs/VOICE.md"); s.add_argument("action", choices=["list", "clone", "test"]); s.add_argument("--out", help="test: thư mục ghi (mặc định .cache/voice_test)"); s.add_argument("--sample", help="clone: file giọng mẫu"); s.add_argument("--consent", help="clone: file đồng ý của người có giọng (bắt buộc, trừ --ai-generated)"); s.add_argument("--ai-generated", action="store_true", help="clone: mẫu là giọng AI tổng hợp do chủ kênh cung cấp → không cần --consent"); s.add_argument("--owner", help="clone: người đồng ý (ghi manifest + LICENSES)"); s.add_argument("--name", help="clone/test: tên giọng (mặc định narrator)"); s.add_argument("--no-asr", action="store_true", help="clone: không lấy lời tham chiếu bằng Whisper"); s.set_defaults(fn=cmd_voices)
-    s = sp.add_parser("sfx", help="thư viện âm: status | import <mã> <file…> | import-legacy <dir> | fetch <mã|all> | gen <mã> | review <mã> | accept <mã> 1,3 | reject <mã>"); s.add_argument("action", choices=["status", "import", "import-legacy", "fetch", "gen", "review", "accept", "reject"]); s.add_argument("code", nargs="?"); s.add_argument("files", nargs="*"); s.add_argument("--source"); s.add_argument("-n", type=int, default=8, help="fetch: số ứng viên mỗi mã (mặc định 8); gen: số bản sinh (mặc định 4)"); s.set_defaults(fn=cmd_sfx)
+    s = sp.add_parser("sfx", help="thư viện âm: status | import <mã> <file…> | fetch <mã|all> | gen <mã> | review <mã> | accept <mã> 1,3 | reject <mã>"); s.add_argument("action", choices=["status", "import", "fetch", "gen", "review", "accept", "reject"]); s.add_argument("code", nargs="?"); s.add_argument("files", nargs="*"); s.add_argument("--source"); s.add_argument("-n", type=int, default=8, help="fetch: số ứng viên mỗi mã (mặc định 8); gen: số bản sinh (mặc định 4)"); s.set_defaults(fn=cmd_sfx)
     s = sp.add_parser("doctor", help="kiểm tra cài đặt"); s.set_defaults(fn=cmd_doctor)
     s = sp.add_parser("iq", help="SEO kiểu vidIQ: keywords \"<từ khóa>\" | rivals [list] (đối thủ = channelId trong video top, chỉ báo cáo) | track <video|truyện> | audit | daily (docs/IQ.md)")
     s.add_argument("action", choices=["keywords", "rivals", "track", "audit", "daily"]); s.add_argument("args", nargs="*")

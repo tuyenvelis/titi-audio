@@ -11,7 +11,7 @@ for /f %%i in ('powershell -NoProfile -Command "Get-Date -Format yyyy-MM-dd_HHmm
 set PYTHONIOENCODING=utf-8
 rem Claude Code (claude -p) cho buoc gan key / kiem the loai, da ket, chu ky truyen
 set "PATH=%USERPROFILE%\.local\bin;%PATH%"
-".venv\Scripts\python.exe" -m titi.discover run %* > "data\discover\logs\%STAMP%.log" 2>&1
+".venv\Scripts\python.exe" -m titi discover %* > "data\discover\logs\%STAMP%.log" 2>&1
 set RC=%ERRORLEVEL%
 ".venv\Scripts\python.exe" -m titi iq daily > "data\iq\logs\%STAMP:~0,10%.log" 2>&1
 endlocal & exit /b %RC%

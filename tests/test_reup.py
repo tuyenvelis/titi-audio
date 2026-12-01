@@ -92,7 +92,9 @@ class Watermark(unittest.TestCase):
             self.assertLess(sorted(speeds)[len(speeds) // 2], 45)        # trung vị ~20–40 px/s
 
     def test_avoids_cards_while_shown(self):
-        busy = self.WM.busy_from_cards([{"at": 10, "hold": 3.5}, {"at": 60, "hold": 3.5}], [{"at": 30, "hold": 2.8}], self.W, "ngang")
+        card, tcard = (90, 1040, 795, 985), (560, 1360, 100, 265)
+        busy = [{"start": 9.7, "end": 14.1, "box": card}, {"start": 59.7, "end": 64.1, "box": card},
+                {"start": 29.7, "end": 33.5, "box": tcard}]
         tr = self.WM.trajectory(self.W, "ngang", 90, busy, "truyen-3|main|ngang")
         sw, sh = self.W["size"]["ngang"]
         for t, p in self.path(tr, 0.1):
@@ -102,23 +104,6 @@ class Watermark(unittest.TestCase):
                     inside = x0 - sw / 2 < p["x"] < x1 + sw / 2 and y0 - sh / 2 < p["y"] < y1 + sh / 2
                     self.assertFalse(inside, (t, p, b))
 
-    def test_window_slices_continuous(self):
-        tr = self.WM.trajectory(self.W, "ngang", 100, [], "y")
-        w1 = self.WM.for_window(tr, 0, 40.5)
-        w2 = self.WM.for_window(tr, 40.5, 100)
-        self.assertEqual(w1["points"][0]["at"], 0.0)
-        self.assertAlmostEqual(w1["points"][-1]["at"], 40.5, places=2)
-        self.assertAlmostEqual(w1["points"][-1]["x"], w2["points"][0]["x"], places=2)   # liền mạch qua ranh giới cảnh
-        self.assertAlmostEqual(w1["points"][-1]["y"], w2["points"][0]["y"], places=2)
-
-    def test_long_time_card_widens_avoid_box(self):
-        short = self.WM.tcard_box("Ba tháng sau", self.W, "ngang")
-        long = self.WM.tcard_box("Mười lăm năm sau, ở Sài Gòn hoa lệ", self.W, "ngang")
-        self.assertEqual(tuple(short), tuple(self.W["avoid"]["ngang"]["tcard"]))
-        self.assertLess(long[0], short[0])
-        self.assertGreater(long[1], short[1])
-        self.assertAlmostEqual((long[0] + long[1]) / 2, 960, delta=1)       # thẻ căn giữa khung
-
     def test_nums_fit_inside_one_scene(self):
         bounds = [(0, 39.5), (39.5, 63.6), (63.6, 86)]
         got = self.WM.fit_nums([{"at": 37.0, "hold": 4}, {"at": 63.9, "hold": 4}, {"at": 64.5, "hold": 4}], bounds)
@@ -126,38 +111,6 @@ class Watermark(unittest.TestCase):
         for n in got:
             self.assertTrue(any(a + 1.0 - 1e-6 <= n["at"] and n["at"] + n["hold"] <= b - 1.3 + 1e-6 for a, b in bounds), n)
         self.assertEqual(self.WM.fit_nums([{"at": 2, "hold": 4}], [(0, 5)]), [])   # cảnh quá ngắn → không hiện
-
-    def test_pack(self):
-        import copy
-        import hashlib
-        import json
-        import shutil
-        import tempfile
-        from pathlib import Path
-        from titi import proof
-        from titi.project import Story
-        tmp = Path(tempfile.mkdtemp())
-        try:
-            base = C.load()
-            pipe = copy.deepcopy(base.pipeline)
-            pipe["paths"].update({"stories": str(tmp / "stories"), "registry": str(tmp / "r.json")})
-            cfg = C.Config(**{**base.__dict__, "pipeline": pipe})
-            st = Story.create(cfg, "bằng chứng")
-            for name, body in (("bible.json", "{}"), ("script.txt", "[PART:1]\n"), ("timeline.json", "{}")):
-                st.p(name).write_text(body, encoding="utf-8")
-            (st.p("voice", "lines")).mkdir(parents=True)
-            st.p("voice", "lines", "a.wav").write_bytes(b"RIFF1234")
-            st.p("final.mp4").write_bytes(b"\x00\x01video")
-            d = proof.build(cfg, st, commit=True)            # nằm ngoài stories/ của repo → không commit
-            m = json.loads((d / "manifest.json").read_text(encoding="utf-8"))
-            got = {f["path"]: f["sha256"] for f in m["files"]}
-            self.assertEqual(got["final.mp4"], hashlib.sha256(b"\x00\x01video").hexdigest())
-            self.assertIn("voice/lines/a.wav", got)
-            self.assertTrue((d / "script.txt").exists() and (d / "SHA256SUMS.txt").exists())
-            self.assertFalse((d / "final.mp4").exists())       # không chép video nặng vào proof
-            self.assertTrue(all("created" in f for f in m["files"]))
-        finally:
-            shutil.rmtree(tmp, ignore_errors=True)
 
 
 if __name__ == "__main__":

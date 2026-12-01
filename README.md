@@ -44,7 +44,6 @@ Giấy phép model: [`docs/LICENSES.md`](docs/LICENSES.md) · Chỉnh Windows ch
 
 ```powershell
 titi sfx status                                   # mã âm nào thiếu + từ khóa đi tìm
-titi sfx import-legacy D:\edit-bds\sfx            # lấy lại ~25 tiếng dùng được từ thư viện cũ
 titi sfx import door_slam D:\tai-ve\door*.wav --source "Freesound CC0 #12345"
 titi sfx fetch lobby -n 8                         # tự tìm âm CC0 (Openverse/Freesound/Internet Archive) → hàng chờ
 titi sfx gen lobby -n 4                           # hoặc sinh bằng Stable Audio Open (ComfyUI) → hàng chờ
@@ -60,14 +59,15 @@ preset `narrator_fallback` kèm cảnh báo — [`docs/VOICE.md`](docs/VOICE.md)
 
 ```powershell
 titi scout https://www.bilibili.com/video/BV1... https://www.bilibili.com/video/BV1...   # chấm điểm, xếp hạng
-titi go https://www.bilibili.com/video/BV1...   # đạt WIN → tạo truyện → lấy phụ đề → remake → dừng ở DUYỆT 1
+titi go https://www.bilibili.com/video/BV1...   # tạo truyện → lấy phụ đề → remake → dừng ở DUYỆT 1 (không chặn theo điểm)
 titi discover                                   # săn truyện MỚI ĐĂNG đã nổ trên Bilibili (chỉ dựa vào Bilibili) → data/discover/<ngày>_<giờ>.md
 titi discover --auto 1                          # … và làm luôn truyện cao điểm nhất (dừng ở DUYỆT 1); lịch hằng ngày: docs/DISCOVER.md
 titi discover used | unuse BV1...               # sổ truyện đã dùng (ghi ngay khi go/new --source/ingest) / gỡ khi nhầm
 ```
 
 - Điểm 0–100 dựa trên lượt xem so với trung vị 30 video gần nhất của kênh, lượt xem/người theo dõi, tỉ lệ lưu (nghe lại),
-  thích, xu, tốc độ lượt xem/ngày, độ dài. ≥ 60 WIN, 40–60 cân nhắc (`--yes`), < 40 bỏ (`--force`). Ngưỡng ở `pipeline.yaml → bilibili.score`.
+  thích, xu, tốc độ lượt xem/ngày, độ dài. ≥ 60 WIN, 40–60 cân nhắc, < 40 bỏ — chỉ để tham khảo khi `titi scout`; `titi go` không
+  chặn theo điểm. Ngưỡng ở `pipeline.yaml → bilibili.score`.
 - Phụ đề: lấy CC hoặc phụ đề AI của mọi P, gộp theo thứ tự. P nào không có phụ đề thì tải audio P đó và nhận diện bằng Whisper.
 - **Phụ đề AI cần đăng nhập**: mở bilibili.com trên trình duyệt đã đăng nhập → F12 → Application → Cookies → chép chuỗi
   `SESSDATA=...; bili_jct=...; DedeUserID=...` vào file `~/.config/titi/bilibili_cookie.txt`. File này chỉ nằm trên máy bạn.
@@ -86,16 +86,15 @@ titi approve 1 2    # nội dung (verdict G2 của đúng bản script.txt) chư
 
 Bài tập (luyện, không đăng): `titi new "…" --source … --practice` (hoặc `titi go … --practice`, `titi remake N --practice`) →
 truyện `p001-…`, gọi bằng `p1`; không "Số N" (nhãn ghi "Bài tập"), không ghi sổ số, `data/discover/used.json`, sổ chống trùng tranh,
-log iq, proof; `titi run p1` tự duyệt 1/2 nhưng các cổng nội dung/QA vẫn chặn.
+log iq; `titi run p1` tự duyệt 1/2 nhưng các cổng nội dung/QA vẫn chặn.
 
 Đăng: `final.mp4`, `upload/metadata.md` (tiêu đề, mô tả, tag, hashtag, mốc quảng cáo), `upload/thumbnail_*.png`,
 `upload/captions.srt` (tải làm phụ đề, không hiện trên hình), `shorts/*.mp4`.
 
 Làm lại một bước: chạy đúng lệnh bước đó (`titi voice 1 --flagged` chỉ đọc lại câu nghi lỗi; `titi thumb 1` sinh lại
-thumbnail; `titi seo 1 --title 2` đổi tiêu đề — chữ đã đóng băng đổi thì báo bước phải làm lại + phút ước tính, gõ lại số
+thumbnail; đổi tiêu đề = `titi hook 1` rồi `titi seo 1` (tiêu đề luôn là câu móc) — chữ đã đóng băng đổi thì báo bước phải làm lại + phút ước tính, gõ lại số
 truyện để đồng ý). Các bước phía sau tự đánh dấu cần chạy lại (↻ trong `titi status`).
 Đứt giữa chừng: xem `stories/<id>/run.log`, chạy lại `titi run 1`. Hết hạn mức Claude ở remake: `titi remake 1` đi tiếp từ chỗ dừng.
-Bằng chứng chống reup: QA đạt thì tự đóng gói `stories/<id>/proof/` (băm SHA-256) và commit riêng; làm lại `titi proof 1`.
 
 ## Số liệu kênh
 

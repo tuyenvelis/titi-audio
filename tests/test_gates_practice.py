@@ -16,11 +16,7 @@ from titi.util import TitiError
 LABEL = "| Ti Ti Audio Số {n}"
 DRAFT = {
     "summary": "Tái sinh đúng đêm kỷ niệm công ty, Vy đòi lại chiếc đồng hồ và lật ngược cái bẫy đổ tội.",
-    "title_options": [
-        {"type": "x", "keyword": "mẹ chồng độc ác", "title": "Mẹ Chồng Ném Đồng Hồ Giữa Tiệc, Tôi Lật Ngược Ván Cờ {L}"},
-        {"type": "x", "keyword": "tái sinh báo thù", "title": "Tái Sinh Giữa Tiệc 300 Khách, Tôi Đòi Lại Đồng Hồ 2,3 Tỷ Của Sếp {L}"},
-        {"type": "x", "keyword": "báo thù", "title": "Kiếp Trước Gánh Tội Thay Sếp, Kiếp Này Tôi Báo Thù Bằng Giấy Tờ {L}"},
-    ],
+    "keyword": "tái sinh báo thù",
     "thumbnail_text_options": ["ĐỒNG HỒ 2,3 TỶ", "KIẾP NÀY KHÁC RỒI"],
     "hashtags": ["#TruyenBaoThu"],
     "chapters": [{"beat": 1, "label": "Đêm tiệc"}, {"beat": 2, "label": "Cái bẫy"}, {"beat": 3, "label": "Lật ngược"}],
@@ -30,6 +26,7 @@ BIBLE = {"logline": "Tái sinh đúng đêm kỷ niệm công ty, trưởng phò
          "motif_tags": ["tái_sinh", "báo_thù", "phản_đòn_công_sở"],
          "characters": [{"key": "Vy", "name": "Phạm Ngọc Vy", "role": "trưởng phòng"}, {"key": "Minh", "name": "Trịnh Khải Minh", "role": "sếp"}],
          "family": {"persons": [], "parents": [], "marriages": []}}
+HOOK = "Tái Sinh Giữa Tiệc 300 Khách, Tôi Đòi Lại Đồng Hồ 2,3 Tỷ Của Sếp"
 SCRIPT = "[PART:1]\n[BEAT:1]\n[DẪN] Kiếp trước tôi gánh tội thay sếp. Kiếp này tôi tái sinh giữa tiệc ba trăm khách.\n"
 
 
@@ -40,7 +37,6 @@ class Base(unittest.TestCase):
         pipe = copy.deepcopy(base.pipeline)
         pipe["paths"].update({"stories": str(self.tmp / "stories"), "registry": str(self.tmp / "r.json"), "sfx": str(self.tmp / "sfx"),
                               "visual": str(self.tmp / "vis")})
-        pipe["proof"] = {"auto": False, "commit": False}
         ch = copy.deepcopy(base.channel)
         ch["title"]["label_format"] = LABEL
         self.cfg = C.Config(**{**base.__dict__, "pipeline": pipe, "channel": ch})
@@ -52,13 +48,17 @@ class Base(unittest.TestCase):
         from titi.project import Story
         st = Story.create(self.cfg, "thử", practice=practice)
         lab = "| Ti Ti Audio · Bài tập" if practice else LABEL.format(n=st.index)
-        d = json.loads(json.dumps(DRAFT, ensure_ascii=False).replace("{L}", lab))
-        st.p("seo_draft.json").write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")
+        st.p("seo_draft.json").write_text(json.dumps(DRAFT, ensure_ascii=False), encoding="utf-8")
+        self.set_hook(st, HOOK)
         st.p("bible.json").write_text(json.dumps(BIBLE, ensure_ascii=False), encoding="utf-8")
         st.p("script.txt").write_text(SCRIPT, encoding="utf-8")
         st.mark("ingest")
         st.mark("remake")
         return Story(self.cfg, str(st.dir))
+
+    def set_hook(self, st, text):
+        st.p("upload").mkdir(exist_ok=True)
+        st.p("upload", "hooks.json").write_text(json.dumps({"chosen": text}, ensure_ascii=False), encoding="utf-8")
 
     def verdict(self, st, ok=True, stage="G2"):
         st.p("adapt").mkdir(exist_ok=True)
@@ -91,9 +91,6 @@ class TestPractice(Base):
         with mock.patch.object(I, "_record_used") as rec:
             I._used(st, story=st.id, bvid="BV1")
             rec.assert_not_called()
-        from titi.proof import build
-        with self.assertRaises(TitiError):
-            build(self.cfg, st, commit=False)
         from titi.seo import plan
         P = plan(self.cfg, st)
         self.assertFalse((self.tmp / "r.json").exists())
@@ -194,30 +191,31 @@ class TestTextFreeze(Base):
         from titi.project import Story
         from titi.seo import frozen, plan
         st = self.story()
-        P = plan(self.cfg, st)
-        self.assertNotIn("Mẹ Chồng", P["title"])                       # phương án có thực thể truyện không có → loại
-        self.assertTrue(P["options"][0]["entity_errors"])
+        st.p("upload", "hooks.json").unlink()
+        with self.assertRaises(TitiError):
+            plan(self.cfg, Story(self.cfg, str(st.dir)))              # chưa có câu móc → không đóng băng
+        self.set_hook(st, HOOK)
+        P = plan(self.cfg, Story(self.cfg, str(st.dir)))
+        self.assertEqual(P["title"], f"{HOOK} {LABEL.format(n=st.index)}")   # tiêu đề = câu móc + nhãn
         self.assertNotIn("chồng", P["keyword"]["primary"])
         self.assertEqual(frozen(st)["title"], P["title"])
         self.assertIn("script.txt", P["inputs"])
         self.assertFalse(P["title"].startswith("["))   # không còn tiền tố "[Truyện Audio Full]"
         self.assertEqual(P["thumb_texts"][0]["text"], hook_of(P["title"]))   # thumbnail dùng CÙNG câu móc của tiêu đề
-        with self.assertRaises(TitiError):
-            plan(self.cfg, Story(self.cfg, str(st.dir)), choose=0)      # chọn tay phương án sai thực thể → từ chối
         # đã dựng hình rồi đổi tiêu đề → báo bước phải làm lại + phút, cần xác nhận ở terminal
         st = Story(self.cfg, str(st.dir))
         for s in ("voice", "audio", "visual", "shorts"):
             st.state["steps"][s] = {"status": "done"}
         st.save()
-        other = 2 if P["title_choice"] == 1 else 1
+        self.set_hook(st, "Kiếp Trước Gánh Tội Thay Sếp, Kiếp Này Tôi Báo Thù Bằng Giấy Tờ")
         with self.assertRaises(TitiError) as cm:
-            plan(self.cfg, Story(self.cfg, str(st.dir)), choose=other)
+            plan(self.cfg, Story(self.cfg, str(st.dir)))
         self.assertIn("visual", str(cm.exception))
         self.assertIn("phút", str(cm.exception))
         self.assertEqual(frozen(st)["title"], P["title"])               # chưa xác nhận → giữ bản cũ
         with mock.patch("sys.stdin.isatty", return_value=True), mock.patch("sys.stdout.isatty", return_value=True), \
                 mock.patch("builtins.input", return_value=str(st.index)):
-            P2 = plan(self.cfg, Story(self.cfg, str(st.dir)), choose=other)
+            P2 = plan(self.cfg, Story(self.cfg, str(st.dir)))
         st = Story(self.cfg, str(st.dir))
         self.assertNotEqual(P2["title"], P["title"])
         self.assertEqual(st.state["steps"]["visual"]["status"], "stale")

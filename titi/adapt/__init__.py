@@ -14,7 +14,7 @@ import json
 import re
 import time
 
-from ..util import TitiError, log, read_json, read_text, write_json, write_text
+from ..util import TitiError, log, read_text, write_json, write_text
 from . import gates
 from .common import Ctx, acfg, file_sha, text_sha, tpl
 
@@ -212,14 +212,6 @@ def _sev_count(F: list[dict]) -> dict:
     return out
 
 
-def _by_check(F: list[dict]) -> dict:
-    out: dict[str, dict] = {}
-    for f in F:
-        r = out.setdefault(f["check"], {})
-        r[f["severity"]] = r.get(f["severity"], 0) + 1
-    return out
-
-
 # ---------------- facts / seo / báo cáo ----------------
 def content_facts(ctx: Ctx, loc: dict, text: str) -> dict:
     """adapt/content_facts.json — người/quan hệ/motif/địa danh/tiền CÓ trong script (seo.plan + thumbnail chỉ dùng các mục này)."""
@@ -258,8 +250,6 @@ def seo_draft(ctx: Ctx, facts: dict, text: str) -> dict:
     """stories/<id>/seo_draft.json (seo.plan đọc) — một lượt rẻ từ kịch bản cuối + content_facts."""
     from .review import scene_lines
     ch = ctx.cfg.channel
-    from ..seo import title_label
-    label_fmt = title_label(ctx.cfg, ctx.st)   # bài tập: "| Ti Ti Audio · Bài tập" (không "Số")
     beats = []
     for sid, ls in scene_lines(text).items():
         first = next((re.sub(r"^\[[^\]]*\]\s*", "", l) for _, l in ls if l.startswith(("[DẪN]", "[NAM", "[NỮ"))), "")
@@ -268,24 +258,12 @@ def seo_draft(ctx: Ctx, facts: dict, text: str) -> dict:
     for m in re.finditer(r"^\[SHORT_START:(\w+)\]\s*\n(.+)$", text, re.M):
         shorts.append(f"{m[1]} · {re.sub(r'^\[[^\]]*\]\s*', '', m[2])[:90]}")
     d = ctx.llm(tpl("adapt_seo", CHANNEL=ch.get("name", "Ti Ti Audio"), FACTS=json.dumps(facts, ensure_ascii=False)[:6000],
-                    BEATS="\n".join(beats), SHORTS="\n".join(shorts) or "(không có)", LABEL_FORMAT=label_fmt,
-                    TITLE_REFS=_title_refs(ctx, facts)),
+                    BEATS="\n".join(beats), SHORTS="\n".join(shorts) or "(không có)"),
                 role="seo", step="seo", as_json=True,
-                validate=lambda d: (len(d.get("title_options") or []) == 4) or (_ for _ in ()).throw(AssertionError("cần đúng 4 title_options")))
+                validate=lambda d: bool(str(d.get("keyword") or "").strip()) or (_ for _ in ()).throw(AssertionError("thiếu keyword")))
     d["script_sha"] = file_sha(ctx.st.p("script.txt"))
     write_json(ctx.st.p("seo_draft.json"), d)
     return d
-
-
-def _title_refs(ctx: Ctx, facts: dict) -> str:
-    """{{TITLE_REFS}}: tiêu đề vượt trội gần nhất của đối thủ (titi iq rivals) — chỉ tham chiếu cấu trúc."""
-    try:
-        from ..iq.refs import title_refs
-        return title_refs(ctx.cfg, [str(m) for m in facts.get("motifs") or []])
-    except Exception:  # noqa: BLE001
-        return "(chưa có dữ liệu đối thủ)"
-
-
 
 
 def split_review(loc: dict) -> tuple[list[dict], list[dict]]:
@@ -306,7 +284,7 @@ def split_review(loc: dict) -> tuple[list[dict], list[dict]]:
 
 
 def report(ctx: Ctx, v: dict, tr: dict, R: list, orep: dict) -> None:
-    """adapt/report.md (+ remake/report.md, family.md): lượt gọi + giây từng bước, lỗi còn lại theo mức/loại kèm vị trí."""
+    """adapt/report.md (+ family.md): lượt gọi + giây từng bước, lỗi còn lại theo mức/loại kèm vị trí."""
     loc = ctx.read("localization.json")
     from ..kinship import family_md
     from ..textnorm import syllables
@@ -365,8 +343,5 @@ def report(ctx: Ctx, v: dict, tr: dict, R: list, orep: dict) -> None:
     L += ["", "## Gia phả", "", family_md(bible_view(loc))]
     md = "\n".join(L) + "\n"
     write_text(ctx.p("report.md"), md)
-    write_text(ctx.st.p("remake", "report.md"), md)
     write_text(ctx.st.p("family.md"), family_md(bible_view(loc)))
 
-
-_ = (read_json, tpl)

@@ -85,10 +85,6 @@ def xform(pts, dx=0.0, dy=0.0, rot=0.0, sx=1.0, sy=1.0):
     return [(dx + (x * sx) * c - (y * sy) * s, dy + (x * sx) * s + (y * sy) * c) for x, y in pts]
 
 
-def mirror(pts):
-    return [(SIZE - x, y) for x, y in pts]
-
-
 def ellipse_pts(cx, cy, rx, ry, rot=0.0, n=96):
     return xform([(rx * math.cos(2 * math.pi * k / n), ry * math.sin(2 * math.pi * k / n)) for k in range(n)],
                  cx, cy, rot)
@@ -317,14 +313,6 @@ def brow(p, a, b, bend=0.0, w=20):
 
 
 # ---------------------------------------------------------------- miệng
-def mouth_w(p):
-    x, y = NOSE_C
-    p.line([(x, y + 10), (x, y + 26)], OUT, 11)
-    for side in (-1, 1):
-        p.line(bez((x, y + 26), (x + side * 8, y + 52), (x + side * 46, y + 50), (x + side * 52, y + 28), n=24),
-               OUT, 11)
-
-
 def open_mouth(p, shape, tongue=(512, 0, 0, 0)):
     pts = spline(shape, n=12)
     p.poly(pts, MOUTH, w=12)

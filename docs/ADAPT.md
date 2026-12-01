@@ -80,7 +80,6 @@ g2.py (G2 7 loại kiểm mềm, có mặt, biết sớm, thời gian, logic "st
 `legacy/prompts/`: adapt_settle, adapt_dramatize, adapt_judge, adapt_g2_knows/times/soft, adapt_map, adapt_map_global,
 adapt_whospeaks, adapt_fix, adapt_faithful (gộp vào adapt_check), adapt_cliff (gộp vào adapt_open).
 Bỏ luật "giới thiệu nhân vật lần đầu" (`lint.intro_check`, `autofix.fix_intro`, luật 3 cũ của adapt_translate).
-`titi/adapt/ledger.py` chỉ còn bí danh `ent_keys`, `vn_ids` (nay ở `common.py`) cho `titi/hooks.py`.
 
 ## File khác (tương thích)
 - `bible.json` sinh từ bảng Việt hóa (characters + family) → tts, thumb, lint chạy như trước.

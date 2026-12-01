@@ -16,7 +16,7 @@ titi iq rivals list                                  # top đối thủ đang th
 titi iq track <video_id | số truyện> [--video ID]     # 48 giờ đầu sau khi đăng (--video gắn id cho truyện, một lần)
 titi iq audit                                         # kiểm từng video đã đăng của kênh mình
 titi iq daily                                         # keywords theo data/iq/watch.json rồi rivals
-titi seo N [--title i]                                # đóng băng chữ (+ gói đăng khi có audio): bỏ --title thì lấy phương án điểm iq cao nhất
+titi seo N                                           # đóng băng chữ (+ gói đăng khi có audio): tiêu đề = câu móc (titi hook)
 ```
 
 Mỗi lệnh ghi phần kết quả của mình vào `data/iq/YYYY-MM-DD.json`, rồi dựng lại `data/iq/YYYY-MM-DD.md` gồm tóm tắt và gợi ý, từ khóa,
@@ -90,26 +90,24 @@ Phần này chỉ để báo cáo (và cho R3 tham chiếu cấu trúc tiêu đ�
     (SEO nháp một lượt sau G2 — `titi/adapt/__init__.py: seo_draft`).
 
 ### Chấm tiêu đề trong `titi seo`
-- Từ khóa chính và 2–4 từ khóa phụ chọn từ kho iq, lấy các cụm chứa motif (`bible.motif_tags`) hoặc `title_options[].keyword`.
+- Từ khóa chính và 2–4 từ khóa phụ chọn từ kho iq, lấy các cụm chứa motif (`bible.motif_tags`) hoặc `keyword` của SEO nháp.
 - **Chỉ cụm hợp truyện** (`titles.relevant`, không LLM): lõi cụm = từ bỏ dấu trừ từ dừng và từ vỏ ("truyện", "trọn bộ", "full",
   "về"…); lõi phải ghép được từ các CẶP từ liền nhau có trong truyện (bible, `adapt/content_facts.json`, kịch bản, tiêu đề/tóm tắt R3;
   tối đa max(1, lõi/3) từ lẻ) — "mẹ chồng" cần đúng cụm "mẹ chồng", không nhận "mẹ" và "chồng" rời. Cụm quan hệ hôn nhân (mẹ chồng,
   nàng dâu, con rể, ly hôn…) cần gia phả có hôn nhân. Cụm chỉ có từ vỏ không làm từ khóa chính; seed "trọn bộ" không kéo theo mọi
   cụm "… trọn bộ" của kho. Cụm bị bỏ ghi ở metadata.md ("Bỏ (không hợp truyện)"). Ví dụ full10 (truyện công sở, không hôn nhân):
   trước chọn «truyện về mẹ chồng trọn bộ», giờ «tái sinh báo thù».
-- Kiểm cứng ở `seo.plan`: phương án tiêu đề có cụm thực thể ngách (`niche_direct`/`niche_near`: mẹ chồng, hào môn, tổng tài…)
-  mà truyện không có → loại; mọi phương án đều sai → dừng.
   Cụm khớp nhiều motif hơn được ưu tiên.
-- Điểm mỗi phương án (0–100):
+- Tiêu đề = câu móc (`titi hook`, dịch tiêu đề nguồn) + nhãn — không còn nhiều phương án. Điểm tiêu đề (0–100, chỉ để báo cáo):
   - có từ khóa chính: 30 (bỏ luật "45 ký tự đầu", 2026-12-01)
   - có từ search intent (docs/AUDIT-DOI-THU.md mục 6): 15
   - độ dài phần móc 30–72 ký tự: 15
   - khác tiêu đề cũ của kênh (`data/registry.json`) và tiêu đề đối thủ: 20
   - giống cấu trúc tiêu đề vượt trội: 20
   - sai luật `check_title`: −40
-- Nếu không truyền `--title`, chọn phương án điểm cao nhất. Ở DUYỆT 2 vẫn đổi được bằng `--title i`. Dòng đầu mô tả luôn chứa từ khóa
+- Đổi tiêu đề: sửa câu móc (`titi hook N`) rồi `titi seo N`. Dòng đầu mô tả luôn chứa từ khóa
   chính (thiếu thì máy nối thêm "– Từ khóa"). Từ khóa phụ trong tóm tắt **chỉ được kiểm và cảnh báo**, máy không viết lại.
-- Tag = biến thể nhãn số + từ khóa chính/phụ (có dấu và không dấu) + từ khóa phương án + motif. Hashtag vẫn theo `build_hashtags`.
+- Tag = biến thể nhãn số + từ khóa chính/phụ (có dấu và không dấu) + `keyword` SEO nháp + motif. Hashtag vẫn theo `build_hashtags`.
 - Điểm, lý do, từ khóa và giờ đăng đề xuất ghi vào `upload/metadata.md` (mục "SEO (titi iq)") và `metadata.json`.
 
 ### Giờ đăng

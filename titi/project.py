@@ -72,17 +72,6 @@ class Registry:
         self.data["items"].setdefault(str(n), {}).update(kw)
         write_json(self.path, self.data)
 
-    def recent_motifs(self, k: int = 10) -> list[str]:
-        items = sorted(self.data["items"].items(), key=lambda kv: int(kv[0]), reverse=True)[:k]
-        out: list[str] = []
-        for _, v in items:
-            out += v.get("motifs", [])
-        return out
-
-    def previous(self, n: int) -> dict | None:
-        prev = [int(k) for k in self.data["items"] if int(k) < n]
-        return self.data["items"].get(str(max(prev))) if prev else None
-
 
 class Story:
     def __init__(self, cfg: Config, ref: str):

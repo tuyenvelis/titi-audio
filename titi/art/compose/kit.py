@@ -130,10 +130,6 @@ def crescent(x, y, r, cut=0.62, ang=-0.6):
     return np.r_[keep, arc[::-1]]
 
 
-def _perim(p):
-    return float(np.hypot(*np.diff(np.r_[p, p[:1]], axis=0).T).sum())
-
-
 def wave(x0, x1, y, amp, lam, ph=0.0, n=None):
     n = n or max(40, int((x1 - x0) / 4))
     xs = np.linspace(x0, x1, n)

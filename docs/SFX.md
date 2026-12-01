@@ -53,10 +53,8 @@ titi sfx gen lobby -n 4          # → _inbox/lobby/cand_NN.flac, rồi review /
 4. Mỗi mã cần 3–5 biến thể để xoay vòng không lặp.
 
 ## Thư viện cũ (edit-bds)
-`titi sfx import-legacy <đường dẫn sfx/ của edit-bds>` lấy các tiếng dùng được cho truyện theo trường `legacy` trong manifest:
-cửa đóng sầm, gõ cửa, mở cửa/kẽo kẹt, chuông/rung điện thoại, tin nhắn, cúp máy, ly vỡ, đập bàn, sấm, nhịp tim, tiếng ồ,
-sting, boom, giấy, xé giấy, bấm bút, đồng hồ, chuông, đếm tiền, tiếng đám đông. Các tiếng UI/hài (boing, bruh, pop…) không dùng.
-**Đó là gói âm thương mại → giữ repo private, không chia sẻ thư mục `assets/sfx/`.**
+Các tiếng lấy từ gói thương mại edit-bds đã nhập xong (lệnh nhập đã bỏ). **Đó là gói âm thương mại → giữ repo private, không
+chia sẻ thư mục `assets/sfx/`.**
 
 ## Luật dùng (máy áp dụng khi trộn) — chốt 11/2026 theo góp ý chủ kênh
 Góp ý trên bản thử 10 phút: *"nền ồn, vô nghĩa, nhiều tiếng đùng đoàng, quá to; chỉ cần tiếng động cần thiết — mở cửa,

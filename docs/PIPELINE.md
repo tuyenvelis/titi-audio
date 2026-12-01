@@ -2,10 +2,10 @@
 
 | Bước | Lệnh | Đầu vào | Đầu ra (trong `stories/NNN-slug/`) | Module |
 |---|---|---|---|---|
-| scout | `titi scout <link…>` | link Bilibili | điểm độ win, `data/scout_log.json` | `titi/bilibili.py` |
+| scout | `titi scout <link…>` | link Bilibili | in điểm độ win (tham khảo, không ghi file) | `titi/bilibili.py` |
 | ingest | `titi ingest N <link/file>` | link Bilibili hoặc .txt | `source.txt`, `scout.json`, `source_subtitles.json` (+ `source_asr.json`) | `titi/ingest.py`, `titi/bilibili.py` |
 | remake | `titi remake N [--upto G0\|G1\|G2] [--scope 0.68\|ep1] [--practice]` | `source.txt` | `adapt/` (verdict.json, content_facts.json, report.md), `bible.json`, `script.txt`, `seo_draft.json` | `titi/adapt/` (chưa có thì `titi/remake.py`) |
-| seo (đóng băng chữ) | `titi seo N [--title i]` | `seo_draft.json`, bible, `adapt/content_facts.json`, kịch bản | `upload/plan.json` (tiêu đề, từ khóa, mô tả ngắn, chữ thumbnail, nhãn sổ, hashtag, tag + băm đầu vào) | `titi/seo.py` (`plan`) |
+| seo (đóng băng chữ) | `titi seo N` | `seo_draft.json`, bible, `adapt/content_facts.json`, kịch bản | `upload/plan.json` (tiêu đề, từ khóa, mô tả ngắn, chữ thumbnail, nhãn sổ, hashtag, tag + băm đầu vào) | `titi/seo.py` (`plan`) |
 | ✅ 1 | `titi approve N 1` (terminal, gõ lại số) | verdict G2 đạt + chữ đã đóng băng | | |
 | voice | `titi voice N [--flagged]` | `script.txt`, `bible.json`, `config/voices.yaml` | `voice/lines/*.wav`, `voice/lines.json` | `titi/tts.py` |
 | audio | `titi audio N` | voice + thư viện SFX | `timeline.json`, `transcript.json`, `audio/mix.wav`, `audio/mix.json` | `titi/timeline.py`, `titi/mix.py` |
@@ -32,7 +32,7 @@ Kiểm cứng: tiêu đề/từ khóa không được có thực thể truyện 
 
 **Bài tập** (`--practice` ở `titi new|go|remake`, `state.json → practice`): thư mục `p001-…`, gọi `p1`; nhãn/chữ trôi không có
 "Số N" ("Bài tập"); không ghi `data/registry.json`, `data/discover/used.json`, sổ chống trùng tranh thật (ghi bản riêng
-`visual/used_art_practice.json`), log `titi iq track`, proof. `titi run` tự duyệt 1/2 cho bài tập, cổng nội dung/QA vẫn chặn.
+`visual/used_art_practice.json`), log `titi iq track`. `titi run` tự duyệt 1/2 cho bài tập, cổng nội dung/QA vẫn chặn.
 
 `titi approve` chỉ chạy trong terminal tương tác (stdin + stdout là TTY), người duyệt gõ lại số truyện; `--force "lý do"` cũng vậy.
 
@@ -56,7 +56,7 @@ Luồng rút gọn 12/2026 (~50 lượt gọi model / truyện thay vì ~400; sa
   vị trí). Ra `bible.json`, `seo_draft.json`, `adapt/content_facts.json`, `adapt/report.md`, `adapt/calls.jsonl` (lượt + giây),
   `adapt/steps.jsonl` (giờ đồng hồ từng bước). Trần lượt gọi: `config/adapt.yaml → budget.max_calls`.
 - Mọi bước sau (voice → … → qa) từ chối chạy khi `adapt.gates.ok(st, "G2")` sai (verdict chưa đạt hoặc script đã đổi).
-- `--practice`: không cấp Số N, không ghi registry/used.json/motif/tên đã dùng/used_art/usage log/proof; cổng vẫn chặn.
+- `--practice`: không cấp Số N, không ghi registry/used.json/motif/tên đã dùng/used_art/usage log; cổng vẫn chặn.
 
 ## Timeline (quy tắc khoảng nghỉ)
 Sau mỗi câu 0,28 s; đổi người nói +0,22 s; đổi cảnh +0,9 s (ranh giới cảnh nằm giữa khoảng này); SFX có 0,7 s riêng;
@@ -96,4 +96,4 @@ Giọng: VieNeu ~3× thời gian thực (gồm nạp model + Whisper ~20 s). Com
   `x/space/wbi/arc/search` (30 video gần nhất của kênh, cần chữ ký WBI), `x/player/wbi/v2` (danh sách phụ đề từng P, dự phòng `x/player/v2`).
 - Phụ đề AI (`ai-zh`) trả `subtitle_url` rỗng khi chưa đăng nhập → cần cookie. Ưu tiên: zh-cn → zh-hans → ai-zh → zh-hant.
 - Có giãn cách 0,6 s giữa các yêu cầu. Bị chặn tạm thời (mã -352/-412) thì đợi rồi chạy lại, hoặc thêm cookie.
-- `titi go` = scout + new + ingest + remake. `titi new … --source <link>` vẫn dùng được (không chặn theo điểm).
+- `titi go` = new + ingest + remake (không chấm điểm, không chặn; `scout.json` = {bvid, title, owner}). `titi new … --source <link>` cũng vậy.

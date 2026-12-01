@@ -18,7 +18,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-from ..util import read_json, sha1
+from ..util import sha1
 from . import plan as PL
 from . import scene as SC
 from .conf import settings
@@ -27,11 +27,6 @@ from .conf import settings
 def _ease(u: float) -> float:
     u = min(1.0, max(0.0, u))
     return u * u * (3 - 2 * u)
-
-
-def _ease_out(u: float) -> float:
-    u = min(1.0, max(0.0, u))
-    return 1 - (1 - u) ** 3
 
 
 class PageCanvas:
@@ -585,7 +580,3 @@ def probe_duration(p: Path) -> float:
     s = json.loads(r.stdout)["streams"][0]
     num, den = map(int, s["r_frame_rate"].split("/"))
     return int(s["nb_read_packets"]) / (num / den)
-
-
-def load_plan(path) -> dict:
-    return read_json(Path(path))

@@ -2,7 +2,6 @@
 
 - `status`: mã nào thiếu biến thể, kèm từ khóa để đi tìm.
 - `import_files`: chuẩn hóa file mới (lọc trầm, cắt lặng, độ dài, mức âm) vào đúng mã.
-- `import_legacy`: lấy lại tiếng dùng được từ thư viện edit-bds (sfx/catalog.json) theo trường `legacy`.
 - `Picker`: chọn biến thể xoay vòng TẤT ĐỊNH theo truyện (thứ tự trộn theo mã truyện + mã âm), không lặp một file quá
   `rules.sfx_max_repeat_per_story` lần/truyện.
 """
@@ -123,23 +122,6 @@ def import_files(cfg: Config, code: str, srcs: list[Path], source_note: str | li
         log(f"  + {code}/{name} ← {s.name} ({info['duration']}s)")
     write_json(d / "sources.json", cat)
     return k
-
-
-def import_legacy(cfg: Config, legacy_dir: Path) -> int:
-    """legacy_dir = thư mục sfx/ của repo edit-bds (có catalog.json)."""
-    cat = read_json(Path(legacy_dir) / "catalog.json")
-    by_base: dict[str, list[str]] = {}
-    for key, e in cat.items():
-        by_base.setdefault(e.get("base", key), []).append(e["file"])
-    total = 0
-    for code, meta in cfg.sfx["codes"].items():
-        srcs = [Path(legacy_dir) / f for b in meta.get("legacy", []) for f in sorted(by_base.get(b, []))]
-        have = {v.get("from") for v in read_json(code_dir(cfg, code) / "sources.json", default={}).values()}
-        srcs = [s for s in srcs if s.name not in have and s.exists()]
-        if srcs:
-            total += import_files(cfg, code, srcs, "edit-bds (gói Motion Design SFX, thương mại — giữ private)")
-    log(f"✔ nhập {total} file từ thư viện cũ")
-    return total
 
 
 def max_repeat(cfg: Config) -> int:

@@ -2,7 +2,6 @@
 
     titi discover [--keywords 豪门,婆媳] [--window-days 4] [--no-llm] [--vn] [--auto N]
     titi discover used | unuse <BV>
-    (trong lúc titi/cli.py chưa có lệnh: python -m titi.discover run|used|unuse …)
 
 Chỉ dựa vào Bilibili để chọn. Phía Việt Nam không tham gia lọc / chấm / xếp hạng (--vn chỉ thêm cột tham khảo cho top 5,
 chạy SAU khi đã xếp hạng; mặc định tắt, không gọi YouTube API).
@@ -19,9 +18,7 @@ chạy SAU khi đã xếp hạng; mặc định tắt, không gọi YouTube API)
 """
 from __future__ import annotations
 
-import argparse
 import re
-import sys
 import time
 from datetime import datetime
 from pathlib import Path
@@ -786,50 +783,3 @@ def print_summary(res: dict) -> None:
         g = v.get("gate") or {}
         print(f"  {i:>2}. {v['score']:>5}  {v['age_h']:>3.0f}h  {_x(v.get('rel_age')):>6}  {str(g.get('da_ket')):<9} {v['bvid']}  {v['title'][:50]}")
 
-
-def main(argv: list[str] | None = None) -> None:
-    ap = argparse.ArgumentParser(prog="python -m titi.discover")
-    sp = ap.add_subparsers(dest="cmd")
-    r = sp.add_parser("run")
-    r.add_argument("--keywords")
-    r.add_argument("--window-days", type=int)
-    r.add_argument("--no-llm", action="store_true")
-    r.add_argument("--vn", action="store_true")
-    r.add_argument("--auto", type=int, default=0)
-    sp.add_parser("used")
-    u = sp.add_parser("unuse")
-    u.add_argument("bv")
-    a = ap.parse_args(argv)
-    from .config import load
-    if a.cmd == "used":
-        print_used()
-    elif a.cmd == "unuse":
-        print(do_unuse(a.bv))
-    else:
-        cfg = load()
-        kws = [k.strip() for k in (getattr(a, "keywords", None) or "").split(",") if k.strip()] or None
-        res = run(cfg, keywords=kws, use_llm=not getattr(a, "no_llm", False), vn=getattr(a, "vn", False),
-                  window_days=getattr(a, "window_days", None))
-        print_summary(res)
-        auto_go(cfg, res, getattr(a, "auto", 0) or 0)
-
-
-def auto_go(cfg: Config, res: dict, n: int) -> None:
-    """--auto N: titi go cho N truyện điểm Bilibili cao nhất (force: discover đã chọn theo tiêu chí Bilibili), dừng ở DUYỆT 1."""
-    if not n:
-        return
-    from .cli import cmd_go
-    for c in res["top"][:n]:
-        log(f"── titi go {c['link']} ──")
-        try:
-            cmd_go(cfg, argparse.Namespace(link=c["link"], title=None, yes=True, force=True))
-        except TitiError as e:
-            log(f"  ✘ {c['bvid']}: {e}")
-
-
-if __name__ == "__main__":
-    try:
-        main(sys.argv[1:])
-    except TitiError as e:
-        print(f"✘ {e}")
-        sys.exit(1)

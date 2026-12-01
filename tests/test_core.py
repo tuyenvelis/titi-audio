@@ -3,7 +3,7 @@ import unittest
 
 from titi import config as C
 from titi.lint import lint
-from titi.script import parse, replace_beats
+from titi.script import parse
 from titi.seo import check_title, full_title, title_core
 from titi.textnorm import normalize_for_tts, read_int, syllables
 
@@ -53,12 +53,6 @@ class Parser(unittest.TestCase):
     def test_errors(self):
         s = parse("[NỮ] thiếu khóa\n[FOO:1]\nkhông tag\n[NL:SIÊU]")
         self.assertEqual(len(s.errors), 4)
-
-    def test_replace_beats(self):
-        out = replace_beats(SCRIPT, "[BEAT:2]\n[DẪN] Mới.\n")
-        self.assertIn("[DẪN] Mới.", out)
-        self.assertIn("Mẹ ơi", out)
-        self.assertNotIn("Em im đi", out)
 
 
 class Lint(unittest.TestCase):

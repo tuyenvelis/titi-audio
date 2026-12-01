@@ -10,12 +10,12 @@ Commit này là ảnh chụp "WIP: trạng thái trước khi review" — có ph
 
 | # | Bước (lệnh) | Đọc | Ghi | Cổng / chặn |
 |---|---|---|---|---|
-| 0 | `titi discover` / `titi scout <link>` | Bilibili | `data/discover/*.md`, `scout.json` | điểm "độ win"; sổ chống trùng `data/discover/used.json` |
+| 0 | `titi discover` / `titi scout <link>` | Bilibili | `data/discover/*.md` | điểm "độ win" (scout chỉ in); sổ chống trùng `data/discover/used.json` |
 | 1 | `titi new` / `titi go <link>` → `titi ingest` | link Bilibili / file | `stories/<id>/source.txt`, `source_subtitles.json`, `scout.json` | — |
 | 2 | `titi remake` (titi/adapt) **G0** | source | `adapt/source_clean.jsonl`, `source_map.json` (cảnh, sự kiện, bí mật), `localization.json/.md` (bảng Việt hóa) | G0 do code; dòng "cần duyệt" → `titi approve <id> plan` (TTY) |
 | 3 | **G1** dịch trung thành theo cảnh | G0 | `adapt/script_faithful.txt`, `verdict.json` | phủ dòng, tỉ lệ âm tiết, kiểm trung thành, sổ trạng thái; fail → dừng |
 | 4 | **G2** bản nâng + kiểm toàn truyện | G1 | `script.txt`, `bible.json`, `seo_draft.json`, `adapt/content_facts.json`, `adapt/verdict.json` (băm script) | G2 fail → mọi bước sau tự từ chối (`content_gate`) |
-| 5 | `titi hook` | `scout.json` (tiêu đề gốc), bảng Việt hóa, `source_map` (bí mật) | `upload/hooks.json` | câu móc = dịch tiêu đề nguồn; kiểm đọc là hiểu + không lộ kết (phụ) |
+| 5 | `titi hook` | `scout.json` (tiêu đề gốc), bảng Việt hóa | `upload/hooks.json` | câu móc = dịch tiêu đề nguồn; kiểm đọc là hiểu (phụ) |
 | 6 | `titi seo` → seo.plan (đóng băng chữ) | hooks.json, seo_draft | `upload/plan.json` (tiêu đề `{Câu Móc} \| Ti Ti Audio Số N` — đã bỏ tiền tố `[Truyện Audio Full]`, từ khóa, mô tả, nhãn, hashtag) | thực thể lạ trong tiêu đề → loại phương án |
 | 7 | **DUYỆT 1** `titi approve <id> 1` | | state | chỉ terminal, gõ lại số truyện; bài tập: máy tự duyệt (cổng vẫn chặn) |
 | 8 | `titi voice` | script.txt, `config/voices.yaml` (giọng narrator clone duy nhất) | `voice/`, CER Whisper | câu CER cao → đọc lại 3 vòng, còn lại cảnh báo |
@@ -30,7 +30,7 @@ Commit này là ảnh chụp "WIP: trạng thái trước khi review" — có ph
 `--practice` (bài tập): không cấp "Số N", không ghi sổ thật (registry, used.json, sổ tên/motif/tranh), máy tự duyệt nhưng cổng vẫn chặn.
 
 ## 2. Lệnh titi (`titi --help`)
-new · scout · go · discover · ingest · remake · lint · kinship · approve (plan|1|2) · proof · voice · audio · visual · shorts ·
+new · scout · go · discover · ingest · remake · lint · kinship · approve (plan|1|2) · voice · audio · visual · shorts ·
 seo · hook · thumb · qa · run · status · tts-calibrate · voices (list|preview|clone|test) · sfx (status|import|fetch|gen|review|…) ·
 doctor · iq (keywords|rivals|track|audit|daily) · style (bench|genres|pick) · art (gallery|preview).
 Công cụ rời: `python -m titi.brand.mascot` (đo benchmark/thumbnail: legacy/style/), `tools/sfx_listen.py`, `tools/yt/`.
@@ -57,8 +57,7 @@ Công cụ rời: `python -m titi.brand.mascot` (đo benchmark/thumbnail: legacy
 
 ## 5. Lỗi / rủi ro đã biết
 - `titi thumb --help` còn mô tả phương án C (đã bỏ trong code).
-- (Đã kiểm lại) `titi proof` dùng sẵn `git add -f` cho `stories/<id>/proof` nên KHÔNG xung đột với `.gitignore` loại `stories/`;
-  vẫn dùng: QA tự đóng gói bằng chứng chống reup cho truyện thật. Lưu ý: proof là file chữ (băm, kịch bản) — nằm trong repo công khai.
+- `titi proof` đã cất sang `legacy/proof.py` (audit mục 19): QA không còn tự đóng gói/commit bằng chứng.
 - Thư viện SFX/ENV sinh bằng Stable Audio Open (~100 file) được máy tự nhập — file nghe nhanh cả thư viện đã gửi chủ kênh
   (`tools/sfx_listen.py` → `.cache/sfx_listen/`, chờ danh sách loại); `party_wedding_01.wav`
   (gói edit-bds) trượt kiểm "vọt" nhưng vẫn dùng.

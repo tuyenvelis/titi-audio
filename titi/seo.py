@@ -1,6 +1,6 @@
 """Gói đăng, hai bước:
 - seo.plan (ngay sau G2, trước voice) — ĐÓNG BĂNG chữ: tiêu đề, từ khóa, mô tả ngắn, chữ thumbnail, nhãn sổ, hashtag, tag →
-  upload/plan.json (kèm băm đầu vào). Kiểm cứng: thực thể trong tiêu đề/từ khóa phải có trong truyện.
+  upload/plan.json (kèm băm đầu vào). Tiêu đề = câu móc (titi hook); từ khóa phải hợp truyện.
 - seo.pack (sau audio) — chương, phụ đề .srt (tải lên, không đốt vào hình), mốc quảng cáo, mô tả đủ → upload/metadata.{md,json}.
 Mọi thứ ra stories/<id>/upload/."""
 from __future__ import annotations
@@ -159,7 +159,7 @@ def story_corpus_of(st: Story, draft: dict) -> dict:
              " ".join(map(str, b.get("five_lines") or [])), " ".join(map(str, b.get("twenty_lines") or [])),
              json_text(b.get("hook")), *[f"{c.get('name', '')} {c.get('role', '')}" for c in b.get("characters") or []],
              *[f"{x.get('event', '')} {x.get('function', '')}" for x in b.get("beats") or [] if isinstance(x, dict)],
-             draft.get("summary", ""), *[o.get("title", "") for o in draft.get("title_options") or []]]
+             draft.get("summary", "")]
     sp = st.p("script.txt")
     if sp.exists():
         texts.append(re.sub(r"\[[^\]]*\]", " ", sp.read_text(encoding="utf-8")))
@@ -238,20 +238,6 @@ def story_corpus_full(st: Story, draft: dict) -> dict:
     return {"words": base["words"] | extra["words"], "bigrams": base["bigrams"] | extra["bigrams"], "married": married}
 
 
-def entity_problems(cfg: Config, text: str, corpus: dict) -> list[str]:
-    """Kiểm cứng: cụm thực thể ngách (mẹ chồng, hào môn, tổng tài, ly hôn… — iq niche_direct/near) có trong `text` thì truyện phải có."""
-    from .iq.common import contains_phrase, settings as iq_settings
-    from .iq.titles import relevant
-    S = iq_settings(cfg)
-    out = []
-    for ent in list(S.get("niche_direct") or []) + list(S.get("niche_near") or []):
-        if contains_phrase(text, ent):
-            ok, why = relevant(ent, corpus)
-            if not ok:
-                out.append(f"«{ent}»: {why}")
-    return out
-
-
 def title_label(cfg: Config, st: Story) -> str:
     """Nhãn cuối tiêu đề: "| Ti Ti Audio Số N"; truyện bài tập: "| Ti Ti Audio · Bài tập" (không số)."""
     if st.practice:
@@ -260,61 +246,43 @@ def title_label(cfg: Config, st: Story) -> str:
     return cfg.channel["title"]["label_format"].format(n=st.index)
 
 
-def plan(cfg: Config, st: Story, choose: int | None = None) -> dict:
+def plan(cfg: Config, st: Story) -> dict:
     """ĐÓNG BĂNG CHỮ ngay sau G2 (trước voice): tiêu đề, từ khóa, mô tả ngắn, chữ thumbnail, nhãn sổ, hashtag → upload/plan.json.
-    Kiểm cứng: từ khóa chính + tiêu đề không được có thực thể truyện không có (relevant/entity_problems). Chạy lại mà mục đóng băng
-    đổi → báo bước phải làm lại + phút ước tính, cần xác nhận (TTY; bài tập: chỉ log), rồi đánh dấu các bước đó ↻."""
+    Tiêu đề = câu móc đã chọn (titi hook) + nhãn, do code ghép. Từ khóa phải hợp truyện (iq.titles.relevant). Chạy lại mà mục
+    đóng băng đổi → báo bước phải làm lại + phút ước tính, cần xác nhận (TTY; bài tập: chỉ log), rồi đánh dấu các bước đó ↻."""
     st.require("seo_plan")
     draft = read_json(st.p("seo_draft.json"), default={})
     n = st.index
     label = title_label(cfg, st)
-    opts = draft.get("title_options") or []
-    if not opts:
-        raise TitiError("seo_draft.json không có title_options (chạy lại bước remake)")
     from .hooks import chosen as hook_chosen
-    picked = hook_chosen(st)   # câu móc chủ kênh đã chọn (titi hook) → phương án 0, bắt buộc dùng
-    if picked:
-        opts = [{"title": picked, "type": "câu_móc_đã_chọn", "keyword": (opts[0] or {}).get("keyword", "")}] + list(opts)
-        choose = 0
-    opts = [{**o, "title": full_title(cfg, title_core(o["title"]), label)} for o in opts]   # tiền tố + nhãn do code ghép
-    checked = [{"title": o["title"], "type": o.get("type", ""), "keyword": o.get("keyword", ""),
-                "errors": check_title(cfg, o["title"], n, label=label)} for o in opts]
-    motifs = [str(m) for m in (st.bible().get("motif_tags") or [])] if st.p("bible.json").exists() else []
-    cf = read_json(st.p("adapt", "content_facts.json"), default={}) or {}
-    motifs += [str(m) for m in cf.get("motifs") or [] if str(m) not in motifs]
-    corpus = story_corpus_full(st, draft)
-    for c in checked:   # thực thể trong tiêu đề phải có trong truyện
-        c["entity_errors"] = entity_problems(cfg, c["title"], corpus)
-    iq = None
-    try:
-        from .iq import seo_iq
-        iq = seo_iq.analyze(cfg, n, [{**c, "errors": c["errors"] + c["entity_errors"]} for c in checked], motifs, corpus=corpus,
-                            own_titles=None if not st.practice else [])
-    except Exception as e:  # noqa: BLE001 — iq chỉ là phần thêm
-        log(f"  ⚠ titi iq không chấm được tiêu đề: {str(e)[:120]}")
-    ok_idx = [i for i, c in enumerate(checked) if not c["entity_errors"]]
-    if not ok_idx:
-        raise TitiError("Mọi phương án tiêu đề có thực thể truyện không có:\n  " +
-                        "\n  ".join(f"{c['title']}: {'; '.join(c['entity_errors'])}" for c in checked))
-    if choose is None:
-        valid = [i for i in ok_idx if not checked[i]["errors"]] or ok_idx
-        choose = iq["best"] if iq and iq["best"] in valid else valid[0]
-    elif choose >= len(checked) or checked[choose]["entity_errors"]:
-        raise TitiError(f"Phương án tiêu đề {choose} không dùng được: " + "; ".join(checked[choose]["entity_errors"] if choose < len(checked) else ["không có"]))
-    pick = checked[choose]
-    title = pick["title"]
-    if pick["errors"]:  # quá dài → cắt phần câu móc ở ranh giới chữ
+    picked = hook_chosen(st)   # câu móc = dịch tiêu đề nguồn (titi hook) — luôn là tiêu đề
+    if not picked:
+        raise TitiError(f"Chưa có câu móc (upload/hooks.json) — chạy `titi hook {st.ref}`")
+    title = full_title(cfg, title_core(picked), label)   # tiền tố + nhãn do code ghép
+    errors = check_title(cfg, title, n, label=label)
+    if errors:  # quá dài → cắt phần câu móc ở ranh giới chữ
         core = title_core(title)
         room = cfg.channel["title"]["max_chars"] - len(full_title(cfg, "", label)) - 1
         if len(core) > room:
             core = core[:room].rsplit(" ", 1)[0].rstrip(" ,")
         title = full_title(cfg, core, label)
-        pick["errors"] = check_title(cfg, title, n, label=label)
-    keywords = [str(c.get("keyword") or "") for c in checked if c.get("keyword") and not c["entity_errors"]]
+        errors = check_title(cfg, title, n, label=label)
+    motifs = [str(m) for m in (st.bible().get("motif_tags") or [])] if st.p("bible.json").exists() else []
+    cf = read_json(st.p("adapt", "content_facts.json"), default={}) or {}
+    motifs += [str(m) for m in cf.get("motifs") or [] if str(m) not in motifs]
+    corpus = story_corpus_full(st, draft)
     from .iq.titles import relevant
-    keywords = [k for k in keywords if relevant(k, corpus)[0]]
+    draft_kw = str(draft.get("keyword") or "")
+    keywords = [draft_kw] if draft_kw and relevant(draft_kw, corpus)[0] else []
+    iq = None
+    try:
+        from .iq import seo_iq
+        iq = seo_iq.analyze(cfg, n, [{"title": title, "keyword": draft_kw, "errors": errors}], motifs, corpus=corpus,
+                            own_titles=None if not st.practice else [])
+    except Exception as e:  # noqa: BLE001 — iq chỉ là phần thêm
+        log(f"  ⚠ titi iq không chọn được từ khóa: {str(e)[:120]}")
     seo_kw = [k for k in ([iq["primary"]] + iq["secondary"] if iq else []) if k]
-    primary = iq["primary"] if iq and iq["primary"] else (pick.get("keyword", "") if relevant(pick.get("keyword", ""), corpus)[0] else "")
+    primary = iq["primary"] if iq and iq["primary"] else (keywords[0] if keywords else "")
     hashtags = build_hashtags(cfg, draft.get("hashtags") or [], motifs, keywords + seo_kw)
     hook = title_core(title)
     banned = cfg.channel.get("description_banned") or []
@@ -336,10 +304,9 @@ def plan(cfg: Config, st: Story, choose: int | None = None) -> dict:
     from .thumb import hook_of   # chữ thumbnail = CÙNG câu móc của tiêu đề, IN HOA (mẫu kênh, docs/THUMB.md)
     thumb_texts = [{"text": hook_of(title), "warnings": []}]
     from .visual import label_from_title
-    new = {"title": title, "title_errors": pick["errors"], "title_choice": choose, "keyword": {"primary": primary, "secondary": iq["secondary"] if iq else []},
+    new = {"title": title, "title_errors": errors, "keyword": {"primary": primary, "secondary": iq["secondary"] if iq else []},
            "description_line1": line1, "summary": summary, "thumb_texts": thumb_texts, "label": label_from_title(st, title),
            "hashtags": hashtags, "tags": tags, "practice": st.practice,
-           "options": [{k: c[k] for k in ("title", "type", "keyword", "errors", "entity_errors")} for c in checked],
            "inputs": {"script.txt": _sha1(st.p("script.txt")), "bible.json": _sha1(st.p("bible.json")),
                       "seo_draft.json": _sha1(st.p("seo_draft.json")), "content_facts.json": _sha1(st.p("adapt", "content_facts.json"))}}
     if iq:
@@ -400,12 +367,10 @@ def pack(cfg: Config, st: Story) -> dict:
     iq = P.get("iq")
     shorts = read_json(st.p("shorts", "shorts.json"), default=[])
     md = [f"# {title}", "", f"Độ dài: {mmss(tl['duration'])} · Nhãn: {title_label(cfg, st).lstrip('| ')}", "",
-          "## Tiêu đề (đã chọn — đóng băng ở upload/plan.json)", title, "", "### Các phương án"]
-    md += [f"- [{c['type']}] {c['title']}" + (f"  · từ khóa: {c['keyword']}" if c.get("keyword") else "")
-           + (f"  ⚠ {'; '.join(c['errors'] + c.get('entity_errors', []))}" if c["errors"] or c.get("entity_errors") else "") for c in P.get("options", [])]
+          "## Tiêu đề (câu móc — đóng băng ở upload/plan.json)", title]
     if iq:
         from .iq import seo_iq
-        md += [""] + seo_iq.md_section({**iq, "post_windows": iq.get("post_windows", [])}, P.get("title_choice", 0), P.get("description_warnings", []))
+        md += [""] + seo_iq.md_section({**iq, "post_windows": iq.get("post_windows", [])}, 0, P.get("description_warnings", []))
     md += ["", "## Mô tả", "```", desc.strip(), "```", "", "## Tag", ", ".join(P["tags"]), "", "## Hashtag", " ".join(P["hashtags"]), "",
            "## Chữ thumbnail"] + [f"- {t['text']}" + (f"  ⚠ {'; '.join(t['warnings'])}" if t["warnings"] else "") for t in P["thumb_texts"]]
     md += ["", "## Mốc quảng cáo giữa video (dán vào YouTube Studio)", *[f"- {mmss(t)}" for t in tl["ad_breaks"]], "",
@@ -417,7 +382,7 @@ def pack(cfg: Config, st: Story) -> dict:
            "chapters": chs, "thumb_texts": P["thumb_texts"], "ad_breaks": tl["ad_breaks"], "practice": st.practice,
            "inputs": {"timeline.json": _sha1(st.p("timeline.json")), "plan.json": _sha1(up / "plan.json")}}
     if iq:
-        pkg |= {"seo_keywords": P["keyword"], "title_choice": P.get("title_choice", 0), "title_scores": iq.get("scores", []),
+        pkg |= {"seo_keywords": P["keyword"], "title_scores": iq.get("scores", []),
                 "post_windows": iq.get("post_windows", []), "description_warnings": P.get("description_warnings", [])}
     write_json(up / "metadata.json", pkg)
     if not st.practice:
@@ -427,9 +392,9 @@ def pack(cfg: Config, st: Story) -> dict:
     return pkg
 
 
-def build(cfg: Config, st: Story, choose: int | None = None) -> dict:
-    """Tương thích: plan (đóng băng chữ) + pack (khi đã có audio). choose = phương án tiêu đề (None = điểm titi iq cao nhất)."""
-    P = plan(cfg, st, choose)
+def build(cfg: Config, st: Story) -> dict:
+    """Tương thích: plan (đóng băng chữ) + pack (khi đã có audio)."""
+    P = plan(cfg, st)
     if st.done("audio"):
         return pack(cfg, st)
     return P

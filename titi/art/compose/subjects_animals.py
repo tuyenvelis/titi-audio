@@ -103,10 +103,6 @@ def sleeping_cat(P, rng, v):
 
 
 # ------------------------------------------------------------------ tiện ích chung
-def _mirror(pts):
-    return [(-x, y) for x, y in pts]
-
-
 def _branch(P, x0, y0, x1, y1, bend=-6, w=10, leaves=2, g="branch"):
     path = G.bezier((x0, y0), ((x0 + x1) / 2, (y0 + y1) / 2 + bend), (x1, y1), 30)
     P.add(G.thick(path, w, w * 0.8), g, WOOD)

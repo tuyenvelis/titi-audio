@@ -207,9 +207,6 @@ def money_values(text: str) -> set[int]:
     return {v for l in text.splitlines() for _, v in find_amounts(_speech_only(l))}
 
 
-LINT_RULES_G1 = {"cú_pháp", "mã_cảnh", "mã_env", "mã_sfx", "nhân_vật", "cảm_xúc", "sfx_nghĩa", "gia_phả", "xưng_hô", "danh_xưng"}
-
-
 def lint_issues(cfg, text: str, bible: dict, rules: set[str] | None = None, line_range: tuple[int, int] | None = None,
                 index: int | None = None) -> list[dict]:
     """Lint cũ (tag, mã, gia phả, xưng hô, SFX…) → phát hiện; chỉ lỗi (error) mới chặn."""
@@ -227,5 +224,3 @@ def lint_issues(cfg, text: str, bible: dict, rules: set[str] | None = None, line
     return out
 
 
-def numbered(text: str, start: int = 1) -> list[tuple[int, str]]:
-    return [(i, l) for i, l in enumerate(text.splitlines(), start) if l.strip().startswith(("[DẪN]", "[NAM", "[NỮ"))]

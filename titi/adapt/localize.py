@@ -266,10 +266,9 @@ def build(ctx: Ctx, al: dict, smap: dict, sents: list[dict], d: dict, pairs: Cou
         while key in keys:
             key = sur + "_" + key
         keys.add(key)
-        voice = f"{'NAM' if g == 'nam' else 'NỮ'}_{'trẻ' if age < 35 else 'trung_niên' if age < 55 else 'già'}"
         row = {"entity": e["id"], "key": key, "name": full, "surname": sur, "given": given, "gender": g, "gender_src": e["gender"],
                "age": age, "role_vn": p.get("role_vn") or "", "role_short": nfc(str(p.get("role_short") or "")).strip(),
-               "appearance": p.get("appearance") or "", "voice": voice, "src": e["canon"], "variants": e["variants"],
+               "appearance": p.get("appearance") or "", "src": e["canon"], "variants": e["variants"],
                "narrator": e["id"] == nid}
         P.append(row)
         if e["gender"] in ("nam", "nữ") and g != e["gender"]:
@@ -443,14 +442,6 @@ def address_problems(address: list[dict]) -> list[str]:
     return out
 
 
-def _pref(opts: list[str], kinds: list[str], call: bool) -> str:
-    if not opts:
-        return ""
-    if not call and "tôi" in opts and len(opts) > 1 and not set(kinds) & {"đối_đầu", "lạ"}:
-        return next(x for x in opts if x != "tôi")
-    return opts[0]
-
-
 def estimate(ctx: Ctx, sents: list[dict]) -> dict:
     han = sum(han_count(s["zh"]) for s in sents)
     L = acfg()["localize"]
@@ -487,7 +478,7 @@ def episodes(smap: dict, est: dict) -> list[dict]:
 def bible_view(loc: dict) -> dict:
     """bible.json dạng cũ (cho tts/thumb/lint): characters + family. Không có beats/parts (remake mới không dùng)."""
     chars = [{"key": p["key"], "name": p["name"], "age": p["age"], "gender": p["gender"], "role": p["role_vn"],
-              "role_short": p["role_short"], "appearance": p["appearance"], "voice": p["voice"],
+              "role_short": p["role_short"], "appearance": p["appearance"],
               "archetype": ""} for p in loc["persons"]]
     return {"source": "adapt", "logline": loc.get("logline", ""), "motif_tags": loc.get("motifs", []), "characters": chars,
             "family": loc["family"]}
@@ -506,10 +497,10 @@ def table_md(loc: dict) -> str:
     L = [f"# Bảng Việt hóa\n", f"- Vùng: {loc['region']} · thành phố: {loc['setting_city']} · ngôi kể: {loc['pov']} · "
          f"giọng dẫn: {loc['narrator']['gender']}", f"- Ước độ dài: {loc['estimate']['minutes']} phút "
          f"({loc['estimate']['han']} ký tự Hán → ~{loc['estimate']['syllables']} âm tiết)", "", "## Nhân vật", "",
-         "| Gốc | Việt | key | giới | tuổi | vai | giọng |", "|---|---|---|---|---|---|---|"]
+         "| Gốc | Việt | key | giới | tuổi | vai |", "|---|---|---|---|---|---|"]
     for p in loc["persons"]:
         g = p["gender"] + ("" if p["gender"] == p["gender_src"] or p["gender_src"] == "?" else f" (gốc {p['gender_src']})")
-        L.append(f"| {p['src']} ({'/'.join(p['variants'][1:4])}) | {p['name']} | {p['key']} | {g} | {p['age']} | {p['role_vn']} | {p['voice']} |")
+        L.append(f"| {p['src']} ({'/'.join(p['variants'][1:4])}) | {p['name']} | {p['key']} | {g} | {p['age']} | {p['role_vn']} |")
     L += ["", "## Công ty / địa danh", ""]
     L += [f"- {c['src']} → {c['vn']}" for c in loc["companies"]] + [f"- {p['src']} → {p['vn']}" for p in loc["places"]]
     L += ["", "## Xưng hô (một cặp một cách)", ""]

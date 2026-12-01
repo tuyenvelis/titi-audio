@@ -42,10 +42,6 @@ def register(name: str, builder: Callable, *, weight: float = 1.0, kind: str = "
     return builder
 
 
-def unregister(name: str) -> None:
-    _REG.pop(name, None)
-
-
 def _load() -> None:
     global _LOADED
     if _LOADED:

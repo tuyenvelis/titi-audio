@@ -3,7 +3,6 @@
 paths:
   stories: stories            # mỗi truyện một thư mục stories/<NNN-slug>/
   sfx: assets/sfx             # thư viện SFX (KHÔNG commit nếu là gói thương mại; xem docs/SFX.md)
-  visual: assets/visual       # tài sản hình (hướng ảnh theo SHOT cũ đã bỏ; bộ dựng tranh tô màu sẽ dùng)
   voices: assets/voices       # file giọng mẫu để clone
   cache: .cache               # cache chuyển đổi âm thanh, render cảnh
   hf_home: .cache/huggingface # model VieNeu/Whisper (HF_HOME) — để trong repo, không tải vào ổ C:
@@ -26,16 +25,6 @@ llm:
   temperature: 0.8            # anthropic / openai_compat
   base_url: http://127.0.0.1:8000/v1   # openai_compat: LLM chạy trên máy (vLLM, Ollama, LM Studio)
   api_key_env: ANTHROPIC_API_KEY       # anthropic / openai_compat: tên biến môi trường chứa key
-
-remake:
-  target_minutes: 40
-  max_fix_rounds: 3            # vòng sửa: QA + MỌI lỗi chặn của lint; hết vòng còn lỗi chặn → dừng ở DUYỆT 1
-  part_rewrite: true          # R2: phần lệch ngân sách âm tiết > ±15% → viết lại 1 lần kèm số đo
-  beat_fix_attempts: 2        # vòng sửa: mỗi nhịp còn lỗi chặn được gọi LLM tối đa chừng này lần / vòng (kèm lỗi mới nhất)
-  duration_soft: 0.5          # vòng sửa: ngoài ±(0,5 × rules.duration_tolerance) bản viết lại không được kéo thời lượng lệch thêm
-  logic_audit: true           # vòng kiểm logic riêng (prompts/r3_logic.md): bible trước R2 + kịch bản mỗi vòng sửa; lỗi high chặn DUYỆT 1
-  bible_fix_rounds: 2         # sửa bible trước R2 (lỗi máy + lỗi logic), tối đa chừng này lần
-  qa_blocking_checks: [causality, characters]   # R3 pass=false + lỗi high ở các mục này = chặn DUYỆT 1
 
 bilibili:
   cookie_file: ~/.config/titi/bilibili_cookie.txt   # chuỗi cookie trình duyệt (cần SESSDATA để lấy phụ đề AI). KHÔNG commit.
@@ -255,10 +244,6 @@ discover:                     # titi discover (titi/discover.py, docs/DISCOVER.m
   bonus_young: [[24, 6], [48, 3]]   # tuổi < 24h +6, < 48h +3
   report_top: 10
   vn_top: 5                   # --vn (mặc định tắt): cột tham khảo cho top 5, không ảnh hưởng lọc/điểm/thứ tự
-
-proof:                        # gói bằng chứng chống reup (titi/proof.py)
-  auto: true                  # tạo khi QA tổng đạt
-  commit: true                # commit git riêng stories/<id>/proof (chỉ file chữ)
 
 qa:
   safe_zone: true             # titi qa soát chữ trôi/thẻ theo thời gian từ visual/art.json (không cần trình duyệt)

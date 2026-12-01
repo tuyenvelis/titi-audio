@@ -55,5 +55,5 @@ def md_section(iq: dict, chosen: int, desc_warn: list[str]) -> list[str]:
     for s in iq["scores"]:
         mark = " ← chọn" if s["i"] == chosen else (" (điểm cao nhất)" if s["i"] == iq["best"] else "")
         L.append(f"| {s['i']}{mark} | {s['score']} | {s['title'].replace('|', '/')} | {'; '.join(s['reasons']).replace('|', '/')} |")
-    L += ["", f"Đổi phương án ở DUYỆT 2: `titi seo <số truyện> --title <#>`.", ""]
+    L += ["", "Đổi tiêu đề: sửa câu móc (`titi hook <số truyện>`) rồi `titi seo <số truyện>`.", ""]
     return L

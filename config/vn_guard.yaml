@@ -29,9 +29,6 @@ child_age_max: 15            # nhân vật (hoặc biến thể) tuổi ≤ ch�
 
 # Danh xưng đứng trước tên (vd "bà_Hồng" → tên "Hồng"): lint/autofix nhận tên nhân vật trong bible.
 honorifics: [ông, bà, anh, chị, cô, cậu, chú, bác, dì, mợ, thím, em, bé, con]
-# SHOT có nhân vật mà còn tả thêm một người CỤ THỂ không gắn (vd "đôi vợ chồng nông dân", "ba nuôi") → CẢNH BÁO: nếu là nhân vật,
-# thêm vào bible (kèm appearance) và gắn vào cột nhân vật.
-extra_people_warn: [vợ chồng, ba nuôi, mẹ nuôi, bố nuôi, cha nuôi, cha mẹ, bố mẹ, em trai, em gái, anh trai, chị gái, ông nội, bà nội, ông ngoại, bà ngoại, cậu ruột, dì ruột]
 
 # Tên nhân vật trùng chữ đầu một từ ghép thường gặp (ở đầu câu được viết hoa): "Bảo vệ", "Hạnh phúc"… → không tính là nhắc tên
 # (lint giới thiệu nhân vật / xưng hô). So khớp chữ thường.

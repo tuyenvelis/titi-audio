@@ -587,19 +587,6 @@ class Family:
         return [k for k, p in self.persons.items() if p["given"] == name or p["given"].split()[0] == name or k == name
                 or name in [w for w in k.replace("_", " ").split() if w[:1].isupper()]]
 
-    def by_term_thu(self, x: str, base: str, thu: str) -> list[str]:
-        """Những người X gọi là <base> và có thứ <thu>."""
-        out = []
-        for k, p in self.persons.items():
-            if p["thu"] == thu:
-                r = self.relation(x, k)
-                if r and r.address == base:
-                    out.append(k)
-        return out
-
-    def all_with_thu(self, thu: str) -> list[str]:
-        return [k for k, p in self.persons.items() if p["thu"] == thu]
-
     # ---------- bảng ----------
     def table(self, keys: list[str] | None = None) -> list[dict]:
         ks = [self.key(k) for k in (keys or list(self.persons))]
@@ -613,14 +600,6 @@ class Family:
                     rows.append({"x": x, "y": y, "label": r.label, "x_calls_y": r.address, "x_self": r.self_term,
                                  "y_calls_x": back.address if back else "", "side": r.side})
         return rows
-
-    def table_text(self, keys: list[str] | None = None) -> str:
-        rows = self.table(keys)
-        if not rows:
-            return "(không có quan hệ họ hàng giữa các nhân vật)"
-        return "\n".join(f"- {r['x']} → {r['y']}: {r['y']} là {r['label']} của {r['x']}"
-                         f"{' (' + r['side'] + ')' if r['side'] and r['side'] != 'ruột' else ''}; "
-                         f"{r['x']} gọi \"{r['x_calls_y']}\", xưng \"{r['x_self']}\"" for r in rows)
 
     def ascii_tree(self) -> str:
         P = self.persons

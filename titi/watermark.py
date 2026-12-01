@@ -5,7 +5,7 @@
 - Né nội dung: khi thẻ nhân vật / thẻ mốc thời gian đang hiện, đoạn đường đi không cắt vùng của thẻ (nới thêm margin + nửa cỡ chữ).
 - Video ngang: không xuống dưới y 980 (thanh tua YouTube); Shorts 9:16: chỉ trong x 60–940, y 250–1440.
 - 2–3 lần mỗi video hiện kèm "Số N" vài giây.
-Mốc là giây TUYỆT ĐỐI trên video; `for_window` cắt ra đoạn của từng cảnh (đổi sang giây tương đối, nội suy điểm biên đúng easing).
+Mốc là giây TUYỆT ĐỐI trên video.
 """
 from __future__ import annotations
 
@@ -19,20 +19,12 @@ DEFAULT = {
     "scale": [0.95, 1.05], "blend": "soft-light", "font_px": 46, "num_times": [2, 3], "num_hold_s": 4.0, "margin": 28,
     "size": {"ngang": [330, 120], "doc": [300, 115]},          # khung bao chữ (kể cả dòng "Số N") — để né
     "safe": {"ngang": [70, 1850, 70, 980], "doc": [60, 940, 250, 1440]},   # x0, x1, y0, y1 cho TÂM chữ được nới theo size
-    # vùng thẻ (x0, x1, y0, y1) theo layout render/templates/scene.html, đo bằng render/qa/frames.cjs (kể cả đoạn trượt vào):
-    #   ngang: .card x 96–~730 (tên dài tới ~1000) y 812–970; .tcard span y 120–241 (+18 lúc trượt), giữa x 960;
-    #   dọc:   .card x 30–~700 y 300–458; .tcard span y 420–541, giữa x 540.
-    "avoid": {
-        "ngang": {"card": [90, 1040, 795, 985], "tcard": [560, 1360, 100, 265]},
-        "doc": {"card": [20, 820, 285, 470], "tcard": [80, 1000, 405, 565]},
-    },
-    "tcard_char_px": 38,   # bề ngang ước lượng mỗi ký tự của thẻ mốc thời gian (Playfair 64px) — nới vùng né cho chữ dài
 }
 
 
 def settings(cfg: Config) -> dict:
     d = {**DEFAULT, **((cfg.pipeline.get("visual") or {}).get("watermark") or {})}
-    for k in ("size", "safe", "avoid"):
+    for k in ("size", "safe"):
         d[k] = {**DEFAULT[k], **(d.get(k) or {})}
     return d
 
@@ -136,31 +128,3 @@ def fit_nums(nums: list[dict], bounds: list[tuple], lead: float = 1.0, tail: flo
         if best is not None and all(abs(best - o["at"]) > h + 2 for o in out):
             out.append({"at": round(best, 2), "hold": h})
     return out
-
-
-def for_window(traj: dict, a: float, b: float) -> dict:
-    """Cắt quỹ đạo cho đoạn [a, b) (giây tuyệt đối) → mốc tương đối 0..(b-a); điểm biên nội suy đúng easing."""
-    pts = traj["points"]
-    inner = [p for p in pts if a < p["at"] < b]
-    seq = [position(pts, a)] + inner + [position(pts, b)]
-    out = [{**p, "at": round(p["at"] - a, 3)} for p in seq]
-    out[0]["at"] = 0.0
-    nums = [{"at": round(n["at"] - a, 3), "hold": n["hold"]} for n in traj["nums"] if a <= n["at"] < b - 0.5]
-    return {"points": out, "nums": nums}
-
-
-def busy_from_cards(cards: list[dict], texts: list[dict], W: dict, fmt: str, offset: float = 0.0) -> list[dict]:
-    """Thẻ của một cảnh (giây tương đối) → vùng bận (giây tuyệt đối)."""
-    av = W["avoid"][fmt]
-    out = [{"start": offset + c["at"] - 0.3, "end": offset + c["at"] + c.get("hold", 3.5) + 0.6, "box": tuple(av["card"])} for c in cards]
-    out += [{"start": offset + x["at"] - 0.3, "end": offset + x["at"] + x.get("hold", 2.8) + 0.7, "box": tcard_box(x.get("text", ""), W, fmt)}
-            for x in texts]
-    return out
-
-
-def tcard_box(text: str, W: dict, fmt: str) -> tuple:
-    """Vùng thẻ mốc thời gian: mặc định theo config, nới ngang theo độ dài chữ (thẻ căn giữa khung)."""
-    x0, x1, y0, y1 = W["avoid"][fmt]["tcard"]
-    cx = (x0 + x1) / 2
-    half = max((x1 - x0) / 2, len(text) * W.get("tcard_char_px", 38) / 2 + 60)
-    return (max(0.0, cx - half), cx + half, y0, y1)

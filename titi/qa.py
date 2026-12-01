@@ -120,9 +120,6 @@ def run_qa(cfg: Config, st: Story) -> dict:
     st.save()
     log(f"QA kỹ thuật: {'ĐẠT' if res['pass'] else 'CHƯA ĐẠT'} · {len(res['errors'])} lỗi · {len(res['warnings'])} cảnh báo · "
         f"{res['content']['line']} → REVIEW.md")
-    if res["pass"] and cs["ok"] and not st.practice and cfg.pipeline.get("proof", {}).get("auto", True):
-        from .proof import build as build_proof
-        build_proof(cfg, st, commit=bool(cfg.pipeline.get("proof", {}).get("commit", True)))
     return res
 
 

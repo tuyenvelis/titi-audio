@@ -179,10 +179,6 @@ def nice_round(v: float, sig: int = 2) -> int:
     return int(round(v / q) * q)
 
 
-def write_md(p: Path, s: str) -> None:
-    write_text(p, s)
-
-
 def clip(s: str, n: int) -> str:
     s = str(s or "")
     return s if len(s) <= n else s[: n - 1] + "…"
@@ -241,18 +237,6 @@ def ent_keys(loc: dict) -> dict[str, str]:
     for o in loc.get("orgs") or []:
         out.setdefault(o["entity"], o["vn"])
     return out
-
-
-def vn_ids(text: str, keys: dict[str, str], money: list[dict] | None = None) -> str:
-    """Mô tả có id thực thể / số tiền Trung → tiếng Việt thuần: E3 → key; "500万" → số Việt trong bảng; bỏ chữ Hán còn sót."""
-    s = re.sub(r"\bE\d+\b", lambda m: keys.get(m.group(0), m.group(0)), str(text or ""))
-    by = {int(m["cny"]): m["words"] for m in money or []}
-
-    def num(m):
-        v = zh_amount(m.group(0))
-        return by.get(int(v), "") if v else ""
-    s = re.sub(r"\d+(?:\.\d+)?\s*(?:万|亿|千|元|块)+(?:元)?", num, s)
-    return re.sub(r"\s{2,}", " ", re.sub(r"[㐀-鿿]+", "", s)).strip()
 
 
 SPEECH = ("[DẪN]", "[NAM", "[NỮ")

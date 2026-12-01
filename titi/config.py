@@ -34,10 +34,6 @@ class Config:
     def sfx_root(self) -> Path:
         return self.path("sfx")
 
-    @property
-    def visual_root(self) -> Path:
-        return self.path("visual")
-
     # ---- tra cứu ----
     @property
     def fx_codes(self) -> list[str]:

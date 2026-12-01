@@ -274,15 +274,6 @@ class Page:
         self.rgb = rgbs
 
     # ---------------- tiện ích ----------------
-    def region_map(self, scale: float) -> np.ndarray:
-        """Bản đồ vùng ở độ phân giải hiển thị (scale px/đơn vị)."""
-        w, h = int(round(self.W * scale)), int(round(self.H * scale))
-        return cv2.resize(self.filled, (w, h), interpolation=cv2.INTER_NEAREST)
-
-    def line_alpha(self, scale: float) -> np.ndarray:
-        w, h = int(round(self.W * scale)), int(round(self.H * scale))
-        return cv2.resize(self.alpha, (w, h), interpolation=cv2.INTER_AREA)
-
     def fingerprint(self) -> str:
         return self.family + ":" + hashlib.sha1(json.dumps(self.params, sort_keys=True, default=str).encode()).hexdigest()[:16]
 

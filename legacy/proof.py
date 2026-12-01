@@ -1,4 +1,7 @@
-"""Gói bằng chứng chống reup: stories/<id>/proof/ — bản thảo + băm SHA-256 mọi file giọng/ảnh/video kèm thời điểm tạo.
+"""ĐÃ CẤT (audit mục 19, 12/2026): không còn trong luồng (QA không gọi, không có lệnh `titi proof`). Bản chụp lúc cất —
+muốn dùng lại thì chép về titi/ và thêm lệnh. Test cũ: legacy/test_proof.py.
+
+Gói bằng chứng chống reup: stories/<id>/proof/ — bản thảo + băm SHA-256 mọi file giọng/ảnh/video kèm thời điểm tạo.
 
 Tạo tự động khi QA tổng đạt (titi qa) hoặc `titi proof <id>`. Thư mục proof (chỉ file chữ, nhẹ) được commit git riêng để có mốc
 thời gian độc lập; video/ảnh nặng KHÔNG commit — giữ ở stories/ và sao lưu ra ổ ngoài/cloud (docs/RULES.md).
