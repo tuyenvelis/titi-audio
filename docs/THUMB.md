@@ -2,7 +2,7 @@
 
 Code: `titi/hooks.py` (câu móc), `titi/thumb.py` (dàn trang + kiểm), `titi/thumb_bench.py` (đo thumbnail video thắng) · cấu hình:
 `config/thumb.yaml` · prompt: `prompts/hook_translate.md`, `prompts/hook_check.md`, `prompts/hook_fix.md`, `prompts/thumb.md` ·
-linh vật: `titi/brand/mascot.py` (xuất `assets/brand/mascot/*.png`, không commit) · ảnh so sánh: `tools/thumb_compare.py`.
+linh vật: `titi/brand/mascot.py` (xuất `assets/brand/mascot/*.png`, không commit).
 Áp cho mọi truyện, không luật riêng truyện nào.
 
 ## 1. Mẫu (1280×720, giống nhau mọi video; chỉ đổi chữ, cụm tô màu, hình)
@@ -36,4 +36,4 @@ Trượt → tự sửa MỘT vòng (bớt cụm đỏ / dàn chặt cho chữ t
 
 ## 5. Lệnh
 `titi hook N` · `titi seo N` · `titi thumb N [--no-llm]` ·
-`python -m titi.thumb_bench` · `python -m titi.brand.mascot` · `python tools/thumb_compare.py <truyện> <ảnh đối thủ> <ra.png>`.
+`python -m titi.thumb_bench` · `python -m titi.brand.mascot`.

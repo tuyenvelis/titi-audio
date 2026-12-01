@@ -15,7 +15,7 @@ titi discover used                              # liệt kê sổ truyện đã 
 titi discover unuse BV1xxxxxxxxx                # gỡ truyện khỏi sổ khi ghi nhầm (cả cụm)
 ```
 
-Khi `titi/cli.py` chưa có các lệnh trên (bản vá `tools/patches/cli_discover.py`), gọi thẳng module:
+Gọi thẳng module (không qua `titi`):
 `python -m titi.discover run --keywords 婆媳,豪门 [--no-llm] [--vn] [--auto N]`, `python -m titi.discover used`,
 `python -m titi.discover unuse <BV>`.
 

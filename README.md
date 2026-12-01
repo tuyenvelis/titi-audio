@@ -53,8 +53,8 @@ titi sfx accept lobby 1,3                         # nhập ứng viên đã ch�
 titi tts-calibrate                                # đo âm tiết/phút của giọng dẫn → ghi vào pipeline.local.yaml
 ```
 
-Giọng: mặc định dùng giọng preset VieNeu, không cần clip (`titi voices list`, `titi voices preview` → `samples/voices_preview/`).
-Clip giọng mẫu theo cảm xúc là tùy chọn: [`assets/voices/README.md`](assets/voices/README.md).
+Giọng: một giọng `narrator` (clone bằng `titi voices clone`, nghe thử `titi voices test`) cho mọi tag; thiếu clip thì dùng
+preset `narrator_fallback` kèm cảnh báo — [`docs/VOICE.md`](docs/VOICE.md). Danh sách preset: `titi voices list`.
 
 ## Chọn truyện trên Bilibili
 
@@ -105,6 +105,5 @@ Hướng dẫn key/OAuth: [`docs/YOUTUBE-API.md`](docs/YOUTUBE-API.md).
 
 ## Thử nhanh không cần GPU
 
-`python -m unittest discover tests` kiểm tra phần lõi. `python tools/e2e_smoke.py --engine dummy` chạy cả pipeline trên kịch bản
-mẫu (môi trường riêng `.cache/e2e/`, không tốn số truyện); `--engine vieneu` dùng giọng thật; `--source <link> --minutes 5` chạy
-thật từ Bilibili qua remake bằng Claude.
+`python -m unittest discover tests` kiểm tra phần lõi. Chạy thử cả luồng: `titi remake <truyện> --practice` (truyện bài tập, không
+tốn số truyện) rồi `titi run`.
