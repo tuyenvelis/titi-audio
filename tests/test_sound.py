@@ -57,9 +57,27 @@ class Whitelist(unittest.TestCase):
             self.assertEqual(cfg.sfx["codes"][c]["kind"], "fx", c)
 
 
+LEGACY_VOICES = {   # mode: multi (giọng theo nhân vật, bỏ 12/2026) — vẫn phải chạy cho kịch bản/config cũ
+    "mode": "multi",
+    "narrator_male": {"voice": "preset:Mạnh Dũng"},
+    "slots": {"NAM_trẻ": {"voice": ["preset:Hải Đăng", "preset:Adam bựa"]},
+              "NAM_trung_niên": {"voice": ["preset:Quốc Tuấn", "preset:Minh Đức"]}},
+    "spare_voices": {"female": ["preset:Quỳnh Anh"], "male": ["preset:Minh Quân", "preset:Xuân Vĩnh"]},
+    "pitch_variants": [1.0, 0.95, 1.05],
+}
+
+
+def legacy_cfg():
+    base = C.load()
+    v = {**copy.deepcopy(base.voices), **copy.deepcopy(LEGACY_VOICES)}
+    v["narrator"] = {"voice": "preset:Ngọc Huyền"}
+    return C.Config(channel=base.channel, pipeline=base.pipeline, voices=v, scenes=base.scenes, characters=base.characters,
+                    sfx=base.sfx, lexicon=base.lexicon, banned=base.banned)
+
+
 class Voices(unittest.TestCase):
     def test_speed_x11_and_spares(self):
-        cfg = C.load()
+        cfg = legacy_cfg()
         self.assertAlmostEqual(float(cfg.voices["speed"]), 1.10)
         bible = {"characters": [{"key": k, "voice": "NAM_trẻ"} for k in ("A", "B", "C")]}
         sc = parse("[PART:1]\n[BEAT:1]\n[NAM:A|giận] Một.\n[NAM:B|bình_thường] Hai.\n[NAM:C|bình_thường] Ba.\n[DẪN] Bốn.\n")
@@ -75,7 +93,7 @@ class Voices(unittest.TestCase):
 
     def test_narrator_gender(self):
         from titi.tts import narrator_gender
-        cfg = C.load()
+        cfg = legacy_cfg()
         sc = parse("[PART:1]\n[BEAT:1]\n[DẪN] Một.\n")
         ev = [e for e in sc.events if e.is_speech][0]
         female = cfg.voices["narrator"]["voice"]
@@ -104,7 +122,7 @@ class Voices(unittest.TestCase):
             shutil.rmtree(tmp, ignore_errors=True)
 
     def test_no_pitch_in_config(self):
-        cfg = C.load()
+        cfg = legacy_cfg()
         for slot, raw in cfg.voices["slots"].items():
             self.assertEqual(float(raw.get("pitch", 1.0)), 1.0, slot)
 

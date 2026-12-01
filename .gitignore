@@ -26,3 +26,7 @@ data/discover/
 data/iq/*
 !data/iq/rivals.json
 !data/iq/watch.json
+# giọng clone: mẫu + giấy đồng ý + manifest (riêng tư, không commit)
+assets/voices/private/
+data/style/subs/
+data/style/thumbs/

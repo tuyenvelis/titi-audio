@@ -45,12 +45,13 @@ def events():
 
 
 class DefaultConfig(unittest.TestCase):
-    def test_every_slot_uses_presets(self):
+    def test_single_voice_default(self):
+        """12/2026: một giọng narrator (clone hoặc preset) cho mọi tag; không còn slot theo nhân vật."""
         cfg = C.load()
-        for slot, raw in {"narrator": cfg.voices["narrator"], **cfg.voices["slots"]}.items():
-            spec = slot_spec(raw)
-            self.assertTrue(spec["voices"], slot)
-            self.assertTrue(all(r.startswith("preset:") for r in spec["voices"]), f"{slot} cần clip: {spec['voices']}")
+        self.assertEqual(cfg.voices["mode"], "single")
+        self.assertFalse(cfg.voices.get("slots"))
+        self.assertEqual(len(slot_spec(cfg.voices["narrator"])["voices"]), 1)
+        self.assertTrue(slot_spec(cfg.voices["narrator_fallback"])["voices"][0].startswith("preset:"))   # đường lui
 
     def test_every_emotion_has_style(self):
         cfg = C.load()

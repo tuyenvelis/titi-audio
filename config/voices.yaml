@@ -1,62 +1,47 @@
-# Giọng VieNeu-TTS v3 Turbo.
-# Mặc định KHÔNG cần clip giọng mẫu: mọi vai dùng giọng có sẵn (preset) của VieNeu — được phép dùng thương mại
-# (Apache-2.0, xem model card pnnbao-ump/VieNeu-TTS-v3-Turbo). Cảm xúc thể hiện bằng `emotion_style` bên dưới
-# (tín hiệu [thở dài]/[cười] + tốc độ + độ lớn), áp ở bước đọc và hậu kỳ.
+# Giọng VieNeu-TTS v3 Turbo — MỘT GIỌNG cho cả dẫn và thoại (chủ kênh 12/2026, docs/VOICE.md).
+# Mọi tag [DẪN] / [NAM:…] / [NỮ:…] đọc bằng giọng `narrator`. Tag thoại vẫn điều cảm xúc + nhịp (tốc độ, độ lớn, tín hiệu,
+# khoảng nghỉ) theo `emotion_style`, nhưng biến thiên NHẸ (nhân `single.style_scale`) trên cùng một giọng.
 #
-# Nghe thử: `titi voices preview` → samples/voices_preview/. Danh sách preset: `titi voices list`.
+# Giọng `narrator` = giọng clone của chủ kênh khi đã chạy `titi voices clone --sample … --consent …` (lệnh tự ghi khối
+# narrator bên dưới, trỏ assets/voices/private/narrator_ref.wav — không commit). Chưa clone → preset VieNeu.
+# Nghe thử đoạn kiểm tra cố định: `titi voices test` → .cache/voice_test/. Danh sách preset: `titi voices list`.
 #
-# Cú pháp một giọng: "preset:Tên" hoặc đường dẫn clip WAV 3–8 s (tương đối từ paths.voices).
-#   voice:  một giọng, hoặc danh sách giọng. Nhân vật thứ 1 trong slot dùng giọng đầu, thứ 2 dùng giọng kế…;
-#           hết danh sách thì quay vòng và đổi cao độ theo pitch_variants.
-#   clips:  (TÙY CHỌN) clip mẫu theo cảm xúc. File có thật thì dùng clip (phong cách đọc lấy từ clip), thiếu file
-#           thì tự rơi về `voice`. Clip chỉ áp cho nhân vật thứ nhất của slot.
+# QUAY VỀ NHIỀU GIỌNG (cách cũ, giọng theo nhân vật): đặt `mode: multi` và bỏ comment khối LEGACY ở cuối file
+# (narrator_male, slots, spare_voices, pitch_variants). Kịch bản không cần sửa: tag vẫn như cũ.
+# QUAY VỀ PRESET (bỏ giọng clone): thay khối narrator bằng `narrator_fallback` bên dưới.
+#
+# Cú pháp một giọng: "preset:Tên" hoặc đường dẫn clip WAV (tương đối từ paths.voices). Clip tham chiếu VieNeu v3 Turbo:
+# đọc ≤ ref_seconds giây đầu (mã gói: _MAX_REF_SECONDS), không cần lời mẫu (ref_text chỉ để kiểm/ghi chép).
+
+mode: single                           # single = một giọng narrator cho mọi tag · multi = giọng theo nhân vật (cũ)
 
 emotions: [bình_thường, giận, khóc, sợ, mỉa_mai, thì_thầm, vui, lạnh_lùng]
 
-# Tốc độ chung của MỌI giọng (dẫn + mọi slot + mọi cảm xúc), nhân với emotion_style.speed. Chủ kênh 11/2026: "nhanh
-# hơn 0,1" → 1.10. Đổi tốc độ bằng tts.stretch (mặc định atempo/WSOLA: đo trên câu VieNeu thật CER Whisper 0,017 = bản
-# gốc; rubberband 0,033). VieNeu v3 Turbo không có tham số tốc độ gốc.
+# Tốc độ chung của MỌI câu, nhân với emotion_style.speed. Chủ kênh 11/2026: "nhanh hơn 0,1" → 1.10. Đổi tốc độ bằng
+# tts.stretch (atempo/WSOLA: đo trên câu VieNeu thật CER Whisper 0,017 = bản gốc). VieNeu v3 Turbo không có tham số tốc độ gốc.
 speed: 1.10
 
 narrator:
-  voice: "preset:Ngọc Huyền"          # nữ Bắc, tự nhiên, ~220 Hz. Phương án khác: Ngọc Linh, Quỳnh Anh (đọc truyện)
+  voice: "private/narrator_ref.wav"   # clone 2026-12-01, giọng AI tổng hợp, do chủ kênh cung cấp, sha1 mẫu 830af33fc1fd
+  ref_text: "Trời mưa rất to. Tôi đứng dưới mái hiên, nhìn ánh đèn trong căn biệt thự vẫn sáng trưng. Ba năm làm dâu nhà này, tôi chưa từng được ngồi."   # lời Whisper của đoạn tham chiếu (v3 Turbo không cần)
 
-# Giọng dẫn khi người kể ngôi thứ nhất là NAM (stories/<id>/adapt/localization.json → narrator.gender: "nam").
-# Chọn 11/2026 trên 3 đoạn kể ngôi thứ nhất ×1,1 (CER Whisper / F0 / âm tiết mỗi giây):
-#   Mạnh Dũng 0,006 / 147 Hz / 4,5  ← chọn: rõ chữ nhất, giọng trung, nhịp tự nhiên ngang giọng dẫn nữ
-#   Thiền Tâm Đức 0,009 / 103 Hz / 3,5 (quá chậm, trầm kiểu thiền) · Anh Khôi 0,025 / 111 Hz / 4,6
-#   Minh Quân 0,025 / 170 Hz · Xuân Vĩnh 0,038 / 109 Hz · Thanh Bình 0,053 / 180 Hz
-# Không được trùng giọng của slot nào (giọng dẫn và nhân vật phải khác nhau). Nghe: .cache/e2e/report/narrator_male/
-narrator_male:
-  voice: "preset:Mạnh Dũng"
+narrator_fallback:                     # preset dự phòng (quay về khi bỏ clone)
+  voice: "preset:Ngọc Huyền"
 
-slots:                                 # cao độ trung vị đo được ghi kèm để dễ so
-  NỮ_trẻ:         {voice: ["preset:Trúc Ly", "preset:Đoan Trang"]}       # 265 / 253 Hz
-  NỮ_trung_niên:  {voice: ["preset:Ngọc Linh", "preset:Quỳnh Anh"]}      # 204 / 233 Hz
-  NỮ_già:         {voice: ["preset:Mai Anh", "preset:Ngọc Trân"]}        # 194 / 207 Hz (bỏ pitch 0.97: đổi cao độ làm méo giọng)
-  NAM_trẻ:        {voice: ["preset:Hải Đăng", "preset:Adam bựa"]}        # 170 / 160 Hz
-  NAM_trung_niên: {voice: ["preset:Quốc Tuấn", "preset:Minh Đức"]}       # 145 / 150 Hz
-  NAM_già:        {voice: ["preset:Thiện Minh", "preset:Phạm Tuyên"]}    # 104 / 108 Hz
-  # Ví dụ dùng clip mẫu cho vài cảm xúc (tùy chọn):
-  # NỮ_trẻ: {voice: ["preset:Trúc Ly", "preset:Đoan Trang"], clips: {khóc: nu_tre/khoc.wav, giận: nu_tre/gian.wav}}
+# Một giọng: tag thoại chỉ làm biến thiên nhẹ quanh giọng dẫn.
+single:
+  # 0 = mọi câu đọc như dẫn; 1 = áp nguyên emotion_style. Độ lệch speed/gain_db/pause_s so với giá trị trung tính
+  # (1.0 / 0 / 0) nhân hệ số này. Người vận hành chọn sau khi nghe `titi voices test` (chưa có benchmark).
+  style_scale: 0.5
+  cues: true                           # giữ tín hiệu [thở dài]/[cười] của cảm xúc (VieNeu đọc bằng cùng giọng)
+  dialogue: {speed: 1.0, gain_db: 0.0, pause_s: 0.0}   # lệch thêm cho MỌI câu thoại so với dẫn (người vận hành chọn)
 
-# Hết giọng trong danh sách slot mà vẫn còn nhân vật: lấy giọng preset DỰ PHÒNG cùng giới chưa ai dùng trong truyện
-# (theo thứ tự dưới đây) — KHÔNG đổi cao độ. Đổi cao độ (asetrate cũ) dịch cả formant: đo 0,94 → formant ×0,947,
-# nghe "méo/không thật" (bản thử 10 phút: nhân vật Khang = Hải Đăng ×0,94).
-spare_voices:
-  female: ["preset:Quỳnh Anh", "preset:Đoan Trang", "preset:Ngọc Linh", "preset:Thục Đoan", "preset:Mỹ Duyên", "preset:Kim Thanh", "preset:Thùy Dung"]
-  male: ["preset:Minh Quân", "preset:Xuân Vĩnh", "preset:Anh Khôi", "preset:Thanh Bình", "preset:Quang Sơn", "preset:Thái Sơn", "preset:Đức Trí", "preset:Minh Triết"]
-
-# Hết cả giọng dự phòng: đổi cao độ theo thứ tự này (rubberband giữ formant — vẫn kém tự nhiên, chỉ là đường lui).
-pitch_variants: [1.0, 0.95, 1.05]
-
-# Cảm xúc → cách đọc (áp cho giọng preset; clip mẫu đã mang sẵn cảm xúc nên mặc định chỉ áp độ lớn).
-#   speed:    hệ số tốc độ TƯƠNG ĐỐI, nhân với `speed` chung ở trên (giữ cao độ). 0.93 = chậm hơn 7% so với giọng
-#             thường → tốc độ thật 1.10 × 0.93 = 1.023.
+# Cảm xúc → cách đọc.
+#   speed:    hệ số tốc độ TƯƠNG ĐỐI, nhân với `speed` chung (giữ cao độ).
 #   gain_db:  cộng vào mức chuẩn từng câu (tts.line_target_rms_db).
+#   pause_s:  (tùy chọn) lặng thêm sau câu, cộng vào khoảng nghỉ của timeline — chỗ ngắt nhịp theo cảm xúc.
 #   cue_start / cue_end: tín hiệu phi ngôn ngữ VieNeu chèn đầu/cuối câu: [thở dài], [cười], [hắng giọng].
-#   cue_every: chỉ chèn ở 1/N câu cùng cảm xúc của một nhân vật (chọn theo băm câu, ổn định giữa các lần chạy),
-#              để tiếng thở dài/cười không lặp mỗi câu. 1 = mọi câu.
+#   cue_every: chỉ chèn ở 1/N câu cùng cảm xúc (chọn theo băm câu, ổn định giữa các lần chạy). 1 = mọi câu.
 emotion_style:
   bình_thường: {speed: 1.00, gain_db: 0}
   giận:        {speed: 1.05, gain_db: 1.5}
@@ -66,4 +51,57 @@ emotion_style:
   thì_thầm:    {speed: 0.96, gain_db: -7.0}
   vui:         {speed: 1.03, gain_db: 0.5, cue_end: "[cười]", cue_every: 3}
   lạnh_lùng:   {speed: 0.97, gain_db: -1.0}
-style_on_clips: [gain_db]             # thuộc tính nào của emotion_style còn áp khi đọc bằng clip mẫu
+style_on_clips: [gain_db]             # (mode: multi) thuộc tính emotion_style còn áp khi đọc bằng clip cảm xúc
+
+# ---------------- Clone giọng (`titi voices clone`, titi/voice_clone.py) ----------------
+clone:
+  private_dir: private                 # tương đối từ paths.voices → assets/voices/private/ (git ignore)
+  sample_rate: 48000                   # VieNeu v3 Turbo: codec MOSS + đầu ra 48 kHz (mã gói: SAMPLE_RATE = 48000)
+  # Độ dài đoạn tham chiếu (giây). Trần = _MAX_REF_SECONDS của VieNeu (8.0, prepare_reference cắt phần sau);
+  # sàn: hướng dẫn cũ "clip 3–8 s" của repo. Chờ benchmark data/style/benchmark.json để chỉnh.
+  ref_seconds: [3.0, 8.0]
+  silence_db: -50                      # ngưỡng cắt lặng đầu/cuối (ffmpeg silenceremove) — người vận hành chọn
+  target_rms_db: -20                   # chuẩn âm lượng (RMS phần có tiếng), cùng mức tts.line_target_rms_db
+  peak_db: -1.0                        # đỉnh tối đa sau chuẩn hóa
+  frame_s: 0.02                        # khung đo năng lượng khi chọn đoạn sạch
+  pause_db: 12                         # khung ≤ (nền ồn + pause_db) coi là chỗ nghỉ — điểm cắt hợp lệ
+  clip_level: 0.999                    # mẫu |x| ≥ mức này (trước chuẩn hóa) = clipping → loại đoạn
+  max_clip_ratio: 0.0                  # tỉ lệ mẫu clipping tối đa cho phép trong đoạn tham chiếu
+  # điểm = snr·w − CV năng lượng·w + tỉ lệ khung có tiếng·w + (độ dài / trần)·w. Người vận hành chọn; chờ benchmark data/style/benchmark.json
+  score_weights: {snr: 1.0, stability: 10.0, voiced: 5.0, length: 20.0}
+  transcribe: true                     # lấy lời đoạn tham chiếu bằng faster-whisper (ghi ref_text; v3 Turbo không bắt buộc)
+
+# ---------------- Đoạn kiểm tra cố định (`titi voices test`) — chung cho mọi giọng ----------------
+# Có dẫn, đối đáp nam/nữ, câu hỏi, số viết bằng chữ số (textnorm đọc thành chữ), cảnh căng.
+test_passage: |
+  [DẪN] Chiều hôm đó, trời đổ mưa từ lúc ba giờ, con đường trước cổng vắng hoe.
+  [NAM:Khách|bình_thường] Chị ơi, cho tôi hỏi, nhà số 27 có phải ở cuối ngõ này không?
+  [NỮ:Chủ|lạnh_lùng] Anh tìm ai? Ở đây không có ai đợi anh cả.
+  [DẪN] Người đàn ông rút trong túi ra một phong bì dày, bên trong là 150 triệu đồng tiền mặt.
+  [NAM:Khách|giận] Tôi đã chờ suốt 12 năm rồi. Hôm nay chị phải nói thật với tôi!
+  [NỮ:Chủ|sợ] Anh, anh định làm gì? Đừng lại gần tôi.
+  [DẪN] Cánh cửa sau lưng bỗng đóng sầm lại. Không ai trong nhà dám lên tiếng.
+  [NỮ:Chủ|thì_thầm] Nói khẽ thôi, bà ấy đang ở ngay phòng bên cạnh.
+
+# ---------------- Kiểm mềm "ai đang nói" (titi/adapt/whospeaks.py) ----------------
+whospeaks:
+  window_max_lines: 120                # cửa sổ = một cảnh; cảnh dài hơn thì cắt (người vận hành chọn)
+  context_lines: 6                     # số câu cuối cửa sổ trước đưa kèm làm ngữ cảnh (không báo lỗi trên đó)
+  short_narration_max_syllables: 12    # dẫn ngay sau câu thoại ≤ chừng này âm tiết và có tên người nói = dẫn ngắn (người vận hành chọn)
+  llm: true                            # false = chỉ kiểm bằng code
+
+# ---------------- LEGACY (mode: multi) — giọng theo nhân vật, bỏ 12/2026 ----------------
+# narrator_male:
+#   voice: "preset:Mạnh Dũng"
+# slots:
+#   NỮ_trẻ:         {voice: ["preset:Trúc Ly", "preset:Đoan Trang"]}
+#   NỮ_trung_niên:  {voice: ["preset:Ngọc Linh", "preset:Quỳnh Anh"]}
+#   NỮ_già:         {voice: ["preset:Mai Anh", "preset:Ngọc Trân"]}
+#   NAM_trẻ:        {voice: ["preset:Hải Đăng", "preset:Adam bựa"]}
+#   NAM_trung_niên: {voice: ["preset:Quốc Tuấn", "preset:Minh Đức"]}
+#   NAM_già:        {voice: ["preset:Thiện Minh", "preset:Phạm Tuyên"]}
+# spare_voices:
+#   female: ["preset:Quỳnh Anh", "preset:Đoan Trang", "preset:Ngọc Linh", "preset:Thục Đoan", "preset:Mỹ Duyên", "preset:Kim Thanh", "preset:Thùy Dung"]
+#   male: ["preset:Minh Quân", "preset:Xuân Vĩnh", "preset:Anh Khôi", "preset:Thanh Bình", "preset:Quang Sơn", "preset:Thái Sơn", "preset:Đức Trí", "preset:Minh Triết"]
+# pitch_variants: [1.0, 0.95, 1.05]
+slots: {}                              # mode: single — không slot nhân vật (giữ khóa rỗng cho mã cũ đọc cfg.voices["slots"])

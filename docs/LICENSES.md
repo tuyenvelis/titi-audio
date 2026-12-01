@@ -41,3 +41,17 @@ Dùng cho bước dịch chuyển thể (`titi/adapt`, docs/ADAPT.md). Bản sao
 | [zenstory-ai/oh-story-claudecode](https://github.com/zenstory-ai/oh-story-claudecode) | MIT | Copyright (c) 2025-2026 oh-story-claudecode | kiểm nhất quán chỉ đọc, mức S1–S4, chuỗi bằng chứng (tiền đề/sự kiện/mâu thuẫn/câu cần quyết), các loại kiểm (thuộc tính/quan hệ, đồ vật chuyển tay, thủ tục, ai biết gì lúc nào, mùa, nhân quả, tiền/ngày bảo toàn); viết theo đoạn + đọc lại ~400 chữ cuối; ba điều cấm ở kết; danh sách tên AI hay dùng; tách "tác giả biết"/"người nghe biết"; file trạng thái là nguồn sự thật; ba lớp khử giọng AI |
 | [yuanbw2025/storyforge](https://github.com/yuanbw2025/storyforge) | MIT | Copyright (c) 2026 yuanbw2025 | bảng phủ trung thực (cứng/mềm/chưa có) + phản ví dụ bắt buộc; nguồn đóng băng → sự kiện/nhân quả → quyết định chuyển thể có truy vết; hai đợt duyệt riêng (trung thành, kịch tính); duyệt gắn mã băm; sửa có mục tiêu; LLM trích nguyên văn, code so trên tập đóng (đồ vật, sổ biết, sống/chết) |
 | [m-damien/VisualStoryWriting](https://github.com/m-damien/VisualStoryWriting) | MIT | Copyright (c) 2025 Damien Masson | bảng hành động theo thứ tự {ai, với ai, ở đâu} → người ở hai nơi, người vắng mặt mà nói |
+
+<!-- titi:voice-clone:start -->
+## Giọng clone
+
+Mục này do `titi voices clone` tự ghi — không sửa tay (chạy lại lệnh clone để cập nhật).
+
+| Giọng | Nguồn mẫu | sha1 mẫu | Đồng ý / quyền dùng | Ngày clone |
+|---|---|---|---|---|
+| narrator | giọng AI tổng hợp, do chủ kênh cung cấp | `830af33fc1fd88dc057b98e2a4ec7219e2426f42` | giọng AI tổng hợp, do chủ kênh cung cấp (không phải giọng người thật — không cần giấy đồng ý) | 2026-12-01 |
+
+Nhắc trước khi bật kiếm tiền:
+- (a) Điều khoản của dịch vụ đã tạo giọng mẫu (giọng AI) phải cho phép dùng và clone giọng cho mục đích thương mại — kiểm và lưu bản điều khoản vào assets/voices/private/.
+- (b) Giấy phép thương mại của VieNeu-TTS (model + giọng clone) phải được XÁC MINH lại trên model card trước khi bật kiếm tiền.
+<!-- titi:voice-clone:end -->

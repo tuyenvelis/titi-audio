@@ -31,6 +31,7 @@ class Voice:
     cue_start: str = ""    # tín hiệu VieNeu chèn đầu câu ("[thở dài]")
     cue_end: str = ""      # … cuối câu ("[cười]")
     cue_every: int = 1     # chèn ở ~1/N câu (chọn theo băm câu)
+    pause_s: float = 0.0   # lặng thêm sau câu (nhịp theo cảm xúc, chế độ một giọng)
 
     @property
     def is_preset(self) -> bool:
@@ -39,7 +40,7 @@ class Voice:
     @property
     def group(self) -> str:
         """Câu cùng nhóm đọc chung một lô (cùng giọng + cùng xử lý)."""
-        return f"{self.name}|{self.ref}|{self.pitch}|{self.speed}|{self.gain_db}"
+        return f"{self.name}|{self.ref}|{self.pitch}|{self.speed}|{self.gain_db}" + (f"|{self.pause_s}" if self.pause_s else "")
 
     def text_for_engine(self, norm: str, *, force_cue: bool = False) -> str:
         """Chữ gửi engine: chèn tín hiệu phi ngôn ngữ theo cảm xúc (ổn định theo băm câu)."""
@@ -100,23 +101,36 @@ def preset_catalog() -> dict[str, dict]:
     return out
 
 
+def single_voice(V: dict) -> bool:
+    """voices.yaml → mode: single (một giọng narrator cho mọi tag). Thiếu khóa → cách cũ (multi), giữ tương thích."""
+    return str((V or {}).get("mode") or "multi").strip().lower() == "single"
+
+
 class VoiceMap:
     """Ánh xạ (người nói, nhân vật, cảm xúc) → giọng + cách đọc.
 
-    Nhân vật trong cùng slot lấy lần lượt các giọng trong `voice` theo thứ tự xuất hiện; hết danh sách thì quay vòng
+    mode: single — mọi tag ([DẪN]/[NAM:…]/[NỮ:…]) đọc bằng giọng narrator; cảm xúc của tag thoại chỉ làm biến thiên nhẹ
+    (emotion_style × single.style_scale, + single.dialogue). Không cần bible.
+
+    mode: multi (cũ) — nhân vật trong cùng slot lấy lần lượt các giọng trong `voice` theo thứ tự xuất hiện; hết danh sách thì quay vòng
     và đổi cao độ theo pitch_variants. Clip mẫu theo cảm xúc (nếu có file) chỉ áp cho nhân vật đầu tiên của slot.
     """
 
     def __init__(self, cfg: Config, bible: dict, events: list[Event], narrator_gender: str = ""):
         self.cfg, self.V = cfg, cfg.voices
         # người kể ngôi thứ nhất là nam → giọng dẫn nam (voices.yaml → narrator_male); trống/nữ → narrator
+        self.single = single_voice(self.V)
         g = (narrator_gender or "").strip().lower()
-        self.narrator_raw = self.V["narrator_male"] if g in ("nam", "male", "m") and self.V.get("narrator_male") else self.V["narrator"]
+        male = g in ("nam", "male", "m") and self.V.get("narrator_male") and not self.single   # một giọng: không đổi theo giới
+        self.narrator_raw = self.V["narrator_male"] if male else self.V["narrator"]
         self.styles: dict = self.V.get("emotion_style") or {}
         self.style_on_clips = set(self.V.get("style_on_clips", ["gain_db"]))
         self.base_speed = float(self.V.get("speed", 1.0))   # tốc độ chung mọi giọng (× emotion_style.speed)
         self.chars = {c["key"]: c for c in bible.get("characters", [])}
         self.index: dict[str, int] = {}     # nhân vật → thứ tự xuất hiện trong slot
+        self.spare: dict[str, str] = {}
+        if self.single:
+            return
         order: dict[str, list[str]] = {}
         for e in events:
             if e.is_speech and e.speaker != "DẪN" and e.key in self.chars:
@@ -159,13 +173,39 @@ class VoiceMap:
     def style(self, emotion: str) -> dict:
         return dict(self.styles.get(emotion) or self.styles.get("bình_thường") or {})
 
+    def single_style(self, emotion: str, dialogue: bool) -> dict:
+        """Một giọng: lệch của emotion_style so với trung tính (speed 1 / gain 0 / pause 0) nhân style_scale,
+        cộng lệch chung của câu thoại (single.dialogue). Tín hiệu [thở dài]/[cười] giữ nếu single.cues."""
+        S = self.V.get("single") or {}
+        k = float(S.get("style_scale", 1.0))
+        st = self.style(emotion)
+        d = (S.get("dialogue") or {}) if dialogue else {}
+        out = {"speed": (1 + (float(st.get("speed", 1.0)) - 1) * k) * float(d.get("speed", 1.0)),
+               "gain_db": float(st.get("gain_db", 0.0)) * k + float(d.get("gain_db", 0.0)),
+               "pause_s": max(0.0, float(st.get("pause_s", 0.0)) * k + float(d.get("pause_s", 0.0)))}
+        if S.get("cues", True):
+            out |= {x: st[x] for x in ("cue_start", "cue_end", "cue_every") if x in st}
+        return out
+
     def _make(self, name: str, ref: str, pitch: float, emotion: str, *, clip: bool) -> Voice:
         st = self.style(emotion)
         if clip:  # clip mẫu theo cảm xúc đã mang phong cách đọc → chỉ áp các thuộc tính trong style_on_clips
             st = {k: v for k, v in st.items() if k in self.style_on_clips}
+        return self._voice(name, ref, pitch, st)
+
+    def _voice(self, name: str, ref: str, pitch: float, st: dict) -> Voice:
         speed = round(self.base_speed * float(st.get("speed", 1.0)), 4)
-        return Voice(name, ref, round(pitch, 4), speed, float(st.get("gain_db", 0.0)),
-                     str(st.get("cue_start", "")), str(st.get("cue_end", "")), int(st.get("cue_every", 1)))
+        return Voice(name, ref, round(pitch, 4), speed, round(float(st.get("gain_db", 0.0)), 4),
+                     str(st.get("cue_start", "")), str(st.get("cue_end", "")), int(st.get("cue_every", 1)),
+                     round(float(st.get("pause_s", 0.0)), 4))
+
+    def single_pick(self, emotion: str, dialogue: bool) -> Voice:
+        """Một giọng: giọng narrator (clip clone hoặc preset) + cách đọc theo cảm xúc, biến thiên nhẹ."""
+        ref = self._resolve(slot_spec(self.narrator_raw)["voices"][0])
+        emo = emotion or "bình_thường"
+        st = self.single_style(emo, dialogue)
+        tag = "~thoại" if dialogue and st != self.single_style(emo, False) else ""
+        return self._voice(f"narrator#0:{emo}{tag}", ref, 1.0, st)
 
     def pick(self, raw: dict, idx: int, emotion: str, label: str) -> Voice:
         """Giọng cho nhân vật thứ `idx` (0 = đầu tiên) của một slot ở cảm xúc `emotion`."""
@@ -181,11 +221,15 @@ class VoiceMap:
         return self._make(f"{label}#{k}:{emotion}", self._resolve(vs[k]), pitch, emotion, clip=False)
 
     def narrator(self) -> Voice:
+        if self.single:
+            return self.single_pick("bình_thường", False)
         return self.pick(self.narrator_raw, 0, "bình_thường", "narrator")
 
     def for_event(self, e: Event) -> Voice:
         if e.speaker == "DẪN":
             return self.narrator()
+        if self.single:                     # một giọng: tag thoại chỉ điều cảm xúc/nhịp, không cần bible/slot
+            return self.single_pick(e.emotion, True)
         c = self.chars.get(e.key)
         if not c:
             raise TitiError(f"Dòng {e.lineno}: nhân vật '{e.key}' không có trong bible")
@@ -202,8 +246,10 @@ def check_voice_config(cfg: Config, catalog: dict[str, dict] | None = None) -> l
     """Kiểm tra voices.yaml cho `titi doctor` → [(mục, đạt, gợi ý)]. Clip tùy chọn thiếu file không tính lỗi."""
     cat = preset_catalog() if catalog is None else catalog
     out: list[tuple[str, bool, str]] = []
-    extra = {"narrator_male": cfg.voices["narrator_male"]} if cfg.voices.get("narrator_male") else {}
-    for slot, raw in {"narrator": cfg.voices["narrator"], **extra, **cfg.voices["slots"]}.items():
+    single = single_voice(cfg.voices)
+    extra = {"narrator_male": cfg.voices["narrator_male"]} if cfg.voices.get("narrator_male") and not single else {}
+    slots = {} if single else (cfg.voices.get("slots") or {})
+    for slot, raw in {"narrator": cfg.voices["narrator"], **extra, **slots}.items():
         spec = slot_spec(raw)
         want = "female" if slot.startswith("NỮ") else "male" if slot.startswith("NAM") or slot == "narrator_male" else ""
         for ref in spec["voices"]:
@@ -218,7 +264,7 @@ def check_voice_config(cfg: Config, catalog: dict[str, dict] | None = None) -> l
                     out.append((f"giọng {slot}: {ref}", not want or not g or g == want, f"giọng {g} đặt vào slot {slot}"))
             else:
                 p = Path(ref) if Path(ref).is_absolute() else cfg.path("voices") / ref
-                out.append((f"giọng {slot}: {ref}", p.exists(), f"đặt clip 3–8 s vào {p}"))
+                out.append((f"giọng {slot}: {ref}", p.exists(), f"chạy `titi voices clone` hoặc đặt clip tham chiếu vào {p}"))
         for emo in spec["clips"]:
             if emo not in cfg.emotions:
                 out.append((f"clip {slot}/{emo}", False, "cảm xúc không có trong emotions"))
@@ -232,7 +278,7 @@ def check_voice_config(cfg: Config, catalog: dict[str, dict] | None = None) -> l
 def optional_clips(cfg: Config) -> list[tuple[str, str, bool]]:
     """Clip mẫu tùy chọn đã khai: (slot, cảm xúc, có file)."""
     out = []
-    for slot, raw in {"narrator": cfg.voices["narrator"], **cfg.voices["slots"]}.items():
+    for slot, raw in {"narrator": cfg.voices["narrator"], **(cfg.voices.get("slots") or {})}.items():
         for emo, ref in slot_spec(raw)["clips"].items():
             p = Path(ref) if Path(ref).is_absolute() else cfg.path("voices") / ref
             out.append((slot, emo, p.exists()))
@@ -562,7 +608,9 @@ def synth(cfg: Config, st: Story, *, only_flagged: bool = False) -> dict:
     if sc.errors:
         raise TitiError(f"Kịch bản còn {len(sc.errors)} lỗi cú pháp — chạy `titi lint {st.index}`")
     vm = VoiceMap(cfg, st.bible(), sc.events, narrator_gender=narrator_gender(st))
-    if vm.narrator_raw is not cfg.voices["narrator"]:
+    if vm.single:
+        log(f"  một giọng: {slot_spec(vm.narrator_raw)['voices'][0]} cho mọi tag")
+    elif vm.narrator_raw is not cfg.voices["narrator"]:
         log(f"  người kể là nam → giọng dẫn {slot_spec(vm.narrator_raw)['voices'][0]}")
     lex = story_lexicon(cfg, st)
     d = st.p("voice", "lines")
@@ -584,7 +632,8 @@ def synth(cfg: Config, st: Story, *, only_flagged: bool = False) -> dict:
             if v.cue_end and say.endswith(v.cue_end):
                 parts[-1] = f"{parts[-1]} {v.cue_end}"
         h = sha1(say, v.ref, v.pitch, v.speed, v.gain_db, T.get("engine"), T.get("vieneu_mode"),
-                 parts if len(parts) > 1 else "", POST_VERSION, T.get("stretch", "atempo"))
+                 parts if len(parts) > 1 else "", POST_VERSION, T.get("stretch", "atempo"),
+                 *([v.pause_s] if v.pause_s else []))   # pause_s chỉ vào băm khi khác 0 → cache cũ còn dùng được
         jobs.append({"i": i, "lineno": e.lineno, "speaker": e.speaker, "key": e.key, "emotion": e.emotion, "text": e.text,
                      "norm": norm, "say": say, "parts": parts, "voice": v, "hash": h, "file": f"lines/{h}.wav"})
 
@@ -643,6 +692,8 @@ def _post(cfg: Config, a: np.ndarray, sr: int, v: Voice, out: Path) -> None:
     if peak > ceiling:
         x = x * (ceiling / peak)
     x = A.fade(x, 0.01, 0.02)
+    if v.pause_s > 0:                     # nhịp theo cảm xúc: lặng thêm sau câu (timeline cộng tiếp khoảng nghỉ chung)
+        x = np.concatenate([x, np.zeros(int(v.pause_s * A.SR), np.float32)])
     A.save_wav(out, x.astype(np.float32))
     for f in (tmp, out.with_suffix(".ps.wav")):
         f.unlink(missing_ok=True)
@@ -701,7 +752,7 @@ def preview(cfg: Config, out_dir: Path, slots: list[str] | None = None, emotions
 
     lines = {**PREVIEW_LINES, **(cfg.voices.get("preview_lines") or {})}
     vm = VoiceMap(cfg, {}, [])
-    entries = {"narrator": cfg.voices["narrator"], **cfg.voices["slots"]}
+    entries = {"narrator": cfg.voices["narrator"], **({} if vm.single else (cfg.voices.get("slots") or {}))}
     eng = make_engine(cfg)
     gap = np.zeros(int(0.6 * A.SR), dtype=np.float32)
     made: list[Path] = []

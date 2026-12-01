@@ -199,6 +199,21 @@ def cmd_iq(cfg, a):
     iq_main(cfg, a)
 
 
+def cmd_style(cfg, a):
+    from .style.cli import main as style_main
+    style_main(cfg, a)
+
+
+def cmd_hook(cfg, a):
+    from .hooks import pick, propose
+    st = _story(cfg, a.id)
+    if a.pick:
+        log(f"✔ câu móc đã chọn: {pick(st, a.pick, tty=_tty())} — chạy `titi seo {st.ref}` để đóng băng tiêu đề")
+        return
+    propose(cfg, st)
+    log(f"→ chọn: `titi hook {st.ref} --pick K`")
+
+
 def cmd_thumb(cfg, a):
     from .thumb import make
     make(cfg, _story(cfg, a.id), use_comfy=not a.no_comfy, use_llm=not getattr(a, "no_llm", False), only=(getattr(a, "only", None) or "ABC").upper())
@@ -378,10 +393,26 @@ def cmd_voices(cfg, a):
         cat = preset_catalog()
         if not cat:
             raise TitiError("Chưa cài vieneu (README mục Cài đặt)")
-        used = {r.split(":", 1)[1]: s for s, raw in {"narrator": cfg.voices["narrator"], **cfg.voices["slots"]}.items()
+        used = {r.split(":", 1)[1]: s for s, raw in {"narrator": cfg.voices["narrator"], **(cfg.voices.get("slots") or {})}.items()
                 for r in slot_spec(raw)["voices"] if r.startswith("preset:")}
         for name, info in cat.items():
             print(f"  {name:<16} {info.get('description', '')}" + (f"   ← {used[name]}" if name in used else ""))
+    elif a.action == "clone":
+        from .voice_clone import clone
+        e = clone(cfg, a.sample, a.consent, name=a.name or "narrator", owner=a.owner or "", ai_generated=a.ai_generated,
+                  asr=False if a.no_asr else None)
+        sg = e["segment"]
+        log(f"✔ clone '{e['name']}' ({e['source_note']}) · tham chiếu {sg['start_s']:.2f}–{sg['end_s']:.2f} s → {e['ref_path']}")
+        log(f"  lời: {e['ref_text'] or '(không lấy)'} · {e['seconds']} s · đã ghi config/voices.yaml + docs/LICENSES.md")
+        log("  nghe thử: titi voices test" + (f" --name {e['name']}" if e["name"] != "narrator" else ""))
+    elif a.action == "test":
+        from .voice_clone import voice_test
+        r = voice_test(cfg, a.name or "narrator", Path(a.out) if a.out else None)
+        for x in r["lines"]:
+            c = x.get("cer")
+            log(f"  {x['k']:>2} CER {'—' if c is None else f'{c:.3f}'}{' ⚠' if c is not None and c > r['max_cer_rule'] else ''}  [{x['tag']}] {x['text']}")
+        log(f"✔ CER trung bình {r['mean_cer']} · {len(r['flagged'])} câu > {r['max_cer_rule']} · {r['seconds_total']} s")
+        log(f"  nghe: {r['mp3']}")
     else:
         out = Path(a.out) if a.out else ROOT / "samples" / "voices_preview"
         made = preview(cfg, out, a.slot or None, a.emotion or None)
@@ -590,18 +621,23 @@ def main(argv=None):
     s = sp.add_parser("visual", help="dựng hình + ghép final.mp4"); s.add_argument("id"); s.set_defaults(fn=cmd_visual)
     s = sp.add_parser("shorts", help="cắt Shorts/TikTok"); s.add_argument("id"); s.set_defaults(fn=cmd_shorts)
     s = sp.add_parser("seo", help="đóng băng chữ (tiêu đề, từ khóa, mô tả ngắn, chữ thumbnail, nhãn, hashtag → upload/plan.json); có audio thì đóng gói (chương, srt, mốc QC → metadata)"); s.add_argument("id"); s.add_argument("--title", type=int, default=None, help="chọn phương án tiêu đề (0,1,2…); bỏ trống = điểm titi iq cao nhất"); s.set_defaults(fn=cmd_seo)
+    s = sp.add_parser("hook", help="3 câu móc (tiêu đề + thumbnail) từ phần mở đầu: model viết → model chấm riêng (chung chung/lộ kết/cụ thể); --pick K để chọn"); s.add_argument("id"); s.add_argument("--pick", type=int); s.set_defaults(fn=cmd_hook)
     s = sp.add_parser("thumb", help="3 thumbnail mẫu kênh (giấy trái + câu móc tiêu đề, hình phải): A linh vật / B minh họa Z-Image / C đồ vật; kiểm claude -p đọc 168×94"); s.add_argument("id"); s.add_argument("--no-comfy", action="store_true", help="bỏ B/C"); s.add_argument("--no-llm", action="store_true", help="cắt cụm theo bảng, không kiểm đọc"); s.add_argument("--only", help="vd. A hoặc BC"); s.set_defaults(fn=cmd_thumb)
     s = sp.add_parser("qa", help="QA tổng + REVIEW.md"); s.add_argument("id"); s.set_defaults(fn=cmd_qa)
     s = sp.add_parser("run", help="chạy tiếp tới điểm duyệt kế tiếp"); s.add_argument("id"); s.add_argument("--no-comfy", action="store_true"); s.add_argument("--skip-check", action="store_true", help="bỏ kiểm tra trước khi chạy"); s.set_defaults(fn=cmd_run)
     s = sp.add_parser("status", help="trạng thái"); s.add_argument("id", nargs="?"); s.set_defaults(fn=cmd_status)
     s = sp.add_parser("tts-calibrate", help="đo âm tiết/phút của giọng dẫn"); s.add_argument("--text"); s.set_defaults(fn=cmd_tts)
-    s = sp.add_parser("voices", help="giọng: list (preset VieNeu) | preview (đọc thử từng slot × cảm xúc)"); s.add_argument("action", choices=["list", "preview"]); s.add_argument("--slot", action="append", help="chỉ slot này (lặp được)"); s.add_argument("--emotion", action="append", help="chỉ cảm xúc này (lặp được)"); s.add_argument("--out"); s.set_defaults(fn=cmd_voices)
+    s = sp.add_parser("voices", help="giọng: list (preset VieNeu) | preview | clone --sample <f> --consent <f> (hoặc --ai-generated) | test (đoạn kiểm tra cố định + CER) — docs/VOICE.md"); s.add_argument("action", choices=["list", "preview", "clone", "test"]); s.add_argument("--slot", action="append", help="chỉ slot này (lặp được)"); s.add_argument("--emotion", action="append", help="chỉ cảm xúc này (lặp được)"); s.add_argument("--out"); s.add_argument("--sample", help="clone: file giọng mẫu"); s.add_argument("--consent", help="clone: file đồng ý của người có giọng (bắt buộc, trừ --ai-generated)"); s.add_argument("--ai-generated", action="store_true", help="clone: mẫu là giọng AI tổng hợp do chủ kênh cung cấp → không cần --consent"); s.add_argument("--owner", help="clone: người đồng ý (ghi manifest + LICENSES)"); s.add_argument("--name", help="clone/test: tên giọng (mặc định narrator)"); s.add_argument("--no-asr", action="store_true", help="clone: không lấy lời tham chiếu bằng Whisper"); s.set_defaults(fn=cmd_voices)
     s = sp.add_parser("sfx", help="thư viện âm: status | import <mã> <file…> | import-legacy <dir> | fetch <mã|all> | gen <mã> | review <mã> | accept <mã> 1,3 | reject <mã>"); s.add_argument("action", choices=["status", "import", "import-legacy", "fetch", "gen", "review", "accept", "reject"]); s.add_argument("code", nargs="?"); s.add_argument("files", nargs="*"); s.add_argument("--source"); s.add_argument("-n", type=int, default=8, help="fetch: số ứng viên mỗi mã (mặc định 8); gen: số bản sinh (mặc định 4)"); s.set_defaults(fn=cmd_sfx)
     s = sp.add_parser("doctor", help="kiểm tra cài đặt"); s.set_defaults(fn=cmd_doctor)
     s = sp.add_parser("iq", help="SEO kiểu vidIQ: keywords \"<từ khóa>\" | rivals [list] (đối thủ = channelId trong video top, chỉ báo cáo) | track <video|truyện> | audit | daily (docs/IQ.md)")
     s.add_argument("action", choices=["keywords", "rivals", "track", "audit", "daily"]); s.add_argument("args", nargs="*")
     s.add_argument("--limit", type=int, help="rivals/daily: chỉ N kênh đầu danh sách"); s.add_argument("--video", help="track: gắn video id cho truyện")
     s.add_argument("--offline", action="store_true", help="keywords: chỉ dùng cache gợi ý, không gọi mạng"); s.set_defaults(fn=cmd_iq)
+    s = sp.add_parser("style", help="benchmark phong cách: bench (data/style/benchmark.json) | genres (config/genres/*.md) | pick <motif…> (docs/STYLE.md)")
+    s.add_argument("action", choices=["bench", "genres", "pick"]); s.add_argument("args", nargs="*")
+    s.add_argument("--reselect", action="store_true", help="bench: chọn lại danh sách video"); s.add_argument("--select-only", action="store_true", help="bench: chỉ chọn video + lấy phụ đề, không gọi LLM"); s.add_argument("--reanalyze", action="store_true", help="bench: gọi LLM lại cho video có cách tách câu đã đổi (mặc định dùng cache data/style/subs/*.analysis.json)")
+    s.add_argument("--workers", type=int, default=3, help="bench: số video phân tích song song"); s.set_defaults(fn=cmd_style)
     try:   # lệnh `titi art …` của bộ dựng tranh tô màu (titi/art, đang xây) — chưa có thì bỏ qua
         from .art import cli as art_cli
         art_cli.register(sp)

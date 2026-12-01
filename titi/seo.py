@@ -271,6 +271,11 @@ def plan(cfg: Config, st: Story, choose: int | None = None) -> dict:
     opts = draft.get("title_options") or []
     if not opts:
         raise TitiError("seo_draft.json không có title_options (chạy lại bước remake)")
+    from .hooks import chosen as hook_chosen
+    picked = hook_chosen(st)   # câu móc chủ kênh đã chọn (titi hook) → phương án 0, bắt buộc dùng
+    if picked:
+        opts = [{"title": picked, "type": "câu_móc_đã_chọn", "keyword": (opts[0] or {}).get("keyword", "")}] + list(opts)
+        choose = 0
     opts = [{**o, "title": full_title(cfg, title_core(o["title"]), label)} for o in opts]   # tiền tố + nhãn do code ghép
     checked = [{"title": o["title"], "type": o.get("type", ""), "keyword": o.get("keyword", ""),
                 "errors": check_title(cfg, o["title"], n, label=label)} for o in opts]
