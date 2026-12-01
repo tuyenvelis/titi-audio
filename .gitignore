@@ -2,8 +2,7 @@
 .env
 config/pipeline.local.yaml
 # sản phẩm & cache
-stories/*/*
-!stories/*/proof/
+stories/
 .cache/
 data/registry.json
 render/node_modules/
@@ -30,3 +29,37 @@ data/iq/*
 assets/voices/private/
 data/style/subs/
 data/style/thumbs/
+
+# ---- kiểm trước khi đẩy lên (repo có thể công khai) ----
+# cookie / khóa / token
+*cookie*.txt
+cookies.txt
+*.pem
+*.key
+*.p12
+*.pfx
+client_secret*.json
+token*.json
+credentials*.json
+.env.*
+# model, checkpoint
+*.safetensors
+*.gguf
+*.ckpt
+*.pt
+*.pth
+*.onnx
+models/
+assets/models/
+# âm thanh / video thành phẩm
+*.wav
+*.mp3
+*.mp4
+*.m4a
+*.flac
+*.ogg
+*.webm
+*.mkv
+# thư viện SFX (gồm gói thương mại lấy từ edit-bds — giấy phép không cho phát tán) và giọng mẫu
+assets/sfx/
+assets/voices/
