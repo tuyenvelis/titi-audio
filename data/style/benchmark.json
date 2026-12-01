@@ -1,0 +1,4657 @@
+{
+  "schema": 1,
+  "generated": "2026-12-01T19:21:24+07:00",
+  "method": {
+    "subtitles": "phụ đề tiếng Việt TỰ ĐỘNG của YouTube (yt-dlp --write-auto-subs, ưu tiên vi-orig), chỉ để đo; không lưu câu chữ vào file này",
+    "sentences": "gộp từ có mốc thời gian (dạng cuộn của YouTube, bỏ cue lặp) thành câu theo dấu . ? ! … hoặc khoảng lặng ≥ 1.2 s; câu > 60 âm tiết cắt ở khoảng lặng lớn nhất",
+    "syllables": "số tiếng (cụm ký tự có chữ/số cách nhau bởi khoảng trắng); tính từ đầu truyện (sau lời chào kênh)",
+    "story_start": "LLM (model_main) đánh dấu câu đầu tiên của nội dung truyện trong 10 phút đầu",
+    "dialogue": "LLM (model_cheap) gắn nhãn N (dẫn) / T:<cách báo người nói> cho 3 cửa sổ × 40 câu ở [0.25, 0.5, 0.75] độ dài truyện; phụ đề tự động không có ngoặc kép nên code không tách được thoại. share_sent = câu thoại / câu đã gắn; share_syl theo âm tiết",
+    "attribution": "lượt thoại (bỏ câu nối tiếp cùng người nói): truoc = câu dẫn báo người nói đứng trước thoại; sau = báo sau thoại; goi = gọi tên/xưng hô trong chính câu thoại; ngucanh = không báo, suy từ luân phiên/ngữ cảnh",
+    "opening_entities": "LLM liệt kê vị trí lần đầu của mỗi tên riêng/thuật ngữ (không ghi tên); code đếm trong 120 s đầu truyện và 300 âm tiết đầu truyện",
+    "cliff": "LLM (model_cheap) đọc toàn bộ phần truyện, đánh dấu câu treo (câu hỏi bỏ lửng, hứa hẹn/báo trước, đe dọa chưa thực hiện, tiết lộ dở dang); code tính khoảng cách giây giữa hai câu treo liên tiếp, lấy trung vị mỗi video",
+    "conflict_onset": "LLM (model_main) chỉ câu mà xung đột chính lộ rõ trong 600 s đầu; giây tính từ đầu truyện (conflict_onset_video_s: từ đầu video); không thấy trong cửa sổ → ghi giá trị chặn = cửa sổ (conflict_censored)",
+    "hook": "LLM (model_main) phân tích 90 s đầu truyện: cờ hình ảnh cụ thể/xung đột/cái giá/câu hỏi treo/ngôi thứ nhất, mở bằng gì, số câu, mẫu TRỪU TƯỢNG theo vai (không tên, không trích)",
+    "structure": "LLM (model_cheap) đánh dấu mốc cấu trúc (xung đột chính, leo thang, đảo chiều, cao trào, giải quyết, kết) và kiểu kết; lưu vị trí tương đối 0–1",
+    "distribution": "mỗi số đo là một giá trị/video; tổng hợp = phân phối theo video (n, p25, trung vị, p75; phân vị nội suy tuyến tính)",
+    "thresholds": "min = p25, target = trung vị, max = p75; cờ hook 'bắt buộc' khi có ở ≥ flag_required_share video"
+  },
+  "selection": {
+    "criteria": {
+      "target_videos": 20,
+      "max_per_channel": 3,
+      "per_genre": 4,
+      "outlier_x": 2.0,
+      "min_age_days": 3,
+      "min_duration_s": 1800,
+      "max_duration_s": 12600
+    },
+    "iq_candidates": 1943,
+    "searches": [],
+    "pool": 231,
+    "pool_by_genre": {
+      "thien_kim_that_gia": 14,
+      "None": 125,
+      "hao_mon": 27,
+      "me_chong_nang_dau": 35,
+      "cong_so_bao_thu": 14,
+      "trong_sinh": 16
+    }
+  },
+  "videos": [
+    {
+      "id": "sb6XiWo86N0",
+      "url": "https://www.youtube.com/watch?v=sb6XiWo86N0",
+      "channel": "Mochiu Audio",
+      "channel_id": "UCf75lTGiS-U9qWYf4cLmWdQ",
+      "genre": "thien_kim_that_gia",
+      "title": "Cả Ký Túc Xá Tôi Đều Là Thiên Kim [Truyện Audio] || Mochiu Audio",
+      "published": "2026-08-10",
+      "duration_s": 2563,
+      "views": 961304,
+      "channel_median_views": 16513.5,
+      "outlier_ratio": 58.21,
+      "source": "titi iq (data/iq/rivals)",
+      "reason": "lượt xem ×58.21 trung vị kênh (961,304 / 16,513); thể loại thien_kim_that_gia theo tiêu đề; 43 phút",
+      "measures": {
+        "duration_s": 2556,
+        "sentences": 690,
+        "story_start_s": 1.5,
+        "syllables_total": 11789,
+        "sentence_syl": {
+          "n": 690,
+          "p25": 10.0,
+          "median": 15.0,
+          "p75": 23.0,
+          "min": 1.0,
+          "max": 53.0
+        },
+        "syl_per_min": 276.9,
+        "dialogue": {
+          "labeled": 120,
+          "share_sent": 0.467,
+          "share_syl": 0.448
+        },
+        "attribution": {
+          "turns": 24,
+          "truoc": 0.625,
+          "sau": 0.208,
+          "goi": 0.042,
+          "ngucanh": 0.125
+        },
+        "opening_entities_120s": {
+          "total": 13,
+          "ten_rieng": 10,
+          "thuat_ngu": 3
+        },
+        "opening_entities_300syl": {
+          "total": 7,
+          "ten_rieng": 4,
+          "thuat_ngu": 3
+        },
+        "cliff": {
+          "count": 8,
+          "per_10min": 1.88,
+          "first_s": 335.4,
+          "gap_s": {
+            "n": 7,
+            "p25": 47.7,
+            "median": 133.3,
+            "p75": 322.7,
+            "min": 10.9,
+            "max": 1094.3
+          }
+        },
+        "conflict_onset_s": 64.5,
+        "conflict_onset_video_s": 66.0,
+        "conflict_sentences": 16,
+        "conflict_censored": false,
+        "hook": {
+          "opens_with": "văn án/tóm tắt",
+          "concrete_image": true,
+          "conflict": true,
+          "stakes": false,
+          "open_question": true,
+          "first_person": true,
+          "sentences": 18,
+          "seconds": 83.8,
+          "pattern": [
+            "Tuyên bố gộp: nhóm bị coi thường thật ra quyền thế ngầm",
+            "Kẻ đối đầu ra vẻ cao sang, sai khiến nhân vật chính",
+            "Nhân vật chính tỉnh dậy giữa cảnh bị sỉ nhục",
+            "Nhân vật chính nhận ra mình ở trong truyện, biết trước kết cục",
+            "Lật thân phận thật của mọi người, đối lập với vẻ ngoài"
+          ],
+          "intro_kind": "không",
+          "has_summary_blurb": true
+        },
+        "structure": {
+          "escalations": 4,
+          "reversals": 2,
+          "beats": [
+            {
+              "kind": "xung đột chính",
+              "pos": 0.008
+            },
+            {
+              "kind": "leo thang",
+              "pos": 0.07
+            },
+            {
+              "kind": "leo thang",
+              "pos": 0.195
+            },
+            {
+              "kind": "đảo chiều",
+              "pos": 0.491
+            },
+            {
+              "kind": "leo thang",
+              "pos": 0.653
+            },
+            {
+              "kind": "leo thang",
+              "pos": 0.703
+            },
+            {
+              "kind": "cao trào",
+              "pos": 0.821
+            },
+            {
+              "kind": "đảo chiều",
+              "pos": 0.869
+            },
+            {
+              "kind": "giải quyết",
+              "pos": 0.897
+            },
+            {
+              "kind": "kết",
+              "pos": 0.942
+            }
+          ],
+          "ending": {
+            "kind": "trừng phạt/vả mặt",
+            "has_lesson": true,
+            "has_next_teaser": true
+          }
+        },
+        "llm_genre": "thien_kim_that_gia"
+      }
+    },
+    {
+      "id": "dVDDFrZsQzw",
+      "url": "https://www.youtube.com/watch?v=dVDDFrZsQzw",
+      "channel": "Vả Mặt Audio",
+      "channel_id": "UC-RAdFZPwRKErOZJW29AkFw",
+      "genre": "thien_kim_that_gia",
+      "title": "[Truyện Audio] | THIÊN KIM THẬT ĐƯỢC ÔNG TRÙM THẾ GIỚI NGẦM NUÔI THÀNH THỦ KHOA THANH HOA BẮC ĐẠI",
+      "published": "2026-11-04",
+      "duration_s": 4080,
+      "views": 25754,
+      "channel_median_views": 3783.5,
+      "outlier_ratio": 6.81,
+      "source": "titi iq (data/iq/rivals)",
+      "reason": "lượt xem ×6.81 trung vị kênh (25,754 / 3,783); thể loại thien_kim_that_gia theo tiêu đề; 68 phút",
+      "measures": {
+        "duration_s": 4079,
+        "sentences": 1064,
+        "story_start_s": 9.1,
+        "syllables_total": 17574,
+        "sentence_syl": {
+          "n": 1062,
+          "p25": 10.0,
+          "median": 15.0,
+          "p75": 22.0,
+          "min": 1.0,
+          "max": 50.0
+        },
+        "syl_per_min": 259.1,
+        "dialogue": {
+          "labeled": 120,
+          "share_sent": 0.492,
+          "share_syl": 0.488
+        },
+        "attribution": {
+          "turns": 31,
+          "truoc": 0.516,
+          "sau": 0.0,
+          "goi": 0.194,
+          "ngucanh": 0.29
+        },
+        "opening_entities_120s": {
+          "total": 8,
+          "ten_rieng": 5,
+          "thuat_ngu": 3
+        },
+        "opening_entities_300syl": {
+          "total": 5,
+          "ten_rieng": 4,
+          "thuat_ngu": 1
+        },
+        "cliff": {
+          "count": 7,
+          "per_10min": 1.03,
+          "first_s": 712.4,
+          "gap_s": {
+            "n": 6,
+            "p25": 227.5,
+            "median": 437.1,
+            "p75": 472.5,
+            "min": 67.0,
+            "max": 963.6
+          }
+        },
+        "conflict_onset_s": 52.4,
+        "conflict_onset_video_s": 61.4,
+        "conflict_sentences": 14,
+        "conflict_censored": false,
+        "hook": {
+          "opens_with": "thoại",
+          "concrete_image": true,
+          "conflict": true,
+          "stakes": true,
+          "open_question": true,
+          "first_person": true,
+          "sentences": 23,
+          "seconds": 86.8,
+          "pattern": [
+            "người thân mắng nhân vật chính bằng lời đòi hỏi vô lý",
+            "nêu bối cảnh danh dự gia đình đang cần giữ",
+            "kẻ được cưng giả vờ yếu đuối trước đông người",
+            "nhân vật chính ném bằng chứng và vạch trần sự bất công",
+            "người thân bênh kẻ kia, nhân vật chính đáp trả sắc sảo"
+          ],
+          "intro_kind": "chào kênh",
+          "has_summary_blurb": false
+        },
+        "structure": {
+          "escalations": 3,
+          "reversals": 3,
+          "beats": [
+            {
+              "kind": "xung đột chính",
+              "pos": 0.0
+            },
+            {
+              "kind": "leo thang",
+              "pos": 0.039
+            },
+            {
+              "kind": "đảo chiều",
+              "pos": 0.117
+            },
+            {
+              "kind": "leo thang",
+              "pos": 0.175
+            },
+            {
+              "kind": "đảo chiều",
+              "pos": 0.241
+            },
+            {
+              "kind": "leo thang",
+              "pos": 0.559
+            },
+            {
+              "kind": "đảo chiều",
+              "pos": 0.644
+            },
+            {
+              "kind": "cao trào",
+              "pos": 0.78
+            },
+            {
+              "kind": "giải quyết",
+              "pos": 0.88
+            },
+            {
+              "kind": "kết",
+              "pos": 0.969
+            }
+          ],
+          "ending": {
+            "kind": "đoàn viên/hạnh phúc",
+            "has_lesson": true,
+            "has_next_teaser": false
+          }
+        },
+        "llm_genre": "thien_kim_that_gia"
+      }
+    },
+    {
+      "id": "EERPw0xbv2s",
+      "url": "https://www.youtube.com/watch?v=EERPw0xbv2s",
+      "channel": "Vả Mặt Audio",
+      "channel_id": "UC-RAdFZPwRKErOZJW29AkFw",
+      "genre": "thien_kim_that_gia",
+      "title": "[Truyện Audio Full] | THIÊN KIM THẬT LÀ CỤC CƯNG CỦA GIA TỘC QUYỀN LỰC NHẤT THẾ GIỚI NGẦM | Vả Mặt",
+      "published": "2026-11-07",
+      "duration_s": 3912,
+      "views": 24736,
+      "channel_median_views": 3783.5,
+      "outlier_ratio": 6.54,
+      "source": "titi iq (data/iq/rivals)",
+      "reason": "lượt xem ×6.54 trung vị kênh (24,736 / 3,783); thể loại thien_kim_that_gia theo tiêu đề; 65 phút",
+      "measures": {
+        "duration_s": 3911,
+        "sentences": 957,
+        "story_start_s": 9.0,
+        "syllables_total": 16970,
+        "sentence_syl": {
+          "n": 955,
+          "p25": 11.0,
+          "median": 16.0,
+          "p75": 24.0,
+          "min": 1.0,
+          "max": 57.0
+        },
+        "syl_per_min": 261.0,
+        "dialogue": {
+          "labeled": 120,
+          "share_sent": 0.383,
+          "share_syl": 0.376
+        },
+        "attribution": {
+          "turns": 20,
+          "truoc": 0.8,
+          "sau": 0.0,
+          "goi": 0.05,
+          "ngucanh": 0.15
+        },
+        "opening_entities_120s": {
+          "total": 4,
+          "ten_rieng": 4,
+          "thuat_ngu": 0
+        },
+        "opening_entities_300syl": {
+          "total": 3,
+          "ten_rieng": 3,
+          "thuat_ngu": 0
+        },
+        "cliff": {
+          "count": 16,
+          "per_10min": 2.46,
+          "first_s": 435.7,
+          "gap_s": {
+            "n": 15,
+            "p25": 65.2,
+            "median": 108.5,
+            "p75": 324.2,
+            "min": 10.0,
+            "max": 561.2
+          }
+        },
+        "conflict_onset_s": 124.6,
+        "conflict_onset_video_s": 133.7,
+        "conflict_sentences": 30,
+        "conflict_censored": false,
+        "hook": {
+          "opens_with": "tuyên bố",
+          "concrete_image": true,
+          "conflict": true,
+          "stakes": true,
+          "open_question": true,
+          "first_person": true,
+          "sentences": 15,
+          "seconds": 68.2,
+          "pattern": [
+            "Nhân vật chính nhắc lời dặn phải cúi đầu trước kẻ giàu",
+            "Phản bác ngầm, ngụ ý mình thông minh hơn kẻ có tiền",
+            "Cảnh lặng lẽ đi trong nhà giàu, bị coi là vô hại",
+            "Nghe người nhà đối đầu hoảng loạn vì sắp bị truy cứu",
+            "Lộ thân phận thật là công cụ dự phòng của gia đình"
+          ],
+          "intro_kind": "chào kênh",
+          "has_summary_blurb": false
+        },
+        "structure": {
+          "escalations": 3,
+          "reversals": 2,
+          "beats": [
+            {
+              "kind": "xung đột chính",
+              "pos": 0.03
+            },
+            {
+              "kind": "leo thang",
+              "pos": 0.043
+            },
+            {
+              "kind": "đảo chiều",
+              "pos": 0.079
+            },
+            {
+              "kind": "leo thang",
+              "pos": 0.144
+            },
+            {
+              "kind": "đảo chiều",
+              "pos": 0.169
+            },
+            {
+              "kind": "leo thang",
+              "pos": 0.245
+            },
+            {
+              "kind": "cao trào",
+              "pos": 0.473
+            },
+            {
+              "kind": "giải quyết",
+              "pos": 0.783
+            },
+            {
+              "kind": "kết",
+              "pos": 0.991
+            }
+          ],
+          "ending": {
+            "kind": "trừng phạt/vả mặt",
+            "has_lesson": true,
+            "has_next_teaser": false
+          }
+        },
+        "llm_genre": "thien_kim_that_gia"
+      }
+    },
+    {
+      "id": "li1_8rq-CkQ",
+      "url": "https://www.youtube.com/watch?v=li1_8rq-CkQ",
+      "channel": "Kẹo Bông Gòn Audio",
+      "channel_id": "UCyC15_A0DDcjfTyPgeXbTdQ",
+      "genre": "thien_kim_that_gia",
+      "title": "[Truyện Audio Full] CÁ MẶN MỎ HỖN XUYÊN VÀO THIÊN KIM THẬT, VẢ MẶT TRÀ XANH CHỈNH ĐỐN CẢ HÀO MÔN",
+      "published": "2026-11-27",
+      "duration_s": 3960,
+      "views": 19247,
+      "channel_median_views": 3525.0,
+      "outlier_ratio": 5.46,
+      "source": "titi iq (data/iq/rivals)",
+      "reason": "lượt xem ×5.46 trung vị kênh (19,247 / 3,525); thể loại thien_kim_that_gia theo tiêu đề; 66 phút",
+      "measures": {
+        "duration_s": 3959,
+        "sentences": 790,
+        "story_start_s": 4.0,
+        "syllables_total": 17843,
+        "sentence_syl": {
+          "n": 788,
+          "p25": 14.0,
+          "median": 21.0,
+          "p75": 30.0,
+          "min": 1.0,
+          "max": 59.0
+        },
+        "syl_per_min": 270.7,
+        "dialogue": {
+          "labeled": 120,
+          "share_sent": 0.458,
+          "share_syl": 0.39
+        },
+        "attribution": {
+          "turns": 22,
+          "truoc": 0.636,
+          "sau": 0.0,
+          "goi": 0.318,
+          "ngucanh": 0.045
+        },
+        "opening_entities_120s": {
+          "total": 8,
+          "ten_rieng": 7,
+          "thuat_ngu": 1
+        },
+        "opening_entities_300syl": {
+          "total": 8,
+          "ten_rieng": 7,
+          "thuat_ngu": 1
+        },
+        "cliff": {
+          "count": 7,
+          "per_10min": 1.06,
+          "first_s": 286.9,
+          "gap_s": {
+            "n": 6,
+            "p25": 120.3,
+            "median": 211.4,
+            "p75": 419.2,
+            "min": 87.8,
+            "max": 1692.8
+          }
+        },
+        "conflict_onset_s": 52.4,
+        "conflict_onset_video_s": 56.4,
+        "conflict_sentences": 12,
+        "conflict_censored": false,
+        "hook": {
+          "opens_with": "thoại",
+          "concrete_image": true,
+          "conflict": true,
+          "stakes": true,
+          "open_question": true,
+          "first_person": true,
+          "sentences": 18,
+          "seconds": 90.0,
+          "pattern": [
+            "Kẻ đối đầu quỳ van xin nhân vật chính nhường vị hôn phu",
+            "Nhân vật chính tỉnh dậy giữa cảnh bị ép buộc",
+            "Nhân vật chính nhận ra mình vừa nhập vào thân xác khác",
+            "Nhìn thấu màn diễn của kẻ đối đầu, phản ứng bình thản",
+            "Đáp trả hài hước bằng điều kiện đòi tiền bồi thường",
+            "Không khí đóng băng, kẻ đối đầu sững sờ"
+          ],
+          "intro_kind": "chào kênh",
+          "has_summary_blurb": false
+        },
+        "structure": {
+          "escalations": 2,
+          "reversals": 2,
+          "beats": [
+            {
+              "kind": "xung đột chính",
+              "pos": 0.021
+            },
+            {
+              "kind": "leo thang",
+              "pos": 0.218
+            },
+            {
+              "kind": "đảo chiều",
+              "pos": 0.285
+            },
+            {
+              "kind": "leo thang",
+              "pos": 0.423
+            },
+            {
+              "kind": "đảo chiều",
+              "pos": 0.497
+            },
+            {
+              "kind": "cao trào",
+              "pos": 0.751
+            },
+            {
+              "kind": "giải quyết",
+              "pos": 0.845
+            },
+            {
+              "kind": "kết",
+              "pos": 0.946
+            }
+          ],
+          "ending": {
+            "kind": "đoàn viên/hạnh phúc",
+            "has_lesson": true,
+            "has_next_teaser": false
+          }
+        },
+        "llm_genre": "thien_kim_that_gia"
+      }
+    },
+    {
+      "id": "s8kvFbrpnOg",
+      "url": "https://www.youtube.com/watch?v=s8kvFbrpnOg",
+      "channel": "Túi Mù Audio",
+      "channel_id": "UCfvFDwM1INxxS9HWwlJcnNw",
+      "genre": "trong_sinh",
+      "title": "[Truyện Audio] | Trọng Sinh, Kiếp Này Tôi Chỉ Cưng Chiều Mình Anh | Túi Mù Audio",
+      "published": "2026-04-26",
+      "duration_s": 3070,
+      "views": 111737,
+      "channel_median_views": 2565.0,
+      "outlier_ratio": 43.56,
+      "source": "titi iq (data/iq/rivals)",
+      "reason": "lượt xem ×43.56 trung vị kênh (111,737 / 2,565); thể loại trong_sinh theo tiêu đề; 51 phút",
+      "measures": {
+        "duration_s": 3069,
+        "sentences": 962,
+        "story_start_s": 3.8,
+        "syllables_total": 14392,
+        "sentence_syl": {
+          "n": 961,
+          "p25": 8.0,
+          "median": 13.0,
+          "p75": 21.0,
+          "min": 1.0,
+          "max": 46.0
+        },
+        "syl_per_min": 281.7,
+        "dialogue": {
+          "labeled": 120,
+          "share_sent": 0.575,
+          "share_syl": 0.455
+        },
+        "attribution": {
+          "turns": 35,
+          "truoc": 0.029,
+          "sau": 0.086,
+          "goi": 0.743,
+          "ngucanh": 0.143
+        },
+        "opening_entities_120s": {
+          "total": 3,
+          "ten_rieng": 3,
+          "thuat_ngu": 0
+        },
+        "opening_entities_300syl": {
+          "total": 3,
+          "ten_rieng": 3,
+          "thuat_ngu": 0
+        },
+        "cliff": {
+          "count": 5,
+          "per_10min": 0.98,
+          "first_s": 99.8,
+          "gap_s": {
+            "n": 4,
+            "p25": 216.4,
+            "median": 379.4,
+            "p75": 738.6,
+            "min": 173.8,
+            "max": 1369.8
+          }
+        },
+        "conflict_onset_s": 11.4,
+        "conflict_onset_video_s": 15.2,
+        "conflict_sentences": 6,
+        "conflict_censored": false,
+        "hook": {
+          "opens_with": "thoại",
+          "concrete_image": true,
+          "conflict": true,
+          "stakes": true,
+          "open_question": true,
+          "first_person": true,
+          "sentences": 33,
+          "seconds": 88.7,
+          "pattern": [
+            "Mở bằng lời thách thức tàn nhẫn của người đối diện",
+            "Nhân vật chính bị coi là kẻ phản bội, sắp bỏ trốn",
+            "Bật tỉnh, hé lộ mình vừa được sống lại",
+            "Cảnh cụ thể: đối phương yếu thế, lạnh lùng che giấu tự ti",
+            "Nhân vật chính đổi thái độ bất ngờ, ôm lấy đối phương",
+            "Đối phương nghi ngờ, từ chối tin vào sự thay đổi"
+          ],
+          "intro_kind": "khác",
+          "has_summary_blurb": true
+        },
+        "structure": {
+          "escalations": 3,
+          "reversals": 2,
+          "beats": [
+            {
+              "kind": "xung đột chính",
+              "pos": 0.031
+            },
+            {
+              "kind": "leo thang",
+              "pos": 0.105
+            },
+            {
+              "kind": "leo thang",
+              "pos": 0.327
+            },
+            {
+              "kind": "đảo chiều",
+              "pos": 0.41
+            },
+            {
+              "kind": "đảo chiều",
+              "pos": 0.604
+            },
+            {
+              "kind": "leo thang",
+              "pos": 0.709
+            },
+            {
+              "kind": "cao trào",
+              "pos": 0.832
+            },
+            {
+              "kind": "giải quyết",
+              "pos": 0.922
+            },
+            {
+              "kind": "kết",
+              "pos": 0.927
+            }
+          ],
+          "ending": {
+            "kind": "đoàn viên/hạnh phúc",
+            "has_lesson": true,
+            "has_next_teaser": false
+          }
+        },
+        "llm_genre": "trong_sinh"
+      }
+    },
+    {
+      "id": "jp7Xf6MrvDM",
+      "url": "https://www.youtube.com/watch?v=jp7Xf6MrvDM",
+      "channel": "Mochiu Audio",
+      "channel_id": "UCf75lTGiS-U9qWYf4cLmWdQ",
+      "genre": "trong_sinh",
+      "title": "Cả Lớp Tôi Đều Trọng Sinh  [Truyện Audio] || Mochiu Audio",
+      "published": "2026-08-07",
+      "duration_s": 2519,
+      "views": 176179,
+      "channel_median_views": 16513.5,
+      "outlier_ratio": 10.67,
+      "source": "titi iq (data/iq/rivals)",
+      "reason": "lượt xem ×10.67 trung vị kênh (176,179 / 16,513); thể loại trong_sinh theo tiêu đề; 42 phút",
+      "measures": {
+        "duration_s": 2518,
+        "sentences": 648,
+        "story_start_s": 2.0,
+        "syllables_total": 11689,
+        "sentence_syl": {
+          "n": 648,
+          "p25": 10.0,
+          "median": 17.0,
+          "p75": 24.0,
+          "min": 1.0,
+          "max": 57.0
+        },
+        "syl_per_min": 278.7,
+        "dialogue": {
+          "labeled": 120,
+          "share_sent": 0.517,
+          "share_syl": 0.43
+        },
+        "attribution": {
+          "turns": 23,
+          "truoc": 0.435,
+          "sau": 0.174,
+          "goi": 0.261,
+          "ngucanh": 0.13
+        },
+        "opening_entities_120s": {
+          "total": 6,
+          "ten_rieng": 5,
+          "thuat_ngu": 1
+        },
+        "opening_entities_300syl": {
+          "total": 4,
+          "ten_rieng": 3,
+          "thuat_ngu": 1
+        },
+        "cliff": {
+          "count": 16,
+          "per_10min": 3.82,
+          "first_s": 9.8,
+          "gap_s": {
+            "n": 15,
+            "p25": 69.9,
+            "median": 99.8,
+            "p75": 194.6,
+            "min": 9.0,
+            "max": 729.4
+          }
+        },
+        "conflict_onset_s": 66.4,
+        "conflict_onset_video_s": 68.4,
+        "conflict_sentences": 17,
+        "conflict_censored": false,
+        "hook": {
+          "opens_with": "văn án/tóm tắt",
+          "concrete_image": true,
+          "conflict": true,
+          "stakes": true,
+          "open_question": true,
+          "first_person": true,
+          "sentences": 19,
+          "seconds": 91.2,
+          "pattern": [
+            "Giới thiệu bối cảnh và vai phản diện của nhân vật chính",
+            "Lật ngược kịch bản: kiếp này khác kiếp trước",
+            "Hé lộ nhân vật chính sống lại sau bi kịch",
+            "Kể thân phận giấu kín của nhân vật chính",
+            "Kẻ đối đầu gây ra thảm kịch tập thể rồi thoát tội",
+            "Nhân vật chính thề trả thù khi sống lại"
+          ],
+          "intro_kind": "không",
+          "has_summary_blurb": true
+        },
+        "structure": {
+          "escalations": 3,
+          "reversals": 3,
+          "beats": [
+            {
+              "kind": "xung đột chính",
+              "pos": 0.041
+            },
+            {
+              "kind": "leo thang",
+              "pos": 0.132
+            },
+            {
+              "kind": "leo thang",
+              "pos": 0.22
+            },
+            {
+              "kind": "đảo chiều",
+              "pos": 0.27
+            },
+            {
+              "kind": "đảo chiều",
+              "pos": 0.351
+            },
+            {
+              "kind": "leo thang",
+              "pos": 0.421
+            },
+            {
+              "kind": "đảo chiều",
+              "pos": 0.55
+            },
+            {
+              "kind": "cao trào",
+              "pos": 0.702
+            },
+            {
+              "kind": "giải quyết",
+              "pos": 0.847
+            },
+            {
+              "kind": "kết",
+              "pos": 0.87
+            }
+          ],
+          "ending": {
+            "kind": "trừng phạt/vả mặt",
+            "has_lesson": false,
+            "has_next_teaser": true
+          }
+        },
+        "llm_genre": "trong_sinh"
+      }
+    },
+    {
+      "id": "GdPNzpXOe10",
+      "url": "https://www.youtube.com/watch?v=GdPNzpXOe10",
+      "channel": "Túi Mù Audio",
+      "channel_id": "UCfvFDwM1INxxS9HWwlJcnNw",
+      "genre": "trong_sinh",
+      "title": "[Truyện Audio] | Trọng Sinh, Mặc Kệ Em Gái Não Tàn Trộm Tiền Bao Nuôi Trai | Túi Mù Audio",
+      "published": "2026-05-29",
+      "duration_s": 2781,
+      "views": 22736,
+      "channel_median_views": 2565.0,
+      "outlier_ratio": 8.86,
+      "source": "titi iq (data/iq/rivals)",
+      "reason": "lượt xem ×8.86 trung vị kênh (22,736 / 2,565); thể loại trong_sinh theo tiêu đề; 46 phút",
+      "measures": {
+        "duration_s": 2780,
+        "sentences": 1024,
+        "story_start_s": 3.8,
+        "syllables_total": 14550,
+        "sentence_syl": {
+          "n": 1023,
+          "p25": 8.0,
+          "median": 13.0,
+          "p75": 19.0,
+          "min": 1.0,
+          "max": 51.0
+        },
+        "syl_per_min": 314.4,
+        "dialogue": {
+          "labeled": 120,
+          "share_sent": 0.442,
+          "share_syl": 0.35
+        },
+        "attribution": {
+          "turns": 25,
+          "truoc": 0.08,
+          "sau": 0.04,
+          "goi": 0.68,
+          "ngucanh": 0.2
+        },
+        "opening_entities_120s": {
+          "total": 5,
+          "ten_rieng": 4,
+          "thuat_ngu": 1
+        },
+        "opening_entities_300syl": {
+          "total": 3,
+          "ten_rieng": 3,
+          "thuat_ngu": 0
+        },
+        "cliff": {
+          "count": 17,
+          "per_10min": 3.67,
+          "first_s": 83.9,
+          "gap_s": {
+            "n": 16,
+            "p25": 37.2,
+            "median": 113.8,
+            "p75": 170.7,
+            "min": 4.6,
+            "max": 978.2
+          }
+        },
+        "conflict_onset_s": 130.4,
+        "conflict_onset_video_s": 134.2,
+        "conflict_sentences": 41,
+        "conflict_censored": false,
+        "hook": {
+          "opens_with": "thoại",
+          "concrete_image": true,
+          "conflict": true,
+          "stakes": true,
+          "open_question": true,
+          "first_person": true,
+          "sentences": 24,
+          "seconds": 86.8,
+          "pattern": [
+            "Người ngoài được mời tới nhà, ngang nhiên làm càn",
+            "Cảnh xúc phạm gia đình ngay trước mặt người thân",
+            "Nhân vật chính nhớ lại kết cục bi thảm của kiếp trước",
+            "Người thân bình thản bất thường, hé lộ cùng trọng sinh",
+            "Treo câu hỏi họ sẽ đáp trả thế nào"
+          ],
+          "intro_kind": "khác",
+          "has_summary_blurb": true
+        },
+        "structure": {
+          "escalations": 3,
+          "reversals": 3,
+          "beats": [
+            {
+              "kind": "xung đột chính",
+              "pos": 0.034
+            },
+            {
+              "kind": "leo thang",
+              "pos": 0.047
+            },
+            {
+              "kind": "đảo chiều",
+              "pos": 0.059
+            },
+            {
+              "kind": "leo thang",
+              "pos": 0.097
+            },
+            {
+              "kind": "đảo chiều",
+              "pos": 0.209
+            },
+            {
+              "kind": "leo thang",
+              "pos": 0.402
+            },
+            {
+              "kind": "đảo chiều",
+              "pos": 0.643
+            },
+            {
+              "kind": "cao trào",
+              "pos": 0.895
+            },
+            {
+              "kind": "giải quyết",
+              "pos": 0.989
+            },
+            {
+              "kind": "kết",
+              "pos": 0.992
+            }
+          ],
+          "ending": {
+            "kind": "trừng phạt/vả mặt",
+            "has_lesson": false,
+            "has_next_teaser": false
+          }
+        },
+        "llm_genre": "trong_sinh"
+      }
+    },
+    {
+      "id": "ZvcqCvY7yaA",
+      "url": "https://www.youtube.com/watch?v=ZvcqCvY7yaA",
+      "channel": "Bít Tết Audio",
+      "channel_id": "UCaylewRcT7gW3UVxhfb_Kbg",
+      "genre": "trong_sinh",
+      "title": "Full Audio | Trùng Sinh, Tôi Nhường Con Trai Bất Hiếu Cho Chồng Cũ | Bít Tết Audio",
+      "published": "2026-11-13",
+      "duration_s": 3983,
+      "views": 61823,
+      "channel_median_views": 10420.0,
+      "outlier_ratio": 5.93,
+      "source": "titi iq (data/iq/rivals)",
+      "reason": "lượt xem ×5.93 trung vị kênh (61,823 / 10,420); thể loại trong_sinh theo tiêu đề; 66 phút",
+      "measures": {
+        "duration_s": 3980,
+        "sentences": 923,
+        "story_start_s": 4.3,
+        "syllables_total": 17720,
+        "sentence_syl": {
+          "n": 922,
+          "p25": 13.0,
+          "median": 18.5,
+          "p75": 24.0,
+          "min": 2.0,
+          "max": 55.0
+        },
+        "syl_per_min": 267.5,
+        "dialogue": {
+          "labeled": 120,
+          "share_sent": 0.383,
+          "share_syl": 0.38
+        },
+        "attribution": {
+          "turns": 25,
+          "truoc": 0.96,
+          "sau": 0.0,
+          "goi": 0.04,
+          "ngucanh": 0.0
+        },
+        "opening_entities_120s": {
+          "total": 2,
+          "ten_rieng": 2,
+          "thuat_ngu": 0
+        },
+        "opening_entities_300syl": {
+          "total": 2,
+          "ten_rieng": 2,
+          "thuat_ngu": 0
+        },
+        "cliff": {
+          "count": 14,
+          "per_10min": 2.11,
+          "first_s": 44.2,
+          "gap_s": {
+            "n": 13,
+            "p25": 51.3,
+            "median": 124.8,
+            "p75": 549.7,
+            "min": 14.1,
+            "max": 831.9
+          }
+        },
+        "conflict_onset_s": 29.8,
+        "conflict_onset_video_s": 34.2,
+        "conflict_sentences": 8,
+        "conflict_censored": false,
+        "hook": {
+          "opens_with": "hồi tưởng/trọng sinh",
+          "concrete_image": true,
+          "conflict": true,
+          "stakes": true,
+          "open_question": true,
+          "first_person": true,
+          "sentences": 21,
+          "seconds": 92.1,
+          "pattern": [
+            "Nhân vật chính kể kiếp trước hy sinh vì con",
+            "Người thân bị nuôi lớn lại không biết ơn",
+            "Người thân trao món quà tưởng ấm áp",
+            "Món quà hóa thành cái bẫy gây hại",
+            "Kẻ hại lộ bộ mặt thật ngay lúc cuối"
+          ],
+          "intro_kind": "khác",
+          "has_summary_blurb": false
+        },
+        "structure": {
+          "escalations": 3,
+          "reversals": 2,
+          "beats": [
+            {
+              "kind": "xung đột chính",
+              "pos": 0.042
+            },
+            {
+              "kind": "leo thang",
+              "pos": 0.091
+            },
+            {
+              "kind": "đảo chiều",
+              "pos": 0.163
+            },
+            {
+              "kind": "cao trào",
+              "pos": 0.271
+            },
+            {
+              "kind": "leo thang",
+              "pos": 0.342
+            },
+            {
+              "kind": "đảo chiều",
+              "pos": 0.361
+            },
+            {
+              "kind": "leo thang",
+              "pos": 0.509
+            },
+            {
+              "kind": "giải quyết",
+              "pos": 0.897
+            },
+            {
+              "kind": "kết",
+              "pos": 0.987
+            }
+          ],
+          "ending": {
+            "kind": "trừng phạt/vả mặt",
+            "has_lesson": true,
+            "has_next_teaser": false
+          }
+        },
+        "llm_genre": "trong_sinh"
+      }
+    },
+    {
+      "id": "CrnpEV-lkFg",
+      "url": "https://www.youtube.com/watch?v=CrnpEV-lkFg",
+      "channel": "Quýt mỏ giãn audio",
+      "channel_id": "UCZF_l_D87dDHRNbhBlYeT3w",
+      "genre": "me_chong_nang_dau",
+      "title": "CHỊ DÂU VỪA GẢ VÀO ĐÃ ĐÒI CHIA GIA SẢN, NÀO NGỜ ANH TRAI TÔI LÀ CON NUÔI | Quýt mỏ giãn Audio",
+      "published": "2026-11-06",
+      "duration_s": 3662,
+      "views": 32669,
+      "channel_median_views": 4065.0,
+      "outlier_ratio": 8.04,
+      "source": "titi iq (data/iq/rivals)",
+      "reason": "lượt xem ×8.04 trung vị kênh (32,669 / 4,065); thể loại me_chong_nang_dau theo tiêu đề; 61 phút",
+      "measures": {
+        "duration_s": 3660,
+        "sentences": 966,
+        "story_start_s": 2.2,
+        "syllables_total": 16527,
+        "sentence_syl": {
+          "n": 966,
+          "p25": 9.0,
+          "median": 15.0,
+          "p75": 24.0,
+          "min": 1.0,
+          "max": 52.0
+        },
+        "syl_per_min": 271.1,
+        "dialogue": {
+          "labeled": 120,
+          "share_sent": 0.517,
+          "share_syl": 0.561
+        },
+        "attribution": {
+          "turns": 33,
+          "truoc": 0.727,
+          "sau": 0.0,
+          "goi": 0.061,
+          "ngucanh": 0.212
+        },
+        "opening_entities_120s": {
+          "total": 3,
+          "ten_rieng": 3,
+          "thuat_ngu": 0
+        },
+        "opening_entities_300syl": {
+          "total": 3,
+          "ten_rieng": 3,
+          "thuat_ngu": 0
+        },
+        "cliff": {
+          "count": 11,
+          "per_10min": 1.8,
+          "first_s": 1.5,
+          "gap_s": {
+            "n": 10,
+            "p25": 95.6,
+            "median": 247.5,
+            "p75": 552.2,
+            "min": 34.2,
+            "max": 744.4
+          }
+        },
+        "conflict_onset_s": 8.6,
+        "conflict_onset_video_s": 10.8,
+        "conflict_sentences": 4,
+        "conflict_censored": false,
+        "hook": {
+          "opens_with": "hành động",
+          "concrete_image": true,
+          "conflict": true,
+          "stakes": true,
+          "open_question": true,
+          "first_person": true,
+          "sentences": 21,
+          "seconds": 92.7,
+          "pattern": [
+            "Nhân vật chính đặt vật then chốt lên bàn, gợi tò mò",
+            "Tiết lộ ngay một chi tiết thân phận gây bất ngờ",
+            "Người mới vào nhà vội làm chủ mọi thứ",
+            "Kẻ đối đầu tự ý gạt bỏ vật kỷ niệm của gia đình",
+            "Nhân vật chính im lặng quan sát, ngầm đánh giá"
+          ],
+          "intro_kind": "không",
+          "has_summary_blurb": false
+        },
+        "structure": {
+          "escalations": 3,
+          "reversals": 1,
+          "beats": [
+            {
+              "kind": "xung đột chính",
+              "pos": 0.026
+            },
+            {
+              "kind": "leo thang",
+              "pos": 0.054
+            },
+            {
+              "kind": "đảo chiều",
+              "pos": 0.139
+            },
+            {
+              "kind": "leo thang",
+              "pos": 0.223
+            },
+            {
+              "kind": "cao trào",
+              "pos": 0.328
+            },
+            {
+              "kind": "leo thang",
+              "pos": 0.503
+            },
+            {
+              "kind": "giải quyết",
+              "pos": 0.738
+            },
+            {
+              "kind": "kết",
+              "pos": 0.956
+            }
+          ],
+          "ending": {
+            "kind": "trừng phạt/vả mặt",
+            "has_lesson": true,
+            "has_next_teaser": false
+          }
+        },
+        "llm_genre": "hao_mon"
+      }
+    },
+    {
+      "id": "CGwwtN6F-CY",
+      "url": "https://www.youtube.com/watch?v=CGwwtN6F-CY",
+      "channel": "Trạm Audio",
+      "channel_id": "UC2bAObEVwDsqwpm06ulTjiw",
+      "genre": "me_chong_nang_dau",
+      "title": "Trạm Audio #692 | Cả nhà chồng tính kế bắt tôi nghỉ việc ở nhà chăm sóc bố chồng bị liệt nửa người",
+      "published": "2026-11-26",
+      "duration_s": 2219,
+      "views": 11666,
+      "channel_median_views": 1508.5,
+      "outlier_ratio": 7.73,
+      "source": "titi iq (data/iq/rivals)",
+      "reason": "lượt xem ×7.73 trung vị kênh (11,666 / 1,508); thể loại me_chong_nang_dau theo tiêu đề; 37 phút",
+      "measures": {
+        "duration_s": 2218,
+        "sentences": 572,
+        "story_start_s": 2.3,
+        "syllables_total": 9451,
+        "sentence_syl": {
+          "n": 572,
+          "p25": 11.0,
+          "median": 15.0,
+          "p75": 21.0,
+          "min": 1.0,
+          "max": 51.0
+        },
+        "syl_per_min": 255.9,
+        "dialogue": {
+          "labeled": 120,
+          "share_sent": 0.417,
+          "share_syl": 0.439
+        },
+        "attribution": {
+          "turns": 28,
+          "truoc": 0.821,
+          "sau": 0.0,
+          "goi": 0.0,
+          "ngucanh": 0.179
+        },
+        "opening_entities_120s": {
+          "total": 1,
+          "ten_rieng": 1,
+          "thuat_ngu": 0
+        },
+        "opening_entities_300syl": {
+          "total": 0,
+          "ten_rieng": 0,
+          "thuat_ngu": 0
+        },
+        "cliff": {
+          "count": 5,
+          "per_10min": 1.35,
+          "first_s": 488.5,
+          "gap_s": {
+            "n": 4,
+            "p25": 185.2,
+            "median": 317.1,
+            "p75": 427.9,
+            "min": 28.5,
+            "max": 521.0
+          }
+        },
+        "conflict_onset_s": 2.0,
+        "conflict_onset_video_s": 4.3,
+        "conflict_sentences": 2,
+        "conflict_censored": false,
+        "hook": {
+          "opens_with": "hành động",
+          "concrete_image": true,
+          "conflict": true,
+          "stakes": true,
+          "open_question": true,
+          "first_person": true,
+          "sentences": 24,
+          "seconds": 87.1,
+          "pattern": [
+            "Người lớn tuổi triệu tập họp gia đình, đưa ra quyết định áp đặt",
+            "Đòi nhân vật chính bỏ việc để phục vụ cả nhà",
+            "Trả công rẻ mạt, gói thành ân huệ",
+            "Người thân cùng phe gật đầu, đồng loạt gây áp lực",
+            "Nhân vật chính nổi giận, vạch ra sự bất công",
+            "Dự đoán trước cảnh bị bóc lột và đổ lỗi"
+          ],
+          "intro_kind": "không",
+          "has_summary_blurb": false
+        },
+        "structure": {
+          "escalations": 2,
+          "reversals": 1,
+          "beats": [
+            {
+              "kind": "xung đột chính",
+              "pos": 0.001
+            },
+            {
+              "kind": "leo thang",
+              "pos": 0.66
+            },
+            {
+              "kind": "leo thang",
+              "pos": 0.742
+            },
+            {
+              "kind": "cao trào",
+              "pos": 0.803
+            },
+            {
+              "kind": "đảo chiều",
+              "pos": 0.845
+            },
+            {
+              "kind": "giải quyết",
+              "pos": 0.915
+            },
+            {
+              "kind": "kết",
+              "pos": 0.94
+            }
+          ],
+          "ending": {
+            "kind": "trừng phạt/vả mặt",
+            "has_lesson": false,
+            "has_next_teaser": true
+          }
+        },
+        "llm_genre": "me_chong_nang_dau"
+      }
+    },
+    {
+      "id": "jdbfQaWJjIw",
+      "url": "https://www.youtube.com/watch?v=jdbfQaWJjIw",
+      "channel": "Túi Mù Audio",
+      "channel_id": "UCfvFDwM1INxxS9HWwlJcnNw",
+      "genre": "me_chong_nang_dau",
+      "title": "[Truyện Audio] | Gả Thay Chị Gái Tôi Được Cả Nhà Chồng Mỏ Hỗn Cưng Chiều | Túi Mù Audio",
+      "published": "2026-05-14",
+      "duration_s": 2769,
+      "views": 16999,
+      "channel_median_views": 2565.0,
+      "outlier_ratio": 6.63,
+      "source": "titi iq (data/iq/rivals)",
+      "reason": "lượt xem ×6.63 trung vị kênh (16,999 / 2,565); thể loại me_chong_nang_dau theo tiêu đề; 46 phút",
+      "measures": {
+        "duration_s": 2768,
+        "sentences": 829,
+        "story_start_s": 3.8,
+        "syllables_total": 13125,
+        "sentence_syl": {
+          "n": 828,
+          "p25": 9.0,
+          "median": 14.0,
+          "p75": 21.0,
+          "min": 1.0,
+          "max": 59.0
+        },
+        "syl_per_min": 284.9,
+        "dialogue": {
+          "labeled": 120,
+          "share_sent": 0.658,
+          "share_syl": 0.659
+        },
+        "attribution": {
+          "turns": 36,
+          "truoc": 0.528,
+          "sau": 0.0,
+          "goi": 0.111,
+          "ngucanh": 0.361
+        },
+        "opening_entities_120s": {
+          "total": 8,
+          "ten_rieng": 7,
+          "thuat_ngu": 1
+        },
+        "opening_entities_300syl": {
+          "total": 6,
+          "ten_rieng": 6,
+          "thuat_ngu": 0
+        },
+        "cliff": {
+          "count": 8,
+          "per_10min": 1.74,
+          "first_s": 524.5,
+          "gap_s": {
+            "n": 7,
+            "p25": 109.4,
+            "median": 254.4,
+            "p75": 344.9,
+            "min": 14.7,
+            "max": 594.7
+          }
+        },
+        "conflict_onset_s": 60.8,
+        "conflict_onset_video_s": 64.6,
+        "conflict_sentences": 19,
+        "conflict_censored": false,
+        "hook": {
+          "opens_with": "thoại",
+          "concrete_image": true,
+          "conflict": true,
+          "stakes": true,
+          "open_question": true,
+          "first_person": true,
+          "sentences": 29,
+          "seconds": 95.6,
+          "pattern": [
+            "Người thân quát ép nhân vật chính làm theo ngay",
+            "Kẻ được lợi khóc lóc, từ chối gả vào chỗ nguy hiểm",
+            "Người thân dùng chữ báo đáp để thao túng",
+            "Nhân vật chính vạch trần việc bị đem ra làm vật thế mạng",
+            "Bị đe dọa cả nhà mất mạng nếu không đi",
+            "Nhân vật chính bình thản nhận lời rồi cắt đứt quan hệ"
+          ],
+          "intro_kind": "khác",
+          "has_summary_blurb": false
+        },
+        "structure": {
+          "escalations": 3,
+          "reversals": 1,
+          "beats": [
+            {
+              "kind": "xung đột chính",
+              "pos": 0.005
+            },
+            {
+              "kind": "leo thang",
+              "pos": 0.047
+            },
+            {
+              "kind": "đảo chiều",
+              "pos": 0.098
+            },
+            {
+              "kind": "leo thang",
+              "pos": 0.19
+            },
+            {
+              "kind": "leo thang",
+              "pos": 0.484
+            },
+            {
+              "kind": "cao trào",
+              "pos": 0.563
+            },
+            {
+              "kind": "giải quyết",
+              "pos": 0.676
+            },
+            {
+              "kind": "kết",
+              "pos": 0.938
+            }
+          ],
+          "ending": {
+            "kind": "đoàn viên/hạnh phúc",
+            "has_lesson": false,
+            "has_next_teaser": false
+          }
+        },
+        "llm_genre": "khac"
+      }
+    },
+    {
+      "id": "1SJrdotqnoA",
+      "url": "https://www.youtube.com/watch?v=1SJrdotqnoA",
+      "channel": "Góc Truyện Quê",
+      "channel_id": "UC0-HoFo6_Id25IM9MaiXCuw",
+      "genre": "me_chong_nang_dau",
+      "title": "Nghe Mà Sướng Lỗ Tai: MỢ HAI BÁO THÙ CẢ NHÀ CHỒNG ĐỘC ÁC | Truyện Ngắn Đời Thực Mới Nhất",
+      "published": "2026-11-25",
+      "duration_s": 3882,
+      "views": 1951,
+      "channel_median_views": 472.5,
+      "outlier_ratio": 4.13,
+      "source": "titi iq (data/iq/rivals)",
+      "reason": "lượt xem ×4.13 trung vị kênh (1,951 / 472); thể loại me_chong_nang_dau theo tiêu đề; 65 phút",
+      "measures": {
+        "duration_s": 3872,
+        "sentences": 798,
+        "story_start_s": 2.8,
+        "syllables_total": 10973,
+        "sentence_syl": {
+          "n": 798,
+          "p25": 8.0,
+          "median": 13.0,
+          "p75": 18.0,
+          "min": 1.0,
+          "max": 46.0
+        },
+        "syl_per_min": 170.1,
+        "dialogue": {
+          "labeled": 120,
+          "share_sent": 0.383,
+          "share_syl": 0.312
+        },
+        "attribution": {
+          "turns": 23,
+          "truoc": 0.957,
+          "sau": 0.0,
+          "goi": 0.043,
+          "ngucanh": 0.0
+        },
+        "opening_entities_120s": {
+          "total": 5,
+          "ten_rieng": 4,
+          "thuat_ngu": 1
+        },
+        "opening_entities_300syl": {
+          "total": 4,
+          "ten_rieng": 3,
+          "thuat_ngu": 1
+        },
+        "cliff": {
+          "count": 14,
+          "per_10min": 2.17,
+          "first_s": 4.2,
+          "gap_s": {
+            "n": 13,
+            "p25": 71.4,
+            "median": 205.5,
+            "p75": 447.4,
+            "min": 14.5,
+            "max": 631.2
+          }
+        },
+        "conflict_onset_s": 277.5,
+        "conflict_onset_video_s": 280.3,
+        "conflict_sentences": 62,
+        "conflict_censored": false,
+        "hook": {
+          "opens_with": "hành động",
+          "concrete_image": true,
+          "conflict": true,
+          "stakes": true,
+          "open_question": true,
+          "first_person": false,
+          "sentences": 21,
+          "seconds": 85.8,
+          "pattern": [
+            "nhân vật chính đưa điều kiện táo bạo cho người quyền thế",
+            "người ngoài ngỡ ngàng, chê cười hành động đó",
+            "kẻ quyền thế thử hỏi rồi chấp nhận",
+            "nhân vật chính bước đi bình tĩnh dù tim đập nhanh",
+            "kẻ quyền thế thấy thú vị, chờ xem cô làm gì"
+          ],
+          "intro_kind": "không",
+          "has_summary_blurb": false
+        },
+        "structure": {
+          "escalations": 3,
+          "reversals": 2,
+          "beats": [
+            {
+              "kind": "xung đột chính",
+              "pos": 0.072
+            },
+            {
+              "kind": "leo thang",
+              "pos": 0.306
+            },
+            {
+              "kind": "đảo chiều",
+              "pos": 0.351
+            },
+            {
+              "kind": "leo thang",
+              "pos": 0.473
+            },
+            {
+              "kind": "leo thang",
+              "pos": 0.508
+            },
+            {
+              "kind": "đảo chiều",
+              "pos": 0.569
+            },
+            {
+              "kind": "cao trào",
+              "pos": 0.828
+            },
+            {
+              "kind": "giải quyết",
+              "pos": 0.978
+            },
+            {
+              "kind": "kết",
+              "pos": 0.981
+            }
+          ],
+          "ending": {
+            "kind": "đoàn viên/hạnh phúc",
+            "has_lesson": false,
+            "has_next_teaser": false
+          }
+        },
+        "llm_genre": "me_chong_nang_dau"
+      }
+    },
+    {
+      "id": "Oo4kFsWdCvU",
+      "url": "https://www.youtube.com/watch?v=Oo4kFsWdCvU",
+      "channel": "Hải Ly Audio",
+      "channel_id": "UC07mvnS7GZ71G15DDUsturQ",
+      "genre": "cong_so_bao_thu",
+      "title": "Truyện Audio ||  Thực tập sinh dùng ảnh của tôi tán tổng tài",
+      "published": "2026-09-14",
+      "duration_s": 1823,
+      "views": 1597,
+      "channel_median_views": 84.5,
+      "outlier_ratio": 18.9,
+      "source": "titi iq (data/iq/rivals)",
+      "reason": "lượt xem ×18.9 trung vị kênh (1,597 / 84); thể loại cong_so_bao_thu theo tiêu đề; 30 phút",
+      "measures": {
+        "duration_s": 1823,
+        "sentences": 453,
+        "story_start_s": 1.8,
+        "syllables_total": 8927,
+        "sentence_syl": {
+          "n": 453,
+          "p25": 13.0,
+          "median": 18.0,
+          "p75": 26.0,
+          "min": 1.0,
+          "max": 59.0
+        },
+        "syl_per_min": 294.2,
+        "dialogue": {
+          "labeled": 120,
+          "share_sent": 0.408,
+          "share_syl": 0.405
+        },
+        "attribution": {
+          "turns": 24,
+          "truoc": 0.792,
+          "sau": 0.0,
+          "goi": 0.167,
+          "ngucanh": 0.042
+        },
+        "opening_entities_120s": {
+          "total": 6,
+          "ten_rieng": 2,
+          "thuat_ngu": 4
+        },
+        "opening_entities_300syl": {
+          "total": 5,
+          "ten_rieng": 1,
+          "thuat_ngu": 4
+        },
+        "cliff": {
+          "count": 8,
+          "per_10min": 2.64,
+          "first_s": 4.8,
+          "gap_s": {
+            "n": 7,
+            "p25": 63.0,
+            "median": 193.9,
+            "p75": 253.1,
+            "min": 1.0,
+            "max": 375.9
+          }
+        },
+        "conflict_onset_s": 209.8,
+        "conflict_onset_video_s": 211.6,
+        "conflict_sentences": 57,
+        "conflict_censored": false,
+        "hook": {
+          "opens_with": "bối cảnh/mô tả",
+          "concrete_image": true,
+          "conflict": true,
+          "stakes": false,
+          "open_question": true,
+          "first_person": true,
+          "sentences": 23,
+          "seconds": 74.4,
+          "pattern": [
+            "Nhân vật chính bất ngờ thấy lời bình luận lạ về mình",
+            "Bình luận bàn mưu tính của một người trẻ hơn",
+            "Nhân vật chính nhận ra mình bị gọi bằng vai phụ",
+            "Người đó xuất hiện ngay, lộ ý định liên quan",
+            "Nhân vật chính mỉm cười, lặng lẽ sắp đặt đối phó"
+          ],
+          "intro_kind": "không",
+          "has_summary_blurb": false
+        },
+        "structure": {
+          "escalations": 3,
+          "reversals": 2,
+          "beats": [
+            {
+              "kind": "xung đột chính",
+              "pos": 0.003
+            },
+            {
+              "kind": "leo thang",
+              "pos": 0.09
+            },
+            {
+              "kind": "đảo chiều",
+              "pos": 0.189
+            },
+            {
+              "kind": "leo thang",
+              "pos": 0.387
+            },
+            {
+              "kind": "leo thang",
+              "pos": 0.844
+            },
+            {
+              "kind": "đảo chiều",
+              "pos": 0.924
+            },
+            {
+              "kind": "cao trào",
+              "pos": 0.949
+            },
+            {
+              "kind": "giải quyết",
+              "pos": 0.964
+            },
+            {
+              "kind": "kết",
+              "pos": 0.974
+            }
+          ],
+          "ending": {
+            "kind": "trừng phạt/vả mặt",
+            "has_lesson": false,
+            "has_next_teaser": false
+          }
+        },
+        "llm_genre": "khac"
+      }
+    },
+    {
+      "id": "kyC-7_Vkzn0",
+      "url": "https://www.youtube.com/watch?v=kyC-7_Vkzn0",
+      "channel": "Điềm Điềm Audio",
+      "channel_id": "UCMwRmqJoW4TVcCgG3GskOzw",
+      "genre": "cong_so_bao_thu",
+      "title": "Truyện audio | Thực tập sinh thấy tôi dám chan cả sếp",
+      "published": "2026-11-01",
+      "duration_s": 1857,
+      "views": 171206,
+      "channel_median_views": 19160.0,
+      "outlier_ratio": 8.94,
+      "source": "titi iq (data/iq/rivals)",
+      "reason": "lượt xem ×8.94 trung vị kênh (171,206 / 19,160); thể loại cong_so_bao_thu theo tiêu đề; 31 phút",
+      "measures": {
+        "duration_s": 1856,
+        "sentences": 621,
+        "story_start_s": 1.9,
+        "syllables_total": 8749,
+        "sentence_syl": {
+          "n": 621,
+          "p25": 9.0,
+          "median": 12.0,
+          "p75": 18.0,
+          "min": 1.0,
+          "max": 51.0
+        },
+        "syl_per_min": 283.1,
+        "dialogue": {
+          "labeled": 120,
+          "share_sent": 0.308,
+          "share_syl": 0.375
+        },
+        "attribution": {
+          "turns": 15,
+          "truoc": 0.667,
+          "sau": 0.0,
+          "goi": 0.2,
+          "ngucanh": 0.133
+        },
+        "opening_entities_120s": {
+          "total": 4,
+          "ten_rieng": 4,
+          "thuat_ngu": 0
+        },
+        "opening_entities_300syl": {
+          "total": 3,
+          "ten_rieng": 3,
+          "thuat_ngu": 0
+        },
+        "cliff": {
+          "count": 8,
+          "per_10min": 2.59,
+          "first_s": 27.7,
+          "gap_s": {
+            "n": 7,
+            "p25": 57.4,
+            "median": 252.6,
+            "p75": 314.9,
+            "min": 36.9,
+            "max": 369.0
+          }
+        },
+        "conflict_onset_s": 30.8,
+        "conflict_onset_video_s": 32.8,
+        "conflict_sentences": 10,
+        "conflict_censored": false,
+        "hook": {
+          "opens_with": "kết quả/kết cục",
+          "concrete_image": true,
+          "conflict": true,
+          "stakes": false,
+          "open_question": true,
+          "first_person": true,
+          "sentences": 12,
+          "seconds": 47.2,
+          "pattern": [
+            "Mở bằng cảnh nhân vật chính ngang ngược với cấp trên",
+            "Người mới thắc mắc rồi bắt chước thói đó",
+            "Người mới bị sa thải, quay sang vu oan nhân vật chính",
+            "Cấp trên tiết lộ mối quan hệ thật khiến người nghe bất ngờ"
+          ],
+          "intro_kind": "không",
+          "has_summary_blurb": true
+        },
+        "structure": {
+          "escalations": 4,
+          "reversals": 1,
+          "beats": [
+            {
+              "kind": "xung đột chính",
+              "pos": 0.012
+            },
+            {
+              "kind": "leo thang",
+              "pos": 0.342
+            },
+            {
+              "kind": "leo thang",
+              "pos": 0.549
+            },
+            {
+              "kind": "leo thang",
+              "pos": 0.611
+            },
+            {
+              "kind": "đảo chiều",
+              "pos": 0.64
+            },
+            {
+              "kind": "leo thang",
+              "pos": 0.739
+            },
+            {
+              "kind": "cao trào",
+              "pos": 0.818
+            },
+            {
+              "kind": "giải quyết",
+              "pos": 0.855
+            },
+            {
+              "kind": "kết",
+              "pos": 0.942
+            }
+          ],
+          "ending": {
+            "kind": "trừng phạt/vả mặt",
+            "has_lesson": false,
+            "has_next_teaser": false
+          }
+        },
+        "llm_genre": "khac"
+      }
+    },
+    {
+      "id": "Q7Ypi22w1I8",
+      "url": "https://www.youtube.com/watch?v=Q7Ypi22w1I8",
+      "channel": "Tuyết Lộc Audio",
+      "channel_id": "UCEiaRDP65sJyS7s90uCAJdg",
+      "genre": "cong_so_bao_thu",
+      "title": "[TRUYỆN AUDIO FULL] SẾP ĐUỔI TÔI ĐỂ NÂNG ĐỠ CHÁU TRAI, 14 KHÁCH HÀNG LẬP TỨC ĐÒI BỒI THƯỜNG",
+      "published": "2026-11-17",
+      "duration_s": 3272,
+      "views": 60665,
+      "channel_median_views": 10928.0,
+      "outlier_ratio": 5.55,
+      "source": "titi iq (data/iq/rivals)",
+      "reason": "lượt xem ×5.55 trung vị kênh (60,665 / 10,928); thể loại cong_so_bao_thu theo tiêu đề; 55 phút",
+      "measures": {
+        "duration_s": 3271,
+        "sentences": 877,
+        "story_start_s": 3.6,
+        "syllables_total": 15023,
+        "sentence_syl": {
+          "n": 876,
+          "p25": 10.0,
+          "median": 15.0,
+          "p75": 21.0,
+          "min": 2.0,
+          "max": 56.0
+        },
+        "syl_per_min": 275.9,
+        "dialogue": {
+          "labeled": 120,
+          "share_sent": 0.342,
+          "share_syl": 0.357
+        },
+        "attribution": {
+          "turns": 20,
+          "truoc": 0.7,
+          "sau": 0.0,
+          "goi": 0.2,
+          "ngucanh": 0.1
+        },
+        "opening_entities_120s": {
+          "total": 8,
+          "ten_rieng": 7,
+          "thuat_ngu": 1
+        },
+        "opening_entities_300syl": {
+          "total": 6,
+          "ten_rieng": 5,
+          "thuat_ngu": 1
+        },
+        "cliff": {
+          "count": 20,
+          "per_10min": 3.67,
+          "first_s": 79.8,
+          "gap_s": {
+            "n": 19,
+            "p25": 37.0,
+            "median": 113.5,
+            "p75": 183.9,
+            "min": 5.0,
+            "max": 606.1
+          }
+        },
+        "conflict_onset_s": 54.3,
+        "conflict_onset_video_s": 57.9,
+        "conflict_sentences": 19,
+        "conflict_censored": false,
+        "hook": {
+          "opens_with": "văn án/tóm tắt",
+          "concrete_image": true,
+          "conflict": true,
+          "stakes": true,
+          "open_question": true,
+          "first_person": true,
+          "sentences": 24,
+          "seconds": 87.2,
+          "pattern": [
+            "Nêu trước sự cố do kẻ ngoài cuộc gây ra",
+            "Cấp trên cười cợt, xem nhẹ hậu quả",
+            "Nhân vật chính lặng lẽ phát hiện chỉ mình bị loại",
+            "Chỉ ra mình là người đóng góp lớn nhất",
+            "Âm thầm chuẩn bị đòn đáp trả bằng điều khoản đã cài",
+            "Nêu cái giá khổng lồ kẻ đối đầu sắp phải trả"
+          ],
+          "intro_kind": "chào kênh",
+          "has_summary_blurb": true
+        },
+        "structure": {
+          "escalations": 3,
+          "reversals": 2,
+          "beats": [
+            {
+              "kind": "xung đột chính",
+              "pos": 0.014
+            },
+            {
+              "kind": "leo thang",
+              "pos": 0.138
+            },
+            {
+              "kind": "leo thang",
+              "pos": 0.408
+            },
+            {
+              "kind": "leo thang",
+              "pos": 0.421
+            },
+            {
+              "kind": "đảo chiều",
+              "pos": 0.469
+            },
+            {
+              "kind": "đảo chiều",
+              "pos": 0.545
+            },
+            {
+              "kind": "cao trào",
+              "pos": 0.631
+            },
+            {
+              "kind": "giải quyết",
+              "pos": 0.811
+            },
+            {
+              "kind": "kết",
+              "pos": 0.94
+            }
+          ],
+          "ending": {
+            "kind": "trừng phạt/vả mặt",
+            "has_lesson": true,
+            "has_next_teaser": false
+          }
+        },
+        "llm_genre": "cong_so_bao_thu"
+      }
+    },
+    {
+      "id": "R9d57BVg0MQ",
+      "url": "https://www.youtube.com/watch?v=R9d57BVg0MQ",
+      "channel": "Tuyết Lộc Audio",
+      "channel_id": "UCEiaRDP65sJyS7s90uCAJdg",
+      "genre": "cong_so_bao_thu",
+      "title": "[TRUYỆN AUDIO FULL] CƯỚP CÔNG SUỐT 6 NĂM, ĐẾN NGÀY TÔI NGHỈ VIỆC CẢ KHOA MỚI PHÁT HIỆN SỰ THẬT",
+      "published": "2026-09-30",
+      "duration_s": 3076,
+      "views": 58108,
+      "channel_median_views": 10928.0,
+      "outlier_ratio": 5.32,
+      "source": "titi iq (data/iq/rivals)",
+      "reason": "lượt xem ×5.32 trung vị kênh (58,108 / 10,928); thể loại cong_so_bao_thu theo tiêu đề; 51 phút",
+      "measures": {
+        "duration_s": 3075,
+        "sentences": 1035,
+        "story_start_s": 3.6,
+        "syllables_total": 14084,
+        "sentence_syl": {
+          "n": 1034,
+          "p25": 8.0,
+          "median": 12.0,
+          "p75": 18.0,
+          "min": 1.0,
+          "max": 42.0
+        },
+        "syl_per_min": 275.2,
+        "dialogue": {
+          "labeled": 120,
+          "share_sent": 0.25,
+          "share_syl": 0.228
+        },
+        "attribution": {
+          "turns": 19,
+          "truoc": 0.842,
+          "sau": 0.0,
+          "goi": 0.158,
+          "ngucanh": 0.0
+        },
+        "opening_entities_120s": {
+          "total": 4,
+          "ten_rieng": 4,
+          "thuat_ngu": 0
+        },
+        "opening_entities_300syl": {
+          "total": 2,
+          "ten_rieng": 2,
+          "thuat_ngu": 0
+        },
+        "cliff": {
+          "count": 14,
+          "per_10min": 2.74,
+          "first_s": 3.2,
+          "gap_s": {
+            "n": 13,
+            "p25": 28.2,
+            "median": 174.0,
+            "p75": 368.8,
+            "min": 2.9,
+            "max": 455.2
+          }
+        },
+        "conflict_onset_s": 18.4,
+        "conflict_onset_video_s": 22.0,
+        "conflict_sentences": 6,
+        "conflict_censored": false,
+        "hook": {
+          "opens_with": "văn án/tóm tắt",
+          "concrete_image": true,
+          "conflict": true,
+          "stakes": true,
+          "open_question": true,
+          "first_person": true,
+          "sentences": 17,
+          "seconds": 58.9,
+          "pattern": [
+            "Nêu so sánh đối xử bất công giữa người mới và nhân vật chính",
+            "Nhân vật chính nghỉ việc mang theo thành quả quan trọng",
+            "Cấp trên dạy đời, coi thường lời hỏi han",
+            "Nhân vật chính im lặng rời đi, nhận đãi ngộ cao hơn nhiều",
+            "Kẻ đối đầu hoảng loạn gọi dồn dập",
+            "Nhân vật chính bật cười, mở đầu hồi tưởng"
+          ],
+          "intro_kind": "chào kênh",
+          "has_summary_blurb": true
+        },
+        "structure": {
+          "escalations": 4,
+          "reversals": 1,
+          "beats": [
+            {
+              "kind": "xung đột chính",
+              "pos": 0.004
+            },
+            {
+              "kind": "leo thang",
+              "pos": 0.006
+            },
+            {
+              "kind": "leo thang",
+              "pos": 0.032
+            },
+            {
+              "kind": "leo thang",
+              "pos": 0.162
+            },
+            {
+              "kind": "đảo chiều",
+              "pos": 0.239
+            },
+            {
+              "kind": "cao trào",
+              "pos": 0.404
+            },
+            {
+              "kind": "leo thang",
+              "pos": 0.698
+            },
+            {
+              "kind": "giải quyết",
+              "pos": 0.94
+            },
+            {
+              "kind": "kết",
+              "pos": 0.974
+            }
+          ],
+          "ending": {
+            "kind": "trừng phạt/vả mặt",
+            "has_lesson": true,
+            "has_next_teaser": false
+          }
+        },
+        "llm_genre": "cong_so_bao_thu"
+      }
+    },
+    {
+      "id": "ttff7s22Ksg",
+      "url": "https://www.youtube.com/watch?v=ttff7s22Ksg",
+      "channel": "Thạch Anh Tím Audio",
+      "channel_id": "UCC9Y_d0VEsA2agimIOkGP5Q",
+      "genre": "hao_mon",
+      "title": "[FULL] TÔI LÀ CON GÁI DUY NHẤT CỦA HÀO MÔN || Thạch Anh Tím Audio",
+      "published": "2026-10-17",
+      "duration_s": 3309,
+      "views": 323829,
+      "channel_median_views": 8905.0,
+      "outlier_ratio": 36.36,
+      "source": "titi iq (data/iq/rivals)",
+      "reason": "lượt xem ×36.36 trung vị kênh (323,829 / 8,905); thể loại hao_mon theo tiêu đề; 55 phút",
+      "measures": {
+        "duration_s": 3309,
+        "sentences": 1384,
+        "story_start_s": 6.5,
+        "syllables_total": 15601,
+        "sentence_syl": {
+          "n": 1381,
+          "p25": 6.0,
+          "median": 10.0,
+          "p75": 15.0,
+          "min": 1.0,
+          "max": 57.0
+        },
+        "syl_per_min": 283.5,
+        "dialogue": {
+          "labeled": 120,
+          "share_sent": 0.342,
+          "share_syl": 0.25
+        },
+        "attribution": {
+          "turns": 31,
+          "truoc": 0.419,
+          "sau": 0.0,
+          "goi": 0.0,
+          "ngucanh": 0.581
+        },
+        "opening_entities_120s": {
+          "total": 4,
+          "ten_rieng": 4,
+          "thuat_ngu": 0
+        },
+        "opening_entities_300syl": {
+          "total": 3,
+          "ten_rieng": 3,
+          "thuat_ngu": 0
+        },
+        "cliff": {
+          "count": 11,
+          "per_10min": 2.0,
+          "first_s": 65.7,
+          "gap_s": {
+            "n": 10,
+            "p25": 83.1,
+            "median": 205.7,
+            "p75": 403.0,
+            "min": 25.3,
+            "max": 633.5
+          }
+        },
+        "conflict_onset_s": 8.3,
+        "conflict_onset_video_s": 14.8,
+        "conflict_sentences": 3,
+        "conflict_censored": false,
+        "hook": {
+          "opens_with": "văn án/tóm tắt",
+          "concrete_image": true,
+          "conflict": true,
+          "stakes": false,
+          "open_question": true,
+          "first_person": true,
+          "sentences": 8,
+          "seconds": 26.6,
+          "pattern": [
+            "nêu hoàn cảnh đặc biệt của nhân vật chính trong gia tộc quyền thế",
+            "cho thấy người thân dành sẵn tình thương từ lâu",
+            "đảo ngược: nhân vật chính bị bắt quả tang ngay chính món đồ của mình",
+            "người ngoài ra tay nhục mạ vì không nhận ra thân phận",
+            "người quyền lực nhất xuất hiện đúng lúc căng thẳng nhất",
+            "hé nguyên nhân bằng một sai sót nhỏ của nhân vật chính"
+          ],
+          "intro_kind": "chào kênh + nhắc tương tác",
+          "has_summary_blurb": true
+        },
+        "structure": {
+          "escalations": 2,
+          "reversals": 1,
+          "beats": [
+            {
+              "kind": "xung đột chính",
+              "pos": 0.145
+            },
+            {
+              "kind": "đảo chiều",
+              "pos": 0.167
+            },
+            {
+              "kind": "leo thang",
+              "pos": 0.365
+            },
+            {
+              "kind": "leo thang",
+              "pos": 0.579
+            },
+            {
+              "kind": "cao trào",
+              "pos": 0.598
+            },
+            {
+              "kind": "giải quyết",
+              "pos": 0.946
+            },
+            {
+              "kind": "kết",
+              "pos": 0.973
+            }
+          ],
+          "ending": {
+            "kind": "đoàn viên/hạnh phúc",
+            "has_lesson": false,
+            "has_next_teaser": false
+          }
+        },
+        "llm_genre": "hao_mon"
+      }
+    },
+    {
+      "id": "CxTfPhJDj_A",
+      "url": "https://www.youtube.com/watch?v=CxTfPhJDj_A",
+      "channel": "KHOAI TÂY AUDIO",
+      "channel_id": "UCQ1yAvmttXlsEigsdDxE0JQ",
+      "genre": "hao_mon",
+      "title": "KHOAI TÂY AUDIO SỐ 620 | CHỒNG VỪA BAY SANG MỸ TÔI KHÓA 8 THẺ ĐEN #truyenaudio #audio",
+      "published": "2026-11-19",
+      "duration_s": 2941,
+      "views": 34680,
+      "channel_median_views": 2491.0,
+      "outlier_ratio": 13.92,
+      "source": "titi iq (data/iq/rivals)",
+      "reason": "lượt xem ×13.92 trung vị kênh (34,680 / 2,491); thể loại hao_mon theo tiêu đề; 49 phút",
+      "measures": {
+        "duration_s": 2940,
+        "sentences": 1009,
+        "story_start_s": 6.5,
+        "syllables_total": 11776,
+        "sentence_syl": {
+          "n": 1006,
+          "p25": 6.0,
+          "median": 10.0,
+          "p75": 15.0,
+          "min": 1.0,
+          "max": 60.0
+        },
+        "syl_per_min": 240.8,
+        "dialogue": {
+          "labeled": 120,
+          "share_sent": 0.408,
+          "share_syl": 0.392
+        },
+        "attribution": {
+          "turns": 28,
+          "truoc": 0.321,
+          "sau": 0.0,
+          "goi": 0.393,
+          "ngucanh": 0.286
+        },
+        "opening_entities_120s": {
+          "total": 3,
+          "ten_rieng": 3,
+          "thuat_ngu": 0
+        },
+        "opening_entities_300syl": {
+          "total": 3,
+          "ten_rieng": 3,
+          "thuat_ngu": 0
+        },
+        "cliff": {
+          "count": 12,
+          "per_10min": 2.45,
+          "first_s": 196.5,
+          "gap_s": {
+            "n": 11,
+            "p25": 70.7,
+            "median": 139.6,
+            "p75": 211.7,
+            "min": 22.0,
+            "max": 293.8
+          }
+        },
+        "conflict_onset_s": 30.1,
+        "conflict_onset_video_s": 36.6,
+        "conflict_sentences": 7,
+        "conflict_censored": false,
+        "hook": {
+          "opens_with": "hành động",
+          "concrete_image": true,
+          "conflict": true,
+          "stakes": true,
+          "open_question": true,
+          "first_person": true,
+          "sentences": 8,
+          "seconds": 34.7,
+          "pattern": [
+            "Người chồng tự ý áp đặt quyết định lên nhân vật chính",
+            "Chồng ra đi, dặn dò ân cần để che giấu toan tính",
+            "Nhân vật chính giả vờ nhẫn nhịn, âm thầm đáp trả ngay",
+            "Nêu hành động cắt nguồn lợi và ly hôn khi đối phương không hay biết",
+            "Chốt bằng câu thách thức, khơi tò mò về hậu quả"
+          ],
+          "intro_kind": "chào kênh",
+          "has_summary_blurb": false
+        },
+        "structure": {
+          "escalations": 1,
+          "reversals": 1,
+          "beats": [
+            {
+              "kind": "xung đột chính",
+              "pos": 0.0
+            },
+            {
+              "kind": "leo thang",
+              "pos": 0.045
+            },
+            {
+              "kind": "đảo chiều",
+              "pos": 0.138
+            },
+            {
+              "kind": "cao trào",
+              "pos": 0.371
+            },
+            {
+              "kind": "giải quyết",
+              "pos": 0.947
+            },
+            {
+              "kind": "kết",
+              "pos": 0.951
+            }
+          ],
+          "ending": {
+            "kind": "trừng phạt/vả mặt",
+            "has_lesson": true,
+            "has_next_teaser": true
+          }
+        },
+        "llm_genre": "me_chong_nang_dau"
+      }
+    },
+    {
+      "id": "rH_aE5jB7Fg",
+      "url": "https://www.youtube.com/watch?v=rH_aE5jB7Fg",
+      "channel": "Chuyện XÓM BẾN ",
+      "channel_id": "UCLp3EsD1_Vg1Xbar4ykY7IA",
+      "genre": "hao_mon",
+      "title": "Chú Tổng Tài Cưng Chiều Bảo Bối Nhỏ 16 Nuôi Lớn Làm Vợ | Đọc Truyện Đêm Khuya #mctuanh kể cuốn",
+      "published": "2026-11-18",
+      "duration_s": 11007,
+      "views": 30176,
+      "channel_median_views": 2203.0,
+      "outlier_ratio": 13.7,
+      "source": "titi iq (data/iq/rivals)",
+      "reason": "lượt xem ×13.7 trung vị kênh (30,176 / 2,203); thể loại hao_mon theo tiêu đề; 183 phút",
+      "measures": {
+        "duration_s": 11005,
+        "sentences": 2669,
+        "story_start_s": 57.7,
+        "syllables_total": 32397,
+        "sentence_syl": {
+          "n": 2661,
+          "p25": 7.0,
+          "median": 11.0,
+          "p75": 16.0,
+          "min": 1.0,
+          "max": 59.0
+        },
+        "syl_per_min": 177.6,
+        "dialogue": {
+          "labeled": 120,
+          "share_sent": 0.458,
+          "share_syl": 0.298
+        },
+        "attribution": {
+          "turns": 40,
+          "truoc": 0.025,
+          "sau": 0.0,
+          "goi": 0.675,
+          "ngucanh": 0.3
+        },
+        "opening_entities_120s": {
+          "total": 7,
+          "ten_rieng": 6,
+          "thuat_ngu": 1
+        },
+        "opening_entities_300syl": {
+          "total": 6,
+          "ten_rieng": 5,
+          "thuat_ngu": 1
+        },
+        "cliff": {
+          "count": 7,
+          "per_10min": 0.38,
+          "first_s": 696.1,
+          "gap_s": {
+            "n": 6,
+            "p25": 319.6,
+            "median": 697.3,
+            "p75": 2837.5,
+            "min": 20.9,
+            "max": 4701.2
+          }
+        },
+        "conflict_onset_s": 167.9,
+        "conflict_onset_video_s": 225.6,
+        "conflict_sentences": 38,
+        "conflict_censored": false,
+        "hook": {
+          "opens_with": "bối cảnh/mô tả",
+          "concrete_image": true,
+          "conflict": false,
+          "stakes": false,
+          "open_question": false,
+          "first_person": false,
+          "sentences": 20,
+          "seconds": 89.2,
+          "pattern": [
+            "giới thiệu nam chính quyền lực, địa vị cao",
+            "giới thiệu nữ chính nghèo khó, từng có gia thế",
+            "nêu biến cố gia đình khiến nữ chính sa sút",
+            "cảnh làm việc đời thường của nam chính",
+            "nam chính gọi người yêu nhưng bị từ chối",
+            "nam chính nhớ người yêu bận rộn"
+          ],
+          "intro_kind": "chào kênh + nhắc tương tác",
+          "has_summary_blurb": false
+        },
+        "structure": {
+          "escalations": 2,
+          "reversals": 1,
+          "beats": [
+            {
+              "kind": "xung đột chính",
+              "pos": 0.21
+            },
+            {
+              "kind": "đảo chiều",
+              "pos": 0.383
+            },
+            {
+              "kind": "cao trào",
+              "pos": 0.389
+            },
+            {
+              "kind": "leo thang",
+              "pos": 0.393
+            },
+            {
+              "kind": "leo thang",
+              "pos": 0.478
+            },
+            {
+              "kind": "giải quyết",
+              "pos": 0.73
+            },
+            {
+              "kind": "kết",
+              "pos": 0.998
+            }
+          ],
+          "ending": {
+            "kind": "đoàn viên/hạnh phúc",
+            "has_lesson": true,
+            "has_next_teaser": true
+          }
+        },
+        "llm_genre": "khac"
+      }
+    },
+    {
+      "id": "JgI0XES4Ns4",
+      "url": "https://www.youtube.com/watch?v=JgI0XES4Ns4",
+      "channel": "Thạch Anh Tím Audio",
+      "channel_id": "UCC9Y_d0VEsA2agimIOkGP5Q",
+      "genre": "hao_mon",
+      "title": "[FULL] DIỄN VIÊN TÉP RIU LẠI LÀ EM ÚT HÀO MÔN || Thạch Anh Tím Audio",
+      "published": "2026-10-27",
+      "duration_s": 2088,
+      "views": 103415,
+      "channel_median_views": 8905.0,
+      "outlier_ratio": 11.61,
+      "source": "titi iq (data/iq/rivals)",
+      "reason": "lượt xem ×11.61 trung vị kênh (103,415 / 8,905); thể loại hao_mon theo tiêu đề; 35 phút",
+      "measures": {
+        "duration_s": 2087,
+        "sentences": 932,
+        "story_start_s": 6.9,
+        "syllables_total": 9392,
+        "sentence_syl": {
+          "n": 929,
+          "p25": 6.0,
+          "median": 9.0,
+          "p75": 13.0,
+          "min": 1.0,
+          "max": 46.0
+        },
+        "syl_per_min": 271.0,
+        "dialogue": {
+          "labeled": 120,
+          "share_sent": 0.342,
+          "share_syl": 0.267
+        },
+        "attribution": {
+          "turns": 27,
+          "truoc": 0.222,
+          "sau": 0.0,
+          "goi": 0.407,
+          "ngucanh": 0.37
+        },
+        "opening_entities_120s": {
+          "total": 5,
+          "ten_rieng": 3,
+          "thuat_ngu": 2
+        },
+        "opening_entities_300syl": {
+          "total": 3,
+          "ten_rieng": 1,
+          "thuat_ngu": 2
+        },
+        "cliff": {
+          "count": 11,
+          "per_10min": 3.17,
+          "first_s": 44.9,
+          "gap_s": {
+            "n": 10,
+            "p25": 47.8,
+            "median": 144.3,
+            "p75": 221.9,
+            "min": 37.4,
+            "max": 671.7
+          }
+        },
+        "conflict_onset_s": 32.0,
+        "conflict_onset_video_s": 39.0,
+        "conflict_sentences": 9,
+        "conflict_censored": false,
+        "hook": {
+          "opens_with": "văn án/tóm tắt",
+          "concrete_image": true,
+          "conflict": true,
+          "stakes": false,
+          "open_question": true,
+          "first_person": true,
+          "sentences": 15,
+          "seconds": 47.4,
+          "pattern": [
+            "Nhân vật chính tự giới thiệu xuất thân hiển hách nhưng nghề nghiệp lạ",
+            "Đối lập giữa vị thế người thân và đời sống thật",
+            "Người thân hiểu lầm về cuộc sống của nhân vật chính",
+            "Nhân vật chính nhận việc đặt mình vào tầm nhìn người thân",
+            "Bị phát hiện ngay trước mặt đông người, chưa rõ hậu quả"
+          ],
+          "intro_kind": "chào kênh + nhắc tương tác",
+          "has_summary_blurb": true
+        },
+        "structure": {
+          "escalations": 2,
+          "reversals": 1,
+          "beats": [
+            {
+              "kind": "xung đột chính",
+              "pos": 0.01
+            },
+            {
+              "kind": "leo thang",
+              "pos": 0.246
+            },
+            {
+              "kind": "leo thang",
+              "pos": 0.278
+            },
+            {
+              "kind": "cao trào",
+              "pos": 0.289
+            },
+            {
+              "kind": "đảo chiều",
+              "pos": 0.542
+            },
+            {
+              "kind": "giải quyết",
+              "pos": 0.936
+            },
+            {
+              "kind": "kết",
+              "pos": 0.994
+            }
+          ],
+          "ending": {
+            "kind": "đoàn viên/hạnh phúc",
+            "has_lesson": true,
+            "has_next_teaser": false
+          }
+        },
+        "llm_genre": "hao_mon"
+      }
+    }
+  ],
+  "aggregate": {
+    "n": 20,
+    "dialogue_share_sent": {
+      "n": 20,
+      "p25": 0.373,
+      "median": 0.412,
+      "p75": 0.473,
+      "min": 0.25,
+      "max": 0.658
+    },
+    "dialogue_share_syl": {
+      "n": 20,
+      "p25": 0.34,
+      "median": 0.385,
+      "p75": 0.441,
+      "min": 0.228,
+      "max": 0.659
+    },
+    "sentence_syl_median": {
+      "n": 20,
+      "p25": 12.0,
+      "median": 14.5,
+      "p75": 15.25,
+      "min": 9.0,
+      "max": 21.0
+    },
+    "sentence_syl_p75": {
+      "n": 20,
+      "p25": 18.0,
+      "median": 21.0,
+      "p75": 24.0,
+      "min": 13.0,
+      "max": 30.0
+    },
+    "syl_per_min": {
+      "n": 20,
+      "p25": 260.525,
+      "median": 273.15,
+      "p75": 282.05,
+      "min": 170.1,
+      "max": 314.4
+    },
+    "attribution_truoc": {
+      "n": 20,
+      "p25": 0.394,
+      "median": 0.631,
+      "p75": 0.794,
+      "min": 0.025,
+      "max": 0.96
+    },
+    "attribution_sau": {
+      "n": 20,
+      "p25": 0.0,
+      "median": 0.0,
+      "p75": 0.0,
+      "min": 0.0,
+      "max": 0.208
+    },
+    "attribution_goi": {
+      "n": 20,
+      "p25": 0.048,
+      "median": 0.18,
+      "p75": 0.337,
+      "min": 0.0,
+      "max": 0.743
+    },
+    "attribution_ngucanh": {
+      "n": 20,
+      "p25": 0.086,
+      "median": 0.146,
+      "p75": 0.287,
+      "min": 0.0,
+      "max": 0.581
+    },
+    "opening_entities_120s": {
+      "n": 20,
+      "p25": 3.75,
+      "median": 5.0,
+      "p75": 7.25,
+      "min": 1.0,
+      "max": 13.0
+    },
+    "opening_names_120s": {
+      "n": 20,
+      "p25": 3.0,
+      "median": 4.0,
+      "p75": 5.25,
+      "min": 1.0,
+      "max": 10.0
+    },
+    "opening_terms_120s": {
+      "n": 20,
+      "p25": 0.0,
+      "median": 1.0,
+      "p75": 1.0,
+      "min": 0.0,
+      "max": 4.0
+    },
+    "opening_entities_300syl": {
+      "n": 20,
+      "p25": 3.0,
+      "median": 3.0,
+      "p75": 5.25,
+      "min": 0.0,
+      "max": 8.0
+    },
+    "opening_names_300syl": {
+      "n": 20,
+      "p25": 2.75,
+      "median": 3.0,
+      "p75": 4.0,
+      "min": 0.0,
+      "max": 7.0
+    },
+    "opening_terms_300syl": {
+      "n": 20,
+      "p25": 0.0,
+      "median": 0.0,
+      "p75": 1.0,
+      "min": 0.0,
+      "max": 4.0
+    },
+    "cliff_gap_median_s": {
+      "n": 20,
+      "p25": 131.175,
+      "median": 199.7,
+      "p75": 253.05,
+      "min": 99.8,
+      "max": 697.3
+    },
+    "cliff_per_10min": {
+      "n": 20,
+      "p25": 1.643,
+      "median": 2.14,
+      "p75": 2.665,
+      "min": 0.38,
+      "max": 3.82
+    },
+    "cliff_first_s": {
+      "n": 20,
+      "p25": 23.225,
+      "median": 81.85,
+      "p75": 360.475,
+      "min": 1.5,
+      "max": 712.4
+    },
+    "conflict_onset_s": {
+      "n": 20,
+      "p25": 26.95,
+      "median": 52.4,
+      "p75": 80.95,
+      "min": 2.0,
+      "max": 277.5
+    },
+    "conflict_onset_video_s": {
+      "n": 20,
+      "p25": 30.1,
+      "median": 57.15,
+      "p75": 84.725,
+      "min": 4.3,
+      "max": 280.3
+    },
+    "conflict_sentences": {
+      "n": 20,
+      "p25": 6.75,
+      "median": 13.0,
+      "p75": 21.75,
+      "min": 2.0,
+      "max": 62.0
+    },
+    "story_start_s": {
+      "n": 20,
+      "p25": 2.275,
+      "median": 3.8,
+      "p75": 6.5,
+      "min": 1.5,
+      "max": 57.7
+    },
+    "hook_sentences": {
+      "n": 20,
+      "p25": 16.5,
+      "median": 20.5,
+      "p75": 23.25,
+      "min": 8.0,
+      "max": 33.0
+    },
+    "hook_seconds": {
+      "n": 20,
+      "p25": 65.875,
+      "median": 86.8,
+      "p75": 89.4,
+      "min": 26.6,
+      "max": 95.6
+    },
+    "escalations": {
+      "n": 20,
+      "p25": 2.0,
+      "median": 3.0,
+      "p75": 3.0,
+      "min": 1.0,
+      "max": 4.0
+    },
+    "reversals": {
+      "n": 20,
+      "p25": 1.0,
+      "median": 2.0,
+      "p75": 2.0,
+      "min": 1.0,
+      "max": 3.0
+    },
+    "duration_s": {
+      "n": 20,
+      "p25": 2546.5,
+      "median": 3072.0,
+      "p75": 3881.75,
+      "min": 1823.0,
+      "max": 11005.0
+    },
+    "hook_flags_share": {
+      "concrete_image": 1.0,
+      "conflict": 0.95,
+      "stakes": 0.7,
+      "open_question": 0.95,
+      "first_person": 0.9
+    },
+    "hook_opens_with": {
+      "văn án/tóm tắt": 6,
+      "thoại": 5,
+      "hành động": 4,
+      "bối cảnh/mô tả": 2,
+      "tuyên bố": 1,
+      "hồi tưởng/trọng sinh": 1,
+      "kết quả/kết cục": 1
+    },
+    "ending_kind": {
+      "trừng phạt/vả mặt": 12,
+      "đoàn viên/hạnh phúc": 8
+    },
+    "ending_lesson_share": 0.6,
+    "conflict_censored": 0,
+    "beat_first_pos": {
+      "xung đột chính": {
+        "n": 20,
+        "p25": 0.005,
+        "median": 0.018,
+        "p75": 0.036,
+        "min": 0.0,
+        "max": 0.21
+      },
+      "leo thang": {
+        "n": 20,
+        "p25": 0.047,
+        "median": 0.098,
+        "p75": 0.261,
+        "min": 0.006,
+        "max": 0.66
+      },
+      "đảo chiều": {
+        "n": 20,
+        "p25": 0.139,
+        "median": 0.255,
+        "p75": 0.425,
+        "min": 0.059,
+        "max": 0.845
+      },
+      "cao trào": {
+        "n": 20,
+        "p25": 0.4,
+        "median": 0.666,
+        "p75": 0.819,
+        "min": 0.271,
+        "max": 0.949
+      },
+      "giải quyết": {
+        "n": 20,
+        "p25": 0.837,
+        "median": 0.897,
+        "p75": 0.942,
+        "min": 0.676,
+        "max": 0.989
+      },
+      "kết": {
+        "n": 20,
+        "p25": 0.942,
+        "median": 0.962,
+        "p75": 0.982,
+        "min": 0.87,
+        "max": 0.998
+      }
+    }
+  },
+  "by_genre": {
+    "trong_sinh": {
+      "n": 4,
+      "videos": [
+        "s8kvFbrpnOg",
+        "jp7Xf6MrvDM",
+        "GdPNzpXOe10",
+        "ZvcqCvY7yaA"
+      ],
+      "dialogue_share_sent": {
+        "n": 4,
+        "p25": 0.427,
+        "median": 0.48,
+        "p75": 0.531,
+        "min": 0.383,
+        "max": 0.575
+      },
+      "dialogue_share_syl": {
+        "n": 4,
+        "p25": 0.372,
+        "median": 0.405,
+        "p75": 0.436,
+        "min": 0.35,
+        "max": 0.455
+      },
+      "sentence_syl_median": {
+        "n": 4,
+        "p25": 13.0,
+        "median": 15.0,
+        "p75": 17.375,
+        "min": 13.0,
+        "max": 18.5
+      },
+      "sentence_syl_p75": {
+        "n": 4,
+        "p25": 20.5,
+        "median": 22.5,
+        "p75": 24.0,
+        "min": 19.0,
+        "max": 24.0
+      },
+      "syl_per_min": {
+        "n": 4,
+        "p25": 275.9,
+        "median": 280.2,
+        "p75": 289.875,
+        "min": 267.5,
+        "max": 314.4
+      },
+      "attribution_truoc": {
+        "n": 4,
+        "p25": 0.067,
+        "median": 0.258,
+        "p75": 0.566,
+        "min": 0.029,
+        "max": 0.96
+      },
+      "attribution_sau": {
+        "n": 4,
+        "p25": 0.03,
+        "median": 0.063,
+        "p75": 0.108,
+        "min": 0.0,
+        "max": 0.174
+      },
+      "attribution_goi": {
+        "n": 4,
+        "p25": 0.206,
+        "median": 0.471,
+        "p75": 0.696,
+        "min": 0.04,
+        "max": 0.743
+      },
+      "attribution_ngucanh": {
+        "n": 4,
+        "p25": 0.098,
+        "median": 0.137,
+        "p75": 0.157,
+        "min": 0.0,
+        "max": 0.2
+      },
+      "opening_entities_120s": {
+        "n": 4,
+        "p25": 2.75,
+        "median": 4.0,
+        "p75": 5.25,
+        "min": 2.0,
+        "max": 6.0
+      },
+      "opening_names_120s": {
+        "n": 4,
+        "p25": 2.75,
+        "median": 3.5,
+        "p75": 4.25,
+        "min": 2.0,
+        "max": 5.0
+      },
+      "opening_terms_120s": {
+        "n": 4,
+        "p25": 0.0,
+        "median": 0.5,
+        "p75": 1.0,
+        "min": 0.0,
+        "max": 1.0
+      },
+      "opening_entities_300syl": {
+        "n": 4,
+        "p25": 2.75,
+        "median": 3.0,
+        "p75": 3.25,
+        "min": 2.0,
+        "max": 4.0
+      },
+      "opening_names_300syl": {
+        "n": 4,
+        "p25": 2.75,
+        "median": 3.0,
+        "p75": 3.0,
+        "min": 2.0,
+        "max": 3.0
+      },
+      "opening_terms_300syl": {
+        "n": 4,
+        "p25": 0.0,
+        "median": 0.0,
+        "p75": 0.25,
+        "min": 0.0,
+        "max": 1.0
+      },
+      "cliff_gap_median_s": {
+        "n": 4,
+        "p25": 110.3,
+        "median": 119.3,
+        "p75": 188.45,
+        "min": 99.8,
+        "max": 379.4
+      },
+      "cliff_per_10min": {
+        "n": 4,
+        "p25": 1.827,
+        "median": 2.89,
+        "p75": 3.708,
+        "min": 0.98,
+        "max": 3.82
+      },
+      "cliff_first_s": {
+        "n": 4,
+        "p25": 35.6,
+        "median": 64.05,
+        "p75": 87.875,
+        "min": 9.8,
+        "max": 99.8
+      },
+      "conflict_onset_s": {
+        "n": 4,
+        "p25": 25.2,
+        "median": 48.1,
+        "p75": 82.4,
+        "min": 11.4,
+        "max": 130.4
+      },
+      "conflict_onset_video_s": {
+        "n": 4,
+        "p25": 29.45,
+        "median": 51.3,
+        "p75": 84.85,
+        "min": 15.2,
+        "max": 134.2
+      },
+      "conflict_sentences": {
+        "n": 4,
+        "p25": 7.5,
+        "median": 12.5,
+        "p75": 23.0,
+        "min": 6.0,
+        "max": 41.0
+      },
+      "story_start_s": {
+        "n": 4,
+        "p25": 3.35,
+        "median": 3.8,
+        "p75": 3.925,
+        "min": 2.0,
+        "max": 4.3
+      },
+      "hook_sentences": {
+        "n": 4,
+        "p25": 20.5,
+        "median": 22.5,
+        "p75": 26.25,
+        "min": 19.0,
+        "max": 33.0
+      },
+      "hook_seconds": {
+        "n": 4,
+        "p25": 88.225,
+        "median": 89.95,
+        "p75": 91.425,
+        "min": 86.8,
+        "max": 92.1
+      },
+      "escalations": {
+        "n": 4,
+        "p25": 3.0,
+        "median": 3.0,
+        "p75": 3.0,
+        "min": 3.0,
+        "max": 3.0
+      },
+      "reversals": {
+        "n": 4,
+        "p25": 2.0,
+        "median": 2.5,
+        "p75": 3.0,
+        "min": 2.0,
+        "max": 3.0
+      },
+      "duration_s": {
+        "n": 4,
+        "p25": 2714.5,
+        "median": 2924.5,
+        "p75": 3296.75,
+        "min": 2518.0,
+        "max": 3980.0
+      },
+      "hook_flags_share": {
+        "concrete_image": 1.0,
+        "conflict": 1.0,
+        "stakes": 1.0,
+        "open_question": 1.0,
+        "first_person": 1.0
+      },
+      "hook_opens_with": {
+        "thoại": 2,
+        "văn án/tóm tắt": 1,
+        "hồi tưởng/trọng sinh": 1
+      },
+      "ending_kind": {
+        "trừng phạt/vả mặt": 3,
+        "đoàn viên/hạnh phúc": 1
+      },
+      "ending_lesson_share": 0.5,
+      "conflict_censored": 0,
+      "beat_first_pos": {
+        "xung đột chính": {
+          "n": 4,
+          "p25": 0.033,
+          "median": 0.038,
+          "p75": 0.041,
+          "min": 0.031,
+          "max": 0.042
+        },
+        "leo thang": {
+          "n": 4,
+          "p25": 0.08,
+          "median": 0.098,
+          "p75": 0.112,
+          "min": 0.047,
+          "max": 0.132
+        },
+        "đảo chiều": {
+          "n": 4,
+          "p25": 0.137,
+          "median": 0.217,
+          "p75": 0.305,
+          "min": 0.059,
+          "max": 0.41
+        },
+        "cao trào": {
+          "n": 4,
+          "p25": 0.594,
+          "median": 0.767,
+          "p75": 0.848,
+          "min": 0.271,
+          "max": 0.895
+        },
+        "giải quyết": {
+          "n": 4,
+          "p25": 0.885,
+          "median": 0.909,
+          "p75": 0.939,
+          "min": 0.847,
+          "max": 0.989
+        },
+        "kết": {
+          "n": 4,
+          "p25": 0.913,
+          "median": 0.957,
+          "p75": 0.988,
+          "min": 0.87,
+          "max": 0.992
+        }
+      }
+    },
+    "me_chong_nang_dau": {
+      "n": 4,
+      "videos": [
+        "CrnpEV-lkFg",
+        "CGwwtN6F-CY",
+        "jdbfQaWJjIw",
+        "1SJrdotqnoA"
+      ],
+      "dialogue_share_sent": {
+        "n": 4,
+        "p25": 0.408,
+        "median": 0.467,
+        "p75": 0.552,
+        "min": 0.383,
+        "max": 0.658
+      },
+      "dialogue_share_syl": {
+        "n": 4,
+        "p25": 0.407,
+        "median": 0.5,
+        "p75": 0.586,
+        "min": 0.312,
+        "max": 0.659
+      },
+      "sentence_syl_median": {
+        "n": 4,
+        "p25": 13.75,
+        "median": 14.5,
+        "p75": 15.0,
+        "min": 13.0,
+        "max": 15.0
+      },
+      "sentence_syl_p75": {
+        "n": 4,
+        "p25": 20.25,
+        "median": 21.0,
+        "p75": 21.75,
+        "min": 18.0,
+        "max": 24.0
+      },
+      "syl_per_min": {
+        "n": 4,
+        "p25": 234.45,
+        "median": 263.5,
+        "p75": 274.55,
+        "min": 170.1,
+        "max": 284.9
+      },
+      "attribution_truoc": {
+        "n": 4,
+        "p25": 0.677,
+        "median": 0.774,
+        "p75": 0.855,
+        "min": 0.528,
+        "max": 0.957
+      },
+      "attribution_sau": {
+        "n": 4,
+        "p25": 0.0,
+        "median": 0.0,
+        "p75": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "attribution_goi": {
+        "n": 4,
+        "p25": 0.032,
+        "median": 0.052,
+        "p75": 0.073,
+        "min": 0.0,
+        "max": 0.111
+      },
+      "attribution_ngucanh": {
+        "n": 4,
+        "p25": 0.134,
+        "median": 0.196,
+        "p75": 0.249,
+        "min": 0.0,
+        "max": 0.361
+      },
+      "opening_entities_120s": {
+        "n": 4,
+        "p25": 2.5,
+        "median": 4.0,
+        "p75": 5.75,
+        "min": 1.0,
+        "max": 8.0
+      },
+      "opening_names_120s": {
+        "n": 4,
+        "p25": 2.5,
+        "median": 3.5,
+        "p75": 4.75,
+        "min": 1.0,
+        "max": 7.0
+      },
+      "opening_terms_120s": {
+        "n": 4,
+        "p25": 0.0,
+        "median": 0.5,
+        "p75": 1.0,
+        "min": 0.0,
+        "max": 1.0
+      },
+      "opening_entities_300syl": {
+        "n": 4,
+        "p25": 2.25,
+        "median": 3.5,
+        "p75": 4.5,
+        "min": 0.0,
+        "max": 6.0
+      },
+      "opening_names_300syl": {
+        "n": 4,
+        "p25": 2.25,
+        "median": 3.0,
+        "p75": 3.75,
+        "min": 0.0,
+        "max": 6.0
+      },
+      "opening_terms_300syl": {
+        "n": 4,
+        "p25": 0.0,
+        "median": 0.0,
+        "p75": 0.25,
+        "min": 0.0,
+        "max": 1.0
+      },
+      "cliff_gap_median_s": {
+        "n": 4,
+        "p25": 237.0,
+        "median": 250.95,
+        "p75": 270.075,
+        "min": 205.5,
+        "max": 317.1
+      },
+      "cliff_per_10min": {
+        "n": 4,
+        "p25": 1.643,
+        "median": 1.77,
+        "p75": 1.893,
+        "min": 1.35,
+        "max": 2.17
+      },
+      "cliff_first_s": {
+        "n": 4,
+        "p25": 3.525,
+        "median": 246.35,
+        "p75": 497.5,
+        "min": 1.5,
+        "max": 524.5
+      },
+      "conflict_onset_s": {
+        "n": 4,
+        "p25": 6.95,
+        "median": 34.7,
+        "p75": 114.975,
+        "min": 2.0,
+        "max": 277.5
+      },
+      "conflict_onset_video_s": {
+        "n": 4,
+        "p25": 9.175,
+        "median": 37.7,
+        "p75": 118.525,
+        "min": 4.3,
+        "max": 280.3
+      },
+      "conflict_sentences": {
+        "n": 4,
+        "p25": 3.5,
+        "median": 11.5,
+        "p75": 29.75,
+        "min": 2.0,
+        "max": 62.0
+      },
+      "story_start_s": {
+        "n": 4,
+        "p25": 2.275,
+        "median": 2.55,
+        "p75": 3.05,
+        "min": 2.2,
+        "max": 3.8
+      },
+      "hook_sentences": {
+        "n": 4,
+        "p25": 21.0,
+        "median": 22.5,
+        "p75": 25.25,
+        "min": 21.0,
+        "max": 29.0
+      },
+      "hook_seconds": {
+        "n": 4,
+        "p25": 86.775,
+        "median": 89.9,
+        "p75": 93.425,
+        "min": 85.8,
+        "max": 95.6
+      },
+      "escalations": {
+        "n": 4,
+        "p25": 2.75,
+        "median": 3.0,
+        "p75": 3.0,
+        "min": 2.0,
+        "max": 3.0
+      },
+      "reversals": {
+        "n": 4,
+        "p25": 1.0,
+        "median": 1.0,
+        "p75": 1.25,
+        "min": 1.0,
+        "max": 2.0
+      },
+      "duration_s": {
+        "n": 4,
+        "p25": 2630.5,
+        "median": 3214.0,
+        "p75": 3713.0,
+        "min": 2218.0,
+        "max": 3872.0
+      },
+      "hook_flags_share": {
+        "concrete_image": 1.0,
+        "conflict": 1.0,
+        "stakes": 1.0,
+        "open_question": 1.0,
+        "first_person": 0.75
+      },
+      "hook_opens_with": {
+        "hành động": 3,
+        "thoại": 1
+      },
+      "ending_kind": {
+        "trừng phạt/vả mặt": 2,
+        "đoàn viên/hạnh phúc": 2
+      },
+      "ending_lesson_share": 0.25,
+      "conflict_censored": 0,
+      "beat_first_pos": {
+        "xung đột chính": {
+          "n": 4,
+          "p25": 0.004,
+          "median": 0.015,
+          "p75": 0.037,
+          "min": 0.001,
+          "max": 0.072
+        },
+        "leo thang": {
+          "n": 4,
+          "p25": 0.052,
+          "median": 0.18,
+          "p75": 0.395,
+          "min": 0.047,
+          "max": 0.66
+        },
+        "đảo chiều": {
+          "n": 4,
+          "p25": 0.129,
+          "median": 0.245,
+          "p75": 0.474,
+          "min": 0.098,
+          "max": 0.845
+        },
+        "cao trào": {
+          "n": 4,
+          "p25": 0.504,
+          "median": 0.683,
+          "p75": 0.809,
+          "min": 0.328,
+          "max": 0.828
+        },
+        "giải quyết": {
+          "n": 4,
+          "p25": 0.723,
+          "median": 0.827,
+          "p75": 0.931,
+          "min": 0.676,
+          "max": 0.978
+        },
+        "kết": {
+          "n": 4,
+          "p25": 0.94,
+          "median": 0.948,
+          "p75": 0.962,
+          "min": 0.938,
+          "max": 0.981
+        }
+      }
+    },
+    "hao_mon": {
+      "n": 4,
+      "videos": [
+        "ttff7s22Ksg",
+        "CxTfPhJDj_A",
+        "rH_aE5jB7Fg",
+        "JgI0XES4Ns4"
+      ],
+      "dialogue_share_sent": {
+        "n": 4,
+        "p25": 0.342,
+        "median": 0.375,
+        "p75": 0.42,
+        "min": 0.342,
+        "max": 0.458
+      },
+      "dialogue_share_syl": {
+        "n": 4,
+        "p25": 0.263,
+        "median": 0.282,
+        "p75": 0.322,
+        "min": 0.25,
+        "max": 0.392
+      },
+      "sentence_syl_median": {
+        "n": 4,
+        "p25": 9.75,
+        "median": 10.0,
+        "p75": 10.25,
+        "min": 9.0,
+        "max": 11.0
+      },
+      "sentence_syl_p75": {
+        "n": 4,
+        "p25": 14.5,
+        "median": 15.0,
+        "p75": 15.25,
+        "min": 13.0,
+        "max": 16.0
+      },
+      "syl_per_min": {
+        "n": 4,
+        "p25": 225.0,
+        "median": 255.9,
+        "p75": 274.125,
+        "min": 177.6,
+        "max": 283.5
+      },
+      "attribution_truoc": {
+        "n": 4,
+        "p25": 0.173,
+        "median": 0.272,
+        "p75": 0.346,
+        "min": 0.025,
+        "max": 0.419
+      },
+      "attribution_sau": {
+        "n": 4,
+        "p25": 0.0,
+        "median": 0.0,
+        "p75": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "attribution_goi": {
+        "n": 4,
+        "p25": 0.295,
+        "median": 0.4,
+        "p75": 0.474,
+        "min": 0.0,
+        "max": 0.675
+      },
+      "attribution_ngucanh": {
+        "n": 4,
+        "p25": 0.296,
+        "median": 0.335,
+        "p75": 0.423,
+        "min": 0.286,
+        "max": 0.581
+      },
+      "opening_entities_120s": {
+        "n": 4,
+        "p25": 3.75,
+        "median": 4.5,
+        "p75": 5.5,
+        "min": 3.0,
+        "max": 7.0
+      },
+      "opening_names_120s": {
+        "n": 4,
+        "p25": 3.0,
+        "median": 3.5,
+        "p75": 4.5,
+        "min": 3.0,
+        "max": 6.0
+      },
+      "opening_terms_120s": {
+        "n": 4,
+        "p25": 0.0,
+        "median": 0.5,
+        "p75": 1.25,
+        "min": 0.0,
+        "max": 2.0
+      },
+      "opening_entities_300syl": {
+        "n": 4,
+        "p25": 3.0,
+        "median": 3.0,
+        "p75": 3.75,
+        "min": 3.0,
+        "max": 6.0
+      },
+      "opening_names_300syl": {
+        "n": 4,
+        "p25": 2.5,
+        "median": 3.0,
+        "p75": 3.5,
+        "min": 1.0,
+        "max": 5.0
+      },
+      "opening_terms_300syl": {
+        "n": 4,
+        "p25": 0.0,
+        "median": 0.5,
+        "p75": 1.25,
+        "min": 0.0,
+        "max": 2.0
+      },
+      "cliff_gap_median_s": {
+        "n": 4,
+        "p25": 143.125,
+        "median": 175.0,
+        "p75": 328.6,
+        "min": 139.6,
+        "max": 697.3
+      },
+      "cliff_per_10min": {
+        "n": 4,
+        "p25": 1.595,
+        "median": 2.225,
+        "p75": 2.63,
+        "min": 0.38,
+        "max": 3.17
+      },
+      "cliff_first_s": {
+        "n": 4,
+        "p25": 60.5,
+        "median": 131.1,
+        "p75": 321.4,
+        "min": 44.9,
+        "max": 696.1
+      },
+      "conflict_onset_s": {
+        "n": 4,
+        "p25": 24.65,
+        "median": 31.05,
+        "p75": 65.975,
+        "min": 8.3,
+        "max": 167.9
+      },
+      "conflict_onset_video_s": {
+        "n": 4,
+        "p25": 31.15,
+        "median": 37.8,
+        "p75": 85.65,
+        "min": 14.8,
+        "max": 225.6
+      },
+      "conflict_sentences": {
+        "n": 4,
+        "p25": 6.0,
+        "median": 8.0,
+        "p75": 16.25,
+        "min": 3.0,
+        "max": 38.0
+      },
+      "story_start_s": {
+        "n": 4,
+        "p25": 6.5,
+        "median": 6.7,
+        "p75": 19.6,
+        "min": 6.5,
+        "max": 57.7
+      },
+      "hook_sentences": {
+        "n": 4,
+        "p25": 8.0,
+        "median": 11.5,
+        "p75": 16.25,
+        "min": 8.0,
+        "max": 20.0
+      },
+      "hook_seconds": {
+        "n": 4,
+        "p25": 32.675,
+        "median": 41.05,
+        "p75": 57.85,
+        "min": 26.6,
+        "max": 89.2
+      },
+      "escalations": {
+        "n": 4,
+        "p25": 1.75,
+        "median": 2.0,
+        "p75": 2.0,
+        "min": 1.0,
+        "max": 2.0
+      },
+      "reversals": {
+        "n": 4,
+        "p25": 1.0,
+        "median": 1.0,
+        "p75": 1.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "duration_s": {
+        "n": 4,
+        "p25": 2726.75,
+        "median": 3124.5,
+        "p75": 5233.0,
+        "min": 2087.0,
+        "max": 11005.0
+      },
+      "hook_flags_share": {
+        "concrete_image": 1.0,
+        "conflict": 0.75,
+        "stakes": 0.25,
+        "open_question": 0.75,
+        "first_person": 0.75
+      },
+      "hook_opens_with": {
+        "văn án/tóm tắt": 2,
+        "hành động": 1,
+        "bối cảnh/mô tả": 1
+      },
+      "ending_kind": {
+        "đoàn viên/hạnh phúc": 3,
+        "trừng phạt/vả mặt": 1
+      },
+      "ending_lesson_share": 0.75,
+      "conflict_censored": 0,
+      "beat_first_pos": {
+        "xung đột chính": {
+          "n": 4,
+          "p25": 0.007,
+          "median": 0.077,
+          "p75": 0.161,
+          "min": 0.0,
+          "max": 0.21
+        },
+        "đảo chiều": {
+          "n": 4,
+          "p25": 0.16,
+          "median": 0.275,
+          "p75": 0.423,
+          "min": 0.138,
+          "max": 0.542
+        },
+        "leo thang": {
+          "n": 4,
+          "p25": 0.196,
+          "median": 0.305,
+          "p75": 0.372,
+          "min": 0.045,
+          "max": 0.393
+        },
+        "cao trào": {
+          "n": 4,
+          "p25": 0.35,
+          "median": 0.38,
+          "p75": 0.441,
+          "min": 0.289,
+          "max": 0.598
+        },
+        "giải quyết": {
+          "n": 4,
+          "p25": 0.885,
+          "median": 0.941,
+          "p75": 0.946,
+          "min": 0.73,
+          "max": 0.947
+        },
+        "kết": {
+          "n": 4,
+          "p25": 0.968,
+          "median": 0.984,
+          "p75": 0.995,
+          "min": 0.951,
+          "max": 0.998
+        }
+      }
+    },
+    "thien_kim_that_gia": {
+      "n": 4,
+      "videos": [
+        "sb6XiWo86N0",
+        "dVDDFrZsQzw",
+        "EERPw0xbv2s",
+        "li1_8rq-CkQ"
+      ],
+      "dialogue_share_sent": {
+        "n": 4,
+        "p25": 0.439,
+        "median": 0.463,
+        "p75": 0.473,
+        "min": 0.383,
+        "max": 0.492
+      },
+      "dialogue_share_syl": {
+        "n": 4,
+        "p25": 0.387,
+        "median": 0.419,
+        "p75": 0.458,
+        "min": 0.376,
+        "max": 0.488
+      },
+      "sentence_syl_median": {
+        "n": 4,
+        "p25": 15.0,
+        "median": 15.5,
+        "p75": 17.25,
+        "min": 15.0,
+        "max": 21.0
+      },
+      "sentence_syl_p75": {
+        "n": 4,
+        "p25": 22.75,
+        "median": 23.5,
+        "p75": 25.5,
+        "min": 22.0,
+        "max": 30.0
+      },
+      "syl_per_min": {
+        "n": 4,
+        "p25": 260.525,
+        "median": 265.85,
+        "p75": 272.25,
+        "min": 259.1,
+        "max": 276.9
+      },
+      "attribution_truoc": {
+        "n": 4,
+        "p25": 0.598,
+        "median": 0.631,
+        "p75": 0.677,
+        "min": 0.516,
+        "max": 0.8
+      },
+      "attribution_sau": {
+        "n": 4,
+        "p25": 0.0,
+        "median": 0.0,
+        "p75": 0.052,
+        "min": 0.0,
+        "max": 0.208
+      },
+      "attribution_goi": {
+        "n": 4,
+        "p25": 0.048,
+        "median": 0.122,
+        "p75": 0.225,
+        "min": 0.042,
+        "max": 0.318
+      },
+      "attribution_ngucanh": {
+        "n": 4,
+        "p25": 0.105,
+        "median": 0.138,
+        "p75": 0.185,
+        "min": 0.045,
+        "max": 0.29
+      },
+      "opening_entities_120s": {
+        "n": 4,
+        "p25": 7.0,
+        "median": 8.0,
+        "p75": 9.25,
+        "min": 4.0,
+        "max": 13.0
+      },
+      "opening_names_120s": {
+        "n": 4,
+        "p25": 4.75,
+        "median": 6.0,
+        "p75": 7.75,
+        "min": 4.0,
+        "max": 10.0
+      },
+      "opening_terms_120s": {
+        "n": 4,
+        "p25": 0.75,
+        "median": 2.0,
+        "p75": 3.0,
+        "min": 0.0,
+        "max": 3.0
+      },
+      "opening_entities_300syl": {
+        "n": 4,
+        "p25": 4.5,
+        "median": 6.0,
+        "p75": 7.25,
+        "min": 3.0,
+        "max": 8.0
+      },
+      "opening_names_300syl": {
+        "n": 4,
+        "p25": 3.75,
+        "median": 4.0,
+        "p75": 4.75,
+        "min": 3.0,
+        "max": 7.0
+      },
+      "opening_terms_300syl": {
+        "n": 4,
+        "p25": 0.75,
+        "median": 1.0,
+        "p75": 1.5,
+        "min": 0.0,
+        "max": 3.0
+      },
+      "cliff_gap_median_s": {
+        "n": 4,
+        "p25": 127.1,
+        "median": 172.35,
+        "p75": 267.825,
+        "min": 108.5,
+        "max": 437.1
+      },
+      "cliff_per_10min": {
+        "n": 4,
+        "p25": 1.052,
+        "median": 1.47,
+        "p75": 2.025,
+        "min": 1.03,
+        "max": 2.46
+      },
+      "cliff_first_s": {
+        "n": 4,
+        "p25": 323.275,
+        "median": 385.55,
+        "p75": 504.875,
+        "min": 286.9,
+        "max": 712.4
+      },
+      "conflict_onset_s": {
+        "n": 4,
+        "p25": 52.4,
+        "median": 58.45,
+        "p75": 79.525,
+        "min": 52.4,
+        "max": 124.6
+      },
+      "conflict_onset_video_s": {
+        "n": 4,
+        "p25": 60.15,
+        "median": 63.7,
+        "p75": 82.925,
+        "min": 56.4,
+        "max": 133.7
+      },
+      "conflict_sentences": {
+        "n": 4,
+        "p25": 13.5,
+        "median": 15.0,
+        "p75": 19.5,
+        "min": 12.0,
+        "max": 30.0
+      },
+      "story_start_s": {
+        "n": 4,
+        "p25": 3.375,
+        "median": 6.5,
+        "p75": 9.025,
+        "min": 1.5,
+        "max": 9.1
+      },
+      "hook_sentences": {
+        "n": 4,
+        "p25": 17.25,
+        "median": 18.0,
+        "p75": 19.25,
+        "min": 15.0,
+        "max": 23.0
+      },
+      "hook_seconds": {
+        "n": 4,
+        "p25": 79.9,
+        "median": 85.3,
+        "p75": 87.6,
+        "min": 68.2,
+        "max": 90.0
+      },
+      "escalations": {
+        "n": 4,
+        "p25": 2.75,
+        "median": 3.0,
+        "p75": 3.25,
+        "min": 2.0,
+        "max": 4.0
+      },
+      "reversals": {
+        "n": 4,
+        "p25": 2.0,
+        "median": 2.0,
+        "p75": 2.25,
+        "min": 2.0,
+        "max": 3.0
+      },
+      "duration_s": {
+        "n": 4,
+        "p25": 3572.25,
+        "median": 3935.0,
+        "p75": 3989.0,
+        "min": 2556.0,
+        "max": 4079.0
+      },
+      "hook_flags_share": {
+        "concrete_image": 1.0,
+        "conflict": 1.0,
+        "stakes": 0.75,
+        "open_question": 1.0,
+        "first_person": 1.0
+      },
+      "hook_opens_with": {
+        "thoại": 2,
+        "văn án/tóm tắt": 1,
+        "tuyên bố": 1
+      },
+      "ending_kind": {
+        "trừng phạt/vả mặt": 2,
+        "đoàn viên/hạnh phúc": 2
+      },
+      "ending_lesson_share": 1.0,
+      "conflict_censored": 0,
+      "beat_first_pos": {
+        "xung đột chính": {
+          "n": 4,
+          "p25": 0.006,
+          "median": 0.015,
+          "p75": 0.023,
+          "min": 0.0,
+          "max": 0.03
+        },
+        "leo thang": {
+          "n": 4,
+          "p25": 0.042,
+          "median": 0.057,
+          "p75": 0.107,
+          "min": 0.039,
+          "max": 0.218
+        },
+        "đảo chiều": {
+          "n": 4,
+          "p25": 0.108,
+          "median": 0.201,
+          "p75": 0.336,
+          "min": 0.079,
+          "max": 0.491
+        },
+        "cao trào": {
+          "n": 4,
+          "p25": 0.681,
+          "median": 0.766,
+          "p75": 0.79,
+          "min": 0.473,
+          "max": 0.821
+        },
+        "giải quyết": {
+          "n": 4,
+          "p25": 0.83,
+          "median": 0.863,
+          "p75": 0.884,
+          "min": 0.783,
+          "max": 0.897
+        },
+        "kết": {
+          "n": 4,
+          "p25": 0.945,
+          "median": 0.958,
+          "p75": 0.974,
+          "min": 0.942,
+          "max": 0.991
+        }
+      }
+    },
+    "cong_so_bao_thu": {
+      "n": 4,
+      "videos": [
+        "Oo4kFsWdCvU",
+        "kyC-7_Vkzn0",
+        "Q7Ypi22w1I8",
+        "R9d57BVg0MQ"
+      ],
+      "dialogue_share_sent": {
+        "n": 4,
+        "p25": 0.293,
+        "median": 0.325,
+        "p75": 0.359,
+        "min": 0.25,
+        "max": 0.408
+      },
+      "dialogue_share_syl": {
+        "n": 4,
+        "p25": 0.325,
+        "median": 0.366,
+        "p75": 0.383,
+        "min": 0.228,
+        "max": 0.405
+      },
+      "sentence_syl_median": {
+        "n": 4,
+        "p25": 12.0,
+        "median": 13.5,
+        "p75": 15.75,
+        "min": 12.0,
+        "max": 18.0
+      },
+      "sentence_syl_p75": {
+        "n": 4,
+        "p25": 18.0,
+        "median": 19.5,
+        "p75": 22.25,
+        "min": 18.0,
+        "max": 26.0
+      },
+      "syl_per_min": {
+        "n": 4,
+        "p25": 275.725,
+        "median": 279.5,
+        "p75": 285.875,
+        "min": 275.2,
+        "max": 294.2
+      },
+      "attribution_truoc": {
+        "n": 4,
+        "p25": 0.692,
+        "median": 0.746,
+        "p75": 0.804,
+        "min": 0.667,
+        "max": 0.842
+      },
+      "attribution_sau": {
+        "n": 4,
+        "p25": 0.0,
+        "median": 0.0,
+        "p75": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "attribution_goi": {
+        "n": 4,
+        "p25": 0.165,
+        "median": 0.183,
+        "p75": 0.2,
+        "min": 0.158,
+        "max": 0.2
+      },
+      "attribution_ngucanh": {
+        "n": 4,
+        "p25": 0.032,
+        "median": 0.071,
+        "p75": 0.108,
+        "min": 0.0,
+        "max": 0.133
+      },
+      "opening_entities_120s": {
+        "n": 4,
+        "p25": 4.0,
+        "median": 5.0,
+        "p75": 6.5,
+        "min": 4.0,
+        "max": 8.0
+      },
+      "opening_names_120s": {
+        "n": 4,
+        "p25": 3.5,
+        "median": 4.0,
+        "p75": 4.75,
+        "min": 2.0,
+        "max": 7.0
+      },
+      "opening_terms_120s": {
+        "n": 4,
+        "p25": 0.0,
+        "median": 0.5,
+        "p75": 1.75,
+        "min": 0.0,
+        "max": 4.0
+      },
+      "opening_entities_300syl": {
+        "n": 4,
+        "p25": 2.75,
+        "median": 4.0,
+        "p75": 5.25,
+        "min": 2.0,
+        "max": 6.0
+      },
+      "opening_names_300syl": {
+        "n": 4,
+        "p25": 1.75,
+        "median": 2.5,
+        "p75": 3.5,
+        "min": 1.0,
+        "max": 5.0
+      },
+      "opening_terms_300syl": {
+        "n": 4,
+        "p25": 0.0,
+        "median": 0.5,
+        "p75": 1.75,
+        "min": 0.0,
+        "max": 4.0
+      },
+      "cliff_gap_median_s": {
+        "n": 4,
+        "p25": 158.875,
+        "median": 183.95,
+        "p75": 208.575,
+        "min": 113.5,
+        "max": 252.6
+      },
+      "cliff_per_10min": {
+        "n": 4,
+        "p25": 2.627,
+        "median": 2.69,
+        "p75": 2.973,
+        "min": 2.59,
+        "max": 3.67
+      },
+      "cliff_first_s": {
+        "n": 4,
+        "p25": 4.4,
+        "median": 16.25,
+        "p75": 40.725,
+        "min": 3.2,
+        "max": 79.8
+      },
+      "conflict_onset_s": {
+        "n": 4,
+        "p25": 27.7,
+        "median": 42.55,
+        "p75": 93.175,
+        "min": 18.4,
+        "max": 209.8
+      },
+      "conflict_onset_video_s": {
+        "n": 4,
+        "p25": 30.1,
+        "median": 45.35,
+        "p75": 96.325,
+        "min": 22.0,
+        "max": 211.6
+      },
+      "conflict_sentences": {
+        "n": 4,
+        "p25": 9.0,
+        "median": 14.5,
+        "p75": 28.5,
+        "min": 6.0,
+        "max": 57.0
+      },
+      "story_start_s": {
+        "n": 4,
+        "p25": 1.875,
+        "median": 2.75,
+        "p75": 3.6,
+        "min": 1.8,
+        "max": 3.6
+      },
+      "hook_sentences": {
+        "n": 4,
+        "p25": 15.75,
+        "median": 20.0,
+        "p75": 23.25,
+        "min": 12.0,
+        "max": 24.0
+      },
+      "hook_seconds": {
+        "n": 4,
+        "p25": 55.975,
+        "median": 66.65,
+        "p75": 77.6,
+        "min": 47.2,
+        "max": 87.2
+      },
+      "escalations": {
+        "n": 4,
+        "p25": 3.0,
+        "median": 3.5,
+        "p75": 4.0,
+        "min": 3.0,
+        "max": 4.0
+      },
+      "reversals": {
+        "n": 4,
+        "p25": 1.0,
+        "median": 1.5,
+        "p75": 2.0,
+        "min": 1.0,
+        "max": 2.0
+      },
+      "duration_s": {
+        "n": 4,
+        "p25": 1847.75,
+        "median": 2465.5,
+        "p75": 3124.0,
+        "min": 1823.0,
+        "max": 3271.0
+      },
+      "hook_flags_share": {
+        "concrete_image": 1.0,
+        "conflict": 1.0,
+        "stakes": 0.5,
+        "open_question": 1.0,
+        "first_person": 1.0
+      },
+      "hook_opens_with": {
+        "văn án/tóm tắt": 2,
+        "bối cảnh/mô tả": 1,
+        "kết quả/kết cục": 1
+      },
+      "ending_kind": {
+        "trừng phạt/vả mặt": 4
+      },
+      "ending_lesson_share": 0.5,
+      "conflict_censored": 0,
+      "beat_first_pos": {
+        "xung đột chính": {
+          "n": 4,
+          "p25": 0.004,
+          "median": 0.008,
+          "p75": 0.013,
+          "min": 0.003,
+          "max": 0.014
+        },
+        "leo thang": {
+          "n": 4,
+          "p25": 0.069,
+          "median": 0.114,
+          "p75": 0.189,
+          "min": 0.006,
+          "max": 0.342
+        },
+        "đảo chiều": {
+          "n": 4,
+          "p25": 0.226,
+          "median": 0.354,
+          "p75": 0.512,
+          "min": 0.189,
+          "max": 0.64
+        },
+        "cao trào": {
+          "n": 4,
+          "p25": 0.574,
+          "median": 0.724,
+          "p75": 0.851,
+          "min": 0.404,
+          "max": 0.949
+        },
+        "giải quyết": {
+          "n": 4,
+          "p25": 0.844,
+          "median": 0.897,
+          "p75": 0.946,
+          "min": 0.811,
+          "max": 0.964
+        },
+        "kết": {
+          "n": 4,
+          "p25": 0.942,
+          "median": 0.958,
+          "p75": 0.974,
+          "min": 0.94,
+          "max": 0.974
+        }
+      }
+    }
+  },
+  "thresholds": {
+    "rule": "min = p25, target = trung vị, max = p75 của phân phối theo video (n video); 'max_only' = chỉ chặn trên",
+    "dialogue_share_sent": {
+      "min": 0.373,
+      "target": 0.412,
+      "max": 0.473,
+      "n": 20
+    },
+    "dialogue_share_syl": {
+      "min": 0.34,
+      "target": 0.385,
+      "max": 0.441,
+      "n": 20
+    },
+    "sentence_syl_median": {
+      "min": 12.0,
+      "target": 14.5,
+      "max": 15.25,
+      "n": 20
+    },
+    "sentence_syl_p75": {
+      "min": 18.0,
+      "target": 21.0,
+      "max": 24.0,
+      "n": 20
+    },
+    "syl_per_min": {
+      "min": 260.525,
+      "target": 273.15,
+      "max": 282.05,
+      "n": 20
+    },
+    "attribution": {
+      "truoc": {
+        "min": 0.394,
+        "target": 0.631,
+        "max": 0.794,
+        "n": 20
+      },
+      "sau": {
+        "min": 0.0,
+        "target": 0.0,
+        "max": 0.0,
+        "n": 20
+      },
+      "goi": {
+        "min": 0.048,
+        "target": 0.18,
+        "max": 0.337,
+        "n": 20
+      },
+      "ngucanh": {
+        "min": 0.086,
+        "target": 0.146,
+        "max": 0.287,
+        "n": 20
+      }
+    },
+    "opening_entities_120s": {
+      "min": 3.75,
+      "target": 5.0,
+      "max": 7.25,
+      "n": 20,
+      "max_only": true
+    },
+    "opening_entities_300syl": {
+      "min": 3.0,
+      "target": 3.0,
+      "max": 5.25,
+      "n": 20,
+      "max_only": true
+    },
+    "cliff_gap_s": {
+      "min": 131.175,
+      "target": 199.7,
+      "max": 253.05,
+      "n": 20
+    },
+    "cliff_per_10min": {
+      "min": 1.643,
+      "target": 2.14,
+      "max": 2.665,
+      "n": 20
+    },
+    "cliff_first_s": {
+      "min": 23.225,
+      "target": 81.85,
+      "max": 360.475,
+      "n": 20,
+      "max_only": true
+    },
+    "conflict_onset_s": {
+      "min": 26.95,
+      "target": 52.4,
+      "max": 80.95,
+      "n": 20,
+      "max_only": true
+    },
+    "hook_sentences": {
+      "min": 16.5,
+      "target": 20.5,
+      "max": 23.25,
+      "n": 20
+    },
+    "hook_seconds": {
+      "min": 65.875,
+      "target": 86.8,
+      "max": 89.4,
+      "n": 20
+    },
+    "escalations": {
+      "min": 2.0,
+      "target": 3.0,
+      "max": 3.0,
+      "n": 20
+    },
+    "hook_required": [
+      "concrete_image",
+      "conflict",
+      "stakes",
+      "open_question",
+      "first_person"
+    ],
+    "hook_required_share": 0.6,
+    "hook_opens_with_common": [
+      "văn án/tóm tắt",
+      "thoại",
+      "hành động"
+    ]
+  },
+  "runs": {
+    "bench": {
+      "date": "2026-12-01",
+      "llm_calls": 38,
+      "llm_by": {
+        "opening": 19,
+        "body": 19
+      },
+      "quota_units": 0,
+      "seconds": 400,
+      "errors": {}
+    },
+    "genres": {
+      "date": "2026-12-01",
+      "llm_calls": 5,
+      "seconds": 122,
+      "packs": {
+        "trong_sinh": {
+          "n": 4,
+          "path": "config\\genres\\trong_sinh.md"
+        },
+        "me_chong_nang_dau": {
+          "n": 4,
+          "path": "config\\genres\\me_chong_nang_dau.md"
+        },
+        "hao_mon": {
+          "n": 4,
+          "path": "config\\genres\\hao_mon.md"
+        },
+        "thien_kim_that_gia": {
+          "n": 4,
+          "path": "config\\genres\\thien_kim_that_gia.md"
+        },
+        "cong_so_bao_thu": {
+          "n": 4,
+          "path": "config\\genres\\cong_so_bao_thu.md"
+        }
+      }
+    }
+  }
+}
