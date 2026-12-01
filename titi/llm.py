@@ -165,6 +165,36 @@ def _claude_code(cfg: Config, prompt: str, system: str, *, model: str = "",
     raise TitiError("Claude Code không trả lời")
 
 
+def see(cfg: Config, prompt: str, images: list, *, model: str = "sonnet", timeout_s: int = 300) -> str:
+    """Hỏi Claude về ẢNH: gửi thẳng ảnh (base64, stream-json) cho `claude -p`, vẫn TẮT mọi công cụ. Chỉ provider claude_code."""
+    import base64
+    exe = claude_bin(cfg)
+    if not exe:
+        raise TitiError("Không tìm thấy lệnh `claude` (Claude Code) để đọc ảnh")
+    content = [{"type": "image", "source": {"type": "base64", "media_type": "image/png",
+                                            "data": base64.b64encode(Path(p).read_bytes()).decode()}} for p in images]
+    content.append({"type": "text", "text": prompt})
+    msg = json.dumps({"type": "user", "message": {"role": "user", "content": content}}, ensure_ascii=False) + "\n"
+    cmd = [exe, "-p", "--input-format", "stream-json", "--output-format", "stream-json", "--verbose", "--tools", "",
+           "--strict-mcp-config", "--disable-slash-commands", "--no-session-persistence", "--system-prompt", CC_SYSTEM, "--model", model]
+    cwd = Path(tempfile.gettempdir()) / "titi-llm"
+    cwd.mkdir(exist_ok=True)
+    try:
+        r = subprocess.run(cmd, input=msg.encode("utf-8"), capture_output=True, cwd=cwd, timeout=timeout_s)
+    except subprocess.TimeoutExpired as e:
+        raise TitiError("Claude đọc ảnh quá thời gian") from e
+    for line in r.stdout.decode("utf-8", "replace").splitlines():
+        try:
+            d = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if d.get("type") == "result":
+            if d.get("subtype") != "success" or d.get("is_error"):
+                raise TitiError(f"Claude đọc ảnh lỗi: {str(d.get('result'))[:200]}")
+            return str(d.get("result") or "")
+    raise TitiError(f"Claude đọc ảnh không trả lời: {r.stderr.decode('utf-8', 'replace')[-200:]}")
+
+
 def complete(cfg: Config, prompt: str, *, system: str = "", max_tokens: int | None = None, temperature: float | None = None) -> str:
     L = cfg.pipeline["llm"]
     mt = max_tokens or L.get("max_tokens", 16000)

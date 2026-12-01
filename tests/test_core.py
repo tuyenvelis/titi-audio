@@ -4,7 +4,7 @@ import unittest
 from titi import config as C
 from titi.lint import lint
 from titi.script import parse, replace_beats
-from titi.seo import check_thumb_text, check_title
+from titi.seo import check_title, full_title, title_core
 from titi.textnorm import normalize_for_tts, read_int, syllables
 
 SCRIPT = """[PART:1]
@@ -81,11 +81,15 @@ class Lint(unittest.TestCase):
 class Seo(unittest.TestCase):
     def test_title(self):
         cfg = C.load()
-        self.assertEqual(check_title(cfg, "Bị Đuổi Giữa Đêm Mưa, 5 Năm Sau Tôi Trở Về | Ti Ti Audio Số 20", 20), [])
-        self.assertTrue(check_title(cfg, "Bị Đuổi Giữa Đêm Mưa, 5 Năm Sau Tôi Trở Về | Ti Ti Audio 20", 20))   # thiếu "Số"
-        self.assertTrue(check_title(cfg, "Bị Đuổi Giữa Đêm Mưa | Ti Ti Audio Số 2", 20))
-        self.assertTrue(check_title(cfg, "x" * 120 + " | Ti Ti Audio Số 20", 20))
-        self.assertTrue(check_title(cfg, "MẸ CHỒNG ĐUỔI TÔI GIỮA ĐÊM MƯA | Ti Ti Audio Số 20".upper(), 20))   # không viết hoa toàn bộ
+        P = "[Truyện Audio Full] "
+        self.assertEqual(check_title(cfg, P + "Bị Đuổi Giữa Đêm Mưa, 5 Năm Sau Tôi Trở Về | Ti Ti Audio Số 20", 20), [])
+        self.assertTrue(check_title(cfg, "Bị Đuổi Giữa Đêm Mưa, 5 Năm Sau Tôi Trở Về | Ti Ti Audio Số 20", 20))   # thiếu tiền tố
+        self.assertTrue(check_title(cfg, P + "Bị Đuổi Giữa Đêm Mưa, 5 Năm Sau Tôi Trở Về | Ti Ti Audio 20", 20))   # thiếu "Số"
+        self.assertTrue(check_title(cfg, P + "Bị Đuổi Giữa Đêm | Ti Ti Audio Số 2", 20))
+        self.assertTrue(check_title(cfg, P + "x" * 120 + " | Ti Ti Audio Số 20", 20))
+        self.assertTrue(check_title(cfg, (P + "MẸ CHỒNG ĐUỔI TÔI GIỮA ĐÊM MƯA | Ti Ti Audio Số 20").upper(), 20))   # không viết hoa toàn bộ
+        t = full_title(cfg, title_core("[Truyện Audio] Mẹ Chồng Đuổi Tôi Giữa Đêm | Ti Ti Audio Số 3"), "| Ti Ti Audio Số 20")
+        self.assertEqual(t, "[Truyện Audio Full] Mẹ Chồng Đuổi Tôi Giữa Đêm | Ti Ti Audio Số 20")
 
     def test_hashtags(self):
         from titi.seo import build_hashtags, norm_hashtag
@@ -125,9 +129,9 @@ class Seo(unittest.TestCase):
         self.assertNotIn("truyện hào môn", t)
         self.assertNotIn("truyện gia đình", t)
 
-    def test_thumb_overlap(self):
-        self.assertTrue(check_thumb_text("Mẹ Chồng Đuổi Con Dâu Giữa Đêm", "CON DÂU ĐUỔI"))
-        self.assertFalse(check_thumb_text("Mẹ Chồng Đuổi Con Dâu Giữa Đêm", "NGÀY TÔI QUAY LẠI"))
+    def test_thumb_text_is_title_hook(self):
+        from titi.thumb import hook_of
+        self.assertEqual(hook_of("[Truyện Audio Full] Mẹ Chồng Đuổi Con Dâu Giữa Đêm | Ti Ti Audio Số 3"), "MẸ CHỒNG ĐUỔI CON DÂU GIỮA ĐÊM")
 
 
 if __name__ == "__main__":

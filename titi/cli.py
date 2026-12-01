@@ -201,7 +201,7 @@ def cmd_iq(cfg, a):
 
 def cmd_thumb(cfg, a):
     from .thumb import make
-    make(cfg, _story(cfg, a.id), use_comfy=not a.no_comfy, use_llm=not getattr(a, "no_llm", False))
+    make(cfg, _story(cfg, a.id), use_comfy=not a.no_comfy, use_llm=not getattr(a, "no_llm", False), only=(getattr(a, "only", None) or "ABC").upper())
 
 
 def cmd_qa(cfg, a):
@@ -590,7 +590,7 @@ def main(argv=None):
     s = sp.add_parser("visual", help="dựng hình + ghép final.mp4"); s.add_argument("id"); s.set_defaults(fn=cmd_visual)
     s = sp.add_parser("shorts", help="cắt Shorts/TikTok"); s.add_argument("id"); s.set_defaults(fn=cmd_shorts)
     s = sp.add_parser("seo", help="đóng băng chữ (tiêu đề, từ khóa, mô tả ngắn, chữ thumbnail, nhãn, hashtag → upload/plan.json); có audio thì đóng gói (chương, srt, mốc QC → metadata)"); s.add_argument("id"); s.add_argument("--title", type=int, default=None, help="chọn phương án tiêu đề (0,1,2…); bỏ trống = điểm titi iq cao nhất"); s.set_defaults(fn=cmd_seo)
-    s = sp.add_parser("thumb", help="3 thumbnail: concept LLM (prompts/thumb.md) → ảnh Z-Image (dự phòng RealVisXL) → dàn chữ Pillow + kiểm đọc 168×94; --no-comfy = nền trơn, --no-llm = chữ R3"); s.add_argument("id"); s.add_argument("--no-comfy", action="store_true"); s.add_argument("--no-llm", action="store_true"); s.set_defaults(fn=cmd_thumb)
+    s = sp.add_parser("thumb", help="3 thumbnail mẫu kênh (giấy trái + câu móc tiêu đề, hình phải): A linh vật / B minh họa Z-Image / C đồ vật; kiểm claude -p đọc 168×94"); s.add_argument("id"); s.add_argument("--no-comfy", action="store_true", help="bỏ B/C"); s.add_argument("--no-llm", action="store_true", help="cắt cụm theo bảng, không kiểm đọc"); s.add_argument("--only", help="vd. A hoặc BC"); s.set_defaults(fn=cmd_thumb)
     s = sp.add_parser("qa", help="QA tổng + REVIEW.md"); s.add_argument("id"); s.set_defaults(fn=cmd_qa)
     s = sp.add_parser("run", help="chạy tiếp tới điểm duyệt kế tiếp"); s.add_argument("id"); s.add_argument("--no-comfy", action="store_true"); s.add_argument("--skip-check", action="store_true", help="bỏ kiểm tra trước khi chạy"); s.set_defaults(fn=cmd_run)
     s = sp.add_parser("status", help="trạng thái"); s.add_argument("id", nargs="?"); s.set_defaults(fn=cmd_status)

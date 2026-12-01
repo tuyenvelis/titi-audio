@@ -13,6 +13,7 @@ __pycache__/
 assets/voices/**/*.wav
 assets/sfx/**/*.wav
 assets/visual/**/*.png
+assets/brand/
 assets/sfx/usage_log.json
 assets/visual/usage_log.json
 .venv/

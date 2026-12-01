@@ -25,7 +25,11 @@ def check_title(cfg: Config, title: str, n: int, label: str | None = None) -> li
         errs.append(f"dài {len(t)} ký tự (> {T['max_chars']})")
     if not t.endswith(label):
         errs.append(f"phải kết thúc bằng '{label}'")
+    pre = T.get("prefix") or ""
+    if pre and not t.startswith(pre):
+        errs.append(f"phải bắt đầu bằng '{pre}'")
     hook = t[: -len(label)].strip() if t.endswith(label) else t
+    hook = hook[len(pre):].strip() if pre and hook.startswith(pre) else hook
     if len(hook) < 15:
         errs.append("phần móc quá ngắn")
     if t.isupper():
@@ -92,9 +96,16 @@ def words(s: str) -> set[str]:
     return {w for w in re.findall(r"\w+", nfc(s).lower()) if w not in STOP and len(w) > 1}
 
 
-def check_thumb_text(title: str, thumb: str) -> list[str]:
-    overlap = words(thumb) & words(title)
-    return [f"chữ thumbnail trùng tiêu đề: {', '.join(sorted(overlap))}"] if len(overlap) >= 2 else []
+def title_core(title: str) -> str:
+    """Phần câu móc của tiêu đề: bỏ tiền tố [..] đầu và nhãn "| Ti Ti Audio …" cuối."""
+    t = re.sub(r"\|\s*ti\s*ti\s*audio.*$", "", nfc(title), flags=re.I).strip()
+    return re.sub(r"^\s*\[[^\]]*\]\s*", "", t).strip()
+
+
+def full_title(cfg: Config, core: str, label: str) -> str:
+    """'[Truyện Audio Full] CÂU MÓC | Ti Ti Audio Số N' — thumbnail dùng CÙNG câu móc (thumb.hook_of)."""
+    pre = cfg.channel["title"].get("prefix") or ""
+    return " ".join(x for x in (pre, core, label) if x)
 
 
 def chapters(tl: dict, draft: dict) -> list[dict]:
@@ -260,6 +271,7 @@ def plan(cfg: Config, st: Story, choose: int | None = None) -> dict:
     opts = draft.get("title_options") or []
     if not opts:
         raise TitiError("seo_draft.json không có title_options (chạy lại bước remake)")
+    opts = [{**o, "title": full_title(cfg, title_core(o["title"]), label)} for o in opts]   # tiền tố + nhãn do code ghép
     checked = [{"title": o["title"], "type": o.get("type", ""), "keyword": o.get("keyword", ""),
                 "errors": check_title(cfg, o["title"], n, label=label)} for o in opts]
     motifs = [str(m) for m in (st.bible().get("motif_tags") or [])] if st.p("bible.json").exists() else []
@@ -286,10 +298,12 @@ def plan(cfg: Config, st: Story, choose: int | None = None) -> dict:
         raise TitiError(f"Phương án tiêu đề {choose} không dùng được: " + "; ".join(checked[choose]["entity_errors"] if choose < len(checked) else ["không có"]))
     pick = checked[choose]
     title = pick["title"]
-    if pick["errors"]:  # sửa nhanh phần nhãn nếu LLM viết lệch
-        core = re.sub(r"\|\s*ti\s*ti\s*audio.*$", "", title, flags=re.I).strip()
-        core = core[: cfg.channel["title"]["max_chars"] - len(label) - 1].rstrip()
-        title = f"{core} {label}"[: cfg.channel["title"]["max_chars"]]
+    if pick["errors"]:  # quá dài → cắt phần câu móc ở ranh giới chữ
+        core = title_core(title)
+        room = cfg.channel["title"]["max_chars"] - len(full_title(cfg, "", label)) - 1
+        if len(core) > room:
+            core = core[:room].rsplit(" ", 1)[0].rstrip(" ,")
+        title = full_title(cfg, core, label)
         pick["errors"] = check_title(cfg, title, n, label=label)
     keywords = [str(c.get("keyword") or "") for c in checked if c.get("keyword") and not c["entity_errors"]]
     from .iq.titles import relevant
@@ -297,7 +311,7 @@ def plan(cfg: Config, st: Story, choose: int | None = None) -> dict:
     seo_kw = [k for k in ([iq["primary"]] + iq["secondary"] if iq else []) if k]
     primary = iq["primary"] if iq and iq["primary"] else (pick.get("keyword", "") if relevant(pick.get("keyword", ""), corpus)[0] else "")
     hashtags = build_hashtags(cfg, draft.get("hashtags") or [], motifs, keywords + seo_kw)
-    hook = re.sub(r"\|\s*ti\s*ti\s*audio.*$", "", title, flags=re.I).strip()
+    hook = title_core(title)
     banned = cfg.channel.get("description_banned") or []
     summary, dropped = strip_banned(draft.get("summary", ""), banned)
     line1, dropped1 = strip_banned(description_line1(hook, primary, draft.get("description_line1", "")), banned)
@@ -314,13 +328,8 @@ def plan(cfg: Config, st: Story, choose: int | None = None) -> dict:
     if dropped or dropped1:
         log(f"  bỏ {len(dropped) + len(dropped1)} câu kiểu hướng dẫn kênh khỏi mô tả")
     tags = build_tags(cfg, n, motifs, keywords, seo_kw, label_variants=not st.practice)
-    texts = list(draft.get("thumbnail_text_options") or [])
-    try:   # chữ thumbnail = hook của 3 concept (1 lượt LLM, cache) → titi thumb dùng lại đúng concept này
-        from . import thumb as TH
-        texts = [c["hook"] for c in TH.concepts(cfg, st, draft, TH.settings(cfg), title=title)] or texts
-    except Exception as e:  # noqa: BLE001 — concept lỗi thì giữ chữ của bản nháp
-        log(f"  ⚠ concept thumbnail lỗi: {str(e)[:120]} — dùng chữ trong seo_draft")
-    thumb_texts = [{"text": t, "warnings": check_thumb_text(title, t)} for t in texts]
+    from .thumb import hook_of   # chữ thumbnail = CÙNG câu móc của tiêu đề, IN HOA (mẫu kênh, docs/THUMB.md)
+    thumb_texts = [{"text": hook_of(title), "warnings": []}]
     from .visual import label_from_title
     new = {"title": title, "title_errors": pick["errors"], "title_choice": choose, "keyword": {"primary": primary, "secondary": iq["secondary"] if iq else []},
            "description_line1": line1, "summary": summary, "thumb_texts": thumb_texts, "label": label_from_title(st, title),

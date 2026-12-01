@@ -206,7 +206,7 @@ class Audit(unittest.TestCase):
     def test_good_video(self):
         desc = ("Truyện mẹ chồng độc ác trọn bộ, con dâu phản công.\n\nLan bị đuổi giữa đêm.\n\n⏱ Chương:\n0:00 Đêm mưa\n"
                 "2:10 Bí mật\n9:30 Trở về\n\n#TiTiAudio #TruyenAudio #MeChongNangDau")
-        v = {"id": "x", "title": "Mẹ Chồng Đuổi Tôi Giữa Đêm, Tôi Mua Lại Biệt Thự | Ti Ti Audio Số 12", "description": desc,
+        v = {"id": "x", "title": "[Truyện Audio Full] Mẹ Chồng Đuổi Tôi Giữa Đêm, Tôi Mua Lại Biệt Thự | Ti Ti Audio Số 12", "description": desc,
              "tags": ["ti ti audio số 12", "truyện audio"], "sec": 1800}
         r = A.audit_video(self.cfg, v, True, self.S)
         self.assertEqual(r["n"], 12)

@@ -1,166 +1,116 @@
-"""Thumbnail v2 (titi/thumb.py, config/thumb.yaml, prompts/thumb.md): concept, prompt ảnh ép bố cục, dàn trang, kiểm đọc được.
-Không gọi LLM/ComfyUI thật."""
+"""Thumbnail mẫu kênh (titi/thumb.py, config/thumb.yaml, docs/THUMB.md): câu móc = tiêu đề, ngắt theo cụm, font đủ glyph,
+chữ không đè hình, đo đọc được, phân tích LLM bị kiểm."""
 import json
 import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
 
-from PIL import Image, ImageDraw
+from PIL import Image
 
+from titi import thumb as TH
 from titi import config as C
-from titi import thumb
-from titi.util import ROOT
 
-CFG = C.load()
-T = thumb.settings(CFG)
-BIBLE = {"characters": [
-    {"key": "Vy", "name": "Phạm Ngọc Vy", "age": 28, "voice": "NỮ_trẻ", "appearance": "slim Vietnamese woman, 28, white blouse"},
-    {"key": "Khải_Minh", "name": "Trịnh Khải Minh", "age": 32, "voice": "NAM_trẻ", "appearance": "tall Vietnamese man, 32, charcoal suit"}],
-    "beats": [{"n": 1, "scene": "party_wedding", "event": "Vy đòi lại đồng hồ"}], "hook": {"peak_moment_beat": 1}}
-TITLE = "Tái Sinh Giữa Tiệc 300 Khách, Tôi Đòi Lại Đồng Hồ 2,3 Tỷ Của Sếp | Ti Ti Audio Số 1"
+T = TH.settings(C.load())
+CARD = T["card"]
 
 
-def concept(**kw):
-    c = {"angle": "đối đầu", "moment": "m", "subject_side": "right", "shot": "close-up",
-         "characters": [{"key": "Vy", "look": "28-year-old slim Vietnamese woman, tied-back hair",
-                         "emotion": "cold stare, sweat on brow, veins on neck", "pose": "looking at camera"}],
-         "prop": "gold wristwatch", "setting": "hotel ballroom in Saigon", "light": "warm key light",
-         "hook": "ANH NHẬN LẦM NGƯỜI", "highlight": "LẦM NGƯỜI", "palette": "gold"}
-    c.update(kw)
-    return c
+class Hook(unittest.TestCase):
+    def test_hook_of_title(self):
+        self.assertEqual(TH.hook_of("[Truyện Audio Full] Sống Lại Lần Hai, Tôi Không Nhịn Nữa Đâu | Ti Ti Audio Số 7"),
+                         "SỐNG LẠI LẦN HAI, TÔI KHÔNG NHỊN NỮA ĐÂU")
+        self.assertEqual(TH.hook_of("Mẹ chồng đuổi tôi | Ti Ti Audio · Bài tập"), "MẸ CHỒNG ĐUỔI TÔI")
+
+    def test_font_has_vietnamese(self):
+        vn = "ÀÁẢÃẠĂẰẮẲẴẶÂẦẤẨẪẬĐÈÉẺẼẸÊỀẾỂỄỆÌÍỈĨỊÒÓỎÕỌÔỒỐỔỖỘƠỜỚỞỠỢÙÚỦŨỤƯỪỨỬỮỰỲÝỶỸỴ"
+        for f in (CARD["font"], CARD["ui_font"]):
+            self.assertEqual(TH.font_missing(TH._wf(f), vn + vn.lower() + "·"), [], f)
+        self.assertTrue(TH.font_missing(TH._wf(CARD["font"]), "漢"))
+
+    def test_read_ratio(self):
+        h = "SỐNG LẠI LẦN HAI, TÔI KHÔNG NHỊN NỮA ĐÂU"
+        self.assertEqual(TH.read_ratio(h, "Sống lại lần hai,\ntôi không nhịn nữa đâu"), 1.0)
+        self.assertLess(TH.read_ratio(h, "SONG LAI LAN HAI"), 0.2)   # mất dấu = đọc sai
+        self.assertAlmostEqual(TH.read_ratio(h, "SỐNG LẠI ... NHỊN NỮA ĐÂU"), 5 / 9, places=3)
 
 
-class Settings(unittest.TestCase):
-    def test_thumb_yaml_wins(self):
-        self.assertEqual(T["size"], [1280, 720])
-        self.assertTrue(T["workflow"].endswith("comfy_workflow_zimage.json"))     # titi doctor đọc khóa gốc
-        self.assertEqual(T["gen"]["workflow"], T["workflow"])
-        self.assertTrue((ROOT / "prompts" / "thumb.md").exists())
+class Phrases(unittest.TestCase):
+    def test_fallback_keeps_compounds(self):
+        ph = TH.fallback_phrases("MẸ CHỒNG THIÊN VỊ EM DÂU, TÔI LIỀN CHO GIÚP VIỆC NGHỈ", T)
+        self.assertIn("MẸ CHỒNG", ph)
+        self.assertIn("EM DÂU,", ph)
+        self.assertEqual(" ".join(ph), "MẸ CHỒNG THIÊN VỊ EM DÂU, TÔI LIỀN CHO GIÚP VIỆC NGHỈ")
+
+    def test_validate_spec(self):
+        hook = "MẸ CHỒNG ĐUỔI TÔI GIỮA ĐÊM"
+        ok = {"phrases": ["MẸ CHỒNG", "ĐUỔI TÔI", "GIỮA ĐÊM"], "highlights": ["MẸ CHỒNG", "KHÔNG CÓ"], "accent": "red", "mascot": "gian"}
+        s = TH.validate_spec(ok, hook, T)
+        self.assertEqual(s["highlights"], ["MẸ CHỒNG"])            # từ khóa không có trong câu móc → bỏ
+        with self.assertRaises(AssertionError):                   # ghép lại sai câu móc
+            TH.validate_spec({**ok, "phrases": ["MẸ CHỒNG", "ĐUỔI TÔI"]}, hook, T)
+        with self.assertRaises(AssertionError):                   # cắt đôi "MẸ CHỒNG"
+            TH.validate_spec({**ok, "phrases": ["MẸ", "CHỒNG ĐUỔI TÔI", "GIỮA ĐÊM"]}, hook, T)
+        self.assertEqual(TH.validate_spec({**ok, "mascot": "lạ", "accent": "tím"}, hook, T)["mascot"], T["spec"]["mascot_default"])
+
+    def test_fit_breaks_only_between_phrases(self):
+        ph = ["MẸ CHỒNG", "THIÊN VỊ", "EM DÂU,", "TÔI LIỀN", "CHO", "GIÚP VIỆC", "NGHỈ"]
+        lay = TH.fit_text(ph, CARD["font"], 660, 420, CARD)
+        self.assertTrue(3 <= len(lay["lines"]) <= 6)
+        joined = [" ".join(ph[:i]) for i in range(len(ph) + 1)]
+        acc = ""
+        for line in lay["lines"][:-1]:
+            acc = (acc + " " + line).strip()
+            self.assertIn(acc, joined)                            # mỗi chỗ xuống dòng là ranh giới cụm
+        self.assertLessEqual(max(lay["widths"]), 660)
 
 
-class Concepts(unittest.TestCase):
-    def data(self, *cs):
-        return {"concepts": list(cs)}
-
-    def test_valid(self):
-        cs = [concept(), concept(hook="BA TÔI CÓ TỘI GÌ?", highlight="CÓ TỘI", subject_side="left"),
-              concept(hook="6 THÁNG ĐÃ CÀI BẪY", highlight="CÀI BẪY")]
-        self.assertEqual(len(thumb.validate_concepts(self.data(*cs), T, TITLE, BIBLE)), 3)
-
-    def test_rejects(self):
-        base = [concept(hook="BA TÔI CÓ TỘI GÌ?", highlight="CÓ TỘI"), concept(hook="6 THÁNG ĐÃ CÀI BẪY", highlight="CÀI BẪY")]
-        bad = {"trùng tiêu đề": concept(hook="ĐÒI LẠI ĐỒNG HỒ", highlight="ĐỒNG HỒ"),
-               "AI": concept(hook="MÁY CỦA AI TẠO?", highlight="CỦA AI"),
-               "highlight ngắn": concept(hook="ANH CÓ NHẬN LẦM?", highlight="CÓ"),
-               "highlight cắt từ": concept(hook="ANH NHẬN LẦM NGƯỜI", highlight="NHẬN LẦ"),
-               "từ": concept(hook="MỘT HAI BA BỐN NĂM SÁU", highlight="SÁU"),
-               "highlight": concept(highlight="KHÔNG CÓ"),
-               "bible": concept(characters=[{"key": "Lan"}]),
-               "subject_side": concept(subject_side="center")}
-        for why, c in bad.items():
-            with self.assertRaises(AssertionError, msg=why):
-                thumb.validate_concepts(self.data(c, *base), T, TITLE, BIBLE)
-        with self.assertRaises(AssertionError):                                  # hook trùng nhau
-            thumb.validate_concepts(self.data(base[0], base[0], base[1]), T, TITLE, BIBLE)
-
-    def test_legacy(self):
-        cs = thumb.legacy_concepts({"thumbnail_scene": "Vy stands", "thumbnail_text_options": ["a b", "c d", "e f"]})
-        self.assertEqual([c["hook"] for c in cs], ["A B", "C D", "E F"])
-        self.assertEqual(len({c["palette"] for c in cs}), 3)
-
-
-class Prompt(unittest.TestCase):
-    def test_composition_forced(self):
-        p = thumb.concept_prompt(CFG, BIBLE, concept(), T)
-        self.assertIn("RIGHT", p)
-        self.assertIn("LEFT side of the frame", p)
-        self.assertIn("negative space", p)
-        self.assertIn("no printed paper", p)
-        self.assertIn("twenty-eight year old", p)
-        self.assertNotIn("28", p)
-        for w in ("sweat", "veins"):
-            self.assertNotIn(w, p.lower())
-        two = thumb.concept_prompt(CFG, BIBLE, concept(subject_side="left", characters=[{"key": "Vy"}, {"key": "Khải_Minh"}]), T)
-        self.assertIn("Two people close together", two)
-        self.assertIn("thirty-two year old", two)
-        self.assertIn("RIGHT side of the frame", two)
-
-    def test_legacy_prompt_side(self):
-        p = thumb.concept_prompt(CFG, BIBLE, {"scene_text": "Vy stands", "hook": "X Y", "subject_side": "right"}, T)
-        self.assertIn("right third", p)
-
-
-class Lines(unittest.TestCase):
-    def test_split_keeps_highlight(self):
-        ls = thumb.split_lines("KIẾP NÀY TÔI KHÔNG NHỊN", 3, "KHÔNG NHỊN")
-        self.assertIn("KHÔNG NHỊN", ls)
-        self.assertEqual(thumb._line_spans(ls, "KHÔNG NHỊN"), [x == "KHÔNG NHỊN" for x in ls])
-        self.assertEqual(thumb.split_lines("TRẢ LẠI", 3), ["TRẢ LẠI"])
-        self.assertLessEqual(len(thumb.split_lines("MỘT HAI BA BỐN NĂM", 3)), 3)
-
-
-def fake_photo(path: Path, face_x: int):
-    """Nền tối + một 'mặt' màu da ở nửa trên."""
-    im = Image.new("RGB", (1280, 720), (30, 28, 34))
-    d = ImageDraw.Draw(im)
-    d.ellipse([face_x, 120, face_x + 220, 400], fill=(224, 172, 140))
-    im.save(path)
-
-
-class Layout(unittest.TestCase):
-    def test_compose_and_check(self):
+class Compose(unittest.TestCase):
+    def test_layout_text_left_image_right(self):
+        hook = "SỐNG LẠI LẦN HAI, TÔI KHÔNG NHỊN NỮA ĐÂU"
+        spec = {"phrases": ["SỐNG LẠI", "LẦN HAI,", "TÔI", "KHÔNG", "NHỊN NỮA", "ĐÂU"], "highlights": ["SỐNG LẠI"], "accent": "red"}
         with tempfile.TemporaryDirectory() as d:
-            base, out = Path(d) / "b.png", Path(d) / "t.png"
-            fake_photo(base, 900)                                               # mặt bên phải → chữ bên trái
-            meta = thumb.compose(base, concept(), T, out, index=7)
-            with Image.open(out) as im:
-                self.assertEqual(im.size, (1280, 720))
-            self.assertEqual(meta["side"], "left")
-            self.assertFalse(meta["flipped"])
-            self.assertTrue(meta["faces"])
-            self.assertTrue(any(r["boxed"] for r in meta["rows"]))
-            chk = thumb.legibility(out, meta, T)
-            self.assertEqual(chk["warnings"], [], chk)
-            self.assertGreaterEqual(chk["sizes"]["168x94"]["cap_px"], 9)
-            self.assertEqual(chk["face_overlap"], 0)
-            self.assertEqual([p.name for p in thumb.previews(out, T)], ["t_320x180.png", "t_168x94.png"])
+            out = Path(d) / "t.png"
+            panel = Image.new("RGB", (600, 720), (30, 90, 160))
+            meta = TH.compose(panel, hook, spec, "Ti Ti Audio · Số 7", CARD, out, seed=3)
+            im = Image.open(out)
+            self.assertEqual(im.size, (1280, 720))
+            self.assertTrue(all(r[2] <= meta["image_x"] for r in meta["rows"]))   # chữ không đè hình
+            self.assertGreaterEqual(meta["size"], CARD["size_min"])
+            self.assertEqual(im.getpixel((1200, 360)), (30, 90, 160))           # bên phải là hình
+            with mock.patch("titi.llm.see") as see:
+                r = TH.check(C.load(), out, hook, meta, T, use_llm=False)
+            see.assert_not_called()
+            self.assertTrue(r["pass"], r)
+            self.assertTrue((Path(d) / "t_168x94.png").exists())
 
-    def test_flip_when_face_on_text_side(self):
+    def test_check_flags_unreadable(self):
+        hook = "MẸ CHỒNG ĐUỔI TÔI GIỮA ĐÊM"
+        spec = {"phrases": ["MẸ CHỒNG", "ĐUỔI TÔI", "GIỮA ĐÊM"], "highlights": ["MẸ CHỒNG"], "accent": "green"}
         with tempfile.TemporaryDirectory() as d:
-            base, out = Path(d) / "b.png", Path(d) / "t.png"
-            fake_photo(base, 120)                                               # concept nói người bên phải nhưng mặt nằm trái
-            meta = thumb.compose(base, concept(), T, out)
-            self.assertTrue(meta["flipped"])
-            self.assertTrue(all(x > 640 for x, y, w, h in meta["faces"]))
-            self.assertEqual(thumb.legibility(out, meta, T)["face_overlap"], 0)
+            out = Path(d) / "t.png"
+            meta = TH.compose(Image.new("RGB", (600, 720), (200, 200, 200)), hook, spec, "Ti Ti Audio · Số 1", CARD, out)
+            with mock.patch("titi.llm.see", side_effect=["MẸ CHỒNG ĐUỔI TÔI GIỮA ĐÊM", "MẸ CHỒNG"]):
+                r = TH.check(C.load(), out, hook, meta, T)
+            self.assertFalse(r["pass"])
+            self.assertTrue(any("168x94" in e for e in r["errors"]))
 
-    def test_contrast(self):
-        self.assertAlmostEqual(thumb.contrast_ratio((255, 255, 255), (0, 0, 0)), 21, places=0)
+    def test_shorten(self):
+        self.assertEqual(TH.shorten("SỐNG LẠI ĐÊM TIỆC ĐÒI VÒNG VÀNG, PHẢN ĐÒN SẾP"), "SỐNG LẠI ĐÊM TIỆC ĐÒI VÒNG VÀNG")
+        self.assertIsNone(TH.shorten("MẸ CHỒNG ĐUỔI TÔI"))
 
 
-class Make(unittest.TestCase):
-    def test_make_no_comfy_uses_cached_concepts(self):
-        from titi.project import Story
+class Spec(unittest.TestCase):
+    def test_llm_failure_falls_back(self):
+        st = mock.MagicMock()
         with tempfile.TemporaryDirectory() as d:
-            sd = Path(d) / "001-x"
-            (sd / "upload").mkdir(parents=True)
-            (sd / "bible.json").write_text(json.dumps(BIBLE, ensure_ascii=False), encoding="utf-8")
-            (sd / "seo_draft.json").write_text(json.dumps({"title_options": [{"title": TITLE}]}, ensure_ascii=False), encoding="utf-8")
-            (sd / "state.json").write_text(json.dumps({"index": 1, "steps": {}}), encoding="utf-8")
-            st = Story(CFG, str(sd))
-            cs = [concept(), concept(hook="BA TÔI CÓ TỘI GÌ?", highlight="CÓ TỘI", subject_side="left", palette="red"),
-                  concept(hook="6 THÁNG ĐÃ CÀI BẪY", highlight="CÀI BẪY", palette="teal")]
-            with mock.patch("titi.thumb.llm_concepts", return_value=cs) as llm, mock.patch.object(Story, "require", lambda *a: None), \
-                    mock.patch.object(Story, "mark", lambda *a, **k: None):
-                out = thumb.make(CFG, st, use_comfy=False)
-                out2 = thumb.make(CFG, st, use_comfy=False)
-            self.assertEqual(llm.call_count, 1)                                 # lần 2 dùng cache thumb_concepts.json
-            self.assertEqual([p.name for p in out], ["thumbnail_1.png", "thumbnail_2.png", "thumbnail_3.png"])
-            self.assertEqual(out, out2)
-            rep = json.loads((sd / "upload" / "thumbnails.json").read_text(encoding="utf-8"))
-            self.assertEqual([r["model"] for r in rep], ["plain"] * 3)
-            self.assertEqual(rep[1]["layout"]["side"], "right")
+            st.p.side_effect = lambda *a: Path(d, *a)
+            Path(d, "upload").mkdir()
+            json.dump({"logline": "x"}, open(Path(d, "upload", "x.json"), "w"))
+            with mock.patch("titi.llm.complete_json", side_effect=RuntimeError("hết hạn mức")):
+                s = TH.card_spec(C.load(), st, "MẸ CHỒNG ĐUỔI TÔI GIỮA ĐÊM", T)
+            self.assertEqual(s["source"], "fallback")
+            self.assertIn("MẸ CHỒNG", s["phrases"])
+            self.assertIn("MẸ CHỒNG", s["highlights"])
 
 
 if __name__ == "__main__":

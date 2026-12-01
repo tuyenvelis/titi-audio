@@ -1,86 +1,79 @@
-# Thumbnail (titi thumb N) — docs/THUMB.md. Mọi thông số thumbnail ở đây; file này THẮNG khối `thumb:` cũ trong pipeline.yaml.
-size: [1280, 720]               # khung đăng YouTube (16:9)
+# Thumbnail (titi thumb N) — docs/THUMB.md. MẪU CỐ ĐỊNH CỦA KÊNH (2026-12-01, theo công thức đang thắng của ngách truyện audio Việt):
+# trái ~60% tờ giấy sáng in CÂU MÓC của tiêu đề (IN HOA, 3–6 dòng, ngắt theo cụm), phải ~40% hình. Mỗi video 3 phương án hình để A/B:
+#   A = linh vật Ti Ti (assets/brand/mascot/<biểu cảm>.png) · B = minh họa nhân vật/cảnh then chốt (Z-Image, phong cách tranh)
+#   C = đồ vật biểu tượng của truyện trên nền giấy (Z-Image). Cấm ảnh tải từ mạng.
+size: [1280, 720]
 
-# ---- 1. Concept: MỘT lần gọi LLM (prompts/thumb.md) từ bible + tiêu đề → 3 concept khác nhau. Cache upload/thumb_concepts.json.
-concept:
-  prompt: thumb                 # prompts/thumb.md
-  count: 3
-  hook_words: [2, 5]            # số từ chữ thumbnail
-  hook_max_chars: 22
-  highlight_max_chars: 10
-  highlight_min_chars: 3
-  hook_banned_words: [AI]       # in hoa dễ đọc thành "A.I." (trí tuệ nhân tạo) — dùng NGƯỜI NÀO / KẺ NÀO
-  title_overlap_max: 1          # số từ chung tối đa giữa chữ thumbnail và tiêu đề
-  beats_max: 26                 # số nhịp bible gửi cho LLM
+# ---- 1. Phân tích câu móc: MỘT lượt LLM (prompts/thumb.md) → cụm từ (để ngắt dòng), từ khóa tô màu, màu nhấn, biểu cảm linh vật,
+#         cảnh (B), đồ vật (C). Cache upload/thumb_spec.json (băm câu móc + facts). LLM lỗi → cắt cụm bằng `compounds` + từ khóa `genre_words`.
+spec:
+  prompt: thumb
+  max_highlights: 3
+  highlight_share_max: 0.45     # phần chữ được tô tối đa
+  mascots: [vui, khoc, gian, soc, nghi, dac_thang, so, tim]
+  mascot_default: nghi
+# Cụm không được tách khi xuống dòng (dùng khi LLM lỗi; LLM vẫn bị kiểm các cụm này không bị cắt đôi).
+compounds: [mẹ chồng, nàng dâu, con dâu, em dâu, chị dâu, em chồng, bố chồng, mẹ kế, con riêng, trà xanh, hào môn, thiên kim, thiên kim thật,
+            thiên kim giả, tổng tài, trọng sinh, sống lại, báo thù, phản đòn, vòng vàng, đêm tiệc, nhà chồng, nhà vợ, bạn trai, bạn gái,
+            vị hôn phu, hôn thê, sắp cưới, thiếu gia, tiểu thư, công ty, giám đốc, tổng giám đốc, đồng nghiệp, cả nhà, dòng họ,
+            ly hôn, ngoại tình, cưng chiều, phát điên, lạnh lùng, nửa năm, kiếp trước, kiếp này, giữa đêm, cả lớp, tiếng lòng]
+genre_words: [mẹ chồng, nàng dâu, con dâu, trà xanh, hào môn, thiên kim thật, thiên kim, tổng tài, trọng sinh, sống lại, báo thù,
+              phản đòn, ly hôn, ngoại tình, mẹ kế, thiếu gia, kiếp trước]
 
-# ---- 2. Ảnh nền: Z-Image Turbo Q5 (CFG 1, negative không tác dụng → mọi ràng buộc nằm trong prompt dương) → dự phòng RealVisXL.
+# ---- 2. Dàn trang (Pillow, px ở 1280×720). Font OFL đủ glyph tiếng Việt (kiểm bằng fontTools trước khi vẽ, thiếu → lỗi).
+card:
+  paper_frac: 0.60              # bề ngang tờ giấy (mép phải xé)
+  tear_amp: 14                  # biên độ mép xé (px)
+  paper: "#F6EFDF"              # giấy kẻ ô sáng — đồng bộ sổ tô màu trong video
+  grid: "#DDD2BA"
+  grid_step: 34
+  kraft: "#E3CDA4"              # nền giấy kraft của phương án C
+  margin: 44
+  font: titi/art/fonts/BarlowCondensed-Black.ttf
+  ui_font: titi/art/fonts/BarlowCondensed-ExtraBold.ttf
+  lines: [3, 6]                 # số dòng chữ câu móc
+  size_max: 150
+  size_min: 60
+  line_gap: 0.02                # khoảng giữa dòng (theo cỡ chữ)
+  balance_tol: 0.30             # độ lệch bề ngang giữa dòng dài nhất và ngắn nhất (tỉ lệ) — chọn cách ngắt đều nhất
+  ink: "#141B34"                # chữ chính: xanh rất đậm
+  accents: {red: "#D7192A", green: "#13894A"}
+  stroke_dark_bg: 3             # viền sáng mỏng khi nền chữ tối (giấy sáng → 0)
+  badge: {text: "FULL", fill: "#D7192A", ink: "#FFFFFF", size: 58, angle: -4}
+  pill: {text: "Ti Ti Audio · Số {n}", practice_text: "Ti Ti Audio · Bài tập", fill: "#141B34", ink: "#FFFFFF", size: 34}
+  logo: assets/brand/logo.png   # không có → đầu linh vật "vui" trong vòng tròn; không có linh vật → bỏ
+  mascot_dir: assets/brand/mascot
+  mascot_bg: {red: ["#FBD9D3", "#F4A9A0"], green: ["#D8F0DC", "#A8DDB4"]}   # nền phương án A (chuyển màu trên → dưới)
+
+# ---- 3. Hình B/C: Z-Image Turbo Q5 (CFG 1 → mọi ràng buộc ở prompt dương) → dự phòng RealVisXL. Sinh đứng cho khung phải.
 gen:
   workflow: config/comfy_workflow_zimage.json
   cfg: 1.0
-  base_pixels: 1327104          # trần cỡ sinh gốc (~1536×864) → 1280×720 sinh thẳng đúng cỡ, 8 bước, KHÔNG tinh chỉnh lần 2
-  mult: 16                      # (bước tinh chỉnh dpmpp_2m_sde denoise 0,33 cũ làm mặt lấm tấm như mồ hôi — đã bỏ khỏi workflow)
+  base_pixels: 786432
+  mult: 16
   fallback_workflow: config/comfy_workflow_realvis.json
   fallback_cfg: 1.5
-  fallback_base_pixels: 1048576
+  fallback_base_pixels: 786432
   fallback_mult: 64
-  negative_extra: "papers with writing, document text, screen text, sweat, water droplets, veins, wet skin, crowd"
-# Khung prompt ảnh (code điền từ concept). {side}/{other}: LEFT|RIGHT; {frac}: phần khung của nhân vật; {shot}: theo `shots`.
-prompt:
-  head: "Cinematic movie-still photograph composed for a YouTube thumbnail, 16:9 widescreen, {shot}"
-  subject: "{people}, positioned on the {side} {frac} of the frame, faces large, sharp, in focus and well lit, strong readable emotion"
-  negative_space: "The {other} side of the frame is {setting}, heavily blurred and fading into deep dark shadow: calm, empty, uncluttered negative space with no people and no objects"
-  context: "Present-day Vietnam, Vietnamese people with Vietnamese faces"
-  finish: "{light}, serious tense dramatic mood, cinematic color grade, high contrast, shallow depth of field, photorealistic, clean smooth skin with light natural makeup"
-  no_text: "Absolutely no text, no letters, no numbers, no logos, no signs, no screens, no printed paper anywhere in the image"
-  shots:                        # luôn cận: mặt nhỏ thì 168×94 không thấy cảm xúc
-    one: "tight close-up portrait from the shoulders up, the face fills most of the frame height"
-    two: "tight two-shot from the chest up, both faces large and close to the camera"
-  frac: {one: "third, off-center", two: "two thirds"}
-# Mô tả bối cảnh không được có người (đám đông chiếm vùng chữ) — xóa các từ này khỏi `setting`.
+  negative_extra: "photo, photograph, photorealistic, celebrity, text, letters, watermark, logo, signature"
+  scene_size: [768, 960]
+  object_size: [768, 768]
+art:
+  scene: >-
+    Digital illustration, hand-painted Korean webtoon style, clean line art, soft cel shading, warm cinematic light, clearly a
+    drawing and NOT a photograph, original characters not resembling any real person or celebrity. {scene}. {people}.
+    Present-day Vietnam, Vietnamese people. Vertical composition, characters centered and large, faces expressive and readable.
+    Absolutely no text, no letters, no numbers, no signs, no screens, no printed paper.
+  object: >-
+    Flat illustrated sticker of {object}, a single object centered, bold clean dark outlines, simple soft shading, bright colors,
+    isolated on a plain off-white paper background, nothing else in the picture. Absolutely no text, no letters, no numbers, no logo.
 setting_strip: [crowd of guests, crowd, guests, audience, people, onlookers, colleagues, staff, employees, attendees]
-# Cụm đổi trước khi xóa (Z-Image vẽ "tears" thành giọt nước khắp mặt; "smile/smirk" thành cười tươi — mất kịch tính).
-replace_en:
-  "tears on (?:her |his )?cheeks?": "glistening teary red eyes"
-  "tears? (?:rolling|running|falling)[a-z ]*": "glistening teary red eyes"
-  "(?:faint |cold |slight |confident |bitter )*(?:smirk|smile|smiling|grin|grinning)[a-z ]*": "cold unsmiling stare"
-# Từ làm hỏng mặt trên Z-Image (đã thấy: "veins" → cổ quái vật, "skin texture" → mặt đổ mồ hôi) — xóa khỏi mô tả LLM.
 strip_en: [veins, veiny, vein, sweat, sweating, sweaty, "skin texture", "natural skin texture", pores, wrinkles, wrinkled, scar, scars,
-           blood, bloody, wound, bruise, pale, ghostly, tense neck, "tears streaming", sobbing, frail, trembling, "frozen smile", "smile frozen"]
+           blood, bloody, wound, bruise, pale, ghostly, "tears streaming", sobbing, frail, trembling, photorealistic, photograph, photo]
 
-# ---- 3. Dàn trang (Pillow). Font OFL có sẵn (titi/art/fonts). Chữ cuối cùng VIẾT HOA.
-layout:
-  font: titi/art/fonts/BeVietnamPro-Bold.ttf
-  tag_font: titi/art/fonts/BeVietnamPro-SemiBold.ttf
-  margin: 48                    # lề ngoài (px ở 1280)
-  text_width: 0.52              # vùng chữ tối đa = 52% bề ngang, phía đối diện nhân vật
-  text_height: 0.78
-  max_lines: 3
-  size_max: 168                 # cỡ chữ (px) — tự co theo dòng dài nhất
-  size_min: 96                  # dưới mức này chữ hoa < 9 px ở 168×94
-  line_gap: 0.06
-  stroke: 0.075                 # viền đen = 7,5% cỡ chữ
-  embolden: 0.012               # viền cùng màu (chữ đậm hơn Bold)
-  shadow: [0, 10, 18, 200]      # dx, dy, blur, alpha
-  box_pad: [0.22, 0.08]         # hộp nhấn: đệm ngang/dọc theo cỡ chữ
-  box_skew: 0                   # độ nghiêng hộp (px)
-  shade: 0.80                   # độ tối dải gradient phía chữ (0–1)
-  shade_reach: 0.62             # gradient tối kéo vào tới 62% bề ngang
-  vignette: 0.35
-  contrast: 1.10
-  saturation: 1.08
-  tag: "TI TI AUDIO · SỐ {n}"   # nhãn nhỏ góc trên phía chữ; "" = tắt
-  tag_size: 30
-palettes:                       # main: chữ thường; box: nền hộp nhấn; box_text: chữ trong hộp; tint: phủ màu nhẹ phía chữ
-  gold:  {main: "#FFFFFF", box: "#FFC800", box_text: "#111111", tint: "#2a1a00"}
-  red:   {main: "#FFFFFF", box: "#E3121B", box_text: "#FFFFFF", tint: "#2a0004"}
-  teal:  {main: "#FFFFFF", box: "#00D2E6", box_text: "#05161a", tint: "#001a20"}
-  white: {main: "#FFE45C", box: "#FFFFFF", box_text: "#111111", tint: "#0a0a12"}
-
-# ---- 4. Kiểm đọc được (tự động, không LLM) — ghi upload/thumbnails.json, cảnh báo khi trượt.
+# ---- 4. Kiểm tự động (upload/thumbnails.json). claude -p (ảnh gửi thẳng, không công cụ) đọc bản thu nhỏ → ≥ 80% chữ câu móc;
+#         đồng thời soi hình sinh có chữ rác không. Trượt → co câu móc (bỏ vế sau dấu phẩy) rồi dựng lại; vẫn trượt → cảnh báo.
 check:
   sizes: [[320, 180], [168, 94]]
-  min_cap_px_168: 9             # chiều cao chữ hoa ở 168×94 phải ≥ chừng này px
-  min_contrast: 4.5             # WCAG: chữ so với viền/hộp ngay quanh nó (đo ở 168×94)
-  max_face_overlap: 0.02        # phần diện tích mặt bị chữ che tối đa
-  face_model: assets/models/face_detection_yunet_2023mar.onnx   # YuNet (MIT, opencv_zoo) — không có thì dùng dò da (CPU)
-  face_score: 0.6
+  read_min: 0.80
+  model: sonnet

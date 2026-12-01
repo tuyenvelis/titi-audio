@@ -130,6 +130,8 @@ def score_title(title: str, *, label: str, primary: str, intent_words: list[str]
     sim_max = float(S.get("similar_max", 0.6))
     t = nfc(title).strip()
     hook = t[: -len(label)].strip() if label and t.endswith(label) else strip_label(t)
+    hook = re.sub(r"^\s*\[[^\]]*\]\s*", "", hook)   # tiền tố cố định "[Truyện Audio Full]" không tính vào phần móc / vùng 45 ký tự
+    t = re.sub(r"^\s*\[[^\]]*\]\s*", "", t)
     reasons: list[str] = []
     pts = 0.0
     # 1. từ khóa chính

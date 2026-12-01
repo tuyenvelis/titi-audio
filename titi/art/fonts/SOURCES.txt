@@ -4,3 +4,4 @@ Nguồn: kho chính thức github.com/google/fonts (nhánh main), tải ngày 20
 BeVietnamPro-Regular.ttf, BeVietnamPro-SemiBold.ttf, BeVietnamPro-Bold.ttf   <- ofl/bevietnampro/        giấy phép: OFL-bevietnampro.txt
 PlayfairDisplay-VF.ttf          (đổi tên từ PlayfairDisplay[wght].ttf)        <- ofl/playfairdisplay/     giấy phép: OFL-playfairdisplay.txt
 PlayfairDisplay-Italic-VF.ttf   (đổi tên từ PlayfairDisplay-Italic[wght].ttf)
+BarlowCondensed-Black.ttf, BarlowCondensed-ExtraBold.ttf <- ofl/barlowcondensed/  giấy phép: OFL-barlowcondensed.txt (tải 2026-12-01; chữ thumbnail — đủ glyph tiếng Việt có dấu, kiểm bằng titi.thumb.font_missing)

@@ -10,6 +10,7 @@ from pathlib import Path
 from unittest import mock
 
 from titi import config as C
+from titi.thumb import hook_of
 from titi.util import TitiError
 
 LABEL = "| Ti Ti Audio Số {n}"
@@ -34,9 +35,6 @@ SCRIPT = "[PART:1]\n[BEAT:1]\n[DẪN] Kiếp trước tôi gánh tội thay sế
 
 class Base(unittest.TestCase):
     def setUp(self):
-        p = mock.patch("titi.thumb.concepts", side_effect=TitiError("không gọi LLM trong test"))   # seo.plan → chữ seo_draft
-        p.start()
-        self.addCleanup(p.stop)
         self.tmp = Path(tempfile.mkdtemp())
         base = C.load()
         pipe = copy.deepcopy(base.pipeline)
@@ -204,7 +202,8 @@ class TestTextFreeze(Base):
         self.assertNotIn("chồng", P["keyword"]["primary"])
         self.assertEqual(frozen(st)["title"], P["title"])
         self.assertIn("script.txt", P["inputs"])
-        self.assertEqual(P["thumb_texts"][0]["text"], "ĐỒNG HỒ 2,3 TỶ")
+        self.assertTrue(P["title"].startswith("[Truyện Audio Full] "))
+        self.assertEqual(P["thumb_texts"][0]["text"], hook_of(P["title"]))   # thumbnail dùng CÙNG câu móc của tiêu đề
         with self.assertRaises(TitiError):
             plan(self.cfg, Story(self.cfg, str(st.dir)), choose=0)      # chọn tay phương án sai thực thể → từ chối
         # đã dựng hình rồi đổi tiêu đề → báo bước phải làm lại + phút, cần xác nhận ở terminal
