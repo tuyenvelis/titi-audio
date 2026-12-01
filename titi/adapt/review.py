@@ -2,9 +2,11 @@
 
 - Đọc toàn truyện: 1 lượt model mạnh (2 lượt khi kịch bản dài hơn review.max_chars, cắt ở ranh giới cảnh) → lỗi mạch theo id câu
   (thời gian / tiền / ai biết gì / lặp ý / lộ trước / nhân vật không rõ) → sửa theo câu 1 vòng (translate.fix_lines).
-- Mở đầu + câu treo: CODE đặt [AD_BREAK] ở ranh giới cảnh ([BEAT:n]) gần mỗi open.ad_break_every_min phút; MỘT lượt model viết
-  đoạn mở đầu từ câu móc mạnh nhất có trong truyện (chèn trước truyện, [BEAT:0]), sửa đúng câu ngay trước mỗi [AD_BREAK] thành câu
-  treo, chọn đoạn Shorts. Chèn / thay theo id câu (linefix) — không viết lại hồi.
+- Mở đầu + câu treo: CODE đặt [AD_BREAK] ở ranh giới cảnh ([BEAT:n]) gần mỗi open.ad_break_every_min phút; MỘT lượt model:
+  mặc định LÀM SẮC vài câu đầu của chính truyện tại chỗ (thay theo id, không thêm tình tiết, KHÔNG chèn đoạn mở đầu riêng); chỉ
+  khi phút đầu không có câu móc VÀ đã có toàn truyện mới trích một đoạn từ cảnh sau hồi 1 làm mở đầu ([BEAT:0]); sửa đúng câu ngay
+  trước mỗi [AD_BREAK] thành câu treo; chọn đoạn Shorts. Chèn / thay theo id câu (linefix) — không viết lại hồi.
+  Kiểm code: câu mở đầu giống ≥ open.dup_ratio một câu trong open.dup_window_min phút ngay sau → lỗi chặn.
 """
 from __future__ import annotations
 
@@ -117,7 +119,7 @@ def _scene_code_at(lines: list[str], lid: int) -> str:
     return "office_open"
 
 
-def finalize(ctx: Ctx, loc: dict, body: list[str]) -> tuple[list[str], dict]:
+def finalize(ctx: Ctx, loc: dict, body: list[str], partial: bool = False) -> tuple[list[str], dict]:
     """body (không ⟦n⟧) → kịch bản cuối. → (dòng, báo cáo {points, cliffs, open, shorts, warnings})."""
     cfg, st = ctx.cfg, ctx.st
     O = acfg().get("open") or {}
@@ -126,27 +128,41 @@ def finalize(ctx: Ctx, loc: dict, body: list[str]) -> tuple[list[str], dict]:
     points = ad_break_points(cfg, body)
     cids = cliff_ids(body, points)
     lo, hi = O.get("short_lines", [6, 18])
-    rep = {"ad_breaks": len(points), "cliffs": [], "open": 0, "shorts": [], "warnings": []}
+    rep = {"ad_breaks": len(points), "cliffs": [], "open": 0, "sharpened": [], "has_hook": None, "shorts": [], "warnings": []}
+    sharpen = [i for i, l in enumerate(body, 1) if l.startswith(SPEECH)][: int(O.get("sharpen_lines", 6))]
+    ts0 = line_times(cfg, body)
+    min_id = next((i for i, t in enumerate(ts0, 1) if t >= float(O.get("excerpt_min_frac", 0.25)) * (ts0[-1] if ts0 else 0)), len(body))
+    fallback = "" if partial else (
+        f"   ĐOẠN TRÍCH (chỉ khi has_hook = false): trích {_hook_n()} câu gần nguyên văn từ MỘT cảnh có mọi id ≥ {min_id} (sau hồi 1) —\n"
+        "   khoảnh khắc căng nhất, dừng ở chỗ treo, rồi một câu dẫn đưa người nghe quay về đầu chuyện; không lộ kết cục. Mỗi câu ghi\n"
+        "   \"ids\" = id dòng truyện mà câu đó lấy ý (câu dẫn quay về: ids rỗng). has_hook = true thì \"open\": {\"lines\": []}.\n")
 
     def val(d):
-        assert isinstance(d.get("open"), dict) and isinstance(d["open"].get("lines"), list), "thiếu open.lines"
+        assert isinstance(d.get("open") or {}, dict) and isinstance((d.get("open") or {}).get("lines", []), list), "open.lines phải là list"
+        assert isinstance(d.get("sharpen") or {}, dict), "sharpen phải là object"
         assert isinstance(d.get("cliffs", {}), dict), "cliffs phải là object"
-    d = ctx.llm(tpl("adapt_open", LOC=loc_brief(loc), SCRIPT=_numbered(body), HOOK_N=_hook_n(), CLIFF_IDS=", ".join(map(str, cids)) or "(không có)",
+    d = ctx.llm(tpl("adapt_open", LOC=loc_brief(loc), SCRIPT=_numbered(body), SHARPEN_IDS=", ".join(map(str, sharpen)),
+                    OPEN_FALLBACK=fallback, CLIFF_IDS=", ".join(map(str, cids)) or "(không có)",
                     SHORTS=str(O.get("shorts", 2)), SHORT_LINES=f"{lo}–{hi}"), role="open", step="open", as_json=True, validate=val)
-    # câu treo: thay đúng câu trước AD_BREAK
-    fixes = {}
-    for k, v in (d.get("cliffs") or {}).items():
-        if str(k).strip().isdigit() and str(v).strip() and int(k) in cids:
-            fixes[int(k)] = nfc(str(v)).strip()
+    rep["has_hook"] = d.get("has_hook")
+    # làm sắc mở đầu tại chỗ + câu treo: thay đúng các câu được phép (id), câu khác giữ nguyên
+    fixes, allowed = {}, set(cids) | set(sharpen)
+    for src_key in ("sharpen", "cliffs"):
+        for k, v in (d.get(src_key) or {}).items():
+            if str(k).strip().isdigit() and str(v).strip() and int(k) in (sharpen if src_key == "sharpen" else cids):
+                if nfc(str(v)).strip() != body[int(k) - 1]:
+                    fixes[int(k)] = nfc(str(v)).strip()
     where = {i: [i] for i in range(1, len(body) + 1)}
     try:
-        new, where = apply_fixes(body, fixes, set(cids))
+        new, where = apply_fixes(body, fixes, allowed)
         bad = [x for k in fixes for x in where[k] if not new[x - 1].startswith(SPEECH)]
         if bad:
-            raise LineFixError(f"câu treo không đúng tag lời (dòng {bad})")
-        body, rep["cliffs"] = new, sorted(fixes)
+            raise LineFixError(f"câu sửa không đúng tag lời (dòng {bad})")
+        body = new
+        rep["cliffs"] = sorted(k for k in fixes if k in cids)
+        rep["sharpened"] = sorted(k for k in fixes if k in sharpen)
     except LineFixError as e:
-        rep["warnings"].append(f"câu treo bị hủy: {e}")
+        rep["warnings"].append(f"làm sắc mở đầu / câu treo bị hủy: {e}")
         where = {i: [i] for i in range(1, len(body) + 1)}
     first = {i: v[0] for i, v in where.items()}
     last = {i: v[-1] for i, v in where.items()}
@@ -183,13 +199,13 @@ def finalize(ctx: Ctx, loc: dict, body: list[str]) -> tuple[list[str], dict]:
             add.append(f"[DẪN] Bạn đang nghe {label}.")
             mention = True
         ins[P] = add + ins.get(P, [])
-    # mở đầu (trước truyện)
-    op = d.get("open") or {}
+    # đoạn trích mở đầu (trước truyện) — CHỈ khi phút đầu không có câu móc và đã có toàn truyện; ids phải ở sau hồi 1
+    op = (d.get("open") or {}) if (not partial and d.get("has_hook") is False) else {}
     ol, ok = [], True
     for x in op.get("lines") or []:
         line = nfc(str((x or {}).get("line") or "")).strip()
         ids = [int(i) for i in (x or {}).get("ids") or [] if str(i).isdigit()]
-        if not line.startswith(SPEECH) or any(i not in first for i in ids):
+        if not line.startswith(SPEECH) or any(i not in first or i < min_id for i in ids):
             ok = False
             break
         ol.append(line)
@@ -233,9 +249,38 @@ def final_checks(ctx: Ctx, text: str, loc: dict, bible: dict, partial: bool = Fa
     sp = [(i, l) for i, l in enumerate(text.splitlines(), 1) if l.startswith(SPEECH)]
     F += hard.han_traces(sp) + hard.cn_traces(sp) + hard.strange_names(sp, loc) + hard.latin_readings(sp, loc)
     F += hard.digits(sp) + hard.money_in_table(sp, loc)
+    F += opening_dup(ctx.cfg, text)
     if not partial:
         F += slogan_ending(text)
     return F
+
+
+def opening_dup(cfg, text: str) -> list[dict]:
+    """Đoạn mở đầu ([BEAT:0]) lặp cảnh ngay sau: câu mở đầu giống ≥ open.dup_ratio một câu trong open.dup_window_min phút sau
+    đoạn mở đầu → lỗi chặn (người nghe nghe một chuyện hai lần liền)."""
+    from difflib import SequenceMatcher
+    O = acfg().get("open") or {}
+    lines = text.splitlines()
+    if not any(l.startswith("[BEAT:0]") for l in lines):
+        return []
+    end = next((i for i, l in enumerate(lines) if re.match(r"^\[BEAT:[1-9]", l)), len(lines))
+    ts = line_times(cfg, lines)
+    win = float(O.get("dup_window_min", 5)) * 60
+    th = float(O.get("dup_ratio", 0.8))
+    after = [(j + 1, nfc(speech_text(l)).lower()) for j, l in enumerate(lines[end:], end)
+             if l.startswith(SPEECH) and ts[j] - (ts[end] if end < len(ts) else 0) <= win]
+    out = []
+    for i, l in enumerate(lines[:end], 1):
+        if not l.startswith(SPEECH):
+            continue
+        a = nfc(speech_text(l)).lower()
+        if len(a.split()) < 4:
+            continue
+        hit = max(((SequenceMatcher(None, a, b).ratio(), j) for j, b in after), default=(0.0, 0))
+        if hit[0] >= th:
+            out.append({"check": "mở_đầu_lặp", "severity": "chặn", "line": i, "quote": speech_text(l)[:80],
+                        "msg": f"câu mở đầu giống {hit[0]:.0%} dòng {hit[1]} ngay sau — đoạn mở đầu lặp cảnh"})
+    return out
 
 
 def scene_lines(text: str) -> dict[int, list[tuple[int, str]]]:

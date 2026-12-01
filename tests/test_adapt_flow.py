@@ -164,28 +164,50 @@ class AdBreakAndOpen(unittest.TestCase):
         for p in pts:
             self.assertTrue(body[p - 1].startswith("[BEAT:"), body[p - 1])
 
-    def test_finalize_inserts_by_id(self):
+    def test_finalize_sharpens_in_place_by_default(self):
+        """Mặc định KHÔNG chèn đoạn mở đầu: chỉ làm sắc vài câu đầu tại chỗ; câu treo thay đúng câu trước AD_BREAK."""
         body = _long_script()
         pts = RV.ad_break_points(CFG, body)
         cid = RV.cliff_ids(body, pts)
-        reply = {"open": {"lines": [{"line": "[DẪN] Hôm đó, cả phòng họp im bặt.", "ids": [5]},
-                                    {"line": "[DẪN] Mọi chuyện bắt đầu từ một buổi sáng.", "ids": []}], "scene_id": 5},
+        first = next(i for i, l in enumerate(body, 1) if l.startswith("[DẪN]"))
+        reply = {"has_hook": True, "sharpen": {str(first): "[DẪN] Cả phòng họp im bặt khi tôi đặt tập hồ sơ xuống."},
+                 "open": {"lines": [{"line": "[DẪN] Không được chèn.", "ids": [5]}]},
                  "cliffs": {str(cid[0]): "[DẪN] Và tôi chưa biết, cuộc gọi tiếp theo sẽ đổi tất cả."},
                  "shorts": [{"from": 10, "to": 20}]}
-        ctx = FakeCtx({"open": reply}, self.tmp)
-        out, rep = RV.finalize(ctx, LOC, list(body))
-        self.assertEqual(out[:3], ["[BEAT:0]", "[SCENE:office_open]", "[NL:TĂNG]"])
-        for i, l in enumerate(out):
-            if l == "[AD_BREAK]":
-                nxt = next(x for x in out[i + 1:] if not x.startswith("[DẪN] Bạn đang nghe"))
-                self.assertTrue(nxt.startswith("[BEAT:"), nxt)
+        out, rep = RV.finalize(FakeCtx({"open": reply}, self.tmp), LOC, list(body))
+        self.assertNotIn("[BEAT:0]", out)
+        self.assertNotIn("[DẪN] Không được chèn.", out)
+        self.assertIn("[DẪN] Cả phòng họp im bặt khi tôi đặt tập hồ sơ xuống.", out)
+        self.assertEqual(rep["sharpened"], [first])
         k = out.index("[AD_BREAK]")
         self.assertEqual(out[k - 1], "[DẪN] Và tôi chưa biết, cuộc gọi tiếp theo sẽ đổi tất cả.")
         self.assertIn("[SHORT_START:1]", out)
-        self.assertIn("[SHORT_END:1]", out)
         self.assertEqual(out[-1], f"[DẪN] Đây là {CFG.channel['label']}, bài tập luyện chuyển thể.")
-        rest = [l for l in out[3:] if not l.startswith(("[AD_BREAK]", "[SHORT_", "[BEAT:0]", "[NL:TĂNG]")) and "Bạn đang nghe" not in l]
-        self.assertEqual(len([l for l in rest if l in body]), len(body) - 1)      # chỉ câu treo bị thay; còn lại giữ nguyên
+        rest = [l for l in out if not l.startswith(("[AD_BREAK]", "[SHORT_")) and "Bạn đang nghe" not in l]
+        self.assertEqual(len([l for l in rest if l in body]), len(body) - 2)      # chỉ câu làm sắc + câu treo bị thay
+
+    def test_excerpt_only_when_no_hook_and_after_act1(self):
+        body = _long_script()
+        late = int(len(body) * 0.8)
+        late = next(i for i in range(late, len(body)) if body[i - 1].startswith("[DẪN]"))
+        ok = {"has_hook": False, "open": {"lines": [{"line": "[DẪN] Đoạn trích căng.", "ids": [late]},
+                                                    {"line": "[DẪN] Mọi chuyện bắt đầu từ một buổi sáng.", "ids": []}]},
+              "cliffs": {}, "shorts": []}
+        out, rep = RV.finalize(FakeCtx({"open": ok}, self.tmp), LOC, list(body))
+        self.assertEqual(out[:3], ["[BEAT:0]", "[SCENE:office_open]", "[NL:TĂNG]"])
+        early = {**ok, "open": {"lines": [{"line": "[DẪN] Trích sớm.", "ids": [5]}]}}
+        out2, rep2 = RV.finalize(FakeCtx({"open": early}, self.tmp), LOC, list(body))
+        self.assertNotIn("[BEAT:0]", out2)                                     # ids trong hồi 1 → bỏ
+        out3, _ = RV.finalize(FakeCtx({"open": ok}, self.tmp), LOC, list(body), partial=True)
+        self.assertNotIn("[BEAT:0]", out3)                                     # chưa có toàn truyện → không trích
+
+    def test_opening_dup_blocks(self):
+        t = ("[BEAT:0]\n[SCENE:office_open]\n[DẪN] Chị Hạnh, tôi rất thích chiếc vòng trên tay chị.\n"
+             "[BEAT:1]\n[SCENE:office_open]\n[DẪN] Kiếp này, chị Hạnh mỉm cười chờ tôi.\n"
+             "[DẪN] Chị Hạnh, tôi rất thích chiếc vòng trên tay chị ấy.\n")
+        f = RV.opening_dup(CFG, t)
+        self.assertTrue(f and f[0]["severity"] == "chặn" and f[0]["check"] == "mở_đầu_lặp")
+        self.assertEqual(RV.opening_dup(CFG, t.replace("tôi rất thích chiếc vòng trên tay chị ấy", "anh ta im lặng rời khỏi phòng")), [])
 
     def test_cliff_outside_list_ignored(self):
         body = _long_script()
@@ -227,3 +249,40 @@ class GateS1(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class BeatLint(unittest.TestCase):
+    def test_empty_and_duplicate_beat(self):
+        from titi.lint import lint
+        from titi.script import parse
+        t = ("[BEAT:1]\n[SCENE:office_open]\n[DẪN] Một câu.\n[BEAT:2]\n[SCENE:office_open]\n"
+             "[BEAT:3]\n[DẪN] Câu hai.\n[BEAT:3]\n[DẪN] Câu ba.\n")
+        msgs = [i.message for i in lint(parse(t), CFG).errors if i.rule == "beat"]
+        self.assertTrue(any("[BEAT:2] rỗng" in m for m in msgs), msgs)
+        self.assertTrue(any("[BEAT:3] trùng" in m for m in msgs), msgs)
+
+
+class ReviewSplitAndScope(unittest.TestCase):
+    def test_decisions_vs_technical(self):
+        from titi.adapt import split_review
+        loc = {"persons": [{"src": "宋智尧", "variants": [], "narrator": False}, {"src": "顾承安", "variants": [], "narrator": True},
+                           {"src": "唐宇宁", "variants": [], "narrator": False}, {"src": "a", "variants": []}, {"src": "b", "variants": []},
+                           {"src": "林芝", "variants": [], "narrator": False}],
+               "needs_review": [{"kind": "tách_tập", "msg": "đề xuất 2 tập"}, {"kind": "luật_chưa_kiểm", "msg": "cơ chế x"},
+                                {"kind": "cần_xác_nhận", "msg": "唐宇宁: cần xác nhận giới tính"},
+                                {"kind": "cần_xác_nhận", "msg": "林芝: cần xác nhận giới tính"},
+                                {"kind": "cần_xác_nhận", "msg": "câu 45: không rõ người nói"}]}
+        dec, tech = split_review(loc)
+        self.assertEqual([r["msg"][:6] for r in dec], ["đề xuấ", "唐宇宁: c"[:6]])
+        self.assertEqual(len(tech), 3)
+
+    def test_scope_ep1(self):
+        from titi.adapt import _scope_end
+        from titi.util import TitiError
+        sc = [{"id": i, "from": 10 * i - 9, "to": 10 * i} for i in range(1, 15)]
+        eps = [{"n": 1, "from_scene": 1, "to_scene": 7}, {"n": 2, "from_scene": 8, "to_scene": 14}]
+        self.assertEqual(_scope_end(sc, "ep1", eps), 70)
+        with self.assertRaises(TitiError):
+            _scope_end(sc, "ep2", eps)
+        with self.assertRaises(TitiError):
+            _scope_end(sc, "ep1", [])

@@ -54,6 +54,10 @@ open:
   ad_break_every_min: 9      # code đặt [AD_BREAK] ở ranh giới cảnh gần mốc này
   short_lines: [6, 18]       # đoạn Shorts: số câu lời
   shorts: 2                  # số đoạn Shorts đánh dấu
+  sharpen_lines: 6           # mở đầu mặc định: chỉ làm sắc chừng này câu đầu của chính truyện, tại chỗ (không chèn đoạn riêng)
+  excerpt_min_frac: 0.25     # đoạn trích mở đầu (chỉ khi phút đầu không có câu móc, đã có toàn truyện): từ cảnh sau mốc này (sau hồi 1)
+  dup_window_min: 5          # kiểm code: câu mở đầu giống một câu trong chừng này phút ngay sau …
+  dup_ratio: 0.8             # … ≥ tỉ lệ này → lỗi chặn (mở đầu lặp cảnh)
 
 gate:
   fail_severities: [S1, chặn]   # cổng cuối: kiểm code sạch + không còn S1
@@ -61,3 +65,7 @@ gate:
 ending:                        # cấm kết bằng khẩu hiệu (kiểm cứng 8 câu cuối, trước câu nhãn)
   slogan_patterns: ["bài học", "hãy luôn", "hãy nhớ", "cuộc đời là", "cuộc sống là", "ác giả ác báo", "gieo nhân nào",
                     "nhân quả", "hạnh phúc là", "đáng giá nhất", "mỗi người chúng ta", "chúng ta hãy", "thông điệp"]
+
+report:                        # báo cáo lần duyệt 1: "cần duyệt" chỉ ghi QUYẾT ĐỊNH; chi tiết kỹ thuật → adapt/review_tech.md
+  decision_kinds: [tách_tập, đổi_giới, đổi_vai, đổi_cơ_chế]
+  main_chars: 3                # + tên / giới tính chưa chắc của người kể và chừng này nhân vật đầu bảng Việt hóa

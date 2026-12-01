@@ -14,7 +14,7 @@ import json
 import re
 import time
 
-from ..util import log, read_json, read_text, write_json, write_text
+from ..util import TitiError, log, read_json, read_text, write_json, write_text
 from . import gates
 from .common import Ctx, acfg, file_sha, text_sha, tpl
 
@@ -52,14 +52,27 @@ def run(cfg, st, *, upto: str = "G2", practice: bool | None = None, scope=None, 
         return v
     from .clean import load_scenes
     sc = load_scenes(ctx)
-    end = _scope_end(sc, scope)
+    end = _scope_end(sc, scope, ctx.read("localization.json").get("episodes") or [])
     v = run_script(ctx, end, partial=end < sc[-1]["to"])
     log(f"adapt xong {v['stage']} · {'ĐẠT' if v['pass'] else 'CHƯA ĐẠT'} · {time.time() - t0:.0f}s")
     return v
 
 
-def _scope_end(scenes: list[dict], scope) -> int:
+def _scope_end(scenes: list[dict], scope, episodes: list[dict] | None = None) -> int:
+    """scope: None = cả truyện; 0..1 = tới cảnh chứa mốc % nguồn; "ep1" = hết tập 1 theo bảng Việt hóa (episodes, tách tại mốc hồi).
+    shortcut: tập ≥ 2 chưa hỗ trợ (cần bắt đầu dịch giữa truyện) → báo lỗi, không lặng lẽ dịch cả truyện."""
     total = scenes[-1]["to"]
+    if isinstance(scope, str) and scope.lower().startswith("ep"):
+        n = int(scope[2:] or 0)
+        ep = next((e for e in episodes or [] if int(e.get("n", 0)) == n), None)
+        if ep is None:
+            raise TitiError(f"--scope {scope}: bảng Việt hóa không có tập {n} (truyện không tách tập?)")
+        if n != 1:
+            raise TitiError(f"--scope {scope}: hiện chỉ dịch được tập 1 (tập sau cần dịch từ giữa truyện — chưa làm)")
+        last = next((s for s in scenes if s["id"] == int(ep["to_scene"])), None)
+        if last is None:
+            raise TitiError(f"--scope {scope}: không thấy cảnh {ep['to_scene']}")
+        return last["to"]
     if isinstance(scope, (int, float)) and not isinstance(scope, bool) and 0 < scope < 1:
         cands = [s for s in scenes if s["to"] >= float(scope) * total]
         return (cands[0] if cands else scenes[-1])["to"]
@@ -153,7 +166,7 @@ def run_script(ctx: Ctx, end_line: int, partial: bool = False) -> dict:
     _step(ctx, "6 đọc toàn truyện + sửa", t0)
     # 7: AD_BREAK + mở đầu + câu treo + Shorts
     t0 = time.time()
-    final, orep = finalize(ctx, loc, plain(lines))
+    final, orep = finalize(ctx, loc, plain(lines), partial=partial)
     text = "\n".join(final) + "\n"
     write_text(ctx.st.p("script.txt"), text)
     _step(ctx, "7 mở đầu + câu treo + Shorts", t0)
@@ -275,6 +288,23 @@ def _title_refs(ctx: Ctx, facts: dict) -> str:
 
 
 
+def split_review(loc: dict) -> tuple[list[dict], list[dict]]:
+    """"Cần duyệt" → (quyết định cho chủ kênh, chi tiết kỹ thuật). Quyết định: kind trong report.decision_kinds (tách tập, đổi giới
+    tính/vai, cơ chế thay thế) + tên/giới tính chưa chắc của NHÂN VẬT CHÍNH (người kể + report.main_chars nhân vật đầu bảng)."""
+    Rp = acfg().get("report") or {}
+    kinds = set(Rp.get("decision_kinds") or ["tách_tập", "đổi_giới", "đổi_vai", "đổi_cơ_chế"])
+    persons = loc.get("persons") or []
+    main = [p for p in persons if p.get("narrator")] + [p for p in persons if not p.get("narrator")][: int(Rp.get("main_chars", 3))]
+    names = {str(v) for p in main for v in [p.get("src")] + list(p.get("variants") or []) if v}
+    dec, tech = [], []
+    for r in loc.get("needs_review") or []:
+        msg = str(r.get("msg") or "")
+        is_main_name = r.get("kind") == "cần_xác_nhận" and any(msg.startswith(f"{n}:") for n in names) \
+            and any(w in msg for w in ("giới tính", "gom tên", "tên"))
+        (dec if r.get("kind") in kinds or is_main_name or msg.startswith("giới tính người kể") else tech).append(r)
+    return dec, tech
+
+
 def report(ctx: Ctx, v: dict, tr: dict, R: list, orep: dict) -> None:
     """adapt/report.md (+ remake/report.md, family.md): lượt gọi + giây từng bước, lỗi còn lại theo mức/loại kèm vị trí."""
     loc = ctx.read("localization.json")
@@ -327,7 +357,10 @@ def report(ctx: Ctx, v: dict, tr: dict, R: list, orep: dict) -> None:
     L += ["", "### S2 (cảnh báo)", ""]
     L += [f"- {f['check']} — {f.get('where', '')}{' dòng ' + str(f['line']) if f.get('line') else ''}: {f['msg']}" for f in F
           if f["severity"] == "S2"][:60]
-    L += ["", f"## Cần duyệt ({len(loc.get('needs_review') or [])})", ""] + [f"- [{r['kind']}] {r['msg']}" for r in loc.get("needs_review") or []]
+    dec, tech = split_review(loc)
+    L[2:2] = ["## Cần anh quyết", ""] + ([f"- [{r['kind']}] {r['msg']}" for r in dec] or ["- (không có)"]) + \
+        ["", f"Chi tiết kỹ thuật ({len(tech)} dòng: câu gỡ băng chưa chắc, người nói phụ, thuật ngữ, cơ chế chưa tra đủ…): adapt/review_tech.md", ""]
+    write_text(ctx.p("review_tech.md"), "# Chi tiết kỹ thuật cần xem (không phải quyết định)\n\n" + "\n".join(f"- [{r['kind']}] {r['msg']}" for r in tech) + "\n")
     L += ["", "## Bảng xưng hô", ""] + [f"- {a['a']} gọi {a['b']} \"{a['a_goi_b']}\", xưng \"{a['a_xung']}\"" for a in loc["address"]]
     L += ["", "## Gia phả", "", family_md(bible_view(loc))]
     md = "\n".join(L) + "\n"

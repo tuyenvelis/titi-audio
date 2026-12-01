@@ -112,6 +112,17 @@ def lint(script: Script, cfg: Config, bible: dict | None = None, times: list[flo
                 rep.add("error", "nhân_vật", f"'{e.key}' không có trong bible.characters", e)
             if e.emotion not in emotions:
                 rep.add("error", "cảm_xúc", f"cảm xúc '{e.emotion}' không hợp lệ ({', '.join(sorted(emotions))})", e)
+    # ---- [BEAT] rỗng (không câu lời nào tới [BEAT] kế) hoặc trùng số ----
+    seen_beat: dict[str, int] = {}
+    for i, e in enumerate(ev):
+        if e.kind != "BEAT":
+            continue
+        if e.value in seen_beat:
+            rep.add("error", "beat", f"[BEAT:{e.value}] trùng số (đã có ở dòng {seen_beat[e.value]})", e)
+        seen_beat.setdefault(e.value, e.lineno)
+        nxt = next((j for j in range(i + 1, len(ev)) if ev[j].kind == "BEAT"), len(ev))
+        if not any(x.is_speech for x in ev[i + 1:nxt]):
+            rep.add("error", "beat", f"[BEAT:{e.value}] rỗng — không có câu lời nào trước nhịp kế", e)
     if not script.of("SCENE") or ev[0].kind not in ("PART", "BEAT", "SCENE", "NL"):
         if not script.of("SCENE"):
             rep.add("error", "mã_cảnh", "Kịch bản không có [SCENE:...] nào")

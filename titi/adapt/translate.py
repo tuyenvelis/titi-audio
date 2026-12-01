@@ -24,7 +24,7 @@ from .linefix import LineFixError, apply_fixes
 
 MARK = re.compile(r"\s*⟦([0-9,\-–\s]+)⟧\s*$")
 LINT_RULES = {"cú_pháp", "mã_cảnh", "mã_env", "mã_sfx", "nhân_vật", "cảm_xúc", "sfx_nghĩa", "gia_phả", "xưng_hô", "danh_xưng"}
-CHECK_TYPES = {"thiếu_ý", "sai_ý", "thêm_ý", "sai_người_nói", "không_rõ_ai_nói", "lệch_bảng"}
+CHECK_TYPES = {"thiếu_ý", "sai_ý", "thêm_ý", "sai_người_nói", "không_rõ_ai_nói", "lệch_bảng", "sai_giới", "lệch_mức_độ"}
 
 
 def code_sha() -> str:
