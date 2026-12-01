@@ -7,7 +7,7 @@ Mỗi dòng không rỗng là một tag hoặc một lời nói:
     [NỮ:Lan|khóc] lời thoại
     [NỮ:Lan|khóc @bà_Hồng] lời thoại nói với bà_Hồng (người nghe tùy chọn; bắt buộc khi câu có danh xưng họ hàng không kèm tên)
 
-Tag [SHOT: …] của hướng hình cũ đã bỏ: gặp trong kịch bản cũ → lỗi cú pháp "tag đã bỏ", `titi remake` tự xóa dòng (autofix).
+Tag [SHOT: …] của hướng hình cũ đã bỏ: gặp trong kịch bản cũ → lỗi cú pháp "tag đã bỏ" (lint chặn).
 """
 from __future__ import annotations
 
@@ -21,7 +21,7 @@ CONTROL_TAGS = {
     "PART", "BEAT", "SCENE", "ENV", "NL", "SFX", "NGẮT", "IM_LẶNG",
     "LOOP_OPEN", "LOOP_CLOSE", "REHOOK", "AD_BREAK", "SHORT_START", "SHORT_END",
 }
-REMOVED_TAGS = {"SHOT"}          # tag của hướng hình cũ (ảnh theo [SHOT]) — autofix xóa dòng
+REMOVED_TAGS = {"SHOT"}          # tag của hướng hình cũ (ảnh theo [SHOT]) — lint chặn
 NEEDS_VALUE = CONTROL_TAGS - {"REHOOK", "AD_BREAK"}
 ENERGIES = {"CAO", "VỪA", "TRẦM", "TĂNG"}
 SPEAKERS = {"DẪN", "NAM", "NỮ"}

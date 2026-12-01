@@ -32,7 +32,6 @@ remake:
   max_fix_rounds: 3            # vòng sửa: QA + MỌI lỗi chặn của lint; hết vòng còn lỗi chặn → dừng ở DUYỆT 1
   part_rewrite: true          # R2: phần lệch ngân sách âm tiết > ±15% → viết lại 1 lần kèm số đo
   beat_fix_attempts: 2        # vòng sửa: mỗi nhịp còn lỗi chặn được gọi LLM tối đa chừng này lần / vòng (kèm lỗi mới nhất)
-  autofix: true               # sửa tất định trước khi gọi LLM (titi/autofix.py); bản viết lại làm TĂNG lỗi chặn thì bỏ
   duration_soft: 0.5          # vòng sửa: ngoài ±(0,5 × rules.duration_tolerance) bản viết lại không được kéo thời lượng lệch thêm
   logic_audit: true           # vòng kiểm logic riêng (prompts/r3_logic.md): bible trước R2 + kịch bản mỗi vòng sửa; lỗi high chặn DUYỆT 1
   bible_fix_rounds: 2         # sửa bible trước R2 (lỗi máy + lỗi logic), tối đa chừng này lần

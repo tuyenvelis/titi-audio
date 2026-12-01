@@ -31,5 +31,5 @@ def check(cfg: Config, st: Story) -> tuple[list[str], list[str]]:
     if miss:
         warns.append(f"Thư viện âm chưa có {len(miss)} mã SFX kịch bản dùng (sẽ bỏ khi trộn): {', '.join(miss)} — `titi sfx fetch <mã>`")
     if any(e.kind == "ENV" for e in sc.events):
-        warns.append("Kịch bản còn [ENV:…] — âm nền đã bỏ ở mọi ngữ cảnh, khi trộn sẽ bỏ qua (autofix xóa dòng)")
+        warns.append("Kịch bản còn [ENV:…] — âm nền đã bỏ ở mọi ngữ cảnh, khi trộn sẽ bỏ qua")
     return errs, warns

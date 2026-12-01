@@ -1,5 +1,4 @@
-"""Vòng sửa remake hội tụ: tự sửa tất định (titi/autofix.py), thứ bậc anh chị em cùng tuổi, không nhận bản
-viết lại làm tăng lỗi chặn, giữ tag cấu trúc, gọi lại nhịp còn lỗi kèm lỗi mới nhất. Không gọi LLM thật."""
+"""Thứ bậc anh chị em cùng tuổi (kinship) — phần còn dùng của bộ test remake cũ (autofix đã xóa)."""
 import copy
 import shutil
 import tempfile
@@ -9,7 +8,6 @@ from unittest import mock
 
 from titi import config as C
 from titi import llm  # noqa: F401
-from titi.autofix import autofix, blocking
 from titi.kinship import Family
 from titi.lint import lint
 from titi.project import Story
@@ -65,43 +63,6 @@ class BirthOrder(unittest.TestCase):
         f = Family.from_bible({"family": FAM})
         self.assertTrue(f.calls("Khang", "bà_Hồng", "Má"))
         self.assertFalse(f.calls("Khang", "Tín", "anh"))
-
-
-class AutoFix(unittest.TestCase):
-    def test_loops_and_narration(self):
-        text = (HEAD + "[DẪN] Tôi gặp chú Dũng ở cổng.\n[LOOP_OPEN:L0]\n"
-                "[DẪN] Chú cười với tôi.\n[BEAT:2]\n[DẪN] Sáng hôm sau trời mưa.\n"
-                "[LOOP_CLOSE:L1]\n[SFX:khong_co_ma]\n[DẪN] Hết.\n[LOOP_CLOSE:L0]\n")
-        before = errs(text)
-        rules = {i.rule for i in before}
-        self.assertTrue({"vòng_lặp", "danh_xưng", "mã_sfx"} <= rules, rules)
-        new, log = autofix(CFG, bible(), text, 1)
-        self.assertEqual(errs(new), [])
-        self.assertIn("[DẪN] Chú Dũng cười với tôi.", new)
-        self.assertNotIn("khong_co_ma", new)
-        self.assertLess(len(blocking(CFG, bible(), new, 1)), len(before))
-
-    def test_listener_added_when_unique(self):
-        text = HEAD + "[NAM:Khang|buồn] Cậu ơi, con về rồi.\n"
-        self.assertTrue(errs(text, rule="danh_xưng"))
-        new, _ = autofix(CFG, bible(), text, 1)
-        self.assertIn("[NAM:Khang|bình_thường @Lộc] Cậu ơi, con về rồi.", new)
-        self.assertEqual(errs(new), [])
-
-    def test_duplicate_short_renumbered(self):
-        text = (HEAD + "[SHORT_START:1]\n[DẪN] Một.\n[SHORT_END:1]\n[DẪN] Giữa.\n"
-                "[SHORT_START:1]\n[DẪN] Hai.\n[SHORT_END:1]\n[SHORT_START:2]\n[DẪN] Ba.\n[SHORT_END:2]\n")
-        self.assertTrue(any("trùng số" in i.message for i in errs(text, rule="short")))
-        new, _ = autofix(CFG, bible(), text, 1)
-        self.assertFalse(any("trùng số" in i.message for i in errs(new, rule="short")))
-        sc = parse(new)
-        self.assertEqual(sorted(e.value for e in sc.events if e.kind == "SHORT_START"), ["1", "2", "3"])
-        self.assertIn("[SHORT_START:3]\n[DẪN] Hai.\n[SHORT_END:3]", new)
-
-    def test_never_increases(self):
-        text = HEAD + "[NAM:Minh|vui] Chào.\n[DẪN] a.\n"
-        new, _ = autofix(CFG, bible(), text, 1)
-        self.assertLessEqual(len(errs(new)), len(errs(text)))
 
 
 if __name__ == "__main__":

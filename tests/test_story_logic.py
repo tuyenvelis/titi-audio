@@ -6,7 +6,6 @@ import unittest
 from pathlib import Path
 
 from titi import config as C
-from titi.autofix import autofix
 from titi.kinship import Family
 from titi.lint import lint, logic_blocking_issues, qa_blocking_issues, sfx_allowed
 from titi.money import check as money_check, find_amounts, words_to_amount
@@ -96,11 +95,9 @@ class Money(unittest.TestCase):
 
 
 class Intro(unittest.TestCase):
-    """Luật "giới thiệu nhân vật lần đầu" (lint.intro_check, autofix.fix_intro) đã bỏ 12/2026 — lint không còn bắt."""
+    """Luật "giới thiệu nhân vật lần đầu" (lint.intro_check) đã bỏ 12/2026 — lint không còn bắt."""
     def test_intro_rule_removed(self):
         self.assertFalse(errs(SCRIPT, new_bible(), "giới_thiệu"))
-        new, done = autofix(CFG, new_bible(), SCRIPT, 1)
-        self.assertNotIn("[DẪN] Vũ Bảo là trợ lý riêng của Khải Minh.", new)
 
     def test_old_bible_not_checked(self):
         self.assertFalse(errs(SCRIPT, OLD, "giới_thiệu"))
@@ -137,19 +134,11 @@ class Address(unittest.TestCase):
         self.assertIn(252, msgs)                         # lời dẫn "Anh xoay màn hình" — Khang nhỏ tuổi hơn người kể
         self.assertIn("đại từ trần", msgs[252])
 
-    def test_autofix_address(self):
-        b = new_bible()
-        new, _ = autofix(CFG, b, SCRIPT, 1)
-        self.assertIn("[NỮ:Vy|thì_thầm] Khang, gửi chị bản ghi cài đặt nhé.", new)
-        self.assertIn("[DẪN] Khang xoay màn hình về phía tôi.", new)
-
     def test_narrator_wrong_pronoun(self):
         b = new_bible()
         t = SCRIPT.replace("[DẪN] Anh xoay màn hình về phía tôi.", "[DẪN] Anh ấy xoay màn hình về phía tôi.")
         e = [i for i in errs(t, b, "xưng_hô") if i.lineno == 252]
         self.assertTrue(e and "cậu ấy" in e[0].message, e)
-        new, _ = autofix(CFG, b, t, 1)
-        self.assertIn("[DẪN] Cậu ấy xoay màn hình về phía tôi.", new)
 
     def test_missing_pov_tie(self):
         b = new_bible()
@@ -173,14 +162,6 @@ class Sound(unittest.TestCase):
         self.assertTrue(errs(t, {}, "sfx_nghĩa"))
         ok = t.replace("Tôi ngồi xuống bàn.", "Cửa phòng bật mở.")
         self.assertFalse(errs(ok, {}, "sfx_nghĩa"))
-
-    def test_autofix_removes(self):
-        b = new_bible()
-        new, _ = autofix(CFG, b, SCRIPT, 1)
-        self.assertNotIn("[ENV:", new)
-        for code in ("heartbeat", "sting", "reveal_boom"):
-            self.assertNotIn(f"[SFX:{code}]", new)
-        self.assertFalse(errs(new, b, "mã_env") + errs(new, b, "mã_sfx") + errs(new, b, "sfx_nghĩa"))
 
 
 class LlmBlocking(unittest.TestCase):

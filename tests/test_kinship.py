@@ -186,15 +186,10 @@ class ScriptTerms(unittest.TestCase):
         self.assertTrue(kin_errors("[DẪN] Bác Quang bước vào.", bible(fam)))
 
     def test_legacy_shot_tag_removed(self):
-        """[SHOT] của hướng hình cũ: lỗi cú pháp chặn (tag đã bỏ); autofix xóa dòng."""
-        from titi.autofix import autofix
+        """[SHOT] của hướng hình cũ: lỗi cú pháp chặn (tag đã bỏ)."""
         text = "[PART:1]\n[BEAT:1]\n[SCENE:villa_living]\n[SHOT: toàn | Vy | Cô bé đạp xe trên đường đất | ]\n[DẪN] x.\n"
         rep = lint(parse(text), CFG, bible(), index=1)
         self.assertTrue(any(i.rule == "cú_pháp" and "đã bỏ" in i.message for i in rep.errors))
-        new, log = autofix(CFG, bible(), text, 1)
-        self.assertNotIn("[SHOT", new)
-        self.assertFalse(any(i.rule == "cú_pháp" for i in lint(parse(new), CFG, bible(), index=1).errors))
-        self.assertTrue(any("tag đã bỏ" in x for x in log))
 
 
 if __name__ == "__main__":
