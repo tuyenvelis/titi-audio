@@ -424,7 +424,7 @@ def check_and_fix(ctx: Ctx, loc: dict, bible: dict, sents: list[dict], p: dict, 
     c0, _ = code(lines)
     m0 = model_check(ctx, loc, sents, p, lines, keys, f"check p{p['id']}")
     fx = fix_lines(ctx, loc, sents, lines, c0 + m0, keys, f"fix p{p['id']}", recheck=nblock)
-    lines2 = fx["lines"]
+    lines2 = place_beats(fx["lines"], scenes, p["lines"][0], p["lines"][1]) if scenes else fx["lines"]   # bản sửa không được đổi [BEAT]
     c1, stats = code(lines2)
     issues = resolve(m0, fx)
     parsed = parse_lines(lines2, merged)

@@ -132,7 +132,7 @@ def run_script(ctx: Ctx, end_line: int, partial: bool = False) -> dict:
     from .clean import load_scenes
     from .localize import record_used_names
     from .review import final_checks, finalize, plain, review_story
-    from .translate import code_checks, fix_lines, open_findings, parse_lines, resolve, run_translate
+    from .translate import code_checks, fix_lines, open_findings, parse_lines, place_beats, resolve, run_translate
     t0 = time.time()
     tr = run_translate(ctx, end_line)
     _step(ctx, "3–5 dịch + kiểm + sửa theo lượt", t0)
@@ -160,7 +160,7 @@ def run_script(ctx: Ctx, end_line: int, partial: bool = False) -> dict:
     fx = fix_lines(ctx, loc, sents, lines, R, keys, "review.fix", recheck=nblock)
     if fx["applied"]:
         M = resolve(M, fx)
-        lines = fx["lines"]
+        lines = place_beats(fx["lines"], load_scenes(ctx), 1, end_line)   # [BEAT] do code đặt, bản sửa không đổi được
     R = resolve(R, fx)
     write_text(ctx.p("script_marked.txt"), "\n".join(lines) + "\n")
     _step(ctx, "6 đọc toàn truyện + sửa", t0)
