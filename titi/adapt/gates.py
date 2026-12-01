@@ -13,7 +13,7 @@ from datetime import datetime
 from ..util import read_json, write_json
 from .common import STAGES, acfg, file_sha, stage_ge
 
-ARTIFACT = {"G0": ("adapt", "localization.json"), "G1": ("adapt", "script_faithful.txt"), "G2": ("script.txt",)}
+ARTIFACT = {"G0": ("adapt", "localization.json"), "G2": ("script.txt",)}
 
 
 def fail_sev() -> set[str]:

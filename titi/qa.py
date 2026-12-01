@@ -146,7 +146,7 @@ def _review_md(cfg: Config, st: Story, tl: dict, flagged: list, res: dict, meta:
             t = tmap.get(f["i"], {}).get("start", 0)
             L.append(f"- [ ] {mmss(t)} · CER {f['cer']} · {f['text'][:70]}")
     L += ["", "## SFX","- [ ] Không lấn giọng, không đặt sai chỗ (nghe các mốc trong audio/mix.json)", "",
-          "## Gói đăng", f"- [ ] Chọn tiêu đề: {meta.get('title', '—')}", "- [ ] Chọn 1 trong 3 thumbnail (upload/thumbnail_*.png; xem upload/thumbnails.json: concept, lý do, cảnh báo đọc được; bản 168×94 = thumbnail_k_168x94.png)",
+          "## Gói đăng", f"- [ ] Chọn tiêu đề: {meta.get('title', '—')}", "- [ ] Thumbnail: upload/thumbnail.png (kết quả kiểm ở upload/thumbnails.json)",
           "- [ ] Xem lướt Shorts (shorts/)",
           "- [ ] Câu hỏi **nội dung đã thay đổi/tổng hợp** khi đăng trên YouTube Studio: trả lời đúng thực tế — giọng đọc là giọng AI; "
           "hình là tranh minh họa do code vẽ (không phải cảnh/người thật, không chân thật). Xem docs/RULES.md §6", "",

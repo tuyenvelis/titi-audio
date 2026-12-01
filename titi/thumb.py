@@ -764,7 +764,7 @@ def make(cfg: Config, st: Story, *, use_comfy: bool = True, use_llm: bool = True
             else:
                 model = "cache"
             panel = Image.open(panel_src).convert("RGB")
-        png = up / f"thumbnail_{k}.png"
+        png = up / ("thumbnail.png" if v == "A" else "thumbnail_B.png")   # mặc định chỉ A → upload/thumbnail.png
         meta = compose(panel, hook, spec, label_text(st, C), C, png, seed)
         chk = check(cfg, png, hook, meta, T, title_hook=hook_of(title), panel=panel_src, use_llm=use_llm)
         if not chk["pass"] and use_llm:   # kiểm trượt → sửa MỘT vòng rồi kiểm lại (không đổi câu móc)
@@ -785,7 +785,7 @@ def make(cfg: Config, st: Story, *, use_comfy: bool = True, use_llm: bool = True
     keep = [r for r in read_json(up / "thumbnails.json", default=[]) or [] if r.get("variant") in set("AB") - set(only)]
     report = sorted(keep + report, key=lambda r: r["file"])   # --only: giữ kết quả phương án không dựng lại
     write_json(up / "thumbnails.json", report)
-    for f in up.glob("thumbnail_3*.png"):   # phương án C (đồ vật) đã bỏ
+    for f in up.glob("thumbnail_[0-9]*.png"):   # tên cũ thumbnail_1/2/3 (+ ảnh xem trước) — dọn để không duyệt nhầm ảnh cũ
         f.unlink()
     st.mark("thumb", count=len(report))
     return out

@@ -17,7 +17,7 @@ from .util import ROOT, log, write_json
 
 COPY = ["bible.json", "script.txt", "timeline.json", "seo_draft.json", "qa_final.json"]
 HASH_GLOBS = ["voice/lines/*.wav", "audio/*.wav", "visual/shots/*.png", "visual/shots/cast/*.png", "visual/video.mp4",
-              "final.mp4", "shorts/*.mp4", "upload/thumbnail_*.png", "upload/captions.srt", "upload/metadata.json"]
+              "final.mp4", "shorts/*.mp4", "upload/thumbnail.png", "upload/captions.srt", "upload/metadata.json"]
 
 
 def sha256(p: Path, buf: int = 1 << 20) -> str:

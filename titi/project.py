@@ -10,7 +10,7 @@
     upload/ (metadata.md, captions.srt, chapters…)      ← seo (chốt tiêu đề trước khi dựng hình: nhãn sổ in tiêu đề)
     visual/, video.mp4, final.mp4                       ← visual
     shorts/                                             ← shorts
-    upload/thumbnail_*.png                              ← thumb
+    upload/thumbnail.png                                ← thumb
     qa_final.json, REVIEW.md                            ← qa
     ── DUYỆT 2 ──
 """

@@ -53,7 +53,7 @@ def _from_bilibili(cfg: Config, st: Story, source: str, out: Path) -> None:
     v = B.fetch_info(cli, ref, with_channel=not st.p("scout.json").exists())
     _used(st, story=st.id, bvid=v.bvid, title=v.title, author=v.owner)
     if not st.p("scout.json").exists():
-        write_json(st.p("scout.json"), {"bvid": v.bvid, "title": v.title, **B.score(cfg, v)})
+        write_json(st.p("scout.json"), {"bvid": v.bvid, "title": v.title, "owner": v.owner, **B.score(cfg, v)})
     pages = [ref["p"]] if ref.get("p") else None
     sub = B.fetch_subtitles(cfg, cli, v, pages)
     text_by_page: dict[int, str] = dict(sub["by_page"])

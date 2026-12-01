@@ -6,6 +6,7 @@ kịch bản chỉ đọc lại đúng câu đó. VieNeu + Whisper chạy trong 
 """
 from __future__ import annotations
 
+from functools import lru_cache
 import difflib
 import re
 from dataclasses import dataclass
@@ -578,6 +579,21 @@ def _worker(inp: Path, out: Path) -> None:
     Path(out).write_bytes(pickle.dumps([{k: j[k] for k in ("cer", "best") if k in j} for j in todo]))
 
 
+
+def ref_sig(ref: str) -> str:
+    """Dấu của giọng mẫu cho mã băm cache câu: NỘI DUNG file clip (sha1), không phải đường dẫn — clone lại giọng vào cùng
+    đường dẫn thì mọi câu đọc lại; dời repo/đổi ổ thì không. Preset: giữ chuỗi preset."""
+    p = Path(ref)
+    if ref.startswith("preset:") or not p.is_file():
+        return ref
+    return _file_sha1(str(p), p.stat().st_mtime_ns, p.stat().st_size)
+
+
+@lru_cache(maxsize=16)
+def _file_sha1(path: str, mtime_ns: int, size: int) -> str:
+    import hashlib
+    return hashlib.sha1(Path(path).read_bytes()).hexdigest()
+
 def narrator_gender(st: Story) -> str:
     """Giới người kể ngôi thứ nhất từ adapt/localization.json ({"narrator": {"gender": "nam"|"nữ"}}); chưa có → ""."""
     loc = read_json(st.p("adapt", "localization.json"), default={}) or {}
@@ -631,7 +647,7 @@ def synth(cfg: Config, st: Story, *, only_flagged: bool = False) -> dict:
                 parts[0] = f"{v.cue_start} {parts[0]}"
             if v.cue_end and say.endswith(v.cue_end):
                 parts[-1] = f"{parts[-1]} {v.cue_end}"
-        h = sha1(say, v.ref, v.pitch, v.speed, v.gain_db, T.get("engine"), T.get("vieneu_mode"),
+        h = sha1(say, ref_sig(v.ref), v.pitch, v.speed, v.gain_db, T.get("engine"), T.get("vieneu_mode"),
                  parts if len(parts) > 1 else "", POST_VERSION, T.get("stretch", "atempo"),
                  *([v.pause_s] if v.pause_s else []))   # pause_s chỉ vào băm khi khác 0 → cache cũ còn dùng được
         jobs.append({"i": i, "lineno": e.lineno, "speaker": e.speaker, "key": e.key, "emotion": e.emotion, "text": e.text,
