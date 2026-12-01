@@ -24,7 +24,7 @@ Code: `titi/hooks.py` (câu móc), `titi/thumb.py` (dàn trang + kiểm), `titi/
   + cú phản đòn không, lộ điều người nghe chưa biết không (bảng bí mật của bản đồ nguồn: bí mật người nghe chỉ biết sau hồi 1), có
   đúng truyện không. Code loại thêm: quá dài, thực thể lạ, thiếu từ khóa thể loại. Giữ 3 câu → `upload/hooks.json`.
 - Chủ kênh chọn: `titi hook N --pick K` (truyện thật chỉ ở terminal). `titi seo N` đóng băng tiêu đề
-  `[Truyện Audio Full] {Câu Móc} | Ti Ti Audio Số N` (tiền tố ở `config/channel.yaml → title.prefix`).
+  `{Câu Móc} | Ti Ti Audio Số N` (không tiền tố; `config/channel.yaml → title.prefix` để trống).
 - Thumbnail chạy sau seo.plan và KHÔNG tự đổi câu móc.
 
 ## 3. Chữ trên thumbnail

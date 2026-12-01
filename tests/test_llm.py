@@ -52,21 +52,55 @@ class Classify(unittest.TestCase):
         self.assertEqual(cmd[cmd.index("--model") + 1], "sonnet")
         self.assertEqual(seen["input"].decode("utf-8"), "Viết một câu.")   # prompt qua stdin
 
-    def test_transient_retry_then_quota(self):
+    def _cfg(self, **llm_over):
         cfg = C.load()
-        cfg = C.Config(**{**cfg.__dict__, "pipeline": {**cfg.pipeline, "llm": {**cfg.pipeline["llm"], "provider": "claude_code",
-                                                                                 "claude_bin": "claude", "retries": 2}}})
-        outs = [res("API Error: 529 Overloaded", is_error=True, status=529), res("Claude AI usage limit reached|1764412800", is_error=True)]
+        return C.Config(**{**cfg.__dict__, "pipeline": {**cfg.pipeline, "llm": {**cfg.pipeline["llm"], "provider": "claude_code",
+                                                                                 "claude_bin": "claude", "model": "opus", **llm_over}}})
+
+    def _run(self, cfg, outs):
+        seen = []
 
         def fake_run(cmd, input=None, **kw):
-            return mock.Mock(stdout=json.dumps(outs.pop(0)).encode(), stderr=b"", returncode=1)
-
+            seen.append(cmd[cmd.index("--model") + 1] if "--model" in cmd else "")
+            return mock.Mock(stdout=json.dumps(outs.pop(0)).encode(), stderr=b"", returncode=0)
         with mock.patch.object(llm.shutil, "which", return_value="claude"), mock.patch.object(llm.subprocess, "run", fake_run), \
                 mock.patch.object(llm.time, "sleep") as sl:
-            with self.assertRaises(llm.LLMQuotaError) as cm:
-                llm.complete(cfg, "x")
-        self.assertEqual(sl.call_count, 1)                           # quá tải: chờ rồi thử lại
-        self.assertTrue(cm.exception.reset_at)                       # hết hạn mức: dừng ngay, có giờ
+            try:
+                out = llm.complete(cfg, "x")
+            except llm.LLMQuotaError as e:
+                out = e
+        return out, seen, sl
+
+    def test_transient_retry_then_ok(self):
+        """Quá tải: chờ tăng dần rồi thử lại cùng model, không dừng chờ người."""
+        over = res("API Error: 529 Overloaded", is_error=True, status=529)
+        out, seen, sl = self._run(self._cfg(retries=2, fallback={}), [over, res("KẾT QUẢ")])
+        self.assertEqual(out, "KẾT QUẢ")
+        self.assertEqual(seen, ["opus", "opus"])
+        self.assertEqual(sl.call_count, 1)
+
+    def test_fallback_model_after_retries(self):
+        """Hết lượt thử với model chính → model dự phòng (llm.fallback)."""
+        over = res("API Error: 529 Overloaded", is_error=True, status=529)
+        out, seen, sl = self._run(self._cfg(retries=1, fallback={"opus": ["sonnet"]}), [over, over, res("OK")])
+        self.assertEqual(out, "OK")
+        self.assertEqual(seen, ["opus", "opus", "sonnet"])
+
+    def test_quota_waits_then_continues(self):
+        """Hết hạn mức: tự chờ (có trần) rồi gọi lại đúng lượt đó — không tính là một lần thử."""
+        q = res("Claude AI usage limit reached|1764412800", is_error=True)
+        out, seen, sl = self._run(self._cfg(retries=0, fallback={}, quota_wait=True, quota_wait_max_h=1), [q, res("OK")])
+        self.assertEqual(out, "OK")
+        self.assertEqual(seen, ["opus", "opus"])
+        self.assertGreaterEqual(sl.call_count, 1)
+
+    def test_quota_stops_cleanly_when_wait_off(self):
+        """Tắt quota_wait (hoặc chờ quá trần) → dừng sạch bằng LLMQuotaError có giờ có lại."""
+        q = res("Claude AI usage limit reached|1764412800", is_error=True)
+        out, seen, sl = self._run(self._cfg(retries=2, fallback={}, quota_wait=False), [q])
+        self.assertIsInstance(out, llm.LLMQuotaError)
+        self.assertTrue(out.reset_at)
+        self.assertEqual(sl.call_count, 0)
 
 
 BIBLE = {"five_lines": ["a"] * 5, "twenty_lines": ["x"] * 20,

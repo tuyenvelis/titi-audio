@@ -103,7 +103,7 @@ def title_core(title: str) -> str:
 
 
 def full_title(cfg: Config, core: str, label: str) -> str:
-    """'[Truyện Audio Full] CÂU MÓC | Ti Ti Audio Số N' — thumbnail dùng CÙNG câu móc (thumb.hook_of)."""
+    """'CÂU MÓC | Ti Ti Audio Số N' (tiền tố title.prefix nếu có) — thumbnail dùng CÙNG câu móc (thumb.hook_of)."""
     pre = cfg.channel["title"].get("prefix") or ""
     return " ".join(x for x in (pre, core, label) if x)
 

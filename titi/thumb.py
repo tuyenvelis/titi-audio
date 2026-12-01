@@ -6,7 +6,7 @@ Phải ~40%: hình — 3 phương án cho A/B của YouTube:
   A linh vật Ti Ti (assets/brand/mascot/<biểu cảm>.png, vẽ bằng code titi/brand/mascot.py)
   B minh họa nhân vật/cảnh then chốt (Z-Image, phong cách tranh, không ảnh như người thật)
   C đồ vật biểu tượng của truyện trên nền giấy kraft (Z-Image)
-Chữ thumbnail = câu móc của tiêu đề đã đóng băng ở seo.plan ("[Truyện Audio Full] CÂU MÓC | Ti Ti Audio Số N").
+Chữ thumbnail = câu móc của tiêu đề đã đóng băng ở seo.plan ("CÂU MÓC | Ti Ti Audio Số N").
 Một lượt LLM (prompts/thumb.md) phân tích câu móc: cụm từ, từ khóa tô màu, màu nhấn, biểu cảm linh vật, cảnh B, vật C.
 Kiểm tự động: font đủ glyph tiếng Việt (fontTools), chữ không đè hình (dàn trang), claude -p đọc bản 320×180 và 168×94 phải đúng
 ≥ 80% chữ câu móc, hình sinh không có chữ rác. Trượt → co câu móc (bỏ vế sau dấu phẩy) rồi dựng lại; vẫn trượt → cảnh báo.
@@ -668,6 +668,43 @@ def label_text(st: Story, C: dict) -> str:
     return P.get("practice_text", "Ti Ti Audio · Bài tập") if st.practice else P.get("text", "Ti Ti Audio · Số {n}").format(n=st.index)
 
 
+def autofix_layout(cfg: Config, hook: str, spec: dict, C: dict, chk: dict, T: dict) -> tuple[dict, dict, list[str]]:
+    """Một vòng sửa theo phép kiểm trượt (câu móc giữ nguyên):
+    - "chỉ đọc chữ đỏ" trượt → thử từng tập con nhỏ hơn của các cụm đỏ (đã kéo phủ định), giữ tập đầu tiên qua phép thử;
+      không tập nào qua → chỉ tô cụm có từ khóa thể loại / cụm đầu.
+    - đọc 168×94 trượt → dàn chặt (thu FULL, nhãn, khoảng cách, lề theo `autofix` trong config) để chữ câu móc to hơn."""
+    from itertools import combinations
+    tests, fixed = chk.get("tests") or {}, []
+    spec2, C2 = dict(spec), dict(C)
+    hl = list(spec.get("highlights") or [])
+    if tests.get("chi_doc_chu_do", {}).get("ok") is False and len(hl) > 1:
+        K = T.get("check") or {}
+        for n in range(len(hl) - 1, 0, -1):
+            for sub in combinations(hl, n):
+                j = resilience_optional(lambda: red_only(cfg, hook, list(sub), K))
+                if j and j.get("ok"):
+                    spec2["highlights"] = list(sub)
+                    fixed.append(f"chỉ tô đỏ {' · '.join(sub)}")
+                    break
+            if spec2.get("highlights") != hl:
+                break
+    if any(name.startswith("doc_") and t.get("ok") is False for name, t in tests.items()):
+        A = (C.get("autofix") or {})
+        s = float(A.get("ui_scale", 0.8))
+        C2["badge"] = {**(C.get("badge") or {}), "size": int((C.get("badge") or {}).get("size", 58) * s)}
+        C2["pill"] = {**(C.get("pill") or {}), "size": int((C.get("pill") or {}).get("size", 34) * s)}
+        C2["block_gap"] = int(int(C.get("block_gap", 18)) * float(A.get("gap_scale", 0.5)))
+        C2["margin"] = max(16, int(C.get("margin", 44)) - int(A.get("margin_cut", 12)))
+        C2["line_gap"] = 0.0
+        fixed.append("dàn chặt để chữ to hơn")
+    return spec2, C2, fixed
+
+
+def resilience_optional(fn):
+    from . import resilience
+    return resilience.optional("thumb: phép thử chữ đỏ", fn)
+
+
 def make(cfg: Config, st: Story, *, use_comfy: bool = True, use_llm: bool = True, only: str = "AB") -> list:
     """Sau seo.plan (câu móc đã đóng băng): A linh vật (mặc định) + B minh họa. Không tự đổi câu móc; kiểm trượt → lỗi để sửa."""
     st.require("thumb")
@@ -730,6 +767,13 @@ def make(cfg: Config, st: Story, *, use_comfy: bool = True, use_llm: bool = True
         png = up / f"thumbnail_{k}.png"
         meta = compose(panel, hook, spec, label_text(st, C), C, png, seed)
         chk = check(cfg, png, hook, meta, T, title_hook=hook_of(title), panel=panel_src, use_llm=use_llm)
+        if not chk["pass"] and use_llm:   # kiểm trượt → sửa MỘT vòng rồi kiểm lại (không đổi câu móc)
+            spec2, C2, fixed = autofix_layout(cfg, hook, spec, C, chk, T)
+            if fixed:
+                log(f"  thumbnail_{k}: tự sửa — {'; '.join(fixed)}")
+                meta = compose(panel, hook, spec2, label_text(st, C2), C2, png, seed)
+                chk = {**check(cfg, png, hook, meta, T, title_hook=hook_of(title), panel=panel_src, use_llm=use_llm),
+                       "first_try": {k2: chk[k2] for k2 in ("tests", "errors")}, "fixed": fixed}
         for w in chk["errors"] + chk["warnings"]:
             log(f"  ⚠ thumbnail_{k} ({VARIANTS[v]}): {w}")
         out.append(png)

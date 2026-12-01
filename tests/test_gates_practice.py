@@ -202,7 +202,7 @@ class TestTextFreeze(Base):
         self.assertNotIn("chồng", P["keyword"]["primary"])
         self.assertEqual(frozen(st)["title"], P["title"])
         self.assertIn("script.txt", P["inputs"])
-        self.assertTrue(P["title"].startswith("[Truyện Audio Full] "))
+        self.assertFalse(P["title"].startswith("["))   # không còn tiền tố "[Truyện Audio Full]"
         self.assertEqual(P["thumb_texts"][0]["text"], hook_of(P["title"]))   # thumbnail dùng CÙNG câu móc của tiêu đề
         with self.assertRaises(TitiError):
             plan(self.cfg, Story(self.cfg, str(st.dir)), choose=0)      # chọn tay phương án sai thực thể → từ chối

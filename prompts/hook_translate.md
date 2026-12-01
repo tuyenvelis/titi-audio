@@ -1,5 +1,5 @@
 Dịch TIÊU ĐỀ GỐC của một truyện (video Bilibili tiếng Trung) thành CÂU MÓC tiếng Việt cho kênh truyện audio "{{CHANNEL}}".
-Câu móc dùng cho tiêu đề YouTube ("[Truyện Audio Full] {Câu Móc} | {{CHANNEL}} Số N") và chữ IN HOA trên thumbnail.
+Câu móc dùng cho tiêu đề YouTube ("{Câu Móc} | {{CHANNEL}} Số N") và chữ IN HOA trên thumbnail.
 
 TIÊU ĐỀ GỐC (đã bỏ nhãn không phải nội dung):
 {{SOURCE}}

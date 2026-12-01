@@ -1,4 +1,4 @@
-"""Câu móc = DỊCH TIÊU ĐỀ NGUỒN (docs/THUMB.md §2) — dùng CHUNG cho tiêu đề "[Truyện Audio Full] {Câu Móc} | Ti Ti Audio Số N"
+"""Câu móc = DỊCH TIÊU ĐỀ NGUỒN (docs/THUMB.md §2) — dùng CHUNG cho tiêu đề "{Câu Móc} | Ti Ti Audio Số N"
 và chữ thumbnail. Không sinh nhiều phương án, không tự sáng tác.
 
 `titi hook N` (sau G2, trước seo.plan) — đúng việc, in tiến độ từng lượt gọi:
@@ -43,12 +43,16 @@ def opening(st: Story, max_lines: int) -> str:
 
 
 def late_secrets(st: Story) -> list[dict]:
-    """Bí mật người nghe chỉ biết SAU hồi 1 (bản đồ nguồn) → câu móc không được nói ra."""
+    """Bí mật người nghe chỉ biết SAU hồi 1 — chỉ có ở truyện chạy luồng cũ (adapt/source_map.json). Luồng remake mới không còn
+    bản đồ nguồn → rỗng; khi đó phép kiểm "không lộ kết" so với phần mở đầu và tiêu đề gốc (prompts/hook_check.md)."""
     smap = read_json(st.p("adapt", "source_map.json"), default={}) or {}
     loc = read_json(st.p("adapt", "localization.json"), default={}) or {}
     if not smap.get("secrets") or not loc:
         return []
-    from .adapt.ledger import ent_keys, vn_ids
+    try:
+        from .adapt.common import ent_keys, vn_ids
+    except ImportError:
+        return []
     keys = ent_keys(loc)
     act1 = (smap.get("acts") or [{}])[0].get("to_scene")
     end = max((s["to"] for s in smap.get("scenes", []) if act1 and s["id"] <= act1), default=0)

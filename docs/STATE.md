@@ -16,7 +16,7 @@ Commit này là ảnh chụp "WIP: trạng thái trước khi review" — có ph
 | 3 | **G1** dịch trung thành theo cảnh | G0 | `adapt/script_faithful.txt`, `verdict.json` | phủ dòng, tỉ lệ âm tiết, kiểm trung thành, sổ trạng thái; fail → dừng |
 | 4 | **G2** bản nâng + kiểm toàn truyện | G1 | `script.txt`, `bible.json`, `seo_draft.json`, `adapt/content_facts.json`, `adapt/verdict.json` (băm script) | G2 fail → mọi bước sau tự từ chối (`content_gate`) |
 | 5 | `titi hook` | `scout.json` (tiêu đề gốc), bảng Việt hóa, `source_map` (bí mật) | `upload/hooks.json` | câu móc = dịch tiêu đề nguồn; kiểm đọc là hiểu + không lộ kết (phụ) |
-| 6 | `titi seo` → seo.plan (đóng băng chữ) | hooks.json, seo_draft | `upload/plan.json` (tiêu đề `[Truyện Audio Full] … \| Ti Ti Audio Số N`, từ khóa, mô tả, nhãn, hashtag) | thực thể lạ trong tiêu đề → loại phương án |
+| 6 | `titi seo` → seo.plan (đóng băng chữ) | hooks.json, seo_draft | `upload/plan.json` (tiêu đề `{Câu Móc} \| Ti Ti Audio Số N` — đã bỏ tiền tố `[Truyện Audio Full]`, từ khóa, mô tả, nhãn, hashtag) | thực thể lạ trong tiêu đề → loại phương án |
 | 7 | **DUYỆT 1** `titi approve <id> 1` | | state | chỉ terminal, gõ lại số truyện; bài tập: máy tự duyệt (cổng vẫn chặn) |
 | 8 | `titi voice` | script.txt, `config/voices.yaml` (giọng narrator clone duy nhất) | `voice/`, CER Whisper | câu CER cao → đọc lại 3 vòng, còn lại cảnh báo |
 | 9 | `titi audio` | voice, `assets/sfx` | `timeline.json`, `audio/mix.wav`, `mix.json` | −14 LUFS, đỉnh ≤ −1,5 dBTP; ENV ducking, kiểm chuyển cảnh |
@@ -62,13 +62,14 @@ Công cụ rời: `python -m titi.thumb_bench`, `python -m titi.brand.mascot`, `
 
 ## 5. Lỗi / rủi ro đã biết
 - `titi thumb --help` còn mô tả phương án C (đã bỏ trong code).
-- `.gitignore` nay loại cả `stories/` → `titi proof` (commit riêng `stories/<id>/proof`) sẽ cần `git add -f`; chưa sửa.
-- Thư viện SFX/ENV sinh bằng Stable Audio Open (~100 file) được máy tự nhập, chưa ai nghe (`titi sfx review`); `party_wedding_01.wav`
+- (Đã kiểm lại) `titi proof` dùng sẵn `git add -f` cho `stories/<id>/proof` nên KHÔNG xung đột với `.gitignore` loại `stories/`;
+  vẫn dùng: QA tự đóng gói bằng chứng chống reup cho truyện thật. Lưu ý: proof là file chữ (băm, kịch bản) — nằm trong repo công khai.
+- Thư viện SFX/ENV sinh bằng Stable Audio Open (~100 file) được máy tự nhập — file nghe nhanh cả thư viện đã gửi chủ kênh
+  (`tools/sfx_listen.py` → `.cache/sfx_listen/`, chờ danh sách loại); `party_wedding_01.wav`
   (gói edit-bds) trượt kiểm "vọt" nhưng vẫn dùng.
 - Câu móc dịch tiêu đề gốc bị giới hạn ~56 ký tự (100 − tiền tố − nhãn) → bản dịch mất sắc thái "白月光" (người thầm thương).
 - Chuyển thể: G1 của truyện bài tập không đạt khi chạy đầy đủ (14 lỗi chặn, đã sửa theo câu ở chế độ nhanh; 1 lỗi S2 còn lại dòng 998
   nghi là báo nhầm); bước nâng kịch tính hay gây lỗi G2 (84 → 61 → 48 lỗi chặn qua các vòng) — đang để tối thiểu.
-- `docs/SFX.md` còn ghi "không âm nền" (lỗi thời sau khi bật lại ENV).
 - Giấy phép thương mại VieNeu và điều khoản dịch vụ đã tạo giọng mẫu AI phải xác minh trước khi bật kiếm tiền (`docs/LICENSES.md`).
 - Kết quả test của commit này: xem mục 6.
 

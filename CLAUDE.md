@@ -12,4 +12,8 @@
 - Agent KHÔNG được tự `titi approve` (DUYỆT 1/2) — lệnh chỉ chạy trong terminal tương tác, người vận hành gõ lại số truyện.
   Ngoại lệ duy nhất: chế độ `--practice` (bài tập, không cấp số, không ghi sổ thật) được tự duyệt, nhưng cổng vẫn chặn.
   Agent viết kịch bản không được tự kết luận "đã soát đạt": pass/fail do code và cổng G1/G2 quyết.
+- SAI CÂU NÀO SỬA CÂU ĐÓ: mọi bước sửa kịch bản chỉ thay các câu có id trong danh sách lỗi (code so theo id; đổi câu ngoài danh
+  sách thì hủy lần sửa), một vòng; lỗi còn lại ghi cảnh báo. Cấm sinh lại cả cảnh/lượt/hồi để sửa lỗi.
+- Tác vụ con (sub-agent, tiến trình nền): mỗi tác vụ có thời hạn (mặc định 2 giờ) và ngân sách lượt gọi; hết thì tự dừng và báo.
+  Lệnh DỪNG của chủ kênh = dừng mọi tác vụ con và tắt mọi tiến trình nền. Báo cáo luôn kê tác vụ con đang chạy.
 - Trả lời người dùng bằng tiếng Việt.

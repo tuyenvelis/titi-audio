@@ -81,15 +81,14 @@ class Lint(unittest.TestCase):
 class Seo(unittest.TestCase):
     def test_title(self):
         cfg = C.load()
-        P = "[Truyện Audio Full] "
+        P = ""   # không còn tiền tố tiêu đề
         self.assertEqual(check_title(cfg, P + "Bị Đuổi Giữa Đêm Mưa, 5 Năm Sau Tôi Trở Về | Ti Ti Audio Số 20", 20), [])
-        self.assertTrue(check_title(cfg, "Bị Đuổi Giữa Đêm Mưa, 5 Năm Sau Tôi Trở Về | Ti Ti Audio Số 20", 20))   # thiếu tiền tố
         self.assertTrue(check_title(cfg, P + "Bị Đuổi Giữa Đêm Mưa, 5 Năm Sau Tôi Trở Về | Ti Ti Audio 20", 20))   # thiếu "Số"
         self.assertTrue(check_title(cfg, P + "Bị Đuổi Giữa Đêm | Ti Ti Audio Số 2", 20))
         self.assertTrue(check_title(cfg, P + "x" * 120 + " | Ti Ti Audio Số 20", 20))
         self.assertTrue(check_title(cfg, (P + "MẸ CHỒNG ĐUỔI TÔI GIỮA ĐÊM MƯA | Ti Ti Audio Số 20").upper(), 20))   # không viết hoa toàn bộ
         t = full_title(cfg, title_core("[Truyện Audio] Mẹ Chồng Đuổi Tôi Giữa Đêm | Ti Ti Audio Số 3"), "| Ti Ti Audio Số 20")
-        self.assertEqual(t, "[Truyện Audio Full] Mẹ Chồng Đuổi Tôi Giữa Đêm | Ti Ti Audio Số 20")
+        self.assertEqual(t, "Mẹ Chồng Đuổi Tôi Giữa Đêm | Ti Ti Audio Số 20")
 
     def test_hashtags(self):
         from titi.seo import build_hashtags, norm_hashtag
