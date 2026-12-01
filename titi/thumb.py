@@ -31,7 +31,7 @@ _GEN = {"workflow": "config/comfy_workflow_zimage.json", "cfg": 1.0, "base_pixel
         "fallback_mult": 64, "negative_extra": ""}
 _LEGACY = ("workflow", "cfg", "base_pixels", "mult", "fallback_workflow", "fallback_cfg", "fallback_base_pixels", "fallback_mult",
            "negative_extra")
-VARIANTS = {"A": "linh vật", "B": "minh họa", "C": "đồ vật"}
+VARIANTS = {"A": "linh vật", "B": "minh họa"}
 _FILE: dict | None = None
 
 
@@ -50,7 +50,32 @@ def settings(cfg: Config) -> dict:
     gen = {**_GEN, **{k: old[k] for k in _LEGACY if k in old}, **(F.get("gen") or {})}
     T = {**F, "gen": gen, **gen}
     T["size"] = list(F.get("size") or [1280, 720])
+    T["card"] = bench_layout(T.get("card") or {}, T["size"])
     return T
+
+
+def bench_layout(C: dict, size: list) -> dict:
+    """Thông số dàn trang lấy từ phân phối đo thumbnail video thắng (data/style/thumb_bench.json, `python -m titi.thumb_bench`):
+    bề ngang tờ giấy = trung vị bề ngang khối chữ + 2 lề; số dòng = [p25, p75]; cỡ chữ tối thiểu = chữ hoa cao bằng p25.
+    Chưa có file đo → dùng giá trị dự phòng trong config/thumb.yaml (card.fallback)."""
+    import math
+    C = {**(C.get("fallback") or {}), **C}
+    B = (read_json(_wf(C.get("bench") or "data/style/thumb_bench.json"), default={}) or {}).get("derived") or {}
+    if not B.get("text_width_pct", {}).get("n"):
+        C["layout_source"] = "fallback (chưa đo benchmark)"
+        return C
+    W, H = size
+    M = int(C.get("margin", 44))
+    C["paper_frac"] = round(B["text_width_pct"]["median"] / 100 + 2 * M / W, 3)
+    lo = max(2, math.floor(B["lines"]["p25"]))
+    C["lines"] = [lo, max(lo, math.ceil(B["lines"]["p75"]))]
+    cap_px = B["cap_height_pct"]["p25"] / 100 * H
+    f = _font(C["font"], 100)
+    cap_ratio = (f.getbbox("H")[3] - f.getbbox("H")[1]) / 100
+    C["size_min"] = int(cap_px / cap_ratio)
+    C["max_highlights_bench"] = int(round(B.get("highlight_count", {}).get("p75") or 2))
+    C["layout_source"] = f"benchmark n={B['text_width_pct']['n']}"
+    return C
 
 
 def _wf(p: str) -> Path:
@@ -112,23 +137,49 @@ def validate_spec(d: dict, hook: str, T: dict) -> dict:
         if len(cw) > 1 and _bare(" ".join(cw)) in _bare(hook):
             assert any(_bare(c) in _bare(p) for p in ph) or any(_bare(p) in _bare(c) and len(_words(p)) > 1 for p in ph), f"cụm «{c}» bị tách"
     hl = [nfc(str(h)).strip().upper() for h in d.get("highlights") or [] if str(h).strip()]
-    hl = [h for h in hl if _bare(h) and f" {_bare(h)} " in f" {_bare(hook)} "][: int(S.get("max_highlights", 3))]
+    hl = [h for h in hl if _bare(h) and f" {_bare(h)} " in f" {_bare(hook)} "]
+    hl = [extend_modifiers(hook, h, T) for h in hl][: int(S.get("max_highlights", 2))]   # không tách phủ định/mức độ khỏi cụm
     assert hl, "highlights phải lấy nguyên văn từ câu móc"
-    share = sum(len(_words(h)) for h in hl) / max(1, len(_words(hook)))
-    if share > float(S.get("highlight_share_max", 0.45)):
-        hl = hl[:1]
-    acc = d.get("accent") if d.get("accent") in (T.get("card") or {}).get("accents", {"red": 1, "green": 1}) else "red"
     mas = d.get("mascot") if d.get("mascot") in S.get("mascots", []) else S.get("mascot_default", "nghi")
-    return {"phrases": ph, "highlights": hl, "accent": acc, "mascot": mas, "scene_en": str(d.get("scene_en") or "").strip(),
-            "people": [str(p) for p in d.get("people") or []][:2], "object_en": str(d.get("object_en") or "").strip(),
-            "object_vi": str(d.get("object_vi") or "").strip()}
+    return {"phrases": ph, "highlights": hl, "accent": "red", "mascot": mas, "mascot_reason": str(d.get("mascot_reason") or "").strip(),
+            "scene_en": str(d.get("scene_en") or "").strip(), "people": [str(p) for p in d.get("people") or []][:2]}
+
+
+def _mods(T: dict) -> set[str]:
+    return {nfc(w).upper() for w in (T.get("modifiers") or [])}
+
+
+def extend_modifiers(hook: str, h: str, T: dict) -> str:
+    """Cụm tô màu phải TRỌN NGHĨA: kéo theo từ phủ định / mức độ đứng ngay trước nó (vd. "KHÔNG" + "NHỊN NỮA")."""
+    ws, hb, mods = _words(hook), _words(h), _mods(T)
+    for i in range(len(ws) - len(hb) + 1):
+        if ws[i:i + len(hb)] == hb:
+            j = i
+            while j > 0 and ws[j - 1] in mods:
+                j -= 1
+            return " ".join(hook.split()[j:i + len(hb)])
+    return h
+
+
+def highlight_problems(hook: str, highlights: list[str], T: dict) -> list[str]:
+    """Code chặn: ngay trước cụm tô là từ phủ định/mức độ không được tô; quá số cụm cho phép."""
+    ws, mods, out = _words(hook), _mods(T), []
+    for h in highlights:
+        hb = _words(h)
+        for i in range(len(ws) - len(hb) + 1):
+            if ws[i:i + len(hb)] == hb and i > 0 and ws[i - 1] in mods:
+                out.append(f"cụm tô «{h}» tách khỏi «{ws[i - 1]}» đứng trước")
+    if len(highlights) > int((T.get("spec") or {}).get("max_highlights", 2)):
+        out.append(f"tô {len(highlights)} cụm (tối đa {(T.get('spec') or {}).get('max_highlights', 2)})")
+    return out
 
 
 def fallback_spec(hook: str, T: dict) -> dict:
     gw = sorted({nfc(g).upper() for g in T.get("genre_words") or []}, key=len, reverse=True)
     hl = [g for g in gw if f" {g} " in f" {_bare(hook)} "][:2] or [max(fallback_phrases(hook, T), key=len)]
-    return {"phrases": fallback_phrases(hook, T), "highlights": hl, "accent": "red", "mascot": (T.get("spec") or {}).get("mascot_default", "nghi"),
-            "scene_en": "", "people": [], "object_en": "", "object_vi": "", "source": "fallback"}
+    return {"phrases": fallback_phrases(hook, T), "highlights": [extend_modifiers(hook, h, T) for h in hl], "accent": "red",
+            "mascot": (T.get("spec") or {}).get("mascot_default", "nghi"), "mascot_reason": "mặc định (LLM lỗi)",
+            "scene_en": "", "people": [], "source": "fallback"}
 
 
 def card_spec(cfg: Config, st: Story, hook: str, T: dict, *, use_llm: bool = True) -> dict:
@@ -172,44 +223,55 @@ def _font(path, size: int):
 
 def _metrics(f) -> tuple[int, int]:
     """(đỉnh dấu cao nhất, đáy chữ hoa) so với gốc vẽ — chữ hoa tiếng Việt có dấu chồng (Ễ, Ỗ)."""
-    return f.getbbox("ỄỖẤ")[1], f.getbbox("HĐQ,")[3]
+    return f.getbbox("ỄỖẤ")[1], f.getbbox("HĐQ,ỊỤỌ")[3]
 
 
-def _partitions(widths: list[float], k: int, space: float) -> list[int] | None:
-    """Chia dãy cụm thành k dòng liên tiếp, cực tiểu dòng dài nhất (rồi lệch nhỏ nhất). Trả danh sách điểm cắt."""
+def _partitions(widths: list[float], k: int, space: float, wc: list[int] | None = None, min_words: int = 1) -> list[int] | None:
+    """Chia dãy cụm thành k dòng liên tiếp (mỗi dòng ≥ min_words chữ), cực tiểu dòng dài nhất rồi lệch nhỏ nhất. Trả điểm cắt / None."""
     n = len(widths)
     if k > n:
         return None
-    pre = [0.0]
-    for w in widths:
+    wc = wc or [1] * n
+    pre, cw = [0.0], [0]
+    for w, c in zip(widths, wc):
         pre.append(pre[-1] + w)
+        cw.append(cw[-1] + c)
 
     def lw(i, j):   # bề ngang dòng gồm cụm i..j-1
         return pre[j] - pre[i] + space * (j - i - 1)
     from functools import lru_cache
 
     @lru_cache(None)
-    def best(i, k):   # (max, -min, cuts)
+    def best(i, k):   # (max, -min, cuts) | None
         if k == 1:
+            if cw[n] - cw[i] < min_words:
+                return None
             w = lw(i, n)
             return (w, -w, ())
         res = None
         for j in range(i + 1, n - k + 2):
+            if cw[j] - cw[i] < min_words:
+                continue
+            sub = best(j, k - 1)
+            if sub is None:
+                continue
             w = lw(i, j)
-            m, nm, cuts = best(j, k - 1)
-            cand = (max(w, m), max(-w, nm), (j,) + cuts)
+            cand = (max(w, sub[0]), max(-w, sub[1]), (j,) + sub[2])
             if res is None or (cand[0], cand[1]) < (res[0], res[1]):
                 res = cand
         return res
-    return list(best(0, k)[2])
+    r = best(0, k)
+    return None if r is None else list(r[2])
 
 
 def fit_text(phrases: list[str], font_path, box_w: int, box_h: int, C: dict) -> dict:
-    """Cỡ chữ lớn nhất mà câu móc vừa khối với 3–6 dòng ngắt ở ranh giới cụm; cùng cỡ thì chọn cách ngắt đều nhất."""
-    lo, hi = (C.get("lines") or [3, 6])
-    units = list(phrases)
-    for attempt in range(2):
-        for size in range(int(C.get("size_max", 150)), int(C.get("size_min", 60)) - 1, -2):
+    """Cỡ chữ lớn nhất mà câu móc vừa khối (số dòng trong khoảng benchmark), chỉ ngắt ở ranh giới cụm, KHÔNG dòng một chữ;
+    cùng cỡ thì chọn cách ngắt đều nhất. Không được thì nới dần: ngắt giữa cụm → cho phép dòng một chữ (câu móc quá ngắn)."""
+    lo, hi = (C.get("lines") or [3, 5])
+    words = " ".join(phrases).split()
+    for units, min_words in ((list(phrases), 2), (words, 2), (list(phrases), 1), (words, 1)):
+        wc = [len(u.split()) for u in units]
+        for size in range(int(C.get("size_max", 260)), int(C.get("size_min", 60)) - 1, -2):
             f = _font(font_path, size)
             top, bot = _metrics(f)
             lh = bot - top
@@ -220,7 +282,7 @@ def fit_text(phrases: list[str], font_path, box_w: int, box_h: int, C: dict) -> 
             for k in range(min(lo, len(units)), min(hi, len(units)) + 1):
                 if k * lh + (k - 1) * gap > box_h:
                     break
-                cuts = _partitions(ws, k, sp)
+                cuts = _partitions(ws, k, sp, wc, min_words)
                 if cuts is None:
                     continue
                 idx = [0] + cuts + [len(units)]
@@ -232,10 +294,10 @@ def fit_text(phrases: list[str], font_path, box_w: int, box_h: int, C: dict) -> 
                 score = (imb > float(C.get("balance_tol", 0.30)), imb)
                 if best is None or score < best[0]:
                     best = (score, {"size": size, "lines": lines, "widths": [round(x) for x in lw], "line_h": lh, "gap": gap,
-                                    "top": top, "imbalance": round(imb, 3)})
+                                    "top": top, "imbalance": round(imb, 3), "split_inside_phrase": units is words,
+                                    "single_word_lines_allowed": min_words == 1})
             if best:
                 return best[1]
-        units = " ".join(phrases).split()   # cụm quá dài → cho phép ngắt giữa cụm
     raise TitiError(f"Câu móc quá dài, không vừa khối chữ ở cỡ {C.get('size_min')} px: {' '.join(phrases)}")
 
 
@@ -303,21 +365,6 @@ def panel_mascot(png: Path, w: int, h: int, colors: list[str]):
     m = m.resize((round(m.width * s), round(m.height * s)), Image.LANCZOS)
     bg.alpha_composite(m, (hid + (w - hid - m.width) // 2, h - m.height))
     return bg.convert("RGB")
-
-
-def panel_object(obj_png: Path, w: int, h: int, kraft: str, seed: int):
-    """Đồ vật (sinh trên nền giấy trắng) đặt lên giấy kraft bằng hòa trộn nhân (nền trắng biến mất)."""
-    import numpy as np
-    from PIL import Image
-    bg = paper(w, h, kraft, None, 0, seed)
-    o = Image.open(obj_png).convert("RGB")
-    s = min(w * 0.92 / o.width, h * 0.80 / o.height)
-    o = o.resize((round(o.width * s), round(o.height * s)), Image.LANCZOS)
-    x, y = (w - o.width) // 2 + int(w * 0.03), int((h - o.height) * 0.55)
-    a = np.asarray(bg, np.float32)
-    region = a[y:y + o.height, x:x + o.width]
-    a[y:y + o.height, x:x + o.width] = region * (np.asarray(o, np.float32) / 255.0)
-    return Image.fromarray(a.clip(0, 255).astype("uint8"))
 
 
 def _logo(C: dict, d: int):
@@ -389,16 +436,19 @@ def compose(panel, hook: str, spec: dict, label: str, C: dict, out: Path, seed: 
     logo = _logo(C, ph + 14)
     group_w = pw + ((logo.width + 12) if logo else 0)
     text_right = x0 - amp - M
+    gap = int(C.get("block_gap", 18))
+    lh_pill = max(ph, logo.height if logo else 0)
+    # khối chữ: sát dưới FULL, tự tăng cỡ tới giới hạn khối; nhãn viên thuốc nằm ngay dưới khối chữ
+    box = (M, badge_bottom + gap, text_right, H - M - lh_pill - gap)
+    lay = fit_text(spec["phrases"], C["font"], box[2] - box[0], box[3] - box[1], C)
+    total_h = len(lay["lines"]) * lay["line_h"] + (len(lay["lines"]) - 1) * lay["gap"]
+    py = box[1] + total_h + gap + (lh_pill - ph) // 2
     gx = M + ((text_right - M) - group_w) // 2
-    py = H - M - ph
     if logo:
         canvas.paste(logo, (gx, py + (ph - logo.height) // 2), logo)
         gx += logo.width + 12
     d.rounded_rectangle((gx, py, gx + pw, py + ph), radius=ph // 2, fill=_hex(P.get("fill", "#141B34")))
     d.text((gx + 22, py + 10 - pt), label, font=pf, fill=_hex(P.get("ink", "#FFFFFF")))
-    # khối chữ
-    box = (M, badge_bottom + 14, text_right, py - 18)
-    lay = fit_text(spec["phrases"], C["font"], box[2] - box[0], box[3] - box[1], C)
     f = _font(C["font"], lay["size"])
     ink = _hex(C.get("ink", "#141B34"))
     acc = _hex((C.get("accents") or {}).get(spec.get("accent", "red"), "#D7192A"))
@@ -411,8 +461,7 @@ def compose(panel, hook: str, spec: dict, label: str, C: dict, out: Path, seed: 
             if bare[i:i + len(hb)] == hb:
                 for j in range(i, i + len(hb)):
                     hot[j] = True
-    total_h = len(lay["lines"]) * lay["line_h"] + (len(lay["lines"]) - 1) * lay["gap"]
-    y = box[1] + (box[3] - box[1] - total_h) // 2
+    y = box[1]
     sp = f.getlength(" ")
     k = 0
     rects = []
@@ -426,7 +475,8 @@ def compose(panel, hook: str, spec: dict, label: str, C: dict, out: Path, seed: 
         y += lay["line_h"] + lay["gap"]
     canvas.save(out)
     return {"text_box": box, "rows": rects, "image_x": x0 - amp, "size": lay["size"], "lines": lay["lines"], "imbalance": lay["imbalance"],
-            "highlights": spec.get("highlights"), "accent": spec.get("accent")}
+            "highlights": spec.get("highlights"), "accent": spec.get("accent"), "badge": B.get("text", "FULL"), "pill": label,
+            "badge_bottom": badge_bottom, "text_top": box[1]}
 
 
 # ----------------------------------------------------------------------------------------------------------------------
@@ -477,10 +527,6 @@ def scene_prompt(b: dict, spec: dict, T: dict) -> str:
             people.append(", ".join(x for x in (age_hint(c).split(",")[0], look) if x))
     who = "; ".join(f"({p})" for p in people) or "Vietnamese characters"
     return (T.get("art") or {}).get("scene", "{scene}. {people}.").format(scene=_strip(scrub_en(spec["scene_en"]), T).rstrip("."), people=who)
-
-
-def object_prompt(spec: dict, T: dict) -> str:
-    return (T.get("art") or {}).get("object", "{object}").format(object=_strip(scrub_en(spec["object_en"]), T).rstrip("."))
 
 
 def thumb_prompt(cfg: Config, b: dict, scene_text: str, seed: int, side: str = "left") -> str:
@@ -549,46 +595,69 @@ PANEL_PROMPT = ('Ảnh minh họa này có chữ, ký tự, con số, chữ ký 
                 'Trả JSON: {"text": true|false, "what": "mô tả ngắn"}')
 
 
-def check(cfg: Config, png: Path, hook: str, meta: dict, T: dict, *, panel: Path | None = None, use_llm: bool = True) -> dict:
+RED_PROMPT = """Câu móc của một truyện audio: «{hook}».
+Trên thumbnail chỉ các cụm sau được tô ĐỎ: {red}. Người lướt điện thoại thường chỉ kịp đọc chữ đỏ.
+Ghép riêng các cụm đỏ theo thứ tự thành một câu: «{joined}». Câu đó có cùng nghĩa (hoặc đúng một phần nghĩa) với câu móc không,
+hay bị NGƯỢC nghĩa / VÔ NGHĨA / gây hiểu sai? Trả JSON: {{"ok": true|false, "why": "một câu"}}"""
+
+
+def red_only(cfg: Config, hook: str, highlights: list[str], K: dict) -> dict:
+    """Phép thử "chỉ đọc chữ đỏ" — model chấm riêng (không phải lượt đã chọn cụm)."""
+    from .adapt.common import _complete
+    from .llm import extract_json
+    order = sorted(highlights, key=lambda h: _bare(hook).find(_bare(h)))
+    txt = _complete(cfg, RED_PROMPT.format(hook=hook, red=" · ".join(order), joined=" ".join(order)), "", K.get("judge_model", "sonnet"))
+    return extract_json(txt) or {}
+
+
+def check(cfg: Config, png: Path, hook: str, meta: dict, T: dict, *, title_hook: str | None = None, panel: Path | None = None,
+          use_llm: bool = True) -> dict:
+    """Mọi phép kiểm của một thumbnail → {tests: {tên: {ok, ...}}, errors, warnings, pass}."""
     C = T.get("card") or {}
     K = T.get("check") or {}
-    res = {"warnings": [], "errors": [], "read": {}}
+    res = {"warnings": [], "errors": [], "read": {}, "tests": {}}
+
+    def test(name: str, ok: bool, msg: str = "", **kw):
+        res["tests"][name] = {"ok": bool(ok), **({"msg": msg} if msg and not ok else {}), **kw}
+        if not ok:
+            res["errors"].append(f"{name}: {msg}")
     miss = font_missing(_wf(C["font"]), hook)
-    if miss:
-        res["errors"].append(f"font chữ thiếu glyph: {''.join(miss)}")
-    if any(r[2] > meta["image_x"] for r in meta["rows"]):
-        res["errors"].append("chữ đè lên hình")
+    test("font_glyph", not miss, f"thiếu glyph {''.join(miss)}")
+    test("chu_khong_de_hinh", all(r[2] <= meta["image_x"] for r in meta["rows"]), "chữ đè lên hình")
+    test("full_va_nhan", bool(meta.get("badge")) and bool(meta.get("pill")), "thiếu huy hiệu FULL hoặc nhãn kênh",
+         badge=meta.get("badge"), pill=meta.get("pill"))
+    test("trung_tieu_de", title_hook is None or hook == title_hook, f"câu móc thumbnail «{hook}» khác tiêu đề «{title_hook}»")
+    hp = highlight_problems(hook, meta.get("highlights") or [], T)
+    test("to_mau_cum_tron_nghia", not hp, "; ".join(hp), highlights=meta.get("highlights"))
+    lines = meta.get("lines") or []
+    one = [x for x in lines if len(x.split()) < 2]
+    test("khong_dong_mot_chu", not one or len(hook.split()) < 2 * max(1, len(lines)), f"dòng một chữ: {one}", lines=lines)
     pv = previews(png, T)
     if use_llm:
         from .llm import see
         for p in pv:
+            sz = p.stem.split("_")[-1]
             try:
                 txt = see(cfg, READ_PROMPT, [p], model=K.get("model", "sonnet"))
                 r = round(read_ratio(hook, txt), 3)
-                res["read"][p.stem.split("_")[-1]] = {"text": txt.strip(), "ratio": r}
-                if r < float(K.get("read_min", 0.8)):
-                    res["errors"].append(f"{p.stem.split('_')[-1]}: chỉ đọc đúng {r:.0%} câu móc")
+                res["read"][sz] = {"text": txt.strip(), "ratio": r}
+                test(f"doc_{sz}", r >= float(K.get("read_min", 1.0)), f"chỉ đọc đúng {r:.0%} câu móc", ratio=r, text=txt.strip())
             except TitiError as e:
-                res["warnings"].append(f"không kiểm đọc được: {str(e)[:100]}")
+                res["warnings"].append(f"không kiểm đọc được {sz}: {str(e)[:100]}")
+        try:
+            j = red_only(cfg, hook, meta.get("highlights") or [], K)
+            test("chi_doc_chu_do", bool(j.get("ok")), str(j.get("why") or ""), why=j.get("why"))
+        except Exception as e:  # noqa: BLE001
+            res["warnings"].append(f"không chấm được phép thử chữ đỏ: {str(e)[:100]}")
         if panel is not None and panel.exists():
             try:
                 from .llm import extract_json
                 j = extract_json(see(cfg, PANEL_PROMPT, [panel], model=K.get("model", "sonnet"))) or {}
-                res["panel_text"] = j
-                if j.get("text"):
-                    res["errors"].append(f"hình sinh có chữ: {j.get('what', '')}")
+                test("hinh_khong_chu", not j.get("text"), f"hình sinh có chữ: {j.get('what', '')}")
             except Exception as e:  # noqa: BLE001
                 res["warnings"].append(f"không soi được chữ trong hình: {str(e)[:100]}")
     res["pass"] = not res["errors"]
     return res
-
-
-def shorten(hook: str) -> str | None:
-    """Co câu móc: bỏ vế sau dấu phẩy/gạch cuối (còn ≥ 3 chữ)."""
-    parts = re.split(r"\s*[,–—-]\s+", hook)
-    if len(parts) > 1 and len(parts[0].split()) >= 3:
-        return parts[0].strip(" ,")
-    return None
 
 
 # ----------------------------------------------------------------------------------------------------------------------
@@ -599,16 +668,17 @@ def label_text(st: Story, C: dict) -> str:
     return P.get("practice_text", "Ti Ti Audio · Bài tập") if st.practice else P.get("text", "Ti Ti Audio · Số {n}").format(n=st.index)
 
 
-def make(cfg: Config, st: Story, *, use_comfy: bool = True, use_llm: bool = True, only: str = "ABC") -> list:
+def make(cfg: Config, st: Story, *, use_comfy: bool = True, use_llm: bool = True, only: str = "AB") -> list:
+    """Sau seo.plan (câu móc đã đóng băng): A linh vật (mặc định) + B minh họa. Không tự đổi câu móc; kiểm trượt → lỗi để sửa."""
     st.require("thumb")
     from PIL import Image
     T = settings(cfg)
     C = T["card"]
     from .seo import frozen
-    title = frozen(st).get("title") or st.state.get("title", "")
+    title = frozen(st).get("title") or ""
     hook = hook_of(title)
     if not hook:
-        raise TitiError("Chưa có tiêu đề đóng băng (chạy seo.plan trước)")
+        raise TitiError("Chưa có tiêu đề đóng băng (chạy titi hook rồi titi seo trước)")
     for f in (C["font"], C["ui_font"]):
         miss = font_missing(_wf(f), hook + " FULL " + label_text(st, C))
         if miss:
@@ -618,14 +688,15 @@ def make(cfg: Config, st: Story, *, use_comfy: bool = True, use_llm: bool = True
     up.mkdir(exist_ok=True)
     b = st.bible() if st.p("bible.json").exists() else {}
     alive = False
-    if use_comfy and ("B" in only or "C" in only):
+    if use_comfy and "B" in only:
         from .comfy import comfy_alive
         alive = comfy_alive(cfg)
         if not alive:
-            log("  ⚠ ComfyUI không chạy — bỏ phương án B/C (chạy start_comfy.bat rồi `titi thumb` lại)")
+            log("  ⚠ ComfyUI không chạy — bỏ phương án B (chạy start_comfy.bat rồi titi thumb lại)")
     G = T["gen"]
+    x_img = int(1280 * float(C.get("paper_frac", 0.6))) - int(C.get("tear_amp", 14)) - 30
     out, report = [], []
-    for k, v in enumerate("ABC", 1):
+    for k, v in enumerate("AB", 1):
         if v not in only:
             continue
         seed = int(sha1(st.id, "thumb", v)[:8], 16) % 2**31
@@ -635,53 +706,42 @@ def make(cfg: Config, st: Story, *, use_comfy: bool = True, use_llm: bool = True
             if not m.exists():
                 log(f"  ⚠ chưa có linh vật {m.name} (chạy python -m titi.brand.mascot) — bỏ phương án A")
                 continue
-            panel = panel_mascot(m, 1280 - (int(1280 * float(C.get('paper_frac', 0.6))) - int(C.get('tear_amp', 14)) - 30), 720, (C.get("mascot_bg") or {}).get(spec["accent"], ["#FBD9D3", "#F4A9A0"]))
+            panel = panel_mascot(m, 1280 - x_img, 720, C.get("mascot_bg") or ["#FBD9D3", "#F4A9A0"])
             model = f"mascot:{spec['mascot']}"
         else:
-            if not alive or not spec.get("scene_en" if v == "B" else "object_en"):
+            if not alive or not spec.get("scene_en"):
                 if alive:
-                    log(f"  ⚠ phương án {v}: thiếu mô tả hình (LLM lỗi) — bỏ")
+                    log("  ⚠ phương án B: thiếu mô tả cảnh (LLM lỗi) — bỏ")
                 continue
-            prompt = scene_prompt(b, spec, T) if v == "B" else object_prompt(spec, T)
-            size = tuple(G.get("scene_size" if v == "B" else "object_size") or (768, 768))
+            prompt = scene_prompt(b, spec, T)
+            size = tuple(G.get("scene_size") or (768, 960))
             panel_src = up / f"thumb_{v}_{sha1(prompt, seed, size)[:10]}.png"
             if not panel_src.exists():
                 t0 = time.time()
                 try:
                     model = generate(cfg, prompt, panel_src, seed, size)
                 except TitiError as e:
-                    log(f"  ⚠ phương án {v}: {e}")
+                    log(f"  ⚠ phương án B: {e}")
                     continue
                 secs = time.time() - t0
             else:
                 model = "cache"
-            src = Image.open(panel_src).convert("RGB")
-            panel = src if v == "B" else panel_object(panel_src, 600, 720, C.get("kraft", "#E3CDA4"), seed)
+            panel = Image.open(panel_src).convert("RGB")
         png = up / f"thumbnail_{k}.png"
-        used = hook
-        sp = spec
-        meta = compose(panel, used, sp, label_text(st, C), C, png, seed)
-        chk = check(cfg, png, used, meta, T, panel=panel_src, use_llm=use_llm)
-        if not chk["pass"] and any("đọc đúng" in e for e in chk["errors"]) and shorten(hook):
-            used = shorten(hook)
-            sp = {**spec, "phrases": [p for p in spec["phrases"] if f" {_bare(p)} " in f" {_bare(used)} "] or used.split(),
-                  "highlights": [h for h in spec["highlights"] if _bare(h) in _bare(used)] or spec["highlights"][:1]}
-            if " ".join(sp["phrases"]).split() != used.split():
-                sp["phrases"] = fallback_phrases(used, T)
-            log(f"  thumbnail_{k}: đọc chưa đủ ({'; '.join(chk['errors'])}) — co câu móc: {used}")
-            meta = compose(panel, used, sp, label_text(st, C), C, png, seed)
-            chk = {**check(cfg, png, used, meta, T, panel=panel_src, use_llm=use_llm), "first_try": chk}
-            chk["warnings"].append("câu móc trên thumbnail đã co, khác tiêu đề")
+        meta = compose(panel, hook, spec, label_text(st, C), C, png, seed)
+        chk = check(cfg, png, hook, meta, T, title_hook=hook_of(title), panel=panel_src, use_llm=use_llm)
         for w in chk["errors"] + chk["warnings"]:
             log(f"  ⚠ thumbnail_{k} ({VARIANTS[v]}): {w}")
         out.append(png)
-        report.append({"file": png.name, "variant": v, "kind": VARIANTS[v], "hook": used, "title_hook": hook, "model": model,
-                       "gen_s": round(secs, 1), "prompt": prompt, "panel": panel_src.name if panel_src else model,
-                       "object_vi": spec.get("object_vi") if v == "C" else None, "layout": meta, "check": chk})
-        log(f"  ✔ {png.name} ({VARIANTS[v]}, {meta['size']} px, {len(meta['lines'])} dòng)"
+        report.append({"file": png.name, "variant": v, "kind": VARIANTS[v], "hook": hook, "model": model, "gen_s": round(secs, 1),
+                       "prompt": prompt, "panel": panel_src.name if panel_src else model,
+                       "mascot_reason": spec.get("mascot_reason") if v == "A" else None, "layout": meta, "check": chk})
+        log(f"  {'✔' if chk['pass'] else '✘'} {png.name} ({VARIANTS[v]}, {meta['size']} px, {len(meta['lines'])} dòng)"
             + "".join(f" · đọc {s} {r['ratio']:.0%}" for s, r in chk["read"].items()))
-    keep = [r for r in read_json(up / "thumbnails.json", default=[]) or [] if r.get("variant") and r["variant"] not in only]
-    report = sorted(keep + report, key=lambda r: r["file"])   # --only: giữ kết quả các phương án không dựng lại
+    keep = [r for r in read_json(up / "thumbnails.json", default=[]) or [] if r.get("variant") in set("AB") - set(only)]
+    report = sorted(keep + report, key=lambda r: r["file"])   # --only: giữ kết quả phương án không dựng lại
     write_json(up / "thumbnails.json", report)
+    for f in up.glob("thumbnail_3*.png"):   # phương án C (đồ vật) đã bỏ
+        f.unlink()
     st.mark("thumb", count=len(report))
     return out

@@ -43,14 +43,26 @@ class Phrases(unittest.TestCase):
 
     def test_validate_spec(self):
         hook = "MẸ CHỒNG ĐUỔI TÔI GIỮA ĐÊM"
-        ok = {"phrases": ["MẸ CHỒNG", "ĐUỔI TÔI", "GIỮA ĐÊM"], "highlights": ["MẸ CHỒNG", "KHÔNG CÓ"], "accent": "red", "mascot": "gian"}
+        ok = {"phrases": ["MẸ CHỒNG", "ĐUỔI TÔI", "GIỮA ĐÊM"], "highlights": ["MẸ CHỒNG", "KHÔNG CÓ"], "mascot": "gian"}
         s = TH.validate_spec(ok, hook, T)
         self.assertEqual(s["highlights"], ["MẸ CHỒNG"])            # từ khóa không có trong câu móc → bỏ
+        self.assertEqual(s["accent"], "red")
         with self.assertRaises(AssertionError):                   # ghép lại sai câu móc
             TH.validate_spec({**ok, "phrases": ["MẸ CHỒNG", "ĐUỔI TÔI"]}, hook, T)
         with self.assertRaises(AssertionError):                   # cắt đôi "MẸ CHỒNG"
             TH.validate_spec({**ok, "phrases": ["MẸ", "CHỒNG ĐUỔI TÔI", "GIỮA ĐÊM"]}, hook, T)
-        self.assertEqual(TH.validate_spec({**ok, "mascot": "lạ", "accent": "tím"}, hook, T)["mascot"], T["spec"]["mascot_default"])
+        self.assertEqual(TH.validate_spec({**ok, "mascot": "lạ"}, hook, T)["mascot"], T["spec"]["mascot_default"])
+        three = {**ok, "highlights": ["MẸ CHỒNG", "ĐUỔI TÔI", "GIỮA ĐÊM"]}
+        self.assertEqual(len(TH.validate_spec(three, hook, T)["highlights"]), T["spec"]["max_highlights"])
+
+    def test_negation_stays_with_phrase(self):
+        hook = "SỐNG LẠI LẦN HAI, TÔI KHÔNG NHỊN NỮA ĐÂU"
+        self.assertEqual(TH.extend_modifiers(hook, "NHỊN NỮA", T), "KHÔNG NHỊN NỮA")
+        self.assertTrue(TH.highlight_problems(hook, ["NHỊN NỮA"], T))          # phủ định đứng trước không được tô → chặn
+        self.assertEqual(TH.highlight_problems(hook, ["KHÔNG NHỊN NỮA"], T), [])
+        s = TH.validate_spec({"phrases": ["SỐNG LẠI", "LẦN HAI,", "TÔI", "KHÔNG NHỊN NỮA", "ĐÂU"],
+                              "highlights": ["SỐNG LẠI", "NHỊN NỮA"]}, hook, T)
+        self.assertEqual(s["highlights"], ["SỐNG LẠI", "KHÔNG NHỊN NỮA"])
 
     def test_fit_breaks_only_between_phrases(self):
         ph = ["MẸ CHỒNG", "THIÊN VỊ", "EM DÂU,", "TÔI LIỀN", "CHO", "GIÚP VIỆC", "NGHỈ"]
@@ -81,6 +93,8 @@ class Compose(unittest.TestCase):
                 r = TH.check(C.load(), out, hook, meta, T, use_llm=False)
             see.assert_not_called()
             self.assertTrue(r["pass"], r)
+            self.assertEqual(meta["badge"], "FULL")
+            self.assertTrue(r["tests"]["full_va_nhan"]["ok"])
             self.assertTrue((Path(d) / "t_168x94.png").exists())
 
     def test_check_flags_unreadable(self):
@@ -89,14 +103,16 @@ class Compose(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             out = Path(d) / "t.png"
             meta = TH.compose(Image.new("RGB", (600, 720), (200, 200, 200)), hook, spec, "Ti Ti Audio · Số 1", CARD, out)
-            with mock.patch("titi.llm.see", side_effect=["MẸ CHỒNG ĐUỔI TÔI GIỮA ĐÊM", "MẸ CHỒNG"]):
-                r = TH.check(C.load(), out, hook, meta, T)
+            with mock.patch("titi.llm.see", side_effect=["MẸ CHỒNG ĐUỔI TÔI GIỮA ĐÊM", "MẸ CHỒNG"]),                     mock.patch("titi.thumb.red_only", return_value={"ok": True, "why": ""}):
+                r = TH.check(C.load(), out, hook, meta, T, title_hook=hook)
             self.assertFalse(r["pass"])
-            self.assertTrue(any("168x94" in e for e in r["errors"]))
+            self.assertFalse(r["tests"]["doc_168x94"]["ok"])
+            self.assertTrue(r["tests"]["doc_320x180"]["ok"])
 
-    def test_shorten(self):
-        self.assertEqual(TH.shorten("SỐNG LẠI ĐÊM TIỆC ĐÒI VÒNG VÀNG, PHẢN ĐÒN SẾP"), "SỐNG LẠI ĐÊM TIỆC ĐÒI VÒNG VÀNG")
-        self.assertIsNone(TH.shorten("MẸ CHỒNG ĐUỔI TÔI"))
+    def test_no_single_word_line(self):
+        ph = ["SỐNG LẠI", "LẦN HAI,", "TÔI", "KHÔNG NHỊN NỮA", "ĐÂU"]
+        lay = TH.fit_text(ph, CARD["font"], 640, 460, CARD)
+        self.assertTrue(all(len(x.split()) >= 2 for x in lay["lines"]), lay["lines"])
 
 
 class Spec(unittest.TestCase):

@@ -1,0 +1,539 @@
+{
+  "source": "data/style/benchmark.json",
+  "method": "claude -p đọc ảnh thumbnail (sonnet), tọa độ % khung",
+  "rows": [
+    {
+      "id": "sb6XiWo86N0",
+      "channel": "Mochiu Audio",
+      "genre": "thien_kim_that_gia",
+      "text_side": "right",
+      "text_box": [
+        43.5,
+        27,
+        88,
+        97
+      ],
+      "lines": 3,
+      "cap_height_pct": 16,
+      "highlight_count": 2,
+      "highlight_words_pct": 62.5,
+      "has_full_badge": false,
+      "has_channel_label": true,
+      "image_kind": "photo_person",
+      "image_box": [
+        2,
+        9,
+        32,
+        97
+      ]
+    },
+    {
+      "id": "dVDDFrZsQzw",
+      "channel": "Vả Mặt Audio",
+      "genre": "thien_kim_that_gia",
+      "text_side": "right",
+      "text_box": [
+        43.8,
+        10,
+        98.0,
+        92.5
+      ],
+      "lines": 6,
+      "cap_height_pct": 7.0,
+      "highlight_count": 3,
+      "highlight_words_pct": 52.9,
+      "has_full_badge": false,
+      "has_channel_label": true,
+      "image_kind": "photo_person",
+      "image_box": [
+        0,
+        0,
+        41,
+        100
+      ]
+    },
+    {
+      "id": "EERPw0xbv2s",
+      "channel": "Vả Mặt Audio",
+      "genre": "thien_kim_that_gia",
+      "text_side": "right",
+      "text_box": [
+        37.5,
+        9.5,
+        98.5,
+        87.5
+      ],
+      "lines": 5,
+      "cap_height_pct": 7.5,
+      "highlight_count": 2,
+      "highlight_words_pct": 40,
+      "has_full_badge": true,
+      "has_channel_label": true,
+      "image_kind": "photo_person",
+      "image_box": [
+        0,
+        0,
+        36.5,
+        100
+      ]
+    },
+    {
+      "id": "li1_8rq-CkQ",
+      "channel": "Kẹo Bông Gòn Audio",
+      "genre": "thien_kim_that_gia",
+      "text_side": "right",
+      "text_box": [
+        39.5,
+        18,
+        99,
+        98
+      ],
+      "lines": 6,
+      "cap_height_pct": 7,
+      "highlight_count": 3,
+      "highlight_words_pct": 50,
+      "has_full_badge": true,
+      "has_channel_label": true,
+      "image_kind": "cartoon",
+      "image_box": [
+        0,
+        11,
+        38,
+        86
+      ]
+    },
+    {
+      "id": "s8kvFbrpnOg",
+      "channel": "Túi Mù Audio",
+      "genre": "trong_sinh",
+      "text_side": "right",
+      "text_box": [
+        56.6,
+        39.5,
+        94.5,
+        60.5
+      ],
+      "lines": 3,
+      "cap_height_pct": 4.2,
+      "highlight_count": 2,
+      "highlight_words_pct": 60,
+      "has_full_badge": true,
+      "has_channel_label": true,
+      "image_kind": "photo_person",
+      "image_box": [
+        6.4,
+        18,
+        49.2,
+        93.8
+      ]
+    },
+    {
+      "id": "jp7Xf6MrvDM",
+      "channel": "Mochiu Audio",
+      "genre": "trong_sinh",
+      "text_side": "right",
+      "text_box": [
+        43.4,
+        28.0,
+        90.6,
+        98.5
+      ],
+      "lines": 3,
+      "cap_height_pct": 16.0,
+      "highlight_count": 2,
+      "highlight_words_pct": 66.7,
+      "has_full_badge": false,
+      "has_channel_label": true,
+      "image_kind": "photo_person",
+      "image_box": [
+        1.0,
+        9.0,
+        32.0,
+        99.0
+      ]
+    },
+    {
+      "id": "GdPNzpXOe10",
+      "channel": "Túi Mù Audio",
+      "genre": "trong_sinh",
+      "text_side": "right",
+      "text_box": [
+        55.9,
+        33.0,
+        94.9,
+        67.5
+      ],
+      "lines": 4,
+      "cap_height_pct": 5.6,
+      "highlight_count": 2,
+      "highlight_words_pct": 38.5,
+      "has_full_badge": true,
+      "has_channel_label": true,
+      "image_kind": "photo_person",
+      "image_box": [
+        6.4,
+        18.1,
+        49.4,
+        93.8
+      ]
+    },
+    {
+      "id": "ZvcqCvY7yaA",
+      "channel": "Bít Tết Audio",
+      "genre": "trong_sinh",
+      "text_side": "right",
+      "text_box": [
+        49,
+        20,
+        86,
+        79
+      ],
+      "lines": 4,
+      "cap_height_pct": 7.5,
+      "highlight_count": 2,
+      "highlight_words_pct": 36.4,
+      "has_full_badge": true,
+      "has_channel_label": true,
+      "image_kind": "illustration",
+      "image_box": [
+        0,
+        0,
+        42,
+        100
+      ]
+    },
+    {
+      "id": "CrnpEV-lkFg",
+      "channel": "Quýt mỏ giãn audio",
+      "genre": "me_chong_nang_dau",
+      "text_side": "right",
+      "text_box": [
+        41,
+        31,
+        97,
+        96
+      ],
+      "lines": 4,
+      "cap_height_pct": 10,
+      "highlight_count": 1,
+      "highlight_words_pct": 44,
+      "has_full_badge": true,
+      "has_channel_label": true,
+      "image_kind": "photo_person",
+      "image_box": [
+        0,
+        0,
+        40,
+        100
+      ]
+    },
+    {
+      "id": "CGwwtN6F-CY",
+      "channel": "Trạm Audio",
+      "genre": "me_chong_nang_dau",
+      "text_side": "left",
+      "text_box": [
+        6,
+        38,
+        49,
+        72
+      ],
+      "lines": 4,
+      "cap_height_pct": 6.5,
+      "highlight_count": 0,
+      "highlight_words_pct": 0,
+      "has_full_badge": false,
+      "has_channel_label": true,
+      "image_kind": "object",
+      "image_box": [
+        53,
+        0,
+        100,
+        100
+      ]
+    },
+    {
+      "id": "jdbfQaWJjIw",
+      "channel": "Túi Mù Audio",
+      "genre": "me_chong_nang_dau",
+      "text_side": "right",
+      "text_box": [
+        56.5,
+        31.5,
+        91,
+        66.5
+      ],
+      "lines": 4,
+      "cap_height_pct": 5.0,
+      "highlight_count": 1,
+      "highlight_words_pct": 30.8,
+      "has_full_badge": true,
+      "has_channel_label": true,
+      "image_kind": "photo_person",
+      "image_box": [
+        6.4,
+        18,
+        49.2,
+        93.8
+      ]
+    },
+    {
+      "id": "1SJrdotqnoA",
+      "channel": "Góc Truyện Quê",
+      "genre": "me_chong_nang_dau",
+      "text_side": "right",
+      "text_box": [
+        41.2,
+        12.2,
+        97.8,
+        81.3
+      ],
+      "lines": 2,
+      "cap_height_pct": 31,
+      "highlight_count": 1,
+      "highlight_words_pct": 50,
+      "has_full_badge": false,
+      "has_channel_label": true,
+      "image_kind": "photo_person",
+      "image_box": [
+        0,
+        0,
+        41.5,
+        100
+      ]
+    },
+    {
+      "id": "Oo4kFsWdCvU",
+      "channel": "Hải Ly Audio",
+      "genre": "cong_so_bao_thu",
+      "text_side": "left",
+      "text_box": [
+        4,
+        21,
+        58,
+        91
+      ],
+      "lines": 4,
+      "cap_height_pct": 13,
+      "highlight_count": 2,
+      "highlight_words_pct": 40,
+      "has_full_badge": false,
+      "has_channel_label": true,
+      "image_kind": "photo_person",
+      "image_box": [
+        57,
+        7,
+        97,
+        95
+      ]
+    },
+    {
+      "id": "kyC-7_Vkzn0",
+      "channel": "Điềm Điềm Audio",
+      "genre": "cong_so_bao_thu",
+      "text_side": "right",
+      "text_box": [
+        46,
+        23,
+        97,
+        83
+      ],
+      "lines": 3,
+      "cap_height_pct": 14,
+      "highlight_count": 1,
+      "highlight_words_pct": 33.3,
+      "has_full_badge": false,
+      "has_channel_label": true,
+      "image_kind": "photo_person",
+      "image_box": [
+        2,
+        11,
+        43,
+        94
+      ]
+    },
+    {
+      "id": "Q7Ypi22w1I8",
+      "channel": "Tuyết Lộc Audio",
+      "genre": "cong_so_bao_thu",
+      "text_side": "left",
+      "text_box": [
+        6,
+        28,
+        52,
+        83
+      ],
+      "lines": 5,
+      "cap_height_pct": 7.5,
+      "highlight_count": 0,
+      "highlight_words_pct": 0,
+      "has_full_badge": true,
+      "has_channel_label": true,
+      "image_kind": "photo_person",
+      "image_box": [
+        53,
+        0,
+        100,
+        100
+      ]
+    },
+    {
+      "id": "R9d57BVg0MQ",
+      "channel": "Tuyết Lộc Audio",
+      "genre": "cong_so_bao_thu",
+      "text_side": "left",
+      "text_box": [
+        6.3,
+        27,
+        53.1,
+        86
+      ],
+      "lines": 5,
+      "cap_height_pct": 7,
+      "highlight_count": 0,
+      "highlight_words_pct": 0,
+      "has_full_badge": true,
+      "has_channel_label": true,
+      "image_kind": "photo_person",
+      "image_box": [
+        54,
+        0,
+        100,
+        100
+      ]
+    },
+    {
+      "id": "ttff7s22Ksg",
+      "channel": "Thạch Anh Tím Audio",
+      "genre": "hao_mon",
+      "text_side": "center",
+      "text_box": [
+        27,
+        37,
+        74,
+        97
+      ],
+      "lines": 3,
+      "cap_height_pct": 12,
+      "highlight_count": 2,
+      "highlight_words_pct": 44,
+      "has_full_badge": true,
+      "has_channel_label": true,
+      "image_kind": "photo_person",
+      "image_box": [
+        0,
+        0,
+        100,
+        100
+      ]
+    },
+    {
+      "id": "CxTfPhJDj_A",
+      "channel": "KHOAI TÂY AUDIO",
+      "genre": "hao_mon",
+      "text_side": "right",
+      "text_box": [
+        52,
+        31,
+        94,
+        80
+      ],
+      "lines": 4,
+      "cap_height_pct": 9,
+      "highlight_count": 2,
+      "highlight_words_pct": 40,
+      "has_full_badge": false,
+      "has_channel_label": true,
+      "image_kind": "photo_person",
+      "image_box": [
+        0,
+        13,
+        47,
+        88
+      ]
+    },
+    {
+      "id": "rH_aE5jB7Fg",
+      "channel": "Chuyện XÓM BẾN ",
+      "genre": "hao_mon",
+      "text_side": "left",
+      "text_box": [
+        1.2,
+        16.5,
+        71.5,
+        92.0
+      ],
+      "lines": 3,
+      "cap_height_pct": 21,
+      "highlight_count": 2,
+      "highlight_words_pct": 77,
+      "has_full_badge": true,
+      "has_channel_label": true,
+      "image_kind": "photo_person",
+      "image_box": [
+        70.5,
+        44.0,
+        98.0,
+        100.0
+      ]
+    },
+    {
+      "id": "JgI0XES4Ns4",
+      "channel": "Thạch Anh Tím Audio",
+      "genre": "hao_mon",
+      "text_side": "center",
+      "text_box": [
+        23.3,
+        37.0,
+        77.7,
+        94.5
+      ],
+      "lines": 3,
+      "cap_height_pct": 11.5,
+      "highlight_count": 2,
+      "highlight_words_pct": 44.4,
+      "has_full_badge": true,
+      "has_channel_label": true,
+      "image_kind": "photo_person",
+      "image_box": [
+        0,
+        0,
+        100,
+        100
+      ]
+    }
+  ],
+  "derived": {
+    "text_width_pct": {
+      "n": 20,
+      "p25": 42.75,
+      "median": 47.1,
+      "p75": 54.8
+    },
+    "lines": {
+      "n": 20,
+      "p25": 3.0,
+      "median": 4.0,
+      "p75": 4.25
+    },
+    "cap_height_pct": {
+      "n": 20,
+      "p25": 7.0,
+      "median": 8.25,
+      "p75": 13.25
+    },
+    "highlight_count": {
+      "n": 20,
+      "p25": 1.0,
+      "median": 2.0,
+      "p75": 2.0
+    },
+    "full_badge_share": 0.6,
+    "image_kinds": {
+      "cartoon": 1,
+      "illustration": 1,
+      "object": 1,
+      "photo_person": 17
+    }
+  }
+}
