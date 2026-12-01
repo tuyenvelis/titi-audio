@@ -1,0 +1,33 @@
+# Chi tiết kỹ thuật cần xem (không phải quyết định)
+
+- [cần_xác_nhận] tổ chức/phòng ban 长安医院 chưa có cách nói Việt trong terms
+- [cần_xác_nhận] tổ chức/phòng ban 盛州业务一部 chưa có cách nói Việt trong terms
+- [luật_chưa_kiểm] cơ chế phong_toa_tai_khoan trong vn_context chưa xác minh đủ (Thẩm quyền theo BLTTHS Điều 129 đã đối chiếu; số điều trong Luật TCTD 2024 và Luật THADS 2025 mới chưa xác nhận. Nguồn p)
+- [luật_chưa_kiểm] cơ chế phi_bang_quyen trong vn_context chưa xác minh đủ (Việc 'không có cơ chế danh sách đen ngành' là nhận định (không tìm thấy quy định nào), không phải điều luật được xác nhậ)
+- [luật_chưa_kiểm] cơ chế vay_ngan_hang_tieu_dung trong vn_context chưa xác minh đủ (Nguyên tắc trần 20% và ngoại lệ 'luật khác' đã đối chiếu; quy trình CIC, phân nhóm nợ chưa tra văn bản cụ thể (mô tả chu)
+- [luật_chưa_kiểm] cơ chế vien_phi trong vn_context chưa xác minh đủ (Cấm từ chối cấp cứu đã đối chiếu. Thủ tục tạm ứng viện phí và tỷ lệ đồng chi trả BHYT chưa tra văn bản (mô tả chung).)
+- [luật_chưa_kiểm] cơ chế hop_dong_thuong_mai trong vn_context chưa xác minh đủ (Chưa tra cứu trong lượt này; chỉ dùng làm định hướng chung, không trích số điều/tỷ lệ phạt.)
+- [cần_xác_nhận] 程月: cần xác nhận giới tính
+- [cần_xác_nhận] 何川: cần xác nhận giới tính
+- [cần_xác_nhận] 林芝: cần xác nhận giới tính
+- [cần_xác_nhận] 周总: cần xác nhận giới tính
+- [cần_xác_nhận] 顾城: gom tên độ tin cậy 0.40
+- [cần_xác_nhận] 长安医院: tên chỉ thấy khi làm sạch — cần xác nhận
+- [cần_xác_nhận] 总裁办: tên chỉ thấy khi làm sạch — cần xác nhận
+- [cần_xác_nhận] 盛州业务一部: tên chỉ thấy khi làm sạch — cần xác nhận
+- [cần_xác_nhận] câu 45: Người gửi tin nhắn nhóm không nêu rõ; suy là E3 (trợ lý) nhưng cũng có thể là E2, cần xác nhận. — 材料发你了，今晚改完，明早发给客户。
+- [cần_xác_nhận] câu 149: Cần xác nhận người nói (他 ở 277 có thể là E2 hoặc E3); đây là hồi tưởng kiếp trước — “公司会保护你”
+- [cần_xác_nhận] câu 152: Cần xác nhận người nói (E3 hay E2) — 顾承安,你知不知道这次损失有多大?
+- [cần_xác_nhận] câu 153: Cần xác nhận người nói — 事情一旦公开,你丢掉的就不只是一份工作。
+- [cần_xác_nhận] câu 154: Cần xác nhận người nói; câu bỏ lửng — 你父亲身体不好,经不起刺激,要是让他知道……
+- [cần_xác_nhận] câu 167: Không rõ ai nói (E3 hay người khác trong phòng họp).; thoại chưa rõ người nói — 自己惹的祸就赶紧认，别连累整个部门。
+- [cần_xác_nhận] câu 168: Không rõ ai nói; nói về E1 ở ngôi thứ ba nên có thể là người ngoài cuộc hoặc E3 nói với đám đông.; thoại chưa rõ người nói — 公司还肯内部处理，已经够照顾他了。
+- [cần_xác_nhận] câu 208: Chưa chắc người nói là E1 (chấp nhận lời cược) hay E3. — 好。宋总，所有人都听见了。
+- [cần_xác_nhận] câu 209: Không rõ người ra lệnh là E3 hay E2. — 暂停顾承安的系统权限，封存他的电脑和工位。
+- [cần_xác_nhận] câu 222: Người nói có thể là trưởng bộ phận kỹ thuật (không có id) hoặc E6; cần xác nhận.; thoại chưa rõ người nói — 宋总，按照总裁办的要求，后台初步核查已经完成。
+- [cần_xác_nhận] câu 224: '会议更束前' có thể là lỗi nhận diện (如 会议结束前), chưa chắc nên giữ nguyên; người nói là trưởng bộ phận kỹ thuật hoặc E6.; thoại chưa rõ người nói — 会议更束前，总裁办要求我们09:30前提交结果。
+- [cần_xác_nhận] câu 225: Người nói có thể là trưởng bộ phận kỹ thuật hoặc E6.; thoại chưa rõ người nói — 您刚才说以技术部的核查结果为准，对吗？
+- [cần_xác_nhận] câu 226: Chữ '是' đầu dòng 413 có thể là câu đáp của E2 hoặc là phần thừa của lời dẫn; cần xác nhận. — 是。
+- [cần_xác_nhận] câu 228: Người nói là trưởng bộ phận kỹ thuật hoặc E6.; thoại chưa rõ người nói — 昨晚10:47分，总裁办提交紧急协作权限。
+- [cần_xác_nhận] câu 229: Người nói là trưởng bộ phận kỹ thuật hoặc E6.; thoại chưa rõ người nói — 申请目标是顾经理的项目账号。
+- [cần_xác_nhận] … và 137 câu nữa độ tin cậy thấp / chưa rõ người nói (adapt/source_clean.jsonl, trường low/flags)
