@@ -66,12 +66,10 @@ class Lint(unittest.TestCase):
         rep = lint(parse(SCRIPT), C.load(), BIBLE, index=1)
         self.assertTrue(rep.ok, rep.text())
 
-    def test_loop_and_codes(self):
-        bad = SCRIPT.replace("[LOOP_CLOSE:L0]", "").replace("door_slam", "khong_co")
+    def test_codes(self):
+        bad = SCRIPT.replace("door_slam", "khong_co")
         rep = lint(parse(bad), C.load(), BIBLE, index=1)
-        rules = {i.rule for i in rep.errors}
-        self.assertIn("vòng_lặp", rules)
-        self.assertIn("mã_sfx", rules)
+        self.assertIn("mã_sfx", {i.rule for i in rep.errors})
 
     def test_greeting(self):
         rep = lint(parse(SCRIPT.replace("Đêm đó mưa rất to.", "Xin chào các bạn.")), C.load(), BIBLE)

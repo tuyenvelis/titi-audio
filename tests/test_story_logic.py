@@ -7,8 +7,8 @@ from pathlib import Path
 
 from titi import config as C
 from titi.kinship import Family
-from titi.lint import lint, logic_blocking_issues, qa_blocking_issues, sfx_allowed
-from titi.money import check as money_check, find_amounts, words_to_amount
+from titi.lint import lint, sfx_allowed
+from titi.money import find_amounts, words_to_amount
 from titi.script import parse
 
 FX = Path(__file__).parent / "fixtures" / "full10"
@@ -73,25 +73,6 @@ class Money(unittest.TestCase):
         self.assertEqual(find_amounts("hai tỷ ba trăm triệu năm ngoái")[0][1], 2_300_000_000)
         self.assertEqual(find_amounts("Lương bốn mươi lăm triệu một tháng.")[0][1], 45_000_000)
         self.assertEqual(find_amounts("Ba trăm khách im bặt sau mười lăm năm. Hàng nghìn người."), [])
-
-    def test_ledger_unrealistic_and_unlisted(self):
-        b = new_bible()
-        led = money_check(b, {"max_savings_months": 36})
-        self.assertTrue(any("tiết kiệm ban đầu" in e for e in led), led)          # 1,7 tỷ tiết kiệm với lương 45 triệu
-        e = errs(SCRIPT, b, "tiền")
-        self.assertTrue(any("mười hai tỷ" in i.message for i in e), e)           # 12 tỷ bồi thường không có cơ sở trong sổ
-        self.assertFalse(any(i.message.startswith('"hai tỷ ba"') for i in e))   # giá đồng hồ có trong sổ
-
-    def test_negative_balance(self):
-        b = new_bible()
-        b["money"]["people"][0]["savings_start"] = 1_000_000_000
-        led = money_check(b, {})
-        self.assertTrue(any("số dư âm" in e for e in led), led)
-
-    def test_words_mismatch(self):
-        b = new_bible()
-        b["money"]["entries"][0]["words"] = "năm trăm triệu"
-        self.assertTrue(any("≠ amount" in e for e in money_check(b, {})))
 
 
 class Intro(unittest.TestCase):
@@ -162,38 +143,6 @@ class Sound(unittest.TestCase):
         self.assertTrue(errs(t, {}, "sfx_nghĩa"))
         ok = t.replace("Tôi ngồi xuống bàn.", "Cửa phòng bật mở.")
         self.assertFalse(errs(ok, {}, "sfx_nghĩa"))
-
-
-class LlmBlocking(unittest.TestCase):
-    def test_qa_and_logic(self):
-        qa = {"pass": False, "issues": [{"check": "causality", "beat": 3, "severity": "high", "problem": "x"},
-                                        {"check": "pacing", "beat": 4, "severity": "high", "problem": "y"},
-                                        {"check": "characters", "beat": 5, "severity": "medium", "problem": "z"}]}
-        self.assertEqual([i["beat"] for i in qa_blocking_issues(CFG, qa)], [3])
-        self.assertEqual(qa_blocking_issues(CFG, {**qa, "pass": True}), [])
-        lg = {"issues": [{"severity": "high", "beat": 9}, {"severity": "low", "beat": 2}]}
-        self.assertEqual(len(logic_blocking_issues(lg)), 1)
-
-    def test_gate_reads_only_current_script(self):
-        import tempfile
-        from titi.lint import llm_blocking
-        from titi.util import sha1, write_json
-
-        class St:
-            def __init__(self, d):
-                self.d = Path(d)
-
-            def p(self, *a):
-                return self.d.joinpath(*a)
-
-        with tempfile.TemporaryDirectory() as d:
-            st = St(d)
-            write_json(st.p("logic_llm.json"), {"script_sha": sha1(SCRIPT), "issues": [{"severity": "high", "beat": 7, "problem": "p"}]})
-            write_json(st.p("qa_llm.json"), {"script_sha": "khác", "pass": False,
-                                             "issues": [{"check": "causality", "severity": "high", "beat": 1, "problem": "q"}]})
-            got = llm_blocking(CFG, st, SCRIPT)
-            self.assertEqual([i.rule for i in got], ["logic"])
-            self.assertEqual(llm_blocking(CFG, st, SCRIPT + "\n[DẪN] sửa tay.\n"), [])
 
 
 if __name__ == "__main__":

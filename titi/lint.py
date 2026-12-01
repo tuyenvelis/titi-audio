@@ -47,9 +47,6 @@ class Report:
     def ok(self) -> bool:
         return not self.errors
 
-    def to_dict(self) -> dict:
-        return {"ok": self.ok, "stats": self.stats, "issues": [i.__dict__ for i in self.issues]}
-
     def text(self) -> str:
         head = "ĐẠT" if self.ok else f"CHƯA ĐẠT ({len(self.errors)} lỗi)"
         st = ", ".join(f"{k}={v}" for k, v in self.stats.items())
@@ -137,36 +134,6 @@ def lint(script: Script, cfg: Config, bible: dict | None = None, times: list[flo
             break
         if e.is_speech and GREETING.search(e.text):
             rep.add("error", "hook", "Không mở đầu bằng lời chào / giới thiệu kênh", e, times[i])
-
-    # ---- vòng lặp mở ----
-    open_: dict[str, tuple[float, Event]] = {}
-    max_open, seen = 0, set()
-    for i, e in enumerate(ev):
-        if e.kind == "LOOP_OPEN":
-            if e.value in open_ or e.value in seen:
-                rep.add("error", "vòng_lặp", f"{e.value} mở hai lần", e, times[i])
-            open_[e.value] = (times[i], e)
-            seen.add(e.value)
-            if len([k for k in open_ if k != "L0"]) > R["max_open_loops"]:
-                rep.add("error", "vòng_lặp", f"Hơn {R['max_open_loops']} vòng mở cùng lúc (không tính L0): {', '.join(open_)}", e, times[i])
-            max_open = max(max_open, len(open_))
-        elif e.kind == "LOOP_CLOSE":
-            if e.value not in open_:
-                rep.add("error", "vòng_lặp", f"Đóng {e.value} khi chưa mở", e, times[i])
-                continue
-            t0, e0 = open_.pop(e.value)
-            if e.value != "L0" and times[i] - t0 > R["loop_close_within_min"] * 60:
-                rep.add("warn", "vòng_lặp", f"{e.value} treo {mmss(times[i] - t0)} (> {R['loop_close_within_min']} phút)", e0, t0)
-    for k, (t0, e0) in open_.items():
-        rep.add("error", "vòng_lặp", f"{k} mở mà không đóng", e0, t0)
-    if "L0" not in seen:
-        rep.add("warn", "vòng_lặp", "Không có vòng lớn L0 (mở ở hook, đóng ở cuối)")
-
-    # ---- re-hook ----
-    marks = [0.0] + [times[i] for i, e in enumerate(ev) if e.kind in ("REHOOK", "LOOP_OPEN")] + [total]
-    for a, b in zip(marks, marks[1:]):
-        if b - a > R["rehook_max_gap_min"] * 60 and b < total - 60:
-            rep.add("warn", "re-hook", f"{mmss(b - a)} không có điểm móc (từ ~{mmss(a)})", at=a)
 
     # ---- năng lượng ----
     nl = [(times[i], e.value, e) for i, e in enumerate(ev) if e.kind == "NL"]
@@ -285,29 +252,17 @@ def lint(script: Script, cfg: Config, bible: dict | None = None, times: list[flo
         if len(mids) > 1:
             rep.add("warn", "nhắc_kênh", f"Nhắc tên kênh {len(mids)} lần giữa video — chỉ cần 1", mids[1][1], mids[1][0])
 
-    # ---- Việt hóa phần mô tả cho thumbnail (config/vn_guard.yaml): appearance trong bible ----
-    vn_check(rep, bible or {})
-
     # ---- gia phả + danh xưng (chỉ khi bible có family) ----
     kin_check(rep, script, bible or {}, cfg)
 
     # ---- sổ tiền, xưng hô ngoài gia đình (chỉ khi bible có money / family.ties). Luật "giới thiệu nhân vật lần đầu" đã bỏ 12/2026:
     # nhân vật được biết qua hành động / lời nói (prompts/adapt_translate.md); chỗ nghe không rõ ai do lượt kiểm model bắt. ----
-    money_check(rep, script, bible or {}, cfg)
     address_check(rep, script, bible or {}, cfg)
-
-    # ---- thời lượng: lệch > rules.duration_tolerance (20%) là LỖI chặn ----
-    tgt = (bible or {}).get("target_minutes")
-    tol = float(R.get("duration_tolerance", 0.2))
-    if tgt and not (1 - tol) * tgt * 60 <= total <= (1 + tol) * tgt * 60:
-        rep.add("error", "thời_lượng", f"Ước tính {mmss(total)}, mục tiêu {tgt} phút (lệch {total / (tgt * 60) - 1:+.0%}, cho phép ±{tol:.0%})")
 
     rep.stats = {**rep.stats, **{
         "thời_lượng": mmss(total),
         "câu": len(sp),
         "thoại": f"{ratio:.0%}",
-        "vòng_lặp": len(seen),
-        "rehook": len(script.of("REHOOK")),
         "sfx": len(sfx_t),
         "shorts": len(starts),
         "ad_break": len(ads),
@@ -347,40 +302,6 @@ def char_names(bible: dict) -> dict[str, set[str]]:
         for n in names:
             out.setdefault(nfc(n), set()).add(k)
     return out
-
-
-def is_child(c: dict, child_max: int) -> bool:
-    try:
-        return 0 < int(c.get("age") or 0) <= child_max
-    except (TypeError, ValueError):
-        return False
-
-
-def vn_check(rep: Report, bible: dict) -> None:
-    """Mô tả tiếng Anh trong bible (characters[].appearance, scenes[].look nếu có) — dùng để sinh ảnh thumbnail: từ cấm
-    (Trung/Nhật/cổ trang) → lỗi; từ dễ ra ảnh u ám/chữ giả → cảnh báo; bàn thờ thiếu ảnh thờ → cảnh báo."""
-    from .vnguard import guard
-    G = guard()
-    ban = [*G.get("banned", {}).get("vi", []), *G.get("banned", {}).get("en", [])]
-    soft = [*G.get("warn", {}).get("vi", []), *G.get("warn", {}).get("en", [])]
-    altar, altar_ok = G.get("altar", []), G.get("altar_ok", [])
-
-    def scan(text: str, where: str) -> None:
-        bad = find_terms(text, ban)
-        if bad:
-            rep.add("error", "việt_hóa", f"{where} có chi tiết Trung/Nhật/cổ trang: {', '.join(bad)} — viết lại bằng chi tiết Việt Nam hiện đại")
-        w = find_terms(text, soft)
-        if w:
-            rep.add("warn", "việt_hóa", f"{where} có chi tiết dễ ra ảnh u ám/chữ giả: {', '.join(w)}")
-        if find_terms(text, altar) and not find_terms(text, altar_ok):
-            rep.add("warn", "việt_hóa", f"{where} nhắc bàn thờ mà không ghi ảnh thờ")
-
-    for s in bible.get("scenes", []) or []:
-        if isinstance(s, dict) and s.get("look"):
-            scan(str(s.get("look", "")), f"look cảnh '{s.get('code')}'")
-    for c in bible.get("characters", []) or []:
-        if isinstance(c, dict):
-            scan(str(c.get("appearance", "")), f"appearance '{c.get('key')}'")
 
 
 # ---------------- gia phả / danh xưng (titi/kinship.py, config/kinship.yaml) ----------------
@@ -585,27 +506,6 @@ def mentions(text: str, idx: list[tuple[str, str]], compounds: set[str] | None =
     return sorted(out)
 
 
-# ---------------- sổ tiền ----------------
-def money_check(rep: Report, script: Script, bible: dict, cfg: Config) -> None:
-    """Mọi số tiền trong kịch bản (viết bằng chữ) phải có trong bible.money; sổ sai số học (số dư âm, chữ ≠ số) cũng là lỗi."""
-    if not isinstance(bible.get("money"), dict):
-        return
-    R = (cfg.pipeline.get("rules") or {}).get("money") or {}
-    if R.get("enabled") is False:
-        return
-    from .money import check, find_amounts, fmt, ledger_amounts
-    led = ledger_amounts(bible)
-    for msg in check(bible, R):
-        rep.add("error", "sổ_tiền", msg)
-    for e in script.speech():
-        for phrase, v in find_amounts(e.text):
-            if v in led:
-                continue
-            near = sorted(led, key=lambda x: abs(x - v))[:3]
-            hint = "; ".join(f"{fmt(x)} = {led[x][0]}" for x in near)
-            rep.add("error", "tiền", f"\"{phrase}\" ({fmt(v)}) không có trong sổ tiền bible.money — chỉ dùng số trong sổ (gần nhất: {hint})", e)
-
-
 # ---------------- xưng hô ngoài gia đình (family.ties) ----------------
 _SKIP_BEFORE = {"các", "chúng", "những", "mấy", "mọi", "anh", "chị", "em", "cô", "chú", "bác", "ông", "bà", "thầy", "cậu", "dì", "mợ",
                 "hai", "ba", "bốn", "năm"}
@@ -762,33 +662,3 @@ def _num_words(n: int) -> str:
     from .textnorm import read_int
 
     return read_int(n)
-
-
-def qa_blocking_issues(cfg: Config, qa: dict) -> list[dict]:
-    """R3 chưa đạt mà có lỗi mức high ở mục nhân quả/nhân vật (remake.qa_blocking_checks) → chặn như lỗi lint."""
-    if not qa or qa.get("pass"):
-        return []
-    checks = set((cfg.pipeline.get("remake") or {}).get("qa_blocking_checks") or ["causality", "characters"])
-    return [i for i in qa.get("issues") or [] if i.get("severity") == "high" and str(i.get("check", "")).lower() in checks]
-
-
-def logic_blocking_issues(logic: dict) -> list[dict]:
-    """Lỗi mức high của vòng kiểm logic (prompts/r3_logic.md) → chặn."""
-    return [i for i in (logic or {}).get("issues") or [] if i.get("severity") == "high"]
-
-
-def llm_blocking(cfg: Config, st, text: str) -> list[Issue]:
-    """Lỗi chặn từ hai lần chấm LLM (logic_llm.json, qa_llm.json) — chỉ tính khi được chấm trên ĐÚNG bản script.txt hiện tại
-    (khóa script_sha). Chủ kênh sửa tay script sau đó thì kết quả cũ không chặn nữa."""
-    from .util import read_json, sha1
-    h = sha1(text)
-    out = []
-    lg = read_json(st.p("logic_llm.json"), default={}) or {}
-    if lg.get("script_sha") == h:
-        for i in logic_blocking_issues(lg):
-            out.append(Issue("error", "logic", f"nhịp {i.get('beat')}: {i.get('problem')}"))
-    qa = read_json(st.p("qa_llm.json"), default={}) or {}
-    if qa.get("script_sha") == h:
-        for i in qa_blocking_issues(cfg, qa):
-            out.append(Issue("error", f"qa_{i.get('check')}", f"nhịp {i.get('beat')}: {i.get('problem')}"))
-    return out

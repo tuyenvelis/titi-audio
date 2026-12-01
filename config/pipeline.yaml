@@ -154,9 +154,6 @@ comfy:                        # ComfyUI trên máy: thumbnail + titi sfx gen. Wo
   timeout_s: 600
 
 rules:                         # docs/RULES.md
-  max_open_loops: 2
-  loop_close_within_min: 5
-  rehook_max_gap_min: 3
   energy_plateau_max_min: 4
   dialogue_ratio: [0.40, 0.60]
   narration_run_max_s: 90
@@ -171,15 +168,11 @@ rules:                         # docs/RULES.md
   min_free_gb: 10             # titi run: ổ đĩa phải còn ít nhất chừng này
   short_lengths_s: [[10, 18], [40, 62]]
   shorts_min: 3
-  duration_tolerance: 0.2     # thời lượng ước tính lệch mục tiêu quá chừng này = LỖI chặn; R2 rút gọn nhịp dài nhất khi vượt
   kinship:                    # cây gia phả bible.family + danh xưng (titi/kinship.py, config/kinship.yaml) — lỗi chặn
     enabled: true
     parent_min_gap: 16        # bố/mẹ hơn con ít nhất
     grandparent_min_gap: 36   # ông bà hơn cháu ít nhất
     spouse_max_gap: 15        # vợ chồng chênh hơn → bible phải ghi ly_do
-  money:                      # sổ tiền bible.money — lỗi chặn
-    enabled: true
-    max_savings_months: 36    # tiết kiệm ban đầu ≤ chừng này tháng thu nhập (hơn thì phải có wealth_reason)
   address:                    # xưng hô ngoài gia đình (family.ties) — lỗi chặn
     enabled: true
 

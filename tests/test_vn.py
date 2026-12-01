@@ -121,22 +121,10 @@ class ThumbPrompt(unittest.TestCase):
 
 
 class LintVN(unittest.TestCase):
-    def test_banned_in_appearance(self):
-        b = copy.deepcopy(BIBLE)
-        b["characters"][0]["appearance"] += ", silk qipao"
-        msgs = [i.message for i in issues(script("[DẪN] a."), b) if i.level == "error"]
-        self.assertTrue(any("appearance" in m and "qipao" in m for m in msgs))
-        self.assertFalse([i for i in issues(script("[DẪN] a.")) if i.level == "error"])
-
     def test_no_shot_rules(self):
         rep = lint(parse(script("[DẪN] Lan đứng dưới mưa.")), CFG, BIBLE, index=1)
         self.assertFalse({"shot", "shot_tuổi", "shot_nhân_vật", "cận_cảnh"} & {i.rule for i in rep.issues})
         self.assertNotIn("shots", rep.stats)
-
-    def test_duration_blocking(self):
-        long = "\n".join(["[DẪN] " + "một hai ba bốn năm sáu bảy tám chín mười " * 3 + "."] * 8)   # ~8 × 30 âm tiết ≈ 1 phút
-        rep = lint(parse(script(long + "\n" + long)), CFG, BIBLE, index=1)
-        self.assertTrue(any(i.rule == "thời_lượng" and i.level == "error" for i in rep.issues))
 
 
 class TmpStory(unittest.TestCase):
