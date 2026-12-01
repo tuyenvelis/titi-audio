@@ -241,7 +241,7 @@ def review(cfg: Config, code: str) -> Path:
     clip = float(S["review_clip_fx_s"])
     cache = cfg.path("cache") / "sfx_review"
     eng = make_engine(cfg)
-    v = VoiceMap(cfg, {}, []).narrator()
+    v = VoiceMap(cfg).narrator()
     eng.register(v)
     parts = []
     for x in items:

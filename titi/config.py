@@ -51,10 +51,6 @@ class Config:
     def emotions(self) -> list[str]:
         return list(self.voices["emotions"])
 
-    @property
-    def voice_slots(self) -> list[str]:
-        return list(self.voices["slots"].keys())
-
     def get(self, dotted: str, default: Any = None) -> Any:
         cur: Any = self.pipeline
         for k in dotted.split("."):

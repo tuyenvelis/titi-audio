@@ -1,4 +1,4 @@
-"""Clone giọng (titi/voice_clone.py) + một giọng cho cả dẫn và thoại (titi/tts.py, mode: single). Không cần GPU."""
+"""Clone giọng (titi/voice_clone.py) + một giọng cho cả dẫn và thoại (titi/tts.py). Không cần GPU."""
 import copy
 import json
 import shutil
@@ -14,7 +14,7 @@ from titi import audio as A
 from titi import config as C
 from titi import voice_clone as VC
 from titi.script import parse
-from titi.tts import VoiceMap, slot_spec
+from titi.tts import VoiceMap
 from titi.util import ROOT, TitiError
 
 HAS_FFMPEG = bool(shutil.which("ffmpeg"))
@@ -182,12 +182,10 @@ class CloneEndToEnd(unittest.TestCase):
         self.assertTrue(lo - 0.1 <= e["segment"]["ref_seconds"] <= hi + 0.05)
         # voices.yaml: narrator trỏ clip clone, là giọng duy nhất; phần khác giữ nguyên
         v = yaml.safe_load(self.vy.read_text(encoding="utf-8"))
-        self.assertEqual(v["mode"], "single")
         self.assertEqual(v["narrator"]["voice"], "private/narrator_ref.wav")
         self.assertIn("ref_text", v["narrator"])
-        self.assertFalse(v.get("slots"))
         orig = yaml.safe_load((ROOT / "config" / "voices.yaml").read_text(encoding="utf-8"))
-        for k in ("emotion_style", "single", "clone", "test_passage", "whospeaks", "narrator_fallback", "speed"):
+        for k in ("emotion_style", "single", "clone", "test_passage", "narrator_fallback", "speed"):
             self.assertEqual(v[k], orig[k], k)
         self.assertNotIn(b"\r\n", self.vy.read_bytes())
         lic = self.lic.read_text(encoding="utf-8")
@@ -202,7 +200,7 @@ class CloneEndToEnd(unittest.TestCase):
         # VoiceMap đọc đúng clip clone cho mọi tag
         cfg = cfg_with(self.tmp, v)
         sc = parse("[PART:1]\n[BEAT:1]\n[DẪN] Một.\n[NAM:X|giận] Hai.\n[NỮ:Y|khóc] Ba.\n")
-        vm = VoiceMap(cfg, {}, sc.events)
+        vm = VoiceMap(cfg)
         refs = {vm.for_event(e).ref for e in sc.events if e.is_speech}
         self.assertEqual(refs, {str(pdir / "narrator_ref.wav")})
 
@@ -261,7 +259,7 @@ class SingleVoice(unittest.TestCase):
         self.addCleanup(shutil.rmtree, tmp, True)
         sc = parse(script)
         self.assertFalse(sc.errors)
-        return VoiceMap(cfg_with(tmp, v), {}, sc.events), [e for e in sc.events if e.is_speech]
+        return VoiceMap(cfg_with(tmp, v)), [e for e in sc.events if e.is_speech]
 
     def test_all_tags_one_voice_light_variation(self):
         v = self.voices()
@@ -288,17 +286,6 @@ class SingleVoice(unittest.TestCase):
         self.assertEqual(cry.speed, nar.speed)
         self.assertEqual((cry.gain_db, cry.pause_s, cry.cue_start), (-1.0, 0.2, ""))
         self.assertNotEqual(cry.group, nar.group)
-
-    def test_legacy_mode_untouched(self):
-        v = self.voices()
-        v["mode"] = "multi"
-        v["slots"] = {"NỮ_trẻ": {"voice": ["preset:Trúc Ly"]}}
-        tmp = Path(tempfile.mkdtemp())
-        self.addCleanup(shutil.rmtree, tmp, True)
-        sc = parse("[PART:1]\n[BEAT:1]\n[NỮ:Lan|giận] Đi đi!\n")
-        vm = VoiceMap(cfg_with(tmp, v), {"characters": [{"key": "Lan", "voice": "NỮ_trẻ"}]}, sc.events)
-        self.assertEqual(vm.for_event(list(sc.speech())[0]).ref, "preset:Trúc Ly")
-        self.assertEqual(slot_spec(v["narrator"])["voices"], ["preset:Ngọc Huyền"])
 
     @unittest.skipUnless(HAS_FFMPEG, "thiếu ffmpeg")
     def test_pause_pads_line(self):

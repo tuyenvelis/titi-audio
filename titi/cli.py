@@ -396,13 +396,13 @@ def cmd_tts(cfg, a):
 
 
 def cmd_voices(cfg, a):
-    from .tts import preset_catalog, preview, slot_spec
+    from .tts import preset_catalog, voice_ref
     if a.action == "list":
         cat = preset_catalog()
         if not cat:
             raise TitiError("Chưa cài vieneu (README mục Cài đặt)")
-        used = {r.split(":", 1)[1]: s for s, raw in {"narrator": cfg.voices["narrator"], **(cfg.voices.get("slots") or {})}.items()
-                for r in slot_spec(raw)["voices"] if r.startswith("preset:")}
+        used = {r.split(":", 1)[1]: k for k in ("narrator", "narrator_fallback")
+                if (r := voice_ref(cfg.voices.get(k))).startswith("preset:")}
         for name, info in cat.items():
             print(f"  {name:<16} {info.get('description', '')}" + (f"   ← {used[name]}" if name in used else ""))
     elif a.action == "clone":
@@ -421,10 +421,6 @@ def cmd_voices(cfg, a):
             log(f"  {x['k']:>2} CER {'—' if c is None else f'{c:.3f}'}{' ⚠' if c is not None and c > r['max_cer_rule'] else ''}  [{x['tag']}] {x['text']}")
         log(f"✔ CER trung bình {r['mean_cer']} · {len(r['flagged'])} câu > {r['max_cer_rule']} · {r['seconds_total']} s")
         log(f"  nghe: {r['mp3']}")
-    else:
-        out = Path(a.out) if a.out else ROOT / "samples" / "voices_preview"
-        made = preview(cfg, out, a.slot or None, a.emotion or None)
-        log(f"✔ {len(made)} file nghe thử trong {out}")
 
 
 def cmd_sfx(cfg, a):
@@ -589,13 +585,9 @@ def cmd_doctor(cfg, a):
             have = False
         optional = mod == "vieneu" and cfg.pipeline["tts"]["engine"] == "dummy"
         chk(f"python: {mod}" + (" (bỏ qua: tts.engine = dummy)" if optional and not have else ""), have or optional, hint)
-    from .tts import check_voice_config, optional_clips
+    from .tts import check_voice_config
     for name, cond, hint in check_voice_config(cfg):
         chk(name, cond, hint)
-    clips = optional_clips(cfg)
-    if clips:
-        have = [f"{s}/{e}" for s, e, ok in clips if ok]
-        print(f"ℹ clip mẫu tùy chọn: {len(have)}/{len(clips)} có file" + (f" ({', '.join(have)})" if have else "") + " — thiếu thì dùng giọng preset")
     for name, cond, hint in _doctor_runtime(cfg):
         if cond is None:
             print(f"ℹ {name}" + (f"  → {hint}" if hint else ""))
@@ -631,7 +623,7 @@ def main(argv=None):
     s = sp.add_parser("run", help="chạy tiếp tới điểm duyệt kế tiếp"); s.add_argument("id"); s.add_argument("--no-comfy", action="store_true"); s.add_argument("--skip-check", action="store_true", help="bỏ kiểm tra trước khi chạy"); s.set_defaults(fn=cmd_run)
     s = sp.add_parser("status", help="trạng thái"); s.add_argument("id", nargs="?"); s.set_defaults(fn=cmd_status)
     s = sp.add_parser("tts-calibrate", help="đo âm tiết/phút của giọng dẫn"); s.add_argument("--text"); s.set_defaults(fn=cmd_tts)
-    s = sp.add_parser("voices", help="giọng: list (preset VieNeu) | preview | clone --sample <f> --consent <f> (hoặc --ai-generated) | test (đoạn kiểm tra cố định + CER) — docs/VOICE.md"); s.add_argument("action", choices=["list", "preview", "clone", "test"]); s.add_argument("--slot", action="append", help="chỉ slot này (lặp được)"); s.add_argument("--emotion", action="append", help="chỉ cảm xúc này (lặp được)"); s.add_argument("--out"); s.add_argument("--sample", help="clone: file giọng mẫu"); s.add_argument("--consent", help="clone: file đồng ý của người có giọng (bắt buộc, trừ --ai-generated)"); s.add_argument("--ai-generated", action="store_true", help="clone: mẫu là giọng AI tổng hợp do chủ kênh cung cấp → không cần --consent"); s.add_argument("--owner", help="clone: người đồng ý (ghi manifest + LICENSES)"); s.add_argument("--name", help="clone/test: tên giọng (mặc định narrator)"); s.add_argument("--no-asr", action="store_true", help="clone: không lấy lời tham chiếu bằng Whisper"); s.set_defaults(fn=cmd_voices)
+    s = sp.add_parser("voices", help="giọng: list (preset VieNeu) | clone --sample <f> --consent <f> (hoặc --ai-generated) | test (đoạn kiểm tra cố định + CER) — docs/VOICE.md"); s.add_argument("action", choices=["list", "clone", "test"]); s.add_argument("--out", help="test: thư mục ghi (mặc định .cache/voice_test)"); s.add_argument("--sample", help="clone: file giọng mẫu"); s.add_argument("--consent", help="clone: file đồng ý của người có giọng (bắt buộc, trừ --ai-generated)"); s.add_argument("--ai-generated", action="store_true", help="clone: mẫu là giọng AI tổng hợp do chủ kênh cung cấp → không cần --consent"); s.add_argument("--owner", help="clone: người đồng ý (ghi manifest + LICENSES)"); s.add_argument("--name", help="clone/test: tên giọng (mặc định narrator)"); s.add_argument("--no-asr", action="store_true", help="clone: không lấy lời tham chiếu bằng Whisper"); s.set_defaults(fn=cmd_voices)
     s = sp.add_parser("sfx", help="thư viện âm: status | import <mã> <file…> | import-legacy <dir> | fetch <mã|all> | gen <mã> | review <mã> | accept <mã> 1,3 | reject <mã>"); s.add_argument("action", choices=["status", "import", "import-legacy", "fetch", "gen", "review", "accept", "reject"]); s.add_argument("code", nargs="?"); s.add_argument("files", nargs="*"); s.add_argument("--source"); s.add_argument("-n", type=int, default=8, help="fetch: số ứng viên mỗi mã (mặc định 8); gen: số bản sinh (mặc định 4)"); s.set_defaults(fn=cmd_sfx)
     s = sp.add_parser("doctor", help="kiểm tra cài đặt"); s.set_defaults(fn=cmd_doctor)
     s = sp.add_parser("iq", help="SEO kiểu vidIQ: keywords \"<từ khóa>\" | rivals [list] (đối thủ = channelId trong video top, chỉ báo cáo) | track <video|truyện> | audit | daily (docs/IQ.md)")

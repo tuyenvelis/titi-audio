@@ -1,7 +1,12 @@
 # Giọng: một giọng narrator (clone) cho cả dẫn và thoại
 
-Chủ kênh 12/2026: cả truyện đọc bằng **một giọng** (`config/voices.yaml → mode: single`, giọng `narrator`).
-Mọi tag `[DẪN]` / `[NAM:…]` / `[NỮ:…]` đọc bằng giọng đó. Kịch bản không đổi cú pháp; tag thoại vẫn điều cảm xúc và nhịp.
+Chủ kênh 12/2026: cả truyện đọc bằng **một giọng** (`config/voices.yaml → narrator`). TTS chỉ có đường này (không còn
+chế độ nhiều giọng, slot nhân vật, clip theo cảm xúc hay `voices preview`). Mọi tag `[DẪN]` / `[NAM:…]` / `[NỮ:…]` đọc
+bằng giọng đó. Kịch bản không đổi cú pháp; tag thoại vẫn điều cảm xúc và nhịp.
+
+**Giọng dự phòng:** `narrator.voice` là clip WAV thiếu hoặc không đọc được → bước giọng dùng `narrator_fallback` (đúng một
+preset, `"preset:Tên"`) và in `⚠ đang dùng giọng dự phòng preset:… vì giọng narrator lỗi: …` **mỗi lần chạy**. `titi doctor`
+báo mục `giọng narrator` chưa đạt. Mã băm cache câu theo nội dung clip (`ref_sig`), nên khi có lại clip thì câu đọc lại.
 
 ## VieNeu-TTS v3 Turbo cần gì ở giọng tham chiếu (đọc mã gói `vieneu` trong .venv)
 
@@ -33,7 +38,7 @@ titi voices clone --sample <file mẫu> --ai-generated [--name narrator]     # g
   `docs/LICENSES.md` (giữa hai dấu `titi:voice-clone`, không sửa tay): nguồn mẫu, sha1, đồng ý/quyền dùng, ngày, và nhắc
   xác minh giấy phép thương mại VieNeu (với giọng AI: thêm nhắc điều khoản dịch vụ đã tạo giọng mẫu) trước khi bật kiếm tiền.
 
-Quay về preset: thay khối `narrator:` bằng `narrator_fallback`. Quay về nhiều giọng: `mode: multi` + bỏ comment khối LEGACY.
+Dùng preset thay clone: đặt `narrator.voice: "preset:Tên"` (danh sách: `titi voices list`).
 
 ## Nghe thử — `titi voices test [--name narrator]`
 
@@ -46,12 +51,3 @@ Quay về preset: thay khối `narrator:` bằng `narrator_fallback`. Quay về 
 `emotion_style` (speed, gain_db, pause_s, tín hiệu `[thở dài]`/`[cười]`) vẫn áp cho tag thoại, nhưng độ lệch so với trung
 tính nhân `single.style_scale` (biến thiên nhẹ); `single.dialogue` thêm lệch chung cho mọi câu thoại; `single.cues` bật/tắt tín
 hiệu. `pause_s` = lặng thêm cuối câu. Các số này do người vận hành chọn sau khi nghe `titi voices test`.
-
-## Kiểm mềm "ai đang nói" — `titi/adapt/whospeaks.py`
-
-Một giọng thì người nghe chỉ biết ai nói nhờ lời dẫn và xưng hô. `whospeaks.check(cfg, script_text)` → danh sách
-`{id (số dòng), line, reason, source}` — **cảnh báo**, không chặn cổng:
-- code: hai câu thoại liền nhau đổi người nói, câu sau không gọi/nhắc tên người trong cặp và không có dẫn ngắn
-  (≤ `whospeaks.short_narration_max_syllables` âm tiết) nêu tên người nói ngay sau → ứng viên;
-- LLM (`config/adapt.yaml → models.check`, prompt `prompts/adapt_whospeaks.md`): đọc theo cửa sổ cảnh, đã bỏ hết tag
-  người nói, trả câu thoại người nghe không biết ai nói. Code chỉ nhận id là câu thoại của cửa sổ.

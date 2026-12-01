@@ -57,74 +57,27 @@ class Whitelist(unittest.TestCase):
             self.assertEqual(cfg.sfx["codes"][c]["kind"], "fx", c)
 
 
-LEGACY_VOICES = {   # mode: multi (giọng theo nhân vật, bỏ 12/2026) — vẫn phải chạy cho kịch bản/config cũ
-    "mode": "multi",
-    "narrator_male": {"voice": "preset:Mạnh Dũng"},
-    "slots": {"NAM_trẻ": {"voice": ["preset:Hải Đăng", "preset:Adam bựa"]},
-              "NAM_trung_niên": {"voice": ["preset:Quốc Tuấn", "preset:Minh Đức"]}},
-    "spare_voices": {"female": ["preset:Quỳnh Anh"], "male": ["preset:Minh Quân", "preset:Xuân Vĩnh"]},
-    "pitch_variants": [1.0, 0.95, 1.05],
-}
-
-
-def legacy_cfg():
+def preset_cfg():
     base = C.load()
-    v = {**copy.deepcopy(base.voices), **copy.deepcopy(LEGACY_VOICES)}
+    v = copy.deepcopy(base.voices)
     v["narrator"] = {"voice": "preset:Ngọc Huyền"}
     return C.Config(channel=base.channel, pipeline=base.pipeline, voices=v, scenes=base.scenes,
                     sfx=base.sfx, lexicon=base.lexicon, banned=base.banned)
 
 
 class Voices(unittest.TestCase):
-    def test_speed_x11_and_spares(self):
-        cfg = legacy_cfg()
+    def test_speed_x11_one_voice_no_pitch(self):
+        cfg = preset_cfg()
         self.assertAlmostEqual(float(cfg.voices["speed"]), 1.10)
-        bible = {"characters": [{"key": k, "voice": "NAM_trẻ"} for k in ("A", "B", "C")]}
-        sc = parse("[PART:1]\n[BEAT:1]\n[NAM:A|giận] Một.\n[NAM:B|bình_thường] Hai.\n[NAM:C|bình_thường] Ba.\n[DẪN] Bốn.\n")
-        vm = VoiceMap(cfg, bible, sc.events)
+        sc = parse("[PART:1]\n[BEAT:1]\n[NAM:A|giận] Một.\n[NAM:B|bình_thường] Hai.\n[NỮ:C|bình_thường] Ba.\n[DẪN] Bốn.\n")
+        vm = VoiceMap(cfg)
         vs = [vm.for_event(e) for e in sc.events if e.is_speech]
-        styles = cfg.voices["emotion_style"]
-        self.assertAlmostEqual(vs[0].speed, round(1.1 * styles["giận"]["speed"], 4))
-        self.assertAlmostEqual(vs[1].speed, 1.1)
+        k = float(cfg.voices["single"]["style_scale"])
+        st = cfg.voices["emotion_style"]["giận"]["speed"]
+        self.assertAlmostEqual(vs[0].speed, round(1.1 * (1 + (st - 1) * k), 4))
         self.assertAlmostEqual(vs[3].speed, 1.1)                          # dẫn truyện cũng ×1,1
-        self.assertEqual(len({v.ref for v in vs[:3]}), 3)                 # nhân vật thứ 3 có giọng riêng …
-        self.assertTrue(all(v.pitch == 1.0 for v in vs))                  # … không phải giọng cũ đổi cao độ
-        self.assertIn(vs[2].ref, cfg.voices["spare_voices"]["male"])
-
-    def test_narrator_gender(self):
-        from titi.tts import narrator_gender
-        cfg = legacy_cfg()
-        sc = parse("[PART:1]\n[BEAT:1]\n[DẪN] Một.\n")
-        ev = [e for e in sc.events if e.is_speech][0]
-        female = cfg.voices["narrator"]["voice"]
-        male = cfg.voices["narrator_male"]["voice"]
-        self.assertEqual(VoiceMap(cfg, {}, sc.events).for_event(ev).ref, female)            # mặc định
-        self.assertEqual(VoiceMap(cfg, {}, sc.events, narrator_gender="nữ").for_event(ev).ref, female)
-        v = VoiceMap(cfg, {}, sc.events, narrator_gender="nam").for_event(ev)
-        self.assertEqual(v.ref, male)
-        self.assertAlmostEqual(v.speed, 1.1)
-        # giọng dẫn nam không trùng giọng nhân vật nam nào (slot + dự phòng được chọn)
-        bible = {"characters": [{"key": k, "voice": "NAM_trẻ"} for k in "ABC"]}
-        sc2 = parse("[PART:1]\n[BEAT:1]\n[DẪN] X.\n[NAM:A|giận] Một.\n[NAM:B|giận] Hai.\n[NAM:C|giận] Ba.\n")
-        vm = VoiceMap(cfg, bible, sc2.events, narrator_gender="nam")
-        self.assertNotIn(male, [vm.for_event(e).ref for e in sc2.events if e.is_speech and e.speaker != "DẪN"])
-        for raw in cfg.voices["slots"].values():
-            self.assertNotIn(male, raw["voice"])
-        # đọc từ adapt/localization.json; thiếu file → ""
-        tmp = Path(tempfile.mkdtemp())
-        try:
-            st = type("S", (), {"p": lambda self, *a: tmp.joinpath(*a)})()
-            self.assertEqual(narrator_gender(st), "")
-            (tmp / "adapt").mkdir()
-            (tmp / "adapt" / "localization.json").write_text('{"narrator": {"gender": "nam"}}', encoding="utf-8")
-            self.assertEqual(narrator_gender(st), "nam")
-        finally:
-            shutil.rmtree(tmp, ignore_errors=True)
-
-    def test_no_pitch_in_config(self):
-        cfg = legacy_cfg()
-        for slot, raw in cfg.voices["slots"].items():
-            self.assertEqual(float(raw.get("pitch", 1.0)), 1.0, slot)
+        self.assertEqual({v.ref for v in vs}, {"preset:Ngọc Huyền"})       # một giọng cho mọi tag
+        self.assertTrue(all(v.pitch == 1.0 for v in vs))                  # không đổi cao độ
 
     def test_stretch_chain(self):
         self.assertEqual(A.stretch_chain(1.0, 1.0), "")

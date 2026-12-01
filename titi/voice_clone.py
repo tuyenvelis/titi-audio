@@ -204,8 +204,6 @@ def update_voices_yaml(path: Path, name: str, ref_rel: str, ref_text: str, note:
         s = pat.sub(lambda _: block + "\n", s, count=1)
     else:
         s = s.rstrip("\n") + "\n\n" + block
-    if name == "narrator":
-        s = re.sub(r"^mode:[^\n]*", "mode: single                           # single = một giọng narrator cho mọi tag · multi = giọng theo nhân vật (cũ)", s, count=1, flags=re.M)
     _write_keep_eol(path, s)
 
 
@@ -333,8 +331,7 @@ def voice_test(cfg: Config, name: str = "narrator", out_dir: Path | None = None)
     d = Path(out_dir) if out_dir else cfg.path("cache") / "voice_test"
     ld = d / name
     ld.mkdir(parents=True, exist_ok=True)
-    vm = VoiceMap(cfg, {}, sc.events)
-    vm.narrator_raw = cfg.voices[name]
+    vm = VoiceMap(cfg, name)
     lex = {str(k): str(v) for k, v in (cfg.lexicon or {}).items()}
     t0 = time.time()
     rows = []

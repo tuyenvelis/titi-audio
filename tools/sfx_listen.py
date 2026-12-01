@@ -28,8 +28,7 @@ def say_all(cfg, texts: list[str], d: Path) -> list[Path]:
     from titi.tts import VoiceMap, _post, free_cuda, make_engine
     from titi.util import gpu_lock
     sc = parse("\n".join(f"[DẪN] {t}" for t in texts))
-    vm = VoiceMap(cfg, {}, sc.events)
-    vm.narrator_raw = cfg.voices["narrator"]
+    vm = VoiceMap(cfg)
     lex = {str(k): str(v) for k, v in (cfg.lexicon or {}).items()}
     out = []
     with gpu_lock(cfg, "sfx_listen"):

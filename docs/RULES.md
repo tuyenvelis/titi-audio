@@ -37,16 +37,14 @@ LLM đề xuất, code quyết; pass/fail do cổng G0/G1/G2 (`adapt/verdict.jso
 | Câu nhắc tên kênh 1 lần giữa video (sau phút 8, gần AD_BREAK đầu, ≤ 5 s) — code chèn | lint |
 | AD_BREAK ở ranh giới cảnh, cách nhau ≥ 6 phút — code chèn | lint |
 | 3–5 đoạn Shorts, 10–18 s hoặc 40–62 s | lint |
-| Giọng dẫn theo giới người kể ngôi thứ nhất (`localization.json → narrator.gender`) | voice |
 
 Cú pháp tag: `prompts/adapt_translate.md` (bản trung thành) và `prompts/adapt_dramatize.md` (bản nâng); parser `titi/script.py`.
 
 ## 3. Giọng
-- VieNeu-TTS v3 Turbo chạy trên máy. Một giọng dẫn + giọng nhân vật theo slot (NỮ/NAM × trẻ/trung niên/già).
-- Mặc định dùng **giọng preset của VieNeu** (Apache-2.0, được dùng thương mại) — không cần clip mẫu. Mỗi slot có 2 giọng:
-  nhân vật thứ 2 cùng slot lấy giọng thứ 2; hết giọng thì đổi cao độ theo `pitch_variants`.
+- VieNeu-TTS v3 Turbo chạy trên máy. **Một giọng** `narrator` (clone, `titi voices clone`) cho mọi tag dẫn và thoại
+  (docs/VOICE.md). Clip clone thiếu/không đọc được → preset `narrator_fallback` + cảnh báo ⚠ mỗi lần chạy bước giọng.
 - Cảm xúc → cách đọc theo `voices.yaml → emotion_style`: tín hiệu `[thở dài]`/`[cười]` (thưa, ~1/2–1/3 câu), tốc độ
-  (khóc/sợ chậm ~7%, giận nhanh ~5%), độ lớn (thì thầm nhỏ hơn ~7 dB). Clip mẫu theo cảm xúc là tùy chọn (`clips:`).
+  (khóc/sợ chậm ~7%, giận nhanh ~5%), độ lớn (thì thầm nhỏ hơn ~7 dB); trên một giọng độ lệch nhân `single.style_scale`.
 - Chỉ dùng giọng có quyền dùng; không clone giọng người nổi tiếng. Mô tả video ghi "Giọng đọc AI (VieNeu-TTS)".
 - Từ điển phát âm `config/lexicon.yaml`; số/ngày/giờ/% tự đổi ra chữ.
 - Kiểm tra từng câu bằng Whisper: sai > 12% ký tự thì đọc lại tối đa 3 lần, vẫn sai thì gắn cờ cho DUYỆT 2. *(máy)*
