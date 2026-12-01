@@ -69,7 +69,7 @@ Công cụ rời: `python -m titi.thumb_bench`, `python -m titi.brand.mascot`, `
 - Kết quả test của commit này: xem mục 6.
 
 ## 6. Kết quả test (commit WIP 53efe94, `python -m unittest discover tests`, 195 s)
-- 334 test: **332 đạt**, 1 "expected failure" (lỗ hổng 10b đã ghi trong CHECK-COVERAGE), **1 hỏng** (KHÔNG sửa, theo lệnh):
+- 334 test: **332 đạt**, 1 "expected failure" (lỗ hổng 10b, ghi trong legacy/eval/CHECK-COVERAGE.md), **1 hỏng** (KHÔNG sửa, theo lệnh):
   - `tests/test_llm.py::Classify.test_transient_retry_then_quota` — `IndexError: pop from empty list`. Test cũ giả định hết hạn mức
     thì `_claude_code` dừng ngay (LLMQuotaError); code mới (tự xử lý lỗi) tự chờ hạn mức / đổi model dự phòng nên gọi thêm lượt
     vượt số kết quả giả trong test. Cần viết lại test theo hành vi mới (chờ hạn mức có trần, đổi model).
