@@ -23,8 +23,8 @@ export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "
   }
 })();
 
-export const CONFIG_DIR = process.env.YT_CONFIG_DIR || path.join(os.homedir(), ".config", "titi-youtube");
-export const CLIENT_SECRETS = process.env.YT_CLIENT_SECRETS || path.join(CONFIG_DIR, "client_secret.json");
+const CONFIG_DIR = process.env.YT_CONFIG_DIR || path.join(os.homedir(), ".config", "titi-youtube");
+const CLIENT_SECRETS = process.env.YT_CLIENT_SECRETS || path.join(CONFIG_DIR, "client_secret.json");
 export const TOKEN_PATH = path.join(CONFIG_DIR, "token.json");
 
 // Chỉ xin quyền đọc. Doanh thu cần thêm yt-analytics-monetary.readonly (yt-auth.mjs login --revenue).
@@ -94,8 +94,8 @@ export async function accessToken() {
 
 // ---------- Gọi API ----------
 const apiKey = () => process.env.YOUTUBE_API_KEY || "";
-export const hasKey = () => !!apiKey();
-export const hasToken = () => !!readToken();
+const hasKey = () => !!apiKey();
+const hasToken = () => !!readToken();
 
 // Đếm hạn mức Data API (10.000 đơn vị / ngày / project, reset 0 giờ giờ Thái Bình Dương).
 export const quota = { units: 0 };
@@ -160,7 +160,7 @@ function apiErr(status, txt) {
 }
 
 // ---------- Kênh / video ----------
-export function parseChannel(raw) {
+function parseChannel(raw) {
   raw = String(raw).trim();
   let m;
   if (/^UC[\w-]{22}$/.test(raw)) return { id: raw };
@@ -227,7 +227,7 @@ export const num = (n) => (n === undefined || n === null || Number.isNaN(+n) ? "
 export const pct = (x, d = 1) => (x === undefined || x === null || !Number.isFinite(+x) ? "—" : `${(+x).toFixed(d).replace(".", ",")} %`);
 export const day = (d) => new Date(d).toISOString().slice(0, 10);
 export const addDays = (d, n) => { const t = new Date(d); t.setUTCDate(t.getUTCDate() + n); return day(t); };
-export const cell = (s) => String(s ?? "—").replace(/\|/g, "/").replace(/\s+/g, " ").trim();
+const cell = (s) => String(s ?? "—").replace(/\|/g, "/").replace(/\s+/g, " ").trim();
 export const table = (head, rows) =>
   [`| ${head.join(" | ")} |`, `|${head.map(() => "---").join("|")}|`, ...rows.map((r) => `| ${r.map(cell).join(" | ")} |`)].join("\n");
 
