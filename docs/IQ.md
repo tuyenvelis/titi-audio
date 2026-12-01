@@ -101,7 +101,7 @@ Phần này chỉ để báo cáo (và cho R3 tham chiếu cấu trúc tiêu đ�
   mà truyện không có → loại; mọi phương án đều sai → dừng.
   Cụm khớp nhiều motif hơn được ưu tiên.
 - Điểm mỗi phương án (0–100):
-  - từ khóa chính nằm trong 45 ký tự đầu: 30
+  - có từ khóa chính: 30 (bỏ luật "45 ký tự đầu", 2026-12-01)
   - có từ search intent (docs/AUDIT-DOI-THU.md mục 6): 15
   - độ dài phần móc 30–72 ký tự: 15
   - khác tiêu đề cũ của kênh (`data/registry.json`) và tiêu đề đối thủ: 20

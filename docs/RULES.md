@@ -79,7 +79,7 @@ Cú pháp tag: `prompts/adapt_translate.md` (bản trung thành) và `prompts/ad
   ảnh bằng LLM. ComfyUI không chạy → nền trơn.
 
 ## 6. Tiêu đề, mô tả, tag
-- Tiêu đề ≤ 100 ký tự, phần móc trong 45 ký tự đầu (từ khóa search intent: full, trọn bộ, đêm khuya, mẹ chồng độc ác,
+- Tiêu đề ≤ 100 ký tự, câu móc theo khuôn câu tiêu đề thắng (config/title_patterns.md), qua phép thử đọc là hiểu (docs/THUMB.md §2) (từ khóa search intent: full, trọn bộ, đêm khuya, mẹ chồng độc ác,
   con dâu phản công, giả nghèo, sủng vợ, gia đấu, thế gia, nghìn tỷ, báo thù, nhân quả), kết thúc bằng `| Ti Ti Audio Số N`;
   viết hoa chữ đầu mỗi từ, không viết hoa toàn bộ. 4 phương án, ≥ 2 kể ngôi thứ nhất xung đột → phản đòn. *(máy)*
 - N là số duy nhất trong `data/registry.json`, không bao giờ dùng lại; Shorts mang cùng số với video gốc.

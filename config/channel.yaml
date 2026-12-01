@@ -2,7 +2,6 @@ name: Ti Ti Audio
 label: Ti Ti Audio                 # câu nhãn cuối truyện: "Đây là Ti Ti Audio, truyện số <số đọc bằng chữ>."
 title:
   max_chars: 100
-  hook_zone: 45                    # mobile chỉ hiện ~45 ký tự đầu
   prefix: "[Truyện Audio Full]"     # tiền tố mọi tiêu đề (mẫu ngách, 2026-12-01); code ghép, LLM không viết
   label_format: "| Ti Ti Audio Số {n}"   # chuẩn đánh số của ngách (docs/AUDIT-DOI-THU.md)
 label_tag_variants:               # tag chỉ hữu ích cho lỗi gõ: đặt mọi biến thể của nhãn

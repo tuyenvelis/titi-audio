@@ -82,3 +82,13 @@ check:
   read_min: 1.0                 # claude -p phải đọc đúng TOÀN BỘ câu móc ở cả hai cỡ
   judge_model: sonnet           # phép thử "chỉ đọc chữ đỏ"
   model: sonnet
+
+# ---- 5. Khuôn câu tiêu đề (titi/title_patterns.py → config/title_patterns.md/.json): học CẤU TRÚC từ ~50 tiêu đề video thắng.
+title_patterns:
+  count: 50
+  min_ratio: 3                  # lượt xem ≥ 3 × trung vị kênh mới tính là thắng
+  min_views: 5000
+  min_channel_videos: 5
+  exclude: [hoạt hình, phim, vietsub, manhwa, review, "#phimai", "có thật 100"]
+  label_words: [audio, đọc truyện, truyện audio, full, đêm khuya, kể chuyện, có thật, nghe mà, càng nghe, hay nhức]
+  model: sonnet

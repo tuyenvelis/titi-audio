@@ -74,7 +74,6 @@ DEFAULTS: dict = {
     "hot_motifs_top": 15,
     "short_max_s": 180,
     # chấm tiêu đề
-    "hook_zone": 45,
     "hook_len_good": [30, 72],
     "similar_max": 0.6,                     # giống tiêu đề cũ/đối thủ ≥ 0.6 (Jaccard từ đã bỏ dấu) → trừ điểm
     "secondary_max": 4,

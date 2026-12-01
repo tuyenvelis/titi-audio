@@ -1,0 +1,466 @@
+{
+  "source": "data/style/benchmark.json + data/iq/rivals (lượt xem ≥ min_ratio × trung vị kênh)",
+  "length": {
+    "words": {
+      "p25": 10.0,
+      "median": 15.0,
+      "p75": 22.0
+    },
+    "chars": {
+      "p25": 45.0,
+      "median": 67.5,
+      "p75": 94.8
+    },
+    "n": 50
+  },
+  "patterns": [
+    {
+      "id": "P1",
+      "template": "[Người giàu/quyền lực] giả nghèo [đi thăm/tìm/thử lòng người thân], thấy [người thân bị khinh thường, hành hạ], lộ thân phận [cực khủng], [kẻ ác] quỳ xin/trả giá",
+      "count": 9,
+      "when": "Truyện cha mẹ, anh chị bảo vệ con cái/người nhà hoặc tổng tài thử lòng. Cần cảnh lật thân phận và kẻ ác hối hận."
+    },
+    {
+      "id": "P2",
+      "template": "Tưởng [nhân vật] [yếu thế/dễ bắt nạt], [kẻ ác] liền [sỉ nhục/quậy phá/đòi quyền lợi], nào ngờ [sự thật/thân phận đảo ngược]",
+      "count": 4,
+      "when": "Mở đầu bằng cảnh bị áp bức rồi lật ngược ngay trong tiêu đề. Hợp truyện vả mặt trực diện, cao trào ở cuối."
+    },
+    {
+      "id": "P3",
+      "template": "Trọng sinh/Xuyên vào [vai/khoảnh khắc], [tôi] [làm điều khác kiếp trước/mặc kệ kẻ gây hại/chỉ chăm một người]",
+      "count": 5,
+      "when": "Truyện làm lại cuộc đời hoặc nhập vai nhân vật trong truyện khác. Nhấn mạnh lựa chọn mới và sự dứt khoát của nhân vật chính."
+    },
+    {
+      "id": "P4",
+      "template": "[Chồng] [ngoại tình/phụ bạc/bỏ đi], [vợ] [phản đòn cụ thể] khiến [chồng và tiểu tam] [choáng váng/hối hận]",
+      "count": 6,
+      "when": "Truyện hôn nhân, ngoại tình, trả thù chồng và người thứ ba. Phù hợp khán giả nữ muốn xem vợ lật thế cờ."
+    },
+    {
+      "id": "P5",
+      "template": "Cả [tập thể: lớp/ký túc xá] của tôi đều [trạng thái bất thường: trọng sinh/thiên kim/ghét ai đó] / [Nhân vật xấu] đi nhầm vào [nơi toàn người mạnh]",
+      "count": 4,
+      "when": "Truyện học đường hoặc nhóm bạn có một thiết lập lạ chung. Câu móc gây tò mò bằng sự phi lý của cả tập thể."
+    },
+    {
+      "id": "P6",
+      "template": "[Đồng nghiệp/cấp trên] [hành vi bất công với tôi: cướp công/đuổi việc/lấy ảnh/đối đầu], [hậu quả ập tới: khách đòi bồi thường/sự thật phơi bày]",
+      "count": 4,
+      "when": "Truyện công sở, nhân vật chính bị chèn ép rồi tổ chức hoặc khách hàng mới nhận ra giá trị thật."
+    },
+    {
+      "id": "P7",
+      "template": "[Người tưởng bình thường/phụ/tép riu] hóa ra là [thân phận cực khủng: thiên kim, con gái hào môn, học bá, mệnh đặc biệt]",
+      "count": 6,
+      "when": "Truyện thiên kim, hào môn, nhân vật bị coi thường mà thực chất đỉnh cao. Câu móc dạng khẳng định hoặc câu hỏi tu từ ngắn."
+    },
+    {
+      "id": "P8",
+      "template": "[Nghề/thân phận bí mật của nữ chính], [tình huống đời thường], [cô hành động bất ngờ/thành công vượt dự tính]",
+      "count": 2,
+      "when": "Truyện nữ chính có kỹ năng hoặc quá khứ đặc biệt (chiến thần, sát thủ). Dùng cho cảnh hành động hoặc đổi nghề hài hước."
+    },
+    {
+      "id": "P9",
+      "template": "[Nam nghề bình dân/tổng tài] và [nữ nghề bình dân/giả dạng], [tình huống ngọt ngào/lọt mắt xanh/nuôi lớn làm vợ]",
+      "count": 4,
+      "when": "Truyện ngôn tình nhẹ nhàng, chữa lành hoặc ngọt sủng. Ít xung đột hơn các khuôn khác."
+    },
+    {
+      "id": "P10",
+      "template": "[Cả nhà chồng/gia đình chồng] [hành vi tính kế/độc ác/cưng chiều bất ngờ] với [tôi/nhân vật nữ]",
+      "count": 3,
+      "when": "Truyện mâu thuẫn nàng dâu, nhà chồng. Dùng khi muốn thấy rõ phe đối lập gia đình."
+    },
+    {
+      "id": "P11",
+      "template": "[Muốn lừa/ép tôi], được thôi, [hệ quả] / Tôi [ngừng/học cách làm điều đảo ngược], [kết quả bất ngờ]",
+      "count": 3,
+      "when": "Truyện nhân vật chính chủ động đổi cách hành xử, giọng thách thức hoặc tự tin. Câu móc ở ngôi thứ nhất nên dễ gây đồng cảm."
+    }
+  ],
+  "titles": [
+    {
+      "id": "sb6XiWo86N0",
+      "title": "Cả Ký Túc Xá Tôi Đều Là Thiên Kim [Truyện Audio] || Mochiu Audio",
+      "core": "Cả Ký Túc Xá Tôi Đều Là Thiên Kim",
+      "ratio": 58.21,
+      "src": "benchmark"
+    },
+    {
+      "id": "dVDDFrZsQzw",
+      "title": "[Truyện Audio] | THIÊN KIM THẬT ĐƯỢC ÔNG TRÙM THẾ GIỚI NGẦM NUÔI THÀNH THỦ KHOA THANH HOA BẮC ĐẠI",
+      "core": "THIÊN KIM THẬT ĐƯỢC ÔNG TRÙM THẾ GIỚI NGẦM NUÔI THÀNH THỦ KHOA THANH HOA BẮC ĐẠI",
+      "ratio": 6.81,
+      "src": "benchmark"
+    },
+    {
+      "id": "EERPw0xbv2s",
+      "title": "[Truyện Audio Full] | THIÊN KIM THẬT LÀ CỤC CƯNG CỦA GIA TỘC QUYỀN LỰC NHẤT THẾ GIỚI NGẦM | Vả Mặt",
+      "core": "THIÊN KIM THẬT LÀ CỤC CƯNG CỦA GIA TỘC QUYỀN LỰC NHẤT THẾ GIỚI NGẦM",
+      "ratio": 6.54,
+      "src": "benchmark"
+    },
+    {
+      "id": "li1_8rq-CkQ",
+      "title": "[Truyện Audio Full] CÁ MẶN MỎ HỖN XUYÊN VÀO THIÊN KIM THẬT, VẢ MẶT TRÀ XANH CHỈNH ĐỐN CẢ HÀO MÔN",
+      "core": "CÁ MẶN MỎ HỖN XUYÊN VÀO THIÊN KIM THẬT, VẢ MẶT TRÀ XANH CHỈNH ĐỐN CẢ HÀO MÔN",
+      "ratio": 5.46,
+      "src": "benchmark"
+    },
+    {
+      "id": "s8kvFbrpnOg",
+      "title": "[Truyện Audio] | Trọng Sinh, Kiếp Này Tôi Chỉ Cưng Chiều Mình Anh | Túi Mù Audio",
+      "core": "Trọng Sinh, Kiếp Này Tôi Chỉ Cưng Chiều Mình Anh",
+      "ratio": 43.56,
+      "src": "benchmark"
+    },
+    {
+      "id": "jp7Xf6MrvDM",
+      "title": "Cả Lớp Tôi Đều Trọng Sinh  [Truyện Audio] || Mochiu Audio",
+      "core": "Cả Lớp Tôi Đều Trọng Sinh",
+      "ratio": 10.67,
+      "src": "benchmark"
+    },
+    {
+      "id": "GdPNzpXOe10",
+      "title": "[Truyện Audio] | Trọng Sinh, Mặc Kệ Em Gái Não Tàn Trộm Tiền Bao Nuôi Trai | Túi Mù Audio",
+      "core": "Trọng Sinh, Mặc Kệ Em Gái Não Tàn Trộm Tiền Bao Nuôi Trai",
+      "ratio": 8.86,
+      "src": "benchmark"
+    },
+    {
+      "id": "ZvcqCvY7yaA",
+      "title": "Full Audio | Trùng Sinh, Tôi Nhường Con Trai Bất Hiếu Cho Chồng Cũ | Bít Tết Audio",
+      "core": "Trùng Sinh, Tôi Nhường Con Trai Bất Hiếu Cho Chồng Cũ",
+      "ratio": 5.93,
+      "src": "benchmark"
+    },
+    {
+      "id": "CrnpEV-lkFg",
+      "title": "CHỊ DÂU VỪA GẢ VÀO ĐÃ ĐÒI CHIA GIA SẢN, NÀO NGỜ ANH TRAI TÔI LÀ CON NUÔI | Quýt mỏ giãn Audio",
+      "core": "CHỊ DÂU VỪA GẢ VÀO ĐÃ ĐÒI CHIA GIA SẢN, NÀO NGỜ ANH TRAI TÔI LÀ CON NUÔI",
+      "ratio": 8.04,
+      "src": "benchmark"
+    },
+    {
+      "id": "CGwwtN6F-CY",
+      "title": "Trạm Audio #692 | Cả nhà chồng tính kế bắt tôi nghỉ việc ở nhà chăm sóc bố chồng bị liệt nửa người",
+      "core": "Cả nhà chồng tính kế bắt tôi nghỉ việc ở nhà chăm sóc bố chồng bị liệt nửa người",
+      "ratio": 7.73,
+      "src": "benchmark"
+    },
+    {
+      "id": "jdbfQaWJjIw",
+      "title": "[Truyện Audio] | Gả Thay Chị Gái Tôi Được Cả Nhà Chồng Mỏ Hỗn Cưng Chiều | Túi Mù Audio",
+      "core": "Gả Thay Chị Gái Tôi Được Cả Nhà Chồng Mỏ Hỗn Cưng Chiều",
+      "ratio": 6.63,
+      "src": "benchmark"
+    },
+    {
+      "id": "1SJrdotqnoA",
+      "title": "Nghe Mà Sướng Lỗ Tai: MỢ HAI BÁO THÙ CẢ NHÀ CHỒNG ĐỘC ÁC | Truyện Ngắn Đời Thực Mới Nhất",
+      "core": "MỢ HAI BÁO THÙ CẢ NHÀ CHỒNG ĐỘC ÁC",
+      "ratio": 4.13,
+      "src": "benchmark"
+    },
+    {
+      "id": "Oo4kFsWdCvU",
+      "title": "Truyện Audio ||  Thực tập sinh dùng ảnh của tôi tán tổng tài",
+      "core": "Thực tập sinh dùng ảnh của tôi tán tổng tài",
+      "ratio": 18.9,
+      "src": "benchmark"
+    },
+    {
+      "id": "kyC-7_Vkzn0",
+      "title": "Truyện audio | Thực tập sinh thấy tôi dám chan cả sếp",
+      "core": "Thực tập sinh thấy tôi dám chan cả sếp",
+      "ratio": 8.94,
+      "src": "benchmark"
+    },
+    {
+      "id": "Q7Ypi22w1I8",
+      "title": "[TRUYỆN AUDIO FULL] SẾP ĐUỔI TÔI ĐỂ NÂNG ĐỠ CHÁU TRAI, 14 KHÁCH HÀNG LẬP TỨC ĐÒI BỒI THƯỜNG",
+      "core": "SẾP ĐUỔI TÔI ĐỂ NÂNG ĐỠ CHÁU TRAI, 14 KHÁCH HÀNG LẬP TỨC ĐÒI BỒI THƯỜNG",
+      "ratio": 5.55,
+      "src": "benchmark"
+    },
+    {
+      "id": "R9d57BVg0MQ",
+      "title": "[TRUYỆN AUDIO FULL] CƯỚP CÔNG SUỐT 6 NĂM, ĐẾN NGÀY TÔI NGHỈ VIỆC CẢ KHOA MỚI PHÁT HIỆN SỰ THẬT",
+      "core": "CƯỚP CÔNG SUỐT 6 NĂM, ĐẾN NGÀY TÔI NGHỈ VIỆC CẢ KHOA MỚI PHÁT HIỆN SỰ THẬT",
+      "ratio": 5.32,
+      "src": "benchmark"
+    },
+    {
+      "id": "ttff7s22Ksg",
+      "title": "[FULL] TÔI LÀ CON GÁI DUY NHẤT CỦA HÀO MÔN || Thạch Anh Tím Audio",
+      "core": "TÔI LÀ CON GÁI DUY NHẤT CỦA HÀO MÔN",
+      "ratio": 36.36,
+      "src": "benchmark"
+    },
+    {
+      "id": "CxTfPhJDj_A",
+      "title": "KHOAI TÂY AUDIO SỐ 620 | CHỒNG VỪA BAY SANG MỸ TÔI KHÓA 8 THẺ ĐEN #truyenaudio #audio",
+      "core": "CHỒNG VỪA BAY SANG MỸ TÔI KHÓA 8 THẺ ĐEN",
+      "ratio": 13.92,
+      "src": "benchmark"
+    },
+    {
+      "id": "rH_aE5jB7Fg",
+      "title": "Chú Tổng Tài Cưng Chiều Bảo Bối Nhỏ 16 Nuôi Lớn Làm Vợ | Đọc Truyện Đêm Khuya #mctuanh kể cuốn",
+      "core": "Chú Tổng Tài Cưng Chiều Bảo Bối Nhỏ 16 Nuôi Lớn Làm Vợ",
+      "ratio": 13.7,
+      "src": "benchmark"
+    },
+    {
+      "id": "JgI0XES4Ns4",
+      "title": "[FULL] DIỄN VIÊN TÉP RIU LẠI LÀ EM ÚT HÀO MÔN || Thạch Anh Tím Audio",
+      "core": "DIỄN VIÊN TÉP RIU LẠI LÀ EM ÚT HÀO MÔN",
+      "ratio": 11.61,
+      "src": "benchmark"
+    },
+    {
+      "id": "cZdi_Hae6LA",
+      "title": "Audio Full | KHI KẺ ĐIÊN XUYÊN VÀO VAI ĐÍCH NỮ TRUYỆN NGƯỢC | Trà Xanh Audio",
+      "core": "KHI KẺ ĐIÊN XUYÊN VÀO VAI ĐÍCH NỮ TRUYỆN NGƯỢC",
+      "ratio": 78.1,
+      "views": 170962,
+      "src": "iq"
+    },
+    {
+      "id": "WwB5DQeBMTg",
+      "title": "Nữ tổng tài giàu nhất giả nghèo đến dự tiệc em dâu, nào ngờ bị gia đình khinh thường, sỉ nhục như...",
+      "core": "Nữ tổng tài giàu nhất giả nghèo đến dự tiệc em dâu, nào ngờ bị gia đình khinh thường, sỉ nhục như",
+      "ratio": 73.2,
+      "views": 1881390,
+      "src": "iq"
+    },
+    {
+      "id": "OHVuOGwnNIU",
+      "title": "Tổng Tài tàn nhẫn tống vợ vào tù, ngày ra tù cô bế con quyết ly hôn, anh hối hận nhưng đã muộn!",
+      "core": "Tổng Tài tàn nhẫn tống vợ vào tù, ngày ra tù cô bế con quyết ly hôn, anh hối hận nhưng đã muộn",
+      "ratio": 41.6,
+      "views": 4385506,
+      "src": "iq"
+    },
+    {
+      "id": "Wziasxe9sZo",
+      "title": "Trà Xanh Đi Nhầm Vào Lớp Toàn Mỏ Hỗn [Truyện Audio] || Mochiu Audio",
+      "core": "Trà Xanh Đi Nhầm Vào Lớp Toàn Mỏ Hỗn",
+      "ratio": 38.5,
+      "views": 635537,
+      "src": "iq"
+    },
+    {
+      "id": "sIT9s3UJuXc",
+      "title": "Vợ Con Bị Gia Tộc Ruồng Bỏ Sống Khu Ổ Chuột, Nào Ngờ Chồng Là Ông Trùm Quyền Lực Nhất Hải Ngoại!",
+      "core": "Vợ Con Bị Gia Tộc Ruồng Bỏ Sống Khu Ổ Chuột, Nào Ngờ Chồng Là Ông Trùm Quyền Lực Nhất Hải Ngoại",
+      "ratio": 29.6,
+      "views": 760164,
+      "src": "iq"
+    },
+    {
+      "id": "yCUP-yla3XA",
+      "title": "Audio Full | TRÀ XANH CƯỚP VẬN NGỜ ĐÂU TÔI MANG MỆNH QUỶ MÔN | Trà Xanh Audio",
+      "core": "TRÀ XANH CƯỚP VẬN NGỜ ĐÂU TÔI MANG MỆNH QUỶ MÔN",
+      "ratio": 26.8,
+      "views": 58701,
+      "src": "iq"
+    },
+    {
+      "id": "GyXVX4oAvd8",
+      "title": "Giả Nghèo Làm Võ Quán Nhỏ Thăm Con Gái Bị Nhà Chồng Hành Hạ, Bố Lộ Thân Phận Chủ Tịch Cả Nhà Tái Mặt",
+      "core": "Giả Nghèo Làm Võ Quán Nhỏ Thăm Con Gái Bị Nhà Chồng Hành Hạ, Bố Lộ Thân Phận Chủ Tịch Cả Nhà Tái Mặt",
+      "ratio": 25.5,
+      "views": 655349,
+      "src": "iq"
+    },
+    {
+      "id": "dsmuQ1QUhNY",
+      "title": "Con Gái Bị Nhà Chồng Bạo Hành, Ông Bố Giả Nghèo Lộ Thân Phận Ông Trùm Khiến Cả Họ Phải Qùy Xin",
+      "core": "Con Gái Bị Nhà Chồng Bạo Hành, Ông Bố Giả Nghèo Lộ Thân Phận Ông Trùm Khiến Cả Họ Phải Qùy Xin",
+      "ratio": 24.5,
+      "views": 173423,
+      "src": "iq"
+    },
+    {
+      "id": "NXv7ONrjUxQ",
+      "title": "Tổng tài giàu nhất giả nghèo về tìm gia đình, phát hiện bị mẹ lừa 12 năm, a thu hồi toàn bộ tài sản",
+      "core": "Tổng tài giàu nhất giả nghèo về tìm gia đình, phát hiện bị mẹ lừa 12 năm, a thu hồi toàn bộ tài sản",
+      "ratio": 24.3,
+      "views": 624289,
+      "src": "iq"
+    },
+    {
+      "id": "m2tQ9-mRAc0",
+      "title": "Audio Full | NỮ PHỤ HỌC DỐT? XIN LỖI, CHỊ ĐÂY LÀ HỌC BÁ LẠNH LÙNG | Trà Xanh Audio",
+      "core": "NỮ PHỤ HỌC DỐT? XIN LỖI, CHỊ ĐÂY LÀ HỌC BÁ LẠNH LÙNG",
+      "ratio": 21.3,
+      "views": 46665,
+      "src": "iq"
+    },
+    {
+      "id": "tcvye7jkR6Q",
+      "title": "Bố tỷ phú giả nghèo thấy con gái bị nhà chồng hành hạ 5 năm, ông ra tay khiến cả gia tộc quỳ xin!",
+      "core": "Bố tỷ phú giả nghèo thấy con gái bị nhà chồng hành hạ 5 năm, ông ra tay khiến cả gia tộc quỳ xin",
+      "ratio": 21.2,
+      "views": 545146,
+      "src": "iq"
+    },
+    {
+      "id": "fCz2Brb8ZGY",
+      "title": "Đọc Truyện Đêm Khuya - Không Nghe Hơi Phí: ANH LAO CÔNG VÀ CÔ THỢ BÁNH XINH ĐẸP",
+      "core": "ANH LAO CÔNG VÀ CÔ THỢ BÁNH XINH ĐẸP",
+      "ratio": 21.1,
+      "views": 163562,
+      "src": "iq"
+    },
+    {
+      "id": "iz9qNzmza50",
+      "title": "Truyện Audio Nữ Cường | Khi Chồng Lựa Chọn Ngoại Tình, Thì Lúc Đó Tình Yêu Đã Tàn",
+      "core": "Khi Chồng Lựa Chọn Ngoại Tình, Thì Lúc Đó Tình Yêu Đã Tàn",
+      "ratio": 20.4,
+      "views": 11674,
+      "src": "iq"
+    },
+    {
+      "id": "uxYGATCvvv8",
+      "title": "Tổng tài giả nghèo để trả ơn ân nhân, ai ngờ bị coi thường, lộ thân phận Thiếu gia tỷ phú,tất cả quỳ",
+      "core": "Tổng tài giả nghèo để trả ơn ân nhân, ai ngờ bị coi thường, lộ thân phận Thiếu gia tỷ phú,tất cả quỳ",
+      "ratio": 20.2,
+      "views": 519335,
+      "src": "iq"
+    },
+    {
+      "id": "Qs3x1fUCngY",
+      "title": "[FULL] TÔI NGỪNG DIỄN TRÀ XANH CẢ SHOW LẠI MÊ || Thạch Anh Tím Audio",
+      "core": "TÔI NGỪNG DIỄN TRÀ XANH CẢ SHOW LẠI MÊ",
+      "ratio": 19.7,
+      "views": 175421,
+      "src": "iq"
+    },
+    {
+      "id": "ndbnKOuYtb8",
+      "title": "Đọc Truyện Đêm Khuya - BỜ VAI CHÀNG SHIPPER VÀ GÓA PHỤ BÁN CHÁO LÒNG",
+      "core": "BỜ VAI CHÀNG SHIPPER VÀ GÓA PHỤ BÁN CHÁO LÒNG",
+      "ratio": 18.4,
+      "views": 142753,
+      "src": "iq"
+    },
+    {
+      "id": "9GFaxx75IaQ",
+      "title": "Chủ Tịch Giàu Nhất Giả Nghèo Về Thăm Chị Gái, Thấy Chị Bị Ck Bạo Hành Liền Khiến Cả Nhà Hắn Trả Giá",
+      "core": "Chủ Tịch Giàu Nhất Giả Nghèo Về Thăm Chị Gái, Thấy Chị Bị Ck Bạo Hành Liền Khiến Cả Nhà Hắn Trả Giá",
+      "ratio": 18.0,
+      "views": 127347,
+      "src": "iq"
+    },
+    {
+      "id": "A84bcw703IM",
+      "title": "Màn Trả Thù Đẳng Cấp- VỢ CAO TAY CHƠI XỎ CHỒNG VÀ BỒ MỘT CÚ ĐAU ĐIẾNG, Ai Nghe Cũng Giật Mình",
+      "core": "Màn Trả Thù Đẳng Cấp- VỢ CAO TAY CHƠI XỎ CHỒNG VÀ BỒ MỘT CÚ ĐAU ĐIẾNG, Ai Nghe Cũng Giật Mình",
+      "ratio": 17.9,
+      "views": 53612,
+      "src": "iq"
+    },
+    {
+      "id": "aaLTvjH3Ub0",
+      "title": "Tỷ Phú về nước giả nghèo thử lòng gia đình thất lạc, ai ngờ bị khinh thường, đuổi ra khỏi nhà!",
+      "core": "Tỷ Phú về nước giả nghèo thử lòng gia đình thất lạc, ai ngờ bị khinh thường, đuổi ra khỏi nhà",
+      "ratio": 17.3,
+      "views": 1823223,
+      "src": "iq"
+    },
+    {
+      "id": "cU_j2ri1lw0",
+      "title": "Cả Lớp Tôi Đều Ghét Hoa Khôi [Truyện Audio] || Mochiu Audio",
+      "core": "Cả Lớp Tôi Đều Ghét Hoa Khôi",
+      "ratio": 17.1,
+      "views": 282378,
+      "src": "iq"
+    },
+    {
+      "id": "USartauI250",
+      "title": "Truyện audio | Anh Dạy Tôi Tự Lập Tôi Học Cách Không Cần Anh | Ví Dày Audio số 747",
+      "core": "Anh Dạy Tôi Tự Lập Tôi Học Cách Không Cần Anh",
+      "ratio": 16.6,
+      "views": 152999,
+      "src": "iq"
+    },
+    {
+      "id": "FmJnLrS4Ajk",
+      "title": "Càng Nghe Càng Sướng: VỢ HIỀN HÓA CAO THỦ, MỘT NƯỚC CỜ KHIẾN CHỒNG VÀ TIỂU TAM CHOÁNG VÁNG",
+      "core": "VỢ HIỀN HÓA CAO THỦ, MỘT NƯỚC CỜ KHIẾN CHỒNG VÀ TIỂU TAM CHOÁNG VÁNG",
+      "ratio": 16.6,
+      "views": 49684,
+      "src": "iq"
+    },
+    {
+      "id": "ItqCcwX_J84",
+      "title": "Giả Làm Gái Quê Để Trốn Xem Mắt, Nào Ngờ Cô Lại Lọt Mắt Xanh Anh Tổng Tài, Khiến Anh Yêu Cô Say Đắm",
+      "core": "Giả Làm Gái Quê Để Trốn Xem Mắt, Nào Ngờ Cô Lại Lọt Mắt Xanh Anh Tổng Tài, Khiến Anh Yêu Cô Say Đắm",
+      "ratio": 15.8,
+      "views": 1782676,
+      "src": "iq"
+    },
+    {
+      "id": "GFekRFZCbD4",
+      "title": "Nữ Chiến Thần Đang Lau Mộ Cho Mẹ, Thấy Anh Tổng Tài Bị Mafia Rượt Liền Tung Cước Hạ Sạch Cả Đám",
+      "core": "Nữ Chiến Thần Đang Lau Mộ Cho Mẹ, Thấy Anh Tổng Tài Bị Mafia Rượt Liền Tung Cước Hạ Sạch Cả Đám",
+      "ratio": 15.6,
+      "views": 1753444,
+      "src": "iq"
+    },
+    {
+      "id": "uUF2yLmFKdI",
+      "title": "Tưởng Con Dâu Hiền Mẹ Chồng Liền Dẫn Bầy Tiểu Tam Tới Quậy, Nào Ngờ Đụng Nhầm Sư Tử Cái, Xử Cả Nhà",
+      "core": "Tưởng Con Dâu Hiền Mẹ Chồng Liền Dẫn Bầy Tiểu Tam Tới Quậy, Nào Ngờ Đụng Nhầm Sư Tử Cái, Xử Cả Nhà",
+      "ratio": 14.7,
+      "views": 1659538,
+      "src": "iq"
+    },
+    {
+      "id": "id5tXOqdsUI",
+      "title": "VỢ THÔNG MINH TRỊ CHỒNG VÀ NHÂN TÌNH - Màn vả mặt chồng và tiểu tam trước mặt bao người ai cũng khen",
+      "core": "Màn vả mặt chồng và tiểu tam trước mặt bao người ai cũng khen",
+      "ratio": 13.5,
+      "views": 40405,
+      "src": "iq"
+    },
+    {
+      "id": "qQGiv9S9Dgo",
+      "title": "Gái Nhà Lành Tưởng Dể Bắt Nạt, Tiểu Tam Liền Sỉ Nhục Cô, Nào Ngờ Đụng Nhầm Nữ Tỷ Phú Và Cái Kết",
+      "core": "Gái Nhà Lành Tưởng Dể Bắt Nạt, Tiểu Tam Liền Sỉ Nhục Cô, Nào Ngờ Đụng Nhầm Nữ Tỷ Phú Và Cái Kết",
+      "ratio": 13.4,
+      "views": 1512516,
+      "src": "iq"
+    },
+    {
+      "id": "ngY5NXjZfCs",
+      "title": "[Truyện Audio Full] NGHỈ LÀM SÁT THỦ, TÔI MỞ TIỆM BÓI TOÁN, NÀO NGỜ MỘT BƯỚC THÀNH ĐẠI MINH TINH",
+      "core": "NGHỈ LÀM SÁT THỦ, TÔI MỞ TIỆM BÓI TOÁN, NÀO NGỜ MỘT BƯỚC THÀNH ĐẠI MINH TINH",
+      "ratio": 13.4,
+      "views": 47268,
+      "src": "iq"
+    },
+    {
+      "id": "6odnxBokHy4",
+      "title": "Vợ Mới Bắt Vợ Cũ Lau Giày Trong Đám Cưới,Ai Ngờ Cô Chính Là Chủ Tịch Tập Đoàn Nghìn Tỷ Chủ Khách Sạn",
+      "core": "Vợ Mới Bắt Vợ Cũ Lau Giày Trong Đám Cưới,Ai Ngờ Cô Chính Là Chủ Tịch Tập Đoàn Nghìn Tỷ Chủ Khách Sạn",
+      "ratio": 12.7,
+      "views": 325145,
+      "src": "iq"
+    },
+    {
+      "id": "j8WoMnWQzKY",
+      "title": "Trạm Audio #695 | Muốn lừa tôi về nhà đón tết sao? Được thôi, lát nữa đừng cầu xin tôi rời đi!",
+      "core": "Muốn lừa tôi về nhà đón tết sao? Được thôi, lát nữa đừng cầu xin tôi rời đi",
+      "ratio": 12.5,
+      "views": 18917,
+      "src": "iq"
+    }
+  ]
+}

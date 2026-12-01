@@ -3,22 +3,26 @@ Bạn là người chấm ĐỘC LẬP câu móc tiêu đề cho kênh truyện 
 PHẦN MỞ ĐẦU CỦA TRUYỆN:
 {{OPENING}}
 
-DỮ KIỆN TRUYỆN:
-{{FACTS}}
+BẢNG SỰ KIỆN (sự thật của truyện):
+{{EVENTS}}
 
 ĐIỀU NGƯỜI NGHE CHƯA ĐƯỢC BIẾT ở phần mở đầu (id · nội dung):
 {{SECRETS}}
 
-CÁC CÂU MÓC (id · câu):
+KHUÔN CÂU (id · khuôn):
+{{PATTERNS}}
+
+CÁC CÂU MÓC. Mỗi câu kèm lời KỂ LẠI của một người lạ chỉ đọc câu đó, không biết gì về truyện (id · câu · người lạ kể lại):
 {{HOOKS}}
 
-Với từng câu móc, trả lời:
-- "generic": câu này có thể dán cho một truyện KHÁC cùng thể loại mà vẫn đúng không? (true nếu dán được — tức là chung chung)
-- "generic_why": vì sao (một câu).
-- "concrete": có nêu rõ ai làm gì với nhân vật chính VÀ nhân vật chính phản đòn thế nào không? (true/false)
-- "spoiler": id các điều "chưa được biết" mà câu móc nói ra hoặc ám chỉ rõ (điều đã có trong phần mở đầu thì không tính); [] nếu không.
-- "faithful": mọi chi tiết trong câu có đúng với truyện không (true/false); "faithful_why" nếu false.
-- "score": 1–10, sức hút với người nghe truyện audio Việt (tò mò, cảm xúc, rõ tình huống).
+Với từng câu, trả lời:
+- "retell_correct": lời kể lại của người lạ có ĐÚNG tình huống của truyện không (đúng ai làm gì với ai)? false nếu sai, lệch, hoặc "không hiểu".
+- "generic": câu này dán cho một truyện KHÁC cùng thể loại mà vẫn đúng không? (true = chung chung). "generic_why": một câu.
+- "spoiler": id các điều "chưa được biết" mà câu nói ra hoặc ám chỉ rõ (điều đã có trong phần mở đầu thì không tính); [] nếu không.
+- "faithful": mọi chi tiết có đúng truyện không; "faithful_why" nếu false.
+- "pattern_ok": câu có thật sự theo khuôn được ghi không.
+- "natural": câu có tự nhiên như người Việt nói, không thuật ngữ, không dịch sát chữ Trung, không kiểu điện tín không.
 
-Trả về JSON, không giải thích thêm:
-{"verdicts": [{"id": 1, "generic": false, "generic_why": "...", "concrete": true, "spoiler": [], "faithful": true, "faithful_why": "", "score": 8}]}
+Trả JSON:
+{"verdicts": [{"id": 1, "retell_correct": true, "generic": false, "generic_why": "", "spoiler": [], "faithful": true, "faithful_why": "",
+  "pattern_ok": true, "natural": true}]}

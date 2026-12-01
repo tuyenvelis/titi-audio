@@ -145,15 +145,15 @@ class TitleChoice(unittest.TestCase):
 
     def test_score_title(self):
         good = f"Mẹ Chồng Độc Ác Đuổi Tôi Giữa Đêm, Tôi Mua Lại Cả Biệt Thự {self.label}"
-        late = f"Bị Đuổi Giữa Đêm Mưa Năm Ấy, Năm Năm Sau Tôi Trở Về Và Mẹ Chồng Độc Ác {self.label}"
+        late = f"Bị Đuổi Giữa Đêm Mưa Năm Ấy, Năm Năm Sau Tôi Trở Về Mua Lại Cả Biệt Thự {self.label}"
         dup = f"Mẹ Chồng Độc Ác Đuổi Tôi Giữa Đêm, Tôi Mua Lại Cả Biệt Thự {self.label}"
         kw = dict(label=self.label, primary="mẹ chồng độc ác", intent_words=self.S["intent_words"], rival_titles=[], S=self.S)
         a = TT.score_title(good, own_titles=[], **kw)
         b = TT.score_title(late, own_titles=[], **kw)
         c = TT.score_title(dup, own_titles=["Mẹ Chồng Độc Ác Đuổi Tôi Giữa Đêm, Tôi Mua Lại Cả Biệt Thự | Ti Ti Audio Số 3"], **kw)
-        self.assertGreater(a["score"], b["score"])        # từ khóa chính trong 45 ký tự đầu
+        self.assertGreater(a["score"], b["score"])        # có từ khóa chính (bỏ luật 45 ký tự đầu)
         self.assertGreater(a["score"], c["score"])        # trùng tiêu đề cũ của kênh
-        self.assertTrue(any("45 ký tự" in r for r in a["reasons"]))
+        self.assertTrue(any("từ khóa chính" in r for r in a["reasons"]))
         e = TT.score_title(good, own_titles=[], errors=["phải kết thúc bằng …"], **kw)
         self.assertLess(e["score"], a["score"])
 

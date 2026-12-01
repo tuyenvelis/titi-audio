@@ -111,7 +111,33 @@ mix:
   sfx_max_s: 4.0
   sfx_fade_in_s: 0.005
   sfx_fade_out_s: 0.15
-  chunk_s: 30                 # không nhạc nền, không âm nền (ENV); SFX chỉ mã trong config/sfx_whitelist.yaml
+  chunk_s: 30                 # không nhạc nền; SFX chỉ mã trong config/sfx_whitelist.yaml
+  # ---- lớp nền ENV (docs/AUDIO.md): luôn dưới giọng, tự hạ khi có lời, crossfade mềm khi đổi cảnh, không tiếng to đột ngột ----
+  env_enabled: true           # rules.env_allowed cũng phải bật thì lint mới cho [ENV:mã]; mix suy ENV từ [SCENE] nếu kịch bản không ghi
+  env_level: vua              # NGƯỜI VẬN HÀNH CHỌN ở bước 3 mức: `python tools/mix_levels.py … --choose vua` ghi khóa này
+  env_levels:                 # mức nền = RMS cửa sổ 400 ms (trung vị) so với giọng (tts.line_target_rms_db) khi KHÔNG có lời
+    nho: -32                  # (3 mức nghe thử: nhỏ / vừa / rõ — người vận hành chọn, không phải số benchmark)
+    vua: -27
+    ro: -22
+  env_duck_db: -6             # có lời: hạ thêm chừng này (chờ benchmark nghe lúc ngủ/làm việc)
+  env_duck_attack_s: 0.3      # bắt đầu hạ trước câu
+  env_duck_release_s: 1.2     # nâng lại chậm sau câu (không "bơm")
+  env_duck_hold_s: 1.5        # hai câu cách nhau ít hơn chừng này coi như liền lời (nền không nhấp nhô giữa các câu)
+  env_crossfade_s: 3.0        # đổi cảnh: crossfade năng lượng không đổi (sin/cos), tâm ở ranh giới cảnh
+  env_fade_in_s: 3.0          # đầu truyện
+  env_fade_out_s: 4.0         # cuối truyện
+  env_silence_fade_s: 0.8     # [IM_LẶNG]: nền tắt hẳn (vào/ra mềm)
+  env_highpass_hz: 120        # nền không ầm trầm (chờ benchmark)
+  env_lowpass_hz: 9000        # nền không xì chói (chờ benchmark)
+  env_max_swell_db: 3         # kẹp: cửa sổ 400 ms của file nền không to hơn mức nền quá chừng này (tiếng động lớn lẫn trong nền bị ép xuống)
+  env_max_dip_db: 3           # … và không hụt dưới mức nền quá chừng này (hụt rồi vọt lên nghe như có gì bật ra) — chờ benchmark
+  env_max_boost_db: 6         # nâng chỗ hụt tối đa chừng này
+  env_peak_db: -30            # kẹp: đỉnh lớp nền trước master (đỉnh giọng ≈ −6)
+  env_loop_crossfade_s: 2.0   # nhập ENV vào thư viện: crossfade đuôi→đầu thành vòng lặp liền mạch
+  env_fallback: room_tone     # mã ENV của cảnh chưa có âm → dùng nền này (chưa có nốt thì cảnh đó không có nền)
+  transition_max_jump_db: 4   # kiểm: trong khoảng nghỉ đổi cảnh, RMS cửa sổ 400 ms không tăng quá chừng này so với mức thấp nhất
+  transition_window_s: 0.4    #   400 ms trước đó (đo trên 34 file nền: kết cấu nền dao động ≤ ~3 dB; tiếng "đùng" thử +36 dB) — chờ benchmark
+  transition_span_s: 0.4
 
 visual:                       # titi visual — tranh tô màu (titi/art, thông số chi tiết ở config/art.yaml)
   fps: 15                     # khung hình/giây video dài + Shorts
@@ -158,6 +184,8 @@ rules:                         # docs/RULES.md
   max_syllables_narration: 35
   max_syllables_dialogue: 25
   sfx_min_gap_s: 30           # tiếng động thưa (chủ kênh: chỉ tiếng động cần thiết)
+  sfx_max_repeat_per_story: 3 # một file SFX dùng tối đa chừng này lần mỗi truyện (vượt → bỏ SFX; chờ benchmark)
+  env_allowed: true           # cho phép [ENV:mã] trong kịch bản (mã env trong sfx_manifest); không ghi thì mix suy từ [SCENE]
   ad_break_min_gap_min: 6
   channel_mention_after_min: 8   # câu nhắc tên kênh giữa video: sau phút này (video ngắn hơn phút này + 1 thì không bắt)
   channel_mention_window_s: 90   # … trong khoảng này quanh AD_BREAK đầu tiên
@@ -178,7 +206,6 @@ rules:                         # docs/RULES.md
     max_savings_months: 36    # tiết kiệm ban đầu ≤ chừng này tháng thu nhập (hơn thì phải có wealth_reason)
   address:                    # xưng hô ngoài gia đình (family.ties) — lỗi chặn
     enabled: true
-  env_allowed: false          # [ENV] trong kịch bản = lỗi chặn, autofix xóa dòng
 
 sfx_fetch:                    # titi sfx fetch: CHỈ CC0 (docs/SFX.md)
   env_min_s: 30               # ENV ngắn hơn → loại
@@ -291,7 +318,6 @@ iq:                           # titi iq (titi/iq/, docs/IQ.md) — nhu cầu là
   outlier_x: 2.0              # vượt trội: view ≥ 2× trung vị kênh …
   outlier_days: 7             # … trong 7 ngày
   pattern_days: 30            # motif / mẫu tiêu đề thắng: video vượt trội trong 30 ngày
-  hook_zone: 45               # từ khóa chính phải nằm trong 45 ký tự đầu tiêu đề
   similar_max: 0.6            # giống tiêu đề cũ/đối thủ ≥ 0.6 → không cộng điểm khác biệt
   post_windows: 3             # số khung giờ đăng đề xuất
   ctr_low: 4.0                # track: CTR < 4 % → gợi ý đổi thumbnail/tiêu đề

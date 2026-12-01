@@ -122,25 +122,21 @@ def max_similarity(title: str, others: list[str]) -> tuple[float, str]:
 # ---------------- chấm phương án tiêu đề ----------------
 def score_title(title: str, *, label: str, primary: str, intent_words: list[str], own_titles: list[str], rival_titles: list[str],
                 win_structures: list[dict] | None = None, errors: list[str] | None = None, S: dict | None = None) -> dict:
-    """Điểm 0–100 + lý do. Thành phần: từ khóa chính trong 45 ký tự đầu (30), từ search intent (15), độ dài phần móc (15),
+    """Điểm 0–100 + lý do. Thành phần: có từ khóa chính (30), từ search intent (15), độ dài phần móc (15),
     khác tiêu đề cũ của kênh + đối thủ (20), giống cấu trúc tiêu đề vượt trội (20). Sai luật tiêu đề → −40."""
     S = S or {}
-    zone = int(S.get("hook_zone", 45))
     lo, hi = S.get("hook_len_good", [30, 72])
     sim_max = float(S.get("similar_max", 0.6))
     t = nfc(title).strip()
     hook = t[: -len(label)].strip() if label and t.endswith(label) else strip_label(t)
-    hook = re.sub(r"^\s*\[[^\]]*\]\s*", "", hook)   # tiền tố cố định "[Truyện Audio Full]" không tính vào phần móc / vùng 45 ký tự
+    hook = re.sub(r"^\s*\[[^\]]*\]\s*", "", hook)   # tiền tố cố định "[Truyện Audio Full]" không tính vào phần móc
     t = re.sub(r"^\s*\[[^\]]*\]\s*", "", t)
     reasons: list[str] = []
     pts = 0.0
     # 1. từ khóa chính
-    if primary and contains_phrase(t[:zone], primary):
+    if primary and contains_phrase(t, primary):   # bỏ luật "trong 45 ký tự đầu" (chủ kênh, 2026-12-01): có từ khóa là đủ
         pts += 30
-        reasons.append(f"+30 từ khóa chính «{primary}» trong {zone} ký tự đầu")
-    elif primary and contains_phrase(t, primary):
-        pts += 12
-        reasons.append(f"+12 có «{primary}» nhưng sau ký tự {zone}")
+        reasons.append(f"+30 có từ khóa chính «{primary}»")
     elif primary:
         reasons.append(f"+0 thiếu từ khóa chính «{primary}»")
     # 2. search intent
