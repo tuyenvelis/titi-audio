@@ -4,8 +4,9 @@ nghe không thấy tag người nói). Mỗi mục dưới đây là một câu 
 
 LUẬT
 - Bám câu nguồn: đúng người nói, người nghe, đúng ý, đủ chi tiết (thời điểm, con số, ai làm gì). Không thêm sự kiện.
-- Giữ cú pháp tag ([DẪN] … / [NAM:key|cảm_xúc @người_nghe] … / [NỮ:…] / [BEAT:n] / [SCENE:mã]); cảm_xúc trong: {{EMOTIONS}}.
-  Có thể đổi người nói / người nghe nếu lỗi là sai người nói.
+- Giữ cú pháp tag ([DẪN] … / [NAM:key|cảm_xúc @người_nghe] … / [NỮ:…]); cảm_xúc trong: {{EMOTIONS}}. KHÔNG viết [BEAT]
+  (code đặt). Có thể đổi người nói / người nghe nếu lỗi là sai người nói. Người nói không có trong bảng (vai không tên) → không
+  tự đặt key, viết bằng [DẪN] kèm lời dẫn nêu ai nói.
 - GIỮ dấu ⟦n⟧ cuối dòng lời (số câu nguồn dòng đó dịch). Thiếu câu nguồn n → thêm ý đó và thêm n vào dấu ⟦⟧.
 - Không rõ ai nói → thêm lời dẫn ngắn nêu người nói (một dòng [DẪN] trước câu thoại) hoặc cho câu thoại gọi tên / xưng hô.
 - Một ID có thể thành 1–3 dòng (ngăn bằng \n); không xóa câu (thay bằng câu đúng). Câu trùng ý câu khác → viết lại thành ý

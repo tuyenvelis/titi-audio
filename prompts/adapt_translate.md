@@ -48,6 +48,8 @@ CÚ PHÁP (mỗi tag hoặc lời một dòng riêng)
 [DẪN] lời dẫn ⟦n⟧
 [NAM:key|cảm_xúc] lời thoại ⟦n⟧        (key trong bảng nhân vật; cảm_xúc: {{EMOTIONS}})
 [NỮ:key|cảm_xúc @key_người_nghe] lời thoại ⟦n⟧   (ghi @người nghe khi câu có danh xưng không kèm tên)
+Người nói KHÔNG có trong bảng nhân vật (vai không tên: bố/mẹ người kể, luật sư, bảo vệ, nhân viên…): KHÔNG tự đặt key mới;
+viết bằng [DẪN] kèm lời dẫn nêu rõ ai nói, vd. [DẪN] Bố hỏi tôi: công việc có chuyện gì không con? ⟦n⟧
 [SFX:mã] chỉ âm THẬT đang xảy ra và được kể ở câu liền trước/sau, mã trong: {{SFX}} — thưa, có thể không dùng.
 [NGẮT:giây] trước cú lật (tùy chọn). KHÔNG viết [ENV], [LOOP_*], [REHOOK], [AD_BREAK], [SHORT_*].
 
