@@ -41,7 +41,7 @@ LLM đề xuất, code quyết; pass/fail do cổng G0/G1/G2 (`adapt/verdict.jso
 | Xưng hô ngoài gia đình: mỗi cặp có thoại MỘT cách (bảng Việt hóa → `family.ties` + `a_goi_b/a_xung`), theo tuổi + quan hệ | lint (lỗi chặn `xưng_hô`) |
 | Câu nhắc tên kênh 1 lần giữa video (sau phút 8, gần AD_BREAK đầu, ≤ 5 s) — code chèn | lint |
 | AD_BREAK ở ranh giới cảnh, cách nhau ≥ 6 phút — code chèn | lint |
-| 2–5 Short (bắt buộc mở màn + cao trào), ≤ 85 s, nhắm 30–60 s — chọn sau giọng (§7) | `titi shorts` (code) |
+| 2–5 Short, mỗi Short một khúc truyện liền nối tiếp từ câu truyện đầu tiên, ≤ 180 s — chọn sau giọng (§7) | `titi shorts` (code + lint) |
 
 Cú pháp tag: `prompts/adapt_translate.md`; parser `titi/script.py`. `[BEAT]` do code đặt theo cảnh nguồn.
 
@@ -74,7 +74,7 @@ Cú pháp tag: `prompts/adapt_translate.md`; parser `titi/script.py`. `[BEAT]` d
 - Màu tươi nhẹ (14 bộ pastel), hai vùng kề khác màu, trang tô xong không tối (độ sáng trung bình ≥ ngưỡng); vùng ≥ (1,5 × bút)².
 - Nhãn in trên sổ: "Ti Ti Audio" + "Số N" + tên truyện (hook của tiêu đề); chữ "Ti Ti Audio" trôi chống reup là lớp thứ hai
   (độ mờ 25–35%, né thẻ, trong vùng an toàn) *(máy: qa)*. Thẻ tên (chỉ chữ) khi nhân vật nói lần đầu, thẻ mốc thời gian.
-  **Không phụ đề ở video dài.** Shorts: cùng sổ, tua nhanh tô trọn trang trong đúng thời lượng Short, CÓ phụ đề chữ lớn + câu móc (§7).
+  **Không phụ đề ở video dài.** Shorts: trang tô riêng mỗi Short, không phụ đề, không chữ móc (§7).
 - Không intro logo đầu video. Không đoạn hình đứng yên ≥ 30 s; độ dài hình = mix.wav *(máy: qa)*.
 - **Thumbnail** (`titi thumb`): mẫu A — giấy trái in câu móc của tiêu đề + linh vật Ti Ti bên phải → `upload/thumbnail.png`
   (docs/THUMB.md). Không sinh ảnh bằng ComfyUI (mẫu B cất ở legacy/titi_thumb_b/).
@@ -109,21 +109,25 @@ Cú pháp tag: `prompts/adapt_translate.md`; parser `titi/script.py`. `[BEAT]` d
   hình là tranh minh họa do code vẽ (không chân thật, không người/cảnh thật). REVIEW.md và metadata.md có mục nhắc. *(máy nhắc, người chọn)*
 - Dán mốc quảng cáo giữa video từ `upload/ad_breaks.txt`.
 
-## 7. Shorts / TikTok (chủ kênh 02/12/2026 — tách khỏi kịch bản, MỘT bản dùng chung YouTube Shorts + TikTok)
+## 7. Shorts / TikTok (chủ kênh 02/12/2026 — SHORT LÀ MỘT KHÚC TRUYỆN LIỀN, KHÔNG CẮT GHÉP TÌNH TIẾT; MỘT bản dùng chung YouTube Shorts + TikTok)
 - Chọn SAU giọng (`titi shorts`, `titi/shorts_plan.py`): đọc `script.txt` + `voice/lines.json`, ghi `shorts/plan.json` +
-  `shorts/plan.md` (lời đọc từng Short đúng thứ tự, để duyệt chữ: `titi shorts N --plan-only`). Không mốc [SHORT_*] trong kịch bản
-  (truyện cũ còn mốc → bỏ qua), không đọc lại giọng, không đổi script.txt, không đụng cổng G2. Audio ghép từ file giọng từng câu.
-- 2–5 Short mỗi truyện: BẮT BUỘC 1 **mở màn** (đoạn đầu nơi xung đột chính bắt đầu — không phải dẫn nhập / tiền truyện) + 1
-  **cao trào** (đối đầu căng nhất). Thêm chỉ khi khoảnh khắc mạnh khác qua được kiểm đọc nguội.
-- Độ dài: trần cứng 85 s, nhắm ~45 s (30–60). Quá thì theo thứ tự: (a) bỏ NGUYÊN CÂU thừa (câu tả / nối / dẫn không cần để hiểu;
-  không sửa chữ, không viết thêm); (b) rút nghỉ giữa câu; (c) tăng tốc đều cả Short giữ cao độ (atempo) tối đa ×1,3; (d) vẫn
-  > 85 s → chọn đoạn khác.
-- Mở đầu: câu ĐẦU TIÊN gây sốc / xung đột, không mở bằng câu dẫn chậm; được kéo 1 câu sốc nhất CÓ TRONG đoạn lên đầu (lặp đúng
-  audio câu đó) rồi kể từ trước.
-- Đủ hiểu + kết treo (1 lượt opus chọn, code kiểm): đọc nguội (haiku, chỉ thấy lời của Short) trả lời ai – chuyện gì – vì sao
-  căng; "không rõ" hoặc sai so với kịch bản → chọn lại 1 lần; vẫn trượt thì bỏ Short (bắt buộc thì lấy bản tốt nhất + cảnh báo).
-  Câu cuối dừng TRƯỚC kết quả; code kiểm câu lời giải nằm SAU câu cuối và KHÔNG có trong Short — sai thì lùi điểm cắt. Không cần
-  nói tên nhân vật nếu Short không nói tên; vai phải rõ qua lời.
+  `shorts/plan.md` (lời đọc nguyên văn từng Short đúng thứ tự + độ dài + tốc độ + câu cuối + câu lời giải + đọc nguội, để duyệt chữ:
+  `titi shorts N --plan-only`). Không mốc [SHORT_*], không đọc lại giọng, không đổi script.txt, không đụng cổng G2. Audio ghép từ
+  file giọng từng câu.
+- Câu ngoài truyện (tác giả / người đọc nói với người nghe: "nghe cho trọn", "truyện nữ chính mạnh mẽ", xin theo dõi, quảng cáo) bị
+  bỏ từ bước làm sạch nguồn cho truyện mới (docs/ADAPT.md §1); truyện cũ còn trong kịch bản thì lượt chọn Short đánh dấu và bỏ qua.
+  Câu móc mở đầu của video dài (mục 7 chuyển thể) giữ nguyên ở video dài, không vào Short.
+- Short = các câu LIÊN TIẾP đúng thứ tự kịch bản: không bỏ câu giữa, không kéo câu lên đầu, không lặp; chỉ được bỏ qua câu ngoài
+  truyện và câu nhắc kênh/nhãn. Short 1 bắt đầu ở câu TRUYỆN đầu tiên; Short k bắt đầu ngay sau câu cuối Short k-1; không nhảy cóc.
+  2–5 Short mỗi truyện (ưu tiên phần đầu truyện).
+- Độ dài: tối đa 180 s, đủ trọn một tình huống (mở – đẩy căng – treo). Quá 180 s thì tăng tốc đều cả Short giữ cao độ (atempo) tới
+  ×1,3; vẫn quá = lỗi (cắt sớm hơn).
+- Điểm cắt: kết ở cuối một câu trọn, ngay TRƯỚC kết quả; code kiểm câu lời giải là câu ngay sau điểm cắt và không có trong Short —
+  lệch thì dời điểm cắt về ngay trước câu lời giải.
+- Đọc nguội (haiku, chỉ thấy lời của Short): ai – chuyện gì – vì sao căng + so với tóm tắt theo kịch bản. Trượt (hoặc lỗi code) →
+  chọn lại MỘT lần (dời điểm cắt / đổi độ dài); vẫn trượt → lấy bản tốt nhất + cảnh báo, không dừng.
+- Kiểm kiểu lint (`shorts_plan.lint_plan`, lúc chọn và trong `titi qa`): ≥ 2 Short, Short 1 đúng câu truyện đầu tiên, nối tiếp,
+  liền (không thiếu câu giữa), lời giải ngay sau, ≤ 180 s; hai Short không chung trang tô.
 - **Tiêu đề / nhãn trên Short** (chủ kênh 02/12/2026): tên truyện hiện TRỌN (không cắt "…"), **viết thường kiểu câu** — chỉ viết
   hoa chữ đầu câu (đầu tiêu đề, sau . ! ? kết câu, chữ đầu trong ngoặc kép) và tên riêng theo bảng Việt hóa (người, công ty, địa
   danh, tổ chức, "Ti Ti Audio"); xuống dòng **theo đúng luật ngắt dòng của thumbnail** (docs/THUMB.md §2): chỉ ngắt ở ranh giới cụm
@@ -131,12 +135,10 @@ Cú pháp tag: `prompts/adapt_translate.md`; parser `titi/script.py`. `[BEAT]` d
   mệnh đề (sau , : ; . ! ?), không ngắt giữa ngoặc kép, không dòng một chữ; không vì chữ to hơn mà bỏ ranh giới mệnh đề. Chữ không
   bao giờ chạm khung con dấu "Số N"/"Bài tập" (dòng ngang khung chỉ rộng tới mép trái khung). Code: `shorts.short_label`,
   `textnorm.sentence_case`, `art.text.splits2`.
-- Hình: 9:16, tranh tô màu như video dài. Short CÓ phụ đề chữ lớn theo lời đọc (mốc từng câu, chia theo tốc độ đã tăng), trong
-  vùng an toàn, không chồng nhãn sổ / chữ trôi; câu móc (= tiêu đề Short, không từ bạo lực) chữ lớn 2 giây đầu. Chữ trên màn hình
-  lách từ nhạy cảm (`pipeline.yaml → shorts.screen_mask`: giết → g.iết, chết → ch.ết, chém → ch.ém, đâm → đ.âm); lời đọc giữ
-  nguyên. Video dài vẫn không phụ đề.
+- Hình: 9:16, tranh tô màu như video dài. KHÔNG phụ đề, KHÔNG chữ móc. MỖI Short có TRANG TÔ RIÊNG (chọn qua sổ chống trùng, không
+  dùng chung giữa các Short, không lấy trang của video dài), số trang theo thời lượng đúng luật video dài.
 - **Kết ngang, không kêu gọi**; metadata.md nhắc gắn "Video liên quan" trỏ về video dài + bình luận ghim.
-- Tiêu đề Shorts: `móc ≤ 30 ký tự | Ti Ti Audio Số N`, đối chiếu kịch bản (lượt so của đọc nguội).
+- Tiêu đề Shorts (khi đăng): `móc ≤ 30 ký tự | Ti Ti Audio Số N`, không từ bạo lực, đối chiếu kịch bản (lượt so của đọc nguội).
 - Đăng TikTok bản sạch (không watermark chéo nền tảng).
 
 ## 8. Duyệt

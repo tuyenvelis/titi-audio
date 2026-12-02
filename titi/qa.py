@@ -70,6 +70,14 @@ def run_qa(cfg: Config, st: Story) -> dict:
         for x in sz.get("warnings", []):
             warn(x)
 
+    if st.p("shorts", "plan.json").exists():          # Shorts = khúc truyện liền (docs/RULES.md §7): kiểm kiểu lint
+        from .shorts_plan import lint_saved
+        for x in lint_saved(cfg, st):
+            err(f"Shorts: {x}")
+        sj = read_json(st.p("shorts", "shorts.json"), default=[]) or []
+        pages = [pg for x in sj for pg in x.get("pages") or []]
+        if len(pages) != len(set(pages)):
+            err("Shorts: hai Short dùng chung một trang tô")
     lines = read_json(st.p("voice", "lines.json"))["lines"]
     flagged = [l for l in lines if l.get("flag")]
     res["checks"]["tts_flagged"] = len(flagged)
@@ -159,7 +167,7 @@ def _review_md(cfg: Config, st: Story, tl: dict, flagged: list, res: dict, meta:
 
 
 KIND = {"card": "thẻ tên", "tcard": "thẻ mốc thời gian", "label": "nhãn in trên sổ (Ti Ti Audio · Số N · tên truyện)",
-        "sub": "phụ đề Short", "hook": "câu móc Short"}
+        "sub": "phụ đề (cũ)", "hook": "câu móc (cũ)"}
 
 
 def safe_zone(cfg: Config, st: Story) -> dict:

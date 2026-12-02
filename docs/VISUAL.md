@@ -55,13 +55,11 @@ vẽ tay/người**. Video < 20 phút: 1 trang; 20–45: 2; > 45: 3 (`art.yaml �
   trái; chữ "Ti Ti Audio" trôi chống reup (`titi/watermark.py`: quỹ đạo theo seed, né thẻ VÀ dải nhãn in trên sổ
   (`text.label_box`, cả video), trong vùng an toàn, "thở" độ mờ 25–35%,
   chữ trắng có quầng tối mềm — đọc được ở 480p) + "Số N" 2–3 lần. Phông Be Vietnam Pro / Playfair Display (OFL, `titi/art/fonts/`).
-- **Shorts** (`titi shorts`, docs/RULES.md §7): đoạn chọn sau giọng (`shorts/plan.json`); audio ghép từ file giọng từng câu theo
-  thứ tự đọc (câu kéo lên đầu lặp đúng audio), nghỉ + tốc độ theo plan (atempo ≤ ×1,3), master cùng độ lớn video dài. Hình cùng bộ
-  dựng, khung 9:16, tua nhanh tô trọn trang của khung trang chứa câu đầu đoạn trong đúng thời lượng Short; cùng nhãn sổ + chữ trôi
-  (nhãn Short: tên truyện trọn, viết thường kiểu câu, xuống dòng theo luật thumbnail — docs/RULES.md §7 "Tiêu đề / nhãn trên Short");
-  không thẻ. Phụ đề chữ lớn (BeVietnamPro Bold, viền tối, `art.text.SUB_BOX` y 1130–1440 trong vùng an toàn, đổi theo câu, câu dài chia
-  cụm ≤ 9 từ theo số ký tự) + câu móc chữ lớn 2 giây đầu (`HOOK_BOX`); chữ trôi né cả hai (qa soát `sub` / `hook`). Chữ trên màn
-  hình lách từ (`shorts.screen_mask`). Các Short render song song (chung bể tiến trình, chia đoạn như video dài).
+- **Shorts** (`titi shorts`, docs/RULES.md §7): mỗi Short một khúc truyện liền (`shorts/plan.json`); audio ghép từ file giọng từng
+  câu đúng thứ tự kịch bản, nghỉ + tốc độ theo plan (atempo ≤ ×1,3), master cùng độ lớn video dài. Hình cùng bộ dựng, khung 9:16;
+  MỖI Short trang tô RIÊNG chọn qua sổ chống trùng (`shorts.short_pages` → `art.story.prepare`, số trang theo thời lượng như video
+  dài; plan ở `shorts/art/<k>/`); nhãn sổ hiện trọn tên truyện (viết thường kiểu câu, xuống dòng theo luật thumbnail — docs/RULES.md
+  §7 "Tiêu đề / nhãn trên Short") + chữ trôi; không thẻ, KHÔNG phụ đề, KHÔNG chữ móc.
 - **qa** (không trình duyệt): vùng thẻ/chữ trôi theo thời gian lấy từ `visual/art.json` / `shorts/short_*.art.json`
   (`titi.art.text.overlay_boxes`, gồm cả dải nhãn sổ): chữ trôi không chồng thẻ / nhãn sổ, trong vùng an toàn; độ dài hình = mix.wav; freezedetect; nhãn đúng tiêu đề.
 - Xem thử: `titi art gallery` (lưới trang: nét + bản tô xong), `titi art preview [--family X] [--seed N] [--pages 2]` → `.cache/art_preview/`.
