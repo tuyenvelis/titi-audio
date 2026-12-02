@@ -82,14 +82,80 @@ def strip_banned(text: str, banned: list[str]) -> tuple[str, list[str]]:
     return " ".join(keep).strip(), drop
 
 
-def description_line1(hook: str, keyword: str, line1: str = "") -> str:
-    """Dòng 1 mô tả: móc + từ khóa chính, không lặp nguyên văn tiêu đề. Ưu tiên câu LLM viết (description_line1)."""
+def description_line1(hook: str, line1: str = "") -> str:
+    """Dòng 1 mô tả: MỘT câu tự nhiên (seo_draft viết), không gạch nối thêm / lặp từ khóa (chủ kênh 02/12/2026), không lặp nguyên
+    văn tiêu đề. Thiếu thì dùng câu móc."""
     if line1 and nfc(line1).strip().lower() != nfc(hook).strip().lower():
         return line1.strip()
-    kw = (keyword or "").strip()
-    if kw and kw.lower() not in hook.lower():
-        return f"{hook} – {kw[0].upper() + kw[1:]}"
-    return f"{hook} – truyện audio trọn bộ" if "trọn bộ" not in hook.lower() else f"{hook} – nghe full"
+    return hook.rstrip(" .") + "."
+
+
+def _script_for_check(st: Story) -> str:
+    out = []
+    for l in st.p("script.txt").read_text(encoding="utf-8").splitlines():
+        if l.startswith("[BEAT:"):
+            out.append(l.split("]")[0] + "]")
+        elif l.startswith(("[DẪN]", "[NAM", "[NỮ")):
+            out.append(re.sub(r"^\[[^\]]*\]\s*", "", l))
+    return "\n".join(out)
+
+
+def verify_text(cfg: Config, st: Story, items: dict[str, str]) -> dict:
+    """Kiểm MỌI chi tiết của chữ đăng (tiêu đề, dòng đầu mô tả, tóm tắt, tên chương) khớp kịch bản — như kiểm câu móc: MỘT lượt
+    kiểm; trượt → sửa câu chữ MỘT lần chỉ các mục trượt (code so theo id; tiêu đề = câu móc, không sửa ở đây) → kiểm lại một lượt.
+    Bước kiểm là phụ: model lỗi mãi → bỏ qua, ghi cảnh báo. → {items, check, fix, warnings}."""
+    import json as _json
+
+    from . import resilience
+    from .adapt.common import Ctx, tpl
+    from .adapt.review import scene_lines
+    ctx = Ctx(cfg, st, practice=st.practice)
+    loc = read_json(st.p("adapt", "localization.json"), default={}) or {}
+    people = "; ".join(f"{p.get('name')} · {p.get('role_short')} · {p.get('gender')}" for p in loc.get("persons") or [])
+    script = _script_for_check(st)
+    items = {k: v for k, v in items.items() if str(v or "").strip()}
+
+    def run_check(its, step):
+        rows = "\n".join(f"{k} · {v}" for k, v in its.items())
+
+        def val(d):
+            got = {str(x.get("id")) for x in d.get("items") or []}
+            assert set(its) <= got, f"thiếu id {sorted(set(its) - got)}"
+        return resilience.optional(f"{step} (khớp kịch bản)", lambda: ctx.llm(
+            tpl("seo_check", ITEMS=rows, PEOPLE=people, SCRIPT=script), role="check", step=step, as_json=True, validate=val))
+
+    v = run_check(items, "seo.check")
+    if v is None:
+        resilience.note("bỏ kiểm", "chữ đăng chưa được kiểm khớp kịch bản (model lỗi mãi)")
+        return {"items": items, "check": None, "fix": None, "warnings": ["chữ đăng chưa được kiểm khớp kịch bản"]}
+    bad = {str(x["id"]): str(x.get("wrong") or "") for x in v["items"] if str(x.get("id")) in items and not x.get("ok")}
+    log("  kiểm chữ đăng khớp kịch bản: " + ("đạt" if not bad else "trượt " + ", ".join(bad)))
+    fix = None
+    fixable = {k: w for k, w in bad.items() if k != "title"}
+    if fixable:
+        beats = "\n".join(f"{sid} · {next((re.sub(r'^\[[^\]]*\]\s*', '', l) for _, l in ls if l.startswith(('[DẪN]', '[NAM', '[NỮ'))), '')[:90]}"
+                           for sid, ls in scene_lines(st.p("script.txt").read_text(encoding="utf-8")).items())
+        probs = "\n".join(f"{k} · {items[k]} · {w}" for k, w in fixable.items())
+
+        def run_fix():
+            return ctx.llm(tpl("seo_fix", PROBLEMS=probs, PEOPLE=people, BEATS=beats), role="seo", step="seo.fix", as_json=True,
+                           validate=lambda d: all(str(d.get(k) or "").strip() for k in fixable) or (_ for _ in ()).throw(
+                               AssertionError("thiếu mục đã sửa")))
+        fx = resilience.optional("seo.fix (sửa câu chữ)", run_fix)
+        if fx:
+            new = {k: re.sub(r"\s+", " ", str(fx[k])).strip() for k in fixable}     # chỉ nhận các id trượt
+            fix = {"from": {k: items[k] for k in new}, "to": new, "changed": fx.get("changed", ""), "because": fixable}
+            items = {**items, **new}
+            for k in new:
+                log(f"  sửa {k}: «{fix['from'][k]}» → «{new[k]}»")
+            v2 = run_check(new, "seo.recheck")
+            if v2:
+                still = {str(x["id"]): str(x.get("wrong") or "") for x in v2["items"] if str(x.get("id")) in new and not x.get("ok")}
+                bad = {**{k: w for k, w in bad.items() if k not in new}, **still}
+    warns = [f"{k} chưa khớp kịch bản: {w}" for k, w in bad.items()]
+    for w in warns:
+        log(f"  ⚠ {w}")
+    return {"items": items, "check": {"failed": bad, "raw": v}, "fix": fix, "warnings": warns}
 
 
 def words(s: str) -> set[str]:
@@ -277,8 +343,7 @@ def plan(cfg: Config, st: Story) -> dict:
     iq = None
     try:
         from .iq import seo_iq
-        iq = seo_iq.analyze(cfg, n, [{"title": title, "keyword": draft_kw, "errors": errors}], motifs, corpus=corpus,
-                            own_titles=None if not st.practice else [])
+        iq = seo_iq.analyze(cfg, [draft_kw], motifs, corpus=corpus)
     except Exception as e:  # noqa: BLE001 — iq chỉ là phần thêm
         log(f"  ⚠ titi iq không chọn được từ khóa: {str(e)[:120]}")
     seo_kw = [k for k in ([iq["primary"]] + iq["secondary"] if iq else []) if k]
@@ -287,34 +352,34 @@ def plan(cfg: Config, st: Story) -> dict:
     hook = title_core(title)
     banned = cfg.channel.get("description_banned") or []
     summary, dropped = strip_banned(draft.get("summary", ""), banned)
-    line1, dropped1 = strip_banned(description_line1(hook, primary, draft.get("description_line1", "")), banned)
-    desc_warn: list[str] = []
-    if iq and primary:
-        from .iq.common import contains_phrase
-        from .iq.titles import check_description
-        if line1 and not contains_phrase(line1, primary):   # dòng đầu phải chứa từ khóa chính
-            line1 = f"{line1.rstrip(' .')} – {primary[0].upper() + primary[1:]}"
-            log(f"  dòng đầu mô tả thêm từ khóa chính «{primary}»")
-        desc_warn = check_description(line1, summary, primary, iq["secondary"])
-        for w in desc_warn:
-            log(f"  ⚠ {w}")
+    line1, dropped1 = strip_banned(description_line1(hook, draft.get("description_line1", "")), banned)
     if dropped or dropped1:
         log(f"  bỏ {len(dropped) + len(dropped1)} câu kiểu hướng dẫn kênh khỏi mô tả")
+    chs = {f"ch{c['beat']}": str(c.get("label") or "") for c in draft.get("chapters") or [] if c.get("beat") is not None}
+    V = verify_text(cfg, st, {"title": hook, "line1": line1, "summary": summary, **chs})
+    line1, summary = V["items"].get("line1", line1), V["items"].get("summary", summary)
+    chapter_rows = [{"beat": k[2:], "label": t} for k, t in V["items"].items() if k.startswith("ch")]
+    desc_warn: list[str] = list(V["warnings"])
+    if iq and primary:
+        from .iq.titles import check_description
+        desc_warn += check_description(line1, summary, primary, iq["secondary"])
+    for w in desc_warn[len(V["warnings"]):]:
+        log(f"  ⚠ {w}")
     tags = build_tags(cfg, n, motifs, keywords, seo_kw, label_variants=not st.practice)
     from .thumb import hook_of   # chữ thumbnail = CÙNG câu móc của tiêu đề, IN HOA (mẫu kênh, docs/THUMB.md)
     thumb_texts = [{"text": hook_of(title), "warnings": []}]
     from .visual import label_from_title
     new = {"title": title, "title_errors": errors, "keyword": {"primary": primary, "secondary": iq["secondary"] if iq else []},
            "description_line1": line1, "summary": summary, "thumb_texts": thumb_texts, "label": label_from_title(st, title),
-           "hashtags": hashtags, "tags": tags, "practice": st.practice,
+           "hashtags": hashtags, "tags": tags, "practice": st.practice, "chapters": chapter_rows,
+           "text_check": {"failed": (V["check"] or {}).get("failed"), "fix": V["fix"], "checked": V["check"] is not None},
            "inputs": {"script.txt": _sha1(st.p("script.txt")), "bible.json": _sha1(st.p("bible.json")),
                       "seo_draft.json": _sha1(st.p("seo_draft.json")), "content_facts.json": _sha1(st.p("adapt", "content_facts.json"))}}
     if iq:
         new |= {"iq": {"primary": iq["primary"], "secondary": iq["secondary"], "rejected": iq.get("rejected", [])[:12],
-                       "scores": [{k: s[k] for k in ("i", "title", "score", "reasons")} for s in iq["scores"]], "best": iq["best"],
                        "post_windows": iq["post_windows"], "post_note": iq.get("post_note", ""), "store_size": iq.get("store_size", 0),
-                       "has_rivals": iq.get("has_rivals", False), "candidates": iq.get("candidates", [])[:10]},
-                "description_warnings": desc_warn}
+                       "has_rivals": iq.get("has_rivals", False), "candidates": iq.get("candidates", [])[:10]}}
+    new["description_warnings"] = desc_warn
     old = frozen(st)
     changed = [k for k in FROZEN_KEYS if old and old.get(k) != new.get(k)]
     if changed:
@@ -349,7 +414,7 @@ def pack(cfg: Config, st: Story) -> dict:
     n = st.index
     title = P["title"]
     hook = re.sub(r"\|\s*ti\s*ti\s*audio.*$", "", title, flags=re.I).strip()
-    chs = chapters(tl, draft)
+    chs = chapters(tl, {"chapters": P.get("chapters") or draft.get("chapters") or []})   # tên chương đã kiểm khớp kịch bản
     if len(chs) < 3:
         log("  ⚠ ít hơn 3 chương hợp lệ — YouTube sẽ không hiện chapters")
     desc = cfg.channel["description_template"].format(
@@ -370,7 +435,9 @@ def pack(cfg: Config, st: Story) -> dict:
           "## Tiêu đề (câu móc — đóng băng ở upload/plan.json)", title]
     if iq:
         from .iq import seo_iq
-        md += [""] + seo_iq.md_section({**iq, "post_windows": iq.get("post_windows", [])}, 0, P.get("description_warnings", []))
+        md += [""] + seo_iq.md_section({**iq, "post_windows": iq.get("post_windows", [])}, P.get("description_warnings", []))
+    elif P.get("description_warnings"):
+        md += ["", "## Cảnh báo chữ đăng"] + [f"- ⚠ {w}" for w in P["description_warnings"]]
     md += ["", "## Mô tả", "```", desc.strip(), "```", "", "## Tag", ", ".join(P["tags"]), "", "## Hashtag", " ".join(P["hashtags"]), "",
            "## Chữ thumbnail"] + [f"- {t['text']}" + (f"  ⚠ {'; '.join(t['warnings'])}" if t["warnings"] else "") for t in P["thumb_texts"]]
     md += ["", "## Mốc quảng cáo giữa video (dán vào YouTube Studio)", *[f"- {mmss(t)}" for t in tl["ad_breaks"]], "",
@@ -382,7 +449,7 @@ def pack(cfg: Config, st: Story) -> dict:
            "chapters": chs, "thumb_texts": P["thumb_texts"], "ad_breaks": tl["ad_breaks"], "practice": st.practice,
            "inputs": {"timeline.json": _sha1(st.p("timeline.json")), "plan.json": _sha1(up / "plan.json")}}
     if iq:
-        pkg |= {"seo_keywords": P["keyword"], "title_scores": iq.get("scores", []),
+        pkg |= {"seo_keywords": P["keyword"],
                 "post_windows": iq.get("post_windows", []), "description_warnings": P.get("description_warnings", [])}
     write_json(up / "metadata.json", pkg)
     if not st.practice:

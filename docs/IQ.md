@@ -89,7 +89,7 @@ Phần này chỉ để báo cáo — không ảnh hưởng `titi discover`.
   - `data/iq/rivals_latest.json` → `titi/iq/refs.py: title_refs()` → placeholder `{{TITLE_REFS}}` của `prompts/adapt_seo.md`
     (SEO nháp một lượt sau G2 — `titi/adapt/__init__.py: seo_draft`).
 
-### Chấm tiêu đề trong `titi seo`
+### Từ khóa trong `titi seo` (titi iq chỉ dùng cho từ khóa, tag, mô tả, giờ đăng)
 - Từ khóa chính và 2–4 từ khóa phụ chọn từ kho iq, lấy các cụm chứa motif (`bible.motif_tags`) hoặc `keyword` của SEO nháp.
 - **Chỉ cụm hợp truyện** (`titles.relevant`, không LLM): lõi cụm = từ bỏ dấu trừ từ dừng và từ vỏ ("truyện", "trọn bộ", "full",
   "về"…); lõi phải ghép được từ các CẶP từ liền nhau có trong truyện (bible, `adapt/content_facts.json`, kịch bản, tiêu đề/tóm tắt seo_draft;
@@ -98,17 +98,12 @@ Phần này chỉ để báo cáo — không ảnh hưởng `titi discover`.
   cụm "… trọn bộ" của kho. Cụm bị bỏ ghi ở metadata.md ("Bỏ (không hợp truyện)"). Ví dụ full10 (truyện công sở, không hôn nhân):
   trước chọn «truyện về mẹ chồng trọn bộ», giờ «tái sinh báo thù».
   Cụm khớp nhiều motif hơn được ưu tiên.
-- Tiêu đề = câu móc (`titi hook`, dịch tiêu đề nguồn) + nhãn — không còn nhiều phương án. Điểm tiêu đề (0–100, chỉ để báo cáo):
-  - có từ khóa chính: 30 (bỏ luật "45 ký tự đầu", 2026-12-01)
-  - có từ search intent (docs/AUDIT-DOI-THU.md mục 6): 15
-  - độ dài phần móc 30–72 ký tự: 15
-  - khác tiêu đề cũ của kênh (`data/registry.json`) và tiêu đề đối thủ: 20
-  - giống cấu trúc tiêu đề vượt trội: 20
-  - sai luật `check_title`: −40
-- Đổi tiêu đề: sửa câu móc (`titi hook N`) rồi `titi seo N`. Dòng đầu mô tả luôn chứa từ khóa
-  chính (thiếu thì máy nối thêm "– Từ khóa"). Từ khóa phụ trong tóm tắt **chỉ được kiểm và cảnh báo**, máy không viết lại.
+- Tiêu đề = câu móc (`titi hook`, dịch tiêu đề nguồn) + nhãn. titi iq KHÔNG chấm tiêu đề (bỏ bảng "điểm phương án tiêu đề",
+  chủ kênh 02/12/2026).
+- Đổi tiêu đề: sửa câu móc (`titi hook N`) rồi `titi seo N`. Dòng đầu mô tả là MỘT câu tự nhiên, máy không nối thêm từ khóa.
+  Từ khóa phụ trong tóm tắt **chỉ được kiểm và cảnh báo**, máy không viết lại.
 - Tag = biến thể nhãn số + từ khóa chính/phụ (có dấu và không dấu) + `keyword` SEO nháp + motif. Hashtag vẫn theo `build_hashtags`.
-- Điểm, lý do, từ khóa và giờ đăng đề xuất ghi vào `upload/metadata.md` (mục "SEO (titi iq)") và `metadata.json`.
+- Từ khóa và giờ đăng đề xuất ghi vào `upload/metadata.md` (mục "SEO (titi iq…)") và `metadata.json`.
 
 ### Giờ đăng
 - Khung 2 giờ tốt nhất tính theo giờ đăng của video vượt trội đối thủ, cộng dữ liệu kênh mình nếu có. Dữ liệu kênh mình là view/ngày
@@ -120,8 +115,8 @@ Phần này chỉ để báo cáo — không ảnh hưởng `titi discover`.
 - Đã đăng nhập OAuth thì gọi `yt-reach show` và `yt-report video --moc 24h|7d --project stories/<id>` để lấy CTR, giữ chân ở 0:30
   và điểm rơi.
 - Gợi ý:
-  - CTR < 4 % (hoặc chưa có CTR mà view/giờ < 0,5× trung vị): đổi thumbnail/tiêu đề bằng Test & Compare. Kèm sẵn 2 tiêu đề điểm cao
-    còn lại và 2 chữ thumbnail khác từ `seo_draft`.
+  - CTR < 4 % (hoặc chưa có CTR mà view/giờ < 0,5× trung vị): đổi thumbnail/tiêu đề bằng Test & Compare. Kèm sẵn 2 chữ thumbnail
+    khác từ `seo_draft`.
   - Giữ chân ở 0:30 < 70 %: sửa hook.
   - Điểm rơi ≥ 8 %: chỉ ra câu thoại và nhịp tại đó (`timeline.json`).
 - Mỗi lần chạy thêm một dòng vào `data/SO-LIEU.md` (bảng "Theo dõi 48 giờ đầu"). Bảng `yt-report --append` nằm cuối file.
@@ -133,7 +128,7 @@ Phần này chỉ để báo cáo — không ảnh hưởng `titi discover`.
   - chương: có 0:00, ≥ 3 chương, cách nhau ≥ 10 s (Shorts không kiểm)
   - hashtag: 2 hashtag cố định đứng đầu, tổng ≤ 5, không dấu
   - tag: có tag và có `ti ti audio số N`
-  - dòng đầu mô tả: có, không lặp tiêu đề, không có câu cấm, có từ khóa
+  - dòng đầu mô tả: có, không lặp tiêu đề, không có câu cấm
   - video nằm trong ít nhất một danh sách phát
 
 ## Hạn mức (YouTube Data API: 10.000 đơn vị/ngày/project, reset 0 giờ giờ Thái Bình Dương ≈ 14–15 giờ VN)

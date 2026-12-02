@@ -103,9 +103,9 @@ class Seo(unittest.TestCase):
         self.assertEqual(txt, "Lan bị đuổi giữa đêm. Bà Hồng không biết một bí mật.")
         self.assertEqual(len(drop), 2)
         hook = "Mẹ Chồng Đuổi Tôi Giữa Đêm, Tôi Mua Lại Biệt Thự"
-        self.assertEqual(description_line1(hook, "mẹ chồng độc ác"), hook + " – Mẹ chồng độc ác")
-        self.assertNotEqual(description_line1(hook, "", hook), hook)                       # không lặp nguyên văn tiêu đề
-        self.assertEqual(description_line1(hook, "x", "Truyện mẹ chồng độc ác trọn bộ."), "Truyện mẹ chồng độc ác trọn bộ.")
+        self.assertEqual(description_line1(hook), hook + ".")                    # một câu, không gạch nối thêm từ khóa
+        self.assertNotIn("–", description_line1(hook, hook))
+        self.assertEqual(description_line1(hook, "Một đêm mưa, tôi bị đuổi khỏi nhà."), "Một đêm mưa, tôi bị đuổi khỏi nhà.")
         d = cfg.channel["description_template"]
         self.assertIn("Giọng đọc được tạo bằng AI.", d)
         self.assertNotIn("hình ảnh", d)

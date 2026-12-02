@@ -41,15 +41,18 @@ name_compounds: [hạnh phúc, hạnh kiểm, tâm sự, tâm trạng, tâm lý,
                  nghĩa vụ, tín dụng, lộc lá, thảo luận, thảo nào, liên lạc, liên tục, liên quan, phương án, phương tiện, kiên nhẫn,
                  trâm cài, cường độ, hưng thịnh, thắng lợi, quân đội, tuấn tú, nhân viên, nhân viên, đông người]
 
-# Dấu vết Trung Quốc trong KỊCH BẢN Việt (titi/adapt/hard.py, kiểm cứng G1/G2). So khớp chữ thường, theo ranh giới từ.
-# Chỉ áp cho lời kể. Tiêu đề/thumbnail được giữ từ khóa thể loại ("Trọng Sinh" — style.yaml → title_words), chủ kênh chốt 02/12/2026.
+# Dấu vết Trung Quốc trong KỊCH BẢN Việt (titi/adapt/hard.py, kiểm cứng G2). So khớp chữ thường, theo ranh giới từ.
+# Luật chủ kênh 02/12/2026: CHỈ cấm thứ người Việt nghe lạ hoặc sai — phiên âm tên Trung, thể chế/đơn vị/địa danh/ứng dụng Trung,
+# cách nói dịch sát. ĐƯỢC dùng (lời kể, tiêu đề, mô tả, thumbnail): từ Hán-Việt phổ thông người Việt nói hằng ngày và từ khóa
+# thể loại có trong tiêu đề video thắng (data/iq/rivals, top 25% lượt xem): trọng sinh, thiên kim, hào môn, tổng tài, chủ tịch,
+# trà xanh, tiểu tam, vả mặt, xuyên không, gia tộc, thiếu gia, tiểu thư, phu nhân, nữ phụ, ở rể, báo thù, ngôn tình…
+# Lạm dụng (Hán-Việt hiếm, chồng nhiều từ Hán-Việt một câu) do lượt kiểm gộp bắt: loại `hán_việt_khó` (prompts/adapt_check.md).
 cn_traces:
-  block: [nhân dân tệ, đồng tệ, ndt, phong sát, bị phong sát, trọng sinh, bạch nguyệt quang, chu sa nốt ruồi, wechat, weibo, alipay, taobao, douyin, didi, bắc kinh, thượng hải, quảng châu, thâm quyến,
-          hàng châu, trùng khánh, thành đô, nam kinh, tô châu, thiên tân, hồng kông, đài loan, tiên sinh, lão gia, thiếu gia,
-          đại tiểu thư, tiểu thư nhà, thiếu phu nhân, tổng tài, chủ tịch tập đoàn lục, kháng chiến chống nhật, hán phục, sườn xám,
-          cổ phục, hộ khẩu thành thị, cao khảo, thi đại học gaokao, mạt chược, bánh bao nhân thịt, sủi cảo, hồng bao, lì xì đỏ trung]
-  warn: [phu nhân, tiểu thư, đại ca, huynh, muội, tỷ tỷ, ca ca, nha đầu, lão bà, lão công, tiểu tam, bạch nguyệt quang, chu sa,
-         trà xanh, nữ phụ, hào môn, gia tộc, thế gia, lão phu nhân, thiếu chủ]
+  block: [nhân dân tệ, đồng tệ, ndt, phong sát, bị phong sát, bạch nguyệt quang, chu sa nốt ruồi, wechat, weibo, alipay, taobao, douyin, didi, bắc kinh, thượng hải, quảng châu, thâm quyến,
+          hàng châu, trùng khánh, thành đô, nam kinh, tô châu, thiên tân, hồng kông, đài loan, tiên sinh, lão gia,
+          thiếu phu nhân, chủ tịch tập đoàn lục, kháng chiến chống nhật, hán phục, sườn xám,
+          cổ phục, hộ khẩu thành thị, cao khảo, thi đại học gaokao, mạt chược, sủi cảo, hồng bao, lì xì đỏ trung]
+  warn: [huynh, muội, tỷ tỷ, ca ca, nha đầu, lão bà, lão công, chu sa, thế gia, lão phu nhân, thiếu chủ]
   patterns: ['(?<!\w)[A-ZĐ][a-zà-ỹđ]+ tổng(?!\w)', '(?<!\w)[A-ZĐ][a-zà-ỹđ]+ gia(?= (đã|có|là|không|cũng|vốn)\b)', '(?<!\w)tập đoàn [A-ZĐ][a-zà-ỹđ]+ thị(?!\w)']
 
 # Từ viết hoa giữa câu được phép (không phải tên lạ): thương hiệu/ứng dụng/địa danh chung người Việt hay nói.

@@ -283,15 +283,25 @@ class ReviewSplitAndScope(unittest.TestCase):
         self.assertEqual(len(tech), 3)
 
     def test_scope_ep1(self):
-        from titi.adapt import _scope_end
+        from titi.adapt import _scope_end, _scope_range
         from titi.util import TitiError
         sc = [{"id": i, "from": 10 * i - 9, "to": 10 * i} for i in range(1, 15)]
         eps = [{"n": 1, "from_scene": 1, "to_scene": 7}, {"n": 2, "from_scene": 8, "to_scene": 14}]
         self.assertEqual(_scope_end(sc, "ep1", eps), 70)
+        self.assertEqual(_scope_range(sc, "ep2", eps), (71, 140))          # tập 2 dịch từ giữa truyện
+        self.assertEqual(_scope_range(sc, None, eps), (1, 140))
         with self.assertRaises(TitiError):
-            _scope_end(sc, "ep2", eps)
+            _scope_end(sc, "ep3", eps)
         with self.assertRaises(TitiError):
             _scope_end(sc, "ep1", [])
+
+    def test_plan_passes_from_middle(self):
+        sents = [{"n": i, "zh": "字" * 100} for i in range(1, 41)]
+        smap = {"scenes": [{"id": 1, "from": 1, "to": 15}, {"id": 2, "from": 16, "to": 30}, {"id": 3, "from": 31, "to": 40}]}
+        ps = TR.plan_passes(smap, sents, end_line=40, start_line=16)
+        self.assertEqual(ps[0]["lines"][0], 16)
+        self.assertEqual(sorted(s for p in ps for s in p["starts"]), [2, 3])
+        self.assertEqual([n for p in ps for n in range(p["lines"][0], p["lines"][1] + 1)], list(range(16, 41)))
 
 
 class PlaceBeats(unittest.TestCase):

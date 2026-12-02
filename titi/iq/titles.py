@@ -1,4 +1,4 @@
-"""Phân tích tiêu đề (thuần, không gọi mạng): gom n-gram motif, phân loại cấu trúc, chấm phương án tiêu đề,
+"""Phân tích tiêu đề (thuần, không gọi mạng): gom n-gram motif, phân loại cấu trúc (thống kê đối thủ),
 chọn từ khóa chính/phụ cho truyện, đề xuất giờ đăng."""
 from __future__ import annotations
 
@@ -98,91 +98,6 @@ def structure_stats(winners: list[str], others: list[str]) -> list[dict]:
     rows = [{"structure": s, "count": wc[s], "share": round(wc[s] / nw, 2), "lift": round((wc[s] / nw) / (ac[s] / na), 2)} for s in wc]
     rows.sort(key=lambda r: (-r["lift"] * r["share"], -r["count"]))
     return rows
-
-
-# ---------------- độ giống ----------------
-def similarity(a: str, b: str) -> float:
-    """Jaccard trên tập từ đã bỏ dấu (bỏ nhãn số, bỏ từ dừng)."""
-    A = {x for x in fold_words(strip_label(a)) if x not in STOP}
-    B = {x for x in fold_words(strip_label(b)) if x not in STOP}
-    if not A or not B:
-        return 0.0
-    return len(A & B) / len(A | B)
-
-
-def max_similarity(title: str, others: list[str]) -> tuple[float, str]:
-    best, who = 0.0, ""
-    for o in others:
-        s = similarity(title, o)
-        if s > best:
-            best, who = s, o
-    return round(best, 2), who
-
-
-# ---------------- chấm phương án tiêu đề ----------------
-def score_title(title: str, *, label: str, primary: str, intent_words: list[str], own_titles: list[str], rival_titles: list[str],
-                win_structures: list[dict] | None = None, errors: list[str] | None = None, S: dict | None = None) -> dict:
-    """Điểm 0–100 + lý do. Thành phần: có từ khóa chính (30), từ search intent (15), độ dài phần móc (15),
-    khác tiêu đề cũ của kênh + đối thủ (20), giống cấu trúc tiêu đề vượt trội (20). Sai luật tiêu đề → −40."""
-    S = S or {}
-    lo, hi = S.get("hook_len_good", [30, 72])
-    sim_max = float(S.get("similar_max", 0.6))
-    t = nfc(title).strip()
-    hook = t[: -len(label)].strip() if label and t.endswith(label) else strip_label(t)
-    hook = re.sub(r"^\s*\[[^\]]*\]\s*", "", hook)   # tiền tố cố định "[Truyện Audio Full]" không tính vào phần móc
-    t = re.sub(r"^\s*\[[^\]]*\]\s*", "", t)
-    reasons: list[str] = []
-    pts = 0.0
-    # 1. từ khóa chính
-    if primary and contains_phrase(t, primary):   # bỏ luật "trong 45 ký tự đầu" (chủ kênh, 2026-12-01): có từ khóa là đủ
-        pts += 30
-        reasons.append(f"+30 có từ khóa chính «{primary}»")
-    elif primary:
-        reasons.append(f"+0 thiếu từ khóa chính «{primary}»")
-    # 2. search intent
-    hit = [w for w in intent_words if contains_phrase(hook, w)]
-    if hit:
-        pts += 15
-        reasons.append(f"+15 từ search intent: {', '.join(hit[:3])}")
-    else:
-        reasons.append("+0 không có từ search intent")
-    # 3. độ dài phần móc
-    L = len(hook)
-    if lo <= L <= hi:
-        pts += 15
-        reasons.append(f"+15 móc dài {L} ký tự (tốt {lo}–{hi})")
-    else:
-        k = max(0.0, 1 - min(abs(L - lo), abs(L - hi)) / 25)
-        pts += round(15 * k, 1)
-        reasons.append(f"+{round(15 * k, 1)} móc dài {L} ký tự (tốt {lo}–{hi})")
-    # 4. khác biệt
-    s_own, w_own = max_similarity(t, own_titles)
-    s_riv, w_riv = max_similarity(t, rival_titles)
-    s = max(s_own, s_riv)
-    d = round(20 * (1 - min(1.0, s / max(sim_max, 0.01))) if s < sim_max else 0.0, 1)
-    pts += d
-    if s >= sim_max:
-        reasons.append(f"+0 giống {'tiêu đề cũ' if s_own >= s_riv else 'đối thủ'} {s}: «{(w_own if s_own >= s_riv else w_riv)[:50]}»")
-    else:
-        reasons.append(f"+{d} khác biệt (giống nhất {s})")
-    # 5. cấu trúc thắng
-    st = structures(t)
-    if win_structures:
-        best = max((w for w in win_structures if w["structure"] in st), key=lambda w: w["lift"] * w["share"], default=None)
-        if best:
-            v = round(min(20.0, 20 * best["share"] * min(best["lift"], 2.0) / 1.0), 1)
-            pts += v
-            reasons.append(f"+{v} cấu trúc {best['structure']} (đối thủ: {round(100 * best['share'])} % video vượt trội, lift {best['lift']})")
-        else:
-            reasons.append(f"+0 cấu trúc {', '.join(sorted(st))} không nằm trong nhóm thắng")
-    else:
-        v = 12.0 if "xung_đột_phản_đòn" in st else 6.0 if "ngôi_thứ_nhất" in st else 0.0
-        pts += v
-        reasons.append(f"+{v} cấu trúc {', '.join(sorted(st))} (chưa có số liệu đối thủ — theo docs/AUDIT-DOI-THU.md)")
-    if errors:
-        pts -= 40
-        reasons.append(f"−40 sai luật: {'; '.join(errors)}")
-    return {"score": round(max(0.0, min(100.0, pts)), 1), "reasons": reasons, "structures": sorted(st), "similar": s}
 
 
 # ---------------- độ liên quan của từ khóa với truyện ----------------
@@ -302,9 +217,7 @@ def pick_keywords(motifs: list[str], option_keywords: list[str], store: dict, in
 
 def check_description(line1: str, summary: str, primary: str, secondary: list[str]) -> list[str]:
     """Chỉ kiểm, không viết lại tóm tắt."""
-    warn = []
-    if primary and not contains_phrase(line1, primary):
-        warn.append(f"dòng đầu mô tả thiếu từ khóa chính «{primary}»")
+    warn = []   # dòng đầu là câu tự nhiên, KHÔNG bắt nhồi từ khóa (chủ kênh 02/12/2026)
     miss = [s for s in secondary if not contains_phrase(summary, s) and not contains_phrase(line1, s)]
     if secondary and len(miss) == len(secondary):
         warn.append(f"tóm tắt chưa có từ khóa phụ nào ({', '.join(secondary)}) — sửa tay nếu tự nhiên được")

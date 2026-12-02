@@ -5,7 +5,8 @@ và chữ thumbnail. Không sinh nhiều phương án, không tự sáng tác.
 1. Tiêu đề gốc của video nguồn (scout.json do ingest ghi; thiếu thì data/discover/used.json) → bỏ nhãn không phải nội dung
    (config/thumb.yaml hooks.source_strip + tên kênh).
 2. DỊCH (một lượt, adapt models.write): giữ cấu trúc + ý móc, Việt hóa theo bảng Việt hóa của truyện.
-3. KIỂM gộp (một lượt, models.judge): đọc là hiểu (kể lại từ riêng câu móc, phải đúng tình huống).
+3. KIỂM gộp (một lượt, models.judge): đọc là hiểu (kể lại từ riêng câu móc, phải đúng tình huống) + giữ ý tiêu đề gốc (danh từ /
+   quan hệ dịch theo nghĩa, không thay bằng vai trong truyện). Code: truyện trọng sinh thì câu móc phải có "Trọng Sinh".
    Trượt → sửa CÂU CHỮ một lần (giữ ý tiêu đề gốc, ghi đã sửa gì) rồi kiểm lại một lượt. Bước kiểm là phụ: lỗi mãi → bỏ qua,
    ghi cảnh báo (titi.resilience), vẫn ra câu móc.
 → upload/hooks.json {source_title, clean, translation, literal, check, fix, text, title, calls}.
@@ -92,8 +93,14 @@ def _clean(text: str) -> str:
     return re.sub(r"\s+", " ", nfc(str(text))).strip(" .\"'“”")
 
 
+def reborn(source: str, loc_json: str) -> bool:
+    """Truyện trọng sinh: tiêu đề gốc có 重生 hoặc motif/thể loại trọng sinh."""
+    low = nfc(loc_json).lower().replace("_", " ")
+    return "重生" in source or "trọng sinh" in low or "trong sinh" in low
+
+
 def check(ctx, text: str, *, source: str, op: str, loc: str, step: str = "hook.check") -> dict | None:
-    """MỘT lượt: đọc là hiểu. Lỗi mãi → None (bỏ kiểm, ghi cảnh báo)."""
+    """MỘT lượt: đọc là hiểu + giữ ý tiêu đề gốc. Lỗi mãi → None (bỏ kiểm, ghi cảnh báo)."""
     def run():
         return ctx.llm(_fill(_prompt("hook_check"), TEXT=text, SOURCE=source, OPENING=op, LOC=loc),
                        role="judge", step=step, as_json=True,
@@ -101,10 +108,17 @@ def check(ctx, text: str, *, source: str, op: str, loc: str, step: str = "hook.c
     v = resilience.optional(f"{step} (đọc là hiểu)", run)
     if v is None:
         return None
-    tests = {"doc_la_hieu": bool(v.get("understood")) and bool(v.get("retell_correct"))}
+    tests = {"doc_la_hieu": bool(v.get("understood")) and bool(v.get("retell_correct")),
+             "giu_y_goc": bool(v.get("keeps_source", True)) and not [d for d in v.get("drift") or [] if str(d).strip()]}
+    if reborn(source, loc):
+        tests["co_trong_sinh"] = "trọng sinh" in nfc(text).lower()
     probs = []
     if not tests["doc_la_hieu"]:
         probs.append(f"người lạ hiểu sai/không hiểu (kể: «{v.get('retell', '')}»; khựng ở: {', '.join(v.get('confusing') or []) or '—'})")
+    if not tests["giu_y_goc"]:
+        probs.append(f"lệch ý tiêu đề gốc: {'; '.join(str(d) for d in v.get('drift') or []) or 'dịch theo vai trong truyện thay cho nghĩa gốc'}")
+    if not tests.get("co_trong_sinh", True):
+        probs.append('truyện trọng sinh: câu móc phải có chữ "Trọng Sinh"')
     if v.get("fix_hint") and probs:
         probs.append(f"gợi ý: {v['fix_hint']}")
     return {"ok": all(tests.values()), "tests": tests, "problems": probs, "retell": v.get("retell"), "raw": v}
@@ -159,6 +173,8 @@ def propose(cfg: Config, st: Story) -> dict:
     st.p("upload").mkdir(exist_ok=True)
     write_json(st.p("upload", "hooks.json"), out)
     log(f"✔ câu móc: {text}  ({'qua kiểm' if chk and chk['ok'] else 'CHƯA qua kiểm' if chk else 'chưa kiểm'}) · {out['seconds']}s")
+    if chk:
+        log("  phép kiểm: " + ", ".join(f"{k} {'đạt' if ok else 'TRƯỢT'}" for k, ok in chk["tests"].items()))
     if chk:
         log(f"  người lạ kể lại: {chk.get('retell', '')}")
     return out

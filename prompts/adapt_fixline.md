@@ -11,8 +11,10 @@ LUẬT
 - Không rõ ai nói → thêm lời dẫn ngắn nêu người nói (một dòng [DẪN] trước câu thoại) hoặc cho câu thoại gọi tên / xưng hô.
 - Một ID có thể thành 1–3 dòng (ngăn bằng \n); không xóa câu (thay bằng câu đúng). Câu trùng ý câu khác → viết lại thành ý
   khác của đúng câu nguồn hoặc rút còn phần mới.
+- Lời gọi tên đứng một mình (lỗi gọi_tên_lẻ): trả ID đó là chuỗi rỗng "" và viết câu ID được giao ngay sau thành MỘT dòng
+  gồm lời gọi + câu đó (gộp số trong ⟦⟧ của cả hai). Chỉ trường hợp này được trả rỗng.
 - Số viết bằng chữ. Tên, tiền, xưng hô đúng bảng.
-- Gợi ý sửa (→) chỉ là hướng nghĩa: viết bằng tiếng Việt thuần, không phiên âm Hán-Việt (phong sát, trọng sinh…) dù gợi ý có chữ đó;
+- Gợi ý sửa (→) chỉ là hướng nghĩa: viết bằng tiếng Việt tự nhiên, không phiên âm cách nói dịch sát (phong sát, bạch nguyệt quang…) dù gợi ý có chữ đó;
   giữ đúng mức nghĩa nguồn (không làm dịu).
 
 BẢNG:

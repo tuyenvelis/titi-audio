@@ -18,7 +18,7 @@ CÁC CẢNH (BEAT · câu đầu):
 
 XUẤT DUY NHẤT MỘT JSON:
 {"summary": "2–3 câu tóm tắt cho người đọc, KHÔNG lộ twist, KHÔNG câu hướng dẫn kiểu 'tìm số truyện', 'kênh này sẽ…'",
- "description_line1": "một câu móc gợi tò mò + từ khóa chính",
+ "description_line1": "MỘT câu tự nhiên gợi tò mò, đúng chi tiết kịch bản; không gạch nối thêm cụm từ khóa, không lặp từ khóa",
  "keyword": "từ khóa người Việt gõ tìm, viết thường",
  "thumbnail_text_options": ["3–6 chữ", "…", "…"],
  "chapters": [{"beat": 1, "label": "tên chương gây tò mò, không lộ twist"}],
@@ -29,5 +29,6 @@ QUY TẮC
 - Tiêu đề do code ghép từ câu móc (không viết tiêu đề). Từ khóa: search intent người Việt thật sự gõ (full, trọn bộ, đêm khuya,
   báo thù, trọng sinh, công sở, sếp, đồng nghiệp, giả nghèo, nhân quả… — chọn cái hợp truyện).
 - Hashtag 1–3 theo motif, không dấu, viết hoa chữ đầu mỗi từ (không cần #TiTiAudio #TruyenAudio).
+- Mọi chi tiết (ai, quan hệ, nghề, đồ vật, con số) phải đúng như kịch bản — code kiểm lại với kịch bản.
 - Chương: chương đầu ở BEAT đầu tiên; 5–10 chương; "beat" là số trong danh sách BEAT.
 - Shorts: một mục cho mỗi k trong danh sách đoạn Shorts.

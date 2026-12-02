@@ -19,7 +19,9 @@ LLM đề xuất, code quyết; pass/fail do cổng G0/G1/G2 (`adapt/verdict.jso
 | Tiền theo SỨC MUA (`vn_context.yaml → money.factor_vnd_per_cny`), không theo tỷ giá; giữ tương quan giữa các khoản; mỗi số nguồn → một số Việt cố định; kịch bản chỉ được nói số trong bảng | G0 + G1/G2 (lỗi chặn `tiền`) |
 | Luật/thủ tục Việt: mỗi cơ chế tra `config/vn_context.yaml` (đã kiểm web, có nguồn + ngày); cơ chế không tương đương → cơ chế Việt đầy đủ + mọi câu bị ảnh hưởng → cần duyệt; không viết điều `must_not` | G0 + G2 mềm (`thủ_tục_vn`) |
 | Dịch theo cảnh (1–3 cảnh/lượt): mọi câu nguồn được phủ (⟦n⟧), chỉ "gộp vì lặp ý" có lý do; tỉ lệ âm tiết Việt / ký tự Hán 0,9–1,8 | G1 (lỗi chặn `phủ_dòng`, `tỉ_lệ`) |
-| Không chữ Hán, không dấu vết TQ (`vn_guard.yaml → cn_traces`), không tên viết hoa ngoài bảng, từ Latin phải có cách đọc (lexicon), số viết bằng chữ | G1 + G2 (lỗi chặn) |
+| Không chữ Hán, không dấu vết TQ (`vn_guard.yaml → cn_traces`: chỉ phiên âm tên Trung, thể chế/đơn vị/địa danh/ứng dụng Trung, cách nói dịch sát như "phong sát", "bạch nguyệt quang"), không tên viết hoa ngoài bảng, từ Latin phải có cách đọc (lexicon), số viết bằng chữ | G2 (lỗi chặn) |
+| ĐƯỢC dùng từ Hán-Việt phổ thông và từ khóa thể loại có trong tiêu đề video thắng (trọng sinh, thiên kim, hào môn, tổng tài, trà xanh, tiểu tam, vả mặt, xuyên không, gia tộc, thiếu gia…) ở lời kể, tiêu đề, mô tả, thumbnail. Không lạm dụng: nghĩa tương đương thì ưu tiên thuần Việt; Hán-Việt hiếm / chồng nhiều từ Hán-Việt một câu → lượt kiểm gộp báo `hán_việt_khó` (chủ kênh 02/12/2026) | G2 (S2/S3) |
+| Lời gọi tên / xưng hô đứng một mình ("Tú,", "Võ Đức Tú,") phải chung một dòng với câu ngay sau của cùng người nói: prompt dịch + sửa câu; lint `gọi_tên_lẻ` bắt, bước sửa theo câu gộp hai dòng (được xóa dòng lời gọi); còn lại ở cổng = cảnh báo S2 | G2 |
 | Trung thành: không thiếu ý, sai ý, thêm ý ngoài bảng, sai người nói (LLM rẻ, trích nguyên văn) | G1 (S1/S2 chặn) |
 | Mở đầu: mặc định chỉ làm sắc vài câu đầu tại chỗ; trích một cảnh sau hồi 1 chỉ khi phút đầu không có móc và có đủ truyện; câu mở đầu giống ≥ 80% một câu trong 5 phút sau = lỗi chặn | G2 (code) |
 | Không kết bằng khẩu hiệu/bài học (`adapt.yaml → ending.slogan_patterns`); kết bằng hành động/hình ảnh cụ thể → một câu hỏi bình luận → câu nhãn "Đây là Ti Ti Audio, truyện số N." | G2 (lỗi chặn `kết_khẩu_hiệu`) + lint |
@@ -74,14 +76,16 @@ Cú pháp tag: `prompts/adapt_translate.md`; parser `titi/script.py`. `[BEAT]` d
   (docs/THUMB.md). Không sinh ảnh bằng ComfyUI (mẫu B cất ở legacy/titi_thumb_b/).
 
 ## 6. Tiêu đề, mô tả, tag
-- Tiêu đề ≤ 100 ký tự, câu móc = bản dịch Việt hóa của tiêu đề video nguồn, qua kiểm đọc là hiểu (docs/THUMB.md §2) (từ khóa search intent: full, trọn bộ, đêm khuya, mẹ chồng độc ác,
+- Tiêu đề ≤ 100 ký tự, câu móc = bản dịch Việt hóa của tiêu đề video nguồn, qua kiểm đọc là hiểu + giữ ý tiêu đề gốc (docs/THUMB.md §2); truyện trọng sinh có "Trọng Sinh" (từ khóa search intent: full, trọn bộ, đêm khuya, mẹ chồng độc ác,
   con dâu phản công, giả nghèo, sủng vợ, gia đấu, thế gia, nghìn tỷ, báo thù, nhân quả), kết thúc bằng `| Ti Ti Audio Số N`;
   viết hoa chữ đầu mỗi từ, không viết hoa toàn bộ. Tiêu đề = câu móc + nhãn kênh (một phương án). *(máy)*
 - N là số duy nhất trong `data/registry.json`, không bao giờ dùng lại; Shorts mang cùng số với video gốc.
 - Chữ thumbnail không trùng chữ tiêu đề. *(máy: cảnh báo)*
-- Mô tả: dòng 1 = móc tiêu đề + từ khóa chính (không lặp nguyên văn tiêu đề), 2–3 câu tóm tắt cho người đọc, không lộ twist,
+- Mô tả: dòng 1 = MỘT câu tự nhiên gợi tò mò (không gạch nối thêm cụm từ khóa, không lặp từ khóa, không lặp nguyên văn tiêu đề), 2–3 câu tóm tắt cho người đọc, không lộ twist,
   không câu hướng dẫn kiểu "tìm số truyện"/"kênh này sẽ…"; chương (0:00, ≥ 3, cách ≥ 10 s); "Truyện hư cấu, nhân vật và tình
   tiết không có thật. Giọng đọc được tạo bằng AI."; hashtag #TiTiAudio #TruyenAudio đứng đầu + 1–3 theo motif (không dấu, viết hoa chữ đầu). *(máy)*
+- Mọi chi tiết trong tiêu đề, dòng 1, tóm tắt, tên chương phải khớp kịch bản: `titi seo` kiểm một lượt (`prompts/seo_check.md`),
+  trượt → sửa câu chữ MỘT lần chỉ các mục trượt (tiêu đề = câu móc, sửa ở `titi hook`) → kiểm lại; còn lại ghi cảnh báo. *(máy)*
 - Tag: biến thể nhãn số (`ti ti audio số 20`, `ti ti audio so 20`, `titi audio so 20`…) + từ khóa search intent + motif của truyện.
 - Tải `captions.srt` làm phụ đề (không đốt vào hình).
 - **Câu hỏi "Nội dung đã thay đổi hoặc tổng hợp"** của YouTube Studio khi đăng: trả lời đúng thực tế — giọng đọc là giọng AI;

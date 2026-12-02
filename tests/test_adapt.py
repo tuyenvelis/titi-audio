@@ -186,5 +186,44 @@ class Gates(unittest.TestCase):
         self.assertFalse(gates.ok(self.st, "G2")[0])
 
 
+class GenreWords(unittest.TestCase):
+    """Luật chủ kênh 02/12/2026: từ khóa thể loại / Hán-Việt phổ thông được dùng; cách nói dịch sát vẫn chặn."""
+    def test_genre_words_allowed_calques_blocked(self):
+        from titi.adapt.hard import cn_traces
+        ok = [(1, "[DẪN] Tôi trọng sinh về đúng đêm tiệc, cô ta lấy cậu thiếu gia hào môn, đúng kiểu trà xanh. ⟦1⟧"),
+              (2, "[DẪN] Tổng tài nhà họ Vũ cưới tiểu thư thiên kim. ⟦2⟧")]
+        self.assertEqual(cn_traces(ok), [])
+        bad = cn_traces([(3, "[DẪN] Tôi bị phong sát. ⟦3⟧"), (4, "[DẪN] Chị ấy là bạch nguyệt quang của tôi. ⟦4⟧")])
+        self.assertEqual({f["line"] for f in bad if f["severity"] == "chặn"}, {3, 4})
+
+
+class LoneVocative(unittest.TestCase):
+    BIBLE = {"characters": [{"key": "Tú", "name": "Võ Đức Tú"}, {"key": "Giang", "name": "Vũ Phương Giang"}]}
+
+    def test_lint_flags_lone_vocative(self):
+        from titi.lint import lone_vocative
+        for t in ("Tú,", "Võ Đức Tú, ⟦15⟧", "Anh Tú,", "Chị Giang ơi,"):
+            self.assertTrue(lone_vocative(t, self.BIBLE), t)
+        for t in ("Tú, dưới kia bao nhiêu người.", "Tan làm,", "Không phải, chị ạ.", "Tú"):
+            self.assertFalse(lone_vocative(t, self.BIBLE), t)
+
+    def test_fix_may_delete_merged_vocative(self):
+        from titi.adapt.linefix import LineFixError, apply_fixes
+        lines = ["[DẪN] a ⟦1⟧", "[NỮ:Giang|giận] Tú, ⟦2⟧", "[NỮ:Giang|giận] đừng làm loạn. ⟦3⟧"]
+        out, where = apply_fixes(lines, {2: "", 3: "[NỮ:Giang|giận] Tú, đừng làm loạn. ⟦2-3⟧"}, {2, 3}, {2})
+        self.assertEqual(out, ["[DẪN] a ⟦1⟧", "[NỮ:Giang|giận] Tú, đừng làm loạn. ⟦2-3⟧"])
+        self.assertEqual(where[2], [])
+        with self.assertRaises(LineFixError):                 # ngoài may_delete: vẫn cấm xóa câu
+            apply_fixes(lines, {3: ""}, {2, 3}, {2})
+
+
+class HookReborn(unittest.TestCase):
+    def test_reborn_story_detected(self):
+        from titi.hooks import reborn
+        self.assertTrue(reborn("前世替白月光背锅坐牢，重生这一世只为自己而活！", "{}"))
+        self.assertTrue(reborn("某标题", '{"motif": ["trọng_sinh_báo_thù"]}'))
+        self.assertFalse(reborn("婆婆赶我出门", '{"motif": ["mẹ_chồng"]}'))
+
+
 if __name__ == "__main__":
     unittest.main()

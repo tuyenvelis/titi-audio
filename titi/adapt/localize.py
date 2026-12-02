@@ -7,6 +7,7 @@ quan), bảng xưng hô một cặp một cách (titi/kinship.py), giọng dẫn
 """
 from __future__ import annotations
 
+import json
 import re
 from collections import Counter
 from itertools import combinations
@@ -453,6 +454,44 @@ def estimate(ctx: Ctx, sents: list[dict]) -> dict:
     spm = float(ctx.cfg.pipeline["tts"].get("syllables_per_minute", SPM_DEFAULT))
     minutes = round(syl / spm * 1.12, 1)     # + khoảng nghỉ giữa câu/cảnh ~12%
     return {"han": han, "syllables": syl, "minutes": minutes, "spm": spm}
+
+
+def apply_decisions(ctx: Ctx, loc: dict) -> dict:
+    """Quyết định của chủ kênh cho truyện này (adapt/decisions.json, chủ kênh ghi; agent không tự ghi):
+    {"genders": {"<tên gốc>": "nam|nữ"}, "episode_ends_raw": [<dòng gỡ băng cuối mỗi tập trừ tập cuối>], "by", "at"}.
+    Áp vào bảng Việt hóa: đổi giới tính, tách tập theo ranh giới dòng gỡ băng (không phụ thuộc cách đánh số cảnh); dòng "cần duyệt"
+    tương ứng chuyển thành "đã quyết". Không có file → giữ nguyên."""
+    D = ctx.read("decisions.json")
+    if not D:
+        return loc
+    before = json.dumps(loc, ensure_ascii=False, sort_keys=True)
+    done = []
+    for src, g in (D.get("genders") or {}).items():
+        for p in loc["persons"]:
+            if p.get("src") == src or src in (p.get("variants") or []):
+                p["gender"] = g
+                done.append(f"{src}: giới tính {g}")
+        loc["needs_review"] = [r for r in loc.get("needs_review") or []
+                               if not (str(r.get("msg", "")).startswith(f"{src}:") and "giới tính" in str(r.get("msg", "")))]
+    ends = [int(x) for x in D.get("episode_ends_raw") or []]
+    if ends:
+        from .clean import load_clean, load_scenes
+        by = {s["n"]: s for s in load_clean(ctx)}
+        scenes = load_scenes(ctx)
+        cut = [next((sc["id"] for sc in scenes if by[sc["to"]]["raw"][1] == e), None) for e in ends]
+        if None in cut:
+            raise TitiError(f"decisions.json: ranh giới tập {ends} không trùng ranh giới cảnh nào (dòng gỡ băng cuối cảnh)")
+        old = {int(e["to_scene"]): e.get("minutes") for e in loc.get("episodes") or []}
+        bounds = [0] + cut + [scenes[-1]["id"]]
+        loc["episodes"] = [{"n": k, "from_scene": bounds[k - 1] + 1, "to_scene": bounds[k], "minutes": old.get(bounds[k])}
+                           for k in range(1, len(bounds))]
+        loc["needs_review"] = [r for r in loc.get("needs_review") or [] if r.get("kind") != "tách_tập"]
+        done.append("tách tập: " + "; ".join(f"tập {e['n']}: cảnh {e['from_scene']}–{e['to_scene']}" for e in loc["episodes"]))
+    loc["decisions"] = {"by": D.get("by", "chủ kênh"), "at": D.get("at", ""), "applied": done}
+    if json.dumps(loc, ensure_ascii=False, sort_keys=True) != before:
+        ctx.write("localization.json", loc)
+        log("  quyết định chủ kênh (adapt/decisions.json): " + " · ".join(done))
+    return loc
 
 
 def episodes(smap: dict, est: dict) -> list[dict]:

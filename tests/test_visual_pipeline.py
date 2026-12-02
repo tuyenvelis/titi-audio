@@ -187,14 +187,13 @@ class TestKeywordRelevance(unittest.TestCase):
         from titi.iq import seo_iq
         from titi.iq.titles import fold_words
         cfg = __import__("titi.config", fromlist=["load"]).load()
-        opts = [{"title": t, "keyword": k, "errors": []} for k, t in FULL10_OPTIONS]
-        iq = seo_iq.analyze(cfg, 1, opts, FULL10["motif_tags"], store=STORE, rivals={}, own_titles=[], corpus=self.corpus())
+        iq = seo_iq.analyze(cfg, [k for k, _ in FULL10_OPTIONS], FULL10["motif_tags"], store=STORE, rivals={}, corpus=self.corpus())
         for k in [iq["primary"]] + iq["secondary"]:
             self.assertNotIn("chong", fold_words(k), k)
             self.assertNotIn("hao", fold_words(k), k)
         self.assertEqual(iq["primary"], "truyện tái sinh báo thù")
         self.assertTrue(any("mẹ chồng" in r["phrase"] for r in iq["rejected"]))
-        self.assertIn("Bỏ (không hợp truyện)", "\n".join(seo_iq.md_section(iq, iq["best"], [])))
+        self.assertIn("Bỏ (không hợp truyện)", "\n".join(seo_iq.md_section(iq, [])))
 
     def test_no_corpus_keeps_old_behaviour(self):
         from titi.iq.titles import pick_keywords

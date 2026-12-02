@@ -149,6 +149,13 @@ def lint(script: Script, cfg: Config, bible: dict | None = None, times: list[flo
         if v != last_val:
             last_val, run_start = v, t0
 
+    # ---- lời gọi tên đứng một mình ("Tú,", "Võ Đức Tú,") → phải gộp vào câu ngay sau của cùng người nói ----
+    if bible:
+        for e in ev:
+            if e.is_speech and e.speaker != "DẪN" and lone_vocative(e.text, bible):
+                rep.add("error", "gọi_tên_lẻ", f"dòng thoại chỉ có lời gọi «{_plain(e.text)}» — gộp vào câu ngay sau của cùng người "
+                        "nói thành một dòng", e)
+
     # ---- thoại / dẫn ----
     sp = [(i, e) for i, e in enumerate(ev) if e.is_speech]
     syl_total = sum(syllables(e.text) for _, e in sp) or 1
@@ -301,6 +308,27 @@ def char_names(bible: dict) -> dict[str, set[str]]:
         for n in names:
             out.setdefault(nfc(n), set()).add(k)
     return out
+
+
+VOCATIVE_EXTRA = {"ơi", "này", "à", "sếp", "giám", "đốc", "trưởng", "phòng", "tổng", "mọi", "người"}
+
+
+def _plain(text: str) -> str:
+    return re.sub(r"⟦[^⟧]*⟧", "", nfc(text)).strip()
+
+
+def lone_vocative(text: str, bible: dict) -> bool:
+    """Câu thoại CHỈ có tên / xưng hô + dấu phẩy (vd. "Tú,", "Võ Đức Tú,", "Chị Giang ơi,")."""
+    t = _plain(text)
+    if not t.endswith(",") or len(t) > 40:
+        return False
+    words = [w.lower() for w in _TOK.findall(t[:-1])]
+    if not words:
+        return False
+    names = {w.lower() for c in bible.get("characters") or [] if isinstance(c, dict)
+             for w in _TOK.findall(" ".join(str(c.get(k) or "") for k in ("name", "key")).replace("_", " "))}
+    ok = names | {h.lower() for h in guard().get("honorifics", [])} | VOCATIVE_EXTRA
+    return all(w in ok for w in words)
 
 
 # ---------------- gia phả / danh xưng (titi/kinship.py, config/kinship.yaml) ----------------

@@ -143,20 +143,6 @@ class TitleChoice(unittest.TestCase):
         self.S = settings(self.cfg)
         self.label = self.cfg.channel["title"]["label_format"].format(n=20)
 
-    def test_score_title(self):
-        good = f"Mẹ Chồng Độc Ác Đuổi Tôi Giữa Đêm, Tôi Mua Lại Cả Biệt Thự {self.label}"
-        late = f"Bị Đuổi Giữa Đêm Mưa Năm Ấy, Năm Năm Sau Tôi Trở Về Mua Lại Cả Biệt Thự {self.label}"
-        dup = f"Mẹ Chồng Độc Ác Đuổi Tôi Giữa Đêm, Tôi Mua Lại Cả Biệt Thự {self.label}"
-        kw = dict(label=self.label, primary="mẹ chồng độc ác", intent_words=self.S["intent_words"], rival_titles=[], S=self.S)
-        a = TT.score_title(good, own_titles=[], **kw)
-        b = TT.score_title(late, own_titles=[], **kw)
-        c = TT.score_title(dup, own_titles=["Mẹ Chồng Độc Ác Đuổi Tôi Giữa Đêm, Tôi Mua Lại Cả Biệt Thự | Ti Ti Audio Số 3"], **kw)
-        self.assertGreater(a["score"], b["score"])        # có từ khóa chính (bỏ luật 45 ký tự đầu)
-        self.assertGreater(a["score"], c["score"])        # trùng tiêu đề cũ của kênh
-        self.assertTrue(any("từ khóa chính" in r for r in a["reasons"]))
-        e = TT.score_title(good, own_titles=[], errors=["phải kết thúc bằng …"], **kw)
-        self.assertLess(e["score"], a["score"])
-
     def test_pick_keywords_and_analyze(self):
         store = {"truyen me chong doc ac": {"phrase": "truyện mẹ chồng độc ác", "score": 70, "label": "còn đất"},
                  "me chong doc ac": {"phrase": "mẹ chồng độc ác", "score": 60, "label": "đông"},
@@ -167,13 +153,12 @@ class TitleChoice(unittest.TestCase):
         self.assertIn("giả nghèo", k["secondary"])
         self.assertTrue(2 <= len(k["secondary"]) + 1 <= 5)
         from titi.iq import seo_iq
-        opts = [{"title": f"Cô Gái Nghèo Và Bí Mật Năm Ấy Không Ai Ngờ {self.label}", "keyword": "giả nghèo", "errors": []},
-                {"title": f"Truyện Mẹ Chồng Độc Ác Đuổi Tôi, Tôi Là Con Gái Nghìn Tỷ {self.label}", "keyword": "mẹ chồng độc ác", "errors": []}]
-        iq = seo_iq.analyze(self.cfg, 20, opts, ["mẹ_chồng"], store=store, rivals={}, own_titles=[])
-        self.assertEqual(iq["best"], 1)
-        md = "\n".join(seo_iq.md_section(iq, iq["best"], []))
+        iq = seo_iq.analyze(self.cfg, ["giả nghèo", "mẹ chồng độc ác"], ["mẹ_chồng"], store=store, rivals={})
+        self.assertEqual(iq["primary"], "truyện mẹ chồng độc ác")
+        self.assertNotIn("scores", iq)                                  # iq không chấm tiêu đề (chủ kênh 02/12/2026)
+        md = "\n".join(seo_iq.md_section(iq, []))
         self.assertIn("Từ khóa chính", md)
-        self.assertIn("← chọn", md)
+        self.assertNotIn("phương án tiêu đề", md)
 
     def test_tags_and_description(self):
         from titi.seo import build_tags
@@ -184,7 +169,7 @@ class TitleChoice(unittest.TestCase):
         w = TT.check_description("Truyện mẹ chồng độc ác trọn bộ.", "Lan bị đuổi. Cô giả nghèo để thử lòng.", "mẹ chồng độc ác", ["giả nghèo", "nghìn tỷ"])
         self.assertEqual(len(w), 1)
         self.assertIn("nghìn tỷ", w[0])
-        self.assertTrue(TT.check_description("Một đêm mưa.", "", "mẹ chồng độc ác", [])[0].startswith("dòng đầu"))
+        self.assertEqual(TT.check_description("Một đêm mưa.", "", "mẹ chồng độc ác", []), [])   # dòng đầu không bắt nhồi từ khóa
 
 
 class Hours(unittest.TestCase):

@@ -23,8 +23,9 @@ from .common import SPEECH, Ctx, acfg, bench_thresholds, ent_keys, han_count, qu
 from .linefix import LineFixError, apply_fixes
 
 MARK = re.compile(r"\s*⟦([0-9,\-–\s]+)⟧\s*$")
-LINT_RULES = {"cú_pháp", "mã_cảnh", "mã_env", "mã_sfx", "nhân_vật", "cảm_xúc", "sfx_nghĩa", "gia_phả", "xưng_hô", "danh_xưng"}
-CHECK_TYPES = {"thiếu_ý", "sai_ý", "thêm_ý", "sai_người_nói", "không_rõ_ai_nói", "lệch_bảng", "sai_giới", "lệch_mức_độ"}
+LINT_RULES = {"cú_pháp", "mã_cảnh", "mã_env", "mã_sfx", "nhân_vật", "cảm_xúc", "sfx_nghĩa", "gia_phả", "xưng_hô", "danh_xưng",
+              "gọi_tên_lẻ"}
+CHECK_TYPES = {"thiếu_ý", "sai_ý", "thêm_ý", "sai_người_nói", "không_rõ_ai_nói", "lệch_bảng", "sai_giới", "lệch_mức_độ", "hán_việt_khó"}
 
 
 def code_sha() -> str:
@@ -36,8 +37,9 @@ def code_sha() -> str:
 
 
 # ---------------- chia lượt ----------------
-def plan_passes(smap: dict, sents: list[dict], end_line: int | None = None) -> list[dict]:
-    """smap: {"scenes": [{id, from, to}]}. Cảnh dài cắt theo câu; mỗi lượt ≤ max_scenes_per_pass cảnh, ~pass_chars ký tự Hán."""
+def plan_passes(smap: dict, sents: list[dict], end_line: int | None = None, start_line: int = 1) -> list[dict]:
+    """smap: {"scenes": [{id, from, to}]}. Cảnh dài cắt theo câu; mỗi lượt ≤ max_scenes_per_pass cảnh, ~pass_chars ký tự Hán.
+    start_line > 1: tập sau (bắt đầu ở cảnh đầu của tập)."""
     T = acfg()["translate"]
     lo, hi = T.get("pass_chars", [1600, 2200])
     mx = int(T.get("max_scenes_per_pass", 3))
@@ -46,7 +48,9 @@ def plan_passes(smap: dict, sents: list[dict], end_line: int | None = None) -> l
     for sc in smap["scenes"]:
         if end_line and sc["from"] > end_line:
             break
-        a, b = sc["from"], min(sc["to"], end_line or sc["to"])
+        if sc["to"] < start_line:
+            continue
+        a, b = max(sc["from"], start_line), min(sc["to"], end_line or sc["to"])
         n, start = 0, a
         for i in range(a, b + 1):
             n += han.get(i, 0)
@@ -347,6 +351,15 @@ def fix_lines(ctx: Ctx, loc: dict, sents: list[dict], lines: list[str], findings
             by.setdefault(int(f["line"]), []).append(f)
     if not by:
         return {"lines": lines, "applied": False, "ids": [], "reason": "không có lỗi định vị được", "where": None}
+    # lời gọi tên đứng một mình: được xóa dòng đó, gộp vào câu ngay sau của CÙNG người nói (câu đó vào danh sách sửa)
+    may_delete: set[int] = set()
+    for lid in [k for k, fs in by.items() if any(f["check"] == "lint:gọi_tên_lẻ" for f in fs)]:
+        tag = lines[lid - 1].split("|")[0].split("]")[0]
+        j = next((j for j in range(lid + 1, min(len(lines), lid + 3) + 1) if lines[j - 1].startswith(tag)), None)
+        if j:
+            may_delete.add(lid)
+            by.setdefault(j, []).append({"check": "lint:gọi_tên_lẻ", "severity": "chặn", "line": j,
+                                         "msg": f"nhận lời gọi từ ID {lid} vào đầu câu này (một dòng, gộp cả dấu ⟦⟧)"})
     src = {s["n"]: s for s in sents}
     items = []
     for lid in sorted(by):
@@ -363,11 +376,11 @@ def fix_lines(ctx: Ctx, loc: dict, sents: list[dict], lines: list[str], findings
                 role="write", step=step, as_json=True, validate=val)
     fixes = {}
     for k, v in (d.get("lines") or {}).items():
-        if str(k).strip().isdigit() and str(v).strip():
+        if str(k).strip().isdigit() and (str(v).strip() or int(str(k).strip()) in may_delete):
             fixes[int(k)] = nfc(str(v)).strip()
     fixes = {k: v for k, v in fixes.items() if not 1 <= k <= len(lines) or v != lines[k - 1]}   # câu trả lại y nguyên = không đổi
     try:
-        new, where = apply_fixes(lines, fixes, set(by))
+        new, where = apply_fixes(lines, fixes, set(by), may_delete)
     except LineFixError as e:
         log(f"  ⚠ {step}: {e}")
         return {"lines": lines, "applied": False, "ids": [], "reason": str(e), "where": None}
@@ -379,7 +392,7 @@ def fix_lines(ctx: Ctx, loc: dict, sents: list[dict], lines: list[str], findings
             log(f"  ⚠ {step}: {len(bad)} câu sửa xong sinh lỗi chặn mới ({bad}) — giữ bản cũ của riêng các câu đó")
             fixes = {k: v for k, v in fixes.items() if k not in bad}
             try:
-                new, where = apply_fixes(lines, fixes, set(by))
+                new, where = apply_fixes(lines, fixes, set(by), may_delete)
             except LineFixError as e:
                 return {"lines": lines, "applied": False, "ids": [], "reason": str(e), "where": None}
             f1 = recheck(new)
@@ -415,7 +428,8 @@ def write_pass(ctx: Ctx, loc: dict, sents: list[dict], p: dict, keys: dict, prev
     scenes = ", ".join(f"{sid} ({'bắt đầu — viết [BEAT:%d]' % sid if sid in p['starts'] else 'tiếp cảnh trước, KHÔNG viết [BEAT]'})"
                        for sid in p["scenes"])
     from ..lint import sfx_allowed
-    prompt = tpl("adapt_translate", LOC=loc_for_pass(loc, sents, p), TAIL=tail or "(đầu truyện)", SCENES=scenes,
+    head = "(đầu truyện)" if p["lines"][0] == 1 else "(đầu tập mới — các cảnh trước đã kể ở tập trước)"
+    prompt = tpl("adapt_translate", LOC=loc_for_pass(loc, sents, p), TAIL=tail or head, SCENES=scenes,
                  SOURCE=source_rows(sents, p["lines"][0], p["lines"][1], keys), EMOTIONS=", ".join(ctx.cfg.emotions),
                  SFX=", ".join(sorted(sfx_allowed(ctx.cfg))), STYLE=style_notes(), GENRE=genre_text(loc))
     return ctx.llm(prompt, role="write", step=f"write p{p['id']}")
@@ -447,7 +461,7 @@ def check_and_fix(ctx: Ctx, loc: dict, bible: dict, sents: list[dict], p: dict, 
             "code_before": c0, "code": c1, "issues": issues, "fix": {k: fx[k] for k in ("applied", "ids", "reason")}}
 
 
-def run_translate(ctx: Ctx, end_line: int | None = None) -> dict:
+def run_translate(ctx: Ctx, end_line: int | None = None, start_line: int = 1) -> dict:
     """Viết tuần tự (cần đuôi lượt trước) rồi kiểm + sửa song song. Kết quả từng lượt lưu adapt/passes/ (khóa băm đầu vào)."""
     loc, al = ctx.read("localization.json"), ctx.read("aliases.json")
     sents = load_clean(ctx)
@@ -456,11 +470,11 @@ def run_translate(ctx: Ctx, end_line: int | None = None) -> dict:
     from .localize import bible_view
     bible = bible_view(loc)
     scenes = load_scenes(ctx)
-    passes = plan_passes({"scenes": scenes}, sents, end_line)
+    passes = plan_passes({"scenes": scenes}, sents, end_line, start_line)
     keys = ent_keys(loc)
     loc_sha = text_sha(json.dumps(loc, ensure_ascii=False, sort_keys=True))
     csha = code_sha()
-    log(f"Dịch + viết cho tai nghe: {len(passes)} lượt (tới câu {end_line or sents[-1]['n']})")
+    log(f"Dịch + viết cho tai nghe: {len(passes)} lượt (câu {start_line}–{end_line or sents[-1]['n']})")
     ctx.p("passes").mkdir(exist_ok=True)
     raws, prevs, prev_text = [], [], ""
     for p in passes:

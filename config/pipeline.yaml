@@ -268,7 +268,6 @@ iq:                           # titi iq (titi/iq/, docs/IQ.md) — nhu cầu là
   outlier_x: 2.0              # vượt trội: view ≥ 2× trung vị kênh …
   outlier_days: 7             # … trong 7 ngày
   pattern_days: 30            # motif / mẫu tiêu đề thắng: video vượt trội trong 30 ngày
-  similar_max: 0.6            # giống tiêu đề cũ/đối thủ ≥ 0.6 → không cộng điểm khác biệt
   post_windows: 3             # số khung giờ đăng đề xuất
   ctr_low: 4.0                # track: CTR < 4 % → gợi ý đổi thumbnail/tiêu đề
   hold30_low: 70              # track: giữ ở 0:30 < 70 % → sửa hook

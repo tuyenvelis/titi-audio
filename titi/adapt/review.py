@@ -245,6 +245,8 @@ def final_checks(ctx: Ctx, text: str, loc: dict, bible: dict, partial: bool = Fa
     for f in hard.lint_issues(ctx.cfg, text, bible, None, None, index=None if ctx.st.practice else ctx.st.index):
         if partial and ("mở mà không đóng" in f["msg"] or f["check"] in ("lint:kết", "lint:thời_lượng")):
             f["severity"] = "S4"
+        if f["check"] == "lint:gọi_tên_lẻ":     # đã qua một vòng sửa theo câu ở lượt dịch: còn lại = cảnh báo, không chặn
+            f["severity"] = "S2"
         F.append(f)
     sp = [(i, l) for i, l in enumerate(text.splitlines(), 1) if l.startswith(SPEECH)]
     F += hard.han_traces(sp) + hard.cn_traces(sp) + hard.strange_names(sp, loc) + hard.latin_readings(sp, loc)

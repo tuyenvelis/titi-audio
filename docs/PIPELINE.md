@@ -4,7 +4,7 @@
 |---|---|---|---|---|
 | scout | `titi scout <link…>` | link Bilibili | in điểm độ win (tham khảo, không ghi file) | `titi/bilibili.py` |
 | ingest | `titi ingest N <link/file>` | link Bilibili hoặc .txt | `source.txt`, `scout.json`, `source_subtitles.json` (+ `source_asr.json`) | `titi/ingest.py`, `titi/bilibili.py` |
-| remake | `titi remake N [--upto G0\|G1\|G2] [--scope 0.68\|ep1] [--practice]` | `source.txt` | `adapt/` (verdict.json, content_facts.json, report.md), `bible.json`, `script.txt`, `seo_draft.json` | `titi/adapt/` (chưa có thì `titi/remake.py`) |
+| remake | `titi remake N [--upto G0\|G1\|G2] [--scope 0.68\|ep1\|ep2] [--practice]` | `source.txt` | `adapt/` (verdict.json, content_facts.json, report.md), `bible.json`, `script.txt`, `seo_draft.json` | `titi/adapt/` (chưa có thì `titi/remake.py`) |
 | seo (đóng băng chữ) | `titi seo N` | `seo_draft.json`, bible, `adapt/content_facts.json`, kịch bản | `upload/plan.json` (tiêu đề, từ khóa, mô tả ngắn, chữ thumbnail, nhãn sổ, hashtag, tag + băm đầu vào) | `titi/seo.py` (`plan`) |
 | ✅ 1 | `titi approve N 1` (terminal, gõ lại số) | verdict G2 đạt + chữ đã đóng băng | | |
 | voice | `titi voice N [--flagged]` | `script.txt`, `bible.json`, `config/voices.yaml` | `voice/lines/*.wav`, `voice/lines.json` | `titi/tts.py` |
@@ -37,7 +37,8 @@ Kiểm cứng: tiêu đề/từ khóa không được có thực thể truyện 
 `titi approve` chỉ chạy trong terminal tương tác (stdin + stdout là TTY), người duyệt gõ lại số truyện; `--force "lý do"` cũng vậy.
 
 ## Remake = dịch chuyển thể (`titi/adapt`, chi tiết docs/ADAPT.md)
-`titi remake <id> [--practice] [--upto G0|G1|G2] [--scope 0.68|ep1]` → `adapt.run`. Mọi file ở `stories/<id>/adapt/`; chạy lại đi
+`titi remake <id> [--practice] [--upto G0|G1|G2] [--scope 0.68|ep1|ep2]` → `adapt.run` (`epN` = đúng tập N theo bảng Việt hóa;
+tập ≥ 2 dịch từ cảnh đầu của tập, cùng bảng Việt hóa; quyết định tách tập/giới tính của chủ kênh: `adapt/decisions.json`). Mọi file ở `stories/<id>/adapt/`; chạy lại đi
 tiếp từ chỗ dừng (cache theo mã băm); hết hạn mức Claude → báo giờ có lại, tự chờ rồi chạy tiếp (CLAUDE.md §VẬN HÀNH).
 Luồng rút gọn 12/2026 (~50 lượt gọi model / truyện thay vì ~400; sai câu nào sửa câu đó, không viết lại cả khối):
 1. **Làm sạch nguồn** (`source_clean.jsonl`, `aliases.json`; cache) + **chia cảnh bằng code** (`scenes.json`, mốc thời gian/nơi

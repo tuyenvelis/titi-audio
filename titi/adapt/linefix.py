@@ -13,8 +13,10 @@ class LineFixError(RuntimeError):
     pass
 
 
-def apply_fixes(lines: list[str], fixes: dict[int, str], allowed: set[int]) -> tuple[list[str], dict[int, list[int]]]:
-    """fixes: {id: "dòng mới" (có thể nhiều dòng ngăn bằng \\n)}. → (bản mới, {id cũ: [id mới…]})."""
+def apply_fixes(lines: list[str], fixes: dict[int, str], allowed: set[int], may_delete: set[int] | None = None
+                ) -> tuple[list[str], dict[int, list[int]]]:
+    """fixes: {id: "dòng mới" (có thể nhiều dòng ngăn bằng \\n)}. → (bản mới, {id cũ: [id mới…]}).
+    may_delete: id được trả rỗng = xóa (chỉ lời gọi tên đứng một mình, đã gộp vào câu ngay sau)."""
     bad = sorted(i for i in fixes if i not in allowed or not 1 <= i <= len(lines))
     if bad:
         raise LineFixError(f"sửa câu ngoài danh sách lỗi / ngoài phạm vi: {bad} — hủy lần sửa")
@@ -23,6 +25,9 @@ def apply_fixes(lines: list[str], fixes: dict[int, str], allowed: set[int]) -> t
     for i, l in enumerate(lines, 1):
         if i in fixes:
             new = [x for x in str(fixes[i]).split("\n") if x.strip()]
+            if not new and i in (may_delete or set()):
+                where[i] = []
+                continue
             if not new:
                 raise LineFixError(f"câu {i}: bản sửa rỗng (không được xóa câu) — hủy lần sửa")
             where[i] = list(range(len(out) + 1, len(out) + 1 + len(new)))

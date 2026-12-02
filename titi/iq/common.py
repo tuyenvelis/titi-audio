@@ -73,9 +73,6 @@ DEFAULTS: dict = {
     "ngram": [2, 4],
     "hot_motifs_top": 15,
     "short_max_s": 180,
-    # chấm tiêu đề
-    "hook_len_good": [30, 72],
-    "similar_max": 0.6,                     # giống tiêu đề cũ/đối thủ ≥ 0.6 (Jaccard từ đã bỏ dấu) → trừ điểm
     "secondary_max": 4,
     # giờ đăng
     "post_windows": 3,

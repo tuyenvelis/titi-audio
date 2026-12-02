@@ -29,11 +29,17 @@ LOẠI LỖI (tập đóng):
   tính nhân vật trong BẢNG — nhất là NGƯỜI KỂ (người kể nam thì không có "cô/chị/em gái" chỉ chính người kể, và ngược lại).
 - lệch_mức_độ: bản Việt làm NHẸ hoặc NẶNG hơn mức nghĩa của nguồn (vd. nguồn 行业封杀 = "bị cả ngành cấm cửa" → bản Việt
   "mất tiếng trong nghề" hay "khó xin việc" là nhẹ hơn; nguồn "mắng" → "chửi rủa thậm tệ" là nặng hơn). Giữ đúng mức nghĩa, không làm dịu.
+- hán_việt_khó: từ Hán-Việt HIẾM hoặc khó hiểu khi chỉ NGHE một lần (vd. "tâm cơ thâm trầm", "bất khả kháng" dùng sai chỗ,
+  "cơ mưu"), hoặc một câu chồng nhiều từ Hán-Việt nghe như văn dịch, trong khi có từ thuần Việt cùng nghĩa nghe tự nhiên hơn.
+  KHÔNG báo từ Hán-Việt phổ thông người Việt nói hằng ngày (gia đình, công ty, hợp đồng, trách nhiệm…) và từ khóa thể loại
+  (trọng sinh, thiên kim, hào môn, tổng tài, chủ tịch, trà xanh, tiểu tam, vả mặt, xuyên không, gia tộc, thiếu gia, tiểu thư…).
+  Mức S3 (S2 nếu người nghe khó hiểu câu đó).
 MỨC: S1 = làm hỏng mạch hoặc logic truyện (người nghe hiểu sai chuyện); S2 = sai / thiếu một mắt xích, con số, người nói;
 S3 = chi tiết nhỏ không ảnh hưởng mạch.
 
 XUẤT DUY NHẤT MỘT JSON:
-{"issues": [{"id": 12, "type": "thiếu_ý|sai_ý|thêm_ý|sai_người_nói|không_rõ_ai_nói|lệch_bảng|sai_giới|lệch_mức_độ", "severity": "S1|S2|S3",
+{"issues": [{"id": 12, "type": "thiếu_ý|sai_ý|thêm_ý|sai_người_nói|không_rõ_ai_nói|lệch_bảng|sai_giới|lệch_mức_độ|hán_việt_khó", "severity": "S1|S2|S3",
              "src_lines": [n], "quote": "trích NGUYÊN VĂN dòng id (bỏ trống nếu thiếu_ý)", "problem": "1 câu", "fix": "1 câu: phải sửa thế nào"}]}
-"fix" viết bằng tiếng Việt thuần như câu sẽ đọc: KHÔNG phiên âm Hán-Việt từ nguồn (phong sát, trọng sinh, bạch nguyệt quang…).
+"fix" viết bằng tiếng Việt như câu sẽ đọc: KHÔNG phiên âm Hán-Việt cách nói dịch sát từ nguồn (phong sát, bạch nguyệt quang…);
+từ Hán-Việt phổ thông và từ khóa thể loại thì được.
 Không có lỗi → {"issues": []}

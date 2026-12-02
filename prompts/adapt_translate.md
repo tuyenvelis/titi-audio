@@ -38,8 +38,13 @@ LUẬT
    văn bản hành chính.
 5. Tên, công ty, địa danh, tiền, thể chế: tra bảng. Chức danh kiểu "王总" → theo bảng xưng hô. Số viết bằng CHỮ. Không còn chữ Hán,
    tên phiên âm Hán-Việt, chi tiết Trung Quốc (tệ, WeChat, Weibo…). Từ ngoại lai chỉ dùng từ có trong bảng.
+   Từ Hán-Việt phổ thông người Việt nói hằng ngày và từ khóa thể loại (trọng sinh, thiên kim, hào môn, tổng tài, trà xanh,
+   tiểu tam, vả mặt, xuyên không…) được dùng. Không lạm dụng: nghĩa tương đương thì ưu tiên từ thuần Việt nghe tự nhiên hơn;
+   không dùng từ Hán-Việt hiếm; không chồng nhiều từ Hán-Việt trong một câu. Cách nói dịch sát (phong sát, bạch nguyệt quang…)
+   thì nói bằng lời thường đúng nghĩa.
 6. Giữ thứ tự sự kiện, nhân quả, ai biết gì lúc nào như nguồn. Không bình luận, không giảng giải, không lộ trước điều nguồn chưa nói.
-7. Thoại của nguồn giữ là thoại; nghĩ thầm giữ trong lời dẫn.
+7. Thoại của nguồn giữ là thoại; nghĩ thầm giữ trong lời dẫn. Lời gọi tên / xưng hô ("Tú,", "Võ Đức Tú,", "Chị Giang ơi,")
+   viết CHUNG một dòng với câu ngay sau của cùng người nói, không để đứng một dòng riêng.
 8. Giữ đúng MỨC nghĩa của nguồn ở MỌI lần nhắc lại, không làm dịu, không làm nặng: 行业封杀 / 被封杀 = "bị cả ngành cấm cửa" (không
    phải "mất tiếng trong nghề", "khó xin việc"); 坐牢 = "ngồi tù"; 骂 = "mắng" (không phải "chửi rủa thậm tệ").
 

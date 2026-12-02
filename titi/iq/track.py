@@ -118,14 +118,9 @@ def line_at(tl: dict, sec: float) -> dict | None:
 
 
 def alternatives(st, current_title: str, S: dict) -> dict:
-    """2 phương án tiêu đề khác (điểm cao nhất còn lại, lấy từ upload/metadata.json hoặc seo_draft) + 2 chữ thumbnail."""
+    """2 chữ thumbnail khác (seo_draft). Tiêu đề = câu móc dịch từ tiêu đề nguồn — không có phương án tiêu đề khác."""
     meta = read_json(st.p("upload", "metadata.json"), default={}) or {}
-    scored = [x for x in meta.get("title_scores") or [] if x.get("title") != current_title]
-    if scored:
-        titles = [x["title"] for x in sorted(scored, key=lambda x: -x.get("score", 0))[:2]]
-    else:
-        draft = read_json(st.p("seo_draft.json"), default={}) or {}
-        titles = [o["title"] for o in draft.get("title_options") or [] if o.get("title") != current_title][:2]
+    titles: list[str] = []
     draft = read_json(st.p("seo_draft.json"), default={}) or {}
     used = {t.get("text") for t in meta.get("thumb_texts") or []}
     thumbs = [t for t in draft.get("thumbnail_text_options") or []][1:3] or [t for t in draft.get("thumbnail_text_options") or [] if t not in used][:2]

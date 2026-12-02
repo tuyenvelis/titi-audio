@@ -52,31 +52,34 @@ def run(cfg, st, *, upto: str = "G2", practice: bool | None = None, scope=None, 
         return v
     from .clean import load_scenes
     sc = load_scenes(ctx)
-    end = _scope_end(sc, scope, ctx.read("localization.json").get("episodes") or [])
-    v = run_script(ctx, end, partial=end < sc[-1]["to"])
+    start, end = _scope_range(sc, scope, ctx.read("localization.json").get("episodes") or [])
+    v = run_script(ctx, end, partial=end < sc[-1]["to"], start_line=start)
     log(f"adapt xong {v['stage']} · {'ĐẠT' if v['pass'] else 'CHƯA ĐẠT'} · {time.time() - t0:.0f}s")
     return v
 
 
 def _scope_end(scenes: list[dict], scope, episodes: list[dict] | None = None) -> int:
-    """scope: None = cả truyện; 0..1 = tới cảnh chứa mốc % nguồn; "ep1" = hết tập 1 theo bảng Việt hóa (episodes, tách tại mốc hồi).
-    shortcut: tập ≥ 2 chưa hỗ trợ (cần bắt đầu dịch giữa truyện) → báo lỗi, không lặng lẽ dịch cả truyện."""
+    return _scope_range(scenes, scope, episodes)[1]
+
+
+def _scope_range(scenes: list[dict], scope, episodes: list[dict] | None = None) -> tuple[int, int]:
+    """→ (câu nguồn đầu, câu nguồn cuối). scope: None = cả truyện; 0..1 = từ đầu tới cảnh chứa mốc % nguồn; "epN" = đúng tập N
+    theo bảng Việt hóa (episodes: from_scene–to_scene; tập ≥ 2 dịch từ giữa truyện, cùng bảng Việt hóa)."""
     total = scenes[-1]["to"]
     if isinstance(scope, str) and scope.lower().startswith("ep"):
         n = int(scope[2:] or 0)
         ep = next((e for e in episodes or [] if int(e.get("n", 0)) == n), None)
         if ep is None:
             raise TitiError(f"--scope {scope}: bảng Việt hóa không có tập {n} (truyện không tách tập?)")
-        if n != 1:
-            raise TitiError(f"--scope {scope}: hiện chỉ dịch được tập 1 (tập sau cần dịch từ giữa truyện — chưa làm)")
+        first = next((s for s in scenes if s["id"] == int(ep["from_scene"])), None)
         last = next((s for s in scenes if s["id"] == int(ep["to_scene"])), None)
-        if last is None:
-            raise TitiError(f"--scope {scope}: không thấy cảnh {ep['to_scene']}")
-        return last["to"]
+        if first is None or last is None:
+            raise TitiError(f"--scope {scope}: không thấy cảnh {ep['from_scene']}–{ep['to_scene']}")
+        return first["from"], last["to"]
     if isinstance(scope, (int, float)) and not isinstance(scope, bool) and 0 < scope < 1:
         cands = [s for s in scenes if s["to"] >= float(scope) * total]
-        return (cands[0] if cands else scenes[-1])["to"]
-    return total
+        return 1, (cands[0] if cands else scenes[-1])["to"]
+    return 1, total
 
 
 def _reset(ctx: Ctx, stage: str) -> None:
@@ -100,6 +103,8 @@ def run_g0(ctx: Ctx) -> dict:
     _step(ctx, "1 làm sạch + chia cảnh", t0)
     t0 = time.time()
     loc = ctx.read("localization.json") if ctx.p("localization.json").exists() else run_localize(ctx)
+    from .localize import apply_decisions
+    loc = apply_decisions(ctx, loc)
     _step(ctx, "2 bảng Việt hóa", t0)
     return g0_verdict(ctx, loc)
 
@@ -128,13 +133,13 @@ def g0_verdict(ctx: Ctx, loc: dict) -> dict:
 
 
 # ---------------- kịch bản: mục 3–7 ----------------
-def run_script(ctx: Ctx, end_line: int, partial: bool = False) -> dict:
+def run_script(ctx: Ctx, end_line: int, partial: bool = False, start_line: int = 1) -> dict:
     from .clean import load_scenes
     from .localize import record_used_names
     from .review import final_checks, finalize, plain, review_story
     from .translate import code_checks, fix_lines, open_findings, parse_lines, place_beats, resolve, run_translate
     t0 = time.time()
-    tr = run_translate(ctx, end_line)
+    tr = run_translate(ctx, end_line, start_line)
     _step(ctx, "3–5 dịch + kiểm + sửa theo lượt", t0)
     loc, bible, sents, keys = tr["loc"], tr["bible"], tr["sents"], tr["keys"]
     # ghép: id câu toàn truyện; lỗi MODEL còn lại của từng lượt đổi sang id toàn truyện (lỗi code: kiểm lại trên cả truyện)
@@ -146,8 +151,8 @@ def run_script(ctx: Ctx, end_line: int, partial: bool = False) -> dict:
         merged.update({int(k): v for k, v in (r.get("merged") or {}).items()})
         lines += r["lines"]
         off += len(r["lines"])
-    starts = [sc["id"] for sc in load_scenes(ctx) if sc["from"] <= end_line]
-    whole = {"lines": [1, end_line], "starts": starts, "han": sum(r["pass"]["han"] for r in tr["passes"])}
+    starts = [sc["id"] for sc in load_scenes(ctx) if start_line <= sc["from"] <= end_line]
+    whole = {"lines": [start_line, end_line], "starts": starts, "han": sum(r["pass"]["han"] for r in tr["passes"])}
 
     def code(ls):
         return code_checks(ctx, loc, bible, whole, parse_lines(ls, merged))[0]
@@ -160,7 +165,7 @@ def run_script(ctx: Ctx, end_line: int, partial: bool = False) -> dict:
     fx = fix_lines(ctx, loc, sents, lines, R, keys, "review.fix", recheck=nblock)
     if fx["applied"]:
         M = resolve(M, fx)
-        lines = place_beats(fx["lines"], load_scenes(ctx), 1, end_line)   # [BEAT] do code đặt, bản sửa không đổi được
+        lines = place_beats(fx["lines"], load_scenes(ctx), start_line, end_line)   # [BEAT] do code đặt, bản sửa không đổi được
     R = resolve(R, fx)
     write_text(ctx.p("script_marked.txt"), "\n".join(lines) + "\n")
     _step(ctx, "6 đọc toàn truyện + sửa", t0)
@@ -181,7 +186,8 @@ def run_script(ctx: Ctx, end_line: int, partial: bool = False) -> dict:
     write_json(ctx.st.p("bible.json"), bible)
     facts = content_facts(ctx, loc, text)
     v = gates.write_verdict(ctx.st, "G2", failures, loc.get("needs_review") or [], practice=ctx.practice,
-                            inputs={"localization_sha": file_sha(ctx.p("localization.json")), "end_line": end_line, "partial": partial},
+                            inputs={"localization_sha": file_sha(ctx.p("localization.json")), "start_line": start_line, "end_line": end_line,
+                                    "partial": partial},
                             counts=_counts(ctx, {"passes": len(tr["passes"]), "open": orep, "severity": _sev_count(failures)}))
     _step(ctx, "cổng (kiểm code cuối)", t0)
     t0 = time.time()
@@ -301,7 +307,7 @@ def report(ctx: Ctx, v: dict, tr: dict, R: list, orep: dict) -> None:
     F = v["failures"]
     L = [f"# Báo cáo chuyển thể — {ctx.st.id}{' (BÀI TẬP)' if ctx.practice else ''}", "",
          f"- Cổng: **{v['stage']} · {'ĐẠT' if v['pass'] else 'CHƯA ĐẠT (bản nháp)'}** · mã băm script {v['script_sha'][:12]}",
-         f"- Phạm vi: câu nguồn tới {v['inputs'].get('end_line')}" + (" (một phần)" if v["inputs"].get("partial") else ""),
+         f"- Phạm vi: câu nguồn {v['inputs'].get('start_line', 1)}–{v['inputs'].get('end_line')}" + (" (một phần)" if v["inputs"].get("partial") else ""),
          f"- Nguồn {han} ký tự Hán → {syl} âm tiết (tỉ lệ {syl / max(1, han):.2f}, ~{syl / spm:.0f} phút ở {spm:.0f} âm tiết/phút)",
          f"- Mở đầu {orep.get('open', 0)} câu · {orep.get('ad_breaks', 0)} điểm quảng cáo · câu treo {len(orep.get('cliffs') or [])} · "
          f"Shorts {orep.get('shorts')}" + (f" · cảnh báo: {'; '.join(orep['warnings'])}" if orep.get("warnings") else ""),
