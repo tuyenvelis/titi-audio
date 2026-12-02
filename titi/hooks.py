@@ -106,17 +106,57 @@ def filter_problems(text: str, *, title_len: int, max_chars: int, lo: int, hi: i
     return out
 
 
-def _content_words(s: str) -> set[str]:
-    from .iq.common import STOP, fold_words
-    return {w for w in fold_words(s) if len(w) > 1 and w not in STOP}
+def cue_hit(text: str, group: list[str]) -> bool:
+    """Chuỗi có ít nhất một cụm (đồng nghĩa) của nhóm — so khớp CÓ DẤU theo ranh giới từ."""
+    from .iq.title_kb import has_word
+    return any(has_word(text, c) for c in group if str(c).strip())
 
 
-def cold_match(fact: str, answer: str, need_ratio: float) -> bool:
-    """Một ý đúng khi ≥ need_ratio từ nội dung của dữ kiện móc có trong câu trả lời (bỏ dấu, bỏ từ dừng)."""
-    F = _content_words(fact)
-    if not F:
-        return False
-    return len(F & _content_words(answer)) / len(F) >= need_ratio
+def idea_in(text: str, idea: dict) -> bool:
+    """Ý móc có trong chuỗi khi MỖI nhóm cụm nhận diện của ý có ít nhất một cụm."""
+    groups = [g for g in idea.get("cues") or [] if g]
+    return bool(groups) and all(cue_hit(text, g) for g in groups)
+
+
+def keep_problems(text: str, ideas: list[dict]) -> list[str]:
+    """Giữ ý gốc (code, LỖI CHẶN): mọi ý LÕI của tiêu đề nguồn phải có; ý phụ được bỏ."""
+    miss = [i["text"] for i in ideas if i.get("rank") == "lõi" and not idea_in(text, i)]
+    return [f"thiếu ý lõi: {'; '.join(miss)}"] if miss else []
+
+
+def cold_hits(answer: dict, ideas: list[dict], opposite: dict) -> dict:
+    """Đọc lạnh do CODE chấm: ý "ai" đạt khi câu trả lời nêu đúng vai đối diện (cụm nhận diện); "chuyện gì" / "cú lật" đạt khi
+    câu trả lời chứa đủ cụm nhận diện của MỌI ý lõi thuộc ô đó. Ô không có ý lõi thì không chấm."""
+    out = {"ai": cue_hit(str(answer.get("ai") or ""), opposite.get("cues") or [])}
+    for slot in ("chuyen_gi", "cu_lat"):
+        its = [i for i in ideas if i.get("rank") == "lõi" and i.get("slot") == slot]
+        if its:
+            out[slot] = all(idea_in(str(answer.get(slot) or ""), i) for i in its)
+    return out
+
+
+def answer_key(ideas: list[dict], opposite: dict, first_person: bool) -> dict:
+    """Đáp án đọc lạnh ghép bằng CODE từ ý móc (để báo cáo)."""
+    return {"ai": (f"tôi và {opposite.get('text', '')}" if first_person else f"nhân vật chính và {opposite.get('text', '')}"),
+            **{slot: "; ".join(i["text"] for i in ideas if i.get("rank") == "lõi" and i.get("slot") == slot) for slot in ("chuyen_gi", "cu_lat")}}
+
+
+def address_problems(text: str, archaic: list[str], era: str) -> list[str]:
+    """Cách gọi hợp bối cảnh: truyện hiện đại không dùng cách gọi cổ (title.yaml → address.archaic)."""
+    from .iq.title_kb import has_word
+    if "cổ" in nfc(era).lower():
+        return []
+    bad = [w for w in archaic if has_word(text, w)]
+    return [f"cách gọi cổ trong truyện hiện đại: {', '.join(bad)}"] if bad else []
+
+
+def kw_position_problems(text: str, keywords: list[str], best: str | None) -> list[str]:
+    """Nguồn có từ khóa thể loại → bắt buộc có, đặt ở vị trí lift cao nhất của kho (đầu / giữa / cuối)."""
+    from .iq.title_kb import keyword_position
+    pos = keyword_position(text, keywords)
+    if pos == "không":
+        return ["nguồn có từ khóa thể loại nhưng ứng viên bỏ mất"]
+    return [f"từ khóa thể loại ở {pos}, kho: lift cao nhất ở {best}"] if best and pos != best else []
 
 
 def _names(loc: dict) -> list[str]:
@@ -213,30 +253,43 @@ def propose(cfg: Config, st: Story) -> dict:
     pats = "\n".join(f"- {w['pattern']} (lift ×{w['median_lift']}, {w['n']} video, trọng số {w.get('weight', 1)}): "
                      + " | ".join(w["examples"]) for w in (G.get("patterns") or [])[:6]) or "(chưa có dữ liệu)"
 
-    fw = int((T.get("cold") or {}).get("fact_words", 10))
-
     first_person = "thứ nhất" in str(locj.get("pov") or "")
+    era = str(locj.get("era") or "Việt Nam hiện đại")
+    A = T.get("address") or {}
+    best_pos = KB.best_keyword_position(kb)
 
     def val_write(d):
-        f = d.get("facts") or {}
-        assert [x for x in d.get("source_ideas") or [] if str(x).strip()], "thiếu source_ideas (các ý móc của tiêu đề nguồn)"
-        assert all(str(f.get(k) or "").strip() for k in ("ai", "chuyen_gi", "cu_lat")), "facts thiếu ai/chuyen_gi/cu_lat"
-        if first_person:   # ngôi thứ nhất: "ai" = quan hệ giữa "tôi" và vai đối diện (không nghề/giới của người kể)
-            a = nfc(str(f["ai"])).lower()
-            assert a.startswith("tôi") and " và " in a, "facts.ai phải là quan hệ «tôi và <vai đối diện>»"
-        long_ = [k for k in ("ai", "chuyen_gi", "cu_lat") if len(str(f[k]).split()) > fw]
-        assert not long_, f"dữ kiện móc {long_} dài quá {fw} chữ — viết ngắn như người lạ nói lại (đáp án đọc lạnh)"
+        ideas_ = d.get("ideas") or []
+        assert ideas_, "thiếu ideas (ý móc của tiêu đề nguồn)"
+        core = [i for i in ideas_ if i.get("rank") == "lõi"]
+        assert core, "phải có ít nhất một ý lõi"
+        for i in ideas_:
+            assert i.get("rank") in ("lõi", "phụ"), f"rank phải lõi|phụ: {i.get('text')}"
+            g = i.get("cues") or []
+            assert g and all(isinstance(x, list) and [c for c in x if str(c).strip()] for x in g), f"ý «{i.get('text')}» thiếu nhóm cụm nhận diện"
+        for i in core:
+            assert i.get("slot") in ("chuyen_gi", "cu_lat"), f"ý lõi «{i.get('text')}» phải có slot chuyen_gi|cu_lat"
+        assert [c for c in (d.get("opposite") or {}).get("cues") or [] if str(c).strip()], "thiếu opposite.cues (vai đối diện)"
         assert len([c for c in d.get("candidates") or [] if str(c.get("text") or "").strip()]) == n, f"cần đúng {n} ứng viên"
     from .adapt.common import tpl
     d = ctx.llm(tpl("title_write", CHANNEL=cfg.channel["name"], SOURCE=src, LOC=loc_brief(st),
                       OPENING=opening(st, int(W.get("opening_lines", 40))), GENRE=G.get("name", genre or "—"), KEYWORDS=", ".join(kws),
-                      PATTERNS=pats, LEN_LO=lo, LEN_HI=hi, N=n, FACT_WORDS=fw,
+                      PATTERNS=pats, LEN_LO=lo, LEN_HI=hi, N=n, ERA=era, KW_POS=best_pos or "đầu",
                       ROLE_TERMS=", ".join(list(role_terms)[:25]) or "(chưa có)",
-                      AI_RULE=('quan hệ giữa "tôi" và vai đối diện, dạng "tôi và <vai>" (vd. "tôi và người mình thầm thương", '
-                               '"tôi và mẹ chồng") — KHÔNG nêu nghề hay giới tính của người kể') if first_person else
-                      "nhân vật chính và vai đối diện, nêu QUAN HỆ (vd. \"con dâu và mẹ chồng\")"),
+                      ADDRESS_RULE=f"không dùng cách gọi cổ ({', '.join(A.get('archaic') or [])}); dùng {A.get('modern_hint', 'cô ấy, anh ta')}",
+                      AI_RULE=('Truyện kể ngôi thứ nhất: người kể là "tôi" — không nêu nghề hay giới tính người kể; đáp án ý "ai" sẽ là '
+                               '"tôi và <vai đối diện>".') if first_person else "Đáp án ý \"ai\" sẽ là \"nhân vật chính và <vai đối diện>\"."),
                 role=W.get("model_role", "write"), step="hook.write", as_json=True, validate=val_write)
-    facts = {k: str(v) for k, v in (d.get("facts") or {}).items()}
+    ideas = [{"text": str(i.get("text") or "").strip(), "rank": i.get("rank"), "slot": i.get("slot") or "khac",
+              "cues": [[nfc(str(c)).lower().strip() for c in g if str(c).strip()] for g in i.get("cues") or []]} for i in d["ideas"]]
+    opposite = {"text": str((d.get("opposite") or {}).get("text") or "").strip(),
+                "cues": [nfc(str(c)).lower().strip() for c in (d.get("opposite") or {}).get("cues") or [] if str(c).strip()]}
+    genre_src = bool(d.get("genre_in_source"))
+    facts = answer_key(ideas, opposite, first_person)
+    for i in ideas:
+        log(f"  ý móc [{i['rank']}{'/' + i['slot'] if i['rank'] == 'lõi' else ''}]: {i['text']} — nhận diện: "
+            + " + ".join("/".join(g) for g in i["cues"]))
+    log(f"  vai đối diện: {opposite['text']} ({'/'.join(opposite['cues'])}) · nguồn có từ khóa thể loại: {'có' if genre_src else 'không'}")
     names = _names(locj)
     P = KB.packs()
     cands = []
@@ -244,29 +297,14 @@ def propose(cfg: Config, st: Story) -> dict:
         text = _clean(c["text"]).rstrip(",")
         tl = len(full_title(cfg, text, label))
         probs = filter_problems(text, title_len=tl, max_chars=max_chars, lo=lo, hi=hi, keywords=kws, names=names, role_terms=role_terms)
+        probs += address_problems(text, A.get("archaic") or [], era)
+        if genre_src:
+            probs += kw_position_problems(text, kws, best_pos)
+        probs += keep_problems(text, ideas)              # giữ ý gốc: LỖI CHẶN, do code
         cands.append({"id": f"c{i}", "text": text, "pattern": c.get("pattern"), "len": len(text), "title_len": tl,
                       "patterns_code": KB.features(text, P)["patterns"], "filter": probs, "passed": not probs})
         log(f"  ứng viên {i} ({len(text)} ký tự): {text} → " + ("qua lọc" if not probs else "LOẠI: " + "; ".join(probs)))
-    ideas = [str(x).strip() for x in d.get("source_ideas") or [] if str(x).strip()]
-    # giữ ý gốc (LỖI CHẶN): ứng viên phải là cách diễn đạt khác của tiêu đề nguồn — đủ ý móc, không thêm móc mới
-    pre = [c for c in cands if c["passed"]]
     warns = []
-    kr = _judge(ctx, prompt="title_keep", step="hook.keep", label="hook.keep (giữ ý gốc)", model=(T.get("keep") or {}).get("model"),
-                key="results", ids=[c["id"] for c in pre], SOURCE=src, IDEAS="\n".join(f"- {x}" for x in ideas),
-                TITLES="\n".join(f"{c['id']} · {c['text']}" for c in pre)) if pre else {}
-    if kr is None:
-        warns.append("chưa kiểm được giữ ý gốc (model lỗi mãi)")
-    for c in pre:
-        r = (kr or {}).get(c["id"])
-        if r is None:
-            continue
-        miss = [x for x in r.get("missing") or [] if str(x).strip()]
-        add = [x for x in r.get("added") or [] if str(x).strip()]
-        c["keep"] = {"keeps": bool(r.get("keeps")), "missing": miss, "added": add}
-        if not c["keep"]["keeps"] or miss or add:
-            c["filter"].append("lệch ý gốc" + (f" — thiếu: {'; '.join(miss)}" if miss else "") + (f" — thêm: {'; '.join(add)}" if add else ""))
-            c["passed"] = False
-        log(f"  giữ ý gốc {c['id']}: " + ("ĐẠT" if c["passed"] else "LOẠI — " + c["filter"][-1]))
     passed = [c for c in cands if c["passed"]]
     if not passed:
         raise TitiError("Không ứng viên tiêu đề nào qua lọc: " + " | ".join(f"{c['id']}: {'; '.join(c['filter'])}" for c in cands))
@@ -276,10 +314,11 @@ def propose(cfg: Config, st: Story) -> dict:
                     ids=[c["id"] for c in passed], TITLES="\n".join(f"{c['id']} · {c['text']}" for c in passed))
     for c in passed:
         a = (by_ans or {}).get(c["id"]) or {}
-        hits = {k: cold_match(facts.get(k, ""), str(a.get(k) or ""), float(Cc.get("match", 0.34))) for k in ("ai", "chuyen_gi", "cu_lat")}
+        hits = cold_hits(a, ideas, opposite)
+        need = min(int(Cc.get("need", 2)), len(hits))
         c["cold"] = {"answer": {k: a.get(k) for k in ("ai", "chuyen_gi", "cu_lat")}, "hits": hits, "score": sum(hits.values()),
-                     "ok": sum(hits.values()) >= int(Cc.get("need", 2))}
-        log(f"  đọc lạnh {c['id']}: {c['cold']['score']}/3 {'ĐẠT' if c['cold']['ok'] else 'trượt'} — ai «{a.get('ai')}» · "
+                     "of": len(hits), "ok": sum(hits.values()) >= need}
+        log(f"  đọc lạnh {c['id']}: {c['cold']['score']}/{len(hits)} {'ĐẠT' if c['cold']['ok'] else 'trượt'} — ai «{a.get('ai')}» · "
             f"chuyện «{a.get('chuyen_gi')}» · cú lật «{a.get('cu_lat')}»")
     good = [c for c in passed if c["cold"]["ok"]]
     if by_ans is None or not good:
@@ -310,7 +349,8 @@ def propose(cfg: Config, st: Story) -> dict:
         log(f"  ⚠ {w}")
         resilience.note("bỏ kiểm", f"tiêu đề: {w}")
     calls = [c for c in ctx.calls() if str(c.get("step", "")).startswith("hook.")]
-    out = {"source_title": raw, "source_owner": owner, "clean": src, "source_ideas": ideas, "genre": genre, "kb": {"built": kb.get("built"), "hook_len": [lo, hi],
+    out = {"source_title": raw, "source_owner": owner, "clean": src, "ideas": ideas, "opposite": opposite, "genre_in_source": genre_src,
+           "genre_word": d.get("genre_word"), "keyword_position": best_pos, "genre": genre, "kb": {"built": kb.get("built"), "hook_len": [lo, hi],
            "keywords": kws}, "facts": facts, "candidates": cands, "rank_order": full_order,
            "winners_in_rank": [{"id": w["id"], "text": w["text"], "rank": pos.get(w["id"])} for w in wins],
            "ranked": [{"id": c["id"], "text": c["text"]} for c in ranked], "text": chosen["text"], "chosen": chosen["text"],

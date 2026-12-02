@@ -56,56 +56,63 @@ sau bước đối thủ.
 ## 3. Viết ứng viên (MỘT lượt model mạnh, `prompts/title_write.md`)
 **Đầu vào**
 - Tiêu đề nguồn đã nổ. Câu móc của nó đã được chứng minh, nên là thứ phải giữ.
-- Bảng Việt hóa và phần mở đầu kịch bản. Phần mở đầu chỉ để hiểu đúng các ý của tiêu đề nguồn, không lấy tình tiết mới từ đây.
-- Gói thể loại kèm các khuôn thắng (lift + ví dụ thật), khoảng độ dài và từ khóa thể loại.
-- Danh sách cách gọi vai có trong tiêu đề ngách (`title_kb.json → role_terms`).
+- Bảng Việt hóa, gồm cả bối cảnh (`localization.json → era`; không có thì là hiện đại).
+- Phần mở đầu kịch bản. Phần này chỉ để hiểu đúng các ý của tiêu đề nguồn, không lấy tình tiết mới từ đây.
+- Gói thể loại kèm các khuôn thắng, khoảng độ dài, từ khóa thể loại, vị trí từ khóa có lift cao nhất, và cách gọi vai có trong kho.
 
 **Đầu ra**
-- **Ý móc của tiêu đề nguồn** (`source_ideas`): các ý, dịch theo nghĩa. Ví dụ 白月光 = người mình thầm thương.
-- **Dữ kiện móc** (đáp án chấm đọc lạnh), lấy từ chính các ý móc đó. Mỗi ý ngắn (≤ `title.yaml → cold.fact_words` chữ, code kiểm).
-  - **ai** = QUAN HỆ giữa nhân vật chính và vai đối diện.
-  - Truyện kể ngôi thứ nhất: "ai" có dạng "tôi và <vai>", ví dụ "tôi và người mình thầm thương" hoặc "tôi và mẹ chồng". "Tôi" là đủ
-    cho người kể, không nêu nghề hay giới tính của người kể (code kiểm). Ý "ai" chỉ đạt khi người đọc lạnh nêu đúng quan hệ này.
-  - Ngoài "ai" còn: chuyện gì (nỗi bất công / sự việc), cú lật (phản đòn), vật / con số (nếu tiêu đề nguồn có).
-- **5 ứng viên**. Mỗi ứng viên là **một cách diễn đạt khác của tiêu đề nguồn**:
-  - Giữ đủ mọi ý móc của tiêu đề nguồn, theo nghĩa.
-  - Chỉ được đổi câu chữ, thứ tự vế, chỗ đặt từ khóa thể loại, và theo khuôn thắng của kho.
-  - **Cấm chế câu móc mới** từ tình tiết khác trong truyện (vật, con số, cảnh không có trong tiêu đề nguồn).
-  - Ứng viên số 1 là bản dịch theo nghĩa sát nhất.
-  - Nói được thành lời, không kiểu điện tín, không tên nhân vật, chữ quan trọng nhất đặt đầu.
-  - Từ chỉ vai: dùng cách người Việt nói hằng ngày hoặc cách có trong kho ngách. Không dịch kiểu "nữ + chức danh" theo tiếng Trung
-    (nữ sếp, nữ thư ký… → sếp nữ, bà sếp, chị sếp…).
+- **Ý móc có hạng** (`ideas`). Model liệt kê các ý móc của tiêu đề nguồn, dịch theo nghĩa. Mỗi ý có:
+  - `rank`: **lõi** (sự việc chính, cú lật / phản đòn) hoặc **phụ** (cảm xúc, câu chốt chung chung, chi tiết trang trí);
+  - `slot` cho ý lõi: `chuyen_gi` hoặc `cu_lat`;
+  - `cues`: các **nhóm cụm nhận diện**. Mỗi nhóm là các cách nói đồng nghĩa có dấu, ví dụ
+    `[["ngồi tù thay", "gánh tội thay"], ["người mình thầm thương", "người thương"]]`.
+    Một chuỗi có ý đó khi chứa ít nhất một cụm của **mỗi** nhóm.
+- **Vai đối diện** (`opposite`): người còn lại trong quan hệ với nhân vật chính, kèm một nhóm cụm nhận diện.
+- **Từ khóa thể loại trong nguồn** (`genre_in_source`, `genre_word`): ví dụ 重生 → "trọng sinh".
+- **5 ứng viên**. Mỗi ứng viên là **một cách diễn đạt khác** của tiêu đề nguồn:
+  - Có mọi ý LÕI; ý PHỤ được bỏ khi không đủ chỗ.
+  - Chỉ được đổi câu chữ, thứ tự vế, chỗ đặt từ khóa thể loại, và theo khuôn thắng. Cấm chế câu móc mới từ tình tiết khác trong truyện.
+  - Cách gọi hợp bối cảnh: truyện hiện đại không dùng nàng, chàng, y…, mà dùng cô ấy, cô ta, anh ta…
+  - Từ chỉ vai theo cách người Việt nói hoặc cách có trong kho ngách. Không dịch kiểu "nữ + chức danh".
+  - Ứng viên số 1 là bản sát nghĩa tiêu đề nguồn nhất.
 
-## 4. Lọc bằng code + kiểm giữ ý gốc (lỗi chặn)
+## 4. Lọc bằng code (mọi điều kiện đều là lỗi chặn, không để model chấm đạt/không)
 Một ứng viên bị loại nếu trượt bất kỳ điều kiện nào dưới đây. Model không bị bắt nén lại.
-- Cả tiêu đề, kể cả nhãn, dài quá 100 ký tự (`channel.yaml → title.max_chars`).
+- Cả tiêu đề, kể cả nhãn, dài quá 100 ký tự.
 - Độ dài phần móc nằm ngoài khoảng của kho.
 - Không có từ khóa thể loại của gói.
-- Còn chữ Hán hoặc dấu vết Trung (`vn_guard.yaml → cn_traces.block`).
+- Còn chữ Hán hoặc dấu vết Trung (`vn_guard.yaml → cn_traces`, cả `block` lẫn `patterns`).
 - Có tên nhân vật.
 - Có dấu chấm phẩy.
 - Có cụm "nữ + X" mà kho tiêu đề ngách không có (`role_terms`).
-- **Giữ ý gốc** (MỘT lượt cho mọi ứng viên, `prompts/title_keep.md`, `title.yaml → keep.model`): thiếu hoặc sai nghĩa một ý móc
-  của tiêu đề nguồn, hoặc thêm ý móc mới, thì loại. Từ khóa thể loại thêm vào không tính là ý mới. Nếu model lỗi mãi thì bỏ qua
-  bước kiểm này và ghi cảnh báo.
+- **Từ khóa thể loại**: nếu nguồn có thì ứng viên bắt buộc giữ, và đặt ở vị trí có lift cao nhất trong kho (`đầu`, `giữa` hoặc `cuối`;
+  xét chỗ từ khóa xuất hiện sớm nhất).
+- **Cách gọi hợp bối cảnh**: truyện hiện đại có từ trong `title.yaml → address.archaic` thì loại.
+- **Giữ ý gốc**: thiếu bất kỳ ý **lõi** nào thì loại. Ý có mặt khi đủ cụm nhận diện của mỗi nhóm, so khớp có dấu theo ranh giới từ.
+  Ý **phụ** được bỏ.
 
-## 5. Chấm bằng dữ liệu, không tự khen (mỗi việc MỘT lượt model rẻ)
-**a. Đọc lạnh có đáp án** (`prompts/title_cold.md`)
+## 5. Chấm bằng dữ liệu, không tự khen
+**a. Đọc lạnh có đáp án** (MỘT lượt model rẻ, `prompts/title_cold.md`; code chấm)
 - Model không biết gì về truyện, chỉ đọc từng tiêu đề và trả lời ba ý:
   - ai: quan hệ giữa nhân vật chính và người đối diện;
   - chuyện gì;
   - cú lật.
-- Code so từng câu trả lời với dữ kiện móc ở mục 3: một ý đúng khi đủ tỉ lệ từ nội dung trùng nhau (`title.yaml → cold.match`).
-- Đúng ít nhất 2 trên 3 ý thì ứng viên đạt.
+- **Đáp án do code ghép từ ý móc.** Với truyện kể ngôi thứ nhất, ý "ai" là "tôi và {vai đối diện}"; "tôi" là đủ cho người kể,
+  không nêu nghề hay giới tính.
+- **Cách chấm từng ý:**
+  - ai: đạt khi câu trả lời nêu đúng vai đối diện, tức là có cụm nhận diện của vai đó.
+  - chuyện gì, cú lật: đạt khi câu trả lời chứa đủ cụm nhận diện của **mọi** ý lõi thuộc ô đó. Trùng một chữ là không đủ.
+  - Ô không có ý lõi thì không chấm.
+- Đúng ít nhất `title.yaml → cold.need` ý (mặc định 2) thì ứng viên đạt.
 
-**b. Xếp hạng mù** (`prompts/title_rank.md`)
+**b. Xếp hạng mù** (MỘT lượt model rẻ, `prompts/title_rank.md`)
 - Trộn các ứng viên đạt với 10 tiêu đề thắng thật cùng thể loại lấy từ kho. Thứ tự trộn cố định theo truyện.
 - Model xếp hạng theo khả năng tự mình bấm xem, không biết câu nào là của kênh.
-- Ứng viên xếp cao nhất thành tiêu đề. Ứng viên thứ hai được lưu làm bản thử A/B (`hooks.json → ab`). Không hỏi chủ kênh chọn.
+- Ứng viên xếp cao nhất thành tiêu đề. Ứng viên thứ hai được lưu làm bản thử A/B. Không hỏi chủ kênh chọn.
 
 **Khi không có ứng viên đạt**
 - Không ứng viên nào qua đọc lạnh → xếp hạng trên các ứng viên qua lọc, ghi cảnh báo.
-- Không ứng viên nào qua lọc (kể cả bước giữ ý gốc) → lỗi bước câu móc (báo rõ từng lý do).
+- Không ứng viên nào qua lọc → lỗi bước câu móc (báo rõ từng lý do).
 
 ## 6. Nhiều tập cùng nguồn
 - Các tập dùng chung tiêu đề của tập 1 (cùng `scout.json → bvid`), chỉ đổi `· Tập {k}`. Tập ≥ 2 không viết hay chấm lại.
@@ -126,6 +133,6 @@ Một ứng viên bị loại nếu trượt bất kỳ điều kiện nào dư�
 | Phần | Tệp |
 |---|---|
 | Code | `titi/hooks.py` (viết, lọc, đọc lạnh, xếp hạng, nhiều tập), `titi/iq/title_kb.py` (kho, học vòng lại) |
-| Prompt | `prompts/title_write.md`, `prompts/title_keep.md`, `prompts/title_cold.md`, `prompts/title_rank.md` |
+| Prompt | `prompts/title_write.md`, `prompts/title_cold.md`, `prompts/title_rank.md` |
 | Cấu hình | `config/title.yaml` |
-| Kết quả | `upload/hooks.json` gồm: `source_ideas`, `facts`, `candidates` (lọc, giữ ý gốc, đọc lạnh, hạng), `rank_order`, `chosen`, `ab`, `title`, `thumb_alts` |
+| Kết quả | `upload/hooks.json` gồm: `ideas` (hạng, cụm nhận diện), `opposite`, `facts` (đáp án do code ghép), `candidates` (lọc, giữ ý gốc, đọc lạnh, hạng), `rank_order`, `chosen`, `ab`, `title`, `thumb_alts` |

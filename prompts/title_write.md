@@ -4,7 +4,7 @@ người Việt hay gõ; (3) đúng truyện, không hứa điều truyện khô
 
 TIÊU ĐỀ NGUỒN (đã nổ — câu móc đã được chứng minh): {{SOURCE}}
 
-BẢNG VIỆT HÓA (vai, giới tính, quan hệ, tiền, bối cảnh):
+BẢNG VIỆT HÓA (vai, giới tính, quan hệ, tiền, bối cảnh {{ERA}}):
 {{LOC}}
 
 PHẦN MỞ ĐẦU KỊCH BẢN (chỉ để hiểu đúng các ý của tiêu đề nguồn, KHÔNG lấy tình tiết mới từ đây):
@@ -13,27 +13,32 @@ PHẦN MỞ ĐẦU KỊCH BẢN (chỉ để hiểu đúng các ý của tiêu �
 THỂ LOẠI: {{GENRE}} — từ khóa người Việt hay gõ (theo dữ liệu): {{KEYWORDS}}
 KHUÔN TIÊU ĐỀ THẮNG của thể loại này (lift = lượt xem so với trung vị chính kênh), kèm ví dụ thật:
 {{PATTERNS}}
-Phần móc của nhóm thắng dài {{LEN_LO}}–{{LEN_HI}} ký tự (không tính nhãn kênh).
-Cách gọi vai có trong tiêu đề ngách (dùng cách người Việt nói hằng ngày): {{ROLE_TERMS}}
+Phần móc của nhóm thắng dài {{LEN_LO}}–{{LEN_HI}} ký tự (không tính nhãn kênh). Từ khóa thể loại có lift cao nhất khi đặt ở {{KW_POS}}.
+Cách gọi vai có trong tiêu đề ngách: {{ROLE_TERMS}}
 
 VIỆC:
-1. SOURCE_IDEAS: liệt kê các Ý MÓC của tiêu đề nguồn, dịch theo NGHĨA (danh từ, quan hệ theo nghĩa của chữ: 白月光 = người mình
-   thầm thương; 豪门公子 = cậu ấm hào môn), mỗi ý một dòng ngắn.
-2. DỮ KIỆN MÓC (đáp án chấm đọc lạnh), MỖI Ý tối đa {{FACT_WORDS}} chữ, lấy từ chính các ý móc của tiêu đề nguồn:
-   - ai: {{AI_RULE}}
-   - chuyen_gi: nỗi bất công / sự việc chính (vd. "ngồi tù thay người ấy").
-   - cu_lat: cú lật / phản đòn (vd. "sống lại, chỉ sống cho mình").
-   - vat_so: vật / con số đáng tò mò nếu tiêu đề nguồn có, không thì rỗng.
-3. {{N}} ỨNG VIÊN phần móc tiêu đề. MỌI ứng viên là MỘT CÁCH DIỄN ĐẠT KHÁC của tiêu đề nguồn:
-   - Giữ ĐỦ mọi ý móc ở mục 1 (theo nghĩa). Chỉ được đổi câu chữ, thứ tự vế, chỗ đặt từ khóa thể loại, và theo một khuôn thắng ở trên.
-   - CẤM chế câu móc mới từ tình tiết khác trong truyện (vật, con số, cảnh không có trong tiêu đề nguồn) — sẽ bị loại.
-   - Ứng viên số 1: bản dịch theo nghĩa sát tiêu đề nguồn.
-   - Từ chỉ vai/chức danh: cách người Việt nói hằng ngày hoặc cách có trong danh sách trên; KHÔNG dịch kiểu "nữ + chức danh"
-     theo tiếng Trung (nữ sếp, nữ thư ký… → sếp nữ, bà sếp, chị sếp…).
-   - Tiếng Việt nói được thành lời, không kiểu điện tín; không tên nhân vật; chữ quan trọng nhất đặt đầu; có một từ khóa thể loại;
-     dài {{LEN_LO}}–{{LEN_HI}} ký tự; Viết Hoa Chữ Đầu Mỗi Từ; không dấu chấm phẩy, không emoji, không nhãn kênh.
+1. Ý MÓC của tiêu đề nguồn, dịch theo NGHĨA (白月光 = người mình thầm thương; 豪门公子 = cậu ấm hào môn). Mỗi ý ghi:
+   - "rank": "lõi" (sự việc chính hoặc cú lật / phản đòn) hay "phụ" (cảm xúc, câu chốt chung chung, chi tiết trang trí);
+   - "slot": "chuyen_gi" (sự việc / nỗi bất công) hay "cu_lat" (cú lật / phản đòn) cho ý lõi; "khac" cho ý phụ;
+   - "cues": các NHÓM cụm nhận diện ý — mỗi nhóm là một danh sách các cách nói đồng nghĩa tiếng Việt CÓ DẤU, viết thường, ngắn
+     (1–4 chữ), vd. [["ngồi tù thay", "gánh tội thay", "đi tù thay"], ["người mình thầm thương", "người thương", "người mình thương"]].
+     Một tiêu đề CÓ ý này khi chứa ít nhất một cụm của MỖI nhóm. Liệt kê đủ cách nói tự nhiên người Việt hay dùng.
+2. VAI ĐỐI DIỆN (người còn lại trong quan hệ với nhân vật chính, theo tiêu đề nguồn): "text" + "cues" (một nhóm đồng nghĩa,
+   vd. ["người mình thầm thương", "người thương", "người mình thương"]). {{AI_RULE}}
+3. "genre_in_source": tiêu đề nguồn có chữ chỉ thể loại không (vd. 重生 → "trọng sinh"); nếu có ghi từ tiếng Việt tương ứng trong
+   danh sách từ khóa ở trên vào "genre_word".
+4. {{N}} ỨNG VIÊN phần móc tiêu đề — mỗi ứng viên là MỘT CÁCH DIỄN ĐẠT KHÁC của tiêu đề nguồn:
+   - Có MỌI ý LÕI (dùng một cụm nhận diện của mỗi nhóm, nguyên văn hoặc cách nói tự nhiên có trong danh sách cues); ý PHỤ được bỏ
+     khi không đủ chỗ. Chỉ được đổi câu chữ, thứ tự vế, chỗ đặt từ khóa thể loại, theo khuôn thắng. CẤM chế câu móc mới từ tình
+     tiết khác trong truyện.
+   - Có từ khóa thể loại (nguồn có thì BẮT BUỘC giữ), đặt ở {{KW_POS}}.
+   - Cách gọi hợp bối cảnh {{ERA}}: {{ADDRESS_RULE}}
+   - Từ chỉ vai: cách người Việt nói hằng ngày hoặc có trong danh sách trên; không dịch kiểu "nữ + chức danh" (nữ sếp → sếp nữ…).
+   - Nói được thành lời, không kiểu điện tín; không tên nhân vật; chữ quan trọng nhất đặt đầu; dài {{LEN_LO}}–{{LEN_HI}} ký tự;
+     Viết Hoa Chữ Đầu Mỗi Từ; không dấu chấm phẩy, không emoji, không nhãn kênh. Ứng viên số 1 sát nghĩa tiêu đề nguồn nhất.
 
 Trả JSON:
-{"source_ideas": ["...", "..."],
- "facts": {"ai": "...", "chuyen_gi": "...", "cu_lat": "...", "vat_so": "..."},
+{"ideas": [{"text": "...", "rank": "lõi|phụ", "slot": "chuyen_gi|cu_lat|khac", "cues": [["...", "..."], ["..."]]}, ...],
+ "opposite": {"text": "...", "cues": ["...", "..."]},
+ "genre_in_source": true, "genre_word": "...",
  "candidates": [{"text": "...", "pattern": "<tên khuôn, hoặc dịch_sát cho số 1>"}, ...]}

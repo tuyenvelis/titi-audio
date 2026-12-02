@@ -61,18 +61,28 @@ def hook_part(title: str) -> str:
     return re.sub(r"^\s*(?:\[[^\]]*\]|【[^】]*】|\([^)]*\))\s*", "", t).strip()
 
 
+def keyword_position(text: str, keywords) -> str:
+    """Vị trí từ khóa thể loại xuất hiện SỚM NHẤT trong phần móc: đầu (< 20 %) / giữa / cuối (> 70 %) / không."""
+    low = nfc(text).lower()
+    starts = [m.start() for w in keywords for m in [re.search(rf"(?<!\w){re.escape(nfc(w).lower())}(?!\w)", low)] if m]
+    if not starts:
+        return "không"
+    r = min(starts) / max(1, len(low))
+    return "đầu" if r < 0.2 else "cuối" if r > 0.7 else "giữa"
+
+
+def best_keyword_position(kb: dict) -> str | None:
+    """Vị trí từ khóa thể loại có lift trung vị cao nhất trong kho (bỏ "không")."""
+    t = {k: v for k, v in ((kb.get("features") or {}).get("vị_trí_từ_khóa") or {}).items() if k != "không"}
+    return max(t, key=lambda k: t[k]["median_lift"]) if t else None
+
+
 def features(title: str, P: dict) -> dict:
     """Đặc điểm một tiêu đề (code thuần)."""
     hook = hook_part(title)
     low = hook.lower()
     allkw = _all_keywords() if P is packs() else sorted({w for p in P.values() for w in p["keywords"]}, key=len, reverse=True)
-    pos = "không"
-    for w in allkw:
-        m = re.search(rf"(?<!\w){re.escape(w)}(?!\w)", low)
-        if m:
-            r = m.start() / max(1, len(low))
-            pos = "đầu" if r < 0.2 else "cuối" if r > 0.7 else "giữa"
-            break
+    pos = keyword_position(hook, allkw)
     pats = set(structures(hook))
     first = low.split(",")[0].split(":")[0]
     if ":" in hook[:40] or any(first.startswith(w) for w in allkw):

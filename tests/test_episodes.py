@@ -75,13 +75,38 @@ class Filter(unittest.TestCase):
                                    lo=40, hi=70, keywords=self.KW, names=[], role_terms={"nữ tổng": 4})
         self.assertEqual(ok, [])
 
-    def test_cold_match_relation(self):
-        self.assertTrue(hooks.cold_match("tôi và người mình thầm thương", "tôi và người mình thương", 0.34))
-        self.assertFalse(hooks.cold_match("tôi và người mình thầm thương", "nhân viên văn phòng", 0.34))
 
-    def test_cold_match(self):
-        self.assertTrue(hooks.cold_match("cô ấy lấy cậu ấm nhà giàu", "người yêu cũ đi lấy một cậu ấm giàu có", 0.34))
-        self.assertFalse(hooks.cold_match("cô ấy lấy cậu ấm nhà giàu", "không rõ", 0.34))
+
+class Ideas(unittest.TestCase):
+    """Ý móc có hạng + cụm nhận diện (docs/TITLE.md §3–5): giữ ý gốc và đọc lạnh do CODE chấm, so khớp có dấu."""
+    IDEAS = [{"text": "ngồi tù thay người mình thầm thương", "rank": "lõi", "slot": "chuyen_gi",
+              "cues": [["ngồi tù thay", "đi tù thay", "gánh tội thay"], ["người mình thầm thương", "người thương"]]},
+             {"text": "người ấy cưới cậu ấm", "rank": "lõi", "slot": "chuyen_gi", "cues": [["cưới", "lấy"], ["cậu ấm"]]},
+             {"text": "kiếp này chỉ sống cho mình", "rank": "lõi", "slot": "cu_lat", "cues": [["sống cho mình", "sống vì mình"]]},
+             {"text": "thật là đau lòng", "rank": "phụ", "slot": "khac", "cues": [["đau lòng"]]}]
+    OPP = {"text": "người mình thầm thương", "cues": ["người mình thầm thương", "người thương", "người mình thương"]}
+
+    def test_keep_core_only(self):
+        ok = "Trọng Sinh, Đi Tù Thay Người Thương, Cô Ấy Lại Lấy Cậu Ấm, Kiếp Này Sống Vì Mình"
+        self.assertEqual(hooks.keep_problems(ok, self.IDEAS), [])                 # ý phụ được bỏ
+        miss = hooks.keep_problems("Trọng Sinh, Đi Tù Thay Người Thương, Kiếp Này Sống Vì Mình", self.IDEAS)
+        self.assertTrue(miss and "cậu ấm" in miss[0])
+        self.assertTrue(hooks.keep_problems("Trọng Sinh, Đi Tu Thay Nguoi Thuong, Lấy Cậu Ấm, Sống Vì Mình", self.IDEAS))  # có dấu
+
+    def test_cold_by_cues(self):
+        good = {"ai": "tôi và người thương", "chuyen_gi": "tôi đi tù thay người thương, người ấy lấy cậu ấm",
+                "cu_lat": "kiếp này tôi sống vì mình"}
+        self.assertEqual(hooks.cold_hits(good, self.IDEAS, self.OPP), {"ai": True, "chuyen_gi": True, "cu_lat": True})
+        weak = {"ai": "một nhân viên", "chuyen_gi": "ngồi tù", "cu_lat": "không rõ"}          # trùng một chữ không đủ
+        self.assertEqual(hooks.cold_hits(weak, self.IDEAS, self.OPP), {"ai": False, "chuyen_gi": False, "cu_lat": False})
+        self.assertEqual(hooks.answer_key(self.IDEAS, self.OPP, True)["ai"], "tôi và người mình thầm thương")
+
+    def test_address_and_keyword_position(self):
+        self.assertTrue(hooks.address_problems("Đi Tù Thay Người Thương, Nàng Lấy Cậu Ấm", ["nàng", "chàng"], "Việt Nam hiện đại"))
+        self.assertEqual(hooks.address_problems("Đi Tù Thay Người Thương, Nàng Lấy Cậu Ấm", ["nàng"], "cổ trang"), [])
+        self.assertEqual(hooks.kw_position_problems("Trọng Sinh, Tôi Không Đi Tù Thay Người Thương Nữa", ["trọng sinh"], "đầu"), [])
+        self.assertTrue(hooks.kw_position_problems("Tôi Không Đi Tù Thay Người Thương Nữa, Trọng Sinh Rồi", ["trọng sinh"], "đầu"))
+        self.assertTrue(hooks.kw_position_problems("Tôi Không Đi Tù Thay Người Thương Nữa", ["trọng sinh"], "đầu"))
 
 
 class Knowledge(unittest.TestCase):
