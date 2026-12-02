@@ -268,6 +268,21 @@ def _zh_num(s: str) -> int | None:
     return v or None
 
 
+def asr_tael(s: str) -> int | None:
+    """Phụ đề tự động chép "X百两 / X十两 / X万两" (两 = lạng, cũng đọc như "hai") thành chữ số có số 2 thừa ngay trước kim loại:
+    "一百两白银" → "120白银", "五百两" → "520", "六百两" → "620", "五十两" → "52", "一万两黄金" → "1万2黄金". Chỉ áp cho chữ số
+    Ả Rập đứng SÁT kim loại (không có 两). p002: 120 + 520 bạc nhận trong một ngày = "620" (100 + 500 = 600, không phải 640), và
+    "1万2黄金" = "黄金万两" cùng một khoản → đọc là lạng. Không phải mẫu đó → None."""
+    m = re.fullmatch(r"(\d+)万2", s)
+    if m:
+        return int(m[1]) * 10 ** 4
+    if re.fullmatch(r"[1-9]20", s):
+        return int(s[0]) * 100
+    if re.fullmatch(r"[1-9]2", s):
+        return int(s[0]) * 10
+    return None
+
+
 def ancient_amounts(zh: str) -> list[tuple[str, int, str]]:
     """Tiền thời cổ trong một câu nguồn: 两 bạc / 黄金 / 锭 → [(cụm, số lượng (lạng), "bạc"|"vàng")]. "一两句" (một hai câu) không
     tính: 两 không kèm kim loại phải đứng cuối cụm (dấu câu / hết câu)."""
@@ -281,7 +296,7 @@ def ancient_amounts(zh: str) -> list[tuple[str, int, str]]:
         elif m["mb"] is not None:
             n, metal, unit = _zh_num(m["b"]), m["mb"], 1
         elif m["c"] is not None:
-            n, metal, unit = _zh_num(m["c"]), m["mc"], 1
+            n, metal, unit = asr_tael(m["c"]) or _zh_num(m["c"]), m["mc"], 1
         else:
             n, metal, unit = _zh_num(m["d"]), m["md"] or "银", int((vn_context().get("money") or {}).get("ingot_taels", 50))
         if n:

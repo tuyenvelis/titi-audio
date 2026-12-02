@@ -77,7 +77,11 @@ class House(unittest.TestCase):
 class MoneyAndModern(unittest.TestCase):
     def test_ancient_source_amounts(self):
         self.assertEqual(ancient_amounts("百两白银衣裳首饰全都给您"), [("百两白银", 100, "bạc")])
-        self.assertEqual(ancient_amounts("赚到1万2黄金才能回去")[0][1:], (12000, "vàng"))
+        # phụ đề tự động chép "一万两黄金" thành "1万2黄金" (两 = lạng, đọc như "hai"); p002: cùng khoản với "黄金万两"
+        self.assertEqual(ancient_amounts("赚到1万2黄金才能回去")[0][1:], (10000, "vàng"))
+        # "一百两白银" → "120白银", "五百两" → "520", "六百两" → "620" (100 + 500 nhận trong ngày), "五十两" → "52"
+        for s, n in (("120白银都看不起", 100), ("520白银", 500), ("620白银", 600), ("52银子", 50), ("给你三百两银子", 300)):
+            self.assertEqual(ancient_amounts(s)[0][1], n, s)
         self.assertEqual(ancient_amounts("得短短两句话"), [])
         self.assertEqual(ancient_amounts("一两句就够"), [])
         self.assertGreater(ancient_cny("黄金万两"), ancient_cny("百两白银"))
