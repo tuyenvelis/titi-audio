@@ -68,8 +68,6 @@ def estimate_times(script: Script, spm: float, gaps: dict) -> list[float]:
             t += e.num()
         elif e.kind == "SCENE":
             t += gaps["scene"]
-        elif e.kind == "SFX":
-            t += gaps["sfx"]
         elif e.kind == "AD_BREAK":
             t += gaps["ad_break"]
         elif e.kind == "PART":
@@ -93,17 +91,13 @@ def lint(script: Script, cfg: Config, bible: dict | None = None, times: list[flo
     # ---- mã hợp lệ ----
     chars = {c["key"]: c for c in (bible or {}).get("characters", [])}
     emotions = set(cfg.emotions)
-    allowed_fx = set(sfx_allowed(cfg))
     for e in ev:
         if e.kind == "SCENE" and e.value not in cfg.scene_codes:
             rep.add("error", "mã_cảnh", f"SCENE '{e.value}' không có trong config/scenes.yaml", e)
         elif e.kind == "ENV":
             rep.add("error", "mã_env", f"[ENV:{e.value}] đã bỏ (không dùng âm nền ở mọi ngữ cảnh) — xóa dòng", e)
-        elif e.kind == "SFX" and e.value not in cfg.fx_codes:
-            rep.add("error", "mã_sfx", f"SFX '{e.value}' không có trong sfx_manifest", e)
-        elif e.kind == "SFX" and e.value not in allowed_fx:
-            rep.add("error", "mã_sfx", f"SFX '{e.value}' không được dùng (không phải âm thật trong cảnh — chỉ dùng mã trong rules.sfx_allowed / "
-                    "danh sách SFX của R2)", e)
+        elif e.kind == "SFX":
+            rep.add("error", "mã_sfx", f"[SFX:{e.value}] đã bỏ (kênh không dùng SFX — chỉ giọng) — xóa dòng", e)
         elif e.is_speech and e.speaker != "DẪN":
             if chars and e.key not in chars:
                 rep.add("error", "nhân_vật", f"'{e.key}' không có trong bible.characters", e)
@@ -186,21 +180,6 @@ def lint(script: Script, cfg: Config, bible: dict | None = None, times: list[flo
             if b.lower() in low:
                 rep.add("warn", "sáo_ngữ", f"'{b}'", e, times[i])
 
-    # ---- SFX ----
-    sfx_t = [(times[i], e) for i, e in enumerate(ev) if e.kind == "SFX"]
-    for (a, ea), (b, eb) in zip(sfx_t, sfx_t[1:]):
-        if b - a < R["sfx_min_gap_s"]:
-            rep.add("warn", "sfx_dày", f"{ea.value} → {eb.value} chỉ cách {b - a:.0f}s", eb, b)
-    cues = sfx_cues(cfg)
-    for i, e in enumerate(ev):   # SFX phải là âm của một việc CÓ THẬT trong 2 câu lời gần nhất mỗi phía (cửa mở, điện thoại rung…)
-        if e.kind != "SFX" or e.value not in allowed_fx or not cues.get(e.value):
-            continue
-        near = [x for x in ev[max(0, i - 5):i] if x.is_speech][-2:] + [x for x in ev[i + 1:i + 6] if x.is_speech][:2]
-        txt = nfc(" ".join(x.text for x in near)).lower()
-        if not any(re.search(_wb(nfc(c).lower()), txt) for c in cues[e.value]):
-            rep.add("error", "sfx_nghĩa", f"SFX '{e.value}' không gắn với việc có thật trong câu liền kề (cần một trong: "
-                    f"{', '.join(cues[e.value][:6])}) — bỏ, hoặc viết rõ hành động trong câu", e)
-
     # ---- quảng cáo ----
     ads = [times[i] for i, e in enumerate(ev) if e.kind == "AD_BREAK"]
     if total > 8 * 60 and not ads:
@@ -270,7 +249,6 @@ def lint(script: Script, cfg: Config, bible: dict | None = None, times: list[flo
         "thời_lượng": mmss(total),
         "câu": len(sp),
         "thoại": f"{ratio:.0%}",
-        "sfx": len(sfx_t),
         "shorts": len(starts),
         "ad_break": len(ads),
     }}
@@ -445,51 +423,6 @@ def kin_check(rep: Report, script: Script, bible: dict, cfg: Config) -> None:
             if r and not addr_ok(r, term) and (r.self_term or "").lower() != base(term):
                 rep.add("error", "danh_xưng", f"{x} gọi {fam.key(e.listener)} là \"{r.address}\" ({fam.key(e.listener)} là {r.label} "
                         f"của {x}), xưng \"{r.self_term}\" — câu dùng \"{term}\"", e)
-
-
-# ---------------- âm thanh: chỉ SFX là âm thật trong cảnh ----------------
-# Mã không phải âm có thật trong cảnh (nốt nhấn, boom, whoosh, nhịp tim minh họa) — không dùng. rules.sfx_allowed ghi đè cả danh sách.
-SFX_NON_DIEGETIC = ("sting", "reveal_boom", "whoosh_soft", "heartbeat")
-# Mã → từ phải có trong câu liền trước/liền sau (việc có thật). rules.sfx_cues ghi đè/thêm. Mã không có ở đây: không kiểm từ.
-SFX_CUES = {
-    "door_slam": ["cửa", "sập", "đóng sầm"], "door_knock": ["gõ cửa", "gõ"], "door_open": ["cửa"],
-    "steps_heels": ["bước", "giày", "gót"], "steps_leather": ["bước", "giày"],
-    "phone_ring": ["chuông", "reo", "đổ chuông", "gọi", "điện thoại"], "phone_vibrate": ["rung", "điện thoại", "gọi", "cuộc gọi"],
-    "message_notify": ["tin nhắn", "nhắn", "thông báo", "tin", "email", "thư"], "hang_up": ["cúp máy", "tắt máy", "dập máy", "cúp", "ngắt máy", "cuộc gọi kết thúc", "kết thúc cuộc gọi"],
-    "slap": ["tát"], "glass_break": ["vỡ", "ly", "cốc", "kính"], "table_slam": ["đập", "bàn"],
-    "papers_throw": ["ném", "giấy", "hồ sơ", "xấp", "tập", "báo cáo", "tài liệu", "văn bản"], "paper_tear": ["xé"], "pen_sign": ["ký", "bút"],
-    "champagne_pop": ["sâm panh", "champagne", "rượu", "khui"], "glass_clink": ["cụng ly", "chạm ly", "ly", "nâng ly"],
-    "car_arrive": ["xe"], "car_door": ["cửa xe", "xe"], "suitcase_roll": ["vali", "va li"], "thunder": ["sấm", "sét"],
-    "rain_window": ["mưa"], "heart_monitor": ["máy đo", "nhịp tim", "máy theo dõi", "monitor"],
-    "crowd_gasp": ["ồ lên", "sững", "xôn xao", "im bặt", "khách", "mọi người", "cả phòng", "hội trường", "đám đông"],
-    "crowd_murmur": ["xì xào", "bàn tán", "rì rầm", "xôn xao"], "clock_tick": ["đồng hồ", "tích tắc"],
-    "cry_sob": ["khóc", "nấc"], "bell_temple": ["chuông chùa", "chuông"], "envelope_open": ["phong bì"],
-    "cash_count": ["đếm tiền", "tiền", "cọc tiền"], "door_close": ["cửa", "đóng"], "car_brake": ["phanh", "thắng", "xe"],
-    "car_engine": ["xe", "nổ máy", "động cơ", "máy xe"], "keyboard_type": ["gõ phím", "bàn phím", "gõ", "đăng nhập", "máy tính", "laptop"],
-    "table_knock": ["gõ", "bàn"], "tea_pour": ["rót", "trà", "nước"],
-}
-
-
-def sfx_allowed(cfg: Config) -> list[str]:
-    """Mã SFX được viết vào kịch bản: rules.sfx_allowed nếu có; không thì mọi mã fx trong sfx_manifest trừ mã không phải âm thật
-    (SFX_NON_DIEGETIC, hoặc manifest ghi diegetic: false)."""
-    R = cfg.pipeline.get("rules") or {}
-    if R.get("sfx_allowed"):
-        return [c for c in R["sfx_allowed"] if c in cfg.fx_codes]
-    try:   # danh sách chung với bước mix (config/sfx_whitelist.yaml, agent âm thanh giữ)
-        from .sfxlib import whitelist
-        wl = whitelist(cfg)
-    except Exception:  # noqa: BLE001
-        wl = {}
-    if wl:
-        return [c for c in wl if c in cfg.fx_codes]
-    codes = cfg.sfx.get("codes") or {}
-    return [c for c in cfg.fx_codes if c not in SFX_NON_DIEGETIC and (codes.get(c) or {}).get("diegetic", True) is not False]
-
-
-def sfx_cues(cfg: Config) -> dict[str, list[str]]:
-    R = cfg.pipeline.get("rules") or {}
-    return {**SFX_CUES, **(R.get("sfx_cues") or {})}
 
 
 _GUARD: dict | None = None

@@ -8,7 +8,7 @@
 | seo (đóng băng chữ) | `titi seo N` | `seo_draft.json`, bible, `adapt/content_facts.json`, kịch bản | `upload/plan.json` (tiêu đề, từ khóa, mô tả ngắn, chữ thumbnail, nhãn sổ, hashtag, tag + băm đầu vào) | `titi/seo.py` (`plan`) |
 | ✅ 1 | `titi approve N 1` (terminal, gõ lại số) | verdict G2 đạt + chữ đã đóng băng | | |
 | voice | `titi voice N [--flagged]` | `script.txt`, `bible.json`, `config/voices.yaml` | `voice/lines/*.wav`, `voice/lines.json` | `titi/tts.py` |
-| audio | `titi audio N` | voice + thư viện SFX | `timeline.json`, `transcript.json`, `audio/mix.wav`, `audio/mix.json` | `titi/timeline.py`, `titi/mix.py` |
+| audio | `titi audio N` | voice | `timeline.json`, `transcript.json`, `audio/mix.wav`, `audio/mix.json` | `titi/timeline.py`, `titi/mix.py` |
 | seo (gói đăng) | `titi seo N` (tự chạy trong `titi run`) | `plan.json`, timeline | `upload/metadata.{md,json}`, `captions.srt`, `chapters.txt`, `ad_breaks.txt`, `chapters.json` | `titi/seo.py` (`pack`) |
 | visual | `titi visual N` | timeline, mix.wav, bible, tiêu đề đóng băng | `visual/art.json`, `visual/art/<k>/plan.json`, `visual/video.mp4`, `final.mp4`, sổ `data/visual/used_art.json` | `titi/visual.py`, `titi/art/` |
 | shorts | `titi shorts N` | timeline, mix, `visual/art.json` | `shorts/short_k.mp4`, `shorts/shorts.json` (+ mục Shorts của metadata.md) | `titi/shorts.py` |
@@ -60,7 +60,7 @@ Luồng rút gọn 12/2026 (~50 lượt gọi model / truyện thay vì ~400; sa
 - `--practice`: không cấp Số N, không ghi registry/used.json/motif/tên đã dùng/used_art/usage log; cổng vẫn chặn.
 
 ## Timeline (quy tắc khoảng nghỉ)
-Sau mỗi câu 0,28 s; đổi người nói +0,22 s; đổi cảnh +0,9 s (ranh giới cảnh nằm giữa khoảng này); SFX có 0,7 s riêng;
+Sau mỗi câu 0,28 s; đổi người nói +0,22 s; đổi cảnh +0,9 s (ranh giới cảnh nằm giữa khoảng này); [SFX]/[ENV] cũ bị bỏ qua (chỉ giọng);
 `[NGẮT:x]` +x; `[IM_LẶNG:x]` +x và tắt ENV; `[AD_BREAK]` +0,8 s; đầu phần +0,6 s. Số ở `pipeline.yaml` → `timeline.gaps`.
 Lint dùng cùng quy tắc nên thời lượng ước tính sát thực tế (sau khi `tts-calibrate`).
 
@@ -90,7 +90,7 @@ Dung lượng thật: video libx264 CRF 24 ~220–340 kb/s (tranh tô thật ~33
 (`visual.audio_kbps`, trước 192 kb/s ≈ 86 MB/giờ riêng phần tiếng; YouTube phát lại ~128 kb/s) → ~200–210 MB/giờ (đo: remake5
 206,7 MB/giờ = video 327 + tiếng 128 kb/s; trước 214–270 MB/giờ). Video 43 phút ≈ 150 MB.
 `visual.gpu_encode` mặc định false (libx264 — dùng 0 VRAM, chừa GPU cho VieNeu/ComfyUI); true → NVENC.
-Giọng: VieNeu ~3× thời gian thực (gồm nạp model + Whisper ~20 s). ComfyUI chỉ còn dùng cho thumbnail và `titi sfx gen`.
+Giọng: VieNeu ~3× thời gian thực (gồm nạp model + Whisper ~20 s). ComfyUI chỉ còn dùng cho thumbnail mẫu B (gói A/B số 2).
 
 ## Bilibili
 - API: `x/web-interface/view` (thông tin + chỉ số + danh sách P), `x/relation/stat` (người theo dõi),

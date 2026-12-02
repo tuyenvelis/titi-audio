@@ -30,7 +30,7 @@ khởi động lại trong khung giờ đó.
   kiểm ổ đĩa/thư viện trước khi chạy (`--skip-check` để bỏ qua).
 - Bước giọng đọc hết bằng VieNeu, giải phóng GPU rồi mới nạp Whisper để kiểm tra. Hết VRAM thì tự giảm batch 16 → 8 → 4 → 1.
   Vẫn chật: đặt `tts: {asr_device: cpu}` trong `config/pipeline.local.yaml` (Whisper chạy CPU, chậm hơn).
-- Không chạy `titi thumb` / `titi sfx gen` (ComfyUI) cùng lúc với `titi voice`.
+- Không chạy `titi thumb` (ComfyUI, mẫu B) cùng lúc với `titi voice`.
 
 ## 4. Khi bị đứt
 ```powershell

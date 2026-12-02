@@ -41,7 +41,7 @@ thêm/bỏ sự kiện. Không số cứng trong prompt: nhịp câu, tỉ lệ 
 ### 4. Kiểm mỗi lượt
 (a) CODE (`code_checks`, mức "chặn"): phủ ⟦n⟧ (câu nguồn thiếu gắn vào id câu kề trước), lời không ghi ⟦n⟧ quá `unmarked_max`,
 chữ Hán / dấu vết Trung (`vn_guard.yaml`), tên lạ, từ ngoại lai chưa có cách đọc, số bằng chữ, tiền đúng bảng + đủ khoản của đoạn,
-câu trùng / gần trùng (`near_dup`), lint tag / mã / nhân vật / cảm xúc / SFX / gia phả / xưng hô / danh xưng, [BEAT] đúng cảnh.
+câu trùng / gần trùng (`near_dup`), lint tag / mã / nhân vật / cảm xúc / [SFX]·[ENV] đã bỏ / gia phả / xưng hô / danh xưng, [BEAT] đúng cảnh.
 Tỉ lệ âm tiết/Hán ngoài `ratio_warn` = S3 (cảnh báo).
 (b) MỘT lượt sonnet (`prompts/adapt_check.md`): thiếu_ý / sai_ý / thêm_ý / sai_người_nói / không_rõ_ai_nói / lệch_bảng, theo id câu,
 S1/S2/S3. Code nhận id trong phạm vi + loại trong tập đóng + trích đúng nguyên văn câu đó; sai → S4 (không tính).

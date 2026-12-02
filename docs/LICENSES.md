@@ -20,7 +20,7 @@ Tóm tắt điều kiện dùng cho kênh YouTube kiếm tiền. Đây là ghi c
 | ~~Juggernaut XL~~ | — | điều khoản riêng (RunDiffusion) | **Loại**: điều khoản dùng thương mại không rõ ràng |
 | ~~FaceDetailer / YOLOv8 face (Ultralytics)~~ | — | AGPL-3.0 | **Không tải**: AGPL, tránh rủi ro nghĩa vụ mã nguồn |
 | ~~IP-Adapter FaceID / InstantID / PuLID~~ | — | adapter Apache/MIT nhưng **bắt buộc** model insightface | **Không dùng**: model insightface chỉ cho nghiên cứu phi thương mại |
-| Stable Audio Open 1.0 | sinh SFX | Stability AI Community License | Được khi doanh thu năm < 1 triệu USD, **phải đăng ký** tại stability.ai/community-license |
+| Stable Audio Open 1.0 | sinh SFX (ĐÃ BỎ, legacy/sfx/) | Stability AI Community License | Được khi doanh thu năm < 1 triệu USD, **phải đăng ký** tại stability.ai/community-license |
 | t5-base | bộ mã hóa chữ cho Stable Audio | Apache-2.0 | Được |
 | soundfetch | lấy âm CC0 | MIT | Công cụ; âm lấy về chỉ nhận CC0 |
 | NumPy | tranh tô màu (titi/art), âm thanh | BSD-3-Clause | Được |

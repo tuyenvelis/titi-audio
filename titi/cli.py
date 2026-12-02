@@ -399,46 +399,6 @@ def cmd_voices(cfg, a):
         log(f"  nghe: {r['mp3']}")
 
 
-def cmd_sfx(cfg, a):
-    from . import sfxlib
-    if a.action == "status":
-        rows = sfxlib.status(cfg)
-        miss = [r for r in rows if r["have"] < r["need"]]
-        for r in rows:
-            mark = "✔" if r["have"] >= r["need"] else "✘"
-            print(f"{mark} {r['kind']:<3} {r['code']:<18} {r['have']}/{r['need']}  {r['desc']}" + (f"  · tìm: {' | '.join(r['keywords'])}" if r["have"] < r["need"] else ""))
-        print(f"\nThiếu {len(miss)}/{len(rows)} mã. Nguồn được dùng: {', '.join(cfg.sfx['sources_allowed'])}")
-    elif a.action == "import":
-        if not a.code or not a.files:
-            raise TitiError("dùng: titi sfx import <mã> <file...> [--source 'Freesound CC0 #123']")
-        files = [Path(f) for x in a.files for f in (sorted(Path(x).glob("*")) if Path(x).is_dir() else [x])]
-        n = sfxlib.import_files(cfg, a.code, files, a.source or "")
-        log(f"✔ nhập {n} file vào {a.code}")
-    elif a.action == "fetch":
-        from . import sfxfetch
-        codes = [c for c, m in cfg.sfx["codes"].items() if len(sfxlib.files(cfg, c)) < int(m.get("variants", cfg.sfx.get("variants_default", 4)))]             if a.code in (None, "all") else [a.code]
-        for c in codes:
-            log(f"── {c} ──")
-            sfxfetch.fetch(cfg, c, a.n)
-    elif a.action == "gen":
-        from . import sfxfetch
-        if not a.code:
-            raise TitiError("dùng: titi sfx gen <mã> [-n 4]")
-        sfxfetch.gen(cfg, a.code, a.n if a.n != 8 else 4)
-    elif a.action in ("review", "accept", "reject"):
-        from . import sfxfetch
-        if not a.code:
-            raise TitiError(f"dùng: titi sfx {a.action} <mã>" + (" 1,3,5" if a.action == "accept" else ""))
-        if a.action == "review":
-            sfxfetch.review(cfg, a.code)
-        elif a.action == "accept":
-            if not a.files:
-                raise TitiError("dùng: titi sfx accept <mã> 1,3,5")
-            sfxfetch.accept(cfg, a.code, ",".join(a.files))
-        else:
-            log(f"✔ bỏ {sfxfetch.reject_rest(cfg, a.code)} ứng viên chưa chọn của {a.code}")
-
-
 def _doctor_llm(cfg) -> list[tuple[str, bool | None, str]]:
     """LLM: claude_code → lệnh `claude` chạy được + đã đăng nhập (`claude auth status`, không tốn hạn mức).
     anthropic/openai_compat → chỉ kiểm có key (không đọc nội dung .env)."""
@@ -466,7 +426,7 @@ def _doctor_llm(cfg) -> list[tuple[str, bool | None, str]]:
 
 
 def _doctor_comfy(cfg) -> list[tuple[str, bool | None, str]]:
-    """ComfyUI: chỉ cho `titi sfx gen` (Stable Audio Open + t5-base). Thiếu thì chỉ ảnh hưởng việc đó."""
+    """ComfyUI: chỉ cho thumbnail mẫu B minh họa (gói A/B số 2, Z-Image). Thiếu thì chỉ ảnh hưởng việc đó."""
     import json
     import urllib.request
     C = cfg.pipeline["comfy"]
@@ -485,12 +445,12 @@ def _doctor_comfy(cfg) -> list[tuple[str, bool | None, str]]:
     try:
         info("CheckpointLoaderSimple")
     except Exception:  # noqa: BLE001
-        return [(f"ComfyUI không chạy ở {C['url']}", None, "chạy start_comfy.bat khi cần titi sfx gen")]
+        return [(f"ComfyUI không chạy ở {C['url']}", None, "chạy start_comfy.bat khi cần thumbnail mẫu B (gói A/B)")]
     out.append((f"ComfyUI chạy ở {C['url']}", True, ""))
     have = {"UnetLoaderGGUF": choices("UnetLoaderGGUF", "unet_name"), "CLIPLoaderGGUF": choices("CLIPLoaderGGUF", "clip_name"),
             "VAELoader": choices("VAELoader", "vae_name"), "CheckpointLoaderSimple": choices("CheckpointLoaderSimple", "ckpt_name")}
     field = {"UnetLoaderGGUF": "unet_name", "CLIPLoaderGGUF": "clip_name", "VAELoader": "vae_name", "CheckpointLoaderSimple": "ckpt_name"}
-    wfs = {"sinh âm (Stable Audio)": (cfg.pipeline.get("sfx_gen") or {}).get("workflow", "")}
+    wfs = {"thumbnail mẫu B (Z-Image)": ((cfg.pipeline.get("thumb_b") or {}).get("workflow") or "")}
     for label, w in wfs.items():
         p = Path(w) if Path(w).is_absolute() else ROOT / w
         if not w or not p.exists():
@@ -565,9 +525,6 @@ def cmd_doctor(cfg, a):
             print(f"ℹ {name}" + (f"  → {hint}" if hint else ""))
         else:
             chk(name, cond, hint)
-    from . import sfxlib
-    miss = [r["code"] for r in sfxlib.status(cfg) if r["have"] == 0]
-    chk(f"SFX: {len(miss)} mã chưa có file", not miss, "titi sfx status")
     print("\nSẵn sàng." if ok else "\nCòn mục cần xử lý (pipeline vẫn chạy được tới bước cần mục đó).")
 
 
@@ -595,7 +552,6 @@ def main(argv=None):
     s = sp.add_parser("status", help="trạng thái"); s.add_argument("id", nargs="?"); s.set_defaults(fn=cmd_status)
     s = sp.add_parser("tts-calibrate", help="đo âm tiết/phút của giọng dẫn"); s.add_argument("--text"); s.set_defaults(fn=cmd_tts)
     s = sp.add_parser("voices", help="giọng: list (preset VieNeu) | clone --sample <f> --consent <f> (hoặc --ai-generated) | test (đoạn kiểm tra cố định + CER) — docs/VOICE.md"); s.add_argument("action", choices=["list", "clone", "test"]); s.add_argument("--out", help="test: thư mục ghi (mặc định .cache/voice_test)"); s.add_argument("--sample", help="clone: file giọng mẫu"); s.add_argument("--consent", help="clone: file đồng ý của người có giọng (bắt buộc, trừ --ai-generated)"); s.add_argument("--ai-generated", action="store_true", help="clone: mẫu là giọng AI tổng hợp do chủ kênh cung cấp → không cần --consent"); s.add_argument("--owner", help="clone: người đồng ý (ghi manifest + LICENSES)"); s.add_argument("--name", help="clone/test: tên giọng (mặc định narrator)"); s.add_argument("--no-asr", action="store_true", help="clone: không lấy lời tham chiếu bằng Whisper"); s.set_defaults(fn=cmd_voices)
-    s = sp.add_parser("sfx", help="thư viện âm: status | import <mã> <file…> | fetch <mã|all> | gen <mã> | review <mã> | accept <mã> 1,3 | reject <mã>"); s.add_argument("action", choices=["status", "import", "fetch", "gen", "review", "accept", "reject"]); s.add_argument("code", nargs="?"); s.add_argument("files", nargs="*"); s.add_argument("--source"); s.add_argument("-n", type=int, default=8, help="fetch: số ứng viên mỗi mã (mặc định 8); gen: số bản sinh (mặc định 4)"); s.set_defaults(fn=cmd_sfx)
     s = sp.add_parser("doctor", help="kiểm tra cài đặt"); s.set_defaults(fn=cmd_doctor)
     s = sp.add_parser("iq", help="SEO kiểu vidIQ: keywords \"<từ khóa>\" | rivals [list] (đối thủ = channelId trong video top, chỉ báo cáo) | track <video|truyện> | audit | daily | titlekb (kho kiến thức tiêu đề, docs/TITLE.md)")
     s.add_argument("action", choices=["keywords", "rivals", "track", "audit", "daily", "titlekb"]); s.add_argument("args", nargs="*")

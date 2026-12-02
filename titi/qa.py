@@ -81,8 +81,6 @@ def run_qa(cfg: Config, st: Story) -> dict:
     tp_cap = float(M.get("master_tp", -1.5))
     if tp is not None and tp > tp_cap + 0.5:
         err(f"Đỉnh thật vượt trần: {tp} dBTP > {tp_cap} (+0,5)")
-    if mixinfo.get("sfx_dropped"):
-        warn(f"Bỏ {len(mixinfo['sfx_dropped'])} SFX không hợp lệ/thiếu âm (audio/mix.json → sfx_dropped)")
 
     meta = read_json(st.p("upload", "metadata.json"), default={})
     if meta and "Giọng đọc được tạo bằng AI" not in meta.get("description", ""):
@@ -142,8 +140,7 @@ def _review_md(cfg: Config, st: Story, tl: dict, flagged: list, res: dict, meta:
         for f in flagged[:40]:
             t = tmap.get(f["i"], {}).get("start", 0)
             L.append(f"- [ ] {mmss(t)} · CER {f['cer']} · {f['text'][:70]}")
-    L += ["", "## SFX","- [ ] Không lấn giọng, không đặt sai chỗ (nghe các mốc trong audio/mix.json)", "",
-          "## Gói đăng", f"- [ ] Chọn tiêu đề: {meta.get('title', '—')}", "- [ ] Thumbnail: upload/thumbnail.png (kết quả kiểm ở upload/thumbnails.json)",
+    L += ["", "## Gói đăng", f"- [ ] Chọn tiêu đề: {meta.get('title', '—')}", "- [ ] Thumbnail: upload/thumbnail.png (kết quả kiểm ở upload/thumbnails.json)",
           "- [ ] Xem lướt Shorts (shorts/)",
           "- [ ] Câu hỏi **nội dung đã thay đổi/tổng hợp** khi đăng trên YouTube Studio: trả lời đúng thực tế — giọng đọc là giọng AI; "
           "hình là tranh minh họa do code vẽ (không phải cảnh/người thật, không chân thật). Xem docs/RULES.md §6", "",

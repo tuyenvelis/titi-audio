@@ -142,7 +142,7 @@ class RunLogPreflight(unittest.TestCase):
                 mock.patch.object(preflight.shutil, "disk_usage", return_value=mock.Mock(free=4e9)):
             errs, warns = preflight.check(self.cfg, self.st)
         self.assertIn("4.0 GB", "\n".join(errs))       # ổ đĩa = lỗi chặn
-        self.assertIn("door_knock", "\n".join(warns))  # SFX thiếu âm = cảnh báo (mix bỏ qua)
+        self.assertIn("SFX", "\n".join(warns))         # [SFX] cũ = cảnh báo (trộn bỏ qua)
         self.assertNotIn("lobby", "\n".join(errs))   # thiếu âm nền theo cảnh chỉ là cảnh báo, không chặn
 
 

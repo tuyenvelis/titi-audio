@@ -16,7 +16,6 @@ class Config:
     pipeline: dict
     voices: dict
     scenes: dict
-    sfx: dict
     lexicon: dict
     banned: list[str] = field(default_factory=list)
 
@@ -30,15 +29,7 @@ class Config:
     def stories(self) -> Path:
         return self.path("stories")
 
-    @property
-    def sfx_root(self) -> Path:
-        return self.path("sfx")
-
     # ---- tra cứu ----
-    @property
-    def fx_codes(self) -> list[str]:
-        return [k for k, v in self.sfx["codes"].items() if v["kind"] == "fx"]
-
     @property
     def scene_codes(self) -> list[str]:
         return list(self.scenes["scenes"].keys())
@@ -76,7 +67,6 @@ def load() -> Config:
         pipeline=pipeline,
         voices=read_yaml(c / "voices.yaml"),
         scenes=read_yaml(c / "scenes.yaml"),
-        sfx=read_yaml(c / "sfx_manifest.yaml"),
         lexicon=read_yaml(c / "lexicon.yaml"),
         banned=banned,
     )

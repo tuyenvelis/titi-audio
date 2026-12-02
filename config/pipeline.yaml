@@ -2,7 +2,6 @@
 
 paths:
   stories: stories            # mỗi truyện một thư mục stories/<NNN-slug>/
-  sfx: assets/sfx             # thư viện SFX (KHÔNG commit nếu là gói thương mại; xem docs/SFX.md)
   voices: assets/voices       # file giọng mẫu để clone
   cache: .cache               # cache chuyển đổi âm thanh, render cảnh
   hf_home: .cache/huggingface # model VieNeu/Whisper (HF_HOME) — để trong repo, không tải vào ổ C:
@@ -90,7 +89,6 @@ timeline:
     line: 0.28                # sau mỗi câu
     speaker_change: 0.22      # cộng thêm khi đổi người nói
     scene: 0.9                # đổi cảnh
-    sfx: 0.7                  # chỗ cho SFX nằm giữa hai câu
     ad_break: 0.8
     part: 0.6
   tail: 2.0                   # đuôi sau câu cuối
@@ -99,13 +97,7 @@ mix:
   sample_rate: 48000
   master_lufs: -14
   master_tp: -1.5             # đỉnh thật; master = độ lợi tĩnh + bộ giới hạn đỉnh thật (không loudnorm động)
-  sfx_rel_db: -12             # RMS 400 ms to nhất của SFX = giọng (tts.line_target_rms_db) − 12 dB
-  sfx_peak_db: -16            # đỉnh SFX trước master (đỉnh giọng ≈ −6)
-  sfx_highpass_hz: 100        # lọc trầm 4 cực: không còn tiếng "ầm/đùng"
-  sfx_max_s: 4.0
-  sfx_fade_in_s: 0.005
-  sfx_fade_out_s: 0.15
-  chunk_s: 30                 # KHÔNG âm nền (ENV), không nhạc nền; SFX chỉ mã trong config/sfx_whitelist.yaml
+  chunk_s: 30                 # CHỈ GIỌNG: không âm nền (ENV), không nhạc nền, không SFX (chủ kênh 12/2026; legacy/sfx/)
 
 visual:                       # titi visual — tranh tô màu (titi/art, thông số chi tiết ở config/art.yaml)
   fps: 15                     # khung hình/giây video dài + Shorts
@@ -138,7 +130,7 @@ adapt:
 
 gpu_lock_wait_s: 7200         # việc GPU (giọng/ảnh/âm) chờ nhau tối đa chừng này
 
-comfy:                        # ComfyUI trên máy: thumbnail + titi sfx gen. Workflow API-format, chỗ thay %PROMPT% %NEG% "%SEED%" "%W%" "%H%" "%GW%" "%GH%" "%CFG%"
+comfy:                        # ComfyUI trên máy: thumbnail mẫu B minh họa (gói A/B số 2). Workflow API-format, chỗ thay %PROMPT% %NEG% "%SEED%" "%W%" "%H%" "%GW%" "%GH%" "%CFG%"
   url: http://127.0.0.1:8188
   timeout_s: 600
 
@@ -148,8 +140,6 @@ rules:                         # docs/RULES.md
   narration_run_max_s: 90
   max_syllables_narration: 35
   max_syllables_dialogue: 25
-  sfx_min_gap_s: 30           # tiếng động thưa (chủ kênh: chỉ tiếng động cần thiết)
-  sfx_max_repeat_per_story: 3 # một file SFX dùng tối đa chừng này lần mỗi truyện (vượt → bỏ SFX; chờ benchmark)
   ad_break_min_gap_min: 6
   channel_mention_after_min: 8   # câu nhắc tên kênh giữa video: sau phút này (video ngắn hơn phút này + 1 thì không bắt)
   channel_mention_window_s: 90   # … trong khoảng này quanh AD_BREAK đầu tiên
@@ -164,19 +154,6 @@ rules:                         # docs/RULES.md
     spouse_max_gap: 15        # vợ chồng chênh hơn → bible phải ghi ly_do
   address:                    # xưng hô ngoài gia đình (family.ties) — lỗi chặn
     enabled: true
-
-sfx_fetch:                    # titi sfx fetch: CHỈ CC0 (docs/SFX.md)
-  fx_min_s: 0.2
-  fx_max_s: 6                 # FX dài hơn → loại
-  max_file_mb: 200
-  per_keyword: 6              # số kết quả tìm mỗi từ khóa × nguồn
-  providers_fx: [openverse, freesound]
-  rate_delay_s: 0.6
-  review_clip_fx_s: 6
-
-sfx_gen:                      # titi sfx gen: Stable Audio Open 1.0 qua ComfyUI (giấy phép: docs/SFX.md)
-  workflow: config/comfy_audio_workflow.json
-  fx_seconds: 4
 
 discover:                     # titi discover (titi/discover.py, docs/DISCOVER.md) — CHỈ dựa vào Bilibili, không có cổng thị trường VN
   keywords: [豪门, 总裁, 霸总, 婆媳, 家族恩怨, 赘婿, 真假千金, 逆袭, 重生, 闪婚, 有声小说, 情感故事]

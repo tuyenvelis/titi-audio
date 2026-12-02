@@ -16,7 +16,6 @@ SCRIPT = """[PART:1]
 [LOOP_OPEN:L0]
 [BEAT:2]
 [NAM:Khang|giận] Em im đi! Ra khỏi cửa ngay!
-[SFX:door_slam]
 [LOOP_CLOSE:L0]
 [DẪN] Đây là Ti Ti Audio, truyện số một.
 """
@@ -61,7 +60,7 @@ class Lint(unittest.TestCase):
         self.assertTrue(rep.ok, rep.text())
 
     def test_codes(self):
-        bad = SCRIPT.replace("door_slam", "khong_co")
+        bad = SCRIPT.replace("[NL:", "[SFX:door_slam]\n[NL:", 1)              # SFX đã bỏ: mọi [SFX] là lỗi
         rep = lint(parse(bad), C.load(), BIBLE, index=1)
         self.assertIn("mã_sfx", {i.rule for i in rep.errors})
 

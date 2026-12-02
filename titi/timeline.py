@@ -6,7 +6,6 @@ import re
 from .config import Config
 from .project import Story
 from .script import parse
-from .sfxlib import whitelist
 from .util import TitiError, read_json, read_text, write_json
 
 TIME_CARD = r"^(?:(?:một|hai|ba|bốn|năm|sáu|bảy|tám|chín|mười|mấy|vài|nửa)(?:\s+\w+)?\s+(?:năm|tháng|tuần|ngày|giờ)\s+(?:sau|trước)(?:\s+nữa)?)"
@@ -22,8 +21,7 @@ def build(cfg: Config, st: Story) -> dict:
     prev_spk = None
     energy = "VỪA"
     cur_scene: dict | None = None
-    allowed = whitelist(cfg)
-    out: dict = {"lines": [], "sfx": [], "sfx_dropped": [], "scenes": [], "silences": [], "rehooks": [],
+    out: dict = {"lines": [], "scenes": [], "silences": [], "rehooks": [],
                  "pauses": [], "loops": [], "ad_breaks": [], "shorts": {}, "beats": [], "parts": [], "energy": [],
                  "time_cards": []}
 
@@ -58,18 +56,12 @@ def build(cfg: Config, st: Story) -> dict:
                 close_scene(boundary)
                 t += G["scene"]
             cur_scene = {"code": e.value, "start": round(boundary, 3), "energy": energy}
-            # đổi cảnh KHÔNG còn kéo theo âm nền/stinger (docs/SFX.md) — chỉ là khoảng nghỉ G["scene"]
-        elif k == "ENV":
-            pass                                   # âm nền đã bỏ hẳn (chủ kênh 11/2026); tag cũ bị bỏ qua
+            # đổi cảnh không kéo theo âm nền/tiếng động — chỉ là khoảng nghỉ G["scene"]
+        elif k in ("ENV", "SFX"):
+            pass                                   # âm nền + SFX đã bỏ hẳn (chủ kênh 11–12/2026); tag cũ bị bỏ qua, không chừa nghỉ
         elif k == "NL":
             energy = e.value
             out["energy"].append({"at": round(t, 3), "level": e.value})
-        elif k == "SFX":
-            if e.value not in allowed:             # âm kịch tính/trừu tượng (boom, sting, whoosh…) → bỏ, không chừa nghỉ
-                out["sfx_dropped"].append({"code": e.value, "lineno": e.lineno})
-                continue
-            out["sfx"].append({"at": round(t - G["line"] + 0.08, 3), "code": e.value, "lineno": e.lineno})
-            t += G["sfx"]
         elif k == "NGẮT":
             out["pauses"].append({"start": round(t, 3), "dur": e.num()})
             t += e.num()

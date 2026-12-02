@@ -31,7 +31,7 @@ LLM đề xuất, code quyết; pass/fail do cổng G0/G1/G2 (`adapt/verdict.jso
 | Hook: không chào hỏi, không intro kênh trong 40 giây đầu | lint |
 | Tối đa 2 vòng lặp mở cùng lúc (không tính L0); vòng đóng trong ~5 phút; L0 mở ở đoạn mở đầu, đóng ở cuối | lint |
 | Re-hook ≤ 3 phút; một mức năng lượng ≤ 4 phút; thoại 40–60%; câu dẫn ≤ 35 âm tiết, thoại ≤ 25 | lint (cảnh báo) |
-| Không [ENV]; [SFX] chỉ mã trong `config/sfx_whitelist.yaml`, câu liền trước/sau kể đúng việc đó; thưa | lint (lỗi chặn) |
+| Không [ENV], không [SFX] (chỉ giọng; chủ kênh 12/2026) | lint (lỗi chặn) |
 | Lần ĐẦU nhân vật được nhắc tên hoặc lên tiếng: lời dẫn ở câu đó/câu trước nói tên + vai (`role_short`); người kể tự giới thiệu | lint (lỗi chặn `giới_thiệu`) |
 | Cây gia phả (bảng Việt hóa → `bible.family`): code tính quan hệ + danh xưng (`titi/kinship.py`, `config/kinship.yaml`); cây đúng (một bố một mẹ, không vòng, họ khai sinh, tuổi bố mẹ ≥ con + 16…); danh xưng đúng bảng; câu có danh xưng không kèm tên ghi `@người_nghe` | G0 + lint (lỗi chặn) |
 | Xưng hô ngoài gia đình: mỗi cặp có thoại MỘT cách (bảng Việt hóa → `family.ties` + `a_goi_b/a_xung`), theo tuổi + quan hệ | lint (lỗi chặn `xưng_hô`) |
@@ -51,13 +51,9 @@ Cú pháp tag: `prompts/adapt_translate.md`; parser `titi/script.py`. `[BEAT]` d
 - Kiểm tra từng câu bằng Whisper: sai > 12% ký tự thì đọc lại tối đa 3 lần, vẫn sai thì gắn cờ cho DUYỆT 2. *(máy)*
 
 ## 4. Âm thanh
-- **Không nhạc nền, không âm nền (ENV).** Chỉ SFX tiếng động cụ thể đang xảy ra trong truyện, trong `config/sfx_whitelist.yaml`;
-  boom/sting/whoosh/nhịp tim/xì xào bị bỏ. *(máy: timeline + mix; kịch bản: lint chặn `[ENV]` và mã ngoài danh sách)*
-- SFX ở khoảng nghỉ, nhỏ hơn giọng 12 dB (RMS 400 ms), lọc trầm 100 Hz, đỉnh ≤ −16 dBFS trước master; không ducking.
-- Mỗi mã có 3–5 biến thể; trong một truyện xoay vòng không lặp. *(máy: qa)*
+- **Chỉ giọng: không nhạc nền, không âm nền (ENV), không SFX** (chủ kênh 12/2026; thư viện SFX cất ở `legacy/sfx/`).
 - Giọng: tốc độ chung ×1,10 (`voices.yaml → speed`), không đổi cao độ.
 - Master −14 LUFS, đỉnh ≤ −1 dBTP; không có khoảng lặng ≥ 3 s ngoài ý muốn. *(máy: qa)*
-- Nguồn âm: Freesound CC0, Pixabay, Sonniss GDC, gói đã mua (repo private). Cấm CC BY-NC, BBC SFX, âm trích phim/game.
 
 ## 5. Hình
 - **Hướng cũ đã bỏ (30/11/2026)**: ảnh AI chân thật theo `[SHOT]` từng câu, chân dung gốc, IP-Adapter, tự duyệt ảnh bằng `claude -p`,
@@ -100,7 +96,7 @@ Cú pháp tag: `prompts/adapt_translate.md`; parser `titi/script.py`. `[BEAT]` d
 
 ## 8. Duyệt
 - **DUYỆT 1** (5–10 phút, chỉ khi verdict G2 đạt đúng mã băm script): đọc `adapt/report.md` (dòng cần duyệt, tỉ lệ, phủ dòng, lỗi còn lại), bảng Việt hóa `adapt/localization.md`, `family.md`, nghe thử hook. `titi approve` chỉ chạy trong terminal, gõ lại số truyện; agent không tự duyệt.
-- **DUYỆT 2** (10–15 phút): theo `REVIEW.md` — 3 phút đầu, 3 điểm ngẫu nhiên, 2 phút cuối, các câu giọng bị gắn cờ, SFX, chọn tiêu đề/thumbnail, xem Shorts.
+- **DUYỆT 2** (10–15 phút): theo `REVIEW.md` — 3 phút đầu, 3 điểm ngẫu nhiên, 2 phút cuối, các câu giọng bị gắn cờ, chọn gói A/B (tiêu đề + thumbnail), xem Shorts.
 
 ## 9. Đọc số (sau đăng)
 | Hình biểu đồ giữ chân | Sửa ở |

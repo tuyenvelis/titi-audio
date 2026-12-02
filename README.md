@@ -11,7 +11,7 @@ ingest → remake (G0 làm sạch + bảng Việt hóa → G2 dịch theo cảnh
 ```
 
 Luật nội dung và luật kỹ thuật: [`docs/RULES.md`](docs/RULES.md). Chi tiết từng bước: [`docs/PIPELINE.md`](docs/PIPELINE.md).
-Hình: [`docs/VISUAL.md`](docs/VISUAL.md) · Âm: [`docs/SFX.md`](docs/SFX.md) · Săn truyện: [`docs/DISCOVER.md`](docs/DISCOVER.md) ·
+Hình: [`docs/VISUAL.md`](docs/VISUAL.md) · Âm: chỉ giọng (SFX đã bỏ, `legacy/sfx/`) · Săn truyện: [`docs/DISCOVER.md`](docs/DISCOVER.md) ·
 Giấy phép model: [`docs/LICENSES.md`](docs/LICENSES.md) · Chỉnh Windows cho lần chạy dài: [`docs/WINDOWS.md`](docs/WINDOWS.md).
 
 ## Cài đặt (Windows, có GPU NVIDIA)
@@ -37,18 +37,12 @@ Giấy phép model: [`docs/LICENSES.md`](docs/LICENSES.md) · Chỉnh Windows ch
      phần đã viết lưu ở `stories/<id>/remake/`, chạy lại là đi tiếp.
    Dự phòng (không bắt buộc): `llm.provider: anthropic` + `ANTHROPIC_API_KEY` trong `.env`, hoặc `openai_compat` + `llm.base_url`
    cho LLM chạy trên máy, đặt trong `config/pipeline.local.yaml`.
-6. **ComfyUI** (chỉ cho `titi sfx gen`, không bắt buộc): `start_comfy.bat`. Model + giấy phép: [`docs/LICENSES.md`](docs/LICENSES.md).
+6. **ComfyUI** (chỉ cho thumbnail mẫu B của gói A/B, không bắt buộc): `start_comfy.bat`. Model + giấy phép: [`docs/LICENSES.md`](docs/LICENSES.md).
 7. Chạy `titi doctor` để xem còn thiếu gì.
 
 ## Chuẩn bị thư viện (làm một lần, bổ sung dần)
 
 ```powershell
-titi sfx status                                   # mã âm nào thiếu + từ khóa đi tìm
-titi sfx import door_slam D:\tai-ve\door*.wav --source "Freesound CC0 #12345"
-titi sfx fetch lobby -n 8                         # tự tìm âm CC0 (Openverse/Freesound/Internet Archive) → hàng chờ
-titi sfx gen lobby -n 4                           # hoặc sinh bằng Stable Audio Open (ComfyUI) → hàng chờ
-titi sfx review lobby                             # nghe review.wav (giọng đọc số thứ tự) rồi
-titi sfx accept lobby 1,3                         # nhập ứng viên đã chọn (ghi nguồn + giấy phép)
 titi tts-calibrate                                # đo âm tiết/phút của giọng dẫn → ghi vào pipeline.local.yaml
 ```
 

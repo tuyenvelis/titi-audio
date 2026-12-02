@@ -1,4 +1,4 @@
-"""Giới thiệu nhân vật, sổ tiền, xưng hô ngoài gia đình, âm thanh (ENV/SFX), lỗi chặn từ LLM — trên kịch bản thật của lần chạy
+"""Giới thiệu nhân vật, sổ tiền, xưng hô ngoài gia đình, âm thanh (ENV/SFX đã bỏ), lỗi chặn từ LLM — trên kịch bản thật của lần chạy
 thử 10 phút (tests/fixtures/full10: chủ kênh chê "vô lý, không rõ ai là ai, tiền sai"). Không gọi LLM."""
 import copy
 import json
@@ -7,7 +7,7 @@ from pathlib import Path
 
 from titi import config as C
 from titi.kinship import Family
-from titi.lint import lint, sfx_allowed
+from titi.lint import lint
 from titi.money import find_amounts, words_to_amount
 from titi.script import parse
 
@@ -134,29 +134,14 @@ class Address(unittest.TestCase):
 
 
 class Sound(unittest.TestCase):
-    def test_env_and_nondiegetic(self):
+    def test_env_and_sfx_removed(self):
+        """Âm nền + SFX đã bỏ hẳn (chủ kênh 11–12/2026): mọi [ENV]/[SFX] là lỗi, kèm hướng dẫn xóa dòng."""
         b = new_bible()
         env = errs(SCRIPT, b, "mã_env")
-        self.assertEqual(len(env), sum(1 for l in SCRIPT.splitlines() if l.startswith("[ENV:")))   # ENV đã bỏ: mọi tag là lỗi
-        bad = {i.message.split("'")[1] for i in errs(SCRIPT, b, "mã_sfx")}
-        self.assertTrue({"heartbeat", "sting", "reveal_boom"} <= bad, bad)
-        self.assertFalse(bad & set(sfx_allowed(CFG)))
-        self.assertNotIn("sting", sfx_allowed(CFG))
-        self.assertIn("door_open", sfx_allowed(CFG))
-
-    def test_meaningless_sfx(self):
-        t = "[PART:1]\n[BEAT:1]\n[SCENE:office_open]\n[DẪN] Tôi ngồi xuống bàn.\n[SFX:door_open]\n[DẪN] Không ai nói gì.\n"
-        self.assertTrue(errs(t, {}, "sfx_nghĩa"))
-        ok = t.replace("Tôi ngồi xuống bàn.", "Cửa phòng bật mở.")
-        self.assertFalse(errs(ok, {}, "sfx_nghĩa"))
-
-    def test_sfx_cue_two_lines_and_call_end(self):
-        """Lỗi bắt nhầm ở tập 2: chữ "ký" cách tiếng bút 2 câu; "Cuộc gọi kết thúc." là cúp máy."""
-        t = ("[PART:1]\n[BEAT:1]\n[SCENE:office_open]\n[DẪN] Anh ấy đưa bút cho tôi ký.\n[DẪN] Tôi gật đầu.\n[SFX:pen_sign]\n"
-             "[DẪN] Không ai nói gì.\n[DẪN] Chị kế toán nói xong.\n[SFX:hang_up]\n[DẪN] Cuộc gọi kết thúc.\n")
-        self.assertFalse(errs(t, {}, "sfx_nghĩa"))
-        far = t.replace("đưa bút cho tôi ký", "đứng dậy").replace("Tôi gật đầu.", "Tôi gật đầu.\n[DẪN] Rồi im lặng.")
-        self.assertTrue(errs(far, {}, "sfx_nghĩa"))
+        self.assertEqual(len(env), sum(1 for l in SCRIPT.splitlines() if l.startswith("[ENV:")))
+        sfx = errs(SCRIPT, b, "mã_sfx")
+        self.assertEqual(len(sfx), sum(1 for l in SCRIPT.splitlines() if l.startswith("[SFX:")))
+        self.assertTrue(sfx and all("đã bỏ" in i.message for i in sfx))
 
     def test_ghi_chu_not_kin_term(self):
         b = new_bible()

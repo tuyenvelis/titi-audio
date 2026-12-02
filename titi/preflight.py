@@ -11,7 +11,6 @@ from .util import read_text
 
 def check(cfg: Config, st: Story) -> tuple[list[str], list[str]]:
     """Trả (lỗi chặn, cảnh báo)."""
-    from . import sfxlib
     from .comfy import comfy_free
     errs: list[str] = []
     warns: list[str] = []
@@ -23,11 +22,6 @@ def check(cfg: Config, st: Story) -> tuple[list[str], list[str]]:
     if cfg.pipeline["tts"]["engine"] != "dummy" and comfy_free(cfg):
         warns.append("ComfyUI đang chạy — đã bảo nhả VRAM trước bước giọng")
     sc = parse(read_text(st.p("script.txt")))
-    allowed = sfxlib.whitelist(cfg)       # không âm nền (ENV); chỉ SFX trong config/sfx_whitelist.yaml
-    codes = {e.value for e in sc.events if e.kind == "SFX" and e.value in allowed}
-    miss = sorted(c for c in codes if c in cfg.sfx["codes"] and not sfxlib.files(cfg, c))
-    if miss:
-        warns.append(f"Thư viện âm chưa có {len(miss)} mã SFX kịch bản dùng (sẽ bỏ khi trộn): {', '.join(miss)} — `titi sfx fetch <mã>`")
-    if any(e.kind == "ENV" for e in sc.events):
-        warns.append("Kịch bản còn [ENV:…] — âm nền đã bỏ ở mọi ngữ cảnh, khi trộn sẽ bỏ qua")
+    if any(e.kind in ("ENV", "SFX") for e in sc.events):
+        warns.append("Kịch bản còn [ENV:…]/[SFX:…] — âm nền và SFX đã bỏ ở mọi ngữ cảnh, khi trộn sẽ bỏ qua")
     return errs, warns

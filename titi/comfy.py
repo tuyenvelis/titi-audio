@@ -1,6 +1,6 @@
 """ComfyUI chạy trên máy: gửi workflow API-format, chờ, tải đầu ra; nhả VRAM.
 
-Dùng cho thumbnail (titi/thumb.py: Z-Image Q5, dự phòng RealVisXL) và sinh âm (titi sfx gen: Stable Audio Open).
+Dùng cho thumbnail mẫu B minh họa (gói A/B số 2: Z-Image Q5, dự phòng RealVisXL). Sinh âm (SFX) đã bỏ — legacy/sfx/.
 Workflow là file JSON "API format" có chỗ thay: chuỗi %PROMPT% %NEG% trong văn bản và "%SEED%" "%W%" "%H%" "%GW%" "%GH%"
 "%CFG%" (cả ngoặc kép → số).
 """

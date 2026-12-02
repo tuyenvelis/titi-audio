@@ -305,9 +305,9 @@ class ReviewSplitAndScope(unittest.TestCase):
 
 
 class PlaceBeats(unittest.TestCase):
-    def test_beat_before_scene_sfx(self):
-        """[SFX] đầu cảnh phải đứng SAU [BEAT] — nếu không [AD_BREAK] (đặt trước [BEAT]) chen giữa tiếng động và câu kể nó."""
-        lines = ["[DẪN] Cũ ⟦40⟧", "[NGẮT:1]", "[SCENE:office_meeting]", "[NL:CAO]", "[SFX:door_open]", "[DẪN] Cửa bị đẩy ra ⟦44⟧"]
+    def test_beat_before_scene_tags(self):
+        """Tag đầu cảnh ([NGẮT]/[SCENE]/[NL]) đứng SAU [BEAT] — [AD_BREAK] (đặt trước [BEAT]) không chen vào đầu cảnh."""
+        lines = ["[DẪN] Cũ ⟦40⟧", "[NGẮT:1]", "[SCENE:office_meeting]", "[NL:CAO]", "[DẪN] Cửa bị đẩy ra ⟦44⟧"]
         out = TR.place_beats(lines, [{"id": 1, "from": 1}, {"id": 2, "from": 44}], 40, 44)
         self.assertEqual(out[1], "[BEAT:2]")
 

@@ -62,5 +62,5 @@ Xem docs/THUMB.md: mẫu A (giấy + câu móc + linh vật), dàn chữ Pillow,
 
 ## ComfyUI
 `start_comfy.bat` bật ComfyUI (mặc định `D:\ComfyUI\ComfyUI_windows_portable`, đổi bằng biến `COMFY_DIR`). Chỉ dùng cho
-`titi sfx gen` (Stable Audio Open). Workflow API-format dùng chỗ thay `%PROMPT%` `%NEG%` `"%SEED%"` `"%W%"` `"%H%"` `"%GW%"` `"%GH%"`
+thumbnail mẫu B (gói A/B số 2, Z-Image). Workflow API-format dùng chỗ thay `%PROMPT%` `%NEG%` `"%SEED%"` `"%W%"` `"%H%"` `"%GW%"` `"%GH%"`
 `"%CFG%"`. Model và giấy phép: docs/LICENSES.md.

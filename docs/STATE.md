@@ -18,7 +18,7 @@ Commit này là ảnh chụp "WIP: trạng thái trước khi review" — có ph
 | 6 | `titi seo` → seo.plan (đóng băng chữ) | hooks.json, seo_draft | `upload/plan.json` (tiêu đề `{Câu Móc} \| Ti Ti Audio Số N` — đã bỏ tiền tố `[Truyện Audio Full]`, từ khóa, mô tả, nhãn, hashtag) | thực thể lạ trong tiêu đề → loại phương án |
 | 7 | **DUYỆT 1** `titi approve <id> 1` | | state | chỉ terminal, gõ lại số truyện; bài tập: máy tự duyệt (cổng vẫn chặn) |
 | 8 | `titi voice` | script.txt, `config/voices.yaml` (giọng narrator clone duy nhất) | `voice/`, CER Whisper | câu CER cao → đọc lại 3 vòng, còn lại cảnh báo |
-| 9 | `titi audio` | voice, `assets/sfx` | `timeline.json`, `audio/mix.wav`, `mix.json` | −14 LUFS, đỉnh ≤ −1,5 dBTP; chỉ giọng + SFX (không âm nền) |
+| 9 | `titi audio` | voice | `timeline.json`, `audio/mix.wav`, `mix.json` | −14 LUFS, đỉnh ≤ −1,5 dBTP; chỉ giọng (không âm nền, không SFX) |
 | 10 | seo.pack | timeline | `upload/metadata.*`, `captions.srt`, chương | — |
 | 11 | `titi visual` (titi/art) | timeline, plan.label | `final.mp4` | 0 VRAM, render song song |
 | 12 | `titi shorts` | script `[SHORT_*]` | `shorts/*.mp4` | — |
@@ -30,16 +30,16 @@ Commit này là ảnh chụp "WIP: trạng thái trước khi review" — có ph
 
 ## 2. Lệnh titi (`titi --help`)
 new · scout · go · discover · ingest · remake · lint · kinship · approve (plan|1|2) · voice · audio · visual · shorts ·
-seo · hook · thumb · qa · run · status · tts-calibrate · voices (list|preview|clone|test) · sfx (status|import|fetch|gen|review|…) ·
+seo · hook · thumb · qa · run · status · tts-calibrate · voices (list|preview|clone|test) ·
 doctor · iq (keywords|rivals|track|audit|daily) · style (bench|genres|pick) · art (gallery|preview).
-Công cụ rời: `python -m titi.brand.mascot` (đo benchmark/thumbnail: legacy/style/), `tools/sfx_listen.py`, `tools/yt/`.
+Công cụ rời: `python -m titi.brand.mascot` (đo benchmark/thumbnail: legacy/style/), `tools/yt/`. (SFX: legacy/sfx/.)
 
 ## 3. Cấu hình quan trọng
 - `config/pipeline.yaml` (+ `pipeline.local.yaml` theo máy, không commit): `llm` (claude_code, model, timeout_s, retries, fallback,
   quota_wait…), `rules` (ngưỡng luật), `mix` (env_level nho/vua/ro, ducking, kẹp đỉnh), `visual`, `shorts`.
 - `config/adapt.yaml` (model theo vai: write=opus, check=haiku, judge=sonnet…), `config/names.yaml`, `config/vn_context.yaml`.
 - `config/thumb.yaml` (mẫu thumbnail, hooks.source_strip, kiểm), `config/channel.yaml` (tiền tố/nhãn tiêu đề, hashtag).
-- `config/voices.yaml` (mode single, narrator → `assets/voices/private/narrator_ref.wav`), `config/sfx_manifest.yaml`, `sfx_whitelist.yaml`.
+- `config/voices.yaml` (mode single, narrator → `assets/voices/private/narrator_ref.wav`).
 - `config/style.yaml` + `config/genres/*.md` (gói thể loại), `data/style/benchmark.json`, `data/style/thumb_bench.json`.
 
 ## 4. Lệnh đã giao mà CHƯA làm hoặc làm dở
@@ -52,13 +52,10 @@ Công cụ rời: `python -m titi.brand.mascot` (đo benchmark/thumbnail: legacy
   theo benchmark; bộ ≥ 5 nguồn + chấm cặp). Ngưỡng benchmark đã có trong `data/style/benchmark.json` nhưng lint chưa đọc.
 - Kiểm "ai đang nói" (whospeaks) đã cất ở `legacy/titi_adapt/`; luồng dùng bước kiểm gộp (`không_rõ_ai_nói`).
 - Phần mở đầu truyện bài tập bằng giọng clone + mức trộn đã chọn (mục H25 cuối): chưa làm.
-- 5 mã SFX thiếu file từ trước (cần FREESOUND_API_KEY, chủ kênh tự thêm vào .env); `countryside` mới 1/2 biến thể ENV.
 
 ## 5. Lỗi / rủi ro đã biết
 - `titi thumb --help` còn mô tả phương án C (đã bỏ trong code).
 - `titi proof` đã cất sang `legacy/proof.py` (audit mục 19): QA không còn tự đóng gói/commit bằng chứng.
-- Thư viện SFX/ENV sinh bằng Stable Audio Open (~100 file) được máy tự nhập — file nghe nhanh cả thư viện đã gửi chủ kênh
-  (`tools/sfx_listen.py` → `.cache/sfx_listen/`, chờ danh sách loại); `party_wedding_01.wav`
   (gói edit-bds) trượt kiểm "vọt" nhưng vẫn dùng.
 - Câu móc dịch tiêu đề gốc bị giới hạn ~56 ký tự (100 − tiền tố − nhãn) → bản dịch mất sắc thái "白月光" (người thầm thương).
 - Chuyển thể: G1 của truyện bài tập không đạt khi chạy đầy đủ (14 lỗi chặn, đã sửa theo câu ở chế độ nhanh; 1 lỗi S2 còn lại dòng 998

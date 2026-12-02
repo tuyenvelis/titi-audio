@@ -459,7 +459,7 @@ def _rounds(cfg: Config, todo: list[dict], d: Path) -> None:
 def _gpu_rounds(cfg: Config, todo: list[dict], d: Path) -> None:
     """Chạy `_rounds` trong TIẾN TRÌNH CON (tts.subprocess, mặc định bật với VieNeu): torch/VieNeu/Whisper chỉ sống
     trong tiến trình con, nên khi bước giọng xong tiến trình chính giữ 0 MiB VRAM (ComfyUI/visual dùng được trọn 6 GB).
-    Đo trên RTX 2060: xem docs/SFX.md §Giọng."""
+    Đo trên RTX 2060: xem legacy/sfx/SFX.md §Giọng (bản chụp tài liệu cũ)."""
     T = cfg.pipeline["tts"]
     if not todo:
         return

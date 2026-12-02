@@ -1,4 +1,4 @@
-"""Âm thanh theo góp ý chủ kênh 11/2026: không âm nền, SFX chỉ danh sách cho phép, tốc độ ×1,1, từ điển phát âm,
+"""Âm thanh theo góp ý chủ kênh 11–12/2026: CHỈ GIỌNG (không âm nền, không SFX), tốc độ ×1,1, từ điển phát âm,
 không đổi cao độ, master không nén động."""
 import copy
 import shutil
@@ -10,7 +10,6 @@ import numpy as np
 
 from titi import audio as A
 from titi import config as C
-from titi import sfxlib
 from titi.script import parse
 from titi.textnorm import apply_lexicon, normalize_for_tts, spell_abbreviations
 from titi.tts import DummyEngine, Voice, VoiceMap
@@ -42,27 +41,12 @@ class Lexicon(unittest.TestCase):
         self.assertEqual(spell_abbreviations("ĐỨNG LẠI NGAY CHO TÔI"), "ĐỨNG LẠI NGAY CHO TÔI")  # câu hét
 
 
-class Whitelist(unittest.TestCase):
-    def test_lists(self):
-        cfg = C.load()
-        wl, ban = sfxlib.whitelist(cfg), sfxlib.banned(cfg)
-        for c in ("door_open", "door_close", "door_knock", "table_knock", "rain_window", "thunder", "car_arrive",
-                  "phone_vibrate", "phone_ring"):
-            self.assertIn(c, wl)
-        for c in ("reveal_boom", "sting", "whoosh_soft", "heartbeat", "crowd_murmur"):
-            self.assertNotIn(c, wl)
-            self.assertIn(c, ban)
-        self.assertFalse(set(wl) & set(ban))
-        for c in wl:                                     # mọi mã cho phép có trong manifest, là FX
-            self.assertEqual(cfg.sfx["codes"][c]["kind"], "fx", c)
-
-
 def preset_cfg():
     base = C.load()
     v = copy.deepcopy(base.voices)
     v["narrator"] = {"voice": "preset:Ngọc Huyền"}
     return C.Config(channel=base.channel, pipeline=base.pipeline, voices=v, scenes=base.scenes,
-                    sfx=base.sfx, lexicon=base.lexicon, banned=base.banned)
+                    lexicon=base.lexicon, banned=base.banned)
 
 
 class Voices(unittest.TestCase):
@@ -90,8 +74,8 @@ class Voices(unittest.TestCase):
 
 
 class MixRules(unittest.TestCase):
-    """timeline + mix thật (ffmpeg) trên giọng giả: ENV bị bỏ, SFX ngoài danh sách bị bỏ không chừa nghỉ, SFX nhỏ hơn
-    giọng ≥ 9 dB, master −14 LUFS / ≤ −1,5 dBTP."""
+    """timeline + mix thật (ffmpeg) trên giọng giả: [ENV]/[SFX] cũ bị bỏ không chừa nghỉ, chỉ giọng, master −14 LUFS /
+    ≤ −1,5 dBTP."""
 
     def setUp(self):
         if not shutil.which("ffmpeg"):
@@ -99,26 +83,17 @@ class MixRules(unittest.TestCase):
         self.tmp = Path(tempfile.mkdtemp())
         base = C.load()
         pipe = copy.deepcopy(base.pipeline)
-        pipe["paths"].update({"stories": str(self.tmp / "stories"), "registry": str(self.tmp / "r.json"),
-                              "sfx": str(self.tmp / "sfx")})
+        pipe["paths"].update({"stories": str(self.tmp / "stories"), "registry": str(self.tmp / "r.json")})
         self.cfg = C.Config(**{**base.__dict__, "pipeline": pipe})
 
     def tearDown(self):
         shutil.rmtree(self.tmp, ignore_errors=True)
-
-    def _sfx(self, code: str, x: np.ndarray) -> None:
-        d = sfxlib.code_dir(self.cfg, code)
-        d.mkdir(parents=True, exist_ok=True)
-        A.save_wav(d / f"{code}_01.wav", x.astype(np.float32))
 
     def test_mix(self):
         from titi.mix import render
         from titi.project import Story
         from titi.util import write_json, write_text
         sr = A.SR
-        t = np.arange(int(0.6 * sr)) / sr
-        self._sfx("door_open", 0.5 * np.sin(2 * np.pi * 900 * t) * np.exp(-4 * t) + 0.4 * np.sin(2 * np.pi * 40 * t))
-        self._sfx("reveal_boom", 0.9 * np.sin(2 * np.pi * 45 * t))
 
         st = Story.create(self.cfg, "thử âm")
         script = ("[PART:1]\n[BEAT:1]\n[SCENE:cafe]\n[ENV:cafe]\n[DẪN] Một hai ba bốn năm sáu.\n[SFX:door_open]\n"
@@ -142,25 +117,15 @@ class MixRules(unittest.TestCase):
 
         info = render(self.cfg, Story(self.cfg, str(st.dir)))
         self.assertNotIn("beds", info)                     # không âm nền ở mọi ngữ cảnh
-        self.assertEqual([s["code"] for s in info["sfx"]], ["door_open"])
-        self.assertIn("reveal_boom", [d["code"] for d in info["sfx_dropped"]])
+        self.assertNotIn("sfx", info)                      # không SFX
         tl = __import__("json").loads(st.p("timeline.json").read_text("utf-8"))
         L = tl["lines"]
         G = self.cfg.pipeline["timeline"]["gaps"]
-        self.assertAlmostEqual(L[2]["start"] - L[1]["end"], G["line"], places=2)   # boom bị bỏ → không chừa 0,7 s
-        self.assertAlmostEqual(L[1]["start"] - L[0]["end"], G["line"] + G["sfx"], places=2)
+        self.assertAlmostEqual(L[1]["start"] - L[0]["end"], G["line"], places=2)   # [SFX] cũ bị bỏ → không chừa nghỉ
+        self.assertAlmostEqual(L[2]["start"] - L[1]["end"], G["line"], places=2)
         self.assertLessEqual(abs(info["master"]["lufs"] - self.cfg.pipeline["mix"]["master_lufs"]), 1.0)
         self.assertLessEqual(info["master"]["true_peak"], self.cfg.pipeline["mix"]["master_tp"] + 0.3)
         m = A.load(st.p("audio", "mix.wav"), sr, 1)
-        s0 = int(info["sfx"][0]["at"] * sr)
-        from titi.mix import loudest_rms
-        sfx_seg = m[s0 : s0 + int(0.6 * sr)]
-        self.assertLess(s0 + int(0.6 * sr), int(L[1]["start"] * sr))        # SFX nằm trọn trong khoảng nghỉ
-        v0, v1 = int(L[0]["start"] * sr), int(L[0]["end"] * sr)
-        # SFX đúng mức đích (giọng −20 + sfx_rel_db −12 + độ lợi master; +3 dB do ffmpeg gộp stereo → mono khi đọc)
-        want = -20 + self.cfg.pipeline.get("mix", {}).get("sfx_rel_db", -12) + info["master"]["gain_db"] + 3
-        self.assertAlmostEqual(A.db(loudest_rms(sfx_seg)), want, delta=1.0)
-        self.assertLessEqual(A.db(loudest_rms(sfx_seg)), A.db(loudest_rms(m[v0:v1])) - 9)
         # không còn nền: khoảng nghỉ giữa câu im hẳn (cũ: nền cafe −22 dB)
         gap = m[int((L[1]["end"] + 0.05) * sr) : int((L[2]["start"] - 0.05) * sr)]
         self.assertLess(A.db(float(np.sqrt(np.mean(gap ** 2)) + 1e-12)), -70)

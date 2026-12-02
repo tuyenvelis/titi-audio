@@ -23,7 +23,7 @@ from .common import SPEECH, Ctx, acfg, bench_thresholds, ent_keys, han_count, qu
 from .linefix import LineFixError, apply_fixes
 
 MARK = re.compile(r"\s*⟦([0-9,\-–\s]+)⟧\s*$")
-LINT_RULES = {"cú_pháp", "mã_cảnh", "mã_env", "mã_sfx", "nhân_vật", "cảm_xúc", "sfx_nghĩa", "gia_phả", "xưng_hô", "danh_xưng",
+LINT_RULES = {"cú_pháp", "mã_cảnh", "mã_env", "mã_sfx", "nhân_vật", "cảm_xúc", "gia_phả", "xưng_hô", "danh_xưng",
               "gọi_tên_lẻ"}
 CHECK_TYPES = {"thiếu_ý", "sai_ý", "thêm_ý", "sai_người_nói", "không_rõ_ai_nói", "lệch_bảng", "sai_giới", "lệch_mức_độ", "hán_việt_khó"}
 
@@ -107,7 +107,7 @@ def marks_of(line: str) -> list[int]:
 def place_beats(lines: list[str], scenes: list[dict], a: int, b: int) -> list[str]:
     """[BEAT] là CẤU TRÚC, code đặt (model không đánh số được khi một lượt bắt đầu giữa cảnh → trùng số / nhịp rỗng): bỏ mọi
     [BEAT:*] model viết, chèn [BEAT:id] trước câu đầu tiên (theo ⟦n⟧) của mỗi cảnh nguồn BẮT ĐẦU trong lượt [a, b]; lùi qua các
-    dòng tag [SCENE]/[NL]/[SFX]/[NGẮT] ngay trước câu đó để [BEAT] (và [AD_BREAK] đặt trước nó) đứng đầu cảnh."""
+    dòng tag [SCENE]/[NL]/[NGẮT] ngay trước câu đó để [BEAT] (và [AD_BREAK] đặt trước nó) đứng đầu cảnh."""
     out = [l for l in lines if not l.startswith("[BEAT:")]
     pos = []
     for sc in scenes:
@@ -116,7 +116,7 @@ def place_beats(lines: list[str], scenes: list[dict], a: int, b: int) -> list[st
         i = next((k for k, l in enumerate(out) if marks_of(l) and max(marks_of(l)) >= int(sc["from"])), None)
         if i is None:
             continue
-        while i > 0 and out[i - 1].startswith(("[SCENE:", "[NL:", "[SFX:", "[NGẮT:")):   # tag đầu cảnh (cả tiếng động) đi sau [BEAT]
+        while i > 0 and out[i - 1].startswith(("[SCENE:", "[NL:", "[NGẮT:")):   # tag đầu cảnh đi sau [BEAT]
             i -= 1
         pos.append((i, int(sc["id"])))
     for i, sid in sorted(set(pos), reverse=True):
@@ -427,11 +427,10 @@ def write_pass(ctx: Ctx, loc: dict, sents: list[dict], p: dict, keys: dict, prev
     tail = (prev_text or "")[-int(T.get("tail_chars", 400)):]
     scenes = ", ".join(f"{sid} ({'bắt đầu — viết [BEAT:%d]' % sid if sid in p['starts'] else 'tiếp cảnh trước, KHÔNG viết [BEAT]'})"
                        for sid in p["scenes"])
-    from ..lint import sfx_allowed
     head = "(đầu truyện)" if p["lines"][0] == 1 else "(đầu tập mới — các cảnh trước đã kể ở tập trước)"
     prompt = tpl("adapt_translate", LOC=loc_for_pass(loc, sents, p), TAIL=tail or head, SCENES=scenes,
                  SOURCE=source_rows(sents, p["lines"][0], p["lines"][1], keys), EMOTIONS=", ".join(ctx.cfg.emotions),
-                 SFX=", ".join(sorted(sfx_allowed(ctx.cfg))), STYLE=style_notes(), GENRE=genre_text(loc))
+                 STYLE=style_notes(), GENRE=genre_text(loc))
     return ctx.llm(prompt, role="write", step=f"write p{p['id']}")
 
 

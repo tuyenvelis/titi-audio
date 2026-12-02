@@ -35,7 +35,7 @@ def cfg_with(voices: dict, tmp: Path | None = None):
     if tmp is not None:
         pipe["paths"]["voices"] = str(tmp)
     return C.Config(channel=base.channel, pipeline=pipe, voices=voices, scenes=base.scenes,
-                    sfx=base.sfx, lexicon=base.lexicon, banned=base.banned)
+                    lexicon=base.lexicon, banned=base.banned)
 
 
 def events():

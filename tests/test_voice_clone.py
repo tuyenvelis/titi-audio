@@ -29,7 +29,7 @@ def cfg_with(tmp: Path, voices: dict | None = None, engine: str | None = None):
         pipe["tts"]["engine"] = engine
     v = copy.deepcopy(voices if voices is not None else base.voices)
     return C.Config(channel=base.channel, pipeline=pipe, voices=v, scenes=base.scenes,
-                    sfx=base.sfx, lexicon=base.lexicon, banned=base.banned)
+                    lexicon=base.lexicon, banned=base.banned)
 
 
 def speechy(sr: int, seed: int = 0) -> np.ndarray:
