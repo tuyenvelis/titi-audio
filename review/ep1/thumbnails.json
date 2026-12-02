@@ -1,0 +1,136 @@
+[
+  {
+    "file": "thumbnail.png",
+    "variant": "A",
+    "kind": "linh vật",
+    "hook": "KIẾP TRƯỚC TÔI GÁNH TỘI NGỒI TÙ THAY NGƯỜI MÌNH THẦM THƯƠNG",
+    "model": "mascot:soc",
+    "mascot_reason": "Người xem sẽ choáng và xót khi đọc chuyện nhân vật chính chịu tù thay cho người mình thầm thương.",
+    "layout": {
+      "text_box": [
+        44,
+        159,
+        633,
+        573
+      ],
+      "rows": [
+        [
+          174,
+          159,
+          502,
+          261
+        ],
+        [
+          154,
+          262,
+          523,
+          364
+        ],
+        [
+          52,
+          365,
+          625,
+          467
+        ],
+        [
+          63,
+          468,
+          614,
+          570
+        ]
+      ],
+      "image_x": 677,
+      "size": 76,
+      "lines": [
+        "KIẾP TRƯỚC",
+        "TÔI GÁNH TỘI",
+        "NGỒI TÙ THAY NGƯỜI",
+        "MÌNH THẦM THƯƠNG"
+      ],
+      "imbalance": 0.428,
+      "highlights": [
+        "GÁNH TỘI",
+        "NGỒI TÙ"
+      ],
+      "accent": "red",
+      "badge": "FULL",
+      "pill": "Ti Ti Audio · Số 0",
+      "episode_badge": "TẬP 1",
+      "badge_bottom": 141,
+      "text_top": 159
+    },
+    "check": {
+      "warnings": [],
+      "errors": [],
+      "read": {
+        "320x180": {
+          "text": "KIẾP TRƯỚC\nTÔI GÁNH TỘI\nNGỒI TÙ THAY NGƯỜI\nMÌNH THẦM THƯƠNG",
+          "ratio": 1.0
+        },
+        "168x94": {
+          "text": "KIẾP TRƯỚC\nTÔI GÁNH TỘI\nNGỒI TÙ THAY NGƯỜI\nMÌNH THẦM THƯƠNG",
+          "ratio": 1.0
+        }
+      },
+      "tests": {
+        "font_glyph": {
+          "ok": true
+        },
+        "chu_khong_de_hinh": {
+          "ok": true
+        },
+        "full_va_nhan": {
+          "ok": true,
+          "badge": "FULL",
+          "pill": "Ti Ti Audio · Số 0"
+        },
+        "to_mau_cum_tron_nghia": {
+          "ok": true,
+          "highlights": [
+            "GÁNH TỘI",
+            "NGỒI TÙ"
+          ]
+        },
+        "khong_dong_mot_chu": {
+          "ok": true,
+          "lines": [
+            "KIẾP TRƯỚC",
+            "TÔI GÁNH TỘI",
+            "NGỒI TÙ THAY NGƯỜI",
+            "MÌNH THẦM THƯƠNG"
+          ]
+        },
+        "doc_320x180": {
+          "ok": true,
+          "ratio": 1.0,
+          "text": "KIẾP TRƯỚC\nTÔI GÁNH TỘI\nNGỒI TÙ THAY NGƯỜI\nMÌNH THẦM THƯƠNG"
+        },
+        "doc_168x94": {
+          "ok": true,
+          "ratio": 1.0,
+          "text": "KIẾP TRƯỚC\nTÔI GÁNH TỘI\nNGỒI TÙ THAY NGƯỜI\nMÌNH THẦM THƯƠNG"
+        },
+        "chi_doc_chu_do": {
+          "ok": true,
+          "why": "«GÁNH TỘI NGỒI TÙ» vẫn giữ đúng phần nghĩa cốt lõi là chịu tội và đi tù, không bị đảo nghĩa, chỉ thiếu bối cảnh 'kiếp trước', 'thay người mình thương', nên người đọc có thể hiểu là bị oan chứ không bị hiểu sai."
+        }
+      },
+      "pass": true,
+      "parts_used": [
+        "Kiếp Trước Tôi Gánh Tội Ngồi Tù Thay Người Mình Thầm Thương"
+      ],
+      "parts_dropped": [
+        {
+          "text": "Sống Lại Kiếp Này Tôi Chỉ Sống Cho Chính Mình",
+          "priority": 3,
+          "why": "không vừa khối chữ ở cỡ sàn"
+        },
+        {
+          "text": "Vậy Mà Cô Ấy Lại Đi Lấy Cậu Ấm Nhà Giàu",
+          "priority": 2,
+          "why": "không vừa khối chữ ở cỡ sàn"
+        }
+      ]
+    }
+  }
+]

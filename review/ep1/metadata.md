@@ -1,9 +1,9 @@
-# Kiếp Trước Tù Thay, Ý Trung Nhân Gả Cậu Ấm; Trọng Sinh Sống Cho Mình | Ti Ti Audio · Bài tập · Tập 1
+# Kiếp Trước Tôi Gánh Tội Ngồi Tù Thay Người Mình Thầm Thương | Ti Ti Audio Số 0 · Tập 1
 
-Độ dài: 29:49 · Nhãn: Ti Ti Audio · Bài tập · Tập 1
+Độ dài: 29:49 · Nhãn: Ti Ti Audio Số 0 · Tập 1 · **BÀI TẬP** (số giả Số 0, không đăng)
 
 ## Tiêu đề (câu móc — đóng băng ở upload/plan.json)
-Kiếp Trước Tù Thay, Ý Trung Nhân Gả Cậu Ấm; Trọng Sinh Sống Cho Mình | Ti Ti Audio · Bài tập · Tập 1
+Kiếp Trước Tôi Gánh Tội Ngồi Tù Thay Người Mình Thầm Thương | Ti Ti Audio Số 0 · Tập 1
 
 ## SEO (titi iq: từ khóa, tag, mô tả, giờ đăng)
 
@@ -17,7 +17,7 @@ Kiếp Trước Tù Thay, Ý Trung Nhân Gả Cậu Ấm; Trọng Sinh Sống Ch
 
 ## Mô tả
 ```
-Đêm tiệc kỷ niệm, Tú sống lại và đòi chiếc vòng vàng chị Giang đang đeo, trước khi bị đẩy ra gánh tội.
+Đêm tiệc kỷ niệm, Tú sống lại và đòi chiếc vòng vàng mình cho sếp mượn đeo dự tiệc, trước khi bị đẩy ra gánh tội.
 
 Đêm tiệc kỷ niệm công ty, Võ Đức Tú bỗng nhận ra mình đã sống lại, trở về đúng thời điểm trước khi bị đẩy vào vụ vu oan. Anh đòi lại chiếc vòng vàng đã cho nữ sếp Vũ Phương Giang mượn đeo dự tiệc, rồi dùng email, nhật ký hệ thống và chứng từ để lần ngược từng bước của những kẻ muốn anh gánh tội.
 
@@ -43,7 +43,7 @@ truyện trọng sinh báo thù công sở, truyen trong sinh bao thu cong so, t
 #TiTiAudio #TruyenAudio #TruyenBaoThu #TrongSinh #BaoThu
 
 ## Chữ thumbnail
-- KIẾP TRƯỚC TÙ THAY, Ý TRUNG NHÂN GẢ CẬU ẤM; TRỌNG SINH SỐNG CHO MÌNH
+- KIẾP TRƯỚC TÔI GÁNH TỘI NGỒI TÙ THAY NGƯỜI MÌNH THẦM THƯƠNG, VẬY MÀ CÔ ẤY LẠI ĐI LẤY CẬU ẤM NHÀ GIÀU, SỐNG LẠI KIẾP NÀY TÔI CHỈ SỐNG CHO CHÍNH MÌNH
 
 ## Mốc quảng cáo giữa video (dán vào YouTube Studio)
 - 6:58

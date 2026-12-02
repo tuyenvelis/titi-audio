@@ -247,3 +247,43 @@ Thời gian thực tế trên đồng hồ: 08:49:31 → 09:24:20 (34:49). Sau �
 - **Còn lại:**
   - SEO tập 2 báo tiêu đề không khớp kịch bản tập 2. Đây là hệ quả tất yếu của tiêu đề chung, vì chuyện kiếp trước chỉ có ở tập 1. Hiện chỉ ghi cảnh báo.
   - Thumbnail chưa có nhãn tập (nhãn viên thuốc vẫn là "Ti Ti Audio · Bài tập"). Phép thử đọc ở cỡ 168×94 chỉ đúng 73% (tập 1) và 53% (tập 2).
+
+## Bổ sung 2 (02/12/2026, 10:58–11:09): câu móc = vế + code ghép, nhãn "Số 0 · Tập k", huy hiệu TẬP k
+
+Câu móc tách thành các vế, model không còn nén chữ. Commit 3f91351.
+
+**Các vế** (model dịch một lượt; theo thứ tự đọc):
+
+| Vế | Ưu tiên | Độ dài | Chữ |
+|---|---|---|---|
+| 1 | 1 | 59 ký tự | Kiếp Trước Tôi Gánh Tội Ngồi Tù Thay Người Mình Thầm Thương |
+| 2 | 2 | 39 ký tự | Vậy Mà Cô Ấy Lại Đi Lấy Cậu Ấm Nhà Giàu |
+| 3 | 3 | 45 ký tự | Sống Lại Kiếp Này Tôi Chỉ Sống Cho Chính Mình |
+
+Vế 3 có "sống lại". Đây là một từ khóa trong gói thể loại Trọng sinh (`title_words`), nên model không thêm vế mở đầu.
+
+**Ghép bằng code:**
+- Phần câu móc còn 73 ký tự trống, sau khi trừ nhãn "| Ti Ti Audio Số 0 · Tập k".
+- Vế 1 + vế 2 = 100 ký tự; vế 1 + vế 3 = 106 ký tự. Cả hai đều vượt chỗ trống, nên chỉ còn vế 1.
+- Tổ hợp 1 (chỉ vế 1) qua cả phép kiểm "đọc là hiểu" lẫn "giữ ý gốc" ngay lần đầu.
+
+**Tiêu đề:**
+- Tập 1: "Kiếp Trước Tôi Gánh Tội Ngồi Tù Thay Người Mình Thầm Thương | Ti Ti Audio Số 0 · Tập 1" (86 ký tự).
+- Tập 2: cùng câu móc, kết thúc bằng "| Ti Ti Audio Số 0 · Tập 2".
+
+**Thumbnail:**
+- Khởi đầu với cả 3 vế. Lần lượt bỏ vế 3 rồi vế 2, vì không vừa khối chữ ở cỡ sàn 72 px.
+- Chữ cuối cùng: "KIẾP TRƯỚC TÔI GÁNH TỘI NGỒI TÙ THAY NGƯỜI MÌNH THẦM THƯƠNG", cỡ 76 px, 4 dòng.
+- Có huy hiệu "FULL" + "TẬP 1" / "TẬP 2", và nhãn "Ti Ti Audio · Số 0".
+- Phép thử đọc ở 168×94:
+  - Tập 1 đọc đúng 100%.
+  - Tập 2 đọc đúng 92%, đồng thời trượt phép thử "chỉ đọc chữ đỏ". Chỉ còn một vế nên không bỏ thêm được; đã ghi cảnh báo.
+
+**Thời gian:** câu móc 0:21, SEO hai tập 1:02, ra lại video tập 1 là 4:39, tập 2 là 5:16. Tổng 11:19.
+
+**Cần chủ kênh quyết:**
+- Tiêu đề và thumbnail chỉ còn vế 1. Mất cả cú lật ("cô ấy lại lấy cậu ấm") lẫn từ khóa thể loại ("sống lại").
+- Lý do: vế ưu tiên 1 dài 59 ký tự, các vế còn lại không ghép thêm được.
+- Hướng đề xuất (chưa làm): code bắt
+  - vế mang từ khóa thể loại phải ngắn và có ưu tiên ≤ 2;
+  - mỗi vế ≤ khoảng 35 ký tự, để tiêu đề chứa được ít nhất 2 vế.

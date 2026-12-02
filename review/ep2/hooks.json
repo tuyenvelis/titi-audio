@@ -2,77 +2,73 @@
   "source_title": "前世替白月光背锅坐牢，她却嫁给了豪门公子，重生这一世只为自己而活！",
   "source_owner": "",
   "clean": "前世替白月光背锅坐牢，她却嫁给了豪门公子，重生这一世只为自己而活！",
-  "translation": "Đi Tù Thay Người Thương, Nàng Lấy Cậu Ấm Hào Môn, Trọng Sinh Vì Mình",
-  "literal": "Kiếp trước gánh tội thay người mình thầm thương mà ngồi tù / nhưng cô ấy lại lấy cậu ấm hào môn / sống lại kiếp này chỉ để sống vì bản thân mình!",
+  "literal": "Kiếp trước gánh tội ngồi tù thay người mình thầm thương, cô ấy lại lấy cậu công tử nhà hào môn, trọng sinh kiếp này chỉ sống vì bản thân!",
   "check": {
     "ok": true,
     "tests": {
       "doc_la_hieu": true,
-      "giu_y_goc": true,
-      "co_trong_sinh": true
+      "giu_y_goc": true
     },
     "problems": [],
-    "retell": "Kiếp trước, một người ngồi tù thay cho người mình thương (có vẻ vậy), vậy mà người ấy lại đi lấy cậu ấm nhà giàu; sống lại, người đó quyết sống cho bản thân.",
+    "retell": "Một người kể rằng ở kiếp trước mình đã nhận tội thay cho người mình thầm thương và phải ngồi tù.",
     "raw": {
-      "retell": "Kiếp trước, một người ngồi tù thay cho người mình thương (có vẻ vậy), vậy mà người ấy lại đi lấy cậu ấm nhà giàu; sống lại, người đó quyết sống cho bản thân.",
+      "retell": "Một người kể rằng ở kiếp trước mình đã nhận tội thay cho người mình thầm thương và phải ngồi tù.",
       "understood": true,
       "retell_correct": true,
       "keeps_source": true,
       "drift": [],
-      "confusing": [
-        "\"Tù Thay\": thiếu động từ \"ngồi\" và không nói rõ thay cho ai, người lạ phải tự suy ra là thay Ý Trung Nhân",
-        "\"Gả\" đứng ngay sau \"Ý Trung Nhân\" nên chủ ngữ hơi lửng, nhưng vẫn đoán được"
-      ],
-      "fix_hint": "Về cơ bản ổn, giữ đúng ý gốc. Nếu muốn rõ hơn thì đổi \"Tù Thay\" thành \"Ngồi Tù Thay\" để người lạ hiểu ngay là đi tù thay cho Ý Trung Nhân."
-    },
-    "before_fix": {
-      "ok": false,
-      "tests": {
-        "doc_la_hieu": false,
-        "giu_y_goc": false,
-        "co_trong_sinh": true
-      },
-      "problems": [
-        "người lạ hiểu sai/không hiểu (kể: «Một cô gái đi tù thay cho người mình thầm thương, nhưng người đó lại cưới cậu ấm hào môn; sau khi trọng sinh, cô sống cho riêng mình.»; khựng ở: 'Nàng' xuất hiện hai lần không rõ là ai: người đi tù hay người thương được gánh tội thay, 'Đi Tù Thay Người Thương, Nàng Lấy Cậu Ấm Hào Môn': không rõ ai lấy cậu ấm, và không rõ đây là chuyện kiếp trước, 'Trọng Sinh Vì Mình': người lạ không hiểu là 'sống lại để sống cho mình' hay 'sống lại vì chính mình', Giới tính: tiêu đề gốc dùng 她 (cô ấy) nhưng người gánh tội trong truyện là nam (Tú) và người được gánh tội là nữ (Giang); câu móc dùng 'Nàng' không làm rõ ai là ai, người đọc dễ hiểu sai giới tính người đi tù)",
-        "lệch ý tiêu đề gốc: 前世 (kiếp trước) → bỏ hẳn, câu móc không có mốc 'kiếp trước', chỉ còn 'Trọng Sinh' ở cuối nên thứ tự thời gian bị đảo, dễ tưởng việc đi tù và cưới hỏi xảy ra ở kiếp này; 她却嫁给了豪门公子 (nàng ấy lại gả cho cậu ấm hào môn) → 'Nàng Lấy Cậu Ấm Hào Môn': mất chữ '却' (người được thương lại đi cưới người khác) và chủ ngữ bị lẫn: 'Nàng' đứng ngay sau vế 'Đi Tù Thay Người Thương' nên đọc thành chính người đi tù là người lấy chồng; 白月光 (người mình thầm thương) → 'Người Thương': nghĩa gần nhưng nhạt, không rõ là người trong lòng mà không thành đôi, và 'người thương' dễ hiểu thành người yêu đang có; 背锅 (gánh tội thay) → 'Đi Tù Thay': giữ được ý nhưng mất sắc thái bị đổ tội oan; 只为自己而活 (chỉ sống cho chính mình) → 'Trọng Sinh Vì Mình': nghĩa mơ hồ, 'vì mình' đọc như 'vì bản thân mình trọng sinh' chứ không phải 'sống cho mình', và mất chữ 'chỉ'",
-        "gợi ý: Giữ đủ các vế gốc: thêm mốc 'Kiếp Trước' ở đầu, đặt rõ chủ ngữ cho từng vế, và sửa vế cuối thành 'sống lại chỉ để sống cho mình'. Cụ thể: (1) thêm 'Kiếp Trước' trước 'Đi Tù Thay'; (2) dịch 白月光 là 'người trong mộng / người mình thầm thương' thay cho 'Người Thương'; (3) giữ ý 'lại' của 却: 'Nàng Lại Lấy Cậu Ấm Hào Môn' hoặc 'Người Ấy Lại Gả Vào Hào Môn' để tách chủ ngữ khỏi người đi tù; (4) vế cuối: 'Sống Lại Chỉ Sống Cho Mình' thay cho 'Trọng Sinh Vì Mình'. Lưu ý: tiêu đề gốc dùng 她 nên người đi tù là nữ trong bản gốc, trong khi truyện Việt hóa người kể là nam (Tú) và người được gánh tội là nữ (Giang); cần thống nhất đại từ với bảng Việt hóa, và nếu người đi tù là nam thì không dùng 'Nàng' cho người ấy."
-      ],
-      "retell": "Một cô gái đi tù thay cho người mình thầm thương, nhưng người đó lại cưới cậu ấm hào môn; sau khi trọng sinh, cô sống cho riêng mình.",
-      "raw": {
-        "retell": "Một cô gái đi tù thay cho người mình thầm thương, nhưng người đó lại cưới cậu ấm hào môn; sau khi trọng sinh, cô sống cho riêng mình.",
-        "understood": false,
-        "retell_correct": false,
-        "keeps_source": false,
-        "drift": [
-          "前世 (kiếp trước) → bỏ hẳn, câu móc không có mốc 'kiếp trước', chỉ còn 'Trọng Sinh' ở cuối nên thứ tự thời gian bị đảo, dễ tưởng việc đi tù và cưới hỏi xảy ra ở kiếp này",
-          "她却嫁给了豪门公子 (nàng ấy lại gả cho cậu ấm hào môn) → 'Nàng Lấy Cậu Ấm Hào Môn': mất chữ '却' (người được thương lại đi cưới người khác) và chủ ngữ bị lẫn: 'Nàng' đứng ngay sau vế 'Đi Tù Thay Người Thương' nên đọc thành chính người đi tù là người lấy chồng",
-          "白月光 (người mình thầm thương) → 'Người Thương': nghĩa gần nhưng nhạt, không rõ là người trong lòng mà không thành đôi, và 'người thương' dễ hiểu thành người yêu đang có",
-          "背锅 (gánh tội thay) → 'Đi Tù Thay': giữ được ý nhưng mất sắc thái bị đổ tội oan",
-          "只为自己而活 (chỉ sống cho chính mình) → 'Trọng Sinh Vì Mình': nghĩa mơ hồ, 'vì mình' đọc như 'vì bản thân mình trọng sinh' chứ không phải 'sống cho mình', và mất chữ 'chỉ'"
-        ],
-        "confusing": [
-          "'Nàng' xuất hiện hai lần không rõ là ai: người đi tù hay người thương được gánh tội thay",
-          "'Đi Tù Thay Người Thương, Nàng Lấy Cậu Ấm Hào Môn': không rõ ai lấy cậu ấm, và không rõ đây là chuyện kiếp trước",
-          "'Trọng Sinh Vì Mình': người lạ không hiểu là 'sống lại để sống cho mình' hay 'sống lại vì chính mình'",
-          "Giới tính: tiêu đề gốc dùng 她 (cô ấy) nhưng người gánh tội trong truyện là nam (Tú) và người được gánh tội là nữ (Giang); câu móc dùng 'Nàng' không làm rõ ai là ai, người đọc dễ hiểu sai giới tính người đi tù"
-        ],
-        "fix_hint": "Giữ đủ các vế gốc: thêm mốc 'Kiếp Trước' ở đầu, đặt rõ chủ ngữ cho từng vế, và sửa vế cuối thành 'sống lại chỉ để sống cho mình'. Cụ thể: (1) thêm 'Kiếp Trước' trước 'Đi Tù Thay'; (2) dịch 白月光 là 'người trong mộng / người mình thầm thương' thay cho 'Người Thương'; (3) giữ ý 'lại' của 却: 'Nàng Lại Lấy Cậu Ấm Hào Môn' hoặc 'Người Ấy Lại Gả Vào Hào Môn' để tách chủ ngữ khỏi người đi tù; (4) vế cuối: 'Sống Lại Chỉ Sống Cho Mình' thay cho 'Trọng Sinh Vì Mình'. Lưu ý: tiêu đề gốc dùng 她 nên người đi tù là nữ trong bản gốc, trong khi truyện Việt hóa người kể là nam (Tú) và người được gánh tội là nữ (Giang); cần thống nhất đại từ với bảng Việt hóa, và nếu người đi tù là nam thì không dùng 'Nàng' cho người ấy."
-      }
+      "confusing": []
     }
   },
-  "fix": {
-    "from": "Đi Tù Thay Người Thương, Nàng Lấy Cậu Ấm Hào Môn, Trọng Sinh Vì Mình",
-    "to": "Kiếp Trước Tù Thay, Ý Trung Nhân Gả Cậu Ấm; Trọng Sinh Sống Cho Mình",
-    "changed": "Thêm mốc 'Kiếp Trước' ở đầu để rõ việc đi tù và cưới hỏi xảy ra ở kiếp trước, giữ đúng thứ tự gốc. 白月光 dịch thành 'Ý Trung Nhân' (người mình thầm thương) thay cho 'Người Thương'. Bỏ 'Nàng' và đặt 'Ý Trung Nhân' làm chủ ngữ của vế cưới hỏi, để rõ người lấy cậu ấm là người được gánh tội (Giang, nữ), không phải người đi tù (Tú, nam). Cách này cũng tránh gán 'Nàng' cho người đi tù. Đổi 'Lấy Cậu Ấm Hào Môn' thành 'Gả Cậu Ấm' cho vừa độ dài; 'Cậu Ấm' vẫn giữ nghĩa 豪门公子. Vế cuối sửa thành 'Trọng Sinh Sống Cho Mình' để rõ nghĩa 'sống lại để sống cho chính mình', thay cho 'Vì Mình' dễ hiểu sai. Giới hạn 68 ký tự buộc phải bỏ 'Lại' (却) và 'Chỉ' (只). Ý trái ngược của 却 vẫn hiện qua việc đặt 'Tù Thay' cạnh 'Ý Trung Nhân Gả Cậu Ấm'.",
-    "because": [
-      "người lạ hiểu sai/không hiểu (kể: «Một cô gái đi tù thay cho người mình thầm thương, nhưng người đó lại cưới cậu ấm hào môn; sau khi trọng sinh, cô sống cho riêng mình.»; khựng ở: 'Nàng' xuất hiện hai lần không rõ là ai: người đi tù hay người thương được gánh tội thay, 'Đi Tù Thay Người Thương, Nàng Lấy Cậu Ấm Hào Môn': không rõ ai lấy cậu ấm, và không rõ đây là chuyện kiếp trước, 'Trọng Sinh Vì Mình': người lạ không hiểu là 'sống lại để sống cho mình' hay 'sống lại vì chính mình', Giới tính: tiêu đề gốc dùng 她 (cô ấy) nhưng người gánh tội trong truyện là nam (Tú) và người được gánh tội là nữ (Giang); câu móc dùng 'Nàng' không làm rõ ai là ai, người đọc dễ hiểu sai giới tính người đi tù)",
-      "lệch ý tiêu đề gốc: 前世 (kiếp trước) → bỏ hẳn, câu móc không có mốc 'kiếp trước', chỉ còn 'Trọng Sinh' ở cuối nên thứ tự thời gian bị đảo, dễ tưởng việc đi tù và cưới hỏi xảy ra ở kiếp này; 她却嫁给了豪门公子 (nàng ấy lại gả cho cậu ấm hào môn) → 'Nàng Lấy Cậu Ấm Hào Môn': mất chữ '却' (người được thương lại đi cưới người khác) và chủ ngữ bị lẫn: 'Nàng' đứng ngay sau vế 'Đi Tù Thay Người Thương' nên đọc thành chính người đi tù là người lấy chồng; 白月光 (người mình thầm thương) → 'Người Thương': nghĩa gần nhưng nhạt, không rõ là người trong lòng mà không thành đôi, và 'người thương' dễ hiểu thành người yêu đang có; 背锅 (gánh tội thay) → 'Đi Tù Thay': giữ được ý nhưng mất sắc thái bị đổ tội oan; 只为自己而活 (chỉ sống cho chính mình) → 'Trọng Sinh Vì Mình': nghĩa mơ hồ, 'vì mình' đọc như 'vì bản thân mình trọng sinh' chứ không phải 'sống cho mình', và mất chữ 'chỉ'",
-      "gợi ý: Giữ đủ các vế gốc: thêm mốc 'Kiếp Trước' ở đầu, đặt rõ chủ ngữ cho từng vế, và sửa vế cuối thành 'sống lại chỉ để sống cho mình'. Cụ thể: (1) thêm 'Kiếp Trước' trước 'Đi Tù Thay'; (2) dịch 白月光 là 'người trong mộng / người mình thầm thương' thay cho 'Người Thương'; (3) giữ ý 'lại' của 却: 'Nàng Lại Lấy Cậu Ấm Hào Môn' hoặc 'Người Ấy Lại Gả Vào Hào Môn' để tách chủ ngữ khỏi người đi tù; (4) vế cuối: 'Sống Lại Chỉ Sống Cho Mình' thay cho 'Trọng Sinh Vì Mình'. Lưu ý: tiêu đề gốc dùng 她 nên người đi tù là nữ trong bản gốc, trong khi truyện Việt hóa người kể là nam (Tú) và người được gánh tội là nữ (Giang); cần thống nhất đại từ với bảng Việt hóa, và nếu người đi tù là nam thì không dùng 'Nàng' cho người ấy."
-    ]
-  },
-  "text": "Kiếp Trước Tù Thay, Ý Trung Nhân Gả Cậu Ấm; Trọng Sinh Sống Cho Mình",
-  "chosen": "Kiếp Trước Tù Thay, Ý Trung Nhân Gả Cậu Ấm; Trọng Sinh Sống Cho Mình",
-  "title": "Kiếp Trước Tù Thay, Ý Trung Nhân Gả Cậu Ấm; Trọng Sinh Sống Cho Mình | Ti Ti Audio · Bài tập · Tập 2",
+  "tried": [
+    {
+      "text": "Kiếp Trước Tôi Gánh Tội Ngồi Tù Thay Người Mình Thầm Thương",
+      "parts": [
+        0
+      ],
+      "check": {
+        "ok": true,
+        "tests": {
+          "doc_la_hieu": true,
+          "giu_y_goc": true
+        },
+        "problems": [],
+        "retell": "Một người kể rằng ở kiếp trước mình đã nhận tội thay cho người mình thầm thương và phải ngồi tù.",
+        "raw": {
+          "retell": "Một người kể rằng ở kiếp trước mình đã nhận tội thay cho người mình thầm thương và phải ngồi tù.",
+          "understood": true,
+          "retell_correct": true,
+          "keeps_source": true,
+          "drift": [],
+          "confusing": []
+        }
+      }
+    }
+  ],
+  "parts": [
+    {
+      "text": "Kiếp Trước Tôi Gánh Tội Ngồi Tù Thay Người Mình Thầm Thương",
+      "priority": 1,
+      "order": 0
+    },
+    {
+      "text": "Vậy Mà Cô Ấy Lại Đi Lấy Cậu Ấm Nhà Giàu",
+      "priority": 2,
+      "order": 1
+    },
+    {
+      "text": "Sống Lại Kiếp Này Tôi Chỉ Sống Cho Chính Mình",
+      "priority": 3,
+      "order": 2
+    }
+  ],
+  "chosen_parts": [
+    0
+  ],
+  "text": "Kiếp Trước Tôi Gánh Tội Ngồi Tù Thay Người Mình Thầm Thương",
+  "chosen": "Kiếp Trước Tôi Gánh Tội Ngồi Tù Thay Người Mình Thầm Thương",
+  "title": "Kiếp Trước Tôi Gánh Tội Ngồi Tù Thay Người Mình Thầm Thương | Ti Ti Audio Số 0 · Tập 2",
+  "thumb_text": "Kiếp Trước Tôi Gánh Tội Ngồi Tù Thay Người Mình Thầm Thương, Vậy Mà Cô Ấy Lại Đi Lấy Cậu Ấm Nhà Giàu, Sống Lại Kiếp Này Tôi Chỉ Sống Cho Chính Mình",
   "shared_from": "005-tap1-luatmoi",
   "seconds": 0.0,
   "calls": []
