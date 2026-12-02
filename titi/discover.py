@@ -10,10 +10,11 @@ chạy SAU khi đã xếp hạng; mặc định tắt, không gọi YouTube API)
 1. Thu thập: mỗi từ khóa, chỉ video đăng trong discover.window_days (lọc pubtime của API tìm kiếm + lọc lại theo pubdate),
    sắp theo ngày đăng (đọc hết trang) + theo độ nóng; tách theo dải thời lượng của API để không chạm trần 1.000 kết quả.
 2. Độ nóng: tốc độ = view / max(tuổi giờ, 6), so với trung vị nhóm tuổi trong cùng key, so với trung vị kênh, tương tác co
-   về nền; < 12 giờ → danh sách theo dõi. KEY = motif do LLM gắn theo lô tiêu đề (--no-llm: KEY = từ khóa).
+   về nền; < 12 giờ → danh sách theo dõi. KEY = motif bằng khớp từ Hán trong tiêu đề (code, discover.motif_terms; không khớp
+   → "khác"). Model chỉ gọi cho top K (gate_top) sau mọi lớp lọc rẻ: thể loại, đã kết, chữ ký, motif chính xác.
 3. Cổng Bilibili: độ dài, thể loại, đã kết, "mới thật" (tìm bản đăng sớm hơn), Việt hóa chỉ là cờ.
 4. Chống trùng: sổ used / shown / rejected (titi/discover_store.py); gom video cùng truyện trong lần chạy.
-5. Xếp hạng: độ nóng tương đối + thưởng truyện hoàn chỉnh + thưởng tuổi nhỏ. Tổng view không cộng điểm.
+5. Xếp hạng: độ nóng tương đối (0–100) + thưởng (có trần bonus_cap), kẹp 0–100. Tổng view không cộng điểm.
 6. Báo cáo: data/discover/YYYY-MM-DD_HHMM.{md,json}. Tài liệu: docs/DISCOVER.md.
 """
 from __future__ import annotations
@@ -38,16 +39,16 @@ DEFAULTS: dict = {
     "hot_x": 2.0, "cap_age": 8.0, "cap_channel": 8.0, "cap_engagement": 3.0,
     "w_age": 0.55, "w_channel": 0.25, "w_engagement": 0.2, "conf_factor": {"cao": 1.0, "vừa": 0.85, "thấp": 0.6},
     "prior_views": 3000, "channel_min_videos": 10, "channel_cache_days": 3, "small_channel_followers": 50000,
-    "motifs": [], "motif_batch": 50, "motif_model": "", "key_min_videos": 15, "key_min_hot": 2,
+    "motifs": [], "motif_terms": {}, "key_min_videos": 15, "key_min_hot": 2,
     "one_shot_x": 10.0, "one_shot_min_hot": 3,
     "min_minutes": 15, "max_minutes": 120, "complete_max_minutes": 180, "complete_words": ["完结", "全集", "全文"],
-    "gate_top": 24, "gate_batch": 6, "gate_model": "", "allowed_genres": ["story_audio"], "manga_needs_narration": True,
+    "gate_top": 25, "gate_batch": 6, "gate_model": "", "allowed_genres": ["story_audio"], "manga_needs_narration": True,
     "max_prior_days": 7, "prior_title_sim": 0.5, "prior_title_sim_strong": 0.6, "prior_verify": 2,
     "simhash_max_bits": 12, "sig_title_sim": 0.3, "cluster_title_sim": 0.8,
     "reject_memory_days": 7, "reshow_factor": 2.0,
-    "bonus_complete_title": 6, "bonus_ended": 4, "bonus_young": [[24, 6], [48, 3]], "report_top": 10, "vn_top": 5,
+    "bonus_complete_title": 6, "bonus_ended": 4, "bonus_young": [[24, 6], [48, 3]], "bonus_cap": 10, "report_top": 10, "vn_top": 5,
+    "report_stale_hours": 48,
 }
-NOT_STORY = "không phải truyện"
 
 
 def settings(cfg: Config) -> dict:
@@ -233,29 +234,38 @@ def channel_info(api: Api, mid: int, cache: dict, S: dict, now: float, *, median
 
 
 # ---------------- độ nóng + KEY ----------------
-def assign_keys(cfg: Config, pool: list[dict], S: dict, use_llm: bool, notes: list[str]) -> str:
-    """KEY = motif LLM gắn theo lô tiêu đề (cache vĩnh viễn theo bvid); --no-llm hoặc LLM lỗi → KEY = từ khóa tìm kiếm."""
-    def by_keyword():
+def motif_of(title: str, terms: dict) -> str:
+    """KEY bằng code: motif đầu tiên (theo thứ tự discover.motif_terms) có từ Hán xuất hiện trong tiêu đề; không khớp → "khác"."""
+    for m, ws in terms.items():
+        if any(w and w in title for w in ws or []):
+            return m
+    return "khác"
+
+
+def assign_keys(pool: list[dict], S: dict) -> str:
+    """KEY = motif khớp từ khóa trong tiêu đề (không gọi model); chưa có motif_terms → KEY = từ khóa tìm kiếm."""
+    terms = S.get("motif_terms") or {}
+    if not terms:
         for v in pool:
             v["key"] = v["keywords"][0]
         return "từ khóa"
-    if not use_llm or not S.get("motifs"):
-        return by_keyword()
-    from . import discover_llm as L
-    cpath = cache_dir() / "motif.json"
-    cache = read_json(cpath, default={}) or {}
-    todo = [{"bvid": v["bvid"], "title": v["title"]} for v in pool if v["bvid"] not in cache]
-    if todo:
-        try:
-            for i in range(0, len(todo), 200):
-                cache.update(L.motifs(cfg, todo[i : i + 200], list(S["motifs"]), batch=int(S["motif_batch"]), model=S["motif_model"]))
-                write_json(cpath, cache)
-        except TitiError as e:
-            notes.append(f"LLM gắn key lỗi ({str(e)[:100]}) → KEY = từ khóa tìm kiếm")
-            return by_keyword()
     for v in pool:
-        v["key"] = cache.get(v["bvid"]) or "khác"
-    return "motif"
+        v["key"] = motif_of(v["title"], terms)
+    return "motif (khớp từ khóa tiêu đề)"
+
+
+def load_gate_cache(path: Path, now: float, window_s: float) -> dict:
+    """Kết quả model theo bvid; mục quá cửa sổ thì bỏ (video đã ra khỏi cửa sổ, không cần nữa). Mục cũ chưa có dấu giờ → đóng
+    dấu bây giờ (hết hạn sau một cửa sổ)."""
+    c = read_json(path, default={}) or {}
+    out = {}
+    for k, g in c.items():
+        if not isinstance(g, dict):
+            continue
+        g.setdefault("_at", now)
+        if now - float(g["_at"]) <= window_s:
+            out[k] = g
+    return out
 
 
 def score_heat(items: list[dict], S: dict) -> tuple[dict, dict]:
@@ -402,6 +412,14 @@ def run(cfg: Config, *, keywords: list[str] | None = None, use_llm: bool = True,
     stamp = stamp or datetime.fromtimestamp(now).strftime("%Y-%m-%d_%H%M")
     t0 = time.time()
     L.reset_counter()
+    stages: list[dict] = []
+    tlap = [t0]
+
+    def lap(name: str, left: int, what: str = "video") -> None:
+        now_t = time.time()
+        stages.append({"stage": name, "s": round(now_t - tlap[0], 1), "left": left, "what": what})
+        log(f"⏱ {name}: {now_t - tlap[0]:.1f} s · còn {left} {what}")
+        tlap[0] = now_t
     notes: list[str] = []
     api = Api(cfg)
     window_s = S["window_days"] * 86400
@@ -438,25 +456,28 @@ def run(cfg: Config, *, keywords: list[str] | None = None, use_llm: bool = True,
     for v in sample:
         watch.pop(v["bvid"], None)
     log(f"Mẫu: {len(sample)} video ≥ {S['sample_min_minutes']} phút, ≥ {S['watch_hours']} giờ tuổi · theo dõi {len(young)} video < {S['watch_hours']} giờ")
+    lap("thu thập + lọc tuổi/độ dài", len(sample))
 
-    # 2) KEY + độ nóng
-    key_mode = assign_keys(cfg, sample + young, S, use_llm, notes)
+    # 2) KEY (code, khớp từ khóa tiêu đề) + độ nóng
+    key_mode = assign_keys(sample + young, S)
+    lap("KEY (khớp từ khóa)", len(sample))
     groups, bases = score_heat(sample, S)
     ccache_p = cache_dir() / "channels.json"
     ccache = read_json(ccache_p, default={}) or {}
-    for v in sample:
-        if (v.get("rel_age") or 0) >= float(S["hot_x"]) and v["key"] != NOT_STORY:
-            v["followers"] = channel_info(api, v["mid"], ccache, S, now, median_needed=False)["followers"]
-    write_json(ccache_p, ccache)
+    cdays = float(S["channel_cache_days"]) * 86400
+    for v in sample:      # follower chỉ lấy từ cache ở đây; gọi API kênh dời xuống sau cổng rẻ (kiểm sâu)
+        c = ccache.get(str(v["mid"])) or {}
+        if now - float(c.get("ts", 0)) < cdays and c.get("followers") is not None:
+            v["followers"] = c["followers"]
     by_key: dict[str, list[dict]] = {}
     for v in sample:
         by_key.setdefault(v["key"], []).append(v)
     keys = {k: H.key_stats(vs, S) | {"key": k, "age_groups": list(groups[k].values())} for k, vs in by_key.items()}
-    if NOT_STORY in keys:
-        keys[NOT_STORY] |= {"status": "bỏ qua", "why": "không phải truyện"}
+    lap("độ nóng", sum(1 for v in sample if (v.get("rel_age") or 0) >= float(S["hot_x"])), "video vượt ngưỡng")
 
     # 3) cổng rẻ (không gọi API)
     ub = U.used_bvids(used)
+    n_rej0 = len(rejected)
     cands = []
     for v in sorted(sample, key=lambda x: -(x.get("heat") or 0)):
         k = keys[v["key"]]
@@ -464,8 +485,6 @@ def run(cfg: Config, *, keywords: list[str] | None = None, use_llm: bool = True,
             v["reason"] = "chưa vượt ngưỡng"     # chưa nổ: chỉ đếm, không liệt kê
         elif v["bvid"] in ub:
             drop(v, f"đã dùng (truyện {ub[v['bvid']]})")
-        elif v["key"] == NOT_STORY:
-            drop(v, "thể loại: không phải truyện (LLM gắn key)")
         elif (why := duration_gate(v, S)):
             drop(v, why)
         elif v["bvid"] in remembered:
@@ -483,6 +502,12 @@ def run(cfg: Config, *, keywords: list[str] | None = None, use_llm: bool = True,
         else:
             cands.append(v)
     not_hot = sum(1 for v in sample if v.get("reason") == "chưa vượt ngưỡng")
+    by_why: dict[str, int] = {}
+    for v in rejected[n_rej0:]:
+        by_why[reason_kind(v["reason"])] = by_why.get(reason_kind(v["reason"]), 0) + 1
+    left = len(sample) - not_hot
+    log(f"  lớp lọc rẻ: {len(sample)} mẫu → bỏ {not_hot} chưa vượt ngưỡng → còn {left}"
+        + "".join(f" → bỏ {n} {k} → còn {(left := left - n)}" for k, n in sorted(by_why.items(), key=lambda kv: -kv[1])))
     # gom bản cùng tiêu đề trước khi kiểm sâu (ưu tiên bản 完结, rồi độ nóng)
     pre = []
     for cl in clusters(cands, lambda a, b: U.title_sim(a["title_norm"], b["title_norm"]) >= float(S["cluster_title_sim"])):
@@ -496,6 +521,7 @@ def run(cfg: Config, *, keywords: list[str] | None = None, use_llm: bool = True,
     pre.sort(key=lambda v: -v["heat"])
     deep, waiting = pre[: int(S["gate_top"])], pre[int(S["gate_top"]):]
     log(f"Cổng rẻ: {len(cands)} video vượt ngưỡng qua → kiểm sâu {len(deep)} (còn {len(waiting)} chờ lượt sau)")
+    lap("cổng rẻ (ngưỡng, đã dùng/đã hiện/đã loại, độ dài, key, gom tiêu đề)", len(deep), f"video vào top K={S['gate_top']}")
 
     # 4) kiểm sâu: số liệu đầy đủ, kênh, phụ đề, LLM, bản sớm hơn
     scache_p = cache_dir() / "subs.json"
@@ -531,9 +557,10 @@ def run(cfg: Config, *, keywords: list[str] | None = None, use_llm: bool = True,
             drop(v, f"đã dùng (truyện {k}: {why})", remember=True)
             U.attach(used, k, v["bvid"])
     deep = [v for v in deep if not v.get("reason")]
+    lap("kiểm sâu (số liệu, kênh, phụ đề, trùng đã dùng)", len(deep))
 
     gcache_p = cache_dir() / "gate.json"
-    gcache = read_json(gcache_p, default={}) or {}
+    gcache = load_gate_cache(gcache_p, now, window_s)
     if use_llm and deep:
         todo = [v for v in deep if v["bvid"] not in gcache]
         # chữ ký cho truyện trong sổ đã dùng còn thiếu (đi chung lô)
@@ -544,14 +571,14 @@ def run(cfg: Config, *, keywords: list[str] | None = None, use_llm: bool = True,
                   for k, e in backfill]
         if items:
             try:
-                res = L.gate(cfg, items, batch=int(S["gate_batch"]), model=S["gate_model"])
+                res = L.gate(cfg, items, batch=int(S["gate_batch"]), model=S["gate_model"], motifs=list(S.get("motifs") or []))
                 for k, e in backfill:
                     g = res.pop(f"used:{k}", None)
                     if g:
                         e["sig"] = {"names": g.get("nhan_vat") or [], "premise": g.get("tien_de", "")}
                 if backfill:
                     U.save_used(used)
-                gcache.update(res)
+                gcache.update({k: g | {"_at": now} for k, g in res.items()})
                 write_json(gcache_p, gcache)
             except TitiError as e:
                 notes.append(f"LLM kiểm cổng lỗi: {str(e)[:120]}")
@@ -562,7 +589,7 @@ def run(cfg: Config, *, keywords: list[str] | None = None, use_llm: bool = True,
             continue
         if g:
             v["gate"] = {k: g.get(k) for k in ("the_loai", "loi_ke_lien_mach", "du_thong_tin", "da_ket", "bang_chung_ket", "tien_de",
-                                               "tieu_de_loi", "viet_hoa", "ghi_chu_viet_hoa", "tu_khoa_vn")}
+                                               "tieu_de_loi", "viet_hoa", "ghi_chu_viet_hoa", "tu_khoa_vn", "motif")}
             v["sig"] = {"names": g.get("nhan_vat") or [], "premise": g.get("tien_de", "")}
             why = genre_gate(g, S)
             if why:
@@ -576,6 +603,7 @@ def run(cfg: Config, *, keywords: list[str] | None = None, use_llm: bool = True,
         else:
             v["gate"] = {"the_loai": "chưa kiểm", "da_ket": "chưa kiểm", "viet_hoa": None}
     deep = [v for v in deep if not v.get("reason")]
+    lap("model (thể loại, đã kết, chữ ký, motif) + cổng", len(deep))
     # gom cùng truyện theo vân tay (phụ đề / chữ ký + tiêu đề)
     kept = []
     for cl in clusters(deep, lambda a, b: bool(U.same_story(a, b, S))):
@@ -595,6 +623,8 @@ def run(cfg: Config, *, keywords: list[str] | None = None, use_llm: bool = True,
             continue
         final.append(v)
     write_json(scache_p, scache)
+    write_json(ccache_p, ccache)
+    lap("gom cùng truyện + tìm bản đăng sớm hơn", len(final))
 
     # 5) xếp hạng
     for v in final:
@@ -604,8 +634,9 @@ def run(cfg: Config, *, keywords: list[str] | None = None, use_llm: bool = True,
         if (v.get("gate") or {}).get("da_ket") is True:
             b += float(S["bonus_ended"])
         young_b = next((float(x) for h, x in S["bonus_young"] if v["age_h"] < float(h)), 0.0)
-        v["bonus"] = {"complete": b, "young": young_b}
-        v["score"] = round(v["heat"] + b + young_b, 1)
+        total = min(b + young_b, float(S["bonus_cap"]))      # thưởng có trần; điểm cuối kẹp 0–100
+        v["bonus"] = {"complete": b, "young": young_b, "total": total}
+        v["score"] = round(max(0.0, min(100.0, v["heat"] + total)), 1)
     final.sort(key=lambda v: -v["score"])
     top = final[: int(S["report_top"])]
     for v in final[int(S["report_top"]):]:
@@ -615,6 +646,7 @@ def run(cfg: Config, *, keywords: list[str] | None = None, use_llm: bool = True,
         vn_note = vn_reference(cfg, top[: int(S["vn_top"])])
 
     # sổ
+    lap("xếp hạng", len(top), "truyện vào báo cáo")
     for v in top:
         shown[v["bvid"]] = {"date": stamp, "velocity": v["velocity"], "pubdate": v["pubdate"]}
     U.save_shown(shown, now, window_s)
@@ -632,7 +664,7 @@ def run(cfg: Config, *, keywords: list[str] | None = None, use_llm: bool = True,
            "waiting": [slim(v) for v in waiting], "rejected": [slim(v) for v in rejected],
            "llm_calls": L.CALLS["n"], "llm_by": dict(L.CALLS["by"]), "bili_requests": api.n, "youtube_units": 0,
            "notes": notes + ([api.channel_off] if api.channel_off else []) + ([vn_note] if vn_note else []),
-           "use_llm": use_llm, "vn": vn, "elapsed_s": round(time.time() - t0, 1)}
+           "use_llm": use_llm, "vn": vn, "stages": stages, "elapsed_s": round(time.time() - t0, 1)}
     if vn:
         res["youtube_units"] = sum((v.get("vn") or {}).get("units", 0) for v in top)
     d = data_dir()
@@ -683,10 +715,13 @@ def render(res: dict) -> str:
          f"Từ khóa: {', '.join(res['keywords'])} · cửa sổ {res['window_days']} ngày · mẫu {res['sample']} video "
          f"(≥ 10 phút, ≥ 12 giờ tuổi) · KEY theo {res['key_mode']} · LLM {res['llm_calls']} lần gọi · Bilibili {res['bili_requests']} request · "
          f"YouTube {res['youtube_units']} đơn vị · {res['elapsed_s']} s", "",
-         "> Chỉ dựa vào Bilibili. Điểm = độ nóng tương đối (so nhóm tuổi, so kênh, tương tác co về nền; nhân độ tin cậy) + thưởng "
-         "truyện hoàn chỉnh + thưởng tuổi nhỏ. Tổng view không cộng điểm.", ""]
+         "> Chỉ dựa vào Bilibili. Điểm (0–100) = độ nóng tương đối (so nhóm tuổi, so kênh, tương tác co về nền; nhân độ tin cậy) + thưởng "
+         "truyện hoàn chỉnh + thưởng tuổi nhỏ (thưởng có trần), kẹp về 100. Tổng view không cộng điểm.", ""]
     for n in res.get("notes") or []:
         L.append(f"> ⚠ {n}")
+    if res.get("stages"):
+        L += ["", "## Thời gian từng chặng", "", "| Chặng | Giây | Còn lại |", "|---|---|---|"]
+        L += [f"| {x['stage']} | {x['s']} | {x['left']} {x['what']} |" for x in res["stages"]]
     L += ["", "## Thu thập", "", "| Từ khóa | Video trong cửa sổ | ≥ 10 phút | Trang đọc | Trạng thái |", "|---|---|---|---|---|"]
     for kw, s in res["collect"].items():
         L.append(f"| {kw} | {s['videos']} | {s['long']} | {s['pages']} | {s['status']} |")
@@ -699,15 +734,15 @@ def render(res: dict) -> str:
                  f"{_pct(k['small_hot_share'])} | {'CÓ' if k['one_shot'] else '–'} | {st} |")
     L += ["", f"## Bảng TRUYỆN ({len(res['top'])})", ""]
     if res["top"]:
-        L += ["| # | Điểm | Tuổi (giờ) | Tốc độ (view/giờ) | So nhóm tuổi | So kênh | Tương tác | Tin cậy | Đã kết | Việt hóa | Thể loại | Key | Truyện |",
-              "|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
+        L += ["| # | Điểm | Tuổi (giờ) | Tốc độ (view/giờ) | So nhóm tuổi | So kênh | Tương tác | Tin cậy | Đã kết | Việt hóa | Thể loại | Key | Motif (model) | Truyện |",
+              "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
         for i, v in enumerate(res["top"], 1):
             g = v.get("gate") or {}
             vh = g.get("viet_hoa")
             vh = f"{vh}" + (f" ({g.get('ghi_chu_viet_hoa')})" if g.get("ghi_chu_viet_hoa") else "") if vh is not None else "chưa kiểm"
             ended = {True: "đã kết", False: "chưa", None: "?"}.get(g.get("da_ket"), str(g.get("da_ket")))
             L.append(f"| {i} | **{v['score']}** | {v['age_h']:.0f} | {v['velocity']:,.0f} | {_x(v.get('rel_age'))} ({v.get('age_group')}) | "
-                     f"{_x(v.get('rel_channel'))} | {_x(v.get('eng'))} | {v['conf']} | {ended} | {vh} | {g.get('the_loai', '–')} | {v['key']} | "
+                     f"{_x(v.get('rel_channel'))} | {_x(v.get('eng'))} | {v['conf']} | {ended} | {vh} | {g.get('the_loai', '–')} | {v['key']} | {g.get('motif') or '–'} | "
                      f"[{v['bvid']}]({v['link']}) {v['title'][:40].replace('|', '/')} |")
         L.append("")
         for i, v in enumerate(res["top"], 1):
@@ -758,6 +793,25 @@ def reason_kind(r: str) -> str:
 
 
 # ---------------- lệnh phụ ----------------
+def pick_latest(cfg: Config, now: float | None = None) -> tuple[dict, dict, str]:
+    """`titi go` không link: truyện điểm cao nhất CHƯA DÙNG trong báo cáo discover mới nhất (discover chạy nền mỗi ngày,
+    không nằm trên đường làm video). → (truyện, báo cáo, cảnh báo cũ — '' nếu báo cáo còn mới)."""
+    S = settings(cfg)
+    reps = sorted(p for p in data_dir().glob("20*.json"))
+    if not reps:
+        raise TitiError("Chưa có báo cáo discover (data/discover/<ngày_giờ>.json) — chạy `titi discover` hoặc discover_daily.bat")
+    rep = read_json(reps[-1])
+    U.preload_stories(cfg.stories)
+    used = U.used_bvids(U.load_used())
+    left = [v for v in rep.get("top") or [] if v["bvid"] not in used]
+    if not left:
+        raise TitiError(f"Báo cáo {reps[-1].name}: mọi truyện trong top đã dùng — chờ lần discover kế tiếp hoặc đưa link")
+    age_h = ((now or time.time()) - float(rep.get("now") or 0)) / 3600
+    warn = (f"báo cáo {reps[-1].name} đã {age_h:.0f} giờ (> {S['report_stale_hours']} giờ) — discover nền có thể không chạy"
+            if age_h > float(S["report_stale_hours"]) else "")
+    return left[0], rep, warn
+
+
 def list_used() -> list[dict]:
     d = U.load_used()
     return [{"key": k, **{x: e.get(x) for x in ("story", "date", "bvids", "title", "source")},

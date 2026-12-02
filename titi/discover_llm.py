@@ -1,7 +1,7 @@
 """LLM theo lô cho `titi discover` (provider mặc định claude_code = `claude -p`). Đếm số lần gọi để báo hạn mức đã dùng.
 
-- motifs(): gắn key truyện cho ~50 tiêu đề / lần gọi (prompts/discover_motif.md).
-- gate(): gộp phân loại thể loại + kiểm đã kết + chữ ký truyện + cờ Việt hóa cho nhiều video / lần gọi (prompts/discover_gate.md).
+- gate(): chỉ cho top K sau lọc rẻ — gộp phân loại thể loại + kiểm đã kết + chữ ký truyện + motif chính xác + cờ Việt hóa
+  cho nhiều video / lần gọi (prompts/discover_gate.md). KEY cho cả mẫu do code khớp từ khóa (discover.motif_of), không gọi model.
 """
 from __future__ import annotations
 
@@ -43,33 +43,14 @@ def ask_json(cfg: Config, prompt: str, *, what: str, model: str = "", validate=N
     raise TitiError(f"LLM không trả JSON hợp lệ ({what}): {last}")
 
 
-def motifs(cfg: Config, items: list[dict], vocab: list[str], *, batch: int = 50, model: str = "") -> dict[str, str]:
-    """items: [{bvid, title}] → {bvid: key}. Key ngoài danh sách → "khác"."""
-    tpl = (ROOT / "prompts" / "discover_motif.md").read_text(encoding="utf-8")
-    allowed = set(vocab) | {"khác", "không phải truyện"}
-    out: dict[str, str] = {}
-    for i in range(0, len(items), batch):
-        part = items[i : i + batch]
-        rows = [{"id": j, "title": it["title"][:80]} for j, it in enumerate(part)]
-        prompt = tpl.replace("{{MOTIFS}}", "\n".join(f"- {m}" for m in [*vocab, "khác", "không phải truyện"])) \
-                    .replace("{{ITEMS_JSON}}", json.dumps(rows, ensure_ascii=False))
-        log(f"  LLM gắn key {i + 1}–{i + len(part)}/{len(items)} …")
-        res = ask_json(cfg, prompt, what="motif", model=model, validate=lambda d: [int(x["id"]) for x in d])
-        for x in res:
-            j = int(x.get("id", -1))
-            if 0 <= j < len(part):
-                k = str(x.get("key", "")).strip()
-                out[part[j]["bvid"]] = k if k in allowed else "khác"
-    return out
-
-
-def gate(cfg: Config, items: list[dict], *, batch: int = 6, model: str = "") -> dict[str, dict]:
+def gate(cfg: Config, items: list[dict], *, batch: int = 6, model: str = "", motifs: list[str] | None = None) -> dict[str, dict]:
     """items: [{bvid, title, desc, minutes, pages, head, tail}] → {bvid: kết quả kiểm}."""
     tpl = (ROOT / "prompts" / "discover_gate.md").read_text(encoding="utf-8")
     out: dict[str, dict] = {}
     for i in range(0, len(items), batch):
         part = items[i : i + batch]
-        prompt = tpl.replace("{{ITEMS_JSON}}", json.dumps(part, ensure_ascii=False, indent=0))
+        prompt = tpl.replace("{{ITEMS_JSON}}", json.dumps(part, ensure_ascii=False, indent=0)) \
+                    .replace("{{MOTIFS}}", ", ".join([*(motifs or []), "khác", "không phải truyện"]))
         log(f"  LLM kiểm thể loại/đã kết/chữ ký {i + 1}–{i + len(part)}/{len(items)} …")
         res = ask_json(cfg, prompt, what="gate", model=model, validate=lambda d: [x["bvid"] for x in d])
         for x in res:

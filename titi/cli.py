@@ -216,6 +216,13 @@ def cmd_go(cfg, a):
     from . import bilibili as B
     from .ingest import ingest
     from .util import write_json
+    if not a.link:          # không link → truyện điểm cao nhất chưa dùng trong báo cáo discover mới nhất
+        from . import discover as D
+        c, rep, warn = D.pick_latest(cfg)
+        if warn:
+            log(f"⚠ {warn}")
+        log(f"Lấy từ báo cáo discover {rep.get('stamp')}: {c['bvid']} · điểm {c.get('score')} · {c['title'][:60]}")
+        a.link = c["link"]
     cli = B.Client(cfg)
     ref = B.parse_ref(a.link)
     v = B.fetch_info(cli, ref, with_channel=False)
@@ -533,7 +540,7 @@ def main(argv=None):
     sp = p.add_subparsers(dest="cmd", required=True)
     s = sp.add_parser("new", help="tạo truyện mới (cấp số Ti Ti Audio; --practice = bài tập, không số)"); s.add_argument("title"); s.add_argument("--source"); s.add_argument("--practice", action="store_true", help="truyện bài tập: không Số N, không ghi registry/sổ chống trùng"); s.set_defaults(fn=cmd_new)
     s = sp.add_parser("scout", help="chấm điểm độ win link Bilibili (nhiều link → xếp hạng)"); s.add_argument("links", nargs="+"); s.set_defaults(fn=cmd_scout)
-    s = sp.add_parser("go", help="tạo truyện → lấy phụ đề → remake (dừng ở DUYỆT 1)"); s.add_argument("link"); s.add_argument("--title"); s.add_argument("--practice", action="store_true", help="truyện bài tập"); s.set_defaults(fn=cmd_go)
+    s = sp.add_parser("go", help="tạo truyện → lấy phụ đề → remake (dừng ở DUYỆT 1); không link = truyện điểm cao nhất chưa dùng trong báo cáo discover mới nhất"); s.add_argument("link", nargs="?"); s.add_argument("--title"); s.add_argument("--practice", action="store_true", help="truyện bài tập"); s.set_defaults(fn=cmd_go)
     s = sp.add_parser("discover", help="săn truyện MỚI ĐĂNG đã nổ trên Bilibili (chỉ dựa vào Bilibili) → data/discover/<ngày_giờ>.md; used | unuse <BV> (docs/DISCOVER.md)"); s.add_argument("action", nargs="?", default="run", choices=["run", "used", "unuse"]); s.add_argument("bv", nargs="?"); s.add_argument("--keywords", help="danh sách từ khóa, phân cách bằng dấu phẩy (mặc định discover.keywords)"); s.add_argument("--window-days", type=int, help="chỉ video đăng trong N ngày (3–5, mặc định discover.window_days)"); s.add_argument("--auto", type=int, default=0, help="chạy titi go cho N truyện điểm cao nhất (dừng ở DUYỆT 1)"); s.add_argument("--no-llm", action="store_true", help="bỏ gắn key/kiểm thể loại/đã kết/chữ ký bằng Claude (ghi 'chưa kiểm')"); s.add_argument("--vn", action="store_true", help="tham khảo bản Việt trên YouTube cho top 5 SAU khi xếp hạng (tốn hạn mức YouTube, không đổi điểm)"); s.set_defaults(fn=cmd_discover)
     s = sp.add_parser("ingest", help="lấy truyện gốc từ link Bilibili hoặc file text"); s.add_argument("id"); s.add_argument("source"); s.set_defaults(fn=cmd_ingest)
     s = sp.add_parser("remake", help="chuyển thể (titi/adapt): cổng máy G0 → G2; chạy lại đi tiếp theo mã băm"); s.add_argument("id"); s.add_argument("--upto", choices=["G0", "G2"], default="G2"); s.add_argument("--scope", help="0..1 (vd. 0.68) hoặc ep1/ep2 — chỉ chuyển thể một phần"); s.add_argument("--practice", action="store_true", help="đánh dấu truyện bài tập"); s.set_defaults(fn=cmd_remake)

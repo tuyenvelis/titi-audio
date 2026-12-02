@@ -185,12 +185,28 @@ discover:                     # titi discover (titi/discover.py, docs/DISCOVER.m
   mid_conf_views: 5000
   conf_factor: {cao: 1.0, vừa: 0.85, thấp: 0.6}
   small_channel_followers: 50000
-  # KEY: LLM gắn motif theo lô tiêu đề; key đo bằng trung vị nhiều video
+  # KEY: code gắn motif cho cả mẫu bằng khớp từ Hán trong tiêu đề (motif_terms, motif đầu tiên khớp thắng; không khớp → "khác");
+  # model chỉ gắn motif chính xác cho top K (gate_top) trong lượt kiểm cổng. Key đo bằng trung vị nhiều video
   motifs: [mẹ chồng nàng dâu, hào môn thân phận ẩn, tổng tài sủng vợ, thật giả thiên kim, ở rể phản công, trọng sinh báo thù,
            hôn nhân chớp nhoáng, ly hôn chồng tệ, ngoại tình tiểu tam, gia đình tranh tài sản, cha mẹ con cái bất hiếu,
            nghịch tập công sở, manh bảo con nhỏ, tình cảm đời thường, cổ đại cung đấu, huyền huyễn tu tiên]
-  motif_batch: 50             # ~50 tiêu đề / lần gọi LLM (cache vĩnh viễn theo BV)
-  motif_model: haiku          # gắn key chỉ đọc tiêu đề → model nhẹ cho đỡ hạn mức ("" = llm.model)
+  motif_terms:                # thứ tự = ưu tiên (motif cụ thể trước motif rộng)
+    thật giả thiên kim: [真假千金, 真千金, 假千金, 抱错, 调包, 换女]
+    ở rể phản công: [赘婿, 上门女婿, 入赘, 倒插门]
+    trọng sinh báo thù: [重生, 重回, 回到, 穿越, 前世, 上一世, 上辈子]
+    mẹ chồng nàng dâu: [婆媳, 婆婆, 恶婆婆, 儿媳, 媳妇, 婆家]
+    ngoại tình tiểu tam: [小三, 出轨, 绿茶, 外遇, 白月光, 情人, 第三者]
+    ly hôn chồng tệ: [离婚, 前夫, 渣男, 渣夫, 净身出户, 凤凰男, 妈宝男]
+    hôn nhân chớp nhoáng: [闪婚, 契约婚, 先婚后爱, 领证, 假结婚]
+    hào môn thân phận ẩn: [隐藏身份, 隐瞒身份, 首富, 豪门, 千亿, 继承, 隐藏大佬, 富二代, 落魄, 装穷]
+    tổng tài sủng vợ: [总裁, 霸总, 霸道总裁, 宠妻, 甜宠, 娇妻]
+    gia đình tranh tài sản: [遗产, 家产, 拆迁, 分家, 房产, 彩礼, 扶弟魔]
+    cha mẹ con cái bất hiếu: [不孝, 白眼狼, 偏心, 啃老, 养老, 重男轻女, 亲妈, 父母]
+    nghịch tập công sở: [职场, 公司, 老板, 上司, 同事, 实习, 裁员, 升职]
+    manh bảo con nhỏ: [萌宝, 带球跑, 宝宝, 女儿, 儿子, 孩子]
+    cổ đại cung đấu: [宫斗, 皇上, 皇后, 王爷, 嫡女, 庶女, 后宫, 古言, 将军, 太子]
+    huyền huyễn tu tiên: [修仙, 修真, 仙尊, 玄幻, 系统, 末世, 异能, 灵根]
+    tình cảm đời thường: [情感, 暗恋, 青梅竹马, 初恋, 恋爱, 相亲]
   key_min_videos: 15          # key < N video → "thiếu dữ liệu", không chấm
   key_min_hot: 2              # key cần ≥ N video vượt ngưỡng
   one_shot_x: 10              # cờ "một cú nổ": video đầu > 10× trung vị key …
@@ -200,8 +216,9 @@ discover:                     # titi discover (titi/discover.py, docs/DISCOVER.m
   max_minutes: 120
   complete_max_minutes: 180   # tiêu đề có 完结/全集/全文 được tới 180 phút
   complete_words: [完结, 全集, 全文]
-  gate_top: 24                # kiểm sâu (số liệu đủ, kênh, phụ đề, LLM, bản sớm hơn) N video nóng nhất mỗi lần
-  gate_batch: 6               # số video / lần gọi LLM kiểm cổng (thể loại + đã kết + chữ ký + Việt hóa gộp một lần)
+  gate_top: 25                # K: chỉ N video nóng nhất sau lọc rẻ mới kiểm sâu (số liệu đủ, kênh, phụ đề, model, bản sớm hơn)
+  gate_batch: 6               # số video / lần gọi model kiểm cổng (thể loại + đã kết + chữ ký + motif chính xác + Việt hóa gộp một lần)
+                              # kết quả cache theo BV (data/discover/cache/gate.json), hết hạn sau window_days
   gate_model: ""
   allowed_genres: [story_audio]   # + manga_video khi phụ đề là lời kể liền mạch
   manga_needs_narration: true
@@ -219,6 +236,7 @@ discover:                     # titi discover (titi/discover.py, docs/DISCOVER.m
   bonus_complete_title: 6     # tiêu đề 完结/全集/全文
   bonus_ended: 4              # LLM xác nhận đoạn cuối đã kết
   bonus_young: [[24, 6], [48, 3]]   # tuổi < 24h +6, < 48h +3
+  bonus_cap: 10               # tổng thưởng tối đa; điểm cuối = độ nóng (0–100) + thưởng, kẹp về 0–100
   report_top: 10
   vn_top: 5                   # --vn (mặc định tắt): cột tham khảo cho top 5, không ảnh hưởng lọc/điểm/thứ tự
 

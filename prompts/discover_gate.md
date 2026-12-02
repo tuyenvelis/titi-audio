@@ -28,7 +28,8 @@ Với MỖI video trả về:
 - "viet_hoa": 1–5, chuyển sang bối cảnh Việt Nam dễ đến đâu (5 = dễ: gia đình, công sở, hào môn hiện đại; 1 = gắn chặt văn
   hóa/thể chế riêng không có ở Việt Nam). "ghi_chu_viet_hoa": ≤ 15 chữ, chỉ khi ≤ 3 (vd "gắn chặt văn hóa Ấn Độ").
 - "tu_khoa_vn": 3–6 chữ tiếng Việt mô tả truyện (dùng để tra tham khảo, không ảnh hưởng gì).
+- "motif": đúng một motif chính của truyện, chọn trong: {{MOTIFS}} (đọc phụ đề, không chỉ tiêu đề).
 
 XUẤT RA DUY NHẤT một mảng JSON, mỗi phần tử:
 {"bvid": "...", "the_loai": "...", "loi_ke_lien_mach": true, "du_thong_tin": true, "da_ket": true, "bang_chung_ket": "...",
- "nhan_vat": ["..."], "tien_de": "...", "tieu_de_loi": "...", "viet_hoa": 4, "ghi_chu_viet_hoa": "", "tu_khoa_vn": "..."}
+ "nhan_vat": ["..."], "tien_de": "...", "tieu_de_loi": "...", "viet_hoa": 4, "ghi_chu_viet_hoa": "", "tu_khoa_vn": "...", "motif": "..."}

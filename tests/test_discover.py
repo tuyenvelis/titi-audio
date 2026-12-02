@@ -204,7 +204,11 @@ class Run(unittest.TestCase):
         base = C.load()
         pipe = copy.deepcopy(base.pipeline)
         pipe["paths"].update({"stories": str(self.tmp / "stories"), "registry": str(self.tmp / "registry.json")})
-        pipe["discover"] = {**pipe.get("discover", {}), "durations": [3], "gate_top": 30, "key_min_videos": 15}
+        # KEY bằng code: khớp từ Hán trong tiêu đề (thứ tự = ưu tiên)
+        terms = {"hào môn thân phận ẩn": ["豪门", "婆婆", "离婚", "继承", "上司短剧", "家门", "千金"],
+                 "ở rể phản công": ["赘婿"], "hôn nhân chớp nhoáng": ["闪婚"]}
+        pipe["discover"] = {**pipe.get("discover", {}), "durations": [3], "gate_top": 30, "key_min_videos": 15,
+                            "motif_terms": terms, "motifs": list(terms)}
         pipe["llm"] = {**pipe["llm"], "provider": "claude_code"}
         self.cfg = C.Config(**{**base.__dict__, "pipeline": pipe})
         self.w = World()
@@ -238,11 +242,9 @@ class Run(unittest.TestCase):
         # truyện có bản Việt (dữ liệu giả cho --vn)
         w.add(vid("BVvnversionq", "婆婆偏心小叔子我反手断了全家供养", 46, 16000, "豪门"), T(114), ok_gate(["王丽"], "婆婆偏心小叔子"))
 
-        self.keymap = {"豪门": "hào môn thân phận ẩn", "赘婿": "ở rể phản công", "闪婚": "hôn nhân chớp nhoáng"}
         self.p = [mock.patch.object(U, "store_dir", lambda: self.tmp / "discover"),
                   mock.patch.object(D, "Api", lambda cfg: FakeApi(self.w)),
                   mock.patch.object(D, "fetch_subs", self.fake_subs),
-                  mock.patch.object(LL, "motifs", self.fake_motifs),
                   mock.patch.object(LL, "gate", self.fake_gate),
                   mock.patch("titi.iq.yt.YT", side_effect=AssertionError("discover mặc định không được gọi YouTube API"))]
         for x in self.p:
@@ -259,14 +261,10 @@ class Run(unittest.TestCase):
         cache[d["bvid"]] = {"head": U.head_text(h), "tail": "全文完", "missing": []}
         return cache[d["bvid"]]
 
-    def fake_motifs(self, cfg, items, vocab, batch=50, model=""):
+    def fake_gate(self, cfg, items, batch=6, model="", motifs=None):
         LL.CALLS["n"] += 1
-        kw_of = {r["bvid"]: r["kw"] for r in self.w.rows}
-        return {it["bvid"]: self.keymap[kw_of[it["bvid"]]] for it in items}
-
-    def fake_gate(self, cfg, items, batch=6, model=""):
-        LL.CALLS["n"] += 1
-        return {it["bvid"]: dict(self.w.gate[it["bvid"]], bvid=it["bvid"]) for it in items if it["bvid"] in self.w.gate}
+        self.gated = getattr(self, "gated", []) + [it["bvid"] for it in items]
+        return {it["bvid"]: dict(self.w.gate[it["bvid"]], bvid=it["bvid"], motif="hào môn thân phận ẩn") for it in items if it["bvid"] in self.w.gate}
 
     def run_once(self, minute=0, **kw):
         return D.run(self.cfg, keywords=["豪门", "赘婿", "闪婚"], now=NOW + minute * 60, stamp=f"2026-11-30_07{minute:02d}", **kw)
@@ -313,17 +311,32 @@ class Run(unittest.TestCase):
         self.assertFalse([r for r in why.values() if re.search(r"VN|Việt Nam|YouTube|bản Việt|thị trường", r)])
         self.assertEqual(res["youtube_units"], 0)
         self.assertFalse([u for u in self.w.calls if "googleapis" in u])
-        # tổng view không cộng điểm: điểm chỉ từ độ nóng + thưởng
+        # tổng view không cộng điểm: điểm chỉ từ độ nóng + thưởng (có trần), kẹp 0–100
+        S = D.settings(self.cfg)
         for v in res["top"]:
-            self.assertAlmostEqual(v["score"], v["heat"] + v["bonus"]["complete"] + v["bonus"]["young"], places=1)
+            b = min(v["bonus"]["complete"] + v["bonus"]["young"], float(S["bonus_cap"]))
+            self.assertAlmostEqual(v["score"], min(100.0, v["heat"] + b), places=1)
+            self.assertLessEqual(v["score"], 100)
+        # model chỉ gọi cho video vào kiểm sâu (top K), không cho cả mẫu; motif chính xác của model có trong báo cáo
+        self.assertLess(len(set(self.gated)), res["sample"])
+        self.assertLessEqual(len([b for b in set(self.gated) if not b.startswith("used:")]), 30)
+        self.assertEqual(res["top"][0]["gate"]["motif"], "hào môn thân phận ẩn")
+        self.assertNotIn("motif", res["llm_by"])
+        # thời gian từng chặng + số còn lại
+        names = [x["stage"] for x in res["stages"]]
+        self.assertTrue(names[0].startswith("thu thập") and names[-1] == "xếp hạng", names)
+        self.assertTrue(all("s" in x and "left" in x for x in res["stages"]))
         # báo cáo có giờ trong tên, không ghi đè
         self.assertTrue((self.tmp / "discover" / "2026-11-30_0700.md").exists())
         md = (self.tmp / "discover" / "2026-11-30_0700.md").read_text(encoding="utf-8")
-        for s in ("Bảng KEY", "Bảng TRUYỆN", "Danh sách theo dõi", "Bị loại", "titi go https://www.bilibili.com/video/BVhot20aaaaa"):
+        for s in ("Bảng KEY", "Bảng TRUYỆN", "Danh sách theo dõi", "Bị loại", "Thời gian từng chặng",
+                  "titi go https://www.bilibili.com/video/BVhot20aaaaa"):
             self.assertIn(s, md)
 
-        # lần chạy liền sau: video đã hiện không lặp lại; truyện đã dùng vẫn bị loại
+        # lần chạy liền sau: video đã hiện không lặp lại; truyện đã dùng vẫn bị loại; không chấm lại video đã chấm (cache theo BV)
+        self.gated = []
         res2 = self.run_once(minute=30)
+        self.assertFalse([b for b in self.gated if not b.startswith("used:")], self.gated)
         top2 = [v["bvid"] for v in res2["top"]]
         self.assertFalse(set(top) & set(top2))
         why2 = self.reasons(res2)
@@ -360,11 +373,71 @@ class Run(unittest.TestCase):
     def test_no_llm_marks_unchecked(self):
         res = self.run_once(use_llm=False)
         top = {v["bvid"]: v for v in res["top"]}
-        self.assertEqual(res["key_mode"], "từ khóa")
+        self.assertTrue(res["key_mode"].startswith("motif"))       # KEY không cần model
         self.assertTrue(top)
         self.assertTrue(all(v["gate"]["the_loai"] == "chưa kiểm" for v in top.values()))
         self.assertIn("BVclipfffff1", top)                       # không có LLM: cổng cần LLM ghi "chưa kiểm", không loại
         self.assertIn("đã dùng", self.reasons(res)["BVusedrejjjj"])   # chống trùng theo phụ đề vẫn chạy
+
+
+class KeyAndCache(unittest.TestCase):
+    def test_motif_of_first_match_wins(self):
+        t = {"thật giả thiên kim": ["真千金"], "hào môn thân phận ẩn": ["豪门"]}
+        self.assertEqual(D.motif_of("豪门真千金回归", t), "thật giả thiên kim")
+        self.assertEqual(D.motif_of("豪门风云", t), "hào môn thân phận ẩn")
+        self.assertEqual(D.motif_of("普通故事", t), "khác")
+
+    def test_config_terms_cover_every_motif(self):
+        S = S0()
+        self.assertEqual(set(S["motif_terms"]), set(S["motifs"]))
+        self.assertEqual(S["gate_top"], 25)
+        self.assertTrue(S["bonus_cap"] > 0)
+
+    def test_gate_cache_expires_with_window(self):
+        tmp = Path(tempfile.mkdtemp())
+        try:
+            f = tmp / "gate.json"
+            f.write_text('{"BVa": {"_at": %d}, "BVb": {"_at": %d}, "BVc": {}}' % (NOW - 5 * DAY, NOW - DAY), encoding="utf-8")
+            c = D.load_gate_cache(f, NOW, 4 * DAY)
+            self.assertEqual(sorted(c), ["BVb", "BVc"])            # BVa quá cửa sổ; BVc cũ chưa dấu giờ → đóng dấu bây giờ
+            self.assertEqual(c["BVc"]["_at"], NOW)
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+
+class GoFromLatest(unittest.TestCase):
+    """`titi go` không link: lấy truyện điểm cao nhất chưa dùng từ báo cáo discover mới nhất; báo cáo cũ thì cảnh báo."""
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.p = mock.patch.object(U, "store_dir", lambda: self.tmp)
+        self.p.start()
+        base = C.load()
+        pipe = copy.deepcopy(base.pipeline)
+        pipe["paths"].update({"stories": str(self.tmp / "stories")})
+        self.cfg = C.Config(**{**base.__dict__, "pipeline": pipe})
+
+    def tearDown(self):
+        self.p.stop()
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def rep(self, stamp, now, top):
+        import json
+        (self.tmp / f"{stamp}.json").write_text(json.dumps({"stamp": stamp, "now": now, "top": top}), encoding="utf-8")
+
+    def test_pick_latest_skips_used(self):
+        mk = lambda bv, sc: {"bvid": bv, "score": sc, "title": "某", "link": D.link(bv)}  # noqa: E731
+        self.rep("2026-11-01_0700", NOW - 40 * DAY, [mk("BVoldtop0001", 99)])
+        self.rep("2026-11-30_0700", NOW - HOUR, [mk("BVusedone001", 90), mk("BVfresh00001", 80)])
+        U.record_used(story="001-x", bvid="BVusedone001", title="某", text=zh_text(1), source="stories")
+        c, rep, warn = D.pick_latest(self.cfg, now=NOW)
+        self.assertEqual(c["bvid"], "BVfresh00001")
+        self.assertEqual(warn, "")
+        _, _, warn = D.pick_latest(self.cfg, now=NOW + 3 * DAY)
+        self.assertIn("giờ", warn)
+        U.record_used(story="002-y", bvid="BVfresh00001", title="某", text=zh_text(2), source="stories")
+        with self.assertRaises(TitiError):
+            D.pick_latest(self.cfg, now=NOW)
 
 
 class UsedLedger(unittest.TestCase):

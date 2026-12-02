@@ -9,13 +9,21 @@ titi discover                                   # mọi từ khóa trong pipelin
 titi discover --keywords "婆媳,豪门"              # chỉ vài từ khóa
 titi discover --window-days 3                   # cửa sổ 3–5 ngày
 titi discover --auto 1                          # chạy luôn `titi go` cho truyện điểm cao nhất (dừng ở DUYỆT 1)
-titi discover --no-llm                          # bỏ Claude: KEY = từ khóa; thể loại / đã kết / chữ ký ghi "chưa kiểm" (không loại)
+titi discover --no-llm                          # bỏ Claude: thể loại / đã kết / chữ ký / motif chính xác ghi "chưa kiểm" (không loại)
 titi discover --vn                              # tham khảo: tìm bản Việt cho top 5 SAU khi xếp hạng (tốn hạn mức YouTube)
 titi discover used                              # liệt kê sổ truyện đã dùng
 titi discover unuse BV1xxxxxxxxx                # gỡ truyện khỏi sổ khi ghi nhầm (cả cụm)
 ```
 
 Không qua cài đặt `titi`: `python -m titi discover …` (cùng tham số).
+
+**discover không nằm trên đường làm video** (chủ kênh 02/12/2026): chạy nền mỗi ngày bằng `discover_daily.bat` (Task Scheduler,
+mục cuối). `titi go` **không link** lấy truyện điểm cao nhất **chưa dùng** trong báo cáo `data/discover/*.json` mới nhất; báo cáo
+cũ hơn `report_stale_hours` (48) giờ thì in cảnh báo.
+
+**Mục tiêu một lần discover < 10 phút** (lần 02/12 14:24 mất 47,6 phút vì model gắn motif cho cả 3.238 video: 77/81 lượt gọi).
+Thứ tự: lọc rẻ bằng code trước, model chỉ cho top K. Log in thời gian từng chặng (`⏱ chặng: N s · còn M video`) và số video còn
+lại sau mỗi lớp lọc rẻ; báo cáo có bảng "Thời gian từng chặng".
 
 ## Nguyên tắc
 - Đơn vị tìm kiếm là **từ khóa → video**. Không lấy kênh làm nguồn tìm, không resolve kênh theo tên ở bất kỳ đâu. Kênh chỉ là
@@ -38,16 +46,19 @@ Không qua cài đặt `titi`: `python -m titi discover …` (cùng tham số).
    - Độ tin cậy: < 12 giờ hoặc < 1.000 view → **thấp** (không vào top trừ khi ≥ 5× nhóm tuổi); < 24 giờ hoặc < 5.000 view →
      **vừa**; còn lại **cao**. Điểm độ nóng nhân `conf_factor`.
    - Vượt ngưỡng = tốc độ ≥ `hot_x` (2×) trung vị nhóm tuổi.
-3. **KEY.** Claude gắn một key (motif trong `discover.motifs`) cho ~50 tiêu đề / lần gọi (cache vĩnh viễn theo BV,
-   `motif_model: haiku`). Mỗi key: số video, trung vị tốc độ, p75, % vượt ngưỡng, số kênh khác nhau, % video vượt ngưỡng đến từ
-   kênh nhỏ (< 50 nghìn theo dõi). Trạng thái: **thiếu dữ liệu** (< `key_min_videos`, không chấm) / **không đạt** (cờ
+3. **KEY bằng code** (không gọi model): motif đầu tiên trong `discover.motif_terms` có từ Hán xuất hiện trong tiêu đề (thứ tự
+   bảng = ưu tiên, motif cụ thể đặt trước); không khớp → "khác". Motif chính xác (đọc phụ đề) do model gắn chỉ cho top K, trong
+   cùng lượt kiểm cổng (cột "Motif (model)"). Mỗi key: số video, trung vị tốc độ, p75, % vượt ngưỡng, số kênh khác nhau, % video vượt ngưỡng đến từ
+   kênh nhỏ (< 50 nghìn theo dõi; chỉ tính video đã biết số theo dõi trong cache kênh — API kênh chỉ gọi ở bước kiểm sâu). Trạng thái: **thiếu dữ liệu** (< `key_min_videos`, không chấm) / **không đạt** (cờ
    **một cú nổ**: video đầu > 10× trung vị và < 3 video vượt ngưỡng; hoặc < `key_min_hot` video vượt ngưỡng) / **đạt**.
-   Chỉ chọn truyện từ key đạt. `--no-llm`: KEY = từ khóa tìm kiếm.
+   Chỉ chọn truyện từ key đạt. Chưa có `motif_terms` → KEY = từ khóa tìm kiếm.
 4. **Cổng Bilibili** (loại, ghi đúng lý do):
    - Độ dài 15–120 phút; tiêu đề có 完结/全集/全文 được tới 180 phút.
-   - Kiểm sâu `gate_top` video nóng nhất: số liệu đầy đủ, kênh, phụ đề qua API phụ đề (~40 dòng đầu của P đầu, ~40 dòng cuối
-     của P cuối — không tải audio), rồi **một lần gọi Claude cho cả lô** (`prompts/discover_gate.md`): thể loại, đã kết, chữ ký
-     truyện, cờ Việt hóa.
+   - Cổng rẻ (code, không gọi API): vượt ngưỡng, đã dùng, độ dài, đã loại gần đây, đã hiện, key, độ tin cậy, gom tiêu đề giống.
+   - Kiểm sâu **top K** (`gate_top`, mặc định 25) video nóng nhất còn lại: số liệu đầy đủ, kênh, phụ đề qua API phụ đề (~40 dòng
+     đầu của P đầu, ~40 dòng cuối của P cuối — không tải audio), rồi **Claude theo lô `gate_batch`** (`prompts/discover_gate.md`):
+     thể loại, đã kết, chữ ký truyện, motif chính xác, cờ Việt hóa. Kết quả cache theo BV (`data/discover/cache/gate.json`, dấu
+     `_at`), **hết hạn sau `window_days`** — video đã chấm không chấm lại.
    - Thể loại: `story_audio` đi tiếp; `manga_video` chỉ khi phụ đề là lời kể liền mạch; `short_drama`, `clip_skit`,
      `commentary`, `compilation`, `series` → loại. "Clip / thông tin hạn chế" là **cổng chặn**.
    - **Truyện phải có kết**: đoạn cuối chưa kết → loại; không đọc được đoạn cuối → loại ("không xác định đã kết").
@@ -69,6 +80,7 @@ Không qua cài đặt `titi`: `python -m titi discover …` (cùng tham số).
    - `rejected.json`: video bị loại ở cổng (thể loại, chưa kết, độ dài, đăng lại, đã dùng) → không chấm lại trong 7 ngày.
 6. **Xếp hạng**: chỉ truyện qua toàn bộ cổng. Điểm = độ nóng (0–100: so nhóm tuổi + so kênh + tương tác, co theo độ tin cậy)
    + thưởng truyện hoàn chỉnh (tiêu đề 完结/全集/全文 +6, Claude xác nhận đã kết +4) + thưởng tuổi nhỏ (< 24 giờ +6, < 48 giờ +3).
+   **Tổng thưởng có trần `bonus_cap` (10); điểm cuối kẹp về thang 0–100.**
    Không có thành phần nào từ phía Việt Nam.
 7. **`--vn`** (mặc định TẮT): chỉ tham khảo, chạy SAU khi đã xếp hạng, chỉ cho top 5: tìm YouTube (regionCode=VN) theo cụm tiếng
    Việt mô tả truyện, thêm cột (bản Việt, link, view). Không ảnh hưởng lọc, điểm hay thứ tự. Tốn ~101 đơn vị / truyện.
@@ -86,12 +98,14 @@ Không qua cài đặt `titi`: `python -m titi discover …` (cùng tham số).
 ## Hạn mức
 - Bilibili: giãn cách `bilibili.request_delay_s`; bị chặn (-412/-352/-799) chờ 30 → 90 → 180 giây rồi thử lại
   (`bilibili.block_waits_s`). API danh sách video kênh (phụ, cho phần so với kênh) không chờ: bị chặn thì bỏ phần đó lần này.
-- Claude (`claude -p`): gắn key ~50 tiêu đề / lần (chỉ tiêu đề chưa có trong cache), kiểm cổng `gate_batch` video / lần.
+- Claude (`claude -p`): chỉ kiểm cổng top K, `gate_batch` video / lần (≈ 5 lượt / lần chạy, ít hơn khi đã có cache).
   Báo cáo ghi số lần gọi.
 - YouTube: 0 đơn vị (trừ khi `--vn`).
 - Mọi ngưỡng ở `config/pipeline.yaml → discover`.
 
 ## Chạy mỗi sáng bằng Windows Task Scheduler
+**Đã đăng ký 02/12/2026:** task `Ti Ti Audio discover`, hằng ngày 06:00, chỉ chạy khi đã đăng nhập (Interactive only).
+
 `discover_daily.bat` chạy `python -m titi discover` (thêm tham số nào thì chuyển nguyên cho lệnh này) rồi `titi iq daily`. Log: `data\discover\logs\<ngày>_<giờ>.log`.
 1. Mở **Task Scheduler** → **Create Task…** (không dùng "Basic Task").
 2. Tab **General**: Name `Ti Ti Audio discover`; chọn **Run only when user is logged on** (cần cùng tài khoản đã đăng nhập
@@ -105,5 +119,5 @@ Không qua cài đặt `titi`: `python -m titi discover …` (cùng tham số).
 
 Hoặc một lệnh PowerShell:
 ```powershell
-schtasks /Create /TN "Ti Ti Audio discover" /TR "\"D:\TI TI AUDIO\titi-audio\discover_daily.bat\"" /SC DAILY /ST 07:00
+schtasks /Create /TN "Ti Ti Audio discover" /TR "\"D:\TI TI AUDIO\titi-audio\discover_daily.bat\"" /SC DAILY /ST 06:00
 ```
