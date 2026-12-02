@@ -202,13 +202,17 @@ def propose(cfg: Config, st: Story) -> dict:
     pats = "\n".join(f"- {w['pattern']} (lift ×{w['median_lift']}, {w['n']} video, trọng số {w.get('weight', 1)}): "
                      + " | ".join(w["examples"]) for w in (G.get("patterns") or [])[:6]) or "(chưa có dữ liệu)"
 
+    fw = int((T.get("cold") or {}).get("fact_words", 10))
+
     def val_write(d):
         f = d.get("facts") or {}
         assert all(str(f.get(k) or "").strip() for k in ("ai", "chuyen_gi", "cu_lat")), "facts thiếu ai/chuyen_gi/cu_lat"
+        long_ = [k for k in ("ai", "chuyen_gi", "cu_lat") if len(str(f[k]).split()) > fw]
+        assert not long_, f"dữ kiện móc {long_} dài quá {fw} chữ — viết ngắn như người lạ nói lại (đáp án đọc lạnh)"
         assert len([c for c in d.get("candidates") or [] if str(c.get("text") or "").strip()]) == n, f"cần đúng {n} ứng viên"
     d = ctx.llm(_fill(_prompt("title_write"), CHANNEL=cfg.channel["name"], SOURCE=src, LOC=loc_brief(st),
                       OPENING=opening(st, int(W.get("opening_lines", 40))), GENRE=G.get("name", genre or "—"), KEYWORDS=", ".join(kws),
-                      PATTERNS=pats, LEN_LO=lo, LEN_HI=hi, N=n),
+                      PATTERNS=pats, LEN_LO=lo, LEN_HI=hi, N=n, FACT_WORDS=fw),
                 role=W.get("model_role", "write"), step="hook.write", as_json=True, validate=val_write)
     facts = {k: str(v) for k, v in (d.get("facts") or {}).items()}
     names = _names(locj)

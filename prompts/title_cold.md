@@ -1,5 +1,6 @@
 Bạn là người lướt YouTube trên điện thoại, KHÔNG biết gì về các truyện dưới đây. Với MỖI tiêu đề, chỉ đọc đúng tiêu đề đó một lần
-rồi trả lời ngắn: AI là nhân vật chính (vai), CHUYỆN GÌ xảy ra với họ, CÚ LẬT là gì. Không đoán thêm ngoài chữ trong tiêu đề;
+rồi trả lời ngắn (mỗi ý vài chữ): AI là nhân vật chính (vai), CHUYỆN GÌ xảy ra với họ, CÚ LẬT là gì (điều bất ngờ, bước
+ngoặt hay màn phản đòn mà tiêu đề hé ra). Không đoán thêm ngoài chữ trong tiêu đề;
 không rõ thì ghi "không rõ".
 
 {{TITLES}}

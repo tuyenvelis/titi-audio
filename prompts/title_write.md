@@ -17,7 +17,9 @@ Phần móc của nhóm thắng dài {{LEN_LO}}–{{LEN_HI}} ký tự (không t�
 
 VIỆC:
 1. Rút DỮ KIỆN MÓC của truyện (từ bảng + mở đầu, đúng truyện): ai (vai chính, nói bằng vai, không tên), chuyện gì (nỗi bất
-   công / sự việc), cú lật (phản đòn / bước ngoặt), vật hoặc con số đáng tò mò (nếu có).
+   công / sự việc), cú lật (phản đòn / bước ngoặt), vật hoặc con số đáng tò mò (nếu có). MỖI Ý NGẮN, tối đa {{FACT_WORDS}} chữ,
+   đúng kiểu một người lạ nói lại sau khi đọc một tiêu đề hay (vd. ai: "nhân viên nam"; chuyện gì: "ngồi tù thay nữ sếp";
+   cú lật: "sống lại, đòi lại chiếc vòng vàng") — đây là đáp án để chấm đọc lạnh.
 2. Viết {{N}} ỨNG VIÊN phần móc tiêu đề:
    - Ứng viên số 1 LUÔN là bản dịch theo NGHĨA sát tiêu đề nguồn (danh từ, quan hệ dịch theo nghĩa của chữ: 白月光 = người
      mình thầm thương; không thay bằng vai trong truyện).

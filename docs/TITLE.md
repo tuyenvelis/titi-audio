@@ -59,6 +59,7 @@ sau bước đối thủ.
 
 **Đầu ra**
 - **Dữ kiện móc** của truyện: ai (vai chính), chuyện gì (nỗi bất công / sự việc), cú lật (phản đòn), vật / con số đáng tò mò.
+  Mỗi ý ngắn (≤ `title.yaml → cold.fact_words` chữ, code kiểm), như một người lạ nói lại — đây là đáp án chấm đọc lạnh.
 - **5 ứng viên tiếng Việt**:
   - nói được thành lời, không kiểu điện tín;
   - không tên nhân vật, chỉ dùng vai;

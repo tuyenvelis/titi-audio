@@ -14,6 +14,7 @@ cold:
   model: haiku            # model rẻ, KHÔNG biết truyện
   match: 0.34             # một ý "đúng" khi ≥ tỉ lệ này từ nội dung của dữ kiện móc có trong câu trả lời
   need: 2                 # đúng ít nhất 2/3 ý (ai, chuyện gì, cú lật)
+  fact_words: 10          # mỗi ý dữ kiện móc (đáp án đọc lạnh) tối đa chừng này chữ — code kiểm
 rank:
   model: haiku
 learn:
