@@ -194,6 +194,24 @@ class AdBreakAndOpen(unittest.TestCase):
         rest = [l for l in out if not l.startswith(("[AD_BREAK]", "[SHORT_")) and "Bạn đang nghe" not in l]
         self.assertEqual(len([l for l in rest if l in body]), len(body) - 2)      # chỉ câu làm sắc + câu treo bị thay
 
+    def test_cliff_that_adds_code_block_is_reverted(self):
+        """Câu treo / câu làm sắc làm phát sinh lỗi chặn đo bằng code → giữ câu cũ, ghi cảnh báo; câu khác vẫn nhận (sau p002)."""
+        body = _long_script()
+        cid = RV.cliff_ids(body, RV.ad_break_points(CFG, body))
+        first = next(i for i, l in enumerate(body, 1) if l.startswith("[DẪN]"))
+        reply = {"has_hook": True, "sharpen": {str(first): "[DẪN] Cả phòng họp im bặt khi tôi đặt tập hồ sơ xuống."},
+                 "open": {"lines": []}, "cliffs": {str(cid[0]): "[DẪN] Em chưa biết, thứ chờ em phía trước còn lạnh hơn."},
+                 "shorts": []}
+
+        def recheck(ls):
+            return [{"line": i, "severity": "chặn"} for i, l in enumerate(ls, 1) if l.startswith("[DẪN] Em ")]
+        out, rep = RV.finalize(FakeCtx({"open": reply}, self.tmp), LOC, list(body), recheck=recheck)
+        self.assertNotIn("[DẪN] Em chưa biết, thứ chờ em phía trước còn lạnh hơn.", out)
+        self.assertEqual(out[out.index("[AD_BREAK]") - 1], body[cid[0] - 1])
+        self.assertIn("[DẪN] Cả phòng họp im bặt khi tôi đặt tập hồ sơ xuống.", out)
+        self.assertEqual(rep["cliffs"], [])
+        self.assertTrue(any("giữ câu cũ" in w for w in rep["warnings"]))
+
     def test_excerpt_only_when_no_hook_and_after_act1(self):
         body = _long_script()
         late = int(len(body) * 0.8)

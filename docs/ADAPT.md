@@ -61,6 +61,8 @@ câu nhắc kênh sau AD_BREAK đầu tiên ≥ `rules.channel_mention_after_min
 mạnh nhất CÓ trong truyện (số câu theo benchmark `hook_sentences`; mỗi câu khai id dòng truyện lấy ý — id lạ thì bỏ cả đoạn), chèn
 trước truyện dưới [BEAT:0]; (2) viết lại ĐÚNG câu ngay trước mỗi [AD_BREAK] thành câu treo (id ngoài danh sách bị bỏ qua; linefix);
 (3) chọn đoạn Shorts (`open.short_lines`, không qua điểm quảng cáo) → [SHORT_START/END:k]. Chèn theo id (`insert_lines`).
+Câu làm sắc / câu treo được kiểm lại bằng lint của cổng: câu thay nào làm PHÁT SINH lỗi chặn (vd. lời dẫn mở câu bằng
+"Em" trần) thì giữ câu cũ, ghi cảnh báo (chủ kênh 02/12/2026 sau p002).
 
 ## Hai bước (chủ kênh 02/12/2026 — từ truyện kế tiếp; `titi/adapt/twostep.py`)
 Thay mục 3–5 ở trên cho truyện MỚI. Giữ nguyên: làm sạch nguồn, bảng Việt hóa, chia tập, gia phả, tiêu đề, A/B, giọng, hình, mục 6–7,

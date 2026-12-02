@@ -119,8 +119,20 @@ def _scene_code_at(lines: list[str], lid: int) -> str:
     return "office_open"
 
 
-def finalize(ctx: Ctx, loc: dict, body: list[str], partial: bool = False, comment: list[str] | None = None) -> tuple[list[str], dict]:
+def _new_blocks(recheck, old: list[str], new: list[str], fixes: dict, where: dict) -> set[int]:
+    """id câu được thay mà bản thay làm PHÁT SINH lỗi chặn đo bằng code (lỗi chưa có ở câu cũ)."""
+    if not recheck or not fixes:
+        return set()
+    before = {f.get("line") for f in recheck(old)}
+    after = {f.get("line") for f in recheck(new)}
+    return {k for k in fixes if any(x in after for x in where[k]) and k not in before}
+
+
+def finalize(ctx: Ctx, loc: dict, body: list[str], partial: bool = False, comment: list[str] | None = None,
+             recheck=None) -> tuple[list[str], dict]:
     """body (không ⟦n⟧) → kịch bản cuối. comment: lời bình cuối tập (commentary.make), chèn sau truyện, trước câu nhãn + câu kết.
+    recheck(lines) → lỗi chặn đo bằng code (line = id dòng): câu làm sắc / câu treo nào làm phát sinh lỗi chặn mới thì giữ câu cũ
+    (như mọi bước sửa theo câu; chủ kênh 02/12/2026 sau p002 — câu treo "Em chưa biết…" lọt cổng xưng hô).
     → (dòng, báo cáo {points, cliffs, open, shorts, warnings})."""
     cfg, st = ctx.cfg, ctx.st
     O = acfg().get("open") or {}
@@ -161,6 +173,11 @@ def finalize(ctx: Ctx, loc: dict, body: list[str], partial: bool = False, commen
         bad = [x for k in fixes for x in where[k] if not new[x - 1].startswith(SPEECH)]
         if bad:
             raise LineFixError(f"câu sửa không đúng tag lời (dòng {bad})")
+        worse = _new_blocks(recheck, body, new, fixes, where)
+        if worse:
+            rep["warnings"].append(f"giữ câu cũ ở {sorted(worse)}: bản làm sắc / câu treo sinh lỗi chặn đo bằng code")
+            fixes = {k: v for k, v in fixes.items() if k not in worse}
+            new, where = apply_fixes(body, fixes, allowed)
         body = new
         rep["cliffs"] = sorted(k for k in fixes if k in cids)
         rep["sharpened"] = sorted(k for k in fixes if k in sharpen)

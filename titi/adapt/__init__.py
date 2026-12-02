@@ -184,7 +184,12 @@ def run_script(ctx: Ctx, end_line: int, partial: bool = False, start_line: int =
         _step(ctx, "lời bình cuối tập", t0)
     # 7: AD_BREAK + mở đầu + câu treo + Shorts
     t0 = time.time()
-    final, orep = finalize(ctx, loc, plain(lines), partial=partial, comment=(comment or {}).get("lines"))
+    from . import hard as _hard
+    from .gates import blocking as _blocking
+
+    def lint_block(ls):
+        return _blocking(_hard.lint_issues(ctx.cfg, "\n".join(ls) + "\n", bible))
+    final, orep = finalize(ctx, loc, plain(lines), partial=partial, comment=(comment or {}).get("lines"), recheck=lint_block)
     if comment:
         orep["warnings"] += comment["warnings"]
     text = "\n".join(final) + "\n"
