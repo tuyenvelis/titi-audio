@@ -3,9 +3,9 @@
     "file": "thumbnail.png",
     "variant": "A",
     "kind": "linh vật",
-    "hook": "KIẾP TRƯỚC TÔI GÁNH TỘI NGỒI TÙ THAY NGƯỜI MÌNH THẦM THƯƠNG",
-    "model": "mascot:khoc",
-    "mascot_reason": "Câu móc gợi cảm giác xót xa, thương cho người đã hy sinh và chịu oan vì người mình thầm thương.",
+    "hook": "TRỌNG SINH, TÔI ĐÒI LẠI VÒNG VÀNG TỪ NỮ SẾP TỪNG ĐẨY TÔI VÀO TÙ",
+    "model": "mascot:gian",
+    "mascot_reason": "Cảm xúc chính là sự phẫn nộ của người bị nữ sếp đẩy vào tù và quyết đòi lại công bằng, nên mèo giận dữ hợp nhất.",
     "layout": {
       "text_box": [
         44,
@@ -15,42 +15,41 @@
       ],
       "rows": [
         [
-          174,
+          109,
           159,
-          502,
+          568,
           261
         ],
         [
-          154,
+          69,
           262,
-          523,
+          608,
           364
         ],
         [
-          52,
+          111,
           365,
-          625,
+          565,
           467
         ],
         [
-          63,
+          115,
           468,
-          614,
+          562,
           570
         ]
       ],
       "image_x": 677,
       "size": 76,
       "lines": [
-        "KIẾP TRƯỚC",
-        "TÔI GÁNH TỘI",
-        "NGỒI TÙ THAY NGƯỜI",
-        "MÌNH THẦM THƯƠNG"
+        "TRỌNG SINH, TÔI",
+        "ĐÒI LẠI VÒNG VÀNG",
+        "TỪ NỮ SẾP TỪNG",
+        "ĐẨY TÔI VÀO TÙ"
       ],
-      "imbalance": 0.428,
+      "imbalance": 0.171,
       "highlights": [
-        "GÁNH TỘI",
-        "NGỒI TÙ"
+        "TRỌNG SINH,"
       ],
       "accent": "red",
       "badge": "FULL",
@@ -62,17 +61,16 @@
     "check": {
       "warnings": [],
       "errors": [
-        "doc_168x94: chỉ đọc đúng 92% câu móc",
-        "chi_doc_chu_do: «GÁNH TỘI NGỒI TÙ» chỉ còn việc chịu tội và đi tù, mất hẳn chữ «THAY NGƯỜI MÌNH THẦM THƯƠNG» nên người đọc tưởng nhân vật tự phạm tội và phải ngồi tù, gây hiểu sai."
+        "doc_168x94: chỉ đọc đúng 87% câu móc"
       ],
       "read": {
         "320x180": {
-          "text": "KIẾP TRƯỚC\nTÔI GÁNH TỘI\nNGỒI TÙ THAY NGƯỜI\nMÌNH THẦM THƯƠNG",
+          "text": "TRỌNG SINH, TÔI\nĐÒI LẠI VÒNG VÀNG\nTỪ NỮ SẾP TỪNG\nĐẨY TÔI VÀO TÙ",
           "ratio": 1.0
         },
         "168x94": {
-          "text": "KIẾP TRƯỚC\nTÔI GÁNH TỘI\nNGỒI TÙ THAY NGƯỜI\nMÌNH THẢM THƯƠNG",
-          "ratio": 0.917
+          "text": "TRỌNG SINH, TÔI ĐÒI LẠI VÀNG VÀNG TỪ NỮ SẾP TỪNG ĐẤT TÔI VÀO TÙ",
+          "ratio": 0.867
         }
       },
       "tests": {
@@ -90,52 +88,90 @@
         "to_mau_cum_tron_nghia": {
           "ok": true,
           "highlights": [
-            "GÁNH TỘI",
-            "NGỒI TÙ"
+            "TRỌNG SINH,"
           ]
         },
         "khong_dong_mot_chu": {
           "ok": true,
           "lines": [
-            "KIẾP TRƯỚC",
-            "TÔI GÁNH TỘI",
-            "NGỒI TÙ THAY NGƯỜI",
-            "MÌNH THẦM THƯƠNG"
+            "TRỌNG SINH, TÔI",
+            "ĐÒI LẠI VÒNG VÀNG",
+            "TỪ NỮ SẾP TỪNG",
+            "ĐẨY TÔI VÀO TÙ"
           ]
         },
         "doc_320x180": {
           "ok": true,
           "ratio": 1.0,
-          "text": "KIẾP TRƯỚC\nTÔI GÁNH TỘI\nNGỒI TÙ THAY NGƯỜI\nMÌNH THẦM THƯƠNG"
+          "text": "TRỌNG SINH, TÔI\nĐÒI LẠI VÒNG VÀNG\nTỪ NỮ SẾP TỪNG\nĐẨY TÔI VÀO TÙ"
         },
         "doc_168x94": {
           "ok": false,
-          "msg": "chỉ đọc đúng 92% câu móc",
-          "ratio": 0.917,
-          "text": "KIẾP TRƯỚC\nTÔI GÁNH TỘI\nNGỒI TÙ THAY NGƯỜI\nMÌNH THẢM THƯƠNG"
+          "msg": "chỉ đọc đúng 87% câu móc",
+          "ratio": 0.867,
+          "text": "TRỌNG SINH, TÔI ĐÒI LẠI VÀNG VÀNG TỪ NỮ SẾP TỪNG ĐẤT TÔI VÀO TÙ"
         },
         "chi_doc_chu_do": {
-          "ok": false,
-          "msg": "«GÁNH TỘI NGỒI TÙ» chỉ còn việc chịu tội và đi tù, mất hẳn chữ «THAY NGƯỜI MÌNH THẦM THƯƠNG» nên người đọc tưởng nhân vật tự phạm tội và phải ngồi tù, gây hiểu sai.",
-          "why": "«GÁNH TỘI NGỒI TÙ» chỉ còn việc chịu tội và đi tù, mất hẳn chữ «THAY NGƯỜI MÌNH THẦM THƯƠNG» nên người đọc tưởng nhân vật tự phạm tội và phải ngồi tù, gây hiểu sai."
+          "ok": true,
+          "why": "Cụm đỏ «TRỌNG SINH,» chỉ nêu đúng thể loại/bối cảnh trọng sinh của câu móc, không đảo nghĩa hay gây hiểu sai, nhưng thiếu hành động đòi lại vòng vàng và mâu thuẫn với nữ sếp nên chỉ đúng một phần nghĩa."
         }
       },
       "pass": false,
-      "parts_used": [
-        "Kiếp Trước Tôi Gánh Tội Ngồi Tù Thay Người Mình Thầm Thương"
-      ],
-      "parts_dropped": [
-        {
-          "text": "Sống Lại Kiếp Này Tôi Chỉ Sống Cho Chính Mình",
-          "priority": 3,
-          "why": "không vừa khối chữ ở cỡ sàn"
+      "first_try": {
+        "tests": {
+          "font_glyph": {
+            "ok": true
+          },
+          "chu_khong_de_hinh": {
+            "ok": true
+          },
+          "full_va_nhan": {
+            "ok": true,
+            "badge": "FULL",
+            "pill": "Ti Ti Audio · Số 0"
+          },
+          "to_mau_cum_tron_nghia": {
+            "ok": true,
+            "highlights": [
+              "TRỌNG SINH,",
+              "VÒNG VÀNG"
+            ]
+          },
+          "khong_dong_mot_chu": {
+            "ok": true,
+            "lines": [
+              "TRỌNG SINH, TÔI",
+              "ĐÒI LẠI VÒNG VÀNG",
+              "TỪ NỮ SẾP TỪNG",
+              "ĐẨY TÔI VÀO TÙ"
+            ]
+          },
+          "doc_320x180": {
+            "ok": true,
+            "ratio": 1.0,
+            "text": "TRỌNG SINH, TÔI\nĐÒI LẠI VÒNG VÀNG\nTỪ NỮ SẾP TỪNG\nĐẨY TÔI VÀO TÙ"
+          },
+          "doc_168x94": {
+            "ok": false,
+            "msg": "chỉ đọc đúng 93% câu móc",
+            "ratio": 0.933,
+            "text": "TRỌNG SINH, TÔI ĐÒI LẠI VÒNG VÀNG TỪ MỤ SẾP TỪNG ĐẨY TÔI VÀO TÙ"
+          },
+          "chi_doc_chu_do": {
+            "ok": false,
+            "msg": "«TRỌNG SINH, VÒNG VÀNG» chỉ còn hai từ khóa rời rạc, mất hoàn toàn hành động đòi lại và mối thù với nữ sếp từng đẩy vào tù, nên vô nghĩa và dễ bị hiểu sai thành truyện về trọng sinh có liên quan đến vòng vàng thông thường.",
+            "why": "«TRỌNG SINH, VÒNG VÀNG» chỉ còn hai từ khóa rời rạc, mất hoàn toàn hành động đòi lại và mối thù với nữ sếp từng đẩy vào tù, nên vô nghĩa và dễ bị hiểu sai thành truyện về trọng sinh có liên quan đến vòng vàng thông thường."
+          }
         },
-        {
-          "text": "Vậy Mà Cô Ấy Lại Đi Lấy Cậu Ấm Nhà Giàu",
-          "priority": 2,
-          "why": "không vừa khối chữ ở cỡ sàn"
-        }
-      ]
+        "errors": [
+          "doc_168x94: chỉ đọc đúng 93% câu móc",
+          "chi_doc_chu_do: «TRỌNG SINH, VÒNG VÀNG» chỉ còn hai từ khóa rời rạc, mất hoàn toàn hành động đòi lại và mối thù với nữ sếp từng đẩy vào tù, nên vô nghĩa và dễ bị hiểu sai thành truyện về trọng sinh có liên quan đến vòng vàng thông thường."
+        ]
+      },
+      "fixed": [
+        "chỉ tô đỏ TRỌNG SINH,"
+      ],
+      "tried": []
     }
   }
 ]

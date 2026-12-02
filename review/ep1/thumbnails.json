@@ -3,9 +3,9 @@
     "file": "thumbnail.png",
     "variant": "A",
     "kind": "linh vật",
-    "hook": "KIẾP TRƯỚC TÔI GÁNH TỘI NGỒI TÙ THAY NGƯỜI MÌNH THẦM THƯƠNG",
-    "model": "mascot:soc",
-    "mascot_reason": "Người xem sẽ choáng và xót khi đọc chuyện nhân vật chính chịu tù thay cho người mình thầm thương.",
+    "hook": "TRỌNG SINH, TÔI ĐÒI LẠI VÒNG VÀNG TỪ NỮ SẾP TỪNG ĐẨY TÔI VÀO TÙ",
+    "model": "mascot:dac_thang",
+    "mascot_reason": "Câu móc mang cảm xúc hả hê của người sống lại đi đòi công bằng, nên vẻ đắc thắng của mèo hợp nhất.",
     "layout": {
       "text_box": [
         44,
@@ -15,42 +15,42 @@
       ],
       "rows": [
         [
-          174,
+          109,
           159,
-          502,
+          568,
           261
         ],
         [
-          154,
+          69,
           262,
-          523,
+          608,
           364
         ],
         [
-          52,
+          45,
           365,
-          625,
+          631,
           467
         ],
         [
-          63,
+          181,
           468,
-          614,
+          496,
           570
         ]
       ],
       "image_x": 677,
       "size": 76,
       "lines": [
-        "KIẾP TRƯỚC",
-        "TÔI GÁNH TỘI",
-        "NGỒI TÙ THAY NGƯỜI",
-        "MÌNH THẦM THƯƠNG"
+        "TRỌNG SINH, TÔI",
+        "ĐÒI LẠI VÒNG VÀNG",
+        "TỪ NỮ SẾP TỪNG ĐẨY",
+        "TÔI VÀO TÙ"
       ],
-      "imbalance": 0.428,
+      "imbalance": 0.462,
       "highlights": [
-        "GÁNH TỘI",
-        "NGỒI TÙ"
+        "TRỌNG SINH,",
+        "VÒNG VÀNG"
       ],
       "accent": "red",
       "badge": "FULL",
@@ -61,15 +61,17 @@
     },
     "check": {
       "warnings": [],
-      "errors": [],
+      "errors": [
+        "doc_168x94: chỉ đọc đúng 93% câu móc"
+      ],
       "read": {
         "320x180": {
-          "text": "KIẾP TRƯỚC\nTÔI GÁNH TỘI\nNGỒI TÙ THAY NGƯỜI\nMÌNH THẦM THƯƠNG",
+          "text": "TRỌNG SINH, TÔI\nĐÒI LẠI VÒNG VÀNG\nTỪ NỮ SẾP TỪNG ĐẨY\nTÔI VÀO TÙ",
           "ratio": 1.0
         },
         "168x94": {
-          "text": "KIẾP TRƯỚC\nTÔI GÁNH TỘI\nNGỒI TÙ THAY NGƯỜI\nMÌNH THẦM THƯƠNG",
-          "ratio": 1.0
+          "text": "TRỌNG SINH, TÔI\nĐÒI LẠI VÒNG VÀNG\nTỪ NỮ SẾP TỪNG DẪY\nTÔI VÀO TÙ",
+          "ratio": 0.933
         }
       },
       "tests": {
@@ -87,50 +89,37 @@
         "to_mau_cum_tron_nghia": {
           "ok": true,
           "highlights": [
-            "GÁNH TỘI",
-            "NGỒI TÙ"
+            "TRỌNG SINH,",
+            "VÒNG VÀNG"
           ]
         },
         "khong_dong_mot_chu": {
           "ok": true,
           "lines": [
-            "KIẾP TRƯỚC",
-            "TÔI GÁNH TỘI",
-            "NGỒI TÙ THAY NGƯỜI",
-            "MÌNH THẦM THƯƠNG"
+            "TRỌNG SINH, TÔI",
+            "ĐÒI LẠI VÒNG VÀNG",
+            "TỪ NỮ SẾP TỪNG ĐẨY",
+            "TÔI VÀO TÙ"
           ]
         },
         "doc_320x180": {
           "ok": true,
           "ratio": 1.0,
-          "text": "KIẾP TRƯỚC\nTÔI GÁNH TỘI\nNGỒI TÙ THAY NGƯỜI\nMÌNH THẦM THƯƠNG"
+          "text": "TRỌNG SINH, TÔI\nĐÒI LẠI VÒNG VÀNG\nTỪ NỮ SẾP TỪNG ĐẨY\nTÔI VÀO TÙ"
         },
         "doc_168x94": {
-          "ok": true,
-          "ratio": 1.0,
-          "text": "KIẾP TRƯỚC\nTÔI GÁNH TỘI\nNGỒI TÙ THAY NGƯỜI\nMÌNH THẦM THƯƠNG"
+          "ok": false,
+          "msg": "chỉ đọc đúng 93% câu móc",
+          "ratio": 0.933,
+          "text": "TRỌNG SINH, TÔI\nĐÒI LẠI VÒNG VÀNG\nTỪ NỮ SẾP TỪNG DẪY\nTÔI VÀO TÙ"
         },
         "chi_doc_chu_do": {
           "ok": true,
-          "why": "«GÁNH TỘI NGỒI TÙ» vẫn giữ đúng phần nghĩa cốt lõi là chịu tội và đi tù, không bị đảo nghĩa, chỉ thiếu bối cảnh 'kiếp trước', 'thay người mình thương', nên người đọc có thể hiểu là bị oan chứ không bị hiểu sai."
+          "why": "«TRỌNG SINH, VÒNG VÀNG» không ngược nghĩa mà giữ đúng hai yếu tố cốt lõi (tái sinh và món đồ cần đòi lại), chỉ thiếu nữ sếp và chuyện bị đẩy vào tù nên mới là một phần nghĩa, vẫn đủ gợi đúng thể loại và không gây hiểu sai."
         }
       },
-      "pass": true,
-      "parts_used": [
-        "Kiếp Trước Tôi Gánh Tội Ngồi Tù Thay Người Mình Thầm Thương"
-      ],
-      "parts_dropped": [
-        {
-          "text": "Sống Lại Kiếp Này Tôi Chỉ Sống Cho Chính Mình",
-          "priority": 3,
-          "why": "không vừa khối chữ ở cỡ sàn"
-        },
-        {
-          "text": "Vậy Mà Cô Ấy Lại Đi Lấy Cậu Ấm Nhà Giàu",
-          "priority": 2,
-          "why": "không vừa khối chữ ở cỡ sàn"
-        }
-      ]
+      "pass": false,
+      "tried": []
     }
   }
 ]

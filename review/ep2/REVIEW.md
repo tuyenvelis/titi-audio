@@ -24,7 +24,7 @@ Thời lượng 33:36
 - [ ] Không lấn giọng, không đặt sai chỗ (nghe các mốc trong audio/mix.json)
 
 ## Gói đăng
-- [ ] Chọn tiêu đề: Kiếp Trước Tôi Gánh Tội Ngồi Tù Thay Người Mình Thầm Thương | Ti Ti Audio Số 0 · Tập 2
+- [ ] Chọn tiêu đề: Trọng Sinh, Tôi Đòi Lại Vòng Vàng Từ Nữ Sếp Từng Đẩy Tôi Vào Tù | Ti Ti Audio Số 0 · Tập 2
 - [ ] Thumbnail: upload/thumbnail.png (kết quả kiểm ở upload/thumbnails.json)
 - [ ] Xem lướt Shorts (shorts/)
 - [ ] Câu hỏi **nội dung đã thay đổi/tổng hợp** khi đăng trên YouTube Studio: trả lời đúng thực tế — giọng đọc là giọng AI; hình là tranh minh họa do code vẽ (không phải cảnh/người thật, không chân thật). Xem docs/RULES.md §6

@@ -2,137 +2,311 @@
   "source_title": "前世替白月光背锅坐牢，她却嫁给了豪门公子，重生这一世只为自己而活！",
   "source_owner": "",
   "clean": "前世替白月光背锅坐牢，她却嫁给了豪门公子，重生这一世只为自己而活！",
-  "literal": "Kiếp trước gánh tội ngồi tù thay người mình thầm thương, cô ấy lại lấy cậu công tử nhà hào môn, trọng sinh kiếp này chỉ sống vì bản thân!",
-  "check": {
-    "ok": true,
-    "tests": {
-      "doc_la_hieu": true,
-      "giu_y_goc": true
-    },
-    "problems": [],
-    "retell": "Một người kể rằng ở kiếp trước mình đã nhận tội thay cho người mình thầm thương và phải ngồi tù.",
-    "raw": {
-      "retell": "Một người kể rằng ở kiếp trước mình đã nhận tội thay cho người mình thầm thương và phải ngồi tù.",
-      "understood": true,
-      "retell_correct": true,
-      "keeps_source": true,
-      "drift": [],
-      "confusing": []
-    }
+  "genre": "trong_sinh",
+  "kb": {
+    "built": "2026-12-02T04:13:56+00:00",
+    "hook_len": [
+      54,
+      63
+    ],
+    "keywords": [
+      "trùng sinh",
+      "trọng sinh",
+      "kiếp này",
+      "kiếp trước"
+    ]
   },
-  "tried": [
+  "facts": {
+    "ai": "nhân viên nam",
+    "chuyen_gi": "ngồi tù thay nữ sếp",
+    "cu_lat": "sống lại, đòi lại chiếc vòng vàng",
+    "vat_so": "vòng vàng 820 triệu"
+  },
+  "candidates": [
     {
-      "text": "Kiếp Trước Tôi Gánh Tội Ngồi Tù Thay Người Mình Thầm Thương",
-      "parts": [
-        0
+      "id": "c1",
+      "text": "Kiếp Trước Ngồi Tù Thay Người Thầm Thương, Kiếp Này Chỉ Vì Mình",
+      "pattern": "dịch_sát",
+      "len": 63,
+      "title_len": 90,
+      "patterns_code": [
+        "kể_thẳng",
+        "thể_loại_mở_đầu"
       ],
-      "check": {
-        "ok": true,
-        "tests": {
-          "doc_la_hieu": true,
-          "giu_y_goc": true
+      "filter": [],
+      "passed": true,
+      "cold": {
+        "answer": {
+          "ai": "Người 'tôi' từng ngồi tù thay người mình thầm thương",
+          "chuyen_gi": "Kiếp trước ngồi tù thay người thầm thương; kiếp này sống lại",
+          "cu_lat": "Kiếp này chỉ lo cho bản thân, không hy sinh vì người khác"
         },
-        "problems": [],
-        "retell": "Một người kể rằng ở kiếp trước mình đã nhận tội thay cho người mình thầm thương và phải ngồi tù.",
-        "raw": {
-          "retell": "Một người kể rằng ở kiếp trước mình đã nhận tội thay cho người mình thầm thương và phải ngồi tù.",
-          "understood": true,
-          "retell_correct": true,
-          "keeps_source": true,
-          "drift": [],
-          "confusing": []
-        }
-      }
-    }
-  ],
-  "parts": [
-    {
-      "text": "Kiếp Trước Tôi Gánh Tội Ngồi Tù Thay Người Mình Thầm Thương",
-      "priority": 1,
-      "order": 0
+        "hits": {
+          "ai": false,
+          "chuyen_gi": true,
+          "cu_lat": false
+        },
+        "score": 1,
+        "ok": false
+      },
+      "rank_overall": null
     },
     {
-      "text": "Vậy Mà Cô Ấy Lại Đi Lấy Cậu Ấm Nhà Giàu",
-      "priority": 2,
-      "order": 1
+      "id": "c2",
+      "text": "Trọng Sinh, Tôi Đòi Lại Vòng Vàng Từ Nữ Sếp Từng Đẩy Tôi Vào Tù",
+      "pattern": "thể_loại_mở_đầu",
+      "len": 63,
+      "title_len": 90,
+      "patterns_code": [
+        "ngôi_thứ_nhất",
+        "thể_loại_mở_đầu",
+        "xung_đột_phản_đòn"
+      ],
+      "filter": [],
+      "passed": true,
+      "cold": {
+        "answer": {
+          "ai": "Người 'tôi' bị nữ sếp đẩy vào tù",
+          "chuyen_gi": "Trọng sinh, quay lại khi còn bị nữ sếp hãm hại",
+          "cu_lat": "Đòi lại vòng vàng từ nữ sếp đã hại mình"
+        },
+        "hits": {
+          "ai": false,
+          "chuyen_gi": true,
+          "cu_lat": true
+        },
+        "score": 2,
+        "ok": true
+      },
+      "rank_overall": 1
     },
     {
-      "text": "Sống Lại Kiếp Này Tôi Chỉ Sống Cho Chính Mình",
-      "priority": 3,
-      "order": 2
+      "id": "c3",
+      "text": "Trùng Sinh, Tôi Không Gánh Tội Thay Nữ Sếp Để Cô Ta Cưới Cậu Ấm",
+      "pattern": "xung_đột_phản_đòn",
+      "len": 63,
+      "title_len": 90,
+      "patterns_code": [
+        "ngôi_thứ_nhất",
+        "thể_loại_mở_đầu",
+        "xung_đột_phản_đòn"
+      ],
+      "filter": [],
+      "passed": true,
+      "cold": {
+        "answer": {
+          "ai": "Người 'tôi' bị nữ sếp nhờ gánh tội",
+          "chuyen_gi": "Trọng sinh; nữ sếp muốn mình gánh tội để cô ta cưới cậu ấm",
+          "cu_lat": "Kiếp này không gánh tội thay nữa"
+        },
+        "hits": {
+          "ai": false,
+          "chuyen_gi": true,
+          "cu_lat": false
+        },
+        "score": 1,
+        "ok": false
+      },
+      "rank_overall": null
+    },
+    {
+      "id": "c4",
+      "text": "Trùng Sinh, Tôi Đòi Lại Vòng Vàng 820 Triệu Giữa Tiệc Công Ty",
+      "pattern": "có_số",
+      "len": 61,
+      "title_len": 88,
+      "patterns_code": [
+        "có_số",
+        "ngôi_thứ_nhất",
+        "thể_loại_mở_đầu",
+        "xung_đột_phản_đòn"
+      ],
+      "filter": [],
+      "passed": true,
+      "cold": {
+        "answer": {
+          "ai": "Người 'tôi' (vai không rõ)",
+          "chuyen_gi": "Trọng sinh; vòng vàng trị giá 820 triệu bị lấy mất",
+          "cu_lat": "Đòi lại vòng vàng ngay giữa tiệc công ty"
+        },
+        "hits": {
+          "ai": false,
+          "chuyen_gi": false,
+          "cu_lat": true
+        },
+        "score": 1,
+        "ok": false
+      },
+      "rank_overall": null
+    },
+    {
+      "id": "c5",
+      "text": "Trọng Sinh Về Ngày Tỏ Tình, Tôi Đòi Nữ Sếp Trả Lại Vòng Vàng",
+      "pattern": "ngôi_thứ_nhất",
+      "len": 60,
+      "title_len": 87,
+      "patterns_code": [
+        "ngôi_thứ_nhất",
+        "thể_loại_mở_đầu",
+        "xung_đột_phản_đòn"
+      ],
+      "filter": [],
+      "passed": true,
+      "cold": {
+        "answer": {
+          "ai": "Người 'tôi' (vai không rõ), nữ sếp là đối phương",
+          "chuyen_gi": "Trọng sinh về ngày tỏ tình",
+          "cu_lat": "Đòi nữ sếp trả lại vòng vàng ngay từ ngày tỏ tình"
+        },
+        "hits": {
+          "ai": false,
+          "chuyen_gi": false,
+          "cu_lat": true
+        },
+        "score": 1,
+        "ok": false
+      },
+      "rank_overall": null
     }
   ],
-  "chosen_parts": [
-    0
+  "rank_order": [
+    "c2",
+    "w9",
+    "w5",
+    "w10",
+    "w4",
+    "w7",
+    "w1",
+    "w3",
+    "w2",
+    "w6",
+    "w8"
   ],
-  "text": "Kiếp Trước Tôi Gánh Tội Ngồi Tù Thay Người Mình Thầm Thương",
-  "chosen": "Kiếp Trước Tôi Gánh Tội Ngồi Tù Thay Người Mình Thầm Thương",
-  "title": "Kiếp Trước Tôi Gánh Tội Ngồi Tù Thay Người Mình Thầm Thương | Ti Ti Audio Số 0 · Tập 1",
-  "thumb_text": "Kiếp Trước Tôi Gánh Tội Ngồi Tù Thay Người Mình Thầm Thương, Vậy Mà Cô Ấy Lại Đi Lấy Cậu Ấm Nhà Giàu, Sống Lại Kiếp Này Tôi Chỉ Sống Cho Chính Mình",
-  "genre": "Trọng sinh",
-  "genre_words": [
-    "trọng sinh",
-    "trùng sinh",
-    "tái sinh",
-    "sống lại",
-    "kiếp trước",
-    "kiếp này"
+  "winners_in_rank": [
+    {
+      "id": "w1",
+      "text": "Trọng Sinh, Kiếp Này Tôi Chỉ Cưng Chiều Mình Anh",
+      "rank": 7
+    },
+    {
+      "id": "w2",
+      "text": "Trùng Sinh, Tôi Không Giúp Chị Họ Và Tra Nam Đổi Đời Nữa",
+      "rank": 9
+    },
+    {
+      "id": "w3",
+      "text": "Trọng Sinh, Mặc Kệ Em Gái Não Tàn Trộm Tiền Bao Nuôi Trai",
+      "rank": 8
+    },
+    {
+      "id": "w4",
+      "text": "TRỌNG SINH THÀNH TÊN PHẢN DIỆN THIÊN TÀI SỞ HỮU TỬ TIÊU MA PHÁP",
+      "rank": 5
+    },
+    {
+      "id": "w5",
+      "text": "Trùng Sinh, Tôi Nhường Con Gái Bất Hiếu Cho Bạn Thân Thánh Mẫu",
+      "rank": 3
+    },
+    {
+      "id": "w6",
+      "text": "Cả Lớp Tôi Đều Trọng Sinh  [Truyện Audio]",
+      "rank": 10
+    },
+    {
+      "id": "w7",
+      "text": "Trùng Sinh Tôi Chỉ Làm Cá Mặn Cũng Khiến Trà Xanh Ná Thở",
+      "rank": 6
+    },
+    {
+      "id": "w8",
+      "text": "Trùng Sinh, Tôi Không Cản Cả Nhà Chị Dâu Nhặt Đồ Ôi Thiu Về Ăn",
+      "rank": 11
+    },
+    {
+      "id": "w9",
+      "text": "Trùng Sinh, Tôi Nhường Con Trai Bất Hiếu Cho Chồng Cũ",
+      "rank": 2
+    },
+    {
+      "id": "w10",
+      "text": "Trùng Sinh, Tôi Không Cho Tra Nam Biết Bạch Nguyệt Quang Là Cú Có Gai",
+      "rank": 4
+    }
   ],
-  "seconds": 21.0,
+  "ranked": [
+    {
+      "id": "c2",
+      "text": "Trọng Sinh, Tôi Đòi Lại Vòng Vàng Từ Nữ Sếp Từng Đẩy Tôi Vào Tù"
+    }
+  ],
+  "text": "Trọng Sinh, Tôi Đòi Lại Vòng Vàng Từ Nữ Sếp Từng Đẩy Tôi Vào Tù",
+  "chosen": "Trọng Sinh, Tôi Đòi Lại Vòng Vàng Từ Nữ Sếp Từng Đẩy Tôi Vào Tù",
+  "chosen_id": "c2",
+  "pattern": [
+    "ngôi_thứ_nhất",
+    "thể_loại_mở_đầu",
+    "xung_đột_phản_đòn"
+  ],
+  "ab": null,
+  "title": "Trọng Sinh, Tôi Đòi Lại Vòng Vàng Từ Nữ Sếp Từng Đẩy Tôi Vào Tù | Ti Ti Audio Số 0 · Tập 1",
+  "thumb_alts": [],
+  "warnings": [],
+  "seconds": 54.3,
   "calls": [
     {
-      "step": "hook.translate",
+      "step": "hook.write",
       "role": "write",
       "model": "opus",
-      "s": 36.6,
-      "in": 5594,
-      "out": 240,
-      "at": "09:49:45"
+      "s": 39.5,
+      "in": 9581,
+      "out": 1081,
+      "at": "11:23:17"
     },
     {
-      "step": "hook.check",
+      "step": "hook.cold",
       "role": "judge",
-      "model": "sonnet",
-      "s": 16.3,
-      "in": 8118,
-      "out": 2340,
-      "at": "09:50:02"
+      "model": "haiku",
+      "s": 11.7,
+      "in": 737,
+      "out": 887,
+      "at": "11:23:29"
     },
     {
-      "step": "hook.fix",
+      "step": "hook.rank",
+      "role": "judge",
+      "model": "haiku",
+      "s": 7.8,
+      "in": 1308,
+      "out": 107,
+      "at": "11:23:37"
+    },
+    {
+      "step": "hook.write",
       "role": "write",
       "model": "opus",
-      "s": 59.7,
-      "in": 7014,
-      "out": 824,
-      "at": "09:51:01"
+      "s": 34.0,
+      "in": 9812,
+      "out": 693,
+      "at": "11:25:15"
     },
     {
-      "step": "hook.recheck",
+      "step": "hook.cold",
       "role": "judge",
-      "model": "sonnet",
-      "s": 18.1,
-      "in": 8118,
-      "out": 619,
-      "at": "09:51:19"
+      "model": "haiku",
+      "s": 12.5,
+      "in": 823,
+      "out": 939,
+      "at": "11:25:27"
     },
     {
-      "step": "hook.translate",
-      "role": "write",
-      "model": "opus",
-      "s": 13.7,
-      "in": 5550,
-      "out": 405,
-      "at": "10:58:26"
-    },
-    {
-      "step": "hook.check",
+      "step": "hook.rank",
       "role": "judge",
-      "model": "sonnet",
-      "s": 7.2,
-      "in": 8002,
-      "out": 206,
-      "at": "10:58:33"
+      "model": "haiku",
+      "s": 7.6,
+      "in": 1042,
+      "out": 79,
+      "at": "11:25:35"
     }
   ]
 }
