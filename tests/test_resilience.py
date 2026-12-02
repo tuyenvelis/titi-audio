@@ -75,61 +75,61 @@ class RunContinues(TmpStory):
 
 
 class HookStillProduced(TmpStory):
-    def test_check_fails_forever_hook_still_written(self):
+    """Chủ kênh 02/12/2026: tiêu đề không bao giờ dừng quy trình — lượt chấm lỗi mãi thì bỏ kiểm; trượt lọc cứng thì sửa đúng chỗ
+    một vòng; vẫn trượt cả thì dùng bản dịch sát tiêu đề nguồn đã sửa."""
+    TEXTS = ["Trọng Sinh, Tôi Đòi Lại Chiếc Vòng Vàng", "Sếp Đòi Tôi Gánh Tội Thay, Tôi Đưa Ra Đoạn Ghi Âm",
+             "Mẹ Chồng Đòi Vòng Vàng, Tôi Bật Cười Mở Két"]
+
+    def run_hook(self, fake_llm):
         from titi import hooks
         from titi.adapt.common import Ctx
-        self.st.p("scout.json").write_text(json.dumps({"title": "重生后我要回了金镯子", "owner": "某UP主"}, ensure_ascii=False),
-                                           encoding="utf-8")
+        self.st.p("scout.json").write_text(json.dumps({"title": "重生后我要回了金镯子", "owner": "x"}, ensure_ascii=False), encoding="utf-8")
+        kb = {"built": "x", "genres": {}, "overall": {"winners": [{"hook": "Trọng Sinh, Tôi Thắng", "lift": 3}], "patterns": []}}
+        with mock.patch.object(Ctx, "llm", fake_llm), mock.patch.object(hooks, "loc_brief", return_value=""),                 mock.patch("titi.iq.title_kb.load", return_value=kb),                 mock.patch("titi.iq.title_kb.for_genre", return_value={**kb["overall"], "name": "chung", "keywords": ["hào môn"]}),                 mock.patch.object(hooks, "script_plain", return_value="kịch bản"),                 mock.patch("titi.thumb.fit_problem", return_value=None):
+            return hooks.propose(self.cfg, self.st)
 
-        texts = ["Trọng Sinh, Tôi Đòi Lại Chiếc Vòng Vàng Đã Cho Sếp Mượn", "Kiếp Trước Tôi Gánh Tội, Trọng Sinh Tôi Đòi Lại Tất Cả",
-                 "Trọng Sinh Về Đêm Tiệc, Tôi Lấy Lại Chiếc Vòng Bạc Triệu", "Trọng Sinh, Sếp Muốn Tôi Gánh Tội Thay Lần Nữa",
-                 "Trọng Sinh, Tôi Không Gánh Tội Thay Người Ta Nữa Đâu"]
+    @staticmethod
+    def write(texts):
+        return {"genre_word": "trọng sinh", "candidates": [
+            {"text": t, "kind": "dich_sat" if i == 0 else "tinh_huong", "names": [],
+             "cues": {"ai": ["sếp", "mẹ chồng"], "chuyen_gi": ["vòng vàng"]}} for i, t in enumerate(texts)]}
+
+    def test_judges_fail_forever_three_packages(self):
+        def fake_llm(self_ctx, prompt, *, role, step, **kw):
+            if step == "hook.write":
+                d = HookStillProduced.write(HookStillProduced.TEXTS)
+                kw["validate"](d)
+                return d
+            raise TitiError("model lỗi mãi")
+        out = self.run_hook(fake_llm)
+        self.assertEqual(len(out["packages"]), 3)                       # thiếu từ khóa gói "hào môn" → không loại
+        self.assertEqual(out["chosen"], self.TEXTS[2])                  # điểm nền như nhau → điểm cộng quyết: vai quen + phản ứng
+        self.assertEqual(set(out["packages"][0]["bonus"]), {"vai_quen", "phan_ung"})
+        self.assertTrue(any("đối chiếu" in w for w in out["warnings"]))
+        self.assertTrue(any(e["kind"] == "bỏ kiểm" for e in resilience.events()))
+
+    def test_fix_only_failed_then_fallback_literal(self):
+        seen = {}
+        bad = ["Trọng Sinh, 我 Đòi Lại Chiếc Vòng", "Nàng Đòi Lại Vòng", "Ngươi Trả Vòng Đây"]
 
         def fake_llm(self_ctx, prompt, *, role, step, **kw):
             if step == "hook.write":
-                d = {"ideas": [{"text": "đòi lại chiếc vòng", "rank": "lõi", "slot": "cu_lat", "cues": [["đòi lại"]]}],
-                     "opposite": {"text": "sếp", "cues": ["sếp"]}, "genre_in_source": False,
-                     "candidates": [{"text": t, "pattern": "x", "direction": dr} for t, dr in
-                                    zip(texts, ["su_viec", "cam_xuc", "su_viec", "cau_hoi_dao_nguoc", "su_viec"])]}
-                kw.get("validate", lambda _: None)(d)
+                return HookStillProduced.write(bad)
+            if step == "hook.facts":
+                return {"checks": [{"id": i, "ok": True, "sai": []} for i in ("c1", "c2", "c3") if i in prompt]}
+            if step == "hook.fix":
+                with self.assertRaises(AssertionError):                 # sửa câu ngoài danh sách lỗi → hủy lần sửa
+                    kw["validate"]({"fixes": [{"id": "c1", "text": "x"}]})
+                d = {"fixes": [{"id": i, "text": "Trọng Sinh, 我 Vẫn Sai"} for i in ("c1", "c2", "c3")]}
+                kw["validate"](d)
+                seen["fix"] = True
                 return d
             raise TitiError("model lỗi mãi")
-        kb = {"built": "x", "genres": {}, "overall": {"hook_len": [30, 70], "winners": [{"hook": "Trọng Sinh, Tôi Thắng", "lift": 3}],
-                                                       "patterns": []}}
-        with mock.patch.object(Ctx, "llm", fake_llm), mock.patch.object(hooks, "loc_brief", return_value=""), \
-                mock.patch("titi.iq.title_kb.load", return_value=kb), \
-                mock.patch("titi.iq.title_kb.for_genre", return_value={**kb["overall"], "name": "chung", "keywords": ["trọng sinh"]}), \
-                mock.patch.object(hooks, "opening", return_value=""):
-            out = hooks.propose(self.cfg, self.st)
-        self.assertEqual(out["chosen"], texts[0])          # đọc lạnh + xếp hạng lỗi mãi → vẫn ra tiêu đề (ứng viên qua lọc đầu tiên)
-        self.assertTrue(out["warnings"])
-        self.assertTrue(all(p["direction"] for p in out["packages"]))                   # gói gắn hướng
-        self.assertTrue(any("cau_hoi_dao_nguoc" in w for w in out["warnings"]))          # hướng thiếu ứng viên đạt → ghi rõ
-        self.assertEqual(hooks.chosen(self.st), out["chosen"])
-        self.assertTrue(any(e["kind"] == "bỏ kiểm" for e in resilience.events()))
-
-    def test_write_validate_requires_package_keyword(self):
-        """p001 12/2026: model coi chữ thể loại của nguồn ("nữ cường") là từ khóa, bỏ từ khóa gói → lọc loại cả 5. Kiểm đầu ra
-        của lượt viết phải bắt để model sửa ngay trong lượt."""
-        from titi import hooks
-        from titi.adapt.common import Ctx
-        self.st.p("scout.json").write_text(json.dumps({"title": "大女主：授人以鱼", "owner": "x"}, ensure_ascii=False), encoding="utf-8")
-        seen = []
-
-        def fake_llm(self_ctx, prompt, *, role, step, **kw):
-            d = {"ideas": [{"text": "dạy câu cá", "rank": "lõi", "slot": "cu_lat", "cues": [["câu cá"]]}],
-                 "opposite": {"text": "x", "cues": ["x"]}, "genre_in_source": True, "genre_word": "nữ cường",
-                 "candidates": [{"text": f"Nữ Cường Thần Y Dạy Câu Cá Số {i}", "pattern": "x", "direction": dr}
-                                for i, dr in enumerate(["su_viec", "cam_xuc", "cau_hoi_dao_nguoc", "su_viec", "su_viec"])]}
-            try:
-                kw["validate"](d)
-            except AssertionError as e:
-                seen.append(str(e))
-            raise TitiError("dừng")
-        kb = {"built": "x", "genres": {}, "overall": {"hook_len": [20, 70], "winners": [], "patterns": []}}
-        with mock.patch.object(Ctx, "llm", fake_llm), mock.patch.object(hooks, "loc_brief", return_value=""),                 mock.patch("titi.iq.title_kb.load", return_value=kb),                 mock.patch("titi.iq.title_kb.for_genre", return_value={**kb["overall"], "name": "Hào môn", "keywords": ["hào môn", "chủ tịch"]}),                 mock.patch.object(hooks, "opening", return_value=""), self.assertRaises(TitiError):
-            hooks.propose(self.cfg, self.st)
-        self.assertTrue(seen and "thiếu từ khóa của gói" in seen[0] and "[1, 2, 3, 4, 5]" in seen[0], seen)
+        out = self.run_hook(fake_llm)
+        self.assertTrue(seen.get("fix"))
+        self.assertEqual(len(out["packages"]), 1)                       # vẫn trượt cả → bản dịch sát đã sửa, không dừng
+        self.assertEqual(out["packages"][0]["id"], "c1")
+        self.assertTrue(any("dịch sát" in w for w in out["warnings"]))
 
 
 if __name__ == "__main__":

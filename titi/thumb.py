@@ -167,7 +167,7 @@ def fallback_spec(hook: str, T: dict) -> dict:
 
 def fit_problem(cfg: Config, st: Story, hook: str) -> str | None:
     """Câu móc có vừa khối chữ thumbnail ở cỡ sàn (card.size_min, đo từ thumbnail thắng) không — dựng thử đúng khuôn kênh (nhãn,
-    huy hiệu tập) trên nền trống, không gọi LLM. Dùng ở bước lọc tiêu đề: mọi gói A/B phải dựng được thumbnail (p001 12/2026)."""
+    huy hiệu tập) trên nền trống, không gọi LLM. Bước tiêu đề dùng để GHI CHÚ (không loại ứng viên); bước thumbnail báo lỗi gói không dựng được."""
     import tempfile
 
     from PIL import Image
@@ -181,25 +181,6 @@ def fit_problem(cfg: Config, st: Story, hook: str) -> str | None:
         except TextTooLong:
             return f"câu móc không vừa khối chữ thumbnail ở cỡ sàn {C.get('size_min')} px"
     return None
-
-
-def hook_capacity(cfg: Config, st: Story, samples: list[str]) -> int | None:
-    """Sức chứa khối chữ thumbnail (ký tự phần móc) đo bằng dữ liệu: với mỗi câu mẫu (tiêu đề thắng thật của kho), phần đầu dài
-    nhất (cắt theo chữ) còn vừa ở cỡ sàn → trung vị độ dài (chỉ tính câu mẫu bị cắt). Không có mẫu nào bị cắt → None."""
-    import statistics
-    lens = []
-    for s in samples:
-        ws = nfc(s).split()
-        lo, hi = 1, len(ws)
-        while lo < hi:                                  # chặt nhị phân số chữ đầu còn vừa
-            mid = (lo + hi + 1) // 2
-            if fit_problem(cfg, st, " ".join(ws[:mid])) is None:
-                lo = mid
-            else:
-                hi = mid - 1
-        if lo < len(ws):                                # câu mẫu vừa trọn khối thì chưa cho biết sức chứa — bỏ
-            lens.append(len(" ".join(ws[:lo])))
-    return int(statistics.median(lens)) if lens else None
 
 
 def card_spec(cfg: Config, st: Story, hook: str, T: dict, *, use_llm: bool = True, cache: Path | None = None) -> dict:

@@ -72,82 +72,48 @@ class Episodes(unittest.TestCase):
         self.assertIn("tập 1 lỗi", str(cm.exception))
 
 
-class Filter(unittest.TestCase):
-    KW = ["trọng sinh", "kiếp trước"]
+class HardFilter(unittest.TestCase):
+    """Chủ kênh 02/12/2026: LỌC CỨNG chỉ 4 điều (dài, Hán/pinyin + tên Việt hóa, sự việc có trong truyện, xưng hô hợp bối cảnh).
+    Từ khóa thể loại, vị trí từ khóa, role_terms, tên nhân vật, chấm phẩy, khoảng độ dài kho — KHÔNG còn loại."""
+    A = __import__("titi.iq.title_kb", fromlist=["tcfg"]).tcfg()["address"]
 
-    def probs(self, text, names=()):
-        return hooks.filter_problems(text, title_len=len(text) + 26, max_chars=100, lo=40, hi=70, keywords=self.KW, names=list(names))
+    def probs(self, text, *, used=(), ok=("Lâm Thanh Hương",), era="Việt Nam hiện đại", tl=None):
+        return hooks.hard_problems(text, title_len=tl or len(text) + 26, max_chars=100, names_ok=list(ok), names_used=list(used),
+                                   era=era, address=self.A)
 
-    def test_filter(self):
-        self.assertEqual(self.probs("Trọng Sinh, Tôi Không Gánh Tội Thay Người Mình Thầm Thương Nữa"), [])
-        self.assertTrue(any("từ khóa" in p for p in self.probs("Tôi Không Gánh Tội Thay Người Mình Thầm Thương Nữa Đâu")))
-        self.assertTrue(any("chấm phẩy" in p for p in self.probs("Trọng Sinh; Tôi Không Gánh Tội Thay Người Mình Thầm Thương")))
-        self.assertTrue(any("tên nhân vật" in p for p in self.probs("Trọng Sinh, Võ Đức Tú Không Gánh Tội Thay Người Thương", ["Võ Đức Tú"])))
-        self.assertTrue(any("khoảng" in p for p in self.probs("Trọng Sinh, Tôi Đòi Lại")))
-        self.assertTrue(any("Trung" in p for p in self.probs("Trọng Sinh, Tôi Không Làm Bạch Nguyệt Quang Của Anh Nữa Đâu")))
+    def test_only_four_rules(self):
+        # p001: thiếu từ khóa gói, có "nữ cường", có tên Việt hóa, có chấm phẩy, rất ngắn → vẫn qua
+        self.assertEqual(self.probs("Nữ Cường Thần Y Từ Chối Cho Cá, Chỉ Dạy Người Bệnh Cách Câu Cá"), [])
+        self.assertEqual(self.probs("Lâm Thanh Hương; Nữ Sếp Đòi Lại", used=["Lâm Thanh Hương"]), [])
+        self.assertTrue(any("100" in p for p in self.probs("Câu Dài", tl=101)))
+        self.assertTrue(any("Hán" in p for p in self.probs("Trọng Sinh, Tôi Không Làm Bạch Nguyệt Quang Của Anh Nữa Đâu")))
+        self.assertTrue(any("Hán" in p for p in self.probs("Thần Y 林清 Xuống Núi")))
+        self.assertTrue(any("Việt hóa" in p for p in self.probs("Lin Qing Xuống Núi Chữa Bệnh", used=["Lin Qing"])))
 
-    def test_role_terms_from_kb(self):
-        """'nữ + chức danh' kiểu dịch Trung: chỉ nhận cách gọi có trong kho tiêu đề ngách."""
-        p = hooks.filter_problems("Trọng Sinh, Tôi Không Gánh Tội Thay Nữ Sếp Để Cô Ta Cưới Cậu Ấm", title_len=80, max_chars=100,
-                                  lo=40, hi=70, keywords=self.KW, names=[], role_terms={"nữ tổng": 4})
-        self.assertTrue(any("nữ sếp" in x for x in p))
-        ok = hooks.filter_problems("Trọng Sinh, Tôi Không Gánh Tội Thay Nữ Tổng Tài Để Cô Ta Cưới Cậu Ấm", title_len=80, max_chars=100,
-                                   lo=40, hi=70, keywords=self.KW, names=[], role_terms={"nữ tổng": 4})
-        self.assertEqual(ok, [])
+    def test_address_both_ways(self):
+        self.assertTrue(self.probs("Nàng Bỏ Tôi Lấy Cậu Ấm"))
+        self.assertTrue(self.probs("Ngươi Dám Tát Mẹ Chồng Ta"))
+        self.assertEqual(self.probs("Anh Ta Bỏ Tôi Lấy Cô Ta, Chúng Ta Tính Sao"), [])          # "ta" trong từ ghép hiện đại
+        self.assertEqual(self.probs("Nữ Cường Thần Y Cứu Con Gái Chủ Tịch"), [])                # "thần y" không phải cách gọi "y"
+        self.assertEqual(self.probs("Nàng Bỏ Ta Lấy Thái Tử", era="cổ trang"), [])
+        self.assertTrue(self.probs("Sếp Bỏ Ta Lấy Thái Tử", era="cổ trang"))
 
 
+class ColdAndBonus(unittest.TestCase):
+    def test_cold_by_candidate_cues(self):
+        cues = {"ai": ["cậu ấm", "thiếu gia"], "chuyen_gi": ["đòi cứu không công", "không trả tiền"]}
+        good = {"ai": "thần y và thiếu gia", "chuyen_gi": "thiếu gia đòi cứu không công", "cu_lat": "bị từ chối"}
+        self.assertEqual(hooks.cold_hits(good, cues), {"ai": True, "chuyen_gi": True})
+        self.assertEqual(hooks.cold_hits({"ai": "không rõ", "chuyen_gi": "không rõ"}, cues), {"ai": False, "chuyen_gi": False})
 
-class Ideas(unittest.TestCase):
-    """Ý móc có hạng + cụm nhận diện (docs/TITLE.md §3–5): giữ ý gốc và đọc lạnh do CODE chấm, so khớp có dấu."""
-    IDEAS = [{"text": "ngồi tù thay người mình thầm thương", "rank": "lõi", "slot": "chuyen_gi",
-              "cues": [["ngồi tù thay", "đi tù thay", "gánh tội thay"], ["người mình thầm thương", "người thương"]]},
-             {"text": "người ấy cưới cậu ấm", "rank": "lõi", "slot": "chuyen_gi", "cues": [["cưới", "lấy"], ["cậu ấm"]]},
-             {"text": "kiếp này chỉ sống cho mình", "rank": "lõi", "slot": "cu_lat", "cues": [["sống cho mình", "sống vì mình"]]},
-             {"text": "thật là đau lòng", "rank": "phụ", "slot": "khac", "cues": [["đau lòng"]]}]
-    OPP = {"text": "người mình thầm thương", "cues": ["người mình thầm thương", "người thương", "người mình thương"]}
-
-    def test_keep_core_only(self):
-        ok = "Trọng Sinh, Đi Tù Thay Người Thương, Cô Ấy Lại Lấy Cậu Ấm, Kiếp Này Sống Vì Mình"
-        self.assertEqual(hooks.keep_problems(ok, self.IDEAS), [])                 # ý phụ được bỏ
-        miss = hooks.keep_problems("Trọng Sinh, Đi Tù Thay Người Thương, Kiếp Này Sống Vì Mình", self.IDEAS)
-        self.assertTrue(miss and "cậu ấm" in miss[0])
-        self.assertTrue(hooks.keep_problems("Trọng Sinh, Đi Tu Thay Nguoi Thuong, Lấy Cậu Ấm, Sống Vì Mình", self.IDEAS))  # có dấu
-
-    def test_cold_by_cues(self):
-        good = {"ai": "tôi và người thương", "chuyen_gi": "tôi đi tù thay người thương, người ấy lấy cậu ấm",
-                "cu_lat": "kiếp này tôi sống vì mình"}
-        self.assertEqual(hooks.cold_hits(good, self.IDEAS, self.OPP), {"ai": True, "chuyen_gi": True, "cu_lat": True})
-        weak = {"ai": "một nhân viên", "chuyen_gi": "ngồi tù", "cu_lat": "không rõ"}          # trùng một chữ không đủ
-        self.assertEqual(hooks.cold_hits(weak, self.IDEAS, self.OPP), {"ai": False, "chuyen_gi": False, "cu_lat": False})
-        self.assertEqual(hooks.answer_key(self.IDEAS, self.OPP, True)["ai"], "tôi và người mình thầm thương")
-
-    def test_cold_whole_answer_and_opposite_once(self):
-        """Lần 5: người đọc kể ý cú lật ở ô "chuyện gì" và gọi "cô ấy" (vai đối diện đã nêu ở ý "ai") — vẫn phải đạt."""
-        opp = {"text": "người mình thầm thương", "cues": ["người mình thầm thương", "người thương", "người tôi thương"]}
-        ideas = [{"text": "ngồi tù thay người mình thầm thương", "rank": "lõi", "slot": "chuyen_gi",
-                  "cues": [["ngồi tù thay", "đi tù thay", "gánh tội thay"], ["người mình thầm thương", "người thương", "người tôi thương"]]},
-                 {"text": "cô ấy cưới cậu ấm hào môn", "rank": "lõi", "slot": "cu_lat", "cues": [["cưới cậu ấm", "lấy cậu ấm"]]},
-                 {"text": "kiếp này chỉ sống cho mình", "rank": "phụ", "slot": "khac", "cues": [["sống cho mình"]]}]
-        ans = {"ai": "tôi và người tôi thương", "chuyen_gi": "tôi đi tù thay cô ấy; cô ấy cưới cậu ấm",
-               "cu_lat": "trọng sinh, sống lại; không rõ cụ thể"}
-        self.assertEqual(hooks.cold_hits(ans, ideas, opp), {"ai": True, "chuyen_gi": True, "cu_lat": True})
-        miss = {"ai": "tôi và người tôi thương", "chuyen_gi": "tôi bị oan", "cu_lat": "cô ấy cưới cậu ấm"}   # vẫn bắt đủ cụm nhận diện
-        self.assertEqual(hooks.cold_hits(miss, ideas, opp), {"ai": True, "chuyen_gi": False, "cu_lat": True})
-
-    def test_address_and_keyword_position(self):
-        self.assertTrue(hooks.address_problems("Đi Tù Thay Người Thương, Nàng Lấy Cậu Ấm", ["nàng", "chàng"], "Việt Nam hiện đại"))
-        self.assertEqual(hooks.address_problems("Đi Tù Thay Người Thương, Nàng Lấy Cậu Ấm", ["nàng"], "cổ trang"), [])
-        self.assertEqual(hooks.kw_position_problems("Trọng Sinh, Tôi Không Đi Tù Thay Người Thương Nữa", ["trọng sinh"], "đầu"), [])
-        self.assertTrue(hooks.kw_position_problems("Tôi Không Đi Tù Thay Người Thương Nữa, Trọng Sinh Rồi", ["trọng sinh"], "đầu"))
-        self.assertTrue(hooks.kw_position_problems("Tôi Không Đi Tù Thay Người Thương Nữa", ["trọng sinh"], "đầu"))
-        # p001 12/2026: vị trí đo theo đúng từ thể loại của nguồn (genre_word), không theo từ khóa gói xuất hiện sớm nhất
-        t = "Nữ Cường: Cho Con Cá Không Bằng Cho Cần Câu, Tôi Cứu Con Gái Chủ Tịch Tập Đoàn"
-        self.assertTrue(hooks.kw_position_problems(t, ["chủ tịch", "hào môn"], "đầu"))
-        self.assertEqual(hooks.kw_position_problems(t, ["chủ tịch", "hào môn"], "đầu", "nữ cường"), [])
-        # "Thần Y" là từ ghép, không phải cách gọi cổ "y"
-        T = __import__("titi.iq.title_kb", fromlist=["tcfg"]).tcfg()["address"]
-        self.assertEqual(hooks.address_problems("Nữ Cường Thần Y Cứu Con Gái Chủ Tịch", T["archaic"], "Việt Nam hiện đại", T["not_address"]), [])
-        self.assertTrue(hooks.address_problems("Y Bỏ Tôi Lấy Cậu Ấm", T["archaic"], "Việt Nam hiện đại", T["not_address"]))
+    def test_bonus_light_never_filter(self):
+        R = __import__("titi.iq.title_kb", fromlist=["tcfg"]).tcfg()["rank"]
+        b = hooks.bonus("Thiếu Gia Đòi Cứu Không Công, Nữ Thần Y Từ Chối Thẳng", cold={"chuyen_gi": True},
+                        roles=["thiếu gia"], keywords=["thiếu gia"], best_pos="đầu", R=R)
+        self.assertEqual(set(b), {"vai_quen", "tinh_huong", "phan_ung", "tu_khoa", "vi_tri_tu_khoa"})
+        self.assertLessEqual(sum(b.values()), 25)
+        self.assertEqual(hooks.bonus("Cho Cá Không Bằng Dạy Câu Cá", cold={}, roles=["thiếu gia"], keywords=["hào môn"],
+                                     best_pos="đầu", R=R), {})
 
 
 class Knowledge(unittest.TestCase):

@@ -76,12 +76,13 @@ Cú pháp tag: `prompts/adapt_translate.md`; parser `titi/script.py`. `[BEAT]` d
   (docs/THUMB.md). Không sinh ảnh bằng ComfyUI (mẫu B cất ở legacy/titi_thumb_b/).
 
 ## 6. Tiêu đề, mô tả, tag
-- Tiêu đề: theo **docs/TITLE.md** (được bấm → được tìm → đúng truyện → nhận diện `| Ti Ti Audio Số {n} · Tập {k}`; bài tập `Số 0`).
-  Viết hoa chữ đầu mỗi từ. *(máy: lọc + đọc lạnh + xếp hạng mù)*
+- Tiêu đề: theo **docs/TITLE.md** (chủ kênh 02/12/2026: một tình huống cụ thể → đúng truyện → nhận diện `| Ti Ti Audio Số {n} · Tập {k}`;
+  bài tập `Số 0`). Lọc cứng chỉ 4 điều (≤ 100 ký tự cả nhãn; không Hán/pinyin, tên đúng tên Việt hóa; không sự việc ngoài truyện;
+  xưng hô hợp bối cảnh); từ khóa thể loại chỉ là điểm cộng. Viết hoa chữ đầu mỗi từ. *(máy: lọc cứng + sửa một vòng + đọc nguội + xếp hạng mù)*
 - N là số duy nhất trong `data/registry.json`, không bao giờ dùng lại; Shorts mang cùng số với video gốc.
 - Một nguồn chia nhiều tập (`titi remake --scope epN` ghi `state.episode`): các tập CHUNG câu móc của tập 1 (`titi hook` tập ≥ 2
   lấy lại, không dịch riêng), tiêu đề thêm nhãn tập `· Tập k` (`channel.yaml → title.episode_format`). *(máy)*
-- Chữ thumbnail = phần móc của tiêu đề đã chọn (đọc 168×94 trượt → ứng viên đạt ngắn hơn, docs/TITLE.md §7). *(máy)*
+- Chữ thumbnail = phần móc của tiêu đề gói (docs/TITLE.md §7); câu không vừa khối chữ thì bước thumbnail báo lỗi gói đó. *(máy)*
 - Mô tả: dòng 1 = MỘT câu tự nhiên gợi tò mò (không gạch nối thêm cụm từ khóa, không lặp từ khóa, không lặp nguyên văn tiêu đề), 2–3 câu tóm tắt cho người đọc, không lộ twist,
   không câu hướng dẫn kiểu "tìm số truyện"/"kênh này sẽ…"; chương (0:00, ≥ 3, cách ≥ 10 s); "Truyện hư cấu, nhân vật và tình
   tiết không có thật. Giọng đọc được tạo bằng AI."; hashtag #TiTiAudio #TruyenAudio đứng đầu + 1–3 theo motif (không dấu, viết hoa chữ đầu). *(máy)*

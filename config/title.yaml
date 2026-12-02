@@ -1,33 +1,42 @@
-# Kỹ năng tiêu đề (docs/TITLE.md). Ngưỡng nội dung (độ dài phần móc, từ khóa, khuôn thắng) lấy từ data/title_kb.json —
-# ở đây chỉ số đếm, model, ngưỡng so khớp.
+# Kỹ năng tiêu đề (docs/TITLE.md; chủ kênh 02/12/2026: bỏ rào cản, giữ cốt lõi). Lọc cứng chỉ 4 điều (code + đối chiếu kịch bản);
+# từ khóa thể loại, vị trí từ khóa, vai quen… chỉ là ĐIỂM CỘNG khi xếp hạng, không bao giờ loại ứng viên.
 kb:
   min_titles: 30          # gói thể loại ít tiêu đề hơn → dùng số chung cả ngách
   min_pattern: 5          # khuôn cần ít nhất chừng này video để tính lift
   examples: 3             # ví dụ thật mỗi khuôn
-  winners: 10             # tiêu đề thắng thật cho xếp hạng mù
+  winners: 10             # tiêu đề thắng thật cho xếp hạng mù (và làm mẫu giọng cho lượt viết)
   niche_words: [truyện]   # tiêu đề trong ngách: có chữ này hoặc từ khóa của một gói thể loại
 write:
   model_role: write       # config/adapt.yaml → models.write
-  candidates: 5
-  opening_lines: 40       # số câu đầu kịch bản đưa cho bước viết
+  candidates: 3           # số 1 dịch sát tiêu đề nguồn + 2 tình huống cụ thể
+  script_chars: 60000     # kịch bản (bỏ thẻ) đưa cho lượt viết và lượt đối chiếu
+  own_recent: 5           # không lặp khuôn câu của N tiêu đề gần nhất của kênh (data/title_kb.json → own)
+facts:
+  model: sonnet           # điều c: đối chiếu kịch bản — sự việc / kết quả không có trong truyện
+fix:
+  model: sonnet           # ứng viên trượt lọc cứng: sửa đúng chỗ vi phạm, một vòng
 cold:
-  model: haiku            # model rẻ, KHÔNG biết truyện
-  need: 2                 # đúng ít nhất 2/3 ý (ai, chuyện gì, cú lật)
-address:                  # cách gọi theo bối cảnh truyện (bảng Việt hóa → era; không có = hiện đại)
-  archaic: [nàng, chàng, y, thiếp, huynh, muội]   # cách gọi cổ — truyện hiện đại không dùng
+  model: haiku            # đọc nguội: model rẻ, KHÔNG biết truyện; chỉ thành điểm cộng
+address:                  # điều d: xưng hô hợp bối cảnh (bảng Việt hóa → era; không có = hiện đại)
+  archaic: [ta, ngươi, nàng, chàng, y, thiếp, huynh, muội]       # truyện hiện đại không dùng
+  modern: [anh ấy, cô ấy, anh ta, cô ta, bạn trai, bạn gái, sếp]  # truyện cổ không dùng
   modern_hint: "cô ấy, cô ta, anh ấy, anh ta, người ấy"
-  not_address: [thần y, nữ thần y, danh y, lương y, đông y, tây y, quân y, pháp y, y tá, y sĩ, y sư, y khoa, y học, y tế, y thuật, y đức]   # từ ghép, không phải cách gọi "y"
+  not_address: [anh ta, cô ta, chị ta, bà ta, ông ta, hắn ta, chúng ta, người ta, thần y, nữ thần y, danh y, lương y, đông y, tây y, quân y, pháp y, y tá, y sĩ, y sư, y khoa, y học, y tế, y thuật, y đức]   # từ ghép, không phải cách gọi cổ "y" / "ta"
 rank:
-  model: haiku
-directions:               # HƯỚNG của ứng viên / gói A/B (chủ kênh 02/12/2026, docs/TITLE.md §3b) — mọi hướng giữ đủ ý lõi nguồn
+  model: haiku            # xếp hạng mù trộn với tiêu đề thắng thật
+  # điểm = nền theo hạng mù (0–100) + điểm cộng nhẹ; không ứng viên nào bị loại ở bước này
+  bonus: {vai_quen: 5, tinh_huong: 5, phan_ung: 5, tu_khoa: 3, vi_tri_tu_khoa: 2}
+  familiar_roles: [trà xanh, thái tử gia, mẹ chồng, nàng dâu, con dâu, thiên kim, tổng tài, hoa khôi, cậu ấm, thiếu gia, tiểu thư,
+                   bà chủ tịch, chủ tịch, con gái chủ tịch, vợ cũ, chồng cũ, tiểu tam, em chồng, chị dâu, bố chồng, mẹ kế, con riêng]
+  reaction_words: [sững sờ, chết lặng, tái mặt, bật cười, bật khóc, quỳ xuống, tát, từ chối, đuổi, xé, lật mặt, phản đòn, hóa ra, ai ngờ]
+directions:               # HƯỚNG — chỉ dùng cho kho tiêu đề (lift theo hướng, học A/B); không còn là luật chọn gói
   names: [su_viec, cam_xuc, cau_hoi_dao_nguoc]
-  # code đo hướng trên tiêu đề đối thủ (kho): có "?" hoặc từ hỏi / trái kỳ vọng → cau_hoi_dao_nguoc; có từ cảm xúc → cam_xuc;
-  # còn lại → su_viec (so khớp không dấu theo ranh giới từ)
+  # code đo hướng: có "?" hoặc từ hỏi / trái kỳ vọng → cau_hoi_dao_nguoc; có từ cảm xúc → cam_xuc; còn lại → su_viec
   question_words: [vì sao, tại sao, sao lại, liệu, có nên, ai ngờ, nào ngờ, không ngờ, ngờ đâu, hóa ra, tưởng, ai dè]
   emotion_words: [hy sinh, phản bội, đau lòng, đau đớn, nước mắt, bật khóc, uất ức, tủi nhục, cay đắng, xót xa, tuyệt vọng,
                   mất mát, ân hận, hối hận, tan nát, lạnh lòng, nghẹn ngào, ghẻ lạnh, bạc bẽo, vô tâm]
 ab:
-  packages: 3             # gói A/B (tiêu đề + thumbnail) mỗi video dài; khác khuôn câu nhất
+  packages: 3             # gói A/B (tiêu đề + thumbnail) mỗi video dài — theo thứ tự điểm
   win_boost: 1.25         # titi iq ab: khuôn của gói thắng (không có ở gói thua) nhân trọng số này
   max_weight: 2.0
 learn:

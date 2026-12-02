@@ -17,27 +17,6 @@ CFG = C.load()
 
 
 class Packages(unittest.TestCase):
-    D = ["su_viec", "cam_xuc", "cau_hoi_dao_nguoc"]
-
-    def test_pick_best_per_direction(self):
-        """Chủ kênh 02/12/2026: 3 gói = ứng viên tốt nhất của MỖI hướng (ranked đã qua lọc + đọc lạnh, xếp hạng); gói 1 = hạng cao nhất."""
-        r = [{"id": "c1", "text": "A", "direction": "su_viec"}, {"id": "c2", "text": "B", "direction": "su_viec"},
-             {"id": "c3", "text": "C", "direction": "cau_hoi_dao_nguoc"}, {"id": "c4", "text": "D", "direction": "cam_xuc"},
-             {"id": "c5", "text": "E", "direction": "cam_xuc"}]
-        got, notes = hooks.pick_packages(r, self.D, 3)
-        self.assertEqual([c["id"] for c in got], ["c1", "c3", "c4"])
-        self.assertEqual([c["package_direction"] for c in got], ["su_viec", "cau_hoi_dao_nguoc", "cam_xuc"])
-        self.assertEqual(notes, [])
-
-    def test_missing_direction_substituted_and_noted(self):
-        r = [{"id": "c1", "text": "A", "direction": "su_viec"}, {"id": "c2", "text": "B", "direction": "su_viec"},
-             {"id": "c3", "text": "C", "direction": "cam_xuc"}]
-        got, notes = hooks.pick_packages(r, self.D, 3)
-        self.assertEqual([c["id"] for c in got], ["c1", "c2", "c3"])
-        sub = [c for c in got if c.get("substitute")]
-        self.assertEqual([(c["id"], c["package_direction"]) for c in sub], [("c2", "cau_hoi_dao_nguoc")])
-        self.assertTrue(notes and "cau_hoi_dao_nguoc" in notes[0] and "c2" in notes[0])
-
     def test_direction_of(self):
         from titi.iq.title_kb import direction_of
         self.assertEqual(direction_of("Trọng Sinh, Tôi Không Gánh Tội Thay Nữa"), "su_viec")
@@ -110,19 +89,11 @@ class ThumbFit(unittest.TestCase):
     def tearDown(self):
         shutil.rmtree(self.tmp, ignore_errors=True)
 
-    def test_fit_problem_used_by_title_filter(self):
+    def test_fit_problem(self):
+        """Bước tiêu đề chỉ GHI CHÚ câu không vừa khối chữ (chủ kênh 02/12/2026: không loại); bước thumbnail mới báo lỗi."""
         from titi.thumb import fit_problem
         self.assertIsNone(fit_problem(self.cfg, self.st, "Nữ Cường Thần Y Và Con Gái Chủ Tịch: Cho Cá Không Bằng Dạy Cách Câu Cá"))
         self.assertTrue(fit_problem(self.cfg, self.st, "Nữ Cường Thần Y: Vì Sao Với Con Gái Chủ Tịch, Tôi Không Cho Cá Mà Dạy Cách Câu?"))
-
-    def test_hook_capacity_from_samples(self):
-        """Sức chứa = phần đầu dài nhất còn vừa của câu mẫu dài; câu mẫu ngắn (vừa trọn) không tính."""
-        from titi.thumb import fit_problem, hook_capacity
-        long_ = "Trọng Sinh Về Ngày Cưới, Tôi Xé Hợp Đồng Hôn Nhân Trước Mặt Cả Nhà Chồng Hào Môn Rồi Bỏ Đi Không Một Lời Từ Biệt"
-        cap = hook_capacity(self.cfg, self.st, [long_, "Trọng Sinh, Tôi Thắng"])
-        self.assertTrue(cap and 40 < cap < len(long_), cap)
-        self.assertIsNone(fit_problem(self.cfg, self.st, long_[:cap]))
-        self.assertIsNone(hook_capacity(self.cfg, self.st, ["Trọng Sinh, Tôi Thắng"]))
 
     def test_thumb_step_fails_when_a_package_has_no_image(self):
         from titi import thumb

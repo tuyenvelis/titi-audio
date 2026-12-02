@@ -3,16 +3,16 @@
 Tiêu đề là thứ quyết định video có được bấm hay không. Tài liệu này là luật và kỹ năng làm tiêu đề. Code `titi/hooks.py` và
 `titi/iq/title_kb.py` làm đúng theo đây. Nó **thay toàn bộ** cách làm cũ: ghép vế, luật cứng "Trọng Sinh", sửa câu chữ một lần.
 
-## 1. Mục tiêu (theo thứ tự ưu tiên)
-1. **Được bấm.** Người lướt điện thoại đọc một lần là hiểu ngay: *ai* – *chuyện gì* – và thấy *tò mò* (cú lật / phản đòn).
-2. **Được tìm.** Có từ khóa thể loại người Việt hay gõ (lấy từ gói thể loại và dữ liệu, không viết cứng).
-3. **Đúng truyện.** Không hứa điều truyện không có.
-4. **Nhận diện.** Đuôi tiêu đề là `| Ti Ti Audio Số {n} · Tập {k}`.
+## 1. Mục tiêu (chủ kênh 02/12/2026: bỏ rào cản, giữ cốt lõi)
+1. **Được bấm.** Tiêu đề kể **một tình huống cụ thể**, dễ hình dung, có chuyện xảy ra. Khảo sát ~320 video đối thủ và so tựa
+   thắng/thua trong cùng 8 kênh cho thấy tựa thua là câu chung chung hoặc khẩu hiệu. Từ thể loại (trọng sinh…) không quyết định
+   thắng thua: có kênh mở tựa bằng "Trọng Sinh" vẫn đứng chót.
+2. **Đúng truyện.** Không hứa điều truyện không có.
+3. **Nhận diện.** Đuôi tiêu đề là `| Ti Ti Audio Số {n} · Tập {k}`.
    - Truyện một tập thì bỏ `· Tập k`.
    - Truyện bài tập dùng đúng định dạng thật với `Số 0`; dấu "bài tập" chỉ nằm trong metadata.
 
-Khi hai mục tiêu chọi nhau, mục đứng trước thắng. Ví dụ: một tiêu đề dễ bấm hơn nhưng thiếu từ khóa vẫn bị loại ở bước lọc
-(mục 2 là điều kiện bắt buộc). Còn giữa hai ứng viên cùng đạt lọc, ứng viên được xếp hạng bấm cao hơn thắng.
+Từ khóa thể loại, vị trí từ khóa và cách gọi vai **không còn là điều kiện**. Chúng chỉ là điểm cộng nhẹ khi xếp hạng (§5).
 
 ## 2. Kho kiến thức tiêu đề — `data/title_kb.json`
 Kho được dựng từ tiêu đề đối thủ đã thu (`data/iq/rivals/*.json`). Chạy `titi iq titlekb` để dựng; `titi iq daily` tự dựng lại
@@ -53,42 +53,7 @@ sau bước đối thủ.
 - Mọi ngưỡng mà code dùng (khoảng độ dài, từ khóa, khuôn) đều lấy từ kho. `config/title.yaml` chỉ giữ số đếm (bao nhiêu ứng
   viên, bao nhiêu tiêu đề thắng…) và model.
 
-## 3. Viết ứng viên (MỘT lượt model mạnh, `prompts/title_write.md`)
-**Đầu vào**
-- Tiêu đề nguồn đã nổ. Câu móc của nó đã được chứng minh, nên là thứ phải giữ.
-- Bảng Việt hóa, gồm cả bối cảnh (`localization.json → era`; không có thì là hiện đại).
-- Phần mở đầu kịch bản. Phần này chỉ để hiểu đúng các ý của tiêu đề nguồn, không lấy tình tiết mới từ đây.
-- Gói thể loại kèm các khuôn thắng, khoảng độ dài, từ khóa thể loại, vị trí từ khóa có lift cao nhất, và cách gọi vai có trong kho.
-
-**Đầu ra**
-- **Ý móc có hạng** (`ideas`). Model liệt kê các ý móc của tiêu đề nguồn, dịch theo nghĩa. Mỗi ý có:
-  - `rank`: **lõi** (sự việc chính, cú lật / phản đòn) hoặc **phụ** (cảm xúc, câu chốt chung chung, chi tiết trang trí);
-  - `slot` cho ý lõi: `chuyen_gi` hoặc `cu_lat`;
-  - `cues`: các **nhóm cụm nhận diện**. Mỗi nhóm là các cách nói đồng nghĩa có dấu, ví dụ
-    `[["ngồi tù thay", "gánh tội thay"], ["người mình thầm thương", "người thương"]]`.
-    Một chuỗi có ý đó khi chứa ít nhất một cụm của **mỗi** nhóm.
-- **Vai đối diện** (`opposite`): người còn lại trong quan hệ với nhân vật chính, kèm một nhóm cụm nhận diện.
-- **Từ khóa thể loại trong nguồn** (`genre_in_source`, `genre_word`): ví dụ 重生 → "trọng sinh".
-- **5 ứng viên**. Mỗi ứng viên là **một cách diễn đạt khác** của tiêu đề nguồn:
-  - Có mọi ý LÕI; ý PHỤ được bỏ khi không đủ chỗ.
-  - Chỉ được đổi câu chữ, thứ tự vế, chỗ đặt từ khóa thể loại, và theo khuôn thắng. Cấm chế câu móc mới từ tình tiết khác trong truyện.
-  - Cách gọi hợp bối cảnh: truyện hiện đại không dùng nàng, chàng, y…, mà dùng cô ấy, cô ta, anh ta…
-  - Từ chỉ vai theo cách người Việt nói hoặc cách có trong kho ngách. Không dịch kiểu "nữ + chức danh".
-  - Ứng viên số 1 là bản sát nghĩa tiêu đề nguồn nhất.
-  - Mỗi ứng viên gắn **một hướng** (§3b); mỗi hướng có ít nhất một ứng viên (code kiểm, sai thì gọi lại trong cùng lượt).
-  - Không dùng yếu tố khêu gợi / giới tính để câu click.
-
-## 3b. Hướng của ứng viên (chủ kênh 02/12/2026; không thêm lượt gọi)
-Mọi hướng vẫn giữ **đủ ý lõi** của tiêu đề nguồn và vẫn qua đúng các bộ lọc ở §4. Không hướng nào được chế tình tiết mới.
-| Hướng | Nội dung |
-|---|---|
-| `su_viec` | Sự việc + cú lật, sát tiêu đề nguồn (ứng viên số 1). |
-| `cam_xuc` | Nhấn cảm xúc gần gũi **có thật** trong nguồn (hy sinh, phản bội, mất mát…). Chỉ dùng **một** từ cảm xúc mạnh, và chỉ khi truyện đủ sức nặng (không hứa quá nội dung). |
-| `cau_hoi_dao_nguoc` | Câu hỏi hoặc trái kỳ vọng ("Vì Sao…", "Tưởng… Hóa Ra…"), dựa **đúng** cú lật của nguồn. |
-
-- Model ghi hướng cho từng ứng viên (`direction`). Code cũng đo hướng bằng từ khóa (`title_kb.direction_of`, từ trong
-  `title.yaml → directions`), lưu ở `direction_code` để đối chiếu. Code dùng cách đo này để tính lift theo hướng cho tiêu đề đối thủ.
-- Bước viết nhận lift theo hướng của gói thể loại (lift đối thủ × trọng số A/B thật).
+**Hướng** (code đo bằng từ khóa, `title_kb.direction_of`, từ trong `title.yaml → directions`): `su_viec` (sự việc + cú lật), `cam_xuc` (có từ cảm xúc mạnh), `cau_hoi_dao_nguoc` (câu hỏi / trái kỳ vọng). Hướng chỉ để tham khảo và học A/B, không còn là luật chọn gói.
 
 **Hướng đang thắng trong ngách** (kho dựng 02/12/2026; 1.509 tiêu đề; lift trung vị, số video trong ngoặc; dưới 5 video là chưa đủ kết luận)
 | Gói thể loại | su_viec | cam_xuc | cau_hoi_dao_nguoc | Đang thắng |
@@ -104,49 +69,73 @@ Mọi hướng vẫn giữ **đủ ý lõi** của tiêu đề nguồn và vẫn
   kể ở mẹ chồng nàng dâu.
 - Bảng này sẽ đổi khi kho dựng lại (`titi iq daily`) và khi có kết quả A/B thật; `titi iq daily` in số mới.
 
-## 4. Lọc bằng code (mọi điều kiện đều là lỗi chặn, không để model chấm đạt/không)
-Một ứng viên bị loại nếu trượt bất kỳ điều kiện nào dưới đây. Model không bị bắt nén lại.
-- Cả tiêu đề, kể cả nhãn, dài quá 100 ký tự.
-- Độ dài phần móc nằm ngoài khoảng của kho. Khoảng này bị thu theo sức chứa khối chữ thumbnail (`thumb.hook_capacity`: trung vị
-  phần đầu dài nhất còn vừa ở cỡ sàn của 10 tiêu đề thắng, chỉ tính câu bị cắt), vì chữ trên thumbnail phải là trọn câu móc.
-- **Không vừa khối chữ thumbnail** ở cỡ sàn (`thumb.fit_problem`: dựng thử trên nền trống). Lý do: p001 (12/2026) có 2 gói 75–81
-  ký tự qua lọc nhưng không dựng được thumbnail.
-- Không có từ khóa thể loại của gói. Chữ thể loại của nguồn (`genre_word`, vd. "nữ cường") không thay được từ khóa gói. Lượt viết
-  tự kiểm luật này (`val_write`) để model sửa ngay trong lượt (p001 12/2026: cả 5 ứng viên chỉ có "nữ cường", bị loại hết).
-- Còn chữ Hán hoặc dấu vết Trung (`vn_guard.yaml → cn_traces`, cả `block` lẫn `patterns`).
-- Có tên nhân vật.
-- Có dấu chấm phẩy.
-- Có cụm "nữ + X" mà kho tiêu đề ngách không có (`role_terms`).
-- **Từ khóa thể loại**: nếu nguồn có thì ứng viên bắt buộc giữ, và đặt ở vị trí có lift cao nhất trong kho (`đầu`, `giữa` hoặc `cuối`;
-  xét chỗ từ khóa xuất hiện sớm nhất).
-- **Cách gọi hợp bối cảnh**: truyện hiện đại có từ trong `title.yaml → address.archaic` thì loại.
-- **Giữ ý gốc**: thiếu bất kỳ ý **lõi** nào thì loại. Ý có mặt khi đủ cụm nhận diện của mỗi nhóm, so khớp có dấu theo ranh giới từ.
-  Ý **phụ** được bỏ.
+## 3. Cách viết (MỘT lượt model mạnh, `prompts/title_write.md`)
+**Đầu vào**
+- Tiêu đề nguồn đã nổ.
+- Bảng Việt hóa, gồm bối cảnh (`localization.json → era`; không có thì là hiện đại).
+- Kịch bản tiếng Việt bỏ thẻ (`write.script_chars`). Đây là nguồn sự thật cho mọi tình huống.
+- 10 tiêu đề thắng thật cùng thể loại (để cảm giọng, không chép khuôn) và danh sách vai quen.
+- 5 tiêu đề gần nhất của kênh (`data/title_kb.json → own`, `write.own_recent`). Ứng viên **không lặp khuôn câu** của các tiêu đề này.
 
-## 5. Chấm bằng dữ liệu, không tự khen
-**a. Đọc lạnh có đáp án** (MỘT lượt model rẻ, `prompts/title_cold.md`; code chấm)
-- Model không biết gì về truyện, chỉ đọc từng tiêu đề và trả lời ba ý:
-  - ai: quan hệ giữa nhân vật chính và người đối diện;
-  - chuyện gì;
-  - cú lật.
-- **Đáp án do code ghép từ ý móc.** Với truyện kể ngôi thứ nhất, ý "ai" là "tôi và {vai đối diện}"; "tôi" là đủ cho người kể,
-  không nêu nghề hay giới tính.
-- **Cách chấm từng ý:**
-  - ai: đạt khi câu trả lời nêu đúng vai đối diện, tức là có cụm nhận diện của vai đó.
-  - chuyện gì, cú lật: mỗi ý lõi được chấm trên **toàn bộ** câu trả lời "chuyện gì" + "cú lật", không theo từng ô, vì người đọc
-    chia ô thế nào cũng được. Ý vẫn phải có đủ cụm nhận diện; trùng một chữ là không đủ. Nhóm cụm của vai đối diện đã chấm ở ý "ai"
-    thì không bắt lặp lại, vì người đọc có thể gọi là "cô ấy". Một ô đạt khi mọi ý lõi thuộc ô đó có mặt.
-  - Ô không có ý lõi thì không chấm.
-- Đúng ít nhất `title.yaml → cold.need` ý (mặc định 2) thì ứng viên đạt.
+**3 ứng viên**
+1. **Bước 1 — dịch sát** (`kind: dich_sat`): dịch sát tiêu đề nguồn sang tiếng Việt tự nhiên. Đây luôn là ứng viên số 1, vì tiêu đề
+   nguồn đã được chứng minh. Chữ thể loại của nguồn dịch đúng như nguồn dùng (大女主 → "nữ cường").
+2. **Bước 2 — tình huống** (`kind: tinh_huong`, 2 ứng viên): kể **một** tình huống cụ thể trong truyện mà người nghe hình dung
+   được ngay: *ai* làm gì lạ / trái khoáy, hoặc *ai* phản ứng ra sao.
+   - Gọi nhân vật bằng **vai người xem quen** (trà xanh, thái tử gia, mẹ chồng, thiên kim, tổng tài, hoa khôi…), không bằng khái
+     niệm trừu tượng.
+   - Từ thể loại (trọng sinh, nữ cường…) dùng khi tự nhiên, không bắt buộc, và chấp nhận đúng từ nguồn dùng.
+
+**Cấm**
+- Khẩu hiệu / giá trị ("ta vốn có thù tất báo").
+- Tóm tắt cả truyện kiểu "từ… đến…".
+- Câu nén cụt kiểu điện tín.
+- Yếu tố khêu gợi / giới tính để câu click.
+
+Mỗi ứng viên kèm `names` (tên người có trong câu) và `cues` (cụm nhận diện *ai* và *chuyện gì* để chấm đọc nguội).
+
+## 4. Lọc cứng — CHỈ 4 điều (ngoài ra KHÔNG loại ứng viên vì lý do gì khác)
+| | Điều | Ai kiểm |
+|---|---|---|
+| a | Cả tiêu đề, kể cả nhãn `\| Ti Ti Audio Số {n}`, dài ≤ 100 ký tự. | code |
+| b | Không sót chữ Hán / pinyin (`vn_guard.yaml → cn_traces`); tên người phải đúng tên đã Việt hóa trong bảng Việt hóa. | code |
+| c | Không có sự việc / kết quả không có trong truyện. | một lượt đối chiếu kịch bản (`prompts/title_facts.md`, `facts.model`) |
+| d | Truyện hiện đại không dùng xưng hô cổ (`address.archaic`: ta, ngươi, nàng…); truyện cổ không dùng xưng hô hiện đại (`address.modern`). Từ ghép như "thần y", "anh ta", "chúng ta" không tính (`address.not_address`). | code |
+
+Đã xóa hẳn: bắt buộc từ khóa thể loại, ràng buộc vị trí từ khóa, ràng buộc `role_terms`, khoảng độ dài phần móc của kho, cấm tên
+nhân vật, cấm dấu chấm phẩy, giữ ý lõi, và lọc theo khối chữ thumbnail.
+
+**Trượt lọc cứng — tự sửa, không dừng**
+- Ứng viên trượt được sửa **đúng chỗ vi phạm**: cắt dài, đổi tên, bỏ chi tiết không có trong truyện (`prompts/title_fix.md`,
+  `fix.model`). Mỗi lần sửa chỉ được trả đúng các id trượt; trả id khác thì hủy lần sửa. Sửa một vòng, rồi lọc lại một lần.
+- Vẫn trượt cả 3 thì dùng bản dịch sát tiêu đề nguồn đã sửa (ghi cảnh báo). KHÔNG dừng chờ, KHÔNG báo lỗi chặn quy trình.
+- Lượt đối chiếu / sửa lỗi mãi thì bỏ kiểm và ghi cảnh báo.
+- Câu không vừa khối chữ thumbnail ở cỡ sàn chỉ được **ghi chú** (`thumb.fit_problem`). Bước thumbnail sẽ báo lỗi gói đó.
+
+## 5. Xếp hạng (không loại ai)
+**a. Đọc nguội** (MỘT lượt model rẻ, `prompts/title_cold.md`)
+- Model không biết truyện, chỉ đọc từng tiêu đề và trả lời: ai, chuyện gì, cú lật.
+- Code chấm theo cụm nhận diện của **chính** ứng viên (`cues`):
+  - *ai*: câu trả lời "ai" nêu đúng vai;
+  - *chuyện gì*: câu trả lời "chuyện gì" + "cú lật" nêu đúng tình huống.
 
 **b. Xếp hạng mù** (MỘT lượt model rẻ, `prompts/title_rank.md`)
-- Trộn các ứng viên đạt với 10 tiêu đề thắng thật cùng thể loại lấy từ kho. Thứ tự trộn cố định theo truyện.
-- Model xếp hạng theo khả năng tự mình bấm xem, không biết câu nào là của kênh.
-- Ứng viên xếp cao nhất thành tiêu đề (gói 1). Các gói A/B chọn theo hướng (§7). Không hỏi chủ kênh chọn.
+- Trộn các ứng viên với 10 tiêu đề thắng thật cùng thể loại. Thứ tự trộn cố định theo truyện.
+- Model xếp theo mức muốn bấm, không biết câu nào là của kênh.
 
-**Khi không có ứng viên đạt**
-- Không ứng viên nào qua đọc lạnh → xếp hạng trên các ứng viên qua lọc, ghi cảnh báo.
-- Không ứng viên nào qua lọc → lỗi bước câu móc (báo rõ từng lý do).
+**c. Điểm** = điểm nền theo hạng mù (0–100) + điểm cộng nhẹ (`title.yaml → rank.bonus`):
+
+| Điểm cộng | Khi nào | Điểm |
+|---|---|---|
+| `vai_quen` | có vai quen (`rank.familiar_roles` + cách gọi vai trong kho) | 5 |
+| `tinh_huong` | đọc nguội nêu đúng tình huống | 5 |
+| `phan_ung` | có phản ứng / đảo ngược (`rank.reaction_words`, hoặc câu hỏi / trái kỳ vọng) | 5 |
+| `tu_khoa` | có từ khóa thể loại (gói hoặc chữ thể loại của nguồn) | 3 |
+| `vi_tri_tu_khoa` | từ khóa đứng ở vị trí có lift cao nhất trong kho | 2 |
+
+- Không ứng viên nào bị loại ở bước này.
+- 3 ứng viên vào 3 gói A/B theo thứ tự điểm (§7); gói 1 là điểm cao nhất.
+- Lượt đọc nguội / xếp hạng lỗi mãi thì ghi cảnh báo. Thiếu xếp hạng thì điểm nền như nhau.
 
 ## 6. Nhiều tập cùng nguồn
 - Các tập dùng chung tiêu đề của tập 1 (cùng `scout.json → bvid`), chỉ đổi `· Tập {k}`. Tập ≥ 2 không viết hay chấm lại.
@@ -158,11 +147,8 @@ Một ứng viên bị loại nếu trượt bất kỳ điều kiện nào dư�
 Áp cho video dài (Shorts không có A/B); chủ kênh chốt 02/12/2026.
 - **Mỗi video có 3 gói.** Mỗi gói gồm 1 tiêu đề và 1 thumbnail, chữ trên thumbnail là câu móc của **chính** tiêu đề đó. Lưu ở
   `upload/ab/goi_1..3/{title.txt, thumbnail.png}`.
-- **Chọn 3 tiêu đề theo hướng** (`hooks.pick_packages`, chủ kênh 02/12/2026): mỗi hướng (§3b) lấy ứng viên tốt nhất **của hướng
-  đó**, tức là ứng viên có hạng mù cao nhất trong các ứng viên đã qua lọc và đọc lạnh.
-  - Hướng không có ứng viên đạt → lấy ứng viên đạt tiếp theo (hạng cao nhất còn lại) của hướng khác, ghi cảnh báo nói rõ hướng
-    nào bị thay và bằng ứng viên nào (`packages[].substitute`).
-  - Các gói xếp theo hạng mù: gói 1 là ứng viên hạng cao nhất. `hooks.json → packages[]` ghi `direction` của từng gói.
+- **Chọn 3 tiêu đề theo điểm** (§5c): gói 1 là ứng viên điểm cao nhất. `hooks.json → packages[]` ghi điểm, điểm cộng, khuôn và
+  hướng do code đo (`direction`, dùng cho học A/B).
 - **Thumbnail khác hình:**
   - gói 1: linh vật;
   - gói 2: tranh minh họa mẫu B (Z-Image qua ComfyUI, `titi/thumb_b.py`, `config/thumb_b.yaml`). Nếu ComfyUI không chạy thì gói 2
@@ -180,7 +166,7 @@ Một ứng viên bị loại nếu trượt bất kỳ điều kiện nào dư�
 - `titi iq ab <video|số truyện> <gói thắng>`: ghi kết quả thử A/B của YouTube vào kho (`ab`). Khuôn câu chỉ có ở gói thắng
   được nhân trọng số `title.yaml → ab.win_boost`, trần `ab.max_weight`. Trọng số này lưu ở `ab_weights` và được áp ngay khi đọc kho. Truyện bài tập không ghi.
 - Cùng lệnh đó: **hướng** của gói thắng (nếu khác hướng mọi gói thua) được nhân `ab.win_boost` trong `ab_dir_weights`. Điểm hướng
-  = lift đối thủ × trọng số này (`title_kb.for_genre`, `best_direction`), đưa vào bước viết.
+  = lift đối thủ × trọng số này (`title_kb.for_genre`, `best_direction`), in trong `titi iq daily` để tham khảo.
 - Sau khi đăng, `titi iq track` ghi vào `data/title_kb.json → own`: CTR và giữ chân 48 giờ đầu, kèm khuôn tiêu đề đã dùng.
 - Khuôn nào đã dùng ≥ `title.yaml → learn.min_videos` video mà CTR trung vị thấp hơn trung vị CTR của kênh thì bị hạ trọng số
   (`weights`, nhân `learn.low_weight`). Bước viết ứng viên xếp khuôn theo lift × trọng số.
@@ -189,7 +175,7 @@ Một ứng viên bị loại nếu trượt bất kỳ điều kiện nào dư�
 ## 9. Tệp
 | Phần | Tệp |
 |---|---|
-| Code | `titi/hooks.py` (viết, lọc, đọc lạnh, xếp hạng, gói theo hướng, nhiều tập), `titi/iq/title_kb.py` (kho, hướng, học vòng lại) |
-| Prompt | `prompts/title_write.md`, `prompts/title_cold.md`, `prompts/title_rank.md` |
+| Code | `titi/hooks.py` (viết, lọc cứng, sửa ứng viên trượt, đọc nguội, xếp hạng + điểm, nhiều tập), `titi/iq/title_kb.py` (kho, hướng, học vòng lại) |
+| Prompt | `prompts/title_write.md`, `prompts/title_facts.md`, `prompts/title_fix.md`, `prompts/title_cold.md`, `prompts/title_rank.md` |
 | Cấu hình | `config/title.yaml` |
-| Kết quả | `upload/hooks.json` gồm: `ideas` (hạng, cụm nhận diện), `opposite`, `facts` (đáp án do code ghép), `candidates` (lọc, giữ ý gốc, đọc lạnh, hạng), `rank_order`, `chosen`, `ab`, `title`, `thumb_alts` |
+| Kết quả | `upload/hooks.json` gồm: `candidates` (kind, lọc cứng, đối chiếu, bản trước khi sửa, đọc nguội, điểm), `rank_order`, `ranked`, `packages`, `chosen`, `title`, `warnings` |
