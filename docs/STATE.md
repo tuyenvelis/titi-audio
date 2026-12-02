@@ -14,7 +14,7 @@ Commit này là ảnh chụp "WIP: trạng thái trước khi review" — có ph
 | 1 | `titi new` / `titi go <link>` → `titi ingest` | link Bilibili / file | `stories/<id>/source.txt`, `source_subtitles.json`, `scout.json` | — |
 | 2 | `titi remake` (titi/adapt) **G0** | source | `adapt/source_clean.jsonl`, `scenes.json` (cảnh), `localization.json/.md` (bảng Việt hóa) | G0 do code; dòng "cần duyệt" → `titi approve <id> plan` (TTY) |
 | 3–4 | **G2** dịch theo cảnh (⟦n⟧) + kiểm code + kiểm gộp + sửa theo câu, đọc soát cả truyện, làm sắc mở đầu | G0 | `script.txt`, `bible.json`, `seo_draft.json`, `adapt/content_facts.json`, `adapt/verdict.json` (băm script) | G2 fail → mọi bước sau tự từ chối (`content_gate`) |
-| 5 | `titi hook` | `scout.json` (tiêu đề gốc), bảng Việt hóa | `upload/hooks.json` | câu móc = vế dịch tiêu đề nguồn + code ghép; kiểm đọc là hiểu + giữ ý gốc (phụ), trượt → đổi tổ hợp vế |
+| 5 | `titi hook` | `scout.json` (tiêu đề gốc), bảng Việt hóa | `upload/hooks.json` | tiêu đề theo docs/TITLE.md: 5 ứng viên → lọc code → đọc lạnh → xếp hạng mù (data/title_kb.json) |
 | 6 | `titi seo` → seo.plan (đóng băng chữ) | hooks.json, seo_draft | `upload/plan.json` (tiêu đề `{Câu Móc} \| Ti Ti Audio Số N` — đã bỏ tiền tố `[Truyện Audio Full]`, từ khóa, mô tả, nhãn, hashtag) | thực thể lạ trong tiêu đề → loại phương án |
 | 7 | **DUYỆT 1** `titi approve <id> 1` | | state | chỉ terminal, gõ lại số truyện; bài tập: máy tự duyệt (cổng vẫn chặn) |
 | 8 | `titi voice` | script.txt, `config/voices.yaml` (giọng narrator clone duy nhất) | `voice/`, CER Whisper | câu CER cao → đọc lại 3 vòng, còn lại cảnh báo |

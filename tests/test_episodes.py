@@ -1,4 +1,5 @@
-"""Nguồn chia nhiều tập (chủ kênh 02/12/2026): các tập CHUNG câu móc, tiêu đề thêm nhãn tập. Không gọi LLM."""
+"""Tiêu đề (docs/TITLE.md): nhãn Số 0 · Tập k, nhiều tập chung tiêu đề, lọc bằng code, đọc lạnh có đáp án, kho kiến thức
+tiêu đề + học vòng lại. Không gọi LLM thật."""
 import copy
 import json
 import shutil
@@ -8,6 +9,7 @@ from pathlib import Path
 
 from titi import config as C
 from titi import hooks
+from titi.iq import title_kb as KB
 from titi.project import Story
 from titi.seo import title_label
 from titi.util import TitiError, write_json
@@ -38,12 +40,11 @@ class Episodes(unittest.TestCase):
         self.assertEqual(title_label(self.cfg, self.ep[0]), "| Ti Ti Audio Số 0 · Tập 1")     # bài tập: số giả, không "Bài tập"
         self.assertEqual(title_label(self.cfg, self.ep[1]), "| Ti Ti Audio Số 0 · Tập 2")
 
-    def test_episode2_reuses_episode1_hook(self):
-        with self.assertRaises(TitiError):                     # tập 1 chưa có câu móc → báo, không tự dịch riêng
+    def test_episode2_shares_episode1_title(self):
+        with self.assertRaises(TitiError):                     # tập 1 chưa có tiêu đề → báo, không tự viết riêng
             hooks.propose(self.cfg, self.ep[1])
         self.ep[0].p("upload").mkdir(exist_ok=True)
-        parts = [{"text": "Trọng Sinh", "priority": 2, "order": 0}, {"text": "Tôi Chỉ Sống Cho Mình", "priority": 1, "order": 1}]
-        write_json(self.ep[0].p("upload", "hooks.json"), {"parts": parts, "chosen_parts": [0, 1], "chosen": "Trọng Sinh, Tôi Chỉ Sống Cho Mình"})
+        write_json(self.ep[0].p("upload", "hooks.json"), {"chosen": "Trọng Sinh, Tôi Chỉ Sống Cho Mình", "ranked": [], "facts": {}})
         out = hooks.propose(self.cfg, self.ep[1])
         self.assertEqual(out["chosen"], "Trọng Sinh, Tôi Chỉ Sống Cho Mình")
         self.assertEqual(out["title"], "Trọng Sinh, Tôi Chỉ Sống Cho Mình | Ti Ti Audio Số 0 · Tập 2")
@@ -51,30 +52,40 @@ class Episodes(unittest.TestCase):
         self.assertEqual(hooks.chosen(self.ep[1]), out["chosen"])
 
 
-class Parts(unittest.TestCase):
-    """Câu móc = vế + code ghép: giữ nguyên chữ từng vế, bỏ NGUYÊN vế không vừa, theo ưu tiên; cấm dấu chấm phẩy."""
-    P = [{"text": "Trọng Sinh", "priority": 2, "order": 0},
-         {"text": "Kiếp Trước Tôi Ngồi Tù Thay Người Mình Thầm Thương", "priority": 1, "order": 1},
-         {"text": "Cô Ấy Lại Lấy Cậu Ấm Hào Môn", "priority": 3, "order": 2},
-         {"text": "Kiếp Này Tôi Chỉ Sống Cho Mình", "priority": 4, "order": 3}]
+class Filter(unittest.TestCase):
+    KW = ["trọng sinh", "kiếp trước"]
 
-    def test_compose_by_priority_drop_whole_part(self):
-        c = hooks.combos(self.P, 70)
-        self.assertEqual(hooks.join_parts(c[0]), "Trọng Sinh, Kiếp Trước Tôi Ngồi Tù Thay Người Mình Thầm Thương")
-        self.assertTrue(all(len(hooks.join_parts(x)) <= 70 for x in c))
-        for x in c:                                       # chữ từng vế giữ nguyên
-            self.assertTrue(all(p in self.P for p in x))
-        full = hooks.combos(self.P, 200)[0]
-        self.assertEqual(len(full), 4)
-        self.assertEqual(hooks.join_parts(full).split(", ")[0], "Trọng Sinh")      # ghép theo THỨ TỰ ĐỌC
+    def probs(self, text, names=()):
+        return hooks.filter_problems(text, title_len=len(text) + 26, max_chars=100, lo=40, hi=70, keywords=self.KW, names=list(names))
 
-    def test_validate_parts(self):
-        ok = {"parts": [{"text": "Trọng Sinh", "priority": 2}, {"text": "Tôi Ngồi Tù Thay Người Ta", "priority": 1}]}
-        self.assertEqual(len(hooks.validate_parts(ok, ["trọng sinh", "kiếp trước"])), 2)
-        with self.assertRaises(AssertionError):           # cấm dấu chấm phẩy
-            hooks.validate_parts({"parts": [{"text": "A; B", "priority": 1}]}, [])
-        with self.assertRaises(AssertionError):           # thiếu từ khóa thể loại của gói
-            hooks.validate_parts({"parts": [{"text": "Tôi Ngồi Tù Thay Người Ta", "priority": 1}]}, ["trọng sinh"])
+    def test_filter(self):
+        self.assertEqual(self.probs("Trọng Sinh, Tôi Không Gánh Tội Thay Người Mình Thầm Thương Nữa"), [])
+        self.assertTrue(any("từ khóa" in p for p in self.probs("Tôi Không Gánh Tội Thay Người Mình Thầm Thương Nữa Đâu")))
+        self.assertTrue(any("chấm phẩy" in p for p in self.probs("Trọng Sinh; Tôi Không Gánh Tội Thay Người Mình Thầm Thương")))
+        self.assertTrue(any("tên nhân vật" in p for p in self.probs("Trọng Sinh, Võ Đức Tú Không Gánh Tội Thay Người Thương", ["Võ Đức Tú"])))
+        self.assertTrue(any("khoảng" in p for p in self.probs("Trọng Sinh, Tôi Đòi Lại")))
+        self.assertTrue(any("Trung" in p for p in self.probs("Trọng Sinh, Tôi Không Làm Bạch Nguyệt Quang Của Anh Nữa Đâu")))
+
+    def test_cold_match(self):
+        self.assertTrue(hooks.cold_match("cô ấy lấy cậu ấm nhà giàu", "người yêu cũ đi lấy một cậu ấm giàu có", 0.34))
+        self.assertFalse(hooks.cold_match("cô ấy lấy cậu ấm nhà giàu", "không rõ", 0.34))
+
+
+class Knowledge(unittest.TestCase):
+    def test_features(self):
+        P = KB.packs()
+        f = KB.features("[Truyện Audio] | Trọng Sinh, Kiếp Này Tôi Không Nhường Chồng Cho Em Gái Nữa | Kênh X Số 12", P)
+        self.assertEqual(f["hook"], "Trọng Sinh, Kiếp Này Tôi Không Nhường Chồng Cho Em Gái Nữa")
+        self.assertEqual(f["kw_pos"], "đầu")
+        self.assertIn("thể_loại_mở_đầu", f["patterns"])
+        self.assertEqual(f["caps"], "Hoa_Đầu_Từ")
+
+    def test_learn_weights(self):
+        own = {f"v{i}": {"patterns": ["câu_hỏi"], "ctr": 2.0} for i in range(3)}
+        own |= {f"x{i}": {"patterns": ["ngôi_thứ_nhất"], "ctr": 6.0} for i in range(4)}
+        w, low = KB.learn_weights(own, 3, 0.5)
+        self.assertEqual(w, {"câu_hỏi": 0.5})
+        self.assertEqual(low[0]["pattern"], "câu_hỏi")
 
 
 if __name__ == "__main__":

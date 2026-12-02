@@ -1,0 +1,21 @@
+# Kỹ năng tiêu đề (docs/TITLE.md). Ngưỡng nội dung (độ dài phần móc, từ khóa, khuôn thắng) lấy từ data/title_kb.json —
+# ở đây chỉ số đếm, model, ngưỡng so khớp.
+kb:
+  min_titles: 30          # gói thể loại ít tiêu đề hơn → dùng số chung cả ngách
+  min_pattern: 5          # khuôn cần ít nhất chừng này video để tính lift
+  examples: 3             # ví dụ thật mỗi khuôn
+  winners: 10             # tiêu đề thắng thật cho xếp hạng mù
+  niche_words: [truyện]   # tiêu đề trong ngách: có chữ này hoặc từ khóa của một gói thể loại
+write:
+  model_role: write       # config/adapt.yaml → models.write
+  candidates: 5
+  opening_lines: 40       # số câu đầu kịch bản đưa cho bước viết
+cold:
+  model: haiku            # model rẻ, KHÔNG biết truyện
+  match: 0.34             # một ý "đúng" khi ≥ tỉ lệ này từ nội dung của dữ kiện móc có trong câu trả lời
+  need: 2                 # đúng ít nhất 2/3 ý (ai, chuyện gì, cú lật)
+rank:
+  model: haiku
+learn:
+  min_videos: 3           # khuôn đã dùng ≥ chừng này video mới xét hạ trọng số
+  low_weight: 0.5         # CTR trung vị của khuôn < trung vị kênh → nhân trọng số này

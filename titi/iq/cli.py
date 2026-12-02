@@ -39,6 +39,18 @@ def do_rivals(cfg: Config, limit: int | None = None) -> dict:
     return res
 
 
+def do_titlekb() -> dict:
+    from . import title_kb as K
+    try:
+        kb = K.build()
+    except RuntimeError as e:
+        log(f"  ⚠ titlekb: {e}")
+        return {}
+    for line in K.report_lines(kb):
+        print(line)
+    return kb
+
+
 def main(cfg: Config, a) -> None:
     act = a.action
     if act == "keywords":
@@ -84,5 +96,8 @@ def main(cfg: Config, a) -> None:
             do_rivals(cfg, limit=a.limit)
         except TitiError as e:
             log(f"  ⚠ rivals: {e}")
+        do_titlekb()                            # kho kiến thức tiêu đề dựng lại từ tiêu đề đối thủ mới (docs/TITLE.md §2, §8)
+    elif act == "titlekb":
+        do_titlekb()
     else:
         raise TitiError(f"lệnh iq lạ: {act}")

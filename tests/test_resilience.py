@@ -81,19 +81,26 @@ class HookStillProduced(TmpStory):
         self.st.p("scout.json").write_text(json.dumps({"title": "重生后我要回了金镯子", "owner": "某UP主"}, ensure_ascii=False),
                                            encoding="utf-8")
 
+        texts = ["Trọng Sinh, Tôi Đòi Lại Chiếc Vòng Vàng Đã Cho Sếp Mượn", "Kiếp Trước Tôi Gánh Tội, Trọng Sinh Tôi Đòi Lại Tất Cả",
+                 "Trọng Sinh Về Đêm Tiệc, Tôi Lấy Lại Chiếc Vòng Bạc Triệu", "Trọng Sinh, Sếp Muốn Tôi Gánh Tội Thay Lần Nữa",
+                 "Trọng Sinh, Tôi Không Gánh Tội Thay Người Ta Nữa Đâu"]
+
         def fake_llm(self_ctx, prompt, *, role, step, **kw):
-            if step == "hook.translate":
-                d = {"parts": [{"text": "Sống Lại Đúng Đêm Ấy", "priority": 2}, {"text": "Tôi Đòi Lại Chiếc Vòng Vàng", "priority": 1}],
-                     "literal": "x"}
+            if step == "hook.write":
+                d = {"facts": {"ai": "nhân viên", "chuyen_gi": "gánh tội thay sếp", "cu_lat": "đòi lại chiếc vòng"},
+                     "candidates": [{"text": t, "pattern": "x"} for t in texts]}
                 kw.get("validate", lambda _: None)(d)
                 return d
             raise TitiError("model lỗi mãi")
+        kb = {"built": "x", "genres": {}, "overall": {"hook_len": [30, 70], "winners": [{"hook": "Trọng Sinh, Tôi Thắng", "lift": 3}],
+                                                       "patterns": []}}
         with mock.patch.object(Ctx, "llm", fake_llm), mock.patch.object(hooks, "loc_brief", return_value=""), \
-                mock.patch.object(hooks, "genre_words", return_value=("", [])), \
+                mock.patch("titi.iq.title_kb.load", return_value=kb), \
+                mock.patch("titi.iq.title_kb.for_genre", return_value={**kb["overall"], "name": "chung", "keywords": ["trọng sinh"]}), \
                 mock.patch.object(hooks, "opening", return_value=""):
             out = hooks.propose(self.cfg, self.st)
-        self.assertEqual(out["chosen"], "Sống Lại Đúng Đêm Ấy, Tôi Đòi Lại Chiếc Vòng Vàng")
-        self.assertIsNone(out["check"])
+        self.assertEqual(out["chosen"], texts[0])          # đọc lạnh + xếp hạng lỗi mãi → vẫn ra tiêu đề (ứng viên qua lọc đầu tiên)
+        self.assertTrue(out["warnings"])
         self.assertEqual(hooks.chosen(self.st), out["chosen"])
         self.assertTrue(any(e["kind"] == "bỏ kiểm" for e in resilience.events()))
 

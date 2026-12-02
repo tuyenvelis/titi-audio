@@ -371,9 +371,9 @@ def plan(cfg: Config, st: Story) -> dict:
     for w in desc_warn[len(V["warnings"]):]:
         log(f"  ⚠ {w}")
     tags = build_tags(cfg, n, motifs, keywords, seo_kw, label_variants=not st.practice)
-    from .thumb import hook_of   # chữ thumbnail = MỌI vế của câu móc (không giới hạn 100 ký tự), IN HOA (docs/THUMB.md)
+    from .thumb import hook_of   # chữ thumbnail = phần móc của tiêu đề đã chọn; đọc 168×94 trượt → ứng viên đạt ngắn hơn (docs/TITLE.md §7)
     hk = read_json(st.p("upload", "hooks.json"), default={}) or {}
-    thumb_texts = [{"text": nfc(hk.get("thumb_text") or hook_of(title)).upper(), "parts": hk.get("parts") or [], "warnings": []}]
+    thumb_texts = [{"text": hook_of(title), "alts": [nfc(t).upper() for t in hk.get("thumb_alts") or []], "warnings": []}]
     from .visual import label_from_title
     new = {"title": title, "title_errors": errors, "keyword": {"primary": primary, "secondary": iq["secondary"] if iq else []},
            "description_line1": line1, "summary": summary, "thumb_texts": thumb_texts, "label": label_from_title(st, title),

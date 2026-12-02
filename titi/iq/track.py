@@ -266,6 +266,11 @@ def run(cfg: Config, ref: str, video: str | None = None) -> dict:
     tl = read_json(st.p("timeline.json"), default={}) if st else None
     alts = alternatives(st, v["snippet"]["title"], S) if st else None
     res.update(ctr=ctr, hold30=hold30, drops=drops)
+    if st and (ctr is not None or hold30 is not None):     # học vòng lại (docs/TITLE.md §8)
+        from .title_kb import record_own
+        kb = record_own(vid, story=st.id, title=v["snippet"]["title"], ctr=ctr, hold30=hold30)
+        for x in kb.get("low_patterns") or []:
+            res["notes"].append(f"khuôn tiêu đề «{x['pattern']}» bị hạ trọng số (CTR {x['ctr_median']} % < trung vị kênh {x['channel_median']} %)")
     res["suggestions"] = suggestions(S, ratio=ratio, age_h=age_h, ctr=ctr, hold30=hold30, drops=drops, tl=tl or None, alts=alts)
     res["yt_units"] = yt.units
     append_track_row([datetime.now().strftime("%Y-%m-%d %H:%M"), f"[{v['snippet']['title']}](https://youtu.be/{vid})", st.index if st else "–",

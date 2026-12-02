@@ -1,7 +1,7 @@
 # Thumbnail — mẫu cố định của kênh (`titi hook N` → `titi seo N` → `titi thumb N`)
 
 Code: `titi/hooks.py` (câu móc), `titi/thumb.py` (dàn trang + kiểm), `legacy/style/thumb_bench.py` (đã cất: đo thumbnail video thắng) · cấu hình:
-`config/thumb.yaml` · prompt: `prompts/hook_translate.md`, `prompts/hook_check.md`, `prompts/thumb.md` ·
+`config/thumb.yaml` · prompt: `prompts/title_*.md` (docs/TITLE.md), `prompts/thumb.md` ·
 linh vật: `titi/brand/mascot.py` (xuất `assets/brand/mascot/*.png`, không commit).
 Áp cho mọi truyện, không luật riêng truyện nào.
 
@@ -19,19 +19,10 @@ linh vật: `titi/brand/mascot.py` (xuất `assets/brand/mascot/*.png`, không c
   khung, 1–2 cụm tô màu, 60% có huy hiệu FULL.
 
 ## 2. Câu móc (dùng chung tiêu đề và thumbnail)
-- `titi hook N` (chủ kênh 02/12/2026 — không để model nén chữ):
-  1. **Vế**: MỘT lượt model dịch tiêu đề gốc thành các vế tiếng Việt tự nhiên (đủ chủ–vị, dịch theo nghĩa, giữ ý gốc: 白月光 = người
-     mình thầm thương, không thay bằng vai trong truyện), mỗi vế một độ ưu tiên (1 = sự việc + cú lật). Chưa vế nào có từ khóa thể
-     loại → thêm một vế mở đầu ngắn bằng từ khóa của GÓI THỂ LOẠI truyện (`config/style.yaml → genres.<gói>.title_words`; code kiểm).
-  2. **Code ghép**: lấy vế theo ưu tiên, GIỮ NGUYÊN chữ, đến khi cả tiêu đề (kể cả nhãn) chạm 100 ký tự; vế không vừa bỏ NGUYÊN vế;
-     ghép theo thứ tự đọc bằng dấu phẩy; cấm dấu chấm phẩy.
-  3. **Kiểm** (1 lượt mỗi tổ hợp): đọc nguội là hiểu + giữ ý gốc trên tiêu đề đã ghép; trượt → tổ hợp vế kế tiếp (`hooks.max_combos`),
-     không viết lại chữ. → `upload/hooks.json` (parts, chosen_parts, text, title, thumb_text).
-- Nhãn: `{Câu Móc} | Ti Ti Audio Số {n} · Tập {k}` (một tập: không có "· Tập k"). Bài tập: đúng định dạng với số giả **Số 0**;
-  dấu bài tập chỉ ở metadata + tên thư mục, không ở tiêu đề / thumbnail. `titi seo N` đóng băng tiêu đề.
-- Nguồn chia nhiều tập: tập ≥ 2 dùng CHUNG vế + tổ hợp của tập 1 (cùng `scout.json → bvid`), chỉ khác nhãn tập.
-- Chữ thumbnail = MỌI vế (không giới hạn 100 ký tự). Không vừa khối chữ ở cỡ sàn, hoặc đọc 168×94 không đúng toàn bộ → bỏ vế ưu
-  tiên thấp nhất trên thumbnail (không thu chữ nhỏ thêm).
+- Tiêu đề / câu móc: **docs/TITLE.md** (kỹ năng tiêu đề — 5 ứng viên, lọc bằng code, đọc lạnh có đáp án, xếp hạng mù với
+  tiêu đề thắng thật; nhãn `| Ti Ti Audio Số {n} · Tập {k}`, bài tập `Số 0`; nhiều tập chung tiêu đề).
+- Chữ thumbnail = phần móc của tiêu đề đã chọn; không đọc đúng toàn bộ ở 168×94 / không vừa khối chữ → ứng viên đạt NGẮN hơn kế
+  tiếp (`hooks.json → thumb_alts`), không thu chữ nhỏ. Nhiều tập: huy hiệu "TẬP k".
 - Thumbnail chạy sau seo.plan và KHÔNG tự đổi câu móc.
 
 ## 3. Chữ trên thumbnail

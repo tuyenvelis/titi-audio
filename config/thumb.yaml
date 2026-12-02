@@ -3,10 +3,8 @@
 # Cấm ảnh tải từ mạng. Câu móc do `titi hook` sinh, chủ kênh chọn, seo.plan đóng băng; bước thumbnail không đổi câu móc.
 size: [1280, 720]
 
-# ---- 0. Câu móc = DỊCH TIÊU ĐỀ NGUỒN (titi/hooks.py; prompts/hook_translate.md, hook_check.md, hook_fix.md).
+# ---- 0. Tiêu đề / câu móc: docs/TITLE.md (titi/hooks.py, prompts/title_*.md, config/title.yaml). Ở đây chỉ mẫu bỏ nhãn tiêu đề nguồn.
 hooks:
-  opening_lines: 40            # số câu đầu kịch bản đưa cho model kiểm (phần mở đầu đã duyệt)
-  max_combos: 3                # kiểm trượt → thử tổ hợp vế kế tiếp (một lượt kiểm mỗi tổ hợp), tối đa chừng này tổ hợp
   source_strip:                # nhãn không phải nội dung trong tiêu đề Bilibili (regex)
     - '【[^】]*】'
     - '\[[^\]]*\]'

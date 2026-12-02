@@ -605,16 +605,12 @@ def make(cfg: Config, st: Story, *, use_llm: bool = True) -> list:
     st.require("thumb")
     T = settings(cfg)
     C = T["card"]
-    from .hooks import join_parts
     from .seo import frozen
     P = frozen(st)
     tt = (P.get("thumb_texts") or [{}])[0]
-    parts = sorted(tt.get("parts") or [], key=lambda p: p["order"])
-    if not parts:        # bản cũ chưa có vế: cả câu móc là một vế
-        h = tt.get("text") or hook_of(P.get("title") or "")
-        parts = [{"text": h, "priority": 1, "order": 0}] if h else []
-    if not parts:
-        raise TitiError("Chưa có câu móc đóng băng (chạy titi hook rồi titi seo trước)")
+    texts = [t for t in [tt.get("text") or hook_of(P.get("title") or "")] + list(tt.get("alts") or []) if t]
+    if not texts:
+        raise TitiError("Chưa có tiêu đề đóng băng (chạy titi hook rồi titi seo trước)")
     ep = int(st.episode.get("n") or 0) if int(st.episode.get("total") or 1) > 1 else None
     up = st.p("upload")
     up.mkdir(exist_ok=True)
@@ -622,15 +618,10 @@ def make(cfg: Config, st: Story, *, use_llm: bool = True) -> list:
     seed = int(sha1(st.id, "thumb", "A")[:8], 16) % 2**31
     png = up / "thumbnail.png"
     read_key = f"doc_{'x'.join(str(v) for v in ((T.get('check') or {}).get('sizes') or [[320, 180], [168, 94]])[-1])}"
-    active, dropped = list(parts), []
-
-    def drop(why: str) -> None:
-        low = max(active, key=lambda p: p["priority"])
-        active.remove(low)
-        dropped.append({"text": low["text"], "priority": low["priority"], "why": why})
-        log(f"  thumbnail: bỏ vế ưu tiên thấp nhất «{low['text']}» ({why})")
-    while True:
-        hook = nfc(join_parts(active)).upper()
+    tried = []
+    for k, hook in enumerate(texts):         # phần móc của tiêu đề; không đọc được / không vừa → ứng viên đạt ngắn hơn
+        hook = nfc(hook).upper()
+        last = k == len(texts) - 1
         for f in (C["font"], C["ui_font"]):
             miss = font_missing(_wf(f), hook + " FULL TẬP " + label_text(st, C))
             if miss:
@@ -643,8 +634,9 @@ def make(cfg: Config, st: Story, *, use_llm: bool = True) -> list:
         try:
             meta = compose(panel, hook, spec, label_text(st, C), C, png, seed, episode=ep)
         except TitiError as e:
-            if len(active) > 1 and "quá dài" in str(e):
-                drop("không vừa khối chữ ở cỡ sàn")
+            if not last and "quá dài" in str(e):
+                tried.append({"text": hook, "why": "không vừa khối chữ ở cỡ sàn"})
+                log(f"  thumbnail: «{hook}» không vừa khối chữ → ứng viên ngắn hơn")
                 continue
             raise
         chk = check(cfg, png, hook, meta, T, use_llm=use_llm)
@@ -653,14 +645,14 @@ def make(cfg: Config, st: Story, *, use_llm: bool = True) -> list:
             if fixed:
                 log(f"  thumbnail: tự sửa — {'; '.join(fixed)}")
                 meta = compose(panel, hook, spec2, label_text(st, C2), C2, png, seed, episode=ep)
-                chk = {**check(cfg, png, hook, meta, T, use_llm=use_llm), "first_try": {k: chk[k] for k in ("tests", "errors")},
+                chk = {**check(cfg, png, hook, meta, T, use_llm=use_llm), "first_try": {k_: chk[k_] for k_ in ("tests", "errors")},
                        "fixed": fixed}
-        if (chk["tests"].get(read_key) or {}).get("ok") is False and len(active) > 1:
-            drop(f"đọc {read_key[4:]} chưa đúng toàn bộ")
+        if (chk["tests"].get(read_key) or {}).get("ok") is False and not last:
+            tried.append({"text": hook, "why": f"đọc {read_key[4:]} chưa đúng toàn bộ"})
+            log(f"  thumbnail: «{hook}» đọc {read_key[4:]} chưa đúng → ứng viên ngắn hơn")
             continue
         break
-    chk["parts_used"] = [p["text"] for p in active]
-    chk["parts_dropped"] = dropped
+    chk["tried"] = tried
     for w in chk["errors"] + chk["warnings"]:
         log(f"  ⚠ thumbnail: {w}")
     write_json(up / "thumbnails.json", [{"file": png.name, "variant": "A", "kind": "linh vật", "hook": hook,

@@ -85,10 +85,10 @@ class Ctx:
 
     # ---- LLM ----
     def llm(self, prompt: str, *, role: str, step: str, system: str = "", as_json: bool = False, validate=None,
-            tries: int = 2):
+            tries: int = 2, model: str | None = None):
         """Gọi LLM (cache theo băm prompt + model). Ghi mỗi lượt gọi thật vào adapt/calls.jsonl (bước, model, giây)."""
         from .. import llm as L
-        model = self.model(role)
+        model = model or self.model(role)        # model riêng (vd. lượt chấm rẻ của docs/TITLE.md) hoặc theo vai
         key = text_sha(f"{model}\x00{system}\x00{prompt}")[:24]
         cf = self.p("cache", f"{key}.txt")
         last = ""
