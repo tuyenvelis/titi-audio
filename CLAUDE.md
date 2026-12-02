@@ -27,3 +27,6 @@
 5. Quyền: agent không tự approve; không commit thay chủ kênh những gì chủ kênh chưa duyệt khi lệnh yêu cầu duyệt; push lên GitHub
    sau mỗi lần commit để chủ kênh kiểm được.
 6. Không tự thêm cơ chế, cổng, cấu hình hay bước mới ngoài lệnh. Thấy cần thì đề xuất, chờ chủ kênh duyệt.
+7. Không tự mở phiên/tác tử chạy song song trên cùng thư mục repo. Việc phát sinh thì làm tuần tự trong phiên hiện tại, hoặc báo
+   lại chủ kênh. Chủ kênh chủ động mở nhiều phiên cùng lúc thì mỗi phiên làm trong git worktree riêng (nhánh riêng), xong mới merge
+   vào main; tuyệt đối không commit tệp mà phiên mình không sửa (git add theo từng tệp, không `git add -A` / `commit -a`).
