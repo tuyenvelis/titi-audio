@@ -52,6 +52,19 @@ class Checks(unittest.TestCase):
         finally:
             shutil.rmtree(ctx.dir.parent, ignore_errors=True)
 
+    def test_extract_events_only_hard_keys(self):
+        """Từ khóa cứng chỉ là tên / số / đồ vật ngắn; cụm hành động, lời thoại bị bỏ dù có nguyên văn (chủ kênh, sau p002)."""
+        ctx = FakeCtx({"events": {"events": [{"what": "a", "src": [1, 3], "keys": [
+            {"k": "chín giờ", "kind": "so"}, {"k": "bước vào", "kind": "hanh_dong"}, {"k": "Quân", "kind": "ten"},
+            {"k": "Quân ngẩng đầu lên nhìn", "kind": "vat"}]}]}}, Path(tempfile.mkdtemp()))
+        try:
+            ev = TS.extract_events(ctx, FL, "events g1")
+            self.assertEqual(ev[0]["keys"], ["chín giờ", "Quân"])
+            bad = REWRITE.replace("tôi đẩy cửa văn phòng bước vào", "tôi tới văn phòng").strip().splitlines()
+            self.assertEqual(TS.event_findings(ev, bad), [])          # kể bằng chữ khác vẫn đủ sự kiện
+        finally:
+            shutil.rmtree(ctx.dir.parent, ignore_errors=True)
+
     def test_group_scenes_whole_scenes(self):
         scs = [{"id": i, "from": i * 10 + 1, "to": i * 10 + 10} for i in range(5)]
         han = {n: 50 for n in range(1, 61)}                       # 500 Hán / cảnh

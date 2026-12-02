@@ -67,6 +67,7 @@ two_step:                  # CHUYỂN THỂ HAI BƯỚC (chủ kênh 02/12/2026;
   copy_line_ratio: 0.9     # câu viết lại giống câu dịch chuẩn cùng ⟦n⟧ ≥ mức này = "gần như chép"
   copy_max_share: 0.35     # tỉ lệ câu gần như chép trong một lượt kiểm vượt mức này → lỗi (sửa theo câu các câu chép)
   copy_min_syl: 6          # câu ngắn hơn chừng này âm tiết không tính chép
+  event_key_max_syl: 4     # từ khóa cứng của sự kiện: chỉ tên / số / đồ vật, tối đa chừng này âm tiết (hành động, lời thoại → kiểm model)
 
 comment:                   # LỜI BÌNH cuối mỗi tập (~1–2 phút, trước câu nhãn + câu kết cố định) — chỉ khi chạy hết truyện / hết một tập
   syllables: [230, 460]    # ~1–2 phút ở 230 âm tiết/phút (ngoài khoảng = cảnh báo)

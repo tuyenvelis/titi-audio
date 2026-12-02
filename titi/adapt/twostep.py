@@ -132,7 +132,19 @@ def _fold(s: str) -> str:
 
 
 def extract_events(ctx: Ctx, faithful: list[str], step: str) -> list[dict]:
-    """Model rẻ trích sự kiện từ bản dịch chuẩn; CODE giữ từ khóa có nguyên văn trong bản dịch chuẩn + số câu có thật."""
+    """Model rẻ trích sự kiện từ bản dịch chuẩn; CODE giữ số câu có thật + từ khóa CỨNG: loại tên riêng / con số / đồ vật
+    (`kind`), ngắn (≤ two_step.event_key_max_syl âm tiết), có nguyên văn trong bản dịch chuẩn. Cụm hành động / lời thoại
+    ("đã thua cược", "Em đã giết hắn rồi") không làm từ khóa — bản viết lại được kể bằng chữ khác; đủ việc hay không do số câu
+    nguồn (code) + lượt kiểm model theo nghĩa (chủ kênh 02/12/2026, sau p002)."""
+    kinds, mx = {"ten", "so", "vat"}, int(_T().get("event_key_max_syl", 4))
+
+    def hard(k) -> str:
+        t = str(k.get("k") or "") if isinstance(k, dict) else str(k)
+        t = t.strip()
+        if not t or (isinstance(k, dict) and str(k.get("kind") or "") not in kinds) or syllables(t) > mx:
+            return ""
+        return t if _fold(t) in ftext else ""
+
     def val(d):
         assert isinstance(d.get("events"), list), "thiếu events"
     d = ctx.llm(tpl("adapt_events", FAITHFUL="\n".join(faithful)), role="events", step=step, as_json=True, validate=val)
@@ -141,7 +153,7 @@ def extract_events(ctx: Ctx, faithful: list[str], step: str) -> list[dict]:
     out = []
     for e in d.get("events") or []:
         src = [int(n) for n in e.get("src") or [] if str(n).isdigit() and int(n) in have]
-        keys = [str(k).strip() for k in e.get("keys") or [] if str(k).strip() and _fold(str(k)) in ftext]
+        keys = [t for t in (hard(k) for k in e.get("keys") or []) if t]
         if src or keys:
             out.append({"what": str(e.get("what") or "")[:200], "src": src, "keys": keys})
     return out
