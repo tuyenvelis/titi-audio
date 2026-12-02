@@ -97,5 +97,48 @@ class LearnAB(unittest.TestCase):
                 KB.record_ab(self.cfg, "p1", 1)
 
 
+class ThumbFit(unittest.TestCase):
+    """p001 12/2026: tiêu đề dài 75–81 ký tự qua lọc nhưng không vừa khối chữ thumbnail → gói 1, 2 không có ảnh mà bước vẫn ✔."""
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        pipe = copy.deepcopy(CFG.pipeline)
+        pipe["paths"].update({"stories": str(self.tmp / "stories"), "registry": str(self.tmp / "r.json"), "cache": str(self.tmp / "cache")})
+        self.cfg = C.Config(**{**CFG.__dict__, "pipeline": pipe})
+        self.st = Story.create(self.cfg, "bài tập", practice=True)
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def test_fit_problem_used_by_title_filter(self):
+        from titi.thumb import fit_problem
+        self.assertIsNone(fit_problem(self.cfg, self.st, "Nữ Cường Thần Y Và Con Gái Chủ Tịch: Cho Cá Không Bằng Dạy Cách Câu Cá"))
+        self.assertTrue(fit_problem(self.cfg, self.st, "Nữ Cường Thần Y: Vì Sao Với Con Gái Chủ Tịch, Tôi Không Cho Cá Mà Dạy Cách Câu?"))
+
+    def test_hook_capacity_from_samples(self):
+        """Sức chứa = phần đầu dài nhất còn vừa của câu mẫu dài; câu mẫu ngắn (vừa trọn) không tính."""
+        from titi.thumb import fit_problem, hook_capacity
+        long_ = "Trọng Sinh Về Ngày Cưới, Tôi Xé Hợp Đồng Hôn Nhân Trước Mặt Cả Nhà Chồng Hào Môn Rồi Bỏ Đi Không Một Lời Từ Biệt"
+        cap = hook_capacity(self.cfg, self.st, [long_, "Trọng Sinh, Tôi Thắng"])
+        self.assertTrue(cap and 40 < cap < len(long_), cap)
+        self.assertIsNone(fit_problem(self.cfg, self.st, long_[:cap]))
+        self.assertIsNone(hook_capacity(self.cfg, self.st, ["Trọng Sinh, Tôi Thắng"]))
+
+    def test_thumb_step_fails_when_a_package_has_no_image(self):
+        from titi import thumb
+        packs = [{"n": k, "hook": f"CÂU {k}", "title": f"Câu {k} | Ti Ti Audio Số 0"} for k in (1, 2, 3)]
+
+        def card(cfg, st, hook, T, C, panel_fn, png, *a, **kw):
+            if hook == "CÂU 2":
+                raise thumb.TextTooLong("Câu móc quá dài")
+            png.write_bytes(b"x")
+            return {"mascot": "nghi"}, {"size": 80, "lines": ["A"]}, {"pass": True, "errors": [], "warnings": [], "read": {}}, {"model": "mascot:nghi"}
+        with mock.patch("titi.seo.frozen", return_value={"ab": packs}), mock.patch.object(Story, "require"), \
+                mock.patch.object(thumb, "_card", card), self.assertRaises(TitiError) as e:
+            thumb.make(self.cfg, self.st, use_llm=False)
+        self.assertIn("gói 2", str(e.exception))
+        self.assertTrue(self.st.p("upload", "thumbnails.json").exists())       # báo cáo vẫn ghi
+
+
 if __name__ == "__main__":
     unittest.main()

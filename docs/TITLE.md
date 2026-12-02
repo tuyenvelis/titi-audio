@@ -107,7 +107,10 @@ Mọi hướng vẫn giữ **đủ ý lõi** của tiêu đề nguồn và vẫn
 ## 4. Lọc bằng code (mọi điều kiện đều là lỗi chặn, không để model chấm đạt/không)
 Một ứng viên bị loại nếu trượt bất kỳ điều kiện nào dưới đây. Model không bị bắt nén lại.
 - Cả tiêu đề, kể cả nhãn, dài quá 100 ký tự.
-- Độ dài phần móc nằm ngoài khoảng của kho.
+- Độ dài phần móc nằm ngoài khoảng của kho. Khoảng này bị thu theo sức chứa khối chữ thumbnail (`thumb.hook_capacity`: trung vị
+  phần đầu dài nhất còn vừa ở cỡ sàn của 10 tiêu đề thắng, chỉ tính câu bị cắt), vì chữ trên thumbnail phải là trọn câu móc.
+- **Không vừa khối chữ thumbnail** ở cỡ sàn (`thumb.fit_problem`: dựng thử trên nền trống). Lý do: p001 (12/2026) có 2 gói 75–81
+  ký tự qua lọc nhưng không dựng được thumbnail.
 - Không có từ khóa thể loại của gói.
 - Còn chữ Hán hoặc dấu vết Trung (`vn_guard.yaml → cn_traces`, cả `block` lẫn `patterns`).
 - Có tên nhân vật.
@@ -170,6 +173,7 @@ Một ứng viên bị loại nếu trượt bất kỳ điều kiện nào dư�
 - **Nhiều tập cùng nguồn:** cả 3 gói dùng chung cho mọi tập, chỉ đổi `· Tập k` và huy hiệu "TẬP k".
 - **Kiểm thumbnail:** đọc ở cỡ 320×180 và 168×94, kiểm chữ đỏ. Trượt thì ghi cảnh báo; chữ trên thumbnail không bị đổi (luôn là câu
   móc của tiêu đề gói).
+- **Gói nào không dựng được thumbnail thì bước thumbnail trượt** (không ✔), báo cáo `thumbnails.json` vẫn ghi lỗi từng gói.
 
 ## 8. Học vòng lại
 - `titi iq ab <video|số truyện> <gói thắng>`: ghi kết quả thử A/B của YouTube vào kho (`ab`). Khuôn câu chỉ có ở gói thắng

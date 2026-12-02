@@ -165,6 +165,43 @@ def fallback_spec(hook: str, T: dict) -> dict:
             "mascot": (T.get("spec") or {}).get("mascot_default", "nghi"), "mascot_reason": "mặc định (LLM lỗi)", "source": "fallback"}
 
 
+def fit_problem(cfg: Config, st: Story, hook: str) -> str | None:
+    """Câu móc có vừa khối chữ thumbnail ở cỡ sàn (card.size_min, đo từ thumbnail thắng) không — dựng thử đúng khuôn kênh (nhãn,
+    huy hiệu tập) trên nền trống, không gọi LLM. Dùng ở bước lọc tiêu đề: mọi gói A/B phải dựng được thumbnail (p001 12/2026)."""
+    import tempfile
+
+    from PIL import Image
+    T = settings(cfg)
+    C = T["card"]
+    H = nfc(hook).upper()
+    ep = int(st.episode.get("n") or 0) if int(st.episode.get("total") or 1) > 1 else None
+    with tempfile.TemporaryDirectory() as td:
+        try:
+            compose(Image.new("RGB", (16, 9)), H, fallback_spec(H, T), label_text(st, C), C, Path(td) / "t.png", 0, episode=ep)
+        except TextTooLong:
+            return f"câu móc không vừa khối chữ thumbnail ở cỡ sàn {C.get('size_min')} px"
+    return None
+
+
+def hook_capacity(cfg: Config, st: Story, samples: list[str]) -> int | None:
+    """Sức chứa khối chữ thumbnail (ký tự phần móc) đo bằng dữ liệu: với mỗi câu mẫu (tiêu đề thắng thật của kho), phần đầu dài
+    nhất (cắt theo chữ) còn vừa ở cỡ sàn → trung vị độ dài (chỉ tính câu mẫu bị cắt). Không có mẫu nào bị cắt → None."""
+    import statistics
+    lens = []
+    for s in samples:
+        ws = nfc(s).split()
+        lo, hi = 1, len(ws)
+        while lo < hi:                                  # chặt nhị phân số chữ đầu còn vừa
+            mid = (lo + hi + 1) // 2
+            if fit_problem(cfg, st, " ".join(ws[:mid])) is None:
+                lo = mid
+            else:
+                hi = mid - 1
+        if lo < len(ws):                                # câu mẫu vừa trọn khối thì chưa cho biết sức chứa — bỏ
+            lens.append(len(" ".join(ws[:lo])))
+    return int(statistics.median(lens)) if lens else None
+
+
 def card_spec(cfg: Config, st: Story, hook: str, T: dict, *, use_llm: bool = True, cache: Path | None = None) -> dict:
     """Một lượt LLM (cache theo băm câu móc + facts + prompt; mỗi gói A/B một file cache)."""
     facts = read_json(st.p("adapt", "content_facts.json"), default={}) or {}
@@ -699,8 +736,6 @@ def make(cfg: Config, st: Story, *, use_llm: bool = True) -> list:
                        "model": info.get("model"), "image": {k: v for k, v in info.items() if k != "model"},
                        "mascot_reason": spec.get("mascot_reason"), "layout": meta, "check": chk})
         outs.append(png)
-    if not outs:
-        raise TitiError("Không dựng được thumbnail gói nào")
     first = ab / f"goi_{packs[0]['n']}" / "thumbnail.png"
     if first.exists():
         shutil.copyfile(first, up / "thumbnail.png")        # mặc định = gói xếp hạng cao nhất
@@ -708,5 +743,9 @@ def make(cfg: Config, st: Story, *, use_llm: bool = True) -> list:
     for f in [*up.glob("thumbnail_[0-9]*.png"), *up.glob("thumbnail_B*.png"), *up.glob("thumb_B_*.png"), up / "thumb_spec.json"]:
         if f.exists():
             f.unlink()
+    failed = [r for r in report if r.get("error")]
+    if failed:                       # bước tạo sản phẩm: mọi gói A/B phải có thumbnail (p001 12/2026: gói 1, 2 thiếu mà vẫn ✔)
+        raise TitiError("Thumbnail chưa dựng được cho gói " + ", ".join(str(r["pack"]) for r in failed) + ": "
+                        + " | ".join(r["error"][:120] for r in failed))
     st.mark("thumb", count=len(outs))
     return [up / "thumbnail.png"] + outs

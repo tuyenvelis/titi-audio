@@ -317,6 +317,11 @@ def _propose(cfg: Config, st: Story) -> dict:
     G = KB.for_genre(kb, genre)
     room = max_chars - len(full_title(cfg, "", label)) - 1
     lo, hi = [int(x) for x in G.get("hook_len") or [30, room]]
+    from .thumb import hook_capacity
+    cap = hook_capacity(cfg, st, [w["hook"] for w in (G.get("winners") or [])[:10] if w.get("hook")])
+    if cap and cap < hi:        # khối chữ thumbnail chứa ít hơn khoảng của kho → co khoảng theo tỉ lệ (mọi gói A/B phải có thumbnail)
+        lo, hi = round(lo * cap / hi), cap
+        log(f"  khối chữ thumbnail chứa ~{cap} ký tự → khoảng phần móc {lo}–{hi}")
     hi = min(hi, room)
     kws = list(G.get("keywords") or [])
     ctx = Ctx(cfg, st, practice=st.practice, group="hook")
@@ -378,6 +383,7 @@ def _propose(cfg: Config, st: Story) -> dict:
     log(f"  vai đối diện: {opposite['text']} ({'/'.join(opposite['cues'])}) · nguồn có từ khóa thể loại: {'có' if genre_src else 'không'}")
     names = _names(locj)
     gword = nfc(str(d.get("genre_word") or "")).strip().lower() or None
+    from .thumb import fit_problem as thumb_fit
     P = KB.packs()
     cands = []
     for i, c in enumerate(d["candidates"], 1):
@@ -388,6 +394,8 @@ def _propose(cfg: Config, st: Story) -> dict:
         if genre_src:
             probs += kw_position_problems(text, kws, best_pos, gword)
         probs += keep_problems(text, ideas)              # giữ ý gốc: LỖI CHẶN, do code
+        fp = thumb_fit(cfg, st, text)                    # mọi gói A/B phải dựng được thumbnail (chữ = câu móc của chính tiêu đề)
+        probs += [fp] if fp else []
         cands.append({"id": f"c{i}", "text": text, "pattern": c.get("pattern"), "direction": c.get("direction"),
                       "direction_code": KB.direction_of(text), "len": len(text), "title_len": tl,
                       "patterns_code": KB.features(text, P)["patterns"], "filter": probs, "passed": not probs})
