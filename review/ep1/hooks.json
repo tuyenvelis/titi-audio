@@ -343,12 +343,41 @@
   ],
   "ab": "Trọng Sinh, Đi Tù Thay Người Thương, Cô Ấy Cưới Cậu Ấm Hào Môn",
   "title": "Trọng Sinh, Gánh Tội Thay Người Mình Thương Để Cô Ấy Lấy Cậu Ấm | Ti Ti Audio Số 0 · Tập 1",
-  "thumb_alts": [
-    "Trọng Sinh, Đi Tù Thay Người Thương, Cô Ấy Cưới Cậu Ấm Hào Môn",
-    "Trùng Sinh, Tôi Đi Tù Thay Người Thương Rồi Cô Ta Cưới Cậu Ấm",
-    "Trọng Sinh, Tôi Ngồi Tù Thay Người Thương, Cô Ấy Cưới Cậu Ấm"
-  ],
+  "thumb_alts": [],
   "warnings": [],
+  "packages": [
+    {
+      "n": 1,
+      "id": "c5",
+      "text": "Trọng Sinh, Gánh Tội Thay Người Mình Thương Để Cô Ấy Lấy Cậu Ấm",
+      "patterns": [
+        "ngôi_thứ_nhất",
+        "thể_loại_mở_đầu"
+      ],
+      "rank": 11
+    },
+    {
+      "n": 2,
+      "id": "c4",
+      "text": "Trọng Sinh, Đi Tù Thay Người Thương, Cô Ấy Cưới Cậu Ấm Hào Môn",
+      "patterns": [
+        "kể_thẳng",
+        "thể_loại_mở_đầu"
+      ],
+      "rank": 12
+    },
+    {
+      "n": 3,
+      "id": "c3",
+      "text": "Trọng Sinh, Tôi Không Ngồi Tù Thay Người Thương Cưới Cậu Ấm Nữa",
+      "patterns": [
+        "ngôi_thứ_nhất",
+        "thể_loại_mở_đầu",
+        "xung_đột_phản_đòn"
+      ],
+      "rank": 13
+    }
+  ],
   "seconds": 0.1,
   "calls": [
     {

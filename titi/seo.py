@@ -199,7 +199,7 @@ def ab_md(packs: list[dict]) -> list[str]:
     L = ["", "## Thử A/B tiêu đề + thumbnail (YouTube Studio bản máy tính; chỉ video dài, Shorts không có)", "",
          f"Gói MẶC ĐỊNH (xếp hạng cao nhất) = gói {packs[0]['n']}: đăng video với tiêu đề và `upload/thumbnail.png` của gói này.", "",
          "| Gói | Tiêu đề (upload/ab/goi_N/title.txt) | Thumbnail |", "|---|---|---|"]
-    L += [f"| {p['n']}{' (mặc định)' if k == 0 else ''} | {p['title']} | `upload/ab/goi_{p['n']}/thumbnail.png` |"
+    L += [f"| {p['n']}{' (mặc định)' if k == 0 else ''} | {p['title'].replace('|', chr(92) + '|')} | `upload/ab/goi_{p['n']}/thumbnail.png` |"
           for k, p in enumerate(packs)]
     L += ["", "Cách đặt thử (chủ kênh tự làm trên máy tính):",
           "1. YouTube Studio trên **máy tính** → Nội dung → chọn video → Chi tiết.",

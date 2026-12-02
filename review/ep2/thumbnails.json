@@ -1,11 +1,13 @@
 [
   {
-    "file": "thumbnail.png",
-    "variant": "A",
+    "pack": 1,
+    "file": "ab/goi_1/thumbnail.png",
+    "title": "Trọng Sinh, Gánh Tội Thay Người Mình Thương Để Cô Ấy Lấy Cậu Ấm | Ti Ti Audio Số 0 · Tập 2",
+    "hook": "TRỌNG SINH, GÁNH TỘI THAY NGƯỜI MÌNH THƯƠNG ĐỂ CÔ ẤY LẤY CẬU ẤM",
     "kind": "linh vật",
-    "hook": "TRỌNG SINH, TÔI NGỒI TÙ THAY NGƯỜI THƯƠNG, CÔ ẤY CƯỚI CẬU ẤM",
-    "model": "mascot:soc",
-    "mascot_reason": "Cảm xúc chính là sững sờ trước nghịch cảnh éo le: nhân vật chính ngồi tù thay người thương mà cô ấy lại đi cưới cậu ấm.",
+    "model": "mascot:khoc",
+    "image": {},
+    "mascot_reason": "Câu móc gợi cảm giác xót xa và uất ức khi một người chịu tội thay người mình thương mà cô ấy vẫn lấy người khác.",
     "layout": {
       "text_box": [
         44,
@@ -15,39 +17,169 @@
       ],
       "rows": [
         [
-          167,
+          79,
           159,
-          509,
+          598,
+          261
+        ],
+        [
+          116,
+          262,
+          561,
+          364
+        ],
+        [
+          106,
+          365,
+          571,
+          467
+        ],
+        [
+          78,
+          468,
+          599,
+          570
+        ]
+      ],
+      "image_x": 677,
+      "size": 76,
+      "lines": [
+        "TRỌNG SINH, GÁNH",
+        "TỘI THAY NGƯỜI",
+        "MÌNH THƯƠNG ĐỂ",
+        "CÔ ẤY LẤY CẬU ẤM"
+      ],
+      "imbalance": 0.146,
+      "highlights": [
+        "TRỌNG SINH,",
+        "GÁNH TỘI"
+      ],
+      "accent": "red",
+      "badge": "FULL",
+      "pill": "Ti Ti Audio · Số 0",
+      "episode_badge": "TẬP 2",
+      "badge_bottom": 141,
+      "text_top": 159
+    },
+    "check": {
+      "warnings": [],
+      "errors": [
+        "doc_320x180: chỉ đọc đúng 93% câu móc",
+        "doc_168x94: chỉ đọc đúng 86% câu móc"
+      ],
+      "read": {
+        "320x180": {
+          "text": "TRONG SINH, GÁNH\nTỘI THAY NGƯỜI\nMÌNH THƯƠNG ĐỂ\nCÔ ẤY LẤY CẬU ẤM",
+          "ratio": 0.929
+        },
+        "168x94": {
+          "text": "TRỌNG SINH, GÁNH\nTỘI THAY NGƯỜI\nMÌNH THƯƠNG ĐỂ\nCÔ ẤY LÀY LẬU ẤM",
+          "ratio": 0.857
+        }
+      },
+      "tests": {
+        "font_glyph": {
+          "ok": true
+        },
+        "chu_khong_de_hinh": {
+          "ok": true
+        },
+        "full_va_nhan": {
+          "ok": true,
+          "badge": "FULL",
+          "pill": "Ti Ti Audio · Số 0"
+        },
+        "to_mau_cum_tron_nghia": {
+          "ok": true,
+          "highlights": [
+            "TRỌNG SINH,",
+            "GÁNH TỘI"
+          ]
+        },
+        "khong_dong_mot_chu": {
+          "ok": true,
+          "lines": [
+            "TRỌNG SINH, GÁNH",
+            "TỘI THAY NGƯỜI",
+            "MÌNH THƯƠNG ĐỂ",
+            "CÔ ẤY LẤY CẬU ẤM"
+          ]
+        },
+        "doc_320x180": {
+          "ok": false,
+          "msg": "chỉ đọc đúng 93% câu móc",
+          "ratio": 0.929,
+          "text": "TRONG SINH, GÁNH\nTỘI THAY NGƯỜI\nMÌNH THƯƠNG ĐỂ\nCÔ ẤY LẤY CẬU ẤM"
+        },
+        "doc_168x94": {
+          "ok": false,
+          "msg": "chỉ đọc đúng 86% câu móc",
+          "ratio": 0.857,
+          "text": "TRỌNG SINH, GÁNH\nTỘI THAY NGƯỜI\nMÌNH THƯƠNG ĐỂ\nCÔ ẤY LÀY LẬU ẤM"
+        },
+        "chi_doc_chu_do": {
+          "ok": true,
+          "why": "«TRỌNG SINH, GÁNH TỘI» vẫn giữ đúng một phần nghĩa gốc (nhân vật sống lại và phải gánh tội), chỉ bị mất đối tượng được gánh thay và phần cô ấy lấy cậu ấm, nên chưa gây hiểu sai hay ngược nghĩa."
+        }
+      },
+      "pass": false
+    }
+  },
+  {
+    "pack": 2,
+    "file": "ab/goi_2/thumbnail.png",
+    "title": "Trọng Sinh, Đi Tù Thay Người Thương, Cô Ấy Cưới Cậu Ấm Hào Môn | Ti Ti Audio Số 0 · Tập 2",
+    "hook": "TRỌNG SINH, ĐI TÙ THAY NGƯỜI THƯƠNG, CÔ ẤY CƯỚI CẬU ẤM HÀO MÔN",
+    "kind": "tranh minh họa",
+    "model": "zimage",
+    "image": {
+      "prompt": "Digital illustration, hand-painted Korean webtoon style, clean line art, soft cel shading, warm cinematic light, clearly a drawing and NOT a photograph, original characters not resembling any real person or celebrity. Close-up of Tú, a 29-year-old slim Vietnamese man in a white shirt with an office lanyard, in the foreground with tired but cold, resolute eyes and a faint bitter smile as if he has just been reborn and knows everything, while Giang, a 33-year-old elegant Vietnamese woman in a beige blazer, stands beside him with wide startled eyes and tense lips, her other hand covering the gold bangle on her wrist, at a company anniversary party in a modern Vietnamese office, with warm golden party lights and soft bokeh balloons behind them. (a 29-year-old Vietnamese man, 29-year-old slim Vietnamese man, white shirt, dark slacks, office lanyard, tired eyes); (a 33-year-old Vietnamese woman, 33-year-old elegant Vietnamese woman, tailored beige blazer, pencil skirt, gold bangle). Present-day Vietnam, Vietnamese people, Vietnamese setting. Vertical composition, the main character's face large, close and clearly emotional (readable at thumbnail size), or a clear face-to-face confrontation with both faces visible. Characters do not touch each other: no hand holding, no grabbing wrists, no pulling or pushing. Absolutely no text, no letters, no numbers, no signs, no screens, no printed paper. Vietnamese people, Southeast Asian facial features, modern Vietnamese fashion",
+      "file": "scene_4b4acd00a9.png",
+      "scene_en": "Close-up of Tú, a 29-year-old slim Vietnamese man in a white shirt with an office lanyard, in the foreground with tired but cold, resolute eyes and a faint bitter smile as if he has just been reborn and knows everything, while Giang, a 33-year-old elegant Vietnamese woman in a beige blazer, stands beside him with wide startled eyes and tense lips, her other hand covering the gold bangle on her wrist, at a company anniversary party in a modern Vietnamese office, with warm golden party lights and soft bokeh balloons behind them."
+    },
+    "mascot_reason": "Người xem sốc vì cú ngoặt: đi tù thay người thương rồi người ấy lại cưới cậu ấm hào môn.",
+    "layout": {
+      "text_box": [
+        44,
+        159,
+        633,
+        573
+      ],
+      "rows": [
+        [
+          88,
+          159,
+          588,
           257
         ],
         [
-          177,
+          48,
           258,
-          499,
+          628,
           356
         ],
         [
-          48,
+          187,
           357,
-          628,
+          490,
           455
         ],
         [
-          76,
+          106,
           456,
-          600,
+          570,
           554
         ]
       ],
       "image_x": 677,
       "size": 74,
       "lines": [
-        "TRỌNG SINH,",
-        "TÔI NGỒI TÙ",
+        "TRỌNG SINH, ĐI TÙ",
         "THAY NGƯỜI THƯƠNG,",
-        "CÔ ẤY CƯỚI CẬU ẤM"
+        "CÔ ẤY CƯỚI",
+        "CẬU ẤM HÀO MÔN"
       ],
-      "imbalance": 0.445,
+      "imbalance": 0.478,
       "highlights": [
         "TRỌNG SINH,"
       ],
@@ -60,17 +192,15 @@
     },
     "check": {
       "warnings": [],
-      "errors": [
-        "doc_168x94: chỉ đọc đúng 69% câu móc"
-      ],
+      "errors": [],
       "read": {
         "320x180": {
-          "text": "FULL\nTẬP 2\nTRỌNG SINH,\nTÔI NGỒI TÙ\nTHAY NGƯỜI THƯƠNG,\nCÔ ẤY CƯỚI CẬU ẤM",
+          "text": "TRỌNG SINH, ĐI TÙ\nTHAY NGƯỜI THƯƠNG,\nCÔ ẤY CƯỚI\nCẬU ẤM HÀO MÔN",
           "ratio": 1.0
         },
         "168x94": {
-          "text": "TRONG SINH,\nTÔI NGỒI TÙ\nTHAY NGƯỜI THƯƠNG,\nCỠ ÁY CƯỜI CẬU ẤM",
-          "ratio": 0.692
+          "text": "TRỌNG SINH, ĐI TÙ\nTHAY NGƯỜI THƯƠNG,\nCÔ ẤY CƯỚI\nCẬU ẤM HÀO MÔN",
+          "ratio": 1.0
         }
       },
       "tests": {
@@ -94,26 +224,199 @@
         "khong_dong_mot_chu": {
           "ok": true,
           "lines": [
-            "TRỌNG SINH,",
-            "TÔI NGỒI TÙ",
+            "TRỌNG SINH, ĐI TÙ",
             "THAY NGƯỜI THƯƠNG,",
-            "CÔ ẤY CƯỚI CẬU ẤM"
+            "CÔ ẤY CƯỚI",
+            "CẬU ẤM HÀO MÔN"
           ]
         },
         "doc_320x180": {
           "ok": true,
           "ratio": 1.0,
-          "text": "FULL\nTẬP 2\nTRỌNG SINH,\nTÔI NGỒI TÙ\nTHAY NGƯỜI THƯƠNG,\nCÔ ẤY CƯỚI CẬU ẤM"
+          "text": "TRỌNG SINH, ĐI TÙ\nTHAY NGƯỜI THƯƠNG,\nCÔ ẤY CƯỚI\nCẬU ẤM HÀO MÔN"
         },
         "doc_168x94": {
-          "ok": false,
-          "msg": "chỉ đọc đúng 69% câu móc",
-          "ratio": 0.692,
-          "text": "TRONG SINH,\nTÔI NGỒI TÙ\nTHAY NGƯỜI THƯƠNG,\nCỠ ÁY CƯỜI CẬU ẤM"
+          "ok": true,
+          "ratio": 1.0,
+          "text": "TRỌNG SINH, ĐI TÙ\nTHAY NGƯỜI THƯƠNG,\nCÔ ẤY CƯỚI\nCẬU ẤM HÀO MÔN"
         },
         "chi_doc_chu_do": {
           "ok": true,
-          "why": "Cụm đỏ «TRỌNG SINH,» không đảo ngược hay làm sai nghĩa mà chỉ nêu đúng thể loại (một phần nghĩa của câu móc), dù thiếu hẳn tình tiết ngồi tù thay và cô ấy cưới cậu ấm."
+          "why": "«TRỌNG SINH,» chỉ giữ lại một phần thật của câu móc (thể loại trọng sinh) nên không ngược nghĩa hay sai lệch, chỉ thiếu phần đi tù thay người thương và cưới cậu ấm hào môn."
+        }
+      },
+      "pass": true,
+      "first_try": {
+        "tests": {
+          "font_glyph": {
+            "ok": true
+          },
+          "chu_khong_de_hinh": {
+            "ok": true
+          },
+          "full_va_nhan": {
+            "ok": true,
+            "badge": "FULL",
+            "pill": "Ti Ti Audio · Số 0"
+          },
+          "to_mau_cum_tron_nghia": {
+            "ok": true,
+            "highlights": [
+              "TRỌNG SINH,",
+              "CƯỚI CẬU ẤM HÀO MÔN"
+            ]
+          },
+          "khong_dong_mot_chu": {
+            "ok": true,
+            "lines": [
+              "TRỌNG SINH, ĐI TÙ",
+              "THAY NGƯỜI THƯƠNG,",
+              "CÔ ẤY CƯỚI",
+              "CẬU ẤM HÀO MÔN"
+            ]
+          },
+          "doc_320x180": {
+            "ok": true,
+            "ratio": 1.0,
+            "text": "TRỌNG SINH, ĐI TÙ\nTHAY NGƯỜI THƯƠNG,\nCÔ ẤY CƯỚI\nCẬU ẤM HÀO MÔN"
+          },
+          "doc_168x94": {
+            "ok": true,
+            "ratio": 1.0,
+            "text": "TRỌNG SINH, ĐI TÙ\nTHAY NGƯỜI THƯƠNG, CÔ\nẤY CƯỚI\nCẬU ẤM HÀO MÔN"
+          },
+          "chi_doc_chu_do": {
+            "ok": false,
+            "msg": "Câu ghép bỏ mất chi tiết 'đi tù thay người thương' nên nghe như nữ chính trọng sinh rồi vui vẻ cưới cậu ấm, làm mất bi kịch hy sinh và gây hiểu sai thành một truyện ngôn tình trọng sinh thông thường.",
+            "why": "Câu ghép bỏ mất chi tiết 'đi tù thay người thương' nên nghe như nữ chính trọng sinh rồi vui vẻ cưới cậu ấm, làm mất bi kịch hy sinh và gây hiểu sai thành một truyện ngôn tình trọng sinh thông thường."
+          }
+        },
+        "errors": [
+          "chi_doc_chu_do: Câu ghép bỏ mất chi tiết 'đi tù thay người thương' nên nghe như nữ chính trọng sinh rồi vui vẻ cưới cậu ấm, làm mất bi kịch hy sinh và gây hiểu sai thành một truyện ngôn tình trọng sinh thông thường."
+        ]
+      },
+      "fixed": [
+        "chỉ tô đỏ TRỌNG SINH,"
+      ]
+    }
+  },
+  {
+    "pack": 3,
+    "file": "ab/goi_3/thumbnail.png",
+    "title": "Trọng Sinh, Tôi Không Ngồi Tù Thay Người Thương Cưới Cậu Ấm Nữa | Ti Ti Audio Số 0 · Tập 2",
+    "hook": "TRỌNG SINH, TÔI KHÔNG NGỒI TÙ THAY NGƯỜI THƯƠNG CƯỚI CẬU ẤM NỮA",
+    "kind": "linh vật",
+    "model": "mascot:soc",
+    "image": {},
+    "mascot_reason": "Người xem cảm nhận sự hả hê khi nhân vật chính được sống lại và quyết không cam chịu gánh tội thay người khác nữa.",
+    "layout": {
+      "text_box": [
+        44,
+        159,
+        633,
+        573
+      ],
+      "rows": [
+        [
+          109,
+          159,
+          568,
+          261
+        ],
+        [
+          126,
+          262,
+          551,
+          364
+        ],
+        [
+          50,
+          365,
+          627,
+          467
+        ],
+        [
+          95,
+          468,
+          581,
+          570
+        ]
+      ],
+      "image_x": 677,
+      "size": 76,
+      "lines": [
+        "TRỌNG SINH, TÔI",
+        "KHÔNG NGỒI TÙ",
+        "THAY NGƯỜI THƯƠNG",
+        "CƯỚI CẬU ẤM NỮA"
+      ],
+      "imbalance": 0.263,
+      "highlights": [
+        "TRỌNG SINH,"
+      ],
+      "accent": "red",
+      "badge": "FULL",
+      "pill": "Ti Ti Audio · Số 0",
+      "episode_badge": "TẬP 2",
+      "badge_bottom": 141,
+      "text_top": 159
+    },
+    "check": {
+      "warnings": [],
+      "errors": [
+        "doc_168x94: chỉ đọc đúng 92% câu móc"
+      ],
+      "read": {
+        "320x180": {
+          "text": "TRỌNG SINH, TÔI\nKHÔNG NGỒI TÙ\nTHAY NGƯỜI THƯƠNG\nCƯỚI CẬU ẤM NỮA",
+          "ratio": 1.0
+        },
+        "168x94": {
+          "text": "TRỌNG SINH, TÔI\nKHÔNG NGỒI TÙ\nTHAY NGƯỜI THƯƠNG\nCƯỜI CẬU ẤM NỮA",
+          "ratio": 0.923
+        }
+      },
+      "tests": {
+        "font_glyph": {
+          "ok": true
+        },
+        "chu_khong_de_hinh": {
+          "ok": true
+        },
+        "full_va_nhan": {
+          "ok": true,
+          "badge": "FULL",
+          "pill": "Ti Ti Audio · Số 0"
+        },
+        "to_mau_cum_tron_nghia": {
+          "ok": true,
+          "highlights": [
+            "TRỌNG SINH,"
+          ]
+        },
+        "khong_dong_mot_chu": {
+          "ok": true,
+          "lines": [
+            "TRỌNG SINH, TÔI",
+            "KHÔNG NGỒI TÙ",
+            "THAY NGƯỜI THƯƠNG",
+            "CƯỚI CẬU ẤM NỮA"
+          ]
+        },
+        "doc_320x180": {
+          "ok": true,
+          "ratio": 1.0,
+          "text": "TRỌNG SINH, TÔI\nKHÔNG NGỒI TÙ\nTHAY NGƯỜI THƯƠNG\nCƯỚI CẬU ẤM NỮA"
+        },
+        "doc_168x94": {
+          "ok": false,
+          "msg": "chỉ đọc đúng 92% câu móc",
+          "ratio": 0.923,
+          "text": "TRỌNG SINH, TÔI\nKHÔNG NGỒI TÙ\nTHAY NGƯỜI THƯƠNG\nCƯỜI CẬU ẤM NỮA"
+        },
+        "chi_doc_chu_do": {
+          "ok": true,
+          "why": "Cụm đỏ «TRỌNG SINH,» chỉ nêu thể loại/bối cảnh trọng sinh, đúng một phần nghĩa của câu móc và không đảo ngược hay gây hiểu sai nội dung."
         }
       },
       "pass": false,
@@ -134,56 +437,42 @@
             "ok": true,
             "highlights": [
               "TRỌNG SINH,",
-              "NGỒI TÙ"
+              "KHÔNG NGỒI TÙ"
             ]
           },
           "khong_dong_mot_chu": {
             "ok": true,
             "lines": [
-              "TRỌNG SINH,",
-              "TÔI NGỒI TÙ",
-              "THAY NGƯỜI THƯƠNG,",
-              "CÔ ẤY CƯỚI CẬU ẤM"
+              "TRỌNG SINH, TÔI",
+              "KHÔNG NGỒI TÙ",
+              "THAY NGƯỜI THƯƠNG",
+              "CƯỚI CẬU ẤM NỮA"
             ]
           },
           "doc_320x180": {
             "ok": true,
             "ratio": 1.0,
-            "text": "TRỌNG SINH,\nTÔI NGỒI TÙ\nTHAY NGƯỜI THƯƠNG,\nCÔ ẤY CƯỚI CẬU ẤM"
+            "text": "TRỌNG SINH, TÔI\nKHÔNG NGỒI TÙ\nTHAY NGƯỜI THƯƠNG\nCƯỚI CẬU ẤM NỮA"
           },
           "doc_168x94": {
             "ok": false,
-            "msg": "chỉ đọc đúng 77% câu móc",
-            "ratio": 0.769,
-            "text": "TRỌNG SINH,\nTÔI NGỒI TÙ\nTHAY NGƯỜI THƯƠNG,\nCỠ ÁY CƯỜI CẬU ẤM"
+            "msg": "chỉ đọc đúng 92% câu móc",
+            "ratio": 0.923,
+            "text": "TRỌNG SINH, TÔI KHÔNG NGỒI TÙ THAY NGƯỜI THƯƠNG CẬU ẤM NỮA"
           },
           "chi_doc_chu_do": {
             "ok": false,
-            "msg": "«TRỌNG SINH, NGỒI TÙ» chỉ còn là nhân vật trọng sinh rồi đi tù, mất hẳn ý 'thay người thương' (hy sinh vì người khác) nên dễ hiểu sai thành người đó phạm tội thật, và bỏ luôn chi tiết cô ấy cưới cậu ấm.",
-            "why": "«TRỌNG SINH, NGỒI TÙ» chỉ còn là nhân vật trọng sinh rồi đi tù, mất hẳn ý 'thay người thương' (hy sinh vì người khác) nên dễ hiểu sai thành người đó phạm tội thật, và bỏ luôn chi tiết cô ấy cưới cậu ấm."
+            "msg": "Câu ghép «TRỌNG SINH, KHÔNG NGỒI TÙ» làm mất đi ý 'thay người thương cưới cậu ấm', khiến nghĩa thành một lời tuyên bố chung chung rằng nhân vật không phải ngồi tù, nên bị hiểu sai ý chính (hy sinh vì người thương) và gây hiểu nhầm về nội dung truyện.",
+            "why": "Câu ghép «TRỌNG SINH, KHÔNG NGỒI TÙ» làm mất đi ý 'thay người thương cưới cậu ấm', khiến nghĩa thành một lời tuyên bố chung chung rằng nhân vật không phải ngồi tù, nên bị hiểu sai ý chính (hy sinh vì người thương) và gây hiểu nhầm về nội dung truyện."
           }
         },
         "errors": [
-          "doc_168x94: chỉ đọc đúng 77% câu móc",
-          "chi_doc_chu_do: «TRỌNG SINH, NGỒI TÙ» chỉ còn là nhân vật trọng sinh rồi đi tù, mất hẳn ý 'thay người thương' (hy sinh vì người khác) nên dễ hiểu sai thành người đó phạm tội thật, và bỏ luôn chi tiết cô ấy cưới cậu ấm."
+          "doc_168x94: chỉ đọc đúng 92% câu móc",
+          "chi_doc_chu_do: Câu ghép «TRỌNG SINH, KHÔNG NGỒI TÙ» làm mất đi ý 'thay người thương cưới cậu ấm', khiến nghĩa thành một lời tuyên bố chung chung rằng nhân vật không phải ngồi tù, nên bị hiểu sai ý chính (hy sinh vì người thương) và gây hiểu nhầm về nội dung truyện."
         ]
       },
       "fixed": [
         "chỉ tô đỏ TRỌNG SINH,"
-      ],
-      "tried": [
-        {
-          "text": "TRỌNG SINH, GÁNH TỘI THAY NGƯỜI MÌNH THƯƠNG ĐỂ CÔ ẤY LẤY CẬU ẤM",
-          "why": "đọc 168x94 chưa đúng toàn bộ"
-        },
-        {
-          "text": "TRỌNG SINH, ĐI TÙ THAY NGƯỜI THƯƠNG, CÔ ẤY CƯỚI CẬU ẤM HÀO MÔN",
-          "why": "đọc 168x94 chưa đúng toàn bộ"
-        },
-        {
-          "text": "TRÙNG SINH, TÔI ĐI TÙ THAY NGƯỜI THƯƠNG RỒI CÔ TA CƯỚI CẬU ẤM",
-          "why": "đọc 168x94 chưa đúng toàn bộ"
-        }
       ]
     }
   }

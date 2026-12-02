@@ -1,27 +1,23 @@
 # DUYỆT 2 · 006-tap2 · BÀI TẬP
 
-Thời lượng 33:36
+Thời lượng 33:26
 
-- Kỹ thuật: ĐẠT · 0 lỗi · 2 cảnh báo
+- Kỹ thuật: ĐẠT · 0 lỗi · 1 cảnh báo
 - Nội dung (verdict G2, mã băm khớp): ĐẠT · 30 mục cần người xem
 
 ## Cảnh báo
 - [ ] 2 câu giọng nghi đọc sai (CER > 0.12)
-- [ ] Bỏ 3 SFX không hợp lệ/thiếu âm (audio/mix.json → sfx_dropped)
 
 ## Nghe/xem (10–15 phút)
 - [ ] 0:00–3:00 · hook, giọng, nền
-- [ ] 11:27–12:27 · điểm ngẫu nhiên
-- [ ] 13:54–14:54 · điểm ngẫu nhiên
-- [ ] 16:03–17:03 · điểm ngẫu nhiên
-- [ ] 31:36–hết · đoạn kết, câu nhãn
+- [ ] 11:24–12:24 · điểm ngẫu nhiên
+- [ ] 13:50–14:50 · điểm ngẫu nhiên
+- [ ] 15:59–16:59 · điểm ngẫu nhiên
+- [ ] 31:26–hết · đoạn kết, câu nhãn
 
 ## Câu giọng nghi lỗi (nghe đúng mốc)
-- [ ] 1:32 · CER 0.143 · Tùng cúi đầu.
-- [ ] 3:57 · CER 0.129 · File sai được tạo ra trên máy tính của Phạm Quốc Tùng.
-
-## SFX
-- [ ] Không lấn giọng, không đặt sai chỗ (nghe các mốc trong audio/mix.json)
+- [ ] 1:30 · CER 0.143 · Tùng cúi đầu.
+- [ ] 3:56 · CER 0.129 · File sai được tạo ra trên máy tính của Phạm Quốc Tùng.
 
 ## Gói đăng
 - [ ] Chọn tiêu đề: Trọng Sinh, Gánh Tội Thay Người Mình Thương Để Cô Ấy Lấy Cậu Ấm | Ti Ti Audio Số 0 · Tập 2

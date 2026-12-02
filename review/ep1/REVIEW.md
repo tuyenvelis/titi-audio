@@ -1,29 +1,25 @@
 # DUYỆT 2 · 005-tap1-luatmoi · BÀI TẬP
 
-Thời lượng 29:49
+Thời lượng 29:31
 
-- Kỹ thuật: ĐẠT · 0 lỗi · 2 cảnh báo
+- Kỹ thuật: ĐẠT · 0 lỗi · 1 cảnh báo
 - Nội dung (verdict G2, mã băm khớp): ĐẠT · 30 mục cần người xem
 
 ## Cảnh báo
 - [ ] 4 câu giọng nghi đọc sai (CER > 0.12)
-- [ ] Bỏ 8 SFX không hợp lệ/thiếu âm (audio/mix.json → sfx_dropped)
 
 ## Nghe/xem (10–15 phút)
 - [ ] 0:00–3:00 · hook, giọng, nền
-- [ ] 6:07–7:07 · điểm ngẫu nhiên
-- [ ] 10:47–11:47 · điểm ngẫu nhiên
-- [ ] 19:52–20:52 · điểm ngẫu nhiên
-- [ ] 27:49–hết · đoạn kết, câu nhãn
+- [ ] 6:05–7:05 · điểm ngẫu nhiên
+- [ ] 10:41–11:41 · điểm ngẫu nhiên
+- [ ] 19:39–20:39 · điểm ngẫu nhiên
+- [ ] 27:31–hết · đoạn kết, câu nhãn
 
 ## Câu giọng nghi lỗi (nghe đúng mốc)
 - [ ] 0:21 · CER 0.123 · Tôi cầm micro, nhìn thẳng vào chị ấy.
-- [ ] 1:03 · CER 0.135 · Tùng nhếch môi nhìn tôi.
-- [ ] 4:53 · CER 0.123 · Trước giờ đầu óc tôi úng nước, được chưa anh?
-- [ ] 13:51 · CER 0.154 · Tùng sầm mặt lại.
-
-## SFX
-- [ ] Không lấn giọng, không đặt sai chỗ (nghe các mốc trong audio/mix.json)
+- [ ] 1:02 · CER 0.135 · Tùng nhếch môi nhìn tôi.
+- [ ] 4:50 · CER 0.123 · Trước giờ đầu óc tôi úng nước, được chưa anh?
+- [ ] 13:45 · CER 0.154 · Tùng sầm mặt lại.
 
 ## Gói đăng
 - [ ] Chọn tiêu đề: Trọng Sinh, Gánh Tội Thay Người Mình Thương Để Cô Ấy Lấy Cậu Ấm | Ti Ti Audio Số 0 · Tập 1

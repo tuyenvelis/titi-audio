@@ -1,6 +1,6 @@
 # Trọng Sinh, Gánh Tội Thay Người Mình Thương Để Cô Ấy Lấy Cậu Ấm | Ti Ti Audio Số 0 · Tập 1
 
-Độ dài: 29:49 · Nhãn: Ti Ti Audio Số 0 · Tập 1 · **BÀI TẬP** (số giả Số 0, không đăng)
+Độ dài: 29:31 · Nhãn: Ti Ti Audio Số 0 · Tập 1 · **BÀI TẬP** (số giả Số 0, không đăng)
 
 ## Tiêu đề (câu móc — đóng băng ở upload/plan.json)
 Trọng Sinh, Gánh Tội Thay Người Mình Thương Để Cô Ấy Lấy Cậu Ấm | Ti Ti Audio Số 0 · Tập 1
@@ -23,13 +23,13 @@ Trọng Sinh, Gánh Tội Thay Người Mình Thương Để Cô Ấy Lấy Cậ
 
 ⏱ Chương:
 0:00 Không ai biết tôi đã sống lại
-3:03 Tin nhắn gắn tên tôi
-7:00 Tan làm rồi, chuyện mới bắt đầu
-11:21 Cả phòng họp lặng ngắt
-13:40 Cánh cửa bị đẩy ra
-16:59 Lời vừa dứt, cửa lại mở
-19:44 Tin đồn bán dữ liệu khách hàng
-25:13 File tải lên lúc mười giờ năm mươi tám
+3:02 Tin nhắn gắn tên tôi
+6:56 Tan làm rồi, chuyện mới bắt đầu
+11:16 Cả phòng họp lặng ngắt
+13:34 Cánh cửa bị đẩy ra
+16:52 Lời vừa dứt, cửa lại mở
+19:36 Tin đồn bán dữ liệu khách hàng
+24:59 File tải lên lúc mười giờ năm mươi tám
 
 Truyện hư cấu, nhân vật và tình tiết không có thật. Giọng đọc được tạo bằng AI.
 
@@ -45,10 +45,27 @@ truyện trọng sinh báo thù công sở, truyen trong sinh bao thu cong so, t
 ## Chữ thumbnail
 - TRỌNG SINH, GÁNH TỘI THAY NGƯỜI MÌNH THƯƠNG ĐỂ CÔ ẤY LẤY CẬU ẤM
 
+## Thử A/B tiêu đề + thumbnail (YouTube Studio bản máy tính; chỉ video dài, Shorts không có)
+
+Gói MẶC ĐỊNH (xếp hạng cao nhất) = gói 1: đăng video với tiêu đề và `upload/thumbnail.png` của gói này.
+
+| Gói | Tiêu đề (upload/ab/goi_N/title.txt) | Thumbnail |
+|---|---|---|
+| 1 (mặc định) | Trọng Sinh, Gánh Tội Thay Người Mình Thương Để Cô Ấy Lấy Cậu Ấm \| Ti Ti Audio Số 0 · Tập 1 | `upload/ab/goi_1/thumbnail.png` |
+| 2 | Trọng Sinh, Đi Tù Thay Người Thương, Cô Ấy Cưới Cậu Ấm Hào Môn \| Ti Ti Audio Số 0 · Tập 1 | `upload/ab/goi_2/thumbnail.png` |
+| 3 | Trọng Sinh, Tôi Không Ngồi Tù Thay Người Thương Cưới Cậu Ấm Nữa \| Ti Ti Audio Số 0 · Tập 1 | `upload/ab/goi_3/thumbnail.png` |
+
+Cách đặt thử (chủ kênh tự làm trên máy tính):
+1. YouTube Studio trên **máy tính** → Nội dung → chọn video → Chi tiết.
+2. Ở phần tiêu đề / hình thu nhỏ chọn tính năng thử nghiệm (Test & compare / Thử nghiệm và so sánh), chọn thử **cả tiêu đề lẫn hình thu nhỏ**.
+3. Thêm đủ các gói trên: mỗi gói = tiêu đề trong `title.txt` + `thumbnail.png` CÙNG thư mục (không ghép chéo).
+4. Bắt đầu thử. **Không đổi tiêu đề, thumbnail hay mô tả khi đang thử** (làm hỏng kết quả).
+5. Có gói thắng → ghi lại để kho tiêu đề học: `titi iq ab <video_id|số truyện> <số gói thắng>`.
+
 ## Mốc quảng cáo giữa video (dán vào YouTube Studio)
-- 6:58
-- 13:40
-- 19:44
+- 6:53
+- 13:34
+- 19:36
 
 ## Khai báo
 - YouTube Studio → Chi tiết → "Nội dung đã thay đổi hoặc tổng hợp": trả lời đúng thực tế — giọng đọc là giọng AI; hình là tranh minh họa do code vẽ, không chân thật, không phải người/cảnh thật.

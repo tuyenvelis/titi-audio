@@ -33,6 +33,7 @@ class Packages(unittest.TestCase):
                               {"n": 3, "title": "C | Ti Ti Audio Số 3"}]))
         self.assertIn("gói 1", md)
         self.assertIn("upload/ab/goi_2/thumbnail.png", md)
+        self.assertIn(r"A \| Ti Ti Audio Số 3", md)                       # dấu | của nhãn không làm vỡ bảng
         self.assertIn("máy tính", md)
         self.assertIn("Không đổi tiêu đề", md)
         self.assertIn("titi iq ab", md)
