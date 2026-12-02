@@ -49,7 +49,8 @@ YÊU CẦU
 1. persons: MỌI thực thể loại người (kể cả người chỉ được nhắc). age = tuổi ở hiện tại của truyện (số). gender giữ như nguồn; chỉ
    đổi khi bắt buộc — khi đó ghi "gender_reason" và liệt kê hệ quả. role_vn = vai bằng tiếng Việt Việt Nam (vd "giám đốc chi
    nhánh", "trợ lý tổng giám đốc"); role_short = 1–4 chữ nói được thành lời ("sếp của tôi", "bạn trai của chị Vy" KHÔNG — không
-   dùng tên). appearance = 6–15 từ TIẾNG ANH: tuổi, vóc dáng, trang phục chính (Việt Nam hiện đại).
+   dùng tên). appearance = 6–15 từ TIẾNG ANH: tuổi, vóc dáng, trang phục chính (Việt Nam hiện đại). birth_order = thứ tự sinh
+   giữa anh chị em ruột theo nguồn (1 = lớn nhất; song sinh: ai ra trước / "anh", "chị" là 1); không có anh chị em ruột thì 0.
 2. family: chỉ quan hệ huyết thống/hôn nhân thật trong nguồn (parents, marriages). Người ngoài gia đình KHÔNG đưa vào đây.
 3. ties: mọi cặp có thoại không phải họ hàng (và người kể với mọi nhân vật được nhắc). Có thể đề xuất một cách xưng duy nhất cho
    từng chiều ("a_goi_b", "a_xung", "b_goi_a", "b_xung") — code chỉ nhận nếu đúng luật tuổi/quan hệ.
@@ -69,7 +70,7 @@ YÊU CẦU
 
 XUẤT DUY NHẤT MỘT JSON:
 {"region": "nam", "setting_city": "…", "logline": "…", "motifs": ["…"],
- "persons": [{"entity": "E1", "age": 30, "gender": "nữ", "gender_reason": "", "role_vn": "…", "role_short": "…", "appearance": "…"}],
+ "persons": [{"entity": "E1", "age": 30, "gender": "nữ", "gender_reason": "", "role_vn": "…", "role_short": "…", "appearance": "…", "birth_order": 0}],
  "family": {"parents": [{"con": "E3", "bo": "E4", "me": "E5"}], "marriages": [{"chong": "E4", "vo": "E5", "ly_do": ""}]},
  "ties": [{"a": "E2", "b": "E1", "quan_he": ["cấp_trên"], "a_goi_b": "", "a_xung": "", "b_goi_a": "", "b_xung": ""}],
  "companies": [{"entity": "E7", "kind": "tập_đoàn"}],

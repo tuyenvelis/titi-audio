@@ -6,6 +6,7 @@ import json
 import shutil
 import tempfile
 import unittest
+from unittest import mock
 from pathlib import Path
 
 from titi.adapt import gates
@@ -65,6 +66,48 @@ class Names(unittest.TestCase):
             self.assertNotIn(given, tg)
             tg.add(given)
             tf.add(full)
+
+    def test_forced_and_avoided_surname(self):
+        """Con theo họ bố (surname bắt buộc); vợ không cùng họ chồng (avoid_surnames) — luật gia phả (p001 12/2026)."""
+        for seed in range(30):
+            rng = seeded(str(seed), "names")
+            self.assertEqual(pick_name("nữ", 22, "nam", rng, set(), set(), set(), surname="Đỗ")[1], "Đỗ")
+            self.assertNotEqual(pick_name("nữ", 48, "nam", rng, set(), set(), set(), avoid_surnames={"Nguyễn"})[1], "Nguyễn")
+
+    def test_family_names_and_twin_order(self):
+        """build(): bố bốc tên trước, con mang họ bố, vợ khác họ chồng; anh chị em ruột cùng tuổi nhận thứ theo birth_order → kinship
+        không còn lỗi chặn họ / thứ bậc (lỗi G0 của p001: song sinh cùng 22 tuổi, họ con khác họ bố)."""
+        from collections import Counter
+
+        from titi.adapt.localize import build, sibling_thu
+        from titi.kinship import Family
+        ents = [{"id": "E1", "canon": "袁华", "variants": ["袁华"], "type": "người", "gender": "nữ", "count": 30},
+                {"id": "E3", "canon": "魏白泽", "variants": ["魏白泽"], "type": "người", "gender": "nam", "count": 70},
+                {"id": "E4", "canon": "魏白轩", "variants": ["魏白轩"], "type": "người", "gender": "nữ", "count": 190},
+                {"id": "E5", "canon": "林夫人", "variants": ["林夫人"], "type": "người", "gender": "nữ", "count": 60},
+                {"id": "E6", "canon": "魏大人", "variants": ["魏大人"], "type": "người", "gender": "nam", "count": 40}]
+        d = {"region": "nam",
+             "persons": [{"entity": "E1", "age": 24, "gender": "nữ", "role_short": "tôi"},
+                         {"entity": "E3", "age": 22, "gender": "nam", "role_short": "anh", "birth_order": 1},
+                         {"entity": "E4", "age": 22, "gender": "nữ", "role_short": "em", "birth_order": 2},
+                         {"entity": "E5", "age": 47, "gender": "nữ", "role_short": "mẹ"},
+                         {"entity": "E6", "age": 52, "gender": "nam", "role_short": "bố"}],
+             "family": {"parents": [{"con": "E3", "bo": "E6", "me": "E5"}, {"con": "E4", "bo": "E6", "me": "E5"}],
+                        "marriages": [{"chong": "E6", "vo": "E5", "ly_do": ""}]}}
+        self.assertEqual(sibling_thu(d), {"E3": "Hai", "E4": "Ba"})
+        st = mock.Mock(id="p-test")
+        ctx = mock.Mock(st=st, practice=True, cfg=__import__("titi.config", fromlist=["load"]).load())
+        for seed in ("a", "b", "c"):
+            st.id = seed
+            with mock.patch("titi.adapt.localize.estimate", return_value={"minutes": 30}),                     mock.patch("titi.adapt.localize.episodes", return_value=[]):
+                loc = build(ctx, {"entities": ents, "narrator": {"entity": "E1", "gender": "nữ"}},
+                            {"scenes": [], "acts": [], "money": []}, [], d, Counter(), [], [])
+            P = {p["entity"]: p for p in loc["persons"]}
+            self.assertEqual(P["E3"]["surname"], P["E6"]["surname"])
+            self.assertEqual(P["E4"]["surname"], P["E6"]["surname"])
+            self.assertNotEqual(P["E5"]["surname"], P["E6"]["surname"])
+            errs = Family.from_bible({"family": loc["family"], "characters": []}).check({}, [p["key"] for p in loc["persons"]])
+            self.assertFalse([e for e in errs if "họ bố" in e or "không rõ ai lớn hơn" in e or "cùng họ" in e], errs)
 
     def test_no_given_name_equal_to_pronoun(self):
         """Tên gọi "Anh"/"Em"… nghe lẫn với đại từ ("Anh này, …") → code không bốc."""

@@ -46,9 +46,11 @@ def _decade(age: int) -> str:
     return f"{d}s"
 
 
-def pick_name(gender: str, age: int, region: str, rng, taken_given: set, taken_full: set, avoid: set) -> tuple[str, str, str]:
+def pick_name(gender: str, age: int, region: str, rng, taken_given: set, taken_full: set, avoid: set, *,
+              surname: str | None = None, avoid_surnames: set | None = None) -> tuple[str, str, str]:
     """→ (họ tên, họ, tên gọi). Code bốc theo thế hệ + vùng; loại tên cấm, tên đã dùng, trùng tên gọi trong truyện, tên gọi trùng
-    đại từ/danh xưng (vn_guard.yaml → honorifics: "Anh", "Em"…)."""
+    đại từ/danh xưng (vn_guard.yaml → honorifics: "Anh", "Em"…). `surname`: họ bắt buộc (con theo họ bố); `avoid_surnames`: họ
+    không được bốc (vợ khác họ chồng)."""
     N = names_cfg()
     full_ban, given_ban, sur_ban = banned_names()
     g = "nữ" if gender == "nữ" else "nam"
@@ -62,7 +64,9 @@ def pick_name(gender: str, age: int, region: str, rng, taken_given: set, taken_f
     rng.shuffle(cands)
     sur = [(nfc(s), float(w)) for s, w in N["surnames"]["common"] if nfc(s) not in sur_ban]
     boost = dict((nfc(s), float(w)) for s, w in (N["surnames"].get("region_boost") or {}).get(region, []))
-    sur = [(s, w + boost.get(s, 0)) for s, w in sur]
+    sur = [(s, w + boost.get(s, 0)) for s, w in sur if s not in (avoid_surnames or set())]
+    if surname:
+        sur = [(nfc(surname), 1.0)]
     mids = (N.get("middle_by_era") or {}).get(dec, {}).get(g) or {m: 1 for m in N["middle"][g]}
     for given in cands:
         for _ in range(20):
@@ -73,6 +77,42 @@ def pick_name(gender: str, age: int, region: str, rng, taken_given: set, taken_f
                 continue
             return full, s, given
     raise TitiError(f"Hết tên để bốc ({g}, {dec}, {region})")
+
+
+def siblings_of(d: dict) -> list[set]:
+    """Nhóm anh chị em ruột (cùng bố hoặc cùng mẹ) theo family.parents của bước Việt hóa (id thực thể)."""
+    by: dict = {}
+    for r in (d.get("family") or {}).get("parents") or []:
+        for k in ("bo", "me"):
+            if r.get(k) and r.get("con"):
+                by.setdefault((k, str(r[k])), set()).add(str(r["con"]))
+    groups: list[set] = []
+    for g in by.values():
+        for x in groups:
+            if x & g:
+                x |= g
+                break
+        else:
+            groups.append(set(g))
+    return [g for g in groups if len(g) >= 2]
+
+
+def sibling_thu(d: dict) -> dict[str, str]:
+    """Thứ (Hai, Ba…, config/kinship.yaml → order_names) cho anh chị em ruột CÙNG TUỔI — theo birth_order model khai (1 = lớn
+    nhất; song sinh theo ai ra trước). Khác tuổi thì tuổi đã đủ phân lớn/nhỏ, không gán thứ."""
+    from ..kinship import terms_cfg
+    names = list(terms_cfg()["order_names"])
+    P = {str(p.get("entity")): p for p in d.get("persons") or []}
+    out = {}
+    for g in siblings_of(d):
+        ages = [int(P[x].get("age") or 0) for x in g if x in P]
+        if len(ages) == len(set(ages)):
+            continue
+        for x in g:
+            bo = int(P.get(x, {}).get("birth_order") or 0)
+            if 0 < bo <= len(names):
+                out[x] = names[bo - 1]
+    return out
 
 
 def company_name(kind: str, rng, taken: set) -> str:
@@ -209,6 +249,12 @@ def run_localize(ctx: Ctx) -> dict:
         for sc in d.get("scene_codes") or []:
             assert sc.get("code") in codes, f"mã cảnh '{sc.get('code')}' ngoài tập đóng"
         assert d.get("region") in ("nam", "bac"), "region phải nam|bac"
+        Pd = {str(p.get("entity")): p for p in d["persons"]}
+        for g in siblings_of(d):
+            same = [x for x in g if x in Pd and [y for y in g if y != x and y in Pd and int(Pd[y]["age"]) == int(Pd[x]["age"])]]
+            bos = [int(Pd[x].get("birth_order") or 0) for x in same]
+            assert all(b > 0 for b in bos) and len(bos) == len(set(bos)), \
+                f"anh chị em ruột cùng tuổi {sorted(same)} cần birth_order khác nhau (1 = lớn nhất; song sinh theo ai ra trước)"
 
     log("G0 · bảng Việt hóa (một lượt model mạnh)")
     d = ctx.llm(tpl("adapt_localize", ENTITIES=ent_rows, NARRATOR=f"{nid} ({ents[nid]['canon']}, {al['narrator']['gender']})",
@@ -255,14 +301,29 @@ def build(ctx: Ctx, al: dict, smap: dict, sents: list[dict], d: dict, pairs: Cou
     taken_g, taken_f = set(), set()
     P = []
     by_ent = {str(p["entity"]): p for p in d["persons"]}
-    order = sorted(by_ent.values(), key=lambda p: -ents.get(str(p["entity"]), {}).get("count", 0))
+    fam_d = d.get("family") or {}
+    father = {str(r["con"]): str(r["bo"]) for r in fam_d.get("parents") or [] if r.get("con") and r.get("bo")}
+    spouse = {}
+    for m in fam_d.get("marriages") or []:
+        if m.get("chong") and m.get("vo"):
+            spouse[str(m["chong"])], spouse[str(m["vo"])] = str(m["vo"]), str(m["chong"])
+
+    def depth(ent: str, seen=()) -> int:            # số đời tổ tiên theo dòng bố → bốc tên bố trước con
+        f = father.get(ent)
+        return 0 if not f or f in seen else 1 + depth(f, (*seen, ent))
+    order = sorted(by_ent.values(), key=lambda p: (depth(str(p["entity"])), -ents.get(str(p["entity"]), {}).get("count", 0)))
     keys = set()
+    sur_of: dict[str, str] = {}
     for p in order:
         e = ents.get(str(p["entity"]))
         if not e:
             continue
         age, g = int(p["age"]), p["gender"]
-        full, sur, given = pick_name(g, age, region, rng, taken_g, taken_f, avoid)
+        ent = str(p["entity"])
+        # luật gia phả: con theo họ bố; vợ giữ họ khai sinh, khác họ chồng (kinship.Family.check)
+        full, sur, given = pick_name(g, age, region, rng, taken_g, taken_f, avoid, surname=sur_of.get(father.get(ent, "")),
+                                     avoid_surnames={sur_of[spouse[ent]]} if spouse.get(ent) in sur_of else None)
+        sur_of[ent] = sur
         taken_g.add(given)
         taken_f.add(full)
         key = given.replace(" ", "_")
@@ -281,9 +342,11 @@ def build(ctx: Ctx, al: dict, smap: dict, sents: list[dict], d: dict, pairs: Cou
                            "src_lines": []})
     pk = {p["entity"]: p["key"] for p in P}
     # cây gia phả + quan hệ ngoài gia đình (code tính xưng hô)
+    thu = sibling_thu(d)                         # anh chị em ruột cùng tuổi: thứ theo birth_order
     fam = {"vung": region, "goi_bo_me": "ba/má" if region == "nam" else "bố/mẹ",
            "goc_nhin": f"ngôi thứ nhất:{pk.get(nid, '')}" if nid in pk else "ngôi thứ ba",
-           "persons": [{"key": p["key"], "ho_ten": p["name"], "gioi": p["gender"], "tuoi": p["age"], "ho_khai_sinh": p["surname"]} for p in P],
+           "persons": [{"key": p["key"], "ho_ten": p["name"], "gioi": p["gender"], "tuoi": p["age"], "ho_khai_sinh": p["surname"],
+                        **({"thu": thu[p["entity"]]} if p["entity"] in thu else {})} for p in P],
            "parents": [{"con": pk.get(r.get("con")), "bo": pk.get(r.get("bo")), "me": pk.get(r.get("me"))}
                        for r in (d.get("family") or {}).get("parents") or [] if pk.get(r.get("con"))],
            "marriages": [{"chong": pk.get(m.get("chong")), "vo": pk.get(m.get("vo")), "ly_do": m.get("ly_do") or ""}
