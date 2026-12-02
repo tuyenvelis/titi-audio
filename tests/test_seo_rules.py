@@ -135,6 +135,12 @@ class VerifyFlow(_StoryCase):
         self.assertEqual(V2["items"], items)
         self.assertTrue(any("chưa sửa được" in w for w in V2["warnings"]))
         self.assertTrue(any(w.startswith("ch1 chưa đạt") for w in V2["warnings"]))
+        # bản sửa vẫn sai luật đo bằng code (chương 11 chữ) → không nhận, lỗi còn lại thành cảnh báo
+        V3, _ = self._run({"seo.check": ok_check,
+                           "seo.fix": lambda p: {**fixed, "ch1": "Thanh Hương cứu cô tiểu thư rồi hóa trang cô thay cậu ấm"}},
+                          items, roles=["thần y"], primary="truyện hào môn", title="Nữ Thần Y")
+        self.assertEqual(V3["items"]["ch1"], items["ch1"])
+        self.assertTrue(any(w.startswith("ch1 chưa đạt") for w in V3["warnings"]))
 
 
 class ThumbReuse(_StoryCase):

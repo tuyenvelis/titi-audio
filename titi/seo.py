@@ -238,6 +238,10 @@ def verify_text(cfg: Config, st: Story, items: dict[str, str], *, roles: list[st
             got = {k for k in d if k != "changed"}
             assert got == set(fixable), f"chỉ trả đúng các id lỗi {sorted(fixable)} (nhận {sorted(got)})"
             assert all(str(d.get(k) or "").strip() for k in fixable), "thiếu mục đã sửa"
+            # luật đo bằng code áp ngay lên bản sửa (sai định dạng → model trả lại trong CÙNG lượt sửa, không thêm vòng)
+            trial = {**items, **{k: re.sub(r"\s+", " ", str(d[k])).strip() for k in fixable}}
+            left = {k: w for k, w in code_problems(cfg, trial, roles=roles, primary=primary).items() if k in fixable}
+            assert not left, "bản sửa còn sai luật: " + "; ".join(f"{k}: {w}" for k, w in left.items())
         fx = resilience.optional("seo.fix (sửa đúng câu lỗi)", lambda: ctx.llm(
             tpl("seo_fix", PROBLEMS=probs, PEOPLE=people, BEATS=beats, TITLE=title or "(không có)", ROLES=", ".join(roles) or "(không có)",
                 PRIMARY=primary or "(không có)", SECONDARY=", ".join(secondary) or "(không có)", DESC=ctxt or "(không có)"),
