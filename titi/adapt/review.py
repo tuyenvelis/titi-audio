@@ -279,10 +279,19 @@ def final_checks(ctx: Ctx, text: str, loc: dict, bible: dict, partial: bool = Fa
     sp = [(i, l) for i, l in enumerate(text.splitlines(), 1) if l.startswith(SPEECH)]
     F += hard.han_traces(sp) + hard.cn_traces(sp) + hard.strange_names(sp, loc) + hard.latin_readings(sp, loc)
     F += hard.digits(sp) + hard.money_in_table(sp, loc)
+    from .viet import script_issues
+    F += script_issues(sp, loc)                 # họ thống nhất, đơn vị tiền, cụm thời cổ (lưới an toàn ở G2)
     F += opening_dup(ctx.cfg, text)
     if not partial:
         from .commentary import comment_texts
         F += slogan_ending(text, comment_texts(ctx))
+        from .commentary import law_problem   # lời bình không nhắc điều luật (chủ kênh 02/12/2026): câu nhắc luật → lỗi chặn, sửa theo câu
+        cm = comment_texts(ctx)
+        for i, l in enumerate(text.splitlines(), 1):
+            s = l[len("[DẪN]"):].strip() if l.startswith("[DẪN]") else ""
+            if s and s in cm and law_problem(s):
+                F.append({"check": "lời_bình_luật", "severity": "chặn", "msg": law_problem(s), "line": i, "quote": s[:80],
+                          "fix": "nói về nhân vật và câu chuyện, bỏ điều luật / tội danh / mức án"})
     return F
 
 

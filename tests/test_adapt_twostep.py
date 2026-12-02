@@ -120,34 +120,27 @@ class Flow(unittest.TestCase):
         self.assertEqual(next(r for s, r, _ in c.prompts if s.startswith("faithful")), "faithful")
 
 
-LAWS = {"markers": [r"\bbộ luật\b", r"\bđiều (một|hai|ba|bốn|năm|sáu|bảy|tám|chín|mười)"],
-        "laws": [{"key": "blhs_155", "say": "Điều một trăm năm mươi lăm Bộ luật Hình sự", "gist": "làm nhục người khác"}]}
-
-
 class Comment(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp()) / "stories" / "000-thu"
         self.tmp.mkdir(parents=True)
-        self.p = mock.patch.object(CM, "laws", return_value=LAWS)
-        self.p.start()
 
     def tearDown(self):
-        self.p.stop()
         shutil.rmtree(self.tmp.parent.parent, ignore_errors=True)
 
     def make(self, lines, pastable=False):
-        c = FakeCtx({"comment": {"lines": lines, "laws": ["blhs_155", "bịa"]},
-                     "comment_check": {"pastable": pastable, "why": "x"}}, self.tmp)
+        c = FakeCtx({"comment": {"lines": lines}, "comment_check": {"pastable": pastable, "why": "x"}}, self.tmp)
         return c, CM.make(c, LOC, "Vy đến muộn.", ["[DẪN] Hết chuyện."])
 
-    def test_unverified_law_and_digits_dropped(self):
+    def test_law_and_digits_dropped(self):
+        """Lời bình KHÔNG nhắc điều luật (chủ kênh 02/12/2026): mọi câu nhắc luật / tội danh bị bỏ; câu có chữ số bị bỏ."""
         c, r = self.make(["Quân mắng Vy giữa phòng họp đông người.", "Theo Điều một trăm năm mươi lăm Bộ luật Hình sự, làm nhục là tội.",
-                          "Bộ luật Dân sự cũng nói rõ chuyện này.", "Vy đã nhịn suốt 3 năm."])
-        self.assertEqual(r["lines"], ["[DẪN] Quân mắng Vy giữa phòng họp đông người.",
-                                      "[DẪN] Theo Điều một trăm năm mươi lăm Bộ luật Hình sự, làm nhục là tội."])
-        self.assertEqual(len(r["dropped"]), 2)
-        self.assertEqual(r["laws"], ["blhs_155"])
+                          "Luật cũng nói rõ chuyện này.", "Vy đã nhịn suốt 3 năm.", "Tội nghiệp Vy, cô nhịn mãi."])
+        self.assertEqual(r["lines"], ["[DẪN] Quân mắng Vy giữa phòng họp đông người.", "[DẪN] Tội nghiệp Vy, cô nhịn mãi."])
+        self.assertEqual(len(r["dropped"]), 3)
+        self.assertNotIn("laws", r)
         self.assertTrue(c.p("commentary.json").exists())
+        self.assertNotIn("LAWS", (Path(__file__).resolve().parents[1] / "prompts" / "adapt_comment.md").read_text(encoding="utf-8"))
 
     def test_generic_rejected(self):
         _, r = self.make(["Gia đình là nơi ta trở về.", "Đừng để lòng tham dẫn lối."])

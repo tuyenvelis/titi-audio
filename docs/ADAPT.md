@@ -31,6 +31,12 @@ viên (`common.money_candidates`), model xác nhận khoản nào là tiền + l
 (`zh_amount`), rồi quy đổi theo sức mua (`config/vn_context.yaml`). Xưng hô: model khai quan hệ trên tập đóng, code chọn một cách.
 Gói thể loại: `titi.style.genres.pick(motifs)` → `localization.genre` (đưa nguyên văn `config/genres/<gói>.md` vào prompt dịch).
 "Cần duyệt" KHÔNG dừng: liệt kê ở đầu `adapt/report.md` để chủ kênh xem ở lần duyệt 1.
+Tiền thời cổ (两 bạc / vàng, 锭 nén): code dò thêm (`common.ancient_amounts`), quy ra nhân dân tệ theo
+`vn_context.yaml → money.ancient_cny_per_tael` / `ingot_taels` rồi ra đồng như mọi khoản; khoản model bỏ sót → code thêm
+(`localize.add_ancient_money`). Truyện chỉ một đơn vị tiền (`localization.money_units`, mặc định `[đồng]`).
+Họ nhà (`viet.fix_house_names`, CODE sửa bảng ngay ở G0): cụm "nhà họ X" / "bà X" mà X không phải họ của nhân vật nào cùng nhà
+→ đổi về họ gia đình (chữ Hán đầu của tên gốc → nhân vật cùng chữ đầu, ưu tiên người làm bố); "bà X" gọi một người → gọi bằng tên.
+Ánh xạ ghi `localization.house_map`. Còn mâu thuẫn (con không theo họ bố, cụm họ sai) = lỗi chặn G0 (`viet.house_problems`).
 
 ### 3. Dịch + viết cho tai nghe (`prompts/adapt_translate.md`)
 Đủ ý từng câu, mỗi dòng ghi ⟦n⟧; một giọng: mỗi lần đổi người nói phải rõ ai nói qua chữ (lời dẫn ngắn trước câu thoại, hoặc gọi
@@ -42,7 +48,18 @@ thêm/bỏ sự kiện. Không số cứng trong prompt: nhịp câu, tỉ lệ 
 (a) CODE (`code_checks`, mức "chặn"): phủ ⟦n⟧ (câu nguồn thiếu gắn vào id câu kề trước), lời không ghi ⟦n⟧ quá `unmarked_max`,
 chữ Hán / dấu vết Trung (`vn_guard.yaml`), tên lạ, từ ngoại lai chưa có cách đọc, số bằng chữ, tiền đúng bảng + đủ khoản của đoạn,
 câu trùng / gần trùng (`near_dup`), lint tag / mã / nhân vật / cảm xúc / [SFX]·[ENV] đã bỏ / gia phả / xưng hô / danh xưng, [BEAT] đúng cảnh.
-Tỉ lệ âm tiết/Hán ngoài `ratio_warn` = S3 (cảnh báo).
+Tỉ lệ âm tiết/Hán ngoài `ratio_warn` = S3 (cảnh báo). Câu trùng được miễn khi chính các câu nguồn cũng lặp (hồi tưởng nhắc lại
+nguyên câu — `near_dups(src_same=…)`).
+Ba kiểm Việt hóa (`titi/adapt/viet.py`, mức chặn; chạy ở G0 trên bảng, ở mỗi cảnh/lượt và ở G2): (1) họ nhà thống nhất — "nhà họ X",
+"bà X", "ông X" với X là họ không thuộc gia đình đó; (2) một đơn vị tiền — "lượng / lạng / nén / đĩnh / thỏi" bạc vàng
+(`vn_guard.yaml → money_units.old_units`) trong truyện dùng đồng; (3) truyện hiện đại (`era` không phải cổ trang) cấm cụm thời cổ
+(`vn_guard.yaml → cn_traces.modern_block`: cổng thành, đại nhân, tướng gia, phủ…).
+
+### 4c. Kiểm cuốn chiếu theo cảnh (chủ kênh 02/12/2026)
+Ngay sau mỗi cảnh (hai bước) / mỗi lượt (cách cũ) — TRƯỚC khi cập nhật "truyện đến đây" và trước cảnh sau — CODE kiểm phần vừa viết
+(`local.findings`: dấu vết Trung, tên ngoài bảng, tiền ngoài bảng, câu quá dài + ba kiểm Việt hóa). Lỗi → sửa đúng các câu đó MỘT
+lần (`local.check_fix` → `fix_lines`, câu sửa làm phát sinh lỗi chặn thì giữ câu cũ), kiểm lại; lỗi còn lại ghi báo cáo, chạy tiếp.
+Cảnh sau chỉ thấy bản đã sửa (đuôi + "truyện đến đây"). Ghi `adapt/scene_checks.json`. G2 vẫn kiểm lại toàn bộ làm lưới an toàn.
 (b) MỘT lượt sonnet (`prompts/adapt_check.md`): thiếu_ý / sai_ý / thêm_ý / sai_người_nói / không_rõ_ai_nói / lệch_bảng, theo id câu,
 S1/S2/S3. Code nhận id trong phạm vi + loại trong tập đóng + trích đúng nguyên văn câu đó; sai → S4 (không tính).
 
@@ -75,7 +92,9 @@ Tắt: `config/adapt.yaml → two_step.enabled: false`.
 | 1k | Kiểm như mục 4 (code: phủ 100% câu nguồn, chữ Hán, tên, tiền đúng bảng…; MỘT lượt model: sai nghĩa / sai người nói…) → sửa theo câu, một vòng | `check` + `faithful` | trong `adapt/faithful/` |
 | 2 | VIẾT LẠI THEO CẢNH, tuần tự (`prompts/adapt_rewrite.md`): vào = bản dịch chuẩn của cảnh (không tiếng Trung), bảng Việt hóa bỏ chữ Hán, "truyện đến đây", ~400 chữ cuối cảnh trước; viết bằng lời kể của kênh cho tai nghe một giọng; giữ đủ sự kiện, nhân quả, bằng chứng, nhân vật, con số; không thêm sự kiện; giữ ⟦n⟧ | `rewrite` (opus) | `script.txt` (sau mục 6–7) |
 | 3 | NGỮ CẢNH XA: sau mỗi cảnh cập nhật "truyện đến đây" ~150–250 chữ (`prompts/adapt_sofar.md`; tập 2 nối tiếp bản của tập 1) | `sofar` (haiku) | `adapt/sofar.json` |
-| 4 | KIỂM BƯỚC 2, mỗi lượt kiểm 1–3 cảnh nguyên (`two_step.check_group_chars`), song song: (a) model rẻ trích sự kiện từ bản dịch chuẩn (`prompts/adapt_events.md`: việc, số câu nguồn, 0–3 từ khóa cứng chép nguyên văn, mỗi cái gắn loại tên / số / đồ vật) — CODE chỉ giữ từ khóa loại tên / số / đồ vật, ≤ `two_step.event_key_max_syl` âm tiết, có thật trong bản dịch chuẩn (cụm hành động / lời thoại không làm từ khóa — bản viết lại dùng chữ khác; việc đó do số câu nguồn + lượt kiểm model theo nghĩa; chủ kênh 02/12/2026 sau p002) rồi so: không dòng nào mang số câu nguồn của sự kiện hoặc thiếu từ khóa = `thiếu_sự_kiện` mức **chặn**; (b) câu viết lại giống ≥ `copy_line_ratio` câu dịch chuẩn cùng ⟦n⟧ = gần như chép; tỉ lệ > `copy_max_share` → mỗi câu chép là lỗi `chép_bản_dịch` (S2); (c) các kiểm cũ (code mục 4a + MỘT lượt model so với nguồn). Sửa theo câu, một vòng (mục 5); lỗi còn lại: chặn → cổng, S2 → cảnh báo | `events` (haiku), `check`, `write` | `adapt/report.md` §Hai bước |
+| 4 | KIỂM BƯỚC 2, mỗi lượt kiểm 1–3 cảnh nguyên (`two_step.check_group_chars`), song song: (a) model rẻ trích sự kiện từ bản dịch chuẩn (`prompts/adapt_events.md`: việc, số câu nguồn, 0–3 từ khóa cứng chép nguyên văn, mỗi cái gắn loại tên / số / đồ vật) — CODE chỉ giữ từ khóa loại tên / số / đồ vật, ≤ `two_step.event_key_max_syl` âm tiết, có thật trong bản dịch chuẩn (cụm hành động / lời thoại không làm từ khóa — bản viết lại dùng chữ khác; việc đó do số câu nguồn + lượt kiểm model theo nghĩa; chủ kênh 02/12/2026 sau p002) rồi so: không dòng nào mang số câu nguồn của sự kiện hoặc thiếu từ khóa = `thiếu_sự_kiện` — mức **chặn** CHỈ khi lượt kiểm model cũng báo
+thiếu ý ở cùng câu nguồn / cùng dòng (`twostep.confirm_events`), không thì S2 (cảnh báo; chủ kênh 02/12/2026: thiếu từ khóa một mình
+không chặn); (b) câu viết lại giống ≥ `copy_line_ratio` câu dịch chuẩn cùng ⟦n⟧ = gần như chép; tỉ lệ > `copy_max_share` → mỗi câu chép là lỗi `chép_bản_dịch` (S2); (c) các kiểm cũ (code mục 4a + MỘT lượt model so với nguồn). Sửa theo câu, một vòng (mục 5); lỗi còn lại: chặn → cổng, S2 → cảnh báo | `events` (haiku), `check`, `write` | `adapt/report.md` §Hai bước |
 
 Trần lượt gọi: `budget.adapt` = base + per_pass × lượt dịch chuẩn + per_scene × cảnh viết lại. Ước tính mỗi lượt (1–3 cảnh):
 bước 1 ≈ 3 lượt gọi; mỗi cảnh ≈ 2 (viết lại + truyện đến đây); mỗi lượt kiểm bước 2 ≈ 3 (sự kiện + kiểm + sửa). So với cách cũ
@@ -84,10 +103,10 @@ bước 1 ≈ 3 lượt gọi; mỗi cảnh ≈ 2 (viết lại + truyện đế
 
 ## Lời bình cuối tập (`titi/adapt/commentary.py`, `prompts/adapt_comment.md`)
 Khi chạy hết truyện hoặc hết một tập (`--scope epN`), MỘT lượt `comment` (opus) viết ~1–2 phút (`comment.syllables`) góc nhìn riêng
-của người kể về CHÍNH truyện này, soi bằng pháp luật / đạo lý Việt Nam; chèn sau truyện, trước câu nhãn + câu kết cố định
+của người kể về NHÂN VẬT và CÂU CHUYỆN này (đạo lý nói như người từng trải); chèn sau truyện, trước câu nhãn + câu kết cố định
 (`[NGẮT:1.0]` ngăn với truyện). Kiểm:
-- Luật: chỉ nhắc luật trong `config/laws.yaml` (mỗi mục đã kiểm nguồn web chính thức: url + ngày kiểm). Code dò câu nhắc luật
-  (`laws.yaml → markers`); câu không chứa đúng cụm `say` của một mục → bỏ câu đó.
+- KHÔNG nhắc điều luật (chủ kênh 02/12/2026, đã bỏ `config/laws.yaml`): code dò `comment.law_markers` (bộ luật, luật, điều…, tội
+  danh, mức án, phạt tù) → bỏ câu đó. Lời bình còn câu nhắc luật trong kịch bản → G2 báo `lời_bình_luật` (chặn, sửa tại chỗ).
 - Riêng từng truyện: code — phải gọi ≥ `comment.min_names` tên nhân vật; một lượt `comment_check` (haiku) đọc kèm logline
   `comment.others` truyện khác của kênh: "thay tên thì dán được cho truyện khác không" → có = LOẠI cả lời bình.
 - Câu có chữ số / chữ Hán / dấu vết Trung → bỏ câu. Ngoài khoảng âm tiết → cảnh báo.
@@ -104,12 +123,23 @@ kiếm tiền.
 `verdict.json` stage **G2**, `script_sha` = sha1(script.txt) (`content_gate` → `gates.ok(st, "G2")` như cũ). ĐẠT khi không còn lỗi
 mức trong `gate.fail_severities` (mặc định `[S1, chặn]`): kiểm code cuối (`review.final_checks`: lint đầy đủ, dấu vết, tên, số,
 tiền, kết khẩu hiệu) + phủ ⟦n⟧ / trùng / tiền trên bản ghép + S1 còn lại (lượt và đọc toàn truyện). Còn S1 → vẫn ghi `script.txt`
-nháp + verdict liệt kê S1 kèm vị trí (`where`, `line`), không sửa thêm. S2/S3 = cảnh báo trong `report.md`.
-`--practice`: không cấp Số N, không ghi registry / used.json / motif / tên đã dùng; duyệt 1/2 tự động (lệnh khác), cổng vẫn chặn.
+nháp + verdict liệt kê S1 kèm vị trí (`where`, `line`). S2/S3 = cảnh báo trong `report.md`.
+`--practice`: không cấp Số N, không ghi registry / used.json / motif / tên đã dùng; duyệt 1/2 tự động (lệnh khác).
+
+### Trượt G2 = sửa tại chỗ, KHÔNG sinh lại truyện (chủ kênh 02/12/2026, `titi/adapt/regate.py`)
+- Lỗi chặn → sửa ĐÚNG các câu trong danh sách trên `script.txt` hiện có (`fix_lines`, câu sửa làm phát sinh lỗi chặn thì giữ câu
+  cũ), kiểm lại G2; tối đa `gate.fix_rounds` (2) vòng. Không chạy lại dịch / viết lại / đọc toàn truyện / lời bình / mở đầu vì trượt cổng.
+- Truyện thật: còn lỗi sau 2 vòng → dừng, verdict + `adapt/report.md` §Kiểm lại G2 liệt kê (dòng, câu, lý do) cho chủ kênh.
+- Bài tập (`--practice`): còn lỗi → KHÔNG chặn: verdict "đạt có cảnh báo (practice)" (`practice_warn`), lỗi ghi vào REVIEW.md, chạy
+  tiếp giọng → hình → Shorts → thumbnail → QA.
+- Chạy lại `titi remake` khi đã có verdict G2 cùng phạm vi + `script.txt` + `adapt/script_marked.txt` → chỉ kiểm lại + sửa tại chỗ
+  (`regate_existing`), không gọi bước sinh. Muốn sinh lại phải `--force` bước đó.
 
 ## Sổ lượt gọi + ngân sách
 `adapt/calls.jsonl` (bước, model, giây, độ dài vào/ra; chỉ lượt gọi thật), `adapt/steps.jsonl` (giờ đồng hồ từng bước),
 `report.md` (bảng lượt, lỗi theo mức/loại). Cache theo băm (model + prompt) ở `adapt/cache/`; chạy lại = không gọi lại.
+Khóa cache = model + prompt + dữ liệu vào, KHÔNG gồm mã băm code: sửa code kiểm chỉ chạy lại phần kiểm trên chữ đã có (kết quả lượt
+kiểm model của bước 2 cache ở `adapt/checks/`), không sinh lại chữ.
 Trần lượt gọi THẬT tính theo TỪNG LẦN CHẠY (một lệnh titi) và TỪNG BƯỚC, không cộng dồn qua các lần chạy (`config/adapt.yaml → budget`):
 dịch chuyển thể = `base` + `per_pass` × số lượt dịch; tiêu đề `hook`; SEO `seo`. Chạm trần → dừng có báo lỗi. Tổng tích lũy của truyện vẫn
 ghi ở `adapt/calls.jsonl` + `report.md` (chi phí), không dùng để chặn.

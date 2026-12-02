@@ -440,6 +440,11 @@ cities:
 money:
   # Quy đổi theo SỨC MUA (lương VN / lương TQ tương đương), KHÔNG dùng tỷ giá.
   factor_vnd_per_cny: 1250
+  # TIỀN THỜI CỔ (truyện cổ trang chuyển sang hiện đại): một lạng (两) bạc / vàng đổi ra tệ theo sức mua rồi ra ĐỒNG như mọi khoản
+  # khác — một đơn vị tiền cho cả truyện (chủ kênh 02/12/2026). Thước đo quy ước của kênh, không phải giá lịch sử: một lạng bạc ≈
+  # tiền chi tiêu một tháng của nhà khá giả trong truyện; vàng gấp mười bạc. Một đĩnh (锭) = ingot_taels lạng.
+  ancient_cny_per_tael: {bạc: 1000, vàng: 10000}
+  ingot_taels: 50
   basis: >-
     Trung Quốc (NBS, 2024): lương bình quân năm khu vực đô thị phi tư nhân 124.110 tệ (~10.340 tệ/tháng),
     khu vực tư nhân 69.476 tệ (~5.790 tệ/tháng); nhân viên văn phòng thành phố lớn trong truyện đô thị lấy ~9.000 tệ/tháng.

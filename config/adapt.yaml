@@ -73,6 +73,8 @@ comment:                   # LỜI BÌNH cuối mỗi tập (~1–2 phút, trư�
   syllables: [230, 460]    # ~1–2 phút ở 230 âm tiết/phút (ngoài khoảng = cảnh báo)
   others: 3                # số truyện khác (logline) đưa cho lượt kiểm "dán được cho truyện khác không"
   min_names: 1             # phải nhắc ít nhất chừng này tên nhân vật của truyện (code) — không có → coi là chung chung, loại
+  # lời bình KHÔNG nhắc điều luật (chủ kênh 02/12/2026, chính sách YouTube "interpreting laws"): câu khớp một mẫu → bỏ câu đó
+  law_markers: ['\bbộ luật\b', '\bluật\b', '\bđiều (một|hai|ba|bốn|năm|sáu|bảy|tám|chín|mười)', '\btội danh\b', '\bmức án\b', '\bphạt tù\b']
 
 review:
   max_chars: 140000          # kịch bản dài hơn → đọc toàn truyện thành 2 lượt (cắt ở ranh giới cảnh)
@@ -88,6 +90,7 @@ open:
 
 gate:
   fail_severities: [S1, chặn]   # cổng cuối: kiểm code sạch + không còn S1
+  fix_rounds: 2                 # trượt G2 → sửa tại chỗ đúng câu lỗi, tối đa chừng này vòng (không sinh lại truyện)
 
 ending:                        # cấm kết bằng khẩu hiệu (kiểm cứng 8 câu cuối, trước câu nhãn)
   slogan_patterns: ["bài học", "hãy luôn", "hãy nhớ", "cuộc đời là", "cuộc sống là", "ác giả ác báo", "gieo nhân nào",

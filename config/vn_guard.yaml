@@ -53,7 +53,23 @@ cn_traces:
           thiếu phu nhân, chủ tịch tập đoàn lục, kháng chiến chống nhật, hán phục, sườn xám,
           cổ phục, hộ khẩu thành thị, cao khảo, thi đại học gaokao, mạt chược, sủi cảo, hồng bao, lì xì đỏ trung]
   warn: [huynh, muội, tỷ tỷ, ca ca, nha đầu, lão bà, lão công, chu sa, thế gia, lão phu nhân, thiếu chủ]
+  # Cụm thời cổ / Trung lọt vào truyện HIỆN ĐẠI (chủ kênh 02/12/2026 sau p001: "cổng thành", "lượng bạc") — lỗi chặn, chỉ áp khi
+  # bảng Việt hóa là bối cảnh hiện đại (titi/adapt/viet.py modern_traces).
+  modern_block: [cổng thành, lạng bạc, lạng vàng, lượng bạc, lượng vàng, nén bạc, nén vàng, đĩnh bạc, đĩnh vàng, thỏi bạc,
+                 tướng phủ, phủ thừa tướng, phủ tướng quân, phủ đệ, vương phủ, hầu phủ, quý phủ, đại nhân, tướng gia, thừa tướng,
+                 tể tướng, hoàng thượng, bệ hạ, triều đình, quan phủ, nha môn, kinh thành, tiểu nhân xin, tại hạ, cô nương, công tử]
   patterns: ['(?<!\w)[A-ZĐ][a-zà-ỹđ]+ tổng(?!\w)', '(?<!\w)[A-ZĐ][a-zà-ỹđ]+ gia(?= (đã|có|là|không|cũng|vốn)\b)', '(?<!\w)tập đoàn [A-ZĐ][a-zà-ỹđ]+ thị(?!\w)']
+
+# HỌ (titi/adapt/viet.py): họ code nhận ra = names.yaml (surnames.common + banned_hanviet_calque_surnames) + danh sách dưới — họ Hán
+# Việt hay gặp trong văn dịch. "nhà họ X", "họ X", "ông / bà X" với X là họ không thuộc nhân vật nào của truyện → lỗi chặn.
+family_names:
+  extra_surnames: [Ngụy, Lâm, Viên, Triệu, Lưu, Vương, Trương, Tôn, Chu, Quách, Tạ, Lương, Phùng, Tào, Tiết, Tưởng, Từ, Kiều, Hứa,
+                   Lã, Lữ, Thôi, Bành, Thân, Khổng, Mạc, Đàm, Diêu, Uông, Thương]
+
+# ĐƠN VỊ TIỀN (titi/adapt/viet.py): cả truyện một đơn vị — đồng (nghìn / triệu / tỷ). Gặp đơn vị dưới đây (kèm số / kèm bạc, vàng)
+# → lỗi chặn; "N cây / chỉ vàng" chỉ được khi bảng Việt hóa chốt vàng (money_units).
+money_units:
+  old_units: [lạng, lượng, nén, đĩnh, thỏi]
 
 # Từ viết hoa giữa câu được phép (không phải tên lạ): thương hiệu/ứng dụng/địa danh chung người Việt hay nói.
 capital_ok: [Ti Ti Audio, Việt Nam, Hà Nội, Sài Gòn, TP.HCM, Hồ Chí Minh, Đà Nẵng, Hải Phòng, Cần Thơ, Tết, Trung thu, Nguyên đán,

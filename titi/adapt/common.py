@@ -239,14 +239,82 @@ def zh_amount(s: str) -> int | None:
 MONEY_RE = re.compile(r"(?:\d+(?:\.\d+)?|[零一二两三四五六七八九十百千]+)\s*(?:亿|万|千)*\s*(?:块钱|块|元|万|亿)")
 
 
+_NUMZ = r"\d+(?:\.\d+)?(?:万\d?|千)?|[零一二三四五六七八九十百千万]+"
+_METAL = r"白银|银子|银两|黄金|金子|银|金"
+ANCIENT_RE = re.compile(rf"(?P<a>{_NUMZ})\s*两\s*(?P<ma>{_METAL})?|(?P<mb>白银|银子|黄金|金子)\s*(?P<b>{_NUMZ})\s*两?"
+                        rf"|(?P<c>{_NUMZ})\s*(?P<mc>黄金|金子|白银|银子)|(?P<d>{_NUMZ})\s*锭\s*(?P<md>金|银)?")
+
+
+def _zh_num(s: str) -> int | None:
+    """'1万2' → 12000, '百' → 100, '万' → 10000, '一万二千' → 12000, '12' → 12."""
+    s = s.strip()
+    m = re.fullmatch(r"(\d+(?:\.\d+)?)(万|千)?(\d)?", s)
+    if m:
+        v = float(m[1]) * {"万": 10 ** 4, "千": 10 ** 3}.get(m[2] or "", 1)
+        if m[2] == "万" and m[3]:
+            v += int(m[3]) * 1000
+        return int(round(v))
+    total, sec, cur = 0, 0, 0
+    for ch in s:
+        if ch in _ZH_NUM:
+            cur = _ZH_NUM[ch]
+        elif ch in "十百千":
+            sec += (cur or 1) * {"十": 10, "百": 100, "千": 1000}[ch]
+            cur = 0
+        elif ch == "万":
+            total += (sec + cur or 1) * 10 ** 4
+            sec, cur = 0, 0
+    v = total + sec + cur
+    return v or None
+
+
+def ancient_amounts(zh: str) -> list[tuple[str, int, str]]:
+    """Tiền thời cổ trong một câu nguồn: 两 bạc / 黄金 / 锭 → [(cụm, số lượng (lạng), "bạc"|"vàng")]. "一两句" (một hai câu) không
+    tính: 两 không kèm kim loại phải đứng cuối cụm (dấu câu / hết câu)."""
+    out = []
+    for m in ANCIENT_RE.finditer(zh):
+        if m["a"] is not None:
+            nxt = zh[m.end():m.end() + 1]
+            if not m["ma"] and nxt and not re.match(r"[，。！？、；：”\"'\s…]", nxt):
+                continue
+            n, metal, unit = _zh_num(m["a"]), m["ma"] or "银", 1
+        elif m["mb"] is not None:
+            n, metal, unit = _zh_num(m["b"]), m["mb"], 1
+        elif m["c"] is not None:
+            n, metal, unit = _zh_num(m["c"]), m["mc"], 1
+        else:
+            n, metal, unit = _zh_num(m["d"]), m["md"] or "银", int((vn_context().get("money") or {}).get("ingot_taels", 50))
+        if n:
+            out.append((m.group(0), n * unit, "vàng" if "金" in metal else "bạc"))
+    return out
+
+
+def ancient_cny(zh: str) -> int | None:
+    """Cụm tiền thời cổ → số tệ tương đương (sức mua; `vn_context.yaml → money.ancient_cny_per_tael`). Không phải → None."""
+    a = ancient_amounts(zh)
+    if not a:
+        return None
+    rate = (vn_context().get("money") or {}).get("ancient_cny_per_tael") or {"bạc": 1000, "vàng": 10000}
+    return int(sum(n * float(rate.get(k, 1000)) for _, n, k in a))
+
+
+def money_cny(zh: str) -> int | None:
+    return ancient_cny(zh) or zh_amount(zh)
+
+
 def money_candidates(sents: list[dict]) -> list[dict]:
-    """Ứng viên số tiền trong nguồn (code dò; bước bảng Việt hóa xác nhận khoản nào là tiền và là gì)."""
+    """Ứng viên số tiền trong nguồn (code dò; bước bảng Việt hóa xác nhận khoản nào là tiền và là gì). Gồm cả tiền thời cổ
+    (两 bạc / 黄金 / 锭, kind "bạc"/"vàng") — quy ra tệ theo sức mua, rồi ra ĐỒNG như mọi khoản khác (một đơn vị cho cả truyện)."""
     out = []
     for s in sents:
         for m in MONEY_RE.finditer(s["zh"]):
             v = zh_amount(m.group(0))
             if v and v >= 10:
                 out.append({"line": s["n"], "zh": m.group(0), "cny": v})
+        for zh, _, kind in ancient_amounts(s["zh"]):
+            v = ancient_cny(zh)
+            if v:
+                out.append({"line": s["n"], "zh": zh, "cny": v, "ancient": kind})
     return out
 
 

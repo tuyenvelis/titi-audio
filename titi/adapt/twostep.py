@@ -21,7 +21,7 @@ from ..textnorm import syllables
 from ..util import TitiError, log, nfc, write_text
 from .clean import load_clean, load_scenes
 from .common import SPEECH, Ctx, acfg, ent_keys, han_count, speech_text, text_sha, tpl
-from .translate import (check_and_fix, code_checks, code_sha, fix_lines, genre_text, loc_for_pass, marks_of, model_check,
+from .translate import (check_and_fix, code_checks, fix_lines, genre_text, loc_for_pass, marks_of, model_check,
                         parse_lines, parse_marked, place_beats, plan_passes, resolve, source_rows, split_raw, style_notes)
 
 
@@ -54,12 +54,11 @@ def step1(ctx: Ctx, loc: dict, bible: dict, sents: list[dict], passes: list[dict
         prevs.append(acc)
         acc += parse_marked(raw)["text"]
     loc_sha = text_sha(json.dumps(loc, ensure_ascii=False, sort_keys=True))
-    csha = code_sha()
     ctx.p("faithful").mkdir(exist_ok=True)
 
     def one(k):
         p, raw = passes[k], raws[k]
-        key = text_sha(f"{loc_sha}|{json.dumps(p)}|{text_sha(raw)}|{text_sha(prevs[k])}|{csha}")
+        key = text_sha(f"{loc_sha}|{json.dumps(p)}|{text_sha(raw)}|{text_sha(prevs[k])}")   # theo dữ liệu vào, KHÔNG mã băm code
         old = ctx.read(f"faithful/pass_{p['id']:02d}.json")
         if old.get("key") == key:
             return old
@@ -111,14 +110,21 @@ def update_sofar(ctx: Ctx, sofar: str, sid: int, lines: list[str]) -> str:
                    role="sofar", step=f"sofar s{sid}").strip()
 
 
-def step2(ctx: Ctx, loc: dict, sents: list[dict], scs: list[dict], faithful: dict[int, list[str]]) -> tuple[dict[int, list[str]], str]:
-    """Viết lại TUẦN TỰ từng cảnh (cần "truyện đến đây" + đuôi cảnh trước). → ({cảnh: dòng}, "truyện đến đây" cuối)."""
+def step2(ctx: Ctx, loc: dict, sents: list[dict], scs: list[dict], faithful: dict[int, list[str]], bible: dict | None = None,
+          keys: dict | None = None) -> tuple[dict[int, list[str]], str]:
+    """Viết lại TUẦN TỰ từng cảnh (cần "truyện đến đây" + đuôi cảnh trước). Viết xong một cảnh → kiểm code cuốn chiếu + sửa theo
+    câu (local.check_fix) RỒI mới cập nhật "truyện đến đây" và viết cảnh sau. → ({cảnh: dòng}, "truyện đến đây" cuối)."""
+    from .local import check_fix
     tail_n = int(acfg()["translate"].get("tail_chars", 400))
     log(f"Bước 2 — viết lại theo cảnh: {len(scs)} cảnh")
     sofar = sofar_before(ctx, scs[0]["id"]) if scs else ""
     out, tail, saved = {}, "", {int(x["scene"]): x for x in ctx.read("sofar.json", default=[]) or []}
+    recs = []
     for sc in scs:
-        out[sc["id"]] = rewrite_scene(ctx, loc, sents, sc, faithful.get(sc["id"], []), sofar, tail)
+        raw = rewrite_scene(ctx, loc, sents, sc, faithful.get(sc["id"], []), sofar, tail)
+        out[sc["id"]], rec = check_fix(ctx, loc, bible or {}, sents, raw, keys or {}, f"scenefix s{sc['id']}")
+        recs.append({**rec, "scene": sc["id"]})
+        ctx.write("scene_checks.json", recs)
         tail = (tail + "\n" + _plain(out[sc["id"]]))[-tail_n:]
         sofar = update_sofar(ctx, sofar, sc["id"], out[sc["id"]])
         saved[sc["id"]] = {"scene": sc["id"], "text": sofar}
@@ -176,6 +182,18 @@ def event_findings(events: list[dict], lines: list[str]) -> list[dict]:
         out.append({"check": "thiếu_sự_kiện", "severity": "chặn", "line": anchor, "src_lines": sorted(src),
                     "msg": f"thiếu sự kiện «{e['what']}» ({why})", "fix": f"kể lại đủ: {e['what']}"})
     return out
+
+
+def confirm_events(E: list[dict], model: list[dict]) -> list[dict]:
+    """Thiếu sự kiện (code) CHỈ chặn khi lượt kiểm model cũng báo thiếu ý ở đó (cùng câu nguồn hoặc cùng dòng); thiếu từ khóa / số
+    câu đơn thuần = S2 (chủ kênh 02/12/2026 sau p002)."""
+    miss = [x for x in model if x.get("check") == "kiểm:thiếu_ý" and x.get("severity") in ("S1", "S2", "S3")]
+    for e in E:
+        src = set(e.get("src_lines") or [])
+        ok = any((src & set(int(n) for n in x.get("src_lines") or [] if str(n).isdigit())) or (x.get("line") and x["line"] == e.get("line"))
+                 for x in miss)
+        e["severity"], e["confirmed"] = ("chặn" if ok else "S2"), ok
+    return E
 
 
 def copy_findings(lines: list[str], faithful: list[str]) -> tuple[list[dict], float]:
@@ -243,24 +261,32 @@ def check_group(ctx: Ctx, loc: dict, bible: dict, sents: list[dict], keys: dict,
 
     def nblock(ls):
         return [f for f in code(ls)[0] if f["severity"] == "chặn"]
+    ckey = text_sha(json.dumps([text_sha(json.dumps(loc, ensure_ascii=False, sort_keys=True)), gp, lines, fl, prev_text, mg],
+                               ensure_ascii=False))
+    old = ctx.read(f"checks/group_{k:02d}.json")
+    if old.get("key") == ckey:          # cùng văn bản vào → dùng lại kết quả (đổi code kiểm không sinh lại văn bản; G2 kiểm lại)
+        return old
     c0, _ = code(lines)
     m0 = model_check(ctx, loc, sents, gp, lines, keys, f"check g{k}")
     ev = extract_events(ctx, fl, f"events g{k}")
-    e0 = event_findings(ev, lines)
+    e0 = confirm_events(event_findings(ev, lines), m0)
     cp0, share0 = copy_findings(lines, fl)
     fx = fix_lines(ctx, loc, sents, lines, c0 + m0 + e0 + cp0, keys, f"fix g{k}", recheck=nblock)
     lines2 = place_beats(fx["lines"], scenes, a, b)
     c1, stats = code(lines2)
-    e1 = event_findings(ev, lines2)
+    e1 = confirm_events(event_findings(ev, lines2), m0)
     cp1, share1 = copy_findings(lines2, fl)
     parsed = parse_lines(lines2, mg)
     stats.update({"events": len(ev), "events_missing": len(e1), "copy_share": round(share1, 3)})
     log(f"  viết lại · kiểm {k} (cảnh {gp['scenes'][0]}–{gp['scenes'][-1]}): code {sum(1 for f in c0 if f['severity'] == 'chặn')} → "
         f"{sum(1 for f in c1 if f['severity'] == 'chặn')} lỗi chặn; sự kiện thiếu {len(e0)} → {len(e1)}/{len(ev)}; "
         f"câu chép {share0:.0%} → {share1:.0%}; model {sum(1 for f in m0 if f['severity'] in ('S1', 'S2', 'S3'))} lỗi; sửa {len(fx['ids'])} câu")
-    return {"pass": gp, "raw": "", "lines": lines2, "merged": mg, "text": parsed["text"], "cover": parsed["cover"], "stats": stats,
-            "code_before": c0 + e0 + cp0, "code": c1, "issues": resolve(m0, fx) + e1 + cp1,
-            "fix": {k2: fx[k2] for k2 in ("applied", "ids", "reason")}, "events": ev}
+    res = {"pass": gp, "raw": "", "lines": lines2, "merged": mg, "text": parsed["text"], "cover": parsed["cover"], "stats": stats,
+           "code_before": c0 + e0 + cp0, "code": c1, "issues": resolve(m0, fx) + e1 + cp1,
+           "fix": {k2: fx[k2] for k2 in ("applied", "ids", "reason")}, "events": ev, "key": ckey}
+    ctx.p("checks").mkdir(exist_ok=True)
+    ctx.write(f"checks/group_{k:02d}.json", res)
+    return res
 
 
 # ---------------- cả hai bước ----------------
@@ -280,7 +306,7 @@ def run(ctx: Ctx, end_line: int | None = None, start_line: int = 1) -> dict:
     merged = {int(n): v for r in f_res for n, v in (r.get("merged") or {}).items()}
     write_text(ctx.st.p("script_faithful.txt"), "\n".join(flines) + "\n")
     faithful = by_scene(flines, scs[0]["id"] if scs else 1)
-    rewritten, sofar = step2(ctx, loc, sents, scs, faithful)
+    rewritten, sofar = step2(ctx, loc, sents, scs, faithful, bible, keys)
     han = {s["n"]: han_count(s["zh"]) for s in sents}
     groups = group_scenes(scs, han)
     prevs, acc = [], ""

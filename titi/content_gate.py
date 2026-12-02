@@ -45,7 +45,7 @@ def review_line(st: Story) -> str:
     match = "khớp" if s["current"] else "không khớp"
     if not v:
         return f"Nội dung (verdict G2, mã băm {match}): CHƯA CÓ verdict — {s['reason']}"
-    head = "ĐẠT" if s["ok"] else "CHƯA ĐẠT"
+    head = ("ĐẠT CÓ CẢNH BÁO (bài tập)" if v.get("practice_warn") else "ĐẠT") if s["ok"] else "CHƯA ĐẠT"
     tail = f" — {s['reason']}" if s["reason"] else ""
     nr = len(v.get("needs_review") or [])
     return f"Nội dung (verdict {v.get('stage', '?')}, mã băm {match}): {head}{tail}" + (f" · {nr} mục cần người xem" if nr else "")

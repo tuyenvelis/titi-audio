@@ -278,8 +278,8 @@ def run_localize(ctx: Ctx) -> dict:
 
 
 def source_money(rows: list[dict], by_n: dict) -> list[dict]:
-    """Khoản tiền model khai: code giữ khoản có chữ nguyên văn trong đúng câu và số khớp chữ (zh_amount)."""
-    from .common import zh_amount
+    """Khoản tiền model khai: code giữ khoản có chữ nguyên văn trong đúng câu và số khớp chữ (zh_amount; tiền thời cổ: ancient_cny)."""
+    from .common import money_cny as zh_amount
     out = []
     for m in rows:
         try:
@@ -517,6 +517,27 @@ def estimate(ctx: Ctx, sents: list[dict]) -> dict:
     spm = float(ctx.cfg.pipeline["tts"].get("syllables_per_minute", SPM_DEFAULT))
     minutes = round(syl / spm * 1.12, 1)     # + khoảng nghỉ giữa câu/cảnh ~12%
     return {"han": han, "syllables": syl, "minutes": minutes, "spm": spm}
+
+
+def add_ancient_money(ctx: Ctx, loc: dict) -> list[str]:
+    """Tiền thời cổ trong nguồn (两 bạc / 黄金 / 锭) mà bảng tiền chưa có → CODE thêm (số đổi bằng code, không cần model xác nhận:
+    cụm có kim loại / 两 là tiền chắc chắn), tính lại cả bảng để giữ tương quan. Chốt `money_units` = ["đồng"] (một đơn vị)."""
+    from .common import money_candidates
+    have = {(int(n), z) for m in loc.get("money") or [] for n, z in zip(m.get("lines") or [], m.get("zh") or [])}
+    have_lines = {int(n) for m in loc.get("money") or [] for n in m.get("lines") or []}
+    new = [c for c in money_candidates(load_clean(ctx)) if c.get("ancient") and c["line"] not in have_lines
+           and (c["line"], c["zh"]) not in have]
+    loc.setdefault("money_units", ["đồng"])
+    if not new:
+        return []
+    flat = [{"line": n, "zh": (m.get("zh") or [""])[min(i, len(m.get("zh") or [""]) - 1)], "cny": m["cny"],
+             "what": (m.get("what") or [""])[0], "kind": (m.get("kinds") or [""])[0]}
+            for m in loc.get("money") or [] for i, n in enumerate(m.get("lines") or [])]
+    flat += [{"line": c["line"], "zh": c["zh"], "cny": c["cny"], "what": f"tiền {c['ancient']} thời cổ", "kind": c["ancient"]} for c in new]
+    loc["money"], probs = money_map({"money": flat})
+    for x in probs:
+        loc.setdefault("needs_review", []).append({"kind": "tiền", "msg": x, "src_lines": []})
+    return [f"câu {c['line']} {c['zh']} → {money_words(nice_round(c['cny'] * loc.get('money_factor', 1250), 2))}" for c in new]
 
 
 def apply_decisions(ctx: Ctx, loc: dict) -> dict:

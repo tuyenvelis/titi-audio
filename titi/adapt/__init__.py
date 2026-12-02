@@ -92,6 +92,7 @@ def _reset(ctx: Ctx, stage: str) -> None:
             ctx.p(f).unlink(missing_ok=True)
     for f in ctx.p("passes").glob("*.json") if ctx.p("passes").exists() else []:
         f.unlink()
+    ctx.p("script_marked.txt").unlink(missing_ok=True)       # bắt buộc sinh lại kịch bản (không đi đường kiểm lại G2)
 
 
 # ---------------- G0: làm sạch + bảng Việt hóa ----------------
@@ -107,8 +108,16 @@ def run_g0(ctx: Ctx) -> dict:
     _step(ctx, "1 làm sạch + chia cảnh", t0)
     t0 = time.time()
     loc = ctx.read("localization.json") if ctx.p("localization.json").exists() else run_localize(ctx)
-    from .localize import apply_decisions
+    from .localize import add_ancient_money, apply_decisions
+    from .viet import fix_house_names
     loc = apply_decisions(ctx, loc)
+    before = json.dumps(loc, ensure_ascii=False, sort_keys=True)
+    changed = fix_house_names(loc) + add_ancient_money(ctx, loc)        # bảng tự mâu thuẫn họ / thiếu tiền thời cổ → code sửa bảng
+    if json.dumps(loc, ensure_ascii=False, sort_keys=True) != before:
+        ctx.write("localization.json", loc)
+        write_json(ctx.st.p("bible.json"), __import__("titi.adapt.localize", fromlist=["bible_view"]).bible_view(loc))
+        for c in changed:
+            log(f"  bảng Việt hóa (code): {c}")
     _step(ctx, "2 bảng Việt hóa", t0)
     return g0_verdict(ctx, loc)
 
@@ -123,6 +132,9 @@ def g0_verdict(ctx: Ctx, loc: dict) -> dict:
         F.append({"check": "gia_phả", "severity": "chặn", "msg": m, "line": 0})
     for m in address_problems(loc.get("address") or []):
         F.append({"check": "xưng_hô", "severity": "chặn", "msg": m, "line": 0})
+    from .viet import house_problems
+    for m in house_problems(loc):          # họ thống nhất + đơn vị tiền (titi/adapt/viet.py)
+        F.append({"check": "họ" if "họ" in m.split("—")[0] else "đơn_vị_tiền", "severity": "chặn", "msg": m, "line": 0})
     full_ban, given_ban, sur_ban = banned_names()
     for p in loc["persons"]:
         if p["name"] in full_ban or p["given"] in given_ban or p["surname"] in sur_ban:
@@ -144,6 +156,10 @@ def run_script(ctx: Ctx, end_line: int, partial: bool = False, start_line: int =
     from .translate import code_checks, fix_lines, open_findings, parse_lines, place_beats, resolve, run_translate
     from . import twostep
     t0 = time.time()
+    prev = gates.verdict(ctx.st)
+    if (prev.get("stage") == "G2" and ctx.st.p("script.txt").exists() and ctx.p("script_marked.txt").exists()
+            and (prev.get("inputs") or {}).get("start_line") == start_line and (prev.get("inputs") or {}).get("end_line") == end_line):
+        return regate_existing(ctx, prev, end_line, partial, start_line)      # đã có kịch bản: chỉ kiểm + sửa tại chỗ, không sinh lại
     two = twostep.enabled(ctx)
     tr = twostep.run(ctx, end_line, start_line) if two else run_translate(ctx, end_line, start_line)
     _step(ctx, "3–5 dịch chuẩn + viết lại theo cảnh + kiểm + sửa" if two else "3–5 dịch + kiểm + sửa theo lượt", t0)
@@ -195,21 +211,19 @@ def run_script(ctx: Ctx, end_line: int, partial: bool = False, start_line: int =
     text = "\n".join(final) + "\n"
     write_text(ctx.st.p("script.txt"), text)
     _step(ctx, "7 mở đầu + câu treo + Shorts", t0)
-    # cổng: kiểm code cuối + S1 còn lại
+    # cổng: kiểm code cuối + lỗi model còn lại → trượt thì sửa tại chỗ ≤ 2 vòng (regate.gate), không sinh lại
     t0 = time.time()
-    C = code(lines)          # phủ ⟦n⟧ / trùng / tiền thiếu — trên bản còn ⟦n⟧ (id = dòng của adapt/script_marked.txt)
-    FC = final_checks(ctx, text, loc, bible, partial)
-    failures = ([{**f, "where": "adapt/script_marked.txt"} for f in C if f["check"] in ("phủ_dòng", "câu_trùng", "tiền", "tỉ_lệ")]
-                + [{**f, "where": "script.txt"} for f in FC]
-                + [{**f, "where": f.get("where") or "", "id_in": "adapt/script_marked.txt"} for f in open_findings(M)]
-                + [{**f, "where": "đọc toàn truyện", "id_in": "adapt/script_marked.txt"} for f in open_findings(R)])
+    from .regate import gate
+    carried = ([{**f, "where": f.get("where") or "", "id_in": "adapt/script_marked.txt"} for f in open_findings(M)]
+               + [{**f, "where": "đọc toàn truyện", "id_in": "adapt/script_marked.txt"} for f in open_findings(R)])
     write_json(ctx.st.p("bible.json"), bible)
+    v = gate(ctx, loc, bible, sents, keys, lines, final, whole, merged, carried, partial,
+             inputs={"localization_sha": file_sha(ctx.p("localization.json")), "start_line": start_line, "end_line": end_line,
+                     "partial": partial, "merged": {str(k): x for k, x in merged.items()}, "han": whole["han"]},
+             counts=_counts(ctx, {"passes": len(tr["passes"]), "open": orep}))
+    text = read_text(ctx.st.p("script.txt"))
     facts = content_facts(ctx, loc, text)
-    v = gates.write_verdict(ctx.st, "G2", failures, loc.get("needs_review") or [], practice=ctx.practice,
-                            inputs={"localization_sha": file_sha(ctx.p("localization.json")), "start_line": start_line, "end_line": end_line,
-                                    "partial": partial},
-                            counts=_counts(ctx, {"passes": len(tr["passes"]), "open": orep, "severity": _sev_count(failures)}))
-    _step(ctx, "cổng (kiểm code cuối)", t0)
+    _step(ctx, "cổng (kiểm code cuối + sửa tại chỗ)", t0)
     t0 = time.time()
     try:
         seo_draft(ctx, facts, text)
@@ -229,6 +243,65 @@ def run_script(ctx: Ctx, end_line: int, partial: bool = False, start_line: int =
     except Exception:  # noqa: BLE001
         pass
     return v
+
+
+def regate_existing(ctx: Ctx, prev: dict, end_line: int, partial: bool, start_line: int) -> dict:
+    """Đã có script.txt + adapt/script_marked.txt cho đúng phạm vi: KHÔNG dịch / viết lại / đọc toàn truyện / lời bình / bước 7 lại —
+    chỉ chạy kiểm G2 theo luật hiện tại (gồm bảng Việt hóa đã sửa) + sửa tại chỗ ≤ 2 vòng (regate.gate). Lỗi model mang theo từ
+    verdict trước; "thiếu sự kiện" chưa được lượt kiểm model xác nhận = S2 (không chặn)."""
+    from .clean import load_clean, load_scenes
+    from .common import ent_keys, han_count
+    from .localize import bible_view
+    from .regate import gate
+    t0 = time.time()
+    log("G2: đã có kịch bản — chỉ kiểm lại + sửa tại chỗ (không sinh lại)")
+    loc = ctx.read("localization.json")
+    bible, sents, keys = bible_view(loc), load_clean(ctx), ent_keys(loc)
+    marked = read_text(ctx.p("script_marked.txt")).rstrip("\n").split("\n")
+    script = read_text(ctx.st.p("script.txt")).rstrip("\n").split("\n")
+    inp = prev.get("inputs") or {}
+    merged = {int(k): x for k, x in (inp.get("merged") or {}).items()}
+    if not merged:
+        for d in ("faithful", "passes"):
+            for f in sorted(ctx.p(d).glob("*.json")) if ctx.p(d).exists() else []:
+                merged.update({int(k): x for k, x in (json.loads(read_text(f)).get("merged") or {}).items()})
+    starts = [sc["id"] for sc in load_scenes(ctx) if start_line <= sc["from"] <= end_line]
+    whole = {"lines": [start_line, end_line], "starts": starts,
+             "han": inp.get("han") or sum(han_count(s["zh"]) for s in sents if start_line <= s["n"] <= end_line)}
+    carried = []
+    for f in prev.get("failures") or []:
+        if f.get("id_in") != "adapt/script_marked.txt" or f.get("status") == "đã_sửa":
+            continue
+        g = dict(f)
+        if g.get("check") == "thiếu_sự_kiện" and not g.get("confirmed"):
+            g["severity"] = "S2"
+        carried.append(g)
+    v = gate(ctx, loc, bible, sents, keys, marked, script, whole, merged, carried, partial,
+             inputs={**inp, "localization_sha": file_sha(ctx.p("localization.json")), "merged": {str(k): x for k, x in merged.items()},
+                     "han": whole["han"]},
+             counts=_counts(ctx, {"regate": True}))
+    write_json(ctx.st.p("bible.json"), bible)
+    _step(ctx, "cổng G2 (kiểm lại + sửa tại chỗ, không sinh lại)", t0)
+    _append_report(ctx, v)
+    try:
+        ctx.st.mark("remake", pass_=bool(v["pass"]), stage="G2", practice=ctx.practice)
+    except Exception:  # noqa: BLE001
+        pass
+    return v
+
+
+def _append_report(ctx: Ctx, v: dict) -> None:
+    from .regate import lines_report
+    script = read_text(ctx.st.p("script.txt")).splitlines()
+    L = ["", f"## Kiểm lại G2 + sửa tại chỗ ({v['at']})", "",
+         f"- Kết quả: **{'ĐẠT' if v['pass'] else 'CHƯA ĐẠT'}**" + (f" — {v['note']}" if v.get("note") else ""), ""]
+    L += [f"- vòng {h['round']}: lỗi chặn {h['blocking_before']} → {h['blocking_after']}, sửa câu {h['fixed_lines']}"
+          for h in (v.get("counts") or {}).get("fix_rounds") or []]
+    left = lines_report(v["failures"], script)
+    if left:
+        L += ["", "Lỗi chặn còn lại (dòng · câu · lý do):", ""] + [f"- {x}" for x in left]
+    old = read_text(ctx.p("report.md")) if ctx.p("report.md").exists() else ""
+    write_text(ctx.p("report.md"), old + "\n".join(L) + "\n")
 
 
 def _sev_count(F: list[dict]) -> dict:

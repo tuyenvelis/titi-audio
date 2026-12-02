@@ -29,7 +29,8 @@ CHECK_TYPES = {"thiếu_ý", "sai_ý", "thêm_ý", "sai_người_nói", "không_
 
 
 def code_sha() -> str:
-    """Băm mã + prompt + cấu hình: sửa luật thì lượt cũ (passes/) được làm lại phần kiểm (bản viết vẫn lấy từ cache gọi model)."""
+    """Băm mã + prompt + cấu hình — CHỈ để báo cáo; KHÔNG dùng làm khóa cache (chủ kênh 02/12/2026: khóa = model + prompt + dữ liệu
+    vào; sửa code kiểm thì chỉ chạy lại phần kiểm ở cổng G2 trên văn bản đã có, không sinh lại văn bản)."""
     from ..util import ROOT
     files = sorted((ROOT / "titi" / "adapt").glob("*.py")) + sorted((ROOT / "prompts").glob("adapt_*.md")) + [
         ROOT / "titi" / "lint.py", ROOT / "titi" / "kinship.py", ROOT / "config" / "adapt.yaml", ROOT / "config" / "vn_guard.yaml"]
@@ -234,8 +235,9 @@ def genre_text(loc: dict) -> str:
 
 
 # ---------------- 4a: kiểm bằng CODE ----------------
-def near_dups(lines: list[tuple[int, str]], th: float, min_syl: int, window: int = 80) -> list[dict]:
-    """Câu lời trùng / gần trùng: trùng y hệt so cả phần đang xét; gần trùng so với `window` câu lời trước đó."""
+def near_dups(lines: list[tuple[int, str]], th: float, min_syl: int, window: int = 80, src_same=None) -> list[dict]:
+    """Câu lời trùng / gần trùng: trùng y hệt so cả phần đang xét; gần trùng so với `window` câu lời trước đó. src_same(n, m) → True
+    khi câu NGUỒN của hai dòng cũng trùng / gần trùng (hồi tưởng, nhắc lại) → không phải lỗi (chủ kênh 02/12/2026 sau p002)."""
     out, seen, exact = [], [], {}
     for n, l in lines:
         t = re.sub(r"[^\w\s]", "", nfc(speech_text(l)).lower()).strip()
@@ -248,12 +250,30 @@ def near_dups(lines: list[tuple[int, str]], th: float, min_syl: int, window: int
                 if sm.quick_ratio() >= th and sm.ratio() >= th:
                     hit = (m, sm.ratio())
                     break
+        if hit and src_same and src_same(n, hit[0]):
+            hit = None
         if hit:
             out.append({"check": "câu_trùng", "severity": "chặn", "msg": f"trùng / gần trùng câu {hit[0]} ({hit[1]:.0%})", "line": n,
                         "quote": speech_text(l)[:80]})
         exact.setdefault(t, n)
         seen.append((n, t))
     return out
+
+
+def _src_same(ctx: Ctx, cover: dict, th: float):
+    """→ hàm (id dòng, id dòng) → câu nguồn của hai dòng trùng / gần trùng (≥ th)."""
+    try:
+        zh = {s["n"]: s["zh"] for s in load_clean(ctx)}
+    except Exception:  # noqa: BLE001 — chưa có nguồn đã làm sạch (test): không miễn
+        return None
+
+    def src(i):
+        return re.sub(r"[^\w]", "", "".join(zh.get(n, "") for n in cover.get(i) or []))
+
+    def same(a, b):
+        x, y = src(a), src(b)
+        return bool(x and y) and (x == y or difflib.SequenceMatcher(None, x, y).ratio() >= th)
+    return same
 
 
 def code_checks(ctx: Ctx, loc: dict, bible: dict, p: dict, parsed: dict, prev_text: str = "") -> tuple[list[dict], dict]:
@@ -293,6 +313,8 @@ def code_checks(ctx: Ctx, loc: dict, bible: dict, p: dict, parsed: dict, prev_te
         fail.append({"check": "phủ_dòng", "severity": "chặn", "msg": f"{un_syl / syl:.0%} lời không ghi câu nguồn ⟦n⟧ (nghi thêm ý)", "line": 0})
     fail += hard.han_traces(speech) + hard.cn_traces(speech) + hard.strange_names(speech, loc) + hard.latin_readings(speech, loc)
     fail += hard.digits(speech) + hard.money_in_table(speech, loc)
+    from .viet import script_issues
+    fail += script_issues(speech, loc)          # họ thống nhất, đơn vị tiền, cụm thời cổ trong truyện hiện đại
     have = hard.money_values(text)
     for m in loc["money"]:
         src = [int(x or 0) for x in m.get("lines") or []]
@@ -300,7 +322,8 @@ def code_checks(ctx: Ctx, loc: dict, bible: dict, p: dict, parsed: dict, prev_te
             n = min(x for x in src if a <= x <= b)
             fail.append({"check": "tiền", "severity": "chặn", "msg": f"nguồn câu {n} có số tiền mà bản Việt không nói: {m['words']}",
                          "line": anchor.get(n, 0), "src_lines": [n]})
-    fail += near_dups(speech, float(T.get("near_dup", 0.88)), int(T.get("near_dup_min_syl", 6)), int(T.get("near_dup_window", 80)))
+    fail += near_dups(speech, float(T.get("near_dup", 0.88)), int(T.get("near_dup_min_syl", 6)), int(T.get("near_dup_window", 80)),
+                      src_same=_src_same(ctx, parsed["cover"], float(T.get("near_dup", 0.88))))
     off = len(prev_text.splitlines()) if prev_text else 0
     for f in hard.lint_issues(ctx.cfg, (prev_text or "") + text, bible, LINT_RULES, (off + 1, off + len(tl))):
         fail.append({**f, "line": (f["line"] - off) if f.get("line") else 0})
@@ -479,19 +502,27 @@ def run_translate(ctx: Ctx, end_line: int | None = None, start_line: int = 1) ->
     ctx.set_passes(len(passes))
     keys = ent_keys(loc)
     loc_sha = text_sha(json.dumps(loc, ensure_ascii=False, sort_keys=True))
-    csha = code_sha()
     log(f"Dịch + viết cho tai nghe: {len(passes)} lượt (câu {start_line}–{end_line or sents[-1]['n']})")
     ctx.p("passes").mkdir(exist_ok=True)
     raws, prevs, prev_text = [], [], ""
+    from .local import check_fix
+    recs = []
     for p in passes:
         raw = write_pass(ctx, loc, sents, p, keys, prev_text)
+        ls, mg = split_raw(raw)          # kiểm code cuốn chiếu ngay sau lượt, trước khi viết lượt sau (local.py)
+        ls2, rec = check_fix(ctx, loc, bible, sents, ls, keys, f"passfix p{p['id']}")
+        recs.append({**rec, "pass": p["id"]})
+        ctx.write("scene_checks.json", recs)
+        if ls2 != ls:
+            gop = ("\n=== GỘP ===\n" + "\n".join(f"{n}: {r}" for n, r in mg.items())) if mg else ""
+            raw = "\n".join(ls2) + gop + "\n"
         raws.append(raw)
         prevs.append(prev_text)
         prev_text += parse_marked(raw)["text"]
 
     def one(k):
         p, raw = passes[k], raws[k]
-        key = text_sha(f"{loc_sha}|{json.dumps(p)}|{text_sha(raw)}|{text_sha(prevs[k])}|{csha}")
+        key = text_sha(f"{loc_sha}|{json.dumps(p)}|{text_sha(raw)}|{text_sha(prevs[k])}")   # theo dữ liệu vào, KHÔNG mã băm code
         old = ctx.read(f"passes/pass_{p['id']:02d}.json")
         if old.get("key") == key:
             return old

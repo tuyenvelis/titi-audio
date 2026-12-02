@@ -110,7 +110,8 @@ def run_qa(cfg: Config, st: Story) -> dict:
     res["pass"] = not res["errors"]          # KỸ THUẬT
     from .content_gate import review_line, status as content_status
     cs = content_status(st)
-    res["content"] = {"pass": cs["ok"], "current": cs["current"], "stage": cs["stage"], "reason": cs["reason"], "line": review_line(st)}
+    res["content"] = {"pass": cs["ok"], "current": cs["current"], "stage": cs["stage"], "reason": cs["reason"], "line": review_line(st),
+                      "practice_warn": (cs["verdict"] or {}).get("practice_warn") or []}
     write_json(st.p("qa_final.json"), res)
     write_text(st.p("REVIEW.md"), _review_md(cfg, st, tl, flagged, res, meta))
     st.mark("qa", pass_=res["pass"])
@@ -134,6 +135,9 @@ def _review_md(cfg: Config, st: Story, tl: dict, flagged: list, res: dict, meta:
     tech = f"Kỹ thuật: {'ĐẠT' if res['pass'] else 'CHƯA ĐẠT'} · {len(res['errors'])} lỗi · {len(res['warnings'])} cảnh báo"
     content = (res.get("content") or {}).get("line") or "Nội dung (verdict G2): chưa kiểm"
     L = [f"# DUYỆT 2 · {st.id}" + (" · BÀI TẬP" if st.practice else ""), "", f"Thời lượng {mmss(D)}", "", f"- {tech}", f"- {content}", ""]
+    pw = ((res.get("content") or {}).get("practice_warn") or [])
+    if pw:   # bài tập: còn lỗi chặn G2 sau các vòng sửa tại chỗ — vẫn ra video (docs/ADAPT.md §Cổng G2)
+        L += ["## Lỗi chặn kịch bản còn lại (bài tập — đạt có cảnh báo)"] + [f"- [ ] {w}" for w in pw] + [""]
     if res["errors"]:
         L += ["## Lỗi máy tìm thấy (phải sửa)"] + [f"- [ ] {e}" for e in res["errors"]] + [""]
     if res["warnings"]:
