@@ -1,0 +1,21 @@
+bắt đầu câu (sau tiếng bíp) trong worst20.wav → truyện/câu/chữ
+   0.70s  # 1  005-tap1-luatmoi idx=439 i=509 @video 24:27.2  CER=0.111  «Rồi sao nữa chị?»
+   2.87s  # 2  005-tap1-luatmoi idx=88 i=103 @video 04:53.3  CER=0.123  «Trước giờ đầu óc tôi úng nước, được chưa anh?»
+   6.31s  # 3  005-tap1-luatmoi idx=273 i=314 @video 13:51.0  CER=0.154  «Tùng sầm mặt lại.»
+   7.87s  # 4  005-tap1-luatmoi idx=294 i=336 @video 15:14.8  CER=0.057  «Chị Giang đừng vội, chưa xong đâu.»
+  10.70s  # 5  006-tap2 idx=294 i=337 @video 18:31.9  CER=0.111  «Cuộc gọi kết thúc.»
+  12.09s  # 6  005-tap1-luatmoi idx=5 i=9 @video 00:20.9  CER=0.123  «Tôi cầm micro, nhìn thẳng vào chị ấy.»
+  14.81s  # 7  006-tap2 idx=35 i=41 @video 01:31.9  CER=0.143  «Tùng cúi đầu.»
+  16.08s  # 8  005-tap1-luatmoi idx=16 i=22 @video 01:02.8  CER=0.135  «Tùng nhếch môi nhìn tôi.»
+  17.82s  # 9  006-tap2 idx=284 i=325 @video 18:01.4  CER=0.107  «Anh Lộc lật lại tập giấy, chậm rãi nói.»
+  20.61s  #10  006-tap2 idx=69 i=76 @video 03:57.1  CER=0.129  «File sai được tạo ra trên máy tính của Phạm Quốc Tùng.»
+  23.83s  #11  005-tap1-luatmoi idx=184 i=212 @video 08:36.9  CER=0.111  «tôi nhận file gốc.»
+  25.28s  #12  005-tap1-luatmoi idx=35 i=43 @video 02:01.4  CER=0.12  «Chị Giang hạ giọng.»
+  26.76s  #13  006-tap2 idx=118 i=134 @video 07:06.6  CER=0.1  «Bạn đang nghe Ti Ti Audio.»
+  28.85s  #14  006-tap2 idx=584 i=654 @video 33:31.6  CER=0.088  «Đây là Ti Ti Audio, bài tập luyện chuyển thể.»
+  31.95s  #15  006-tap2 idx=248 i=284 @video 15:55.3  CER=0.083  «Chị Giang khựng lại, giọng nhỏ đi.»
+  34.36s  #16  005-tap1-luatmoi idx=144 i=165 @video 06:58.8  CER=0.1  «Bạn đang nghe Ti Ti Audio.»
+  36.41s  #17  005-tap1-luatmoi idx=381 i=436 @video 20:34.0  CER=0.095  «Giọng chị ấy chợt dịu xuống.»
+  38.43s  #18  006-tap2 idx=87 i=97 @video 05:00.7  CER=0.1  «Điện thoại rung lên, tin nhắn của ngân hàng vừa đến.»
+  41.57s  #19  006-tap2 idx=504 i=568 @video 29:30.7  CER=0.103  «Tôi cúi xuống liếc tờ giấy in trên bàn.»
+  43.96s  #20  006-tap2 idx=296 i=339 @video 18:36.0  CER=0.095  «Anh Lộc, tiền chuyển chưa ạ?»
