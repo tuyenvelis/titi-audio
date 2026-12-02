@@ -26,7 +26,7 @@ Thời lượng 29:49
 - [ ] Không lấn giọng, không đặt sai chỗ (nghe các mốc trong audio/mix.json)
 
 ## Gói đăng
-- [ ] Chọn tiêu đề: Đi Tù Thay Người Thương, Nàng Lấy Cậu Ấm, Kiếp Này Sống Vì Mình | Ti Ti Audio Số 0 · Tập 1
+- [ ] Chọn tiêu đề: Trọng Sinh, Gánh Tội Thay Người Mình Thương Để Cô Ấy Lấy Cậu Ấm | Ti Ti Audio Số 0 · Tập 1
 - [ ] Thumbnail: upload/thumbnail.png (kết quả kiểm ở upload/thumbnails.json)
 - [ ] Xem lướt Shorts (shorts/)
 - [ ] Câu hỏi **nội dung đã thay đổi/tổng hợp** khi đăng trên YouTube Studio: trả lời đúng thực tế — giọng đọc là giọng AI; hình là tranh minh họa do code vẽ (không phải cảnh/người thật, không chân thật). Xem docs/RULES.md §6

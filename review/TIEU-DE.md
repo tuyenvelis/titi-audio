@@ -110,3 +110,67 @@ Video hai tập đã ra lại, QA đạt. Thời gian: tiêu đề 1:30 (4 lư�
 - Bước kiểm giữ ý gốc chấm chưa nhất quán. Nó loại c4 và c5 vì dùng "nàng", nhưng lại cho c1 đạt, dù c1 cũng có "Nàng" và dùng "Người Thương" thay cho "người mình thầm thương".
 - Phép kiểm do một model chấm, nên kết quả có thể lệch kiểu này giữa các ứng viên.
 - Chỉ một ứng viên qua được, nên không có bản A/B, và thumbnail cũng không có bản ngắn hơn để thay.
+
+## Lần 5 (02/12/2026, 12:55–13:13): ý móc có hạng, cụm nhận diện, code chấm (4970028, trần lượt gọi 7b7d46c)
+
+**Ý móc của tiêu đề nguồn**
+- **Lõi, ô "chuyện gì":** Kiếp trước ngồi tù thay người mình thầm thương.
+  - Nhận diện, nhóm 1: ngồi tù thay / đi tù thay / gánh tội thay / chịu tội thay / nhận tội thay / đổ vỏ thay / ngồi tù vì / đi tù vì.
+  - Nhận diện, nhóm 2: người mình thầm thương / người thương / người mình thương …
+- **Lõi, ô "cú lật":** Cô ấy lại quay sang cưới cậu ấm hào môn.
+  - Nhận diện: cưới cậu ấm / lấy cậu ấm / gả cho cậu ấm / cưới thiếu gia / gả vào hào môn / lấy công tử …
+- **Phụ:** Sống lại, kiếp này chỉ sống cho bản thân.
+  - Nhận diện: sống cho mình / sống vì mình / sống cho bản thân …
+- **Vai đối diện:** người mình thầm thương (người thương / người mình thương / người mình yêu / người trong lòng / người tôi thương).
+- **Từ khóa thể loại:** nguồn có ("trọng sinh"); kho cho thấy vị trí có lift cao nhất là "đầu".
+
+**Đáp án đọc lạnh** (code ghép):
+- ai: tôi và người mình thầm thương
+- chuyện gì: Kiếp trước ngồi tù thay người mình thầm thương
+- cú lật: Cô ấy lại quay sang cưới cậu ấm hào môn
+
+**Năm ứng viên** (cả 5 qua lọc code: đủ 2 ý lõi, từ khóa ở đầu, không cách gọi cổ):
+
+| # | Ứng viên | Ký tự | Đọc lạnh (ai / chuyện / cú lật) | Hạng mù |
+|---|---|---|---|---|
+| 1 | Trọng Sinh, Tôi Ngồi Tù Thay Người Thương, Cô Ấy Cưới Cậu Ấm | 60 | 1/3 (✔ ✘ ✘) | 15/15 |
+| 2 | Trùng Sinh, Tôi Đi Tù Thay Người Thương Rồi Cô Ta Cưới Cậu Ấm | 61 | 1/3 (✔ ✘ ✘) | 14/15 |
+| 3 | Trọng Sinh, Tôi Không Ngồi Tù Thay Người Thương Cưới Cậu Ấm Nữa | 63 | 1/3 (✔ ✘ ✘) | 13/15 |
+| 4 | Trọng Sinh, Đi Tù Thay Người Thương, Cô Ấy Cưới Cậu Ấm Hào Môn | 62 | 1/3 (✔ ✘ ✘) | 12/15 |
+| 5 | **Trọng Sinh, Gánh Tội Thay Người Mình Thương Để Cô Ấy Lấy Cậu Ấm** | 63 | 1/3 (✔ ✘ ✘) | **11/15** |
+
+- Không ứng viên nào qua đọc lạnh, nên xếp hạng mù chạy trên cả 5 ứng viên qua lọc, và có ghi cảnh báo.
+- Mười tiêu đề thắng thật đứng hạng 1–10, trên cả 5 ứng viên.
+- Lý do trượt đọc lạnh: người đọc hiểu đúng toàn bộ câu chuyện, nhưng
+  - kể "cô ấy cưới cậu ấm" ở ô "chuyện gì" chứ không ở ô "cú lật";
+  - ở ô "chuyện gì" gọi "cô ấy" thay vì "người thương", vì quan hệ này đã nêu ở ý "ai".
+
+  Code chấm theo từng ô và đòi đủ mọi nhóm cụm của ý, nên cả hai ô đều trượt.
+
+**Kết quả**
+
+Tiêu đề (cả 5 ứng viên đều trượt đọc lạnh nên hạng mù quyết định):
+- Tập 1: `Trọng Sinh, Gánh Tội Thay Người Mình Thương Để Cô Ấy Lấy Cậu Ấm | Ti Ti Audio Số 0 · Tập 1` (90 ký tự).
+- Tập 2: cùng câu móc, kết thúc bằng `· Tập 2`.
+
+Bản A/B: "Trọng Sinh, Đi Tù Thay Người Thương, Cô Ấy Cưới Cậu Ấm Hào Môn".
+
+Chữ thumbnail: "TRỌNG SINH, TÔI NGỒI TÙ THAY NGƯỜI THƯƠNG, CÔ ẤY CƯỚI CẬU ẤM" (74 px).
+- Đã lần lượt thử 3 ứng viên dài hơn nhưng đều đọc chưa đúng ở 168×94.
+- Bản cuối đọc đúng 92% (tập 1) và 69% (tập 2); đã ghi cảnh báo.
+
+**Lượt gọi và thời gian từng bước**
+
+| Bước | Thời gian | Lượt gọi model |
+|---|---|---|
+| Tiêu đề tập 1 | 1:06 | 3 (viết opus, đọc lạnh haiku, xếp hạng haiku) |
+| Tiêu đề tập 2 | 0:00 | 0 (dùng chung) |
+| SEO tập 1 | 0:29 | 3 (kiểm, sửa, kiểm lại) |
+| SEO tập 2 | 0:37 | 3 |
+| Video tập 1 | 7:53 | hình 3:00, Shorts 0:18, thumbnail 4:09 (thử 4 bản), QA 0:25; giọng và audio dùng cache |
+| Video tập 2 | 7:51 | hình 3:30, thumbnail 3:31, QA 0:28 |
+| **Tổng** | **17:57** | |
+
+Lượt gọi trong thumbnail (đọc ảnh, chữ đỏ) đi qua `claude -p` riêng nên không ghi vào sổ.
+
+Tổng lượt gọi tích lũy của truyện, chỉ để theo dõi chi phí: 005 là 76, 006 là 47.

@@ -2,15 +2,81 @@
   "source_title": "前世替白月光背锅坐牢，她却嫁给了豪门公子，重生这一世只为自己而活！",
   "source_owner": "",
   "clean": "前世替白月光背锅坐牢，她却嫁给了豪门公子，重生这一世只为自己而活！",
-  "source_ideas": [
-    "Kiếp trước tôi gánh tội thay người mình thầm thương",
-    "Tôi phải ngồi tù vì người ấy",
-    "Người ấy lại quay sang cưới cậu ấm hào môn",
-    "Trọng sinh, kiếp này tôi chỉ sống cho chính mình"
+  "ideas": [
+    {
+      "text": "Kiếp trước ngồi tù thay người mình thầm thương",
+      "rank": "lõi",
+      "slot": "chuyen_gi",
+      "cues": [
+        [
+          "ngồi tù thay",
+          "đi tù thay",
+          "gánh tội thay",
+          "chịu tội thay",
+          "nhận tội thay",
+          "đổ vỏ thay",
+          "ngồi tù vì",
+          "đi tù vì"
+        ],
+        [
+          "người mình thầm thương",
+          "người thương",
+          "người mình thương",
+          "người mình yêu",
+          "người trong lòng",
+          "người tôi thương"
+        ]
+      ]
+    },
+    {
+      "text": "Cô ấy lại quay sang cưới cậu ấm hào môn",
+      "rank": "lõi",
+      "slot": "cu_lat",
+      "cues": [
+        [
+          "cưới cậu ấm",
+          "lấy cậu ấm",
+          "gả cho cậu ấm",
+          "cưới thiếu gia",
+          "lấy thiếu gia",
+          "gả vào hào môn",
+          "cưới hào môn",
+          "lấy công tử"
+        ]
+      ]
+    },
+    {
+      "text": "Sống lại kiếp này chỉ sống cho bản thân",
+      "rank": "phụ",
+      "slot": "khac",
+      "cues": [
+        [
+          "sống cho mình",
+          "sống vì mình",
+          "sống cho bản thân",
+          "sống vì bản thân",
+          "chỉ vì mình"
+        ]
+      ]
+    }
   ],
+  "opposite": {
+    "text": "người mình thầm thương",
+    "cues": [
+      "người mình thầm thương",
+      "người thương",
+      "người mình thương",
+      "người mình yêu",
+      "người trong lòng",
+      "người tôi thương"
+    ]
+  },
+  "genre_in_source": true,
+  "genre_word": "trọng sinh",
+  "keyword_position": "đầu",
   "genre": "trong_sinh",
   "kb": {
-    "built": "2026-12-02T05:06:09+00:00",
+    "built": "2026-12-02T05:37:02+00:00",
     "hook_len": [
       54,
       63
@@ -24,71 +90,14 @@
   },
   "facts": {
     "ai": "tôi và người mình thầm thương",
-    "chuyen_gi": "ngồi tù thay, người ấy cưới cậu ấm",
-    "cu_lat": "sống lại, chỉ sống cho mình",
-    "vat_so": ""
+    "chuyen_gi": "Kiếp trước ngồi tù thay người mình thầm thương",
+    "cu_lat": "Cô ấy lại quay sang cưới cậu ấm hào môn"
   },
   "candidates": [
     {
       "id": "c1",
-      "text": "Đi Tù Thay Người Thương, Nàng Lấy Cậu Ấm, Kiếp Này Sống Vì Mình",
+      "text": "Trọng Sinh, Tôi Ngồi Tù Thay Người Thương, Cô Ấy Cưới Cậu Ấm",
       "pattern": "dịch_sát",
-      "len": 63,
-      "title_len": 90,
-      "patterns_code": [
-        "kể_thẳng"
-      ],
-      "filter": [],
-      "passed": true,
-      "keep": {
-        "keeps": true,
-        "missing": [],
-        "added": []
-      },
-      "cold": {
-        "answer": {
-          "ai": "tôi và người thương (nàng)",
-          "chuyen_gi": "tôi đi tù thay người thương; nàng lấy cậu ấm",
-          "cu_lat": "kiếp này tôi sống vì bản thân; cách phản đòn không rõ"
-        },
-        "hits": {
-          "ai": true,
-          "chuyen_gi": true,
-          "cu_lat": true
-        },
-        "score": 3,
-        "ok": true
-      },
-      "rank_overall": 7
-    },
-    {
-      "id": "c2",
-      "text": "Trọng Sinh, Kiếp Này Không Đi Tù Thay Nàng Để Nàng Lấy Cậu Ấm",
-      "pattern": "thể_loại_mở_đầu",
-      "len": 61,
-      "title_len": 88,
-      "patterns_code": [
-        "kể_thẳng",
-        "thể_loại_mở_đầu"
-      ],
-      "filter": [
-        "lệch ý gốc — thiếu: người mình thầm thương (chỉ còn 'nàng'); kiếp này tôi chỉ sống cho chính mình"
-      ],
-      "passed": false,
-      "keep": {
-        "keeps": false,
-        "missing": [
-          "người mình thầm thương (chỉ còn 'nàng')",
-          "kiếp này tôi chỉ sống cho chính mình"
-        ],
-        "added": []
-      },
-      "rank_overall": null
-    },
-    {
-      "id": "c3",
-      "text": "Trùng Sinh, Tôi Không Đi Tù Thay Người Thương Lấy Cậu Ấm Nữa",
-      "pattern": "xung_đột_phản_đòn",
       "len": 60,
       "title_len": 87,
       "patterns_code": [
@@ -96,149 +105,253 @@
         "thể_loại_mở_đầu",
         "xung_đột_phản_đòn"
       ],
-      "filter": [
-        "lệch ý gốc — thiếu: kiếp này tôi chỉ sống cho chính mình; người ấy quay sang cưới cậu ấm (câu bị gộp, sai quan hệ)"
-      ],
-      "passed": false,
-      "keep": {
-        "keeps": false,
-        "missing": [
-          "kiếp này tôi chỉ sống cho chính mình",
-          "người ấy quay sang cưới cậu ấm (câu bị gộp, sai quan hệ)"
-        ],
-        "added": []
+      "filter": [],
+      "passed": true,
+      "cold": {
+        "answer": {
+          "ai": "Tôi và người tôi thương (cô ấy)",
+          "chuyen_gi": "Tôi đi tù thay cô ấy; cô ấy cưới cậu ấm",
+          "cu_lat": "Trọng sinh, sống lại; không rõ cụ thể"
+        },
+        "hits": {
+          "ai": true,
+          "chuyen_gi": false,
+          "cu_lat": false
+        },
+        "score": 1,
+        "of": 3,
+        "ok": false
       },
-      "rank_overall": null
+      "rank_overall": 15
     },
     {
-      "id": "c4",
-      "text": "Tôi Ngồi Tù Thay Nàng, Nàng Lấy Cậu Ấm, Kiếp Này Sống Vì Mình",
+      "id": "c2",
+      "text": "Trùng Sinh, Tôi Đi Tù Thay Người Thương Rồi Cô Ta Cưới Cậu Ấm",
       "pattern": "ngôi_thứ_nhất",
       "len": 61,
       "title_len": 88,
       "patterns_code": [
-        "ngôi_thứ_nhất"
+        "ngôi_thứ_nhất",
+        "thể_loại_mở_đầu",
+        "xung_đột_phản_đòn"
       ],
-      "filter": [
-        "lệch ý gốc — thiếu: người mình thầm thương (đổi thành 'nàng', mất quan hệ gốc)"
-      ],
-      "passed": false,
-      "keep": {
-        "keeps": false,
-        "missing": [
-          "người mình thầm thương (đổi thành 'nàng', mất quan hệ gốc)"
-        ],
-        "added": []
+      "filter": [],
+      "passed": true,
+      "cold": {
+        "answer": {
+          "ai": "Tôi và người tôi thương (cô ta)",
+          "chuyen_gi": "Tôi đi tù thay cô ta; cô ta cưới cậu ấm",
+          "cu_lat": "Trùng sinh, sống lại; không rõ cụ thể"
+        },
+        "hits": {
+          "ai": true,
+          "chuyen_gi": false,
+          "cu_lat": false
+        },
+        "score": 1,
+        "of": 3,
+        "ok": false
       },
-      "rank_overall": null
+      "rank_overall": 14
     },
     {
-      "id": "c5",
-      "text": "Kiếp Trước Đi Tù Cho Nàng Lấy Cậu Ấm, Kiếp Này Sống Vì Mình",
-      "pattern": "kể_thẳng",
-      "len": 59,
-      "title_len": 86,
+      "id": "c3",
+      "text": "Trọng Sinh, Tôi Không Ngồi Tù Thay Người Thương Cưới Cậu Ấm Nữa",
+      "pattern": "xung_đột_phản_đòn",
+      "len": 63,
+      "title_len": 90,
+      "patterns_code": [
+        "ngôi_thứ_nhất",
+        "thể_loại_mở_đầu",
+        "xung_đột_phản_đòn"
+      ],
+      "filter": [],
+      "passed": true,
+      "cold": {
+        "answer": {
+          "ai": "Tôi và người tôi thương",
+          "chuyen_gi": "Tôi không đi tù thay cô ấy nữa; chuyện cưới cậu ấm không rõ",
+          "cu_lat": "Trọng sinh, đổi số phận; không rõ cụ thể"
+        },
+        "hits": {
+          "ai": true,
+          "chuyen_gi": false,
+          "cu_lat": false
+        },
+        "score": 1,
+        "of": 3,
+        "ok": false
+      },
+      "rank_overall": 13
+    },
+    {
+      "id": "c4",
+      "text": "Trọng Sinh, Đi Tù Thay Người Thương, Cô Ấy Cưới Cậu Ấm Hào Môn",
+      "pattern": "thể_loại_mở_đầu",
+      "len": 62,
+      "title_len": 89,
       "patterns_code": [
         "kể_thẳng",
         "thể_loại_mở_đầu"
       ],
-      "filter": [
-        "lệch ý gốc — thiếu: người mình thầm thương (đổi thành 'nàng'); người ấy quay sang cưới cậu ấm (câu 'đi tù cho nàng lấy cậu ấm' sai nghĩa)"
-      ],
-      "passed": false,
-      "keep": {
-        "keeps": false,
-        "missing": [
-          "người mình thầm thương (đổi thành 'nàng')",
-          "người ấy quay sang cưới cậu ấm (câu 'đi tù cho nàng lấy cậu ấm' sai nghĩa)"
-        ],
-        "added": []
+      "filter": [],
+      "passed": true,
+      "cold": {
+        "answer": {
+          "ai": "Tôi và người tôi thương (cô ấy)",
+          "chuyen_gi": "Tôi đi tù thay cô ấy; cô ấy cưới cậu ấm hào môn",
+          "cu_lat": "Trọng sinh, sống lại; không rõ cụ thể"
+        },
+        "hits": {
+          "ai": true,
+          "chuyen_gi": false,
+          "cu_lat": false
+        },
+        "score": 1,
+        "of": 3,
+        "ok": false
       },
-      "rank_overall": null
+      "rank_overall": 12
+    },
+    {
+      "id": "c5",
+      "text": "Trọng Sinh, Gánh Tội Thay Người Mình Thương Để Cô Ấy Lấy Cậu Ấm",
+      "pattern": "kể_thẳng",
+      "len": 63,
+      "title_len": 90,
+      "patterns_code": [
+        "ngôi_thứ_nhất",
+        "thể_loại_mở_đầu"
+      ],
+      "filter": [],
+      "passed": true,
+      "cold": {
+        "answer": {
+          "ai": "Tôi và người tôi thương",
+          "chuyen_gi": "Tôi gánh tội thay cô ấy; cô ấy lấy cậu ấm",
+          "cu_lat": "Trọng sinh, sống lại; không rõ cụ thể"
+        },
+        "hits": {
+          "ai": true,
+          "chuyen_gi": false,
+          "cu_lat": false
+        },
+        "score": 1,
+        "of": 3,
+        "ok": false
+      },
+      "rank_overall": 11
     }
   ],
   "rank_order": [
-    "w6",
     "w4",
-    "w9",
-    "w5",
+    "w6",
     "w10",
     "w7",
-    "c1",
+    "w5",
     "w3",
-    "w8",
+    "w9",
     "w2",
-    "w1"
+    "w1",
+    "w8",
+    "c5",
+    "c4",
+    "c3",
+    "c2",
+    "c1"
   ],
   "winners_in_rank": [
     {
       "id": "w1",
       "text": "Trọng Sinh, Kiếp Này Tôi Chỉ Cưng Chiều Mình Anh",
-      "rank": 11
+      "rank": 9
     },
     {
       "id": "w2",
       "text": "Trùng Sinh, Tôi Không Giúp Chị Họ Và Tra Nam Đổi Đời Nữa",
-      "rank": 10
+      "rank": 8
     },
     {
       "id": "w3",
       "text": "Trọng Sinh, Mặc Kệ Em Gái Não Tàn Trộm Tiền Bao Nuôi Trai",
-      "rank": 8
+      "rank": 6
     },
     {
       "id": "w4",
       "text": "TRỌNG SINH THÀNH TÊN PHẢN DIỆN THIÊN TÀI SỞ HỮU TỬ TIÊU MA PHÁP",
-      "rank": 2
+      "rank": 1
     },
     {
       "id": "w5",
       "text": "Trùng Sinh, Tôi Nhường Con Gái Bất Hiếu Cho Bạn Thân Thánh Mẫu",
-      "rank": 4
+      "rank": 5
     },
     {
       "id": "w6",
       "text": "Cả Lớp Tôi Đều Trọng Sinh  [Truyện Audio]",
-      "rank": 1
+      "rank": 2
     },
     {
       "id": "w7",
       "text": "Trùng Sinh Tôi Chỉ Làm Cá Mặn Cũng Khiến Trà Xanh Ná Thở",
-      "rank": 6
+      "rank": 4
     },
     {
       "id": "w8",
       "text": "Trùng Sinh, Tôi Không Cản Cả Nhà Chị Dâu Nhặt Đồ Ôi Thiu Về Ăn",
-      "rank": 9
+      "rank": 10
     },
     {
       "id": "w9",
       "text": "Trùng Sinh, Tôi Nhường Con Trai Bất Hiếu Cho Chồng Cũ",
-      "rank": 3
+      "rank": 7
     },
     {
       "id": "w10",
       "text": "Trùng Sinh, Tôi Không Cho Tra Nam Biết Bạch Nguyệt Quang Là Cú Có Gai",
-      "rank": 5
+      "rank": 3
     }
   ],
   "ranked": [
     {
+      "id": "c5",
+      "text": "Trọng Sinh, Gánh Tội Thay Người Mình Thương Để Cô Ấy Lấy Cậu Ấm"
+    },
+    {
+      "id": "c4",
+      "text": "Trọng Sinh, Đi Tù Thay Người Thương, Cô Ấy Cưới Cậu Ấm Hào Môn"
+    },
+    {
+      "id": "c3",
+      "text": "Trọng Sinh, Tôi Không Ngồi Tù Thay Người Thương Cưới Cậu Ấm Nữa"
+    },
+    {
+      "id": "c2",
+      "text": "Trùng Sinh, Tôi Đi Tù Thay Người Thương Rồi Cô Ta Cưới Cậu Ấm"
+    },
+    {
       "id": "c1",
-      "text": "Đi Tù Thay Người Thương, Nàng Lấy Cậu Ấm, Kiếp Này Sống Vì Mình"
+      "text": "Trọng Sinh, Tôi Ngồi Tù Thay Người Thương, Cô Ấy Cưới Cậu Ấm"
     }
   ],
-  "text": "Đi Tù Thay Người Thương, Nàng Lấy Cậu Ấm, Kiếp Này Sống Vì Mình",
-  "chosen": "Đi Tù Thay Người Thương, Nàng Lấy Cậu Ấm, Kiếp Này Sống Vì Mình",
-  "chosen_id": "c1",
+  "text": "Trọng Sinh, Gánh Tội Thay Người Mình Thương Để Cô Ấy Lấy Cậu Ấm",
+  "chosen": "Trọng Sinh, Gánh Tội Thay Người Mình Thương Để Cô Ấy Lấy Cậu Ấm",
+  "chosen_id": "c5",
   "pattern": [
-    "kể_thẳng"
+    "ngôi_thứ_nhất",
+    "thể_loại_mở_đầu"
   ],
-  "ab": null,
-  "title": "Đi Tù Thay Người Thương, Nàng Lấy Cậu Ấm, Kiếp Này Sống Vì Mình | Ti Ti Audio Số 0 · Tập 2",
-  "thumb_alts": [],
-  "warnings": [],
-  "seconds": 88.8,
+  "ab": "Trọng Sinh, Đi Tù Thay Người Thương, Cô Ấy Cưới Cậu Ấm Hào Môn",
+  "title": "Trọng Sinh, Gánh Tội Thay Người Mình Thương Để Cô Ấy Lấy Cậu Ấm | Ti Ti Audio Số 0 · Tập 2",
+  "thumb_alts": [
+    "Trọng Sinh, Đi Tù Thay Người Thương, Cô Ấy Cưới Cậu Ấm Hào Môn",
+    "Trùng Sinh, Tôi Đi Tù Thay Người Thương Rồi Cô Ta Cưới Cậu Ấm",
+    "Trọng Sinh, Tôi Ngồi Tù Thay Người Thương, Cô Ấy Cưới Cậu Ấm"
+  ],
+  "warnings": [
+    "không ứng viên nào qua đọc lạnh — xếp hạng trên các ứng viên qua lọc"
+  ],
+  "seconds": 64.7,
   "calls": [],
   "shared_from": "005-tap1-luatmoi"
 }

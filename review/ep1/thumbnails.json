@@ -3,9 +3,9 @@
     "file": "thumbnail.png",
     "variant": "A",
     "kind": "linh vật",
-    "hook": "ĐI TÙ THAY NGƯỜI THƯƠNG, NÀNG LẤY CẬU ẤM, KIẾP NÀY SỐNG VÌ MÌNH",
-    "model": "mascot:dac_thang",
-    "mascot_reason": "Câu móc có sự đảo chiều từ chịu thiệt thòi sang tự quyết định cuộc đời mình, nên người xem cảm thấy hả hê và đắc thắng.",
+    "hook": "TRỌNG SINH, TÔI NGỒI TÙ THAY NGƯỜI THƯƠNG, CÔ ẤY CƯỚI CẬU ẤM",
+    "model": "mascot:soc",
+    "mascot_reason": "Cảm xúc chính là sốc và bất ngờ khi nam chính ngồi tù thay người mình thương còn cô ấy lại cưới cậu ấm.",
     "layout": {
       "text_box": [
         44,
@@ -15,42 +15,41 @@
       ],
       "rows": [
         [
-          89,
+          167,
           159,
-          587,
-          261
+          509,
+          257
         ],
         [
-          131,
-          262,
-          545,
-          364
+          177,
+          258,
+          499,
+          356
         ],
         [
-          88,
-          365,
-          588,
-          467
+          48,
+          357,
+          628,
+          455
         ],
         [
-          84,
-          468,
-          592,
-          570
+          76,
+          456,
+          600,
+          554
         ]
       ],
       "image_x": 677,
-      "size": 76,
+      "size": 74,
       "lines": [
-        "ĐI TÙ THAY NGƯỜI",
-        "THƯƠNG, NÀNG",
-        "LẤY CẬU ẤM, KIẾP",
-        "NÀY SỐNG VÌ MÌNH"
+        "TRỌNG SINH,",
+        "TÔI NGỒI TÙ",
+        "THAY NGƯỜI THƯƠNG,",
+        "CÔ ẤY CƯỚI CẬU ẤM"
       ],
-      "imbalance": 0.185,
+      "imbalance": 0.445,
       "highlights": [
-        "ĐI TÙ",
-        "SỐNG VÌ MÌNH"
+        "TRỌNG SINH,"
       ],
       "accent": "red",
       "badge": "FULL",
@@ -62,16 +61,17 @@
     "check": {
       "warnings": [],
       "errors": [
-        "doc_168x94: chỉ đọc đúng 86% câu móc"
+        "doc_168x94: chỉ đọc đúng 92% câu móc",
+        "chi_doc_chu_do: Chỉ đọc «TRỌNG SINH,» thì người xem chỉ biết đây là truyện trọng sinh, mất hết ý chính về việc ngồi tù thay người thương và cô ấy cưới cậu ấm, nên vô nghĩa về cốt truyện và không truyền tải được nội dung câu móc."
       ],
       "read": {
         "320x180": {
-          "text": "ĐI TÙ THAY NGƯỜI THƯƠNG, NÀNG LẤY CẬU ẤM, KIẾP NÀY SỐNG VÌ MÌNH",
+          "text": "TRỌNG SINH,\nTÔI NGỒI TÙ\nTHAY NGƯỜI THƯƠNG,\nCÔ ẤY CƯỚI CẬU ẤM",
           "ratio": 1.0
         },
         "168x94": {
-          "text": "DI TỪ THAY NGƯỜI THƯƠNG, NÀNG LẤY CẬU ẤM, KIẾP NÀY SỐNG VÌ MÌNH",
-          "ratio": 0.857
+          "text": "TRỌNG SINH,\nTÔI NGỒI TÙ\nTHAY NGƯỜI THƯƠNG,\nCÔ ẤY CƯỜI CẬU ẤM",
+          "ratio": 0.923
         }
       },
       "tests": {
@@ -89,37 +89,104 @@
         "to_mau_cum_tron_nghia": {
           "ok": true,
           "highlights": [
-            "ĐI TÙ",
-            "SỐNG VÌ MÌNH"
+            "TRỌNG SINH,"
           ]
         },
         "khong_dong_mot_chu": {
           "ok": true,
           "lines": [
-            "ĐI TÙ THAY NGƯỜI",
-            "THƯƠNG, NÀNG",
-            "LẤY CẬU ẤM, KIẾP",
-            "NÀY SỐNG VÌ MÌNH"
+            "TRỌNG SINH,",
+            "TÔI NGỒI TÙ",
+            "THAY NGƯỜI THƯƠNG,",
+            "CÔ ẤY CƯỚI CẬU ẤM"
           ]
         },
         "doc_320x180": {
           "ok": true,
           "ratio": 1.0,
-          "text": "ĐI TÙ THAY NGƯỜI THƯƠNG, NÀNG LẤY CẬU ẤM, KIẾP NÀY SỐNG VÌ MÌNH"
+          "text": "TRỌNG SINH,\nTÔI NGỒI TÙ\nTHAY NGƯỜI THƯƠNG,\nCÔ ẤY CƯỚI CẬU ẤM"
         },
         "doc_168x94": {
           "ok": false,
-          "msg": "chỉ đọc đúng 86% câu móc",
-          "ratio": 0.857,
-          "text": "DI TỪ THAY NGƯỜI THƯƠNG, NÀNG LẤY CẬU ẤM, KIẾP NÀY SỐNG VÌ MÌNH"
+          "msg": "chỉ đọc đúng 92% câu móc",
+          "ratio": 0.923,
+          "text": "TRỌNG SINH,\nTÔI NGỒI TÙ\nTHAY NGƯỜI THƯƠNG,\nCÔ ẤY CƯỜI CẬU ẤM"
         },
         "chi_doc_chu_do": {
-          "ok": true,
-          "why": "«ĐI TÙ SỐNG VÌ MÌNH» giữ đúng một phần nghĩa gốc (nàng đi tù rồi sống cho bản thân) nhưng bỏ mất ý 'thay người thương', nên hơi thiếu chứ không ngược nghĩa hay gây hiểu sai nghiêm trọng."
+          "ok": false,
+          "msg": "Chỉ đọc «TRỌNG SINH,» thì người xem chỉ biết đây là truyện trọng sinh, mất hết ý chính về việc ngồi tù thay người thương và cô ấy cưới cậu ấm, nên vô nghĩa về cốt truyện và không truyền tải được nội dung câu móc.",
+          "why": "Chỉ đọc «TRỌNG SINH,» thì người xem chỉ biết đây là truyện trọng sinh, mất hết ý chính về việc ngồi tù thay người thương và cô ấy cưới cậu ấm, nên vô nghĩa về cốt truyện và không truyền tải được nội dung câu móc."
         }
       },
       "pass": false,
-      "tried": []
+      "first_try": {
+        "tests": {
+          "font_glyph": {
+            "ok": true
+          },
+          "chu_khong_de_hinh": {
+            "ok": true
+          },
+          "full_va_nhan": {
+            "ok": true,
+            "badge": "FULL",
+            "pill": "Ti Ti Audio · Số 0"
+          },
+          "to_mau_cum_tron_nghia": {
+            "ok": true,
+            "highlights": [
+              "TRỌNG SINH,",
+              "NGỒI TÙ"
+            ]
+          },
+          "khong_dong_mot_chu": {
+            "ok": true,
+            "lines": [
+              "TRỌNG SINH,",
+              "TÔI NGỒI TÙ",
+              "THAY NGƯỜI THƯƠNG,",
+              "CÔ ẤY CƯỚI CẬU ẤM"
+            ]
+          },
+          "doc_320x180": {
+            "ok": true,
+            "ratio": 1.0,
+            "text": "TRỌNG SINH,\nTÔI NGỒI TÙ\nTHAY NGƯỜI THƯƠNG,\nCÔ ẤY CƯỚI CẬU ẤM"
+          },
+          "doc_168x94": {
+            "ok": false,
+            "msg": "chỉ đọc đúng 77% câu móc",
+            "ratio": 0.769,
+            "text": "TRỌNG SINH,\nTÔI NGỒI TÙ\nTHAY NGƯỜI THƯƠNG,\nCỠ ÁY CƯỜI CẬU ẤM"
+          },
+          "chi_doc_chu_do": {
+            "ok": false,
+            "msg": "Chỉ đọc chữ đỏ «TRỌNG SINH, NGỒI TÙ» thì người xem hiểu nhân vật tự ngồi tù, mất hết ý hy sinh thay người thương và việc cô ấy cưới cậu ấm, nên dễ hiểu sai thành truyện về tội phạm trọng sinh.",
+            "why": "Chỉ đọc chữ đỏ «TRỌNG SINH, NGỒI TÙ» thì người xem hiểu nhân vật tự ngồi tù, mất hết ý hy sinh thay người thương và việc cô ấy cưới cậu ấm, nên dễ hiểu sai thành truyện về tội phạm trọng sinh."
+          }
+        },
+        "errors": [
+          "doc_168x94: chỉ đọc đúng 77% câu móc",
+          "chi_doc_chu_do: Chỉ đọc chữ đỏ «TRỌNG SINH, NGỒI TÙ» thì người xem hiểu nhân vật tự ngồi tù, mất hết ý hy sinh thay người thương và việc cô ấy cưới cậu ấm, nên dễ hiểu sai thành truyện về tội phạm trọng sinh."
+        ]
+      },
+      "fixed": [
+        "chỉ tô đỏ TRỌNG SINH,"
+      ],
+      "tried": [
+        {
+          "text": "TRỌNG SINH, GÁNH TỘI THAY NGƯỜI MÌNH THƯƠNG ĐỂ CÔ ẤY LẤY CẬU ẤM",
+          "why": "đọc 168x94 chưa đúng toàn bộ"
+        },
+        {
+          "text": "TRỌNG SINH, ĐI TÙ THAY NGƯỜI THƯƠNG, CÔ ẤY CƯỚI CẬU ẤM HÀO MÔN",
+          "why": "đọc 168x94 chưa đúng toàn bộ"
+        },
+        {
+          "text": "TRÙNG SINH, TÔI ĐI TÙ THAY NGƯỜI THƯƠNG RỒI CÔ TA CƯỚI CẬU ẤM",
+          "why": "đọc 168x94 chưa đúng toàn bộ"
+        }
+      ]
     }
   }
 ]

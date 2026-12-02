@@ -1,9 +1,9 @@
-# Đi Tù Thay Người Thương, Nàng Lấy Cậu Ấm, Kiếp Này Sống Vì Mình | Ti Ti Audio Số 0 · Tập 2
+# Trọng Sinh, Gánh Tội Thay Người Mình Thương Để Cô Ấy Lấy Cậu Ấm | Ti Ti Audio Số 0 · Tập 2
 
 Độ dài: 33:36 · Nhãn: Ti Ti Audio Số 0 · Tập 2 · **BÀI TẬP** (số giả Số 0, không đăng)
 
 ## Tiêu đề (câu móc — đóng băng ở upload/plan.json)
-Đi Tù Thay Người Thương, Nàng Lấy Cậu Ấm, Kiếp Này Sống Vì Mình | Ti Ti Audio Số 0 · Tập 2
+Trọng Sinh, Gánh Tội Thay Người Mình Thương Để Cô Ấy Lấy Cậu Ấm | Ti Ti Audio Số 0 · Tập 2
 
 ## SEO (titi iq: từ khóa, tag, mô tả, giờ đăng)
 
@@ -12,15 +12,17 @@
 - Bỏ (không hợp truyện): truyện mẹ chồng âm mưu tráo đổi con tôi (truyện không có «tráo»); truyện mẹ chồng đòi nộp lương (truyện không có cụm «me chong doi nop luong»); truyện audio mẹ chồng đòi giữ tiền của tôi (truyện không có cụm «me chong doi giu tien»); truyện mẹ chồng đòi giữ tiền của tôi (truyện không có cụm «me chong doi giu tien»); truyện audio thiên kim hào môn chỉ sợ đói (truyện không có «thiên kim hào đói»)
 - Nhu cầu từ khóa là ước lượng từ gợi ý tìm kiếm, không phải lượng tìm kiếm thật.
 - Giờ đăng đề xuất (giờ VN): 18:00–20:00, 11:00–13:00, 16:00–18:00 — từ giờ đăng video vượt trội đối thủ (dữ liệu 2026-11-29)
-- ⚠ title chưa khớp kịch bản: Kịch bản không có chuyện đi tù thay ai, cũng không có chuyện 'nàng lấy cậu ấm'. Chỉ có việc Tú bị đẩy gánh tội, bị đòi bồi thường sáu tỷ hai trăm triệu và không chịu nhận tội.
+- ⚠ title chưa khớp kịch bản: Kịch bản không có chuyện anh Tú gánh tội thay người mình thương, cũng không có 'cậu ấm' hay chuyện cô ấy lấy ai. Anh từ chối nhận tội, và chị Giang là sếp cũ, không phải người yêu.
+- ⚠ line1 chưa khớp kịch bản: Kịch bản không nói Tú bán vòng 'sau đêm tiệc kỷ niệm'; chỉ nói vòng đã bán và lỗ khá nhiều, không có mốc thời gian. Kịch bản cũng không nói rõ là anh 'tặng' chiếc vòng cho sếp, chỉ nói anh mua vòng để đổi lấy một câu trả lời mập mờ từ chị ấy.
+- ⚠ summary chưa khớp kịch bản: Kịch bản không nói Tú bán vòng 'sau đêm tiệc kỷ niệm', chỉ nói vòng đã bán và lỗ khá nhiều, không có mốc thời gian. Kịch bản cũng không nói rõ là anh 'tặng' vòng cho Giang, chỉ nói anh mua vòng để đổi lấy một câu trả lời mập mờ từ chị ấy.
 - ⚠ tóm tắt chưa có từ khóa phụ nào (trọng sinh báo thù, công sở vu oan, chứng cứ lật ngược, đòi lại quà) — sửa tay nếu tự nhiên được
 
 
 ## Mô tả
 ```
-Từng dốc tiền tiết kiệm mua chiếc vòng vàng chỉ để đổi một câu trả lời mập mờ, anh quản lý Võ Đức Tú giờ dùng từng dòng email và nhật ký hệ thống để lật lại âm mưu bắt mình gánh tội.
+Sau đêm tiệc kỷ niệm, quản lý Tú bán chiếc vòng vàng từng tặng nữ sếp, chịu lỗ không ít, rồi dùng từng dòng email và nhật ký hệ thống để lần ra âm mưu bắt anh gánh tội.
 
-Võ Đức Tú từng dốc tiền tiết kiệm mua chiếc vòng vàng tám trăm hai mươi triệu để đổi một câu trả lời mập mờ, rồi đành bán lỗ. Giờ đây, từng email, nhật ký hệ thống và chứng từ được anh lần lượt đặt lên bàn để lật lại âm mưu bắt anh gánh tội thay cho sếp cũ Vũ Phương Giang. Và anh chọn bước tiếp bằng chính tên mình.
+Sau đêm tiệc kỷ niệm công ty, Võ Đức Tú bán chiếc vòng vàng tám trăm hai mươi triệu từng tặng sếp cũ Vũ Phương Giang và chịu lỗ khá nhiều. Đến buổi giải trình, từng email, nhật ký hệ thống và chứng từ mới được anh lần lượt đưa ra để lật lại âm mưu bắt anh gánh tội thay. Và anh chọn bước tiếp bằng chính tên mình.
 
 ⏱ Chương:
 0:00 Cuộc gọi chưa đầy nửa tiếng sau
@@ -43,7 +45,7 @@ truyện audio trọng sinh báo thù công sở, truyen audio trong sinh bao th
 #TiTiAudio #TruyenAudio #TruyenBaoThu #TrongSinh #BaoThu
 
 ## Chữ thumbnail
-- ĐI TÙ THAY NGƯỜI THƯƠNG, NÀNG LẤY CẬU ẤM, KIẾP NÀY SỐNG VÌ MÌNH
+- TRỌNG SINH, GÁNH TỘI THAY NGƯỜI MÌNH THƯƠNG ĐỂ CÔ ẤY LẤY CẬU ẤM
 
 ## Mốc quảng cáo giữa video (dán vào YouTube Studio)
 - 7:06
