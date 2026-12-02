@@ -221,3 +221,29 @@ Thời gian thực tế trên đồng hồ: 08:49:31 → 09:24:20 (34:49). Sau �
 5. **Chưa ai nghe hết hai video.**
    - REVIEW.md của từng tập liệt kê các câu giọng nghi đọc sai: tập 1 có 4, tập 2 có 2.
    - Số SFX bị bỏ: tập 1 có 8, tập 2 có 3.
+
+## Bổ sung (02/12/2026, 09:46–10:17): nhiều tập chung tiêu đề, thêm nhãn tập
+
+- **Luật:** cùng một nguồn chia nhiều tập thì dùng chung câu móc của tập 1, tiêu đề thêm " · Tập k". Commit 872479f.
+- **Câu móc tập 1** được dịch lại cho vừa nhãn mới, và lần này qua cả phép kiểm "đọc là hiểu" lẫn "giữ ý gốc":
+  "Kiếp Trước Tù Thay, Ý Trung Nhân Gả Cậu Ấm; Trọng Sinh Sống Cho Mình".
+- **Tiêu đề:**
+  - Tập 1: "Kiếp Trước Tù Thay, Ý Trung Nhân Gả Cậu Ấm; Trọng Sinh Sống Cho Mình | Ti Ti Audio · Bài tập · Tập 1" (29:49).
+  - Tập 2: cùng câu móc, kết thúc bằng "· Tập 2" (33:36).
+  - QA của cả hai tập đạt.
+- **Thời gian làm lại:**
+
+| Bước | Thời gian | Ghi chú |
+|---|---|---|
+| Dịch lại tập 1 | 2:10 | ghi số tập |
+| Dịch lại tập 2 | 0:11 | cache |
+| Câu móc tập 1 | 2:12 | |
+| Câu móc tập 2 | 0:00 | dùng chung, không gọi model |
+| SEO hai tập | 1:02 | |
+| Ra lại video tập 1 | 12:04 | giọng 1:33 vì chỉ đọc câu đổi; hình 6:07 |
+| Ra lại video tập 2 | 12:45 | giọng 0:40; hình 6:55 |
+| **Tổng** | **30:24** | |
+
+- **Còn lại:**
+  - SEO tập 2 báo tiêu đề không khớp kịch bản tập 2. Đây là hệ quả tất yếu của tiêu đề chung, vì chuyện kiếp trước chỉ có ở tập 1. Hiện chỉ ghi cảnh báo.
+  - Thumbnail chưa có nhãn tập (nhãn viên thuốc vẫn là "Ti Ti Audio · Bài tập"). Phép thử đọc ở cỡ 168×94 chỉ đúng 73% (tập 1) và 53% (tập 2).

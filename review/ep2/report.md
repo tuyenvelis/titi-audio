@@ -14,26 +14,33 @@ Chi tiết kỹ thuật (30 dòng: câu gỡ băng chưa chắc, người nói p
 
 ## Lượt gọi model và thời gian
 
-- Tổng: **25 lượt**, 894 giây gọi model
+- Tổng: **32 lượt**, 1050 giây gọi model
 
 - check: 5 lượt, 136 s
 - fix: 7 lượt, 103 s
+- hook.check: 1 lượt, 24 s
+- hook.fix: 1 lượt, 38 s
+- hook.recheck: 1 lượt, 22 s
+- hook.translate: 1 lượt, 34 s
 - open: 2 lượt, 46 s
 - review: 2 lượt, 124 s
 - review.fix: 2 lượt, 51 s
 - seo: 2 lượt, 24 s
+- seo.check: 1 lượt, 16 s
+- seo.fix: 1 lượt, 9 s
+- seo.recheck: 1 lượt, 14 s
 - write: 5 lượt, 412 s
 
 Thời gian đồng hồ từng bước (lần chạy gần nhất):
 
-- seo_draft: 14 s
+- seo_draft: 10 s
 - 1 làm sạch + chia cảnh: 0 s
 - 2 bảng Việt hóa: 0 s
-- 3–5 dịch + kiểm + sửa theo lượt: 16 s
-- 6 đọc toàn truyện + sửa: 76 s
-- 7 mở đầu + câu treo + Shorts: 22 s
-- cổng (kiểm code cuối): 1 s
-- seo_draft: 10 s
+- 3–5 dịch + kiểm + sửa theo lượt: 5 s
+- 6 đọc toàn truyện + sửa: 3 s
+- 7 mở đầu + câu treo + Shorts: 0 s
+- cổng (kiểm code cuối): 2 s
+- seo_draft: 0 s
 
 ## Lượt dịch
 

@@ -6,56 +6,57 @@
 
 Chi tiết kỹ thuật (30 dòng: câu gỡ băng chưa chắc, người nói phụ, thuật ngữ, cơ chế chưa tra đủ…): adapt/review_tech.md
 
-- Cổng: **G2 · ĐẠT** · mã băm script fc400697aa52
+- Cổng: **G2 · ĐẠT** · mã băm script f25c995c9edb
 - Phạm vi: câu nguồn 1–493 (một phần)
-- Nguồn 7511 ký tự Hán → 7583 âm tiết (tỉ lệ 1.01, ~33 phút ở 230 âm tiết/phút)
-- Mở đầu 0 câu · 3 điểm quảng cáo · câu treo 3 · Shorts [[258, 271], [366, 379]]
+- Nguồn 7511 ký tự Hán → 7570 âm tiết (tỉ lệ 1.01, ~33 phút ở 230 âm tiết/phút)
+- Mở đầu 0 câu · 3 điểm quảng cáo · câu treo 3 · Shorts [[259, 274], [364, 378]]
 - Gói thể loại: Trọng sinh
 
 ## Lượt gọi model và thời gian
 
-- Tổng: **32 lượt**, 997 giây gọi model
+- Tổng: **41 lượt**, 1155 giây gọi model
 
 - check: 6 lượt, 179 s
-- fix: 6 lượt, 80 s
+- fix: 8 lượt, 103 s
 - hook.check: 1 lượt, 21 s
 - hook.fix: 1 lượt, 51 s
 - hook.recheck: 1 lượt, 22 s
 - hook.translate: 1 lượt, 20 s
-- open: 2 lượt, 40 s
-- review: 2 lượt, 116 s
-- review.fix: 2 lượt, 46 s
-- seo: 2 lượt, 18 s
-- seo.check: 1 lượt, 12 s
-- seo.fix: 1 lượt, 8 s
-- seo.recheck: 1 lượt, 13 s
+- open: 3 lượt, 62 s
+- review: 3 lượt, 179 s
+- review.fix: 3 lượt, 61 s
+- seo: 3 lượt, 27 s
+- seo.check: 2 lượt, 24 s
+- seo.fix: 2 lượt, 14 s
+- seo.recheck: 2 lượt, 22 s
 - write: 5 lượt, 370 s
 
 Thời gian đồng hồ từng bước (lần chạy gần nhất):
 
+- seo_draft: 9 s
 - 1 làm sạch + chia cảnh: 0 s
 - 2 bảng Việt hóa: 0 s
-- 3–5 dịch + kiểm + sửa theo lượt: 68 s
-- 6 đọc toàn truyện + sửa: 80 s
-- 7 mở đầu + câu treo + Shorts: 19 s
-- cổng (kiểm code cuối): 1 s
+- 3–5 dịch + kiểm + sửa theo lượt: 16 s
+- 6 đọc toàn truyện + sửa: 81 s
+- 7 mở đầu + câu treo + Shorts: 21 s
+- cổng (kiểm code cuối): 2 s
 - seo_draft: 9 s
 
 ## Lượt dịch
 
 | lượt | câu nguồn | cảnh | Hán | âm tiết | phủ | lỗi code trước → sau | lỗi model | sửa câu |
 |---|---|---|---|---|---|---|---|---|
-| 1 | 1–132 | 1,2 | 1658 | 1724 | 100% | 2 → 0 | 0 | 2 |
+| 1 | 1–132 | 1,2 | 1658 | 1716 | 100% | 1 → 0 | 0 | 1 |
 | 2 | 133–253 | 3,4 | 1773 | 1692 | 100% | 1 → 0 | 2 | 3 |
-| 3 | 254–344 | 5,6 | 1508 | 1514 | 100% | 3 → 0 | 3 | 6 |
+| 3 | 254–344 | 5,6 | 1508 | 1507 | 100% | 2 → 0 | 3 | 5 |
 | 4 | 345–427 | 7 | 1439 | 1396 | 100% | 0 → 0 | 1 | 1 |
 | 5 | 428–493 | 8 | 1133 | 1190 | 100% | 2 → 0 | 1 | 3 |
 
-Đọc toàn truyện: 8 lỗi, đã sửa 8
+Đọc toàn truyện: 7 lỗi, đã sửa 7
 
 ## Lỗi còn lại theo mức
 
-- **S4**: lint:câu_dài 24, lint:dẫn_dài 1, lint:kết 1, lint:năng_lượng 1, lint:sfx_dày 10, lint:short 2, lint:sáo_ngữ 4, lint:tỉ_lệ_thoại 1
+- **S4**: lint:câu_dài 24, lint:dẫn_dài 1, lint:kết 1, lint:năng_lượng 1, lint:sfx_dày 10, lint:short 3, lint:sáo_ngữ 4, lint:tỉ_lệ_thoại 1
 
 ### Chặn + S1 (vị trí)
 

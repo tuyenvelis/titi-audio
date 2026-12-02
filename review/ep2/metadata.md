@@ -1,9 +1,9 @@
-# Đời Trước Ở Tù Thay Người Thương, Cô Lại Gả Cậu Ấm, Trọng Sinh Sống Vì Mình | Ti Ti Audio · Bài tập
+# Kiếp Trước Tù Thay, Ý Trung Nhân Gả Cậu Ấm; Trọng Sinh Sống Cho Mình | Ti Ti Audio · Bài tập · Tập 2
 
-Độ dài: 33:36 · Nhãn: Ti Ti Audio · Bài tập
+Độ dài: 33:36 · Nhãn: Ti Ti Audio · Bài tập · Tập 2
 
 ## Tiêu đề (câu móc — đóng băng ở upload/plan.json)
-Đời Trước Ở Tù Thay Người Thương, Cô Lại Gả Cậu Ấm, Trọng Sinh Sống Vì Mình | Ti Ti Audio · Bài tập
+Kiếp Trước Tù Thay, Ý Trung Nhân Gả Cậu Ấm; Trọng Sinh Sống Cho Mình | Ti Ti Audio · Bài tập · Tập 2
 
 ## SEO (titi iq: từ khóa, tag, mô tả, giờ đăng)
 
@@ -12,17 +12,15 @@
 - Bỏ (không hợp truyện): truyện mẹ chồng âm mưu tráo đổi con tôi (truyện không có «tráo»); truyện mẹ chồng đòi nộp lương (truyện không có cụm «me chong doi nop luong»); truyện audio mẹ chồng đòi giữ tiền của tôi (truyện không có cụm «me chong doi giu tien»); truyện mẹ chồng đòi giữ tiền của tôi (truyện không có cụm «me chong doi giu tien»); truyện audio thiên kim hào môn chỉ sợ đói (truyện không có «thiên kim hào đói»)
 - Nhu cầu từ khóa là ước lượng từ gợi ý tìm kiếm, không phải lượng tìm kiếm thật.
 - Giờ đăng đề xuất (giờ VN): 18:00–20:00, 11:00–13:00, 16:00–18:00 — từ giờ đăng video vượt trội đối thủ (dữ liệu 2026-11-29)
-- ⚠ title chưa khớp kịch bản: Kịch bản có nhân vật chính là nam (Võ Đức Tú), kiếp trước ký nhận tội chứ không ở tù, cũng không có chuyện 'cô gả cậu ấm'; 'người thương' và 'gả' đều sai giới tính và sai chuyện.
-- ⚠ line1 chưa khớp kịch bản: Câu nói chiếc vòng vàng tám trăm hai mươi triệu cùng email, nhật ký hệ thống giúp lật lại tất cả. Kịch bản chỉ dùng email, nhật ký hệ thống, biên lai, hóa đơn làm bằng chứng. Chiếc vòng chỉ là chuyện Tú tiêu tiền tiết kiệm mua rồi bán lỗ, không giúp lật lại gì.
-- ⚠ summary chưa khớp kịch bản: Nói bán vòng 'lỗ rất nhiều', còn kịch bản chỉ nói 'lỗ khá nhiều'. Ngoài ra kịch bản cũng không nói rõ Tú đã 'tặng' chiếc vòng cho chị Giang, chỉ nói mua để đổi lấy một câu trả lời mập mờ từ chị ấy.
+- ⚠ title chưa khớp kịch bản: Kịch bản không có chuyện kiếp trước đi tù thay, cũng không có chuyện ý trung nhân gả cho cậu ấm. Kịch bản chỉ nói kiếp trước nhân vật ký giấy nhận trách nhiệm, gánh tội và không rửa sạch được tên.
 - ⚠ tóm tắt chưa có từ khóa phụ nào (trọng sinh báo thù, công sở vu oan, chứng cứ lật ngược, đòi lại quà) — sửa tay nếu tự nhiên được
 
 
 ## Mô tả
 ```
-Một đêm tiệc kỷ niệm, chiếc vòng vàng tám trăm hai mươi triệu và những dòng email, nhật ký hệ thống sẽ giúp người quản lý bị đẩy ra gánh tội lật lại tất cả.
+Từng tiêu hết tiền tiết kiệm mua vòng vàng chỉ để đổi lấy một câu trả lời mập mờ, quản lý Tú giờ dùng từng dòng email và nhật ký hệ thống để lật lại âm mưu bắt anh gánh tội.
 
-Võ Đức Tú từng tiêu sạch tiền tiết kiệm mua chiếc vòng vàng tám trăm hai mươi triệu tặng sếp cũ Vũ Phương Giang, rồi bán đi với giá lỗ rất nhiều. Khi bị đẩy ra gánh tội thay, anh đặt từng email, nhật ký hệ thống và chứng từ lên bàn để lật lại toàn bộ âm mưu. Và anh chọn bước tiếp bằng chính tên mình.
+Võ Đức Tú từng tiêu hết tiền tiết kiệm mua chiếc vòng vàng tám trăm hai mươi triệu để đổi lấy một câu trả lời mập mờ từ sếp cũ Vũ Phương Giang, rồi cuối cùng phải bán lỗ. Khi bị đẩy vào bản giải trình trách nhiệm, từng email, nhật ký hệ thống và chứng từ được anh lần lượt đặt lên bàn để lật lại âm mưu bắt anh gánh tội thay. Liệu những thứ ấy có đủ sức xoay chuyển tình thế?
 
 ⏱ Chương:
 0:00 Cuộc gọi chưa đầy nửa tiếng sau
@@ -45,7 +43,7 @@ truyện audio trọng sinh báo thù công sở, truyen audio trong sinh bao th
 #TiTiAudio #TruyenAudio #TruyenBaoThu #TrongSinh #BaoThu
 
 ## Chữ thumbnail
-- ĐỜI TRƯỚC Ở TÙ THAY NGƯỜI THƯƠNG, CÔ LẠI GẢ CẬU ẤM, TRỌNG SINH SỐNG VÌ MÌNH
+- KIẾP TRƯỚC TÙ THAY, Ý TRUNG NHÂN GẢ CẬU ẤM; TRỌNG SINH SỐNG CHO MÌNH
 
 ## Mốc quảng cáo giữa video (dán vào YouTube Studio)
 - 7:06
