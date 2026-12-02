@@ -140,6 +140,14 @@ class Ideas(unittest.TestCase):
         self.assertEqual(hooks.kw_position_problems("Trọng Sinh, Tôi Không Đi Tù Thay Người Thương Nữa", ["trọng sinh"], "đầu"), [])
         self.assertTrue(hooks.kw_position_problems("Tôi Không Đi Tù Thay Người Thương Nữa, Trọng Sinh Rồi", ["trọng sinh"], "đầu"))
         self.assertTrue(hooks.kw_position_problems("Tôi Không Đi Tù Thay Người Thương Nữa", ["trọng sinh"], "đầu"))
+        # p001 12/2026: vị trí đo theo đúng từ thể loại của nguồn (genre_word), không theo từ khóa gói xuất hiện sớm nhất
+        t = "Nữ Cường: Cho Con Cá Không Bằng Cho Cần Câu, Tôi Cứu Con Gái Chủ Tịch Tập Đoàn"
+        self.assertTrue(hooks.kw_position_problems(t, ["chủ tịch", "hào môn"], "đầu"))
+        self.assertEqual(hooks.kw_position_problems(t, ["chủ tịch", "hào môn"], "đầu", "nữ cường"), [])
+        # "Thần Y" là từ ghép, không phải cách gọi cổ "y"
+        T = __import__("titi.iq.title_kb", fromlist=["tcfg"]).tcfg()["address"]
+        self.assertEqual(hooks.address_problems("Nữ Cường Thần Y Cứu Con Gái Chủ Tịch", T["archaic"], "Việt Nam hiện đại", T["not_address"]), [])
+        self.assertTrue(hooks.address_problems("Y Bỏ Tôi Lấy Cậu Ấm", T["archaic"], "Việt Nam hiện đại", T["not_address"]))
 
 
 class Knowledge(unittest.TestCase):

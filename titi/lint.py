@@ -172,10 +172,11 @@ def lint(script: Script, cfg: Config, bible: dict | None = None, times: list[flo
             run0 = None
 
     # ---- câu ----
+    closing = nfc(str(cfg.channel.get("closing") or "")).strip()     # câu kết cố định (channel.yaml) — chữ của kênh, không kiểm độ dài
     for i, e in sp:
         n = syllables(e.text)
         lim = R["max_syllables_narration"] if e.speaker == "DẪN" else R["max_syllables_dialogue"]
-        if n > lim:
+        if n > lim and not (closing and nfc(e.text).strip() == closing):
             rep.add("warn", "câu_dài", f"{n} âm tiết (> {lim}): {e.text[:60]}…", e, times[i])
         if DIGIT.search(e.text):
             rep.add("warn", "chữ_số", f"Có chữ số, nên viết bằng chữ: {e.text[:60]}", e, times[i])
@@ -213,7 +214,7 @@ def lint(script: Script, cfg: Config, bible: dict | None = None, times: list[flo
     # ---- đoạn kết ----
     label = cfg.channel["label"]
     tail = " ".join(e.text for _, e in sp[-6:]).lower()
-    if label.lower() not in tail or "truyện số" not in tail:
+    if label.lower() not in tail or not ("truyện số" in tail or "bài tập luyện chuyển thể" in tail):   # bài tập: titi/adapt/review.finalize
         rep.add("warn", "kết", f"Thiếu câu nhãn 'Đây là {label}, truyện số …' ở cuối")
     elif index is not None and str(index) not in tail and syllables(str(index)) and _num_words(index) not in tail:
         rep.add("warn", "kết", f"Câu nhãn cuối không nói đúng số {index}")
@@ -461,6 +462,23 @@ def name_index(bible: dict) -> list[tuple[str, str]]:
     return sorted(out, key=lambda x: -len(x[0]))
 
 
+def role_index(bible: dict) -> list[tuple[str, str]]:
+    """[(cách gọi vai, key)] — bible.characters[].role_short ≥ 2 chữ, chỉ một người mang ("bà chủ tịch" → Thảo). Lời dẫn gọi bằng
+    vai cũng là nhắc tới người đó (đại từ "… ấy" ở câu sau chỉ người này)."""
+    by: dict[str, set] = {}
+    for c in bible.get("characters", []):
+        if isinstance(c, dict) and c.get("key") and not c.get("variant_of"):
+            r = nfc(str(c.get("role_short") or "")).strip().lower()
+            if len(r.split()) >= 2:
+                by.setdefault(r, set()).add(c["key"])
+    return sorted(((r, next(iter(ks))) for r, ks in by.items() if len(ks) == 1), key=lambda x: -len(x[0]))
+
+
+def role_mentions(text: str, roles: list[tuple[str, str]]) -> list[str]:
+    low = nfc(text).lower()
+    return [k for r, k in roles if re.search(rf"(?<!\w){re.escape(r)}(?!\w)", low)]
+
+
 def mentions(text: str, idx: list[tuple[str, str]], compounds: set[str] | None = None) -> list[tuple[int, str, str]]:
     """Tên nhân vật trong câu → [(vị trí, tên, key)] (phân biệt hoa thường, theo ranh giới từ, bỏ từ ghép như "Bảo vệ")."""
     t = nfc(text)
@@ -548,17 +566,19 @@ def address_check(rep: Report, script: Script, bible: dict, cfg: Config) -> None
             beat_speakers.setdefault(cur, set()).add(fam.key(e.key))
     recent: list[list[str]] = []
     last_beat = object()
+    roles = role_index(bible)
+    role_title = {k: r.split()[0] for r, k in roles}    # "bà chủ tịch" → lời dẫn được gọi "bà ấy" (cách gọi vai trong bảng)
     for e in script.events:
         if not e.is_speech:
             continue
         b = beat[e.lineno]
         if b != last_beat:
             recent, last_beat = [], b
-        names_here = [k for _, _, k in mentions(e.text, idx, comp)]
+        names_here = [k for _, _, k in mentions(e.text, idx, comp)] + role_mentions(e.text, roles)
         if e.speaker == "DẪN":
             if fam.pov:
                 window = [k for ks in recent[-RECENT_LINES:] for k in ks] + names_here
-                _narr_check(rep, e, fam, shown, after_no, window)
+                _narr_check(rep, e, fam, shown, after_no, window, role_title)
         else:
             x = fam.key(e.key)
             y = fam.key(e.listener) if e.listener else None
@@ -598,7 +618,7 @@ def address_check(rep: Report, script: Script, bible: dict, cfg: Config) -> None
         recent.append(names_here + ([fam.key(e.key)] if e.speaker != "DẪN" and e.key else []))
 
 
-def _narr_check(rep: Report, e: Event, fam, shown: dict, after_no: set, window: list) -> None:
+def _narr_check(rep: Report, e: Event, fam, shown: dict, after_no: set, window: list, role_title: dict | None = None) -> None:
     pov = fam.pov
     others = [k for k in dict.fromkeys(reversed(window)) if k != pov and k in fam.persons]
 
@@ -627,7 +647,7 @@ def _narr_check(rep: Report, e: Event, fam, shown: dict, after_no: set, window: 
             if not y or fam.relation(pov, y):
                 continue
             a = fam.address(pov, y)
-            if a and a["narr"] and lw not in a["narr"]:
+            if a and a["narr"] and lw not in a["narr"] and lw != (role_title or {}).get(y):
                 good = [x for x in a["narr"] if x not in ("hắn", "gã", "nó")] or a["narr"]
                 rep.add("error", "xưng_hô", f"lời dẫn ngôi thứ nhất gọi {y} là \"{w} {n}\" — theo bảng: tên \"{shown.get(y, y)}\" "
                         f"hoặc \"{good[0]} ấy\"", e)

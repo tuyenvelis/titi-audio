@@ -151,6 +151,28 @@ class Sound(unittest.TestCase):
         e = errs(t, b, "thẻ_cảm_xúc")
         self.assertEqual([i.lineno for i in e], [252])
 
+    def test_closing_and_practice_label_not_flagged(self):
+        """Câu kết cố định (channel.yaml → closing, 48 âm tiết) không bị tính câu dài; nhãn bài tập ('bài tập luyện chuyển thể')
+        đứng trước câu kết vẫn được nhận là câu nhãn cuối (lỗi lint lần chạy p001 12/2026)."""
+        b = new_bible()
+        t = SCRIPT.rstrip("\n") + f"\n[DẪN] Đây là {CFG.channel['label']}, bài tập luyện chuyển thể.\n[DẪN] {CFG.channel['closing']}\n"
+        rep = lint(parse(t), CFG, b, index=1)
+        self.assertFalse([i for i in rep.issues if i.rule == "câu_dài" and CFG.channel["closing"][:30] in i.message])
+        self.assertFalse([i for i in rep.issues if i.rule == "kết" and "Thiếu" in i.message])
+
+    def test_role_mention_resolves_pronoun_and_role_title_allowed(self):
+        """Lời dẫn gọi bằng vai trong bảng ("cô giám đốc") là nhắc tới người đó → "bà ấy" ở câu sau được kiểm ngay cùng lượt (lỗi
+        p001: sửa câu trước mới lộ lỗi câu sau). Chữ xưng của chính cách gọi vai ("bà giám đốc" → "bà ấy") là cách gọi đã duyệt."""
+        def run(rs):
+            bb = new_bible()
+            for c in bb["characters"]:
+                if c["key"] == "Hạnh":
+                    c["role_short"] = rs
+            t = f"[BEAT:1]\n[SCENE:office]\n[DẪN] Sáng ấy {rs} gọi tôi lên phòng.\n[DẪN] Tôi biết bà ấy đang giận lắm.\n"
+            return [i.lineno for i in lint(parse(t), CFG, bb, index=1).errors if i.rule == "xưng_hô"]
+        self.assertEqual(run("cô giám đốc"), [4])          # vai "cô" → "bà ấy" lệch bảng, bắt được nhờ nhận vai là Hạnh
+        self.assertEqual(run("bà giám đốc"), [])           # vai trong bảng là "bà giám đốc" → "bà ấy" hợp lệ
+
     def test_ghi_chu_not_kin_term(self):
         b = new_bible()
         t = SCRIPT.replace("[DẪN] Anh xoay màn hình về phía tôi.", "[DẪN] Tài khoản ấy để lại ghi chú: tôi chịu trách nhiệm.")

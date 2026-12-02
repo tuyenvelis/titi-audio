@@ -25,8 +25,8 @@ VIỆC:
      Một tiêu đề CÓ ý này khi chứa ít nhất một cụm của MỖI nhóm. Liệt kê đủ cách nói tự nhiên người Việt hay dùng.
 2. VAI ĐỐI DIỆN (người còn lại trong quan hệ với nhân vật chính, theo tiêu đề nguồn): "text" + "cues" (một nhóm đồng nghĩa,
    vd. ["người mình thầm thương", "người thương", "người mình thương"]). {{AI_RULE}}
-3. "genre_in_source": tiêu đề nguồn có chữ chỉ thể loại không (vd. 重生 → "trọng sinh"); nếu có ghi từ tiếng Việt tương ứng trong
-   danh sách từ khóa ở trên vào "genre_word".
+3. "genre_in_source": tiêu đề nguồn có chữ chỉ thể loại không (vd. 重生 → "trọng sinh", 大女主 → "nữ cường"); nếu có ghi vào
+   "genre_word" ĐÚNG từ tiếng Việt mà mọi ứng viên sẽ dùng cho chữ đó (lấy từ danh sách từ khóa ở trên nếu có từ tương đương).
 4. {{N}} ỨNG VIÊN phần móc tiêu đề — mỗi ứng viên là MỘT CÁCH DIỄN ĐẠT KHÁC của tiêu đề nguồn:
    - Có MỌI ý LÕI (dùng một cụm nhận diện của mỗi nhóm, nguyên văn hoặc cách nói tự nhiên có trong danh sách cues); ý PHỤ được bỏ
      khi không đủ chỗ. Chỉ được đổi câu chữ, thứ tự vế, chỗ đặt từ khóa thể loại, theo khuôn thắng. CẤM chế câu móc mới từ tình

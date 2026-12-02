@@ -145,19 +145,24 @@ def answer_key(ideas: list[dict], opposite: dict, first_person: bool) -> dict:
             **{slot: "; ".join(i["text"] for i in ideas if i.get("rank") == "lõi" and i.get("slot") == slot) for slot in ("chuyen_gi", "cu_lat")}}
 
 
-def address_problems(text: str, archaic: list[str], era: str) -> list[str]:
-    """Cách gọi hợp bối cảnh: truyện hiện đại không dùng cách gọi cổ (title.yaml → address.archaic)."""
+def address_problems(text: str, archaic: list[str], era: str, compounds: list[str] | None = None) -> list[str]:
+    """Cách gọi hợp bối cảnh: truyện hiện đại không dùng cách gọi cổ (title.yaml → address.archaic). Từ ghép không phải cách gọi
+    (address.not_address: "thần y", "y tá"…) bỏ ra trước khi so."""
     from .iq.title_kb import has_word
     if "cổ" in nfc(era).lower():
         return []
-    bad = [w for w in archaic if has_word(text, w)]
+    low = nfc(text).lower()
+    for c in sorted(compounds or [], key=len, reverse=True):
+        low = re.sub(rf"(?<!\w){re.escape(nfc(c).lower())}(?!\w)", " ", low)
+    bad = [w for w in archaic if has_word(low, w)]
     return [f"cách gọi cổ trong truyện hiện đại: {', '.join(bad)}"] if bad else []
 
 
-def kw_position_problems(text: str, keywords: list[str], best: str | None) -> list[str]:
-    """Nguồn có từ khóa thể loại → bắt buộc có, đặt ở vị trí lift cao nhất của kho (đầu / giữa / cuối)."""
+def kw_position_problems(text: str, keywords: list[str], best: str | None, genre_word: str | None = None) -> list[str]:
+    """Nguồn có từ khóa thể loại → bắt buộc có, đặt ở vị trí lift cao nhất của kho (đầu / giữa / cuối). Vị trí đo theo ĐÚNG từ thể
+    loại của nguồn (genre_word, vd 大女主 → "nữ cường") khi có; không có thì theo từ khóa gói."""
     from .iq.title_kb import keyword_position
-    pos = keyword_position(text, keywords)
+    pos = keyword_position(text, [genre_word] if genre_word else keywords)
     if pos == "không":
         return ["nguồn có từ khóa thể loại nhưng ứng viên bỏ mất"]
     return [f"từ khóa thể loại ở {pos}, kho: lift cao nhất ở {best}"] if best and pos != best else []
@@ -372,15 +377,16 @@ def _propose(cfg: Config, st: Story) -> dict:
             + " + ".join("/".join(g) for g in i["cues"]))
     log(f"  vai đối diện: {opposite['text']} ({'/'.join(opposite['cues'])}) · nguồn có từ khóa thể loại: {'có' if genre_src else 'không'}")
     names = _names(locj)
+    gword = nfc(str(d.get("genre_word") or "")).strip().lower() or None
     P = KB.packs()
     cands = []
     for i, c in enumerate(d["candidates"], 1):
         text = _clean(c["text"]).rstrip(",")
         tl = len(full_title(cfg, text, label))
         probs = filter_problems(text, title_len=tl, max_chars=max_chars, lo=lo, hi=hi, keywords=kws, names=names, role_terms=role_terms)
-        probs += address_problems(text, A.get("archaic") or [], era)
+        probs += address_problems(text, A.get("archaic") or [], era, A.get("not_address") or [])
         if genre_src:
-            probs += kw_position_problems(text, kws, best_pos)
+            probs += kw_position_problems(text, kws, best_pos, gword)
         probs += keep_problems(text, ideas)              # giữ ý gốc: LỖI CHẶN, do code
         cands.append({"id": f"c{i}", "text": text, "pattern": c.get("pattern"), "direction": c.get("direction"),
                       "direction_code": KB.direction_of(text), "len": len(text), "title_len": tl,
