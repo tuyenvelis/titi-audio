@@ -1,9 +1,9 @@
-# Trọng Sinh, Tôi Đòi Lại Vòng Vàng Từ Nữ Sếp Từng Đẩy Tôi Vào Tù | Ti Ti Audio Số 0 · Tập 2
+# Đi Tù Thay Người Thương, Nàng Lấy Cậu Ấm, Kiếp Này Sống Vì Mình | Ti Ti Audio Số 0 · Tập 2
 
 Độ dài: 33:36 · Nhãn: Ti Ti Audio Số 0 · Tập 2 · **BÀI TẬP** (số giả Số 0, không đăng)
 
 ## Tiêu đề (câu móc — đóng băng ở upload/plan.json)
-Trọng Sinh, Tôi Đòi Lại Vòng Vàng Từ Nữ Sếp Từng Đẩy Tôi Vào Tù | Ti Ti Audio Số 0 · Tập 2
+Đi Tù Thay Người Thương, Nàng Lấy Cậu Ấm, Kiếp Này Sống Vì Mình | Ti Ti Audio Số 0 · Tập 2
 
 ## SEO (titi iq: từ khóa, tag, mô tả, giờ đăng)
 
@@ -12,16 +12,15 @@ Trọng Sinh, Tôi Đòi Lại Vòng Vàng Từ Nữ Sếp Từng Đẩy Tôi V�
 - Bỏ (không hợp truyện): truyện mẹ chồng âm mưu tráo đổi con tôi (truyện không có «tráo»); truyện mẹ chồng đòi nộp lương (truyện không có cụm «me chong doi nop luong»); truyện audio mẹ chồng đòi giữ tiền của tôi (truyện không có cụm «me chong doi giu tien»); truyện mẹ chồng đòi giữ tiền của tôi (truyện không có cụm «me chong doi giu tien»); truyện audio thiên kim hào môn chỉ sợ đói (truyện không có «thiên kim hào đói»)
 - Nhu cầu từ khóa là ước lượng từ gợi ý tìm kiếm, không phải lượng tìm kiếm thật.
 - Giờ đăng đề xuất (giờ VN): 18:00–20:00, 11:00–13:00, 16:00–18:00 — từ giờ đăng video vượt trội đối thủ (dữ liệu 2026-11-29)
-- ⚠ title chưa khớp kịch bản: Kịch bản không có cảnh Tú đòi lại vòng vàng: chiếc vòng đã được bán lấy tiền trả khoản vay. Kịch bản cũng không nói chị Giang đẩy anh vào tù, chỉ nói ép anh gánh tội, bị điều tra và bị đòi bồi thường.
-- ⚠ line1 chưa khớp kịch bản: Câu nói Tú tự lặng lẽ lần lại từng dòng email và nhật ký hệ thống, nhưng kịch bản không kể vậy. Anh đã nghỉ việc và không được tự ý vào hệ thống Phúc Lộc. Nhật ký và các file lịch sử chỉnh sửa do kỹ thuật viên khôi phục, trước sự chứng kiến của công an. Tú chỉ nộp chứng cứ rồi trình bày công khai tại buổi giải trình.
+- ⚠ title chưa khớp kịch bản: Kịch bản không có chuyện đi tù thay ai, cũng không có chuyện 'nàng lấy cậu ấm'. Chỉ có việc Tú bị đẩy gánh tội, bị đòi bồi thường sáu tỷ hai trăm triệu và không chịu nhận tội.
 - ⚠ tóm tắt chưa có từ khóa phụ nào (trọng sinh báo thù, công sở vu oan, chứng cứ lật ngược, đòi lại quà) — sửa tay nếu tự nhiên được
 
 
 ## Mô tả
 ```
-Bị đẩy ra gánh tội thay sếp cũ, một trưởng phòng lặng lẽ lần lại từng dòng email và nhật ký hệ thống để lật lại toàn bộ âm mưu.
+Từng dốc tiền tiết kiệm mua chiếc vòng vàng chỉ để đổi một câu trả lời mập mờ, anh quản lý Võ Đức Tú giờ dùng từng dòng email và nhật ký hệ thống để lật lại âm mưu bắt mình gánh tội.
 
-Võ Đức Tú, trưởng một phòng, bỗng thấy tên mình nằm trong bản giải trình trách nhiệm, còn tên sếp cũ Vũ Phương Giang thì biến mất. Từng email, nhật ký hệ thống và chứng từ được anh lần lượt đặt lên bàn để lật lại âm mưu bắt anh gánh tội thay. Trong căn phòng họp ấy, rốt cuộc ai mới là người phải trả lời?
+Võ Đức Tú từng dốc tiền tiết kiệm mua chiếc vòng vàng tám trăm hai mươi triệu để đổi một câu trả lời mập mờ, rồi đành bán lỗ. Giờ đây, từng email, nhật ký hệ thống và chứng từ được anh lần lượt đặt lên bàn để lật lại âm mưu bắt anh gánh tội thay cho sếp cũ Vũ Phương Giang. Và anh chọn bước tiếp bằng chính tên mình.
 
 ⏱ Chương:
 0:00 Cuộc gọi chưa đầy nửa tiếng sau
@@ -44,7 +43,7 @@ truyện audio trọng sinh báo thù công sở, truyen audio trong sinh bao th
 #TiTiAudio #TruyenAudio #TruyenBaoThu #TrongSinh #BaoThu
 
 ## Chữ thumbnail
-- TRỌNG SINH, TÔI ĐÒI LẠI VÒNG VÀNG TỪ NỮ SẾP TỪNG ĐẨY TÔI VÀO TÙ
+- ĐI TÙ THAY NGƯỜI THƯƠNG, NÀNG LẤY CẬU ẤM, KIẾP NÀY SỐNG VÌ MÌNH
 
 ## Mốc quảng cáo giữa video (dán vào YouTube Studio)
 - 7:06

@@ -3,9 +3,9 @@
     "file": "thumbnail.png",
     "variant": "A",
     "kind": "linh vật",
-    "hook": "TRỌNG SINH, TÔI ĐÒI LẠI VÒNG VÀNG TỪ NỮ SẾP TỪNG ĐẨY TÔI VÀO TÙ",
+    "hook": "ĐI TÙ THAY NGƯỜI THƯƠNG, NÀNG LẤY CẬU ẤM, KIẾP NÀY SỐNG VÌ MÌNH",
     "model": "mascot:dac_thang",
-    "mascot_reason": "Câu móc mang cảm xúc hả hê của người sống lại đi đòi công bằng, nên vẻ đắc thắng của mèo hợp nhất.",
+    "mascot_reason": "Câu móc có sự đảo chiều từ chịu thiệt thòi sang tự quyết định cuộc đời mình, nên người xem cảm thấy hả hê và đắc thắng.",
     "layout": {
       "text_box": [
         44,
@@ -15,42 +15,42 @@
       ],
       "rows": [
         [
-          109,
+          89,
           159,
-          568,
+          587,
           261
         ],
         [
-          69,
+          131,
           262,
-          608,
+          545,
           364
         ],
         [
-          45,
+          88,
           365,
-          631,
+          588,
           467
         ],
         [
-          181,
+          84,
           468,
-          496,
+          592,
           570
         ]
       ],
       "image_x": 677,
       "size": 76,
       "lines": [
-        "TRỌNG SINH, TÔI",
-        "ĐÒI LẠI VÒNG VÀNG",
-        "TỪ NỮ SẾP TỪNG ĐẨY",
-        "TÔI VÀO TÙ"
+        "ĐI TÙ THAY NGƯỜI",
+        "THƯƠNG, NÀNG",
+        "LẤY CẬU ẤM, KIẾP",
+        "NÀY SỐNG VÌ MÌNH"
       ],
-      "imbalance": 0.462,
+      "imbalance": 0.185,
       "highlights": [
-        "TRỌNG SINH,",
-        "VÒNG VÀNG"
+        "ĐI TÙ",
+        "SỐNG VÌ MÌNH"
       ],
       "accent": "red",
       "badge": "FULL",
@@ -62,16 +62,16 @@
     "check": {
       "warnings": [],
       "errors": [
-        "doc_168x94: chỉ đọc đúng 93% câu móc"
+        "doc_168x94: chỉ đọc đúng 86% câu móc"
       ],
       "read": {
         "320x180": {
-          "text": "TRỌNG SINH, TÔI\nĐÒI LẠI VÒNG VÀNG\nTỪ NỮ SẾP TỪNG ĐẨY\nTÔI VÀO TÙ",
+          "text": "ĐI TÙ THAY NGƯỜI THƯƠNG, NÀNG LẤY CẬU ẤM, KIẾP NÀY SỐNG VÌ MÌNH",
           "ratio": 1.0
         },
         "168x94": {
-          "text": "TRỌNG SINH, TÔI\nĐÒI LẠI VÒNG VÀNG\nTỪ NỮ SẾP TỪNG DẪY\nTÔI VÀO TÙ",
-          "ratio": 0.933
+          "text": "DI TỪ THAY NGƯỜI THƯƠNG, NÀNG LẤY CẬU ẤM, KIẾP NÀY SỐNG VÌ MÌNH",
+          "ratio": 0.857
         }
       },
       "tests": {
@@ -89,33 +89,33 @@
         "to_mau_cum_tron_nghia": {
           "ok": true,
           "highlights": [
-            "TRỌNG SINH,",
-            "VÒNG VÀNG"
+            "ĐI TÙ",
+            "SỐNG VÌ MÌNH"
           ]
         },
         "khong_dong_mot_chu": {
           "ok": true,
           "lines": [
-            "TRỌNG SINH, TÔI",
-            "ĐÒI LẠI VÒNG VÀNG",
-            "TỪ NỮ SẾP TỪNG ĐẨY",
-            "TÔI VÀO TÙ"
+            "ĐI TÙ THAY NGƯỜI",
+            "THƯƠNG, NÀNG",
+            "LẤY CẬU ẤM, KIẾP",
+            "NÀY SỐNG VÌ MÌNH"
           ]
         },
         "doc_320x180": {
           "ok": true,
           "ratio": 1.0,
-          "text": "TRỌNG SINH, TÔI\nĐÒI LẠI VÒNG VÀNG\nTỪ NỮ SẾP TỪNG ĐẨY\nTÔI VÀO TÙ"
+          "text": "ĐI TÙ THAY NGƯỜI THƯƠNG, NÀNG LẤY CẬU ẤM, KIẾP NÀY SỐNG VÌ MÌNH"
         },
         "doc_168x94": {
           "ok": false,
-          "msg": "chỉ đọc đúng 93% câu móc",
-          "ratio": 0.933,
-          "text": "TRỌNG SINH, TÔI\nĐÒI LẠI VÒNG VÀNG\nTỪ NỮ SẾP TỪNG DẪY\nTÔI VÀO TÙ"
+          "msg": "chỉ đọc đúng 86% câu móc",
+          "ratio": 0.857,
+          "text": "DI TỪ THAY NGƯỜI THƯƠNG, NÀNG LẤY CẬU ẤM, KIẾP NÀY SỐNG VÌ MÌNH"
         },
         "chi_doc_chu_do": {
           "ok": true,
-          "why": "«TRỌNG SINH, VÒNG VÀNG» không ngược nghĩa mà giữ đúng hai yếu tố cốt lõi (tái sinh và món đồ cần đòi lại), chỉ thiếu nữ sếp và chuyện bị đẩy vào tù nên mới là một phần nghĩa, vẫn đủ gợi đúng thể loại và không gây hiểu sai."
+          "why": "«ĐI TÙ SỐNG VÌ MÌNH» giữ đúng một phần nghĩa gốc (nàng đi tù rồi sống cho bản thân) nhưng bỏ mất ý 'thay người thương', nên hơi thiếu chứ không ngược nghĩa hay gây hiểu sai nghiêm trọng."
         }
       },
       "pass": false,

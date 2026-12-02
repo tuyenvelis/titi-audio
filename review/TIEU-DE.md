@@ -63,3 +63,50 @@ Cả hai video đã ra lại, QA đạt. Thời gian:
 **Nhận xét để chủ kênh xem**
 - Không ứng viên nào đúng ý "ai". Người lạ chỉ đọc ra được "tôi", trong khi đáp án là "nhân viên nam", vì không tiêu đề nào nói rõ vai.
 - Đề xuất (chưa làm): thêm luật viết ứng viên "nêu vai trong tiêu đề", hoặc chấp nhận "tôi" là đúng ý "ai" khi truyện kể ngôi thứ nhất.
+
+## Lần 3 (02/12/2026, 12:12–12:24): diễn đạt lại tiêu đề nguồn, giữ ý gốc là lỗi chặn, vai theo kho, "ai" = quan hệ
+
+Luật mới ở commit de613fd.
+
+**Ý móc của tiêu đề nguồn:**
+1. Kiếp trước tôi gánh tội thay người mình thầm thương.
+2. Tôi phải ngồi tù vì người ấy.
+3. Người ấy lại quay sang cưới cậu ấm hào môn.
+4. Trọng sinh, kiếp này tôi chỉ sống cho chính mình.
+
+**Dữ kiện móc** (đáp án đọc lạnh):
+- ai: tôi và người mình thầm thương
+- chuyện gì: ngồi tù thay, người ấy cưới cậu ấm
+- cú lật: sống lại, chỉ sống cho mình
+
+**Năm ứng viên** (cả 5 qua lọc code):
+
+| # | Ứng viên | Ký tự | Giữ ý gốc | Đọc lạnh (ai / chuyện / cú lật) | Hạng mù |
+|---|---|---|---|---|---|
+| 1 | **Đi Tù Thay Người Thương, Nàng Lấy Cậu Ấm, Kiếp Này Sống Vì Mình** | 63 | đạt | **3/3** (✔ ✔ ✔) | 7/11 |
+| 2 | Trọng Sinh, Kiếp Này Không Đi Tù Thay Nàng Để Nàng Lấy Cậu Ấm | 61 | **loại**: thiếu "người mình thầm thương", thiếu "chỉ sống cho mình" | — | — |
+| 3 | Trùng Sinh, Tôi Không Đi Tù Thay Người Thương Lấy Cậu Ấm Nữa | 60 | **loại**: thiếu "chỉ sống cho mình"; gộp câu làm sai quan hệ | — | — |
+| 4 | Tôi Ngồi Tù Thay Nàng, Nàng Lấy Cậu Ấm, Kiếp Này Sống Vì Mình | 61 | **loại**: "nàng" làm mất quan hệ gốc | — | — |
+| 5 | Kiếp Trước Đi Tù Cho Nàng Lấy Cậu Ấm, Kiếp Này Sống Vì Mình | 59 | **loại**: "nàng"; "đi tù cho nàng lấy cậu ấm" sai nghĩa | — | — |
+
+- Người đọc lạnh trả lời c1: ai "tôi và người thương (nàng)"; chuyện "tôi đi tù thay người thương; nàng lấy cậu ấm"; cú lật "kiếp này tôi sống vì bản thân".
+- Hạng mù: c1 đứng 7/11. Sáu tiêu đề thắng thật đứng trên, cao nhất là "Cả Lớp Tôi Đều Trọng Sinh".
+
+**Kết quả**
+
+Tiêu đề:
+- Tập 1: `Đi Tù Thay Người Thương, Nàng Lấy Cậu Ấm, Kiếp Này Sống Vì Mình | Ti Ti Audio Số 0 · Tập 1` (90 ký tự).
+- Tập 2: cùng câu móc, kết thúc bằng `· Tập 2`.
+
+Bản A/B: không có, vì chỉ c1 qua mọi bước.
+
+Chữ thumbnail: "ĐI TÙ THAY NGƯỜI THƯƠNG, NÀNG LẤY CẬU ẤM, KIẾP NÀY SỐNG VÌ MÌNH".
+- Cỡ 76 px, có huy hiệu TẬP 1 / TẬP 2.
+- Phép thử đọc ở 168×94 đúng 86%. Không có ứng viên đạt nào ngắn hơn, nên đã ghi cảnh báo.
+
+Video hai tập đã ra lại, QA đạt. Thời gian: tiêu đề 1:30 (4 lượt gọi), SEO 0:57, ra lại video tập 1 4:18, tập 2 4:53.
+
+**Cần chủ kênh xem**
+- Bước kiểm giữ ý gốc chấm chưa nhất quán. Nó loại c4 và c5 vì dùng "nàng", nhưng lại cho c1 đạt, dù c1 cũng có "Nàng" và dùng "Người Thương" thay cho "người mình thầm thương".
+- Phép kiểm do một model chấm, nên kết quả có thể lệch kiểu này giữa các ứng viên.
+- Chỉ một ứng viên qua được, nên không có bản A/B, và thumbnail cũng không có bản ngắn hơn để thay.

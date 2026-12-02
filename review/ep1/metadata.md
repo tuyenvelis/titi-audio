@@ -1,9 +1,9 @@
-# Trọng Sinh, Tôi Đòi Lại Vòng Vàng Từ Nữ Sếp Từng Đẩy Tôi Vào Tù | Ti Ti Audio Số 0 · Tập 1
+# Đi Tù Thay Người Thương, Nàng Lấy Cậu Ấm, Kiếp Này Sống Vì Mình | Ti Ti Audio Số 0 · Tập 1
 
 Độ dài: 29:49 · Nhãn: Ti Ti Audio Số 0 · Tập 1 · **BÀI TẬP** (số giả Số 0, không đăng)
 
 ## Tiêu đề (câu móc — đóng băng ở upload/plan.json)
-Trọng Sinh, Tôi Đòi Lại Vòng Vàng Từ Nữ Sếp Từng Đẩy Tôi Vào Tù | Ti Ti Audio Số 0 · Tập 1
+Đi Tù Thay Người Thương, Nàng Lấy Cậu Ấm, Kiếp Này Sống Vì Mình | Ti Ti Audio Số 0 · Tập 1
 
 ## SEO (titi iq: từ khóa, tag, mô tả, giờ đăng)
 
@@ -12,12 +12,14 @@ Trọng Sinh, Tôi Đòi Lại Vòng Vàng Từ Nữ Sếp Từng Đẩy Tôi V�
 - Bỏ (không hợp truyện): truyện mẹ chồng âm mưu tráo đổi con tôi (truyện không có «mẹ tráo»); truyện mẹ chồng đòi nộp lương (truyện không có «mẹ»); truyện audio mẹ chồng đòi giữ tiền của tôi (truyện không có «mẹ»); truyện mẹ chồng đòi giữ tiền của tôi (truyện không có «mẹ»); truyện audio thiên kim hào môn chỉ sợ đói (truyện không có «thiên kim đói»)
 - Nhu cầu từ khóa là ước lượng từ gợi ý tìm kiếm, không phải lượng tìm kiếm thật.
 - Giờ đăng đề xuất (giờ VN): 18:00–20:00, 11:00–13:00, 16:00–18:00 — từ giờ đăng video vượt trội đối thủ (dữ liệu 2026-11-29)
+- ⚠ line1 chưa khớp kịch bản: Kịch bản không nói nghề 'chuyên viên mô hình rủi ro'. Kịch bản cũng nói Tú chỉ cho chị Giang mượn đeo, chưa bao giờ nói là tặng, nên 'đã tặng sếp' là sai.
+- ⚠ summary chưa khớp kịch bản: 'chiếc vòng vàng từng tặng nữ sếp' sai: Tú nói rõ chỉ cho chị Giang mượn đeo dự tiệc, chưa bao giờ nói là tặng.
 - ⚠ tóm tắt chưa có từ khóa phụ nào (trọng sinh báo thù, công sở vu oan, chứng cứ lật ngược, đòi lại quà) — sửa tay nếu tự nhiên được
 
 
 ## Mô tả
 ```
-Đêm tiệc kỷ niệm, Tú sống lại và đòi chiếc vòng vàng đã cho sếp mượn đeo dự tiệc, trước khi bị đẩy ra gánh tội.
+Đêm tiệc kỷ niệm, Võ Đức Tú bất ngờ sống lại và đòi chiếc vòng vàng đã cho sếp mượn đeo trước khi bị đẩy ra gánh tội.
 
 Đêm tiệc kỷ niệm công ty, Võ Đức Tú bỗng nhận ra mình đã sống lại, trở về đúng thời điểm trước khi bị đẩy vào vụ vu oan. Anh đòi lại chiếc vòng vàng đã cho nữ sếp Vũ Phương Giang mượn đeo dự tiệc, rồi dùng email, nhật ký hệ thống và chứng từ để lần ngược từng bước của những kẻ muốn anh gánh tội.
 
@@ -43,7 +45,7 @@ truyện trọng sinh báo thù công sở, truyen trong sinh bao thu cong so, t
 #TiTiAudio #TruyenAudio #TruyenBaoThu #TrongSinh #BaoThu
 
 ## Chữ thumbnail
-- TRỌNG SINH, TÔI ĐÒI LẠI VÒNG VÀNG TỪ NỮ SẾP TỪNG ĐẨY TÔI VÀO TÙ
+- ĐI TÙ THAY NGƯỜI THƯƠNG, NÀNG LẤY CẬU ẤM, KIẾP NÀY SỐNG VÌ MÌNH
 
 ## Mốc quảng cáo giữa video (dán vào YouTube Studio)
 - 6:58
