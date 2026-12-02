@@ -1,57 +1,61 @@
-# Báo cáo chuyển thể — 002-rut-gon (BÀI TẬP)
+# Báo cáo chuyển thể — 005-tap1-luatmoi (BÀI TẬP)
 
 ## Cần anh quyết
 
-- [cần_xác_nhận] 唐宇宁: cần xác nhận giới tính
-- [tách_tập] ước 96.6 phút > 75 — đề xuất 2 tập: tập 1: cảnh 1–7 (~45.0 phút); tập 2: cảnh 8–14 (~51.6 phút)
+- (không có)
 
-Chi tiết kỹ thuật (31 dòng: câu gỡ băng chưa chắc, người nói phụ, thuật ngữ, cơ chế chưa tra đủ…): adapt/review_tech.md
+Chi tiết kỹ thuật (30 dòng: câu gỡ băng chưa chắc, người nói phụ, thuật ngữ, cơ chế chưa tra đủ…): adapt/review_tech.md
 
-- Cổng: **G2 · ĐẠT** · mã băm script 295f35b27ea5
-- Phạm vi: câu nguồn tới 468 (một phần)
-- Nguồn 7506 ký tự Hán → 7484 âm tiết (tỉ lệ 1.00, ~33 phút ở 230 âm tiết/phút)
-- Mở đầu 0 câu · 2 điểm quảng cáo · câu treo 2 · Shorts [[241, 258], [359, 373]]
+- Cổng: **G2 · ĐẠT** · mã băm script fc400697aa52
+- Phạm vi: câu nguồn 1–493 (một phần)
+- Nguồn 7511 ký tự Hán → 7583 âm tiết (tỉ lệ 1.01, ~33 phút ở 230 âm tiết/phút)
+- Mở đầu 0 câu · 3 điểm quảng cáo · câu treo 3 · Shorts [[258, 271], [366, 379]]
 - Gói thể loại: Trọng sinh
 
 ## Lượt gọi model và thời gian
 
-- Tổng: **70 lượt**, 2232 giây gọi model
+- Tổng: **32 lượt**, 997 giây gọi model
 
-- check: 15 lượt, 411 s
-- fix: 21 lượt, 278 s
-- open: 6 lượt, 124 s
-- review: 6 lượt, 394 s
-- review.fix: 6 lượt, 123 s
-- seo: 6 lượt, 132 s
-- write: 10 lượt, 771 s
+- check: 6 lượt, 179 s
+- fix: 6 lượt, 80 s
+- hook.check: 1 lượt, 21 s
+- hook.fix: 1 lượt, 51 s
+- hook.recheck: 1 lượt, 22 s
+- hook.translate: 1 lượt, 20 s
+- open: 2 lượt, 40 s
+- review: 2 lượt, 116 s
+- review.fix: 2 lượt, 46 s
+- seo: 2 lượt, 18 s
+- seo.check: 1 lượt, 12 s
+- seo.fix: 1 lượt, 8 s
+- seo.recheck: 1 lượt, 13 s
+- write: 5 lượt, 370 s
 
 Thời gian đồng hồ từng bước (lần chạy gần nhất):
 
-- seo_draft: 25 s
 - 1 làm sạch + chia cảnh: 0 s
 - 2 bảng Việt hóa: 0 s
-- 3–5 dịch + kiểm + sửa theo lượt: 17 s
-- 6 đọc toàn truyện + sửa: 88 s
-- 7 mở đầu + câu treo + Shorts: 16 s
+- 3–5 dịch + kiểm + sửa theo lượt: 68 s
+- 6 đọc toàn truyện + sửa: 80 s
+- 7 mở đầu + câu treo + Shorts: 19 s
 - cổng (kiểm code cuối): 1 s
-- seo_draft: 21 s
+- seo_draft: 9 s
 
 ## Lượt dịch
 
 | lượt | câu nguồn | cảnh | Hán | âm tiết | phủ | lỗi code trước → sau | lỗi model | sửa câu |
 |---|---|---|---|---|---|---|---|---|
-| 1 | 1–112 | 1,2 | 1658 | 1631 | 100% | 2 → 0 | 0 | 2 |
-| 2 | 113–184 | 3 | 1144 | 1097 | 100% | 1 → 0 | 0 | 1 |
-| 3 | 185–317 | 4,5 | 2132 | 2135 | 100% | 4 → 0 | 4 | 8 |
-| 4 | 318–401 | 6 | 1439 | 1378 | 100% | 0 → 0 | 2 | 2 |
-| 5 | 402–468 | 7 | 1133 | 1182 | 100% | 11 → 0 | 1 | 10 |
+| 1 | 1–132 | 1,2 | 1658 | 1724 | 100% | 2 → 0 | 0 | 2 |
+| 2 | 133–253 | 3,4 | 1773 | 1692 | 100% | 1 → 0 | 2 | 3 |
+| 3 | 254–344 | 5,6 | 1508 | 1514 | 100% | 3 → 0 | 3 | 6 |
+| 4 | 345–427 | 7 | 1439 | 1396 | 100% | 0 → 0 | 1 | 1 |
+| 5 | 428–493 | 8 | 1133 | 1190 | 100% | 2 → 0 | 1 | 3 |
 
-Đọc toàn truyện: 7 lỗi, đã sửa 7
+Đọc toàn truyện: 8 lỗi, đã sửa 8
 
 ## Lỗi còn lại theo mức
 
-- **S3**: kiểm:thiếu_ý 1
-- **S4**: lint:câu_dài 24, lint:dẫn_dài 1, lint:kết 1, lint:năng_lượng 1, lint:sfx_dày 8, lint:short 2, lint:sáo_ngữ 4, lint:tỉ_lệ_thoại 1
+- **S4**: lint:câu_dài 24, lint:dẫn_dài 1, lint:kết 1, lint:năng_lượng 1, lint:sfx_dày 10, lint:short 2, lint:sáo_ngữ 4, lint:tỉ_lệ_thoại 1
 
 ### Chặn + S1 (vị trí)
 
@@ -61,51 +65,55 @@ Thời gian đồng hồ từng bước (lần chạy gần nhất):
 
 ## Bảng xưng hô
 
-- Hạnh gọi Khoa "em", xưng "tôi"
-- Khoa gọi Hạnh "chị", xưng "tôi"
-- Thịnh gọi Khoa "anh", xưng "tôi"
-- Khoa gọi Thịnh "anh", xưng "tôi"
-- Khoa gọi Phát "em", xưng "anh"
-- Phát gọi Khoa "anh", xưng "em"
-- Phước gọi Khoa "em", xưng "tôi"
-- Khoa gọi Phước "anh", xưng "tôi"
-- Khoa gọi Minh_Châu "em", xưng "anh"
-- Minh_Châu gọi Khoa "anh", xưng "em"
-- Uyên gọi Khoa "em", xưng "tôi"
-- Khoa gọi Uyên "chị", xưng "tôi"
-- ông_Hưng gọi Khoa "cháu", xưng "chú"
-- Khoa gọi ông_Hưng "chú", xưng "cháu"
-- Hạnh gọi Thịnh "em", xưng "chị"
-- Thịnh gọi Hạnh "chị", xưng "em"
-- ông_Hưng gọi Phước "em", xưng "anh"
-- Phước gọi ông_Hưng "anh", xưng "em"
-- Khoa gọi Tú "anh", xưng "tôi"
-- Tú gọi Khoa "em", xưng "tôi"
+- Giang gọi Tú "em", xưng "chị"
+- Tú gọi Giang "chị", xưng "em"
+- Tùng gọi Tú "anh", xưng "tôi"
+- Tú gọi Tùng "anh", xưng "tôi"
+- Ly gọi Tú "em", xưng "chị"
+- Tú gọi Ly "chị", xưng "em"
+- Lộc gọi Tú "em", xưng "anh"
+- Tú gọi Lộc "anh", xưng "em"
+- Tú gọi Thảo "em", xưng "anh"
+- Thảo gọi Tú "anh", xưng "em"
+- Bình gọi Tú "cháu", xưng "chú"
+- Tú gọi Bình "chú", xưng "cháu"
+- Tú gọi Khánh "em", xưng "anh"
+- Khánh gọi Tú "anh", xưng "em"
+- Giang gọi Khánh "em", xưng "chị"
+- Khánh gọi Giang "chị", xưng "em"
+- Tùng gọi Khánh "em", xưng "anh"
+- Khánh gọi Tùng "anh", xưng "em"
+- Bình gọi Lộc "em", xưng "anh"
+- Lộc gọi Bình "anh", xưng "em"
+- Tùng gọi Giang "em", xưng "anh"
+- Giang gọi Tùng "anh", xưng "em"
+- Tú gọi Bảo "anh", xưng "tôi"
+- Bảo gọi Tú "em", xưng "tôi"
 
 ## Gia phả
 
 # Cây gia phả
 
-Vùng xưng hô: **nam** · gọi bố mẹ: **ba/má** · góc nhìn kể: **ngôi thứ nhất: Khoa**
+Vùng xưng hô: **nam** · gọi bố mẹ: **ba/má** · góc nhìn kể: **ngôi thứ nhất: Tú**
 
 ```
-Nguyễn Văn Hưng [ông_Hưng] (nam, 50t)
+Nguyễn Quốc Bình [Bình] (nam, 48t)
 
-Dương Văn Phước [Phước] (nam, 40t)
+Võ Mạnh Lộc [Lộc] (nam, 40t)
 
-Trần Thu Hạnh [Hạnh] (nữ, 33t)
+Nguyễn Phương Ly [Ly] (nữ, 35t)
 
-Trần Quốc Tú [Tú] (nam, 32t)
+Vũ Phương Giang [Giang] (nữ, 33t)
 
-Văn Thu Uyên [Uyên] (nữ, 31t)
+Phạm Quốc Tùng [Tùng] (nam, 30t)
 
-Võ Văn Thịnh [Thịnh] (nam, 30t)
+Lê Quốc Bảo [Bảo] (nam, 30t)
 
-Cao Hoàng Khoa [Khoa] (nam, 29t)
+Võ Đức Tú [Tú] (nam, 29t)
 
-Nguyễn Tuấn Phát [Phát] (nam, 27t)
+Vũ Đức Khánh [Khánh] (nam, 27t)
 
-Vũ Minh Châu [Minh_Châu] (nữ, 25t)
+Phạm Thị Thảo [Thảo] (nữ, 25t)
 ```
 
 ## Bảng xưng hô (code tính từ cây — R2/lint/R3 dùng đúng bảng này)
@@ -115,16 +123,18 @@ Vũ Minh Châu [Minh_Châu] (nữ, 25t)
 
 ## Xưng hô ngoài gia đình (family.ties — code tính theo tuổi + quan hệ; lint chặn khi lệch)
 
-- Hạnh ↔ Khoa (cấp_trên, đối_đầu): Hạnh gọi Khoa "em", xưng "tôi"; Khoa gọi Hạnh "chị", xưng "tôi"; lời dẫn (ngôi thứ nhất, Khoa) nhắc Hạnh: tên "Hạnh" hoặc "chị ấy"
-- Hạnh ↔ Thịnh (cấp_trên): Hạnh gọi Thịnh "em", xưng "chị"; Thịnh gọi Hạnh "chị", xưng "em"
-- Khoa ↔ Thịnh (đồng_nghiệp, đối_đầu): Khoa gọi Thịnh "anh", xưng "tôi"; Thịnh gọi Khoa "anh", xưng "tôi"; lời dẫn (ngôi thứ nhất, Khoa) nhắc Thịnh: tên "Thịnh" hoặc "anh ấy"/"hắn"/"gã"
-- Khoa ↔ Phát (đồng_nghiệp, thân): Khoa gọi Phát "em", xưng "anh"; Phát gọi Khoa "anh", xưng "em"; lời dẫn (ngôi thứ nhất, Khoa) nhắc Phát: tên "Phát" hoặc "cậu ấy"/"em ấy"/"nó"
-- Khoa ↔ Phước (đồng_nghiệp, đối_đầu): Khoa gọi Phước "anh", xưng "tôi"; Phước gọi Khoa "em", xưng "tôi"; lời dẫn (ngôi thứ nhất, Khoa) nhắc Phước: tên "Phước" hoặc "anh ấy"/"hắn"/"gã"
-- Khoa ↔ Uyên (đồng_nghiệp, đối_đầu): Khoa gọi Uyên "chị", xưng "tôi"; Uyên gọi Khoa "em", xưng "tôi"; lời dẫn (ngôi thứ nhất, Khoa) nhắc Uyên: tên "Uyên" hoặc "chị ấy"
-- Khoa ↔ Tú (lạ, đối_đầu): Khoa gọi Tú "anh", xưng "tôi"; Tú gọi Khoa "em", xưng "tôi"; lời dẫn (ngôi thứ nhất, Khoa) nhắc Tú: tên "Tú" hoặc "anh ấy"/"hắn"/"gã"
-- Khoa ↔ Minh_Châu (cấp_trên): Khoa gọi Minh_Châu "em", xưng "anh"; Minh_Châu gọi Khoa "anh", xưng "em"; lời dẫn (ngôi thứ nhất, Khoa) nhắc Minh_Châu: tên "Châu" hoặc "cô ấy"/"em ấy"/"nó"
-- Khoa ↔ ông_Hưng (cấp_dưới): Khoa gọi ông_Hưng "chú", xưng "cháu"; ông_Hưng gọi Khoa "cháu", xưng "chú"; lời dẫn (ngôi thứ nhất, Khoa) nhắc ông_Hưng: tên "Hưng" hoặc "chú ấy"
-- Phước ↔ ông_Hưng (cấp_dưới): Phước gọi ông_Hưng "anh", xưng "em"; ông_Hưng gọi Phước "em", xưng "anh"
+- Giang ↔ Tú (cấp_trên): Giang gọi Tú "em", xưng "chị"; Tú gọi Giang "chị", xưng "em"; lời dẫn (ngôi thứ nhất, Tú) nhắc Giang: tên "Giang" hoặc "chị ấy"
+- Giang ↔ Tùng (người_yêu): Giang gọi Tùng "anh", xưng "em"; Tùng gọi Giang "em", xưng "anh"
+- Giang ↔ Khánh (cấp_trên): Giang gọi Khánh "em", xưng "chị"; Khánh gọi Giang "chị", xưng "em"
+- Tú ↔ Tùng (đồng_nghiệp, đối_đầu): Tú gọi Tùng "anh", xưng "tôi"; Tùng gọi Tú "anh", xưng "tôi"; lời dẫn (ngôi thứ nhất, Tú) nhắc Tùng: tên "Tùng" hoặc "anh ấy"/"hắn"/"gã"
+- Tú ↔ Khánh (đồng_nghiệp, thân): Tú gọi Khánh "em", xưng "anh"; Khánh gọi Tú "anh", xưng "em"; lời dẫn (ngôi thứ nhất, Tú) nhắc Khánh: tên "Khánh" hoặc "cậu ấy"/"em ấy"/"nó"
+- Tú ↔ Lộc (đồng_nghiệp): Tú gọi Lộc "anh", xưng "em"; Lộc gọi Tú "em", xưng "anh"; lời dẫn (ngôi thứ nhất, Tú) nhắc Lộc: tên "Lộc" hoặc "anh ấy"
+- Tú ↔ Ly (đồng_nghiệp): Tú gọi Ly "chị", xưng "em"; Ly gọi Tú "em", xưng "chị"; lời dẫn (ngôi thứ nhất, Tú) nhắc Ly: tên "Ly" hoặc "chị ấy"
+- Tú ↔ Bảo (lạ): Tú gọi Bảo "anh", xưng "tôi"; Bảo gọi Tú "em", xưng "tôi"; lời dẫn (ngôi thứ nhất, Tú) nhắc Bảo: tên "Bảo" hoặc "anh ấy"
+- Tú ↔ Thảo (cấp_trên): Tú gọi Thảo "em", xưng "anh"; Thảo gọi Tú "anh", xưng "em"; lời dẫn (ngôi thứ nhất, Tú) nhắc Thảo: tên "Thảo" hoặc "cô ấy"/"em ấy"/"nó"
+- Tú ↔ Bình (cấp_dưới): Tú gọi Bình "chú", xưng "cháu"; Bình gọi Tú "cháu", xưng "chú"; lời dẫn (ngôi thứ nhất, Tú) nhắc Bình: tên "Bình" hoặc "chú ấy"
+- Tùng ↔ Khánh (cấp_trên): Tùng gọi Khánh "em", xưng "anh"; Khánh gọi Tùng "anh", xưng "em"
+- Lộc ↔ Bình (cấp_dưới): Lộc gọi Bình "anh", xưng "em"; Bình gọi Lộc "em", xưng "anh"
 
 ## Kiểm cây
 

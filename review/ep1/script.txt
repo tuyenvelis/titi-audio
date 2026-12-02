@@ -2,598 +2,612 @@
 [SCENE:party_wedding]
 [NL:TRẦM]
 [DẪN] Không ai biết tôi đã sống lại.
-[DẪN] Và việc đầu tiên tôi làm sau khi sống lại là đòi lại một chiếc vòng vàng to bản trị giá tám trăm hai mươi triệu, ngay trước mặt mọi người.
-[DẪN] Kiếp trước, tôi gánh tội thay sếp mình là Trần Thu Hạnh.
-[DẪN] Tôi ngồi tù, rồi bị cả ngành cấm cửa.
-[DẪN] Còn chị ấy, giẫm lên cái xác lạnh ngắt của tôi, lấy một công tử nhà giàu.
-[DẪN] Kiếp này, ở tiệc kỷ niệm thành lập công ty, chị ấy mỉm cười chờ tôi tỏ tình.
+[DẪN] Sống lại, việc đầu tiên tôi làm là đòi lại chiếc vòng vàng to bản trị giá tám trăm hai mươi triệu, ngay trước mặt mọi người.
+[DẪN] Kiếp trước, tôi gánh tội thay sếp mình là Vũ Phương Giang, phải ngồi tù, rồi bị cả ngành cấm cửa.
+[DẪN] Còn chị ấy giẫm lên cái xác lạnh ngắt của tôi, bước vào nhà hào môn, cưới một cậu ấm.
+[DẪN] Kiếp này, ở tiệc kỷ niệm thành lập công ty, chị Giang mỉm cười đứng chờ tôi tỏ tình.
 [NL:CAO]
 [DẪN] Tôi cầm micro, nhìn thẳng vào chị ấy.
-[NAM:Khoa|bình_thường @Hạnh] Chị Tổng, tôi rất thích chiếc vòng trên tay chị.
-[NAM:Khoa|lạnh_lùng @Hạnh] Bây giờ, xin chị trả lại cho tôi.
-[DẪN] Nụ cười trên mặt chị Hạnh cứng lại trong một thoáng.
-[DẪN] Dưới khán phòng, có người cười to: Chiêu của Khoa cao tay thật!
-[DẪN] Lén tặng rồi đòi lại giữa đám đông, đúng là lạt mềm buộc chặt.
-[DẪN] Chị Tổng lại thiếu một chiếc vòng của cậu ta chắc? Tỏ tình mà cũng bày ra được kiểu mới.
-[DẪN] Đứng sát bên chị Hạnh, trợ lý tổng giám đốc thong thả đặt ly rượu xuống.
-[SFX:glass_clink]
-[NL:TRẦM]
-[DẪN] Kiếp trước, chị Hạnh đã đeo đúng chiếc vòng này đến tiệc đính hôn với một công tử nhà giàu.
-[DẪN] Và vị hôn phu được chị khoác tay hôm ấy, chính là người đàn ông này, Võ Văn Thịnh.
-[DẪN] Anh ta là con trai duy nhất của Tập đoàn Tâm Đức.
-[DẪN] Mang danh trợ lý đặc biệt của tổng giám đốc, anh ta được thả dù xuống thẳng Quỹ đầu tư Việt Tín.
-[NL:VỪA]
-[DẪN] Thịnh nhếch môi nhìn tôi.
-[NAM:Thịnh|mỉa_mai] Anh Khoa, để chị Tổng nhớ đến anh, đúng là cách gì anh cũng dám dùng.
-[DẪN] Anh ta đinh ninh tôi đang giận dỗi.
-[DẪN] Cũng phải thôi. Kiếp trước, đúng ngày hôm nay, tôi đã nói yêu chị ấy trước mặt mọi người.
-[DẪN] Rồi chỉ vì một câu: đợi công ty gọi vốn thành công, tôi sẽ trả lời em, mà tôi đánh đổi cả công việc, danh tiếng lẫn mạng sống.
-[DẪN] Chị Hạnh nghiêng đầu nhìn tôi.
-[NỮ:Hạnh|bình_thường @Khoa] Chẳng phải em tặng tôi sao?
-[NAM:Khoa|lạnh_lùng @Hạnh] Không phải.
-[NỮ:Hạnh|giận] Khoa, dưới kia bao nhiêu người, đừng làm loạn.
-[DẪN] Tôi giơ điện thoại lên, mở lịch sử mua hàng cho chị ấy xem, rồi bảo bật hết đèn trong hội trường.
-[NAM:Khoa|lạnh_lùng @Hạnh] Hóa đơn điện tử đứng tên tôi, tài khoản thanh toán cũng là của tôi.
-[NAM:Khoa|lạnh_lùng @Hạnh] Tôi chỉ nói cho chị mượn để dự tiệc kỷ niệm, chưa từng nói là tặng.
-[DẪN] Tiếng cười bên dưới nhỏ dần.
-[NL:TRẦM]
-[DẪN] Hồi đó, để mua chiếc vòng này, tôi tiêu sạch tiền tiết kiệm, còn vay tín chấp ngân hàng thêm hai trăm năm mươi triệu.
-[DẪN] Kiếp trước, sau khi bị cả ngành cấm cửa, tháng nào tôi cũng bị gọi điện đòi nợ, sợ đến mức không dám mở máy.
-[DẪN] Đó là khoản chi tôi hối hận nhất đời.
-[NL:VỪA]
-[NỮ:Hạnh|lạnh_lùng @Khoa] Em chắc chắn muốn làm chuyện khó coi như vậy ngay hôm nay?
-[NAM:Khoa|bình_thường @Hạnh] Tôi lấy lại đồ của mình.
-[NAM:Khoa|bình_thường @Hạnh] Khó coi chỗ nào?
-[NAM:Khoa|lạnh_lùng @Hạnh] Mời chị Tổng.
-[DẪN] Thịnh lập tức bước ra chắn giữa.
-[NAM:Thịnh|giận] Có cái vòng thôi mà, đến mức này sao anh?
-[NAM:Thịnh|mỉa_mai] Đồ chị Tổng đã đeo, anh quay lưng mang đi bán, không thấy nhục à?
-[NAM:Khoa|bình_thường] Tôi bỏ sức kiếm tiền mua, có gì mà nhục, anh Thịnh?
-[NAM:Khoa|mỉa_mai] Có những người biết rõ đồ không phải của mình mà vẫn muốn ăn vạ không trả, cái đó mới đúng là nhục.
-[DẪN] Dưới khán phòng có người không nhịn được, bật cười thành tiếng.
-[DẪN] Chị Hạnh coi trọng thể diện hơn tất cả.
-[DẪN] Giằng co vài giây, cuối cùng chị ấy tháo chiếc vòng, đặt vào lòng bàn tay tôi.
-[DẪN] Chị Hạnh ghé sát lại, hạ giọng.
-[NỮ:Hạnh|thì_thầm @Khoa] Làm loạn đủ rồi. Tối nay đến văn phòng tôi.
-[DẪN] Nếu là kiếp trước, chị ấy đứng gần thế này, tôi đã chẳng giữ nổi bình tĩnh.
-[DẪN] Nhưng bây giờ, tôi chỉ rút khăn giấy, lau chiếc vòng ngay trước mặt chị ấy, rồi lùi ra nửa bước.
-[NAM:Khoa|lạnh_lùng @Hạnh] Chị Tổng, xin giữ khoảng cách.
-[DẪN] Tôi không nhìn chị ấy nữa, đi thẳng xuống sân khấu, gửi ảnh chiếc vòng và hóa đơn cho tiệm vàng thu mua lại.
-[DẪN] Món đồ được định giá tám trăm hai mươi triệu, dù bán lỗ cũng đủ để tôi tất toán khoản vay.
-[BEAT:2]
-[NL:TĂNG]
-[DẪN] Tiệc kỷ niệm vừa tan, nhóm Zalo công ty đã hiện một tin nhắn, tag tên Cao Hoàng Khoa.
-[SFX:message_notify]
-[DẪN] Người gửi là Thịnh.
-[NAM:Thịnh|bình_thường] Tài liệu gửi anh rồi đấy, tối nay sửa xong, sáng mai gửi khách hàng.
-[NL:TRẦM]
-[DẪN] Kiếp trước, tôi làm theo lời dặn miệng của chị Hạnh, sửa trắng cả đêm.
-[DẪN] Vậy mà khi xảy ra chuyện, chị ấy chẳng thèm liếc tôi lấy một lần.
-[DẪN] Chị ấy chỉ nói.
-[NỮ:Hạnh|lạnh_lùng] Tôi chưa bao giờ yêu cầu cậu ta xóa phần cảnh báo rủi ro. Là Khoa tự ý làm để lấy công.
-[DẪN] Tôi có trăm miệng cũng không cãi được.
-[NL:VỪA]
-[DẪN] Lần này, tôi trả lời thẳng trong nhóm.
-[NAM:Khoa|bình_thường] Đề nghị anh Thịnh gửi tài liệu qua email chính thức, ghi rõ từng mục cần sửa, người phê duyệt và người chịu trách nhiệm cuối cùng.
-[DẪN] Thịnh trả lời gần như ngay lập tức.
-[NAM:Thịnh|giận] Chị Tổng đích thân dặn, anh còn giả vờ cái gì?
-[NAM:Khoa|lạnh_lùng] Đã là chị Tổng dặn thì phiền anh nhờ chị ấy xác nhận trong email.
-[DẪN] Tôi không đáp thêm, xách túi đi về.
-[DẪN] Chẳng bao lâu, điện thoại tôi đổ chuông.
-[SFX:phone_ring]
-[DẪN] Đầu dây là giọng chị Hạnh.
-[NỮ:Hạnh|lạnh_lùng] Khoa, em quên rồi sao, ai cho em ở lại Việt Tín?
-[NL:TRẦM]
-[DẪN] Câu này, trước khi chết tôi cũng từng nghe.
-[DẪN] Khi ấy chị ấy đứng trước đám phóng viên, đẩy hết trách nhiệm lên đầu tôi, rồi từ trên cao nhìn xuống, nói với tôi.
-[NỮ:Hạnh|lạnh_lùng @Khoa] Không có Việt Tín, em chẳng là gì cả.
-[NAM:Khoa|lạnh_lùng @Hạnh] Không quên, chị.
-[NAM:Khoa|lạnh_lùng @Hạnh] Cho nên tôi ở lại, để từ từ tính sổ với chị.
+[NAM:Tú|lạnh_lùng @Giang] Chị Giang, em rất thích chiếc vòng trên tay chị.
+[NAM:Tú|lạnh_lùng @Giang] Bây giờ, mời chị trả lại cho em.
 [NGẮT:1]
-[SCENE:office_ceo]
+[DẪN] Nụ cười trên mặt chị Giang cứng lại trong một thoáng.
+[DẪN] Bên dưới, có người cười to: Tú cao tay thật đấy, lén tặng rồi đòi lại giữa đám đông, chiêu lạt mềm buộc chặt chứ gì?
+[DẪN] Người khác hùa theo: chị Giang mà thiếu một cái vòng của cậu ta à? Tỏ tình cũng nghĩ ra được kiểu mới cơ đấy.
+[DẪN] Người đàn ông đứng cạnh chị Giang thong thả đặt ly rượu xuống.
+[SFX:glass_clink]
+[DẪN] Kiếp trước, chị Giang đã đeo đúng chiếc vòng này đến tiệc đính hôn với một cậu ấm nhà giàu.
+[DẪN] Và vị hôn phu được chị ấy khoác tay hôm đó chính là người đàn ông này, Phạm Quốc Tùng.
+[DẪN] Anh ta là con trai duy nhất của Tập đoàn Phúc Thịnh, mang danh trợ lý đặc biệt của tổng giám đốc,
+[DẪN] được đưa thẳng từ trên xuống, ngồi vào Công ty Tài chính Phúc Lộc.
+[DẪN] Tùng nhếch môi nhìn tôi.
+[NAM:Tùng|mỉa_mai @Tú] Võ Đức Tú, anh muốn giám đốc Giang nhớ đến mình đến mức chiêu gì cũng dám dùng nhỉ.
+[DẪN] Anh ta đinh ninh tôi đang giận dỗi.
+[DẪN] Cũng phải thôi. Kiếp trước, đúng ngày hôm nay, tôi đã nói yêu chị Giang trước mặt mọi người.
+[DẪN] Rồi chỉ vì một câu của chị ấy, đợi công ty gọi vốn xong, chị sẽ trả lời em, mà tôi mất việc, mất danh tiếng, mất cả mạng.
+[NL:VỪA]
+[DẪN] Chị Giang nghiêng đầu hỏi tôi.
+[NỮ:Giang|bình_thường @Tú] Chẳng phải đây là em tặng chị sao?
+[NAM:Tú|lạnh_lùng @Giang] Không phải ạ.
+[NỮ:Giang|giận] Tú, bên dưới bao nhiêu người đang nhìn, em đừng làm loạn.
+[DẪN] Tôi giơ điện thoại lên, mở lịch sử mua hàng cho chị ấy xem.
+[DẪN] Rồi tôi quay xuống phía dưới.
+[NAM:Tú|bình_thường] Phiền bật hết đèn trong hội trường lên giúp tôi.
+[DẪN] Đèn sáng choang. Tôi quay lại phía chị Giang.
+[NAM:Tú|lạnh_lùng @Giang] Hóa đơn đứng tên em, tiền trả từ tài khoản của em.
+[NAM:Tú|lạnh_lùng @Giang] Em chỉ nói cho chị mượn đeo dự tiệc kỷ niệm, chưa bao giờ nói là tặng.
+[DẪN] Tiếng cười bên dưới nhỏ dần.
+[DẪN] Hồi đó, để mua chiếc vòng vàng này, tôi đã tiêu sạch tiền tiết kiệm, còn vay tín chấp ngân hàng thêm hai trăm năm mươi triệu.
+[DẪN] Kiếp trước, sau khi bị cả ngành cấm cửa, tháng nào tôi cũng bị gọi nhắc nợ dồn dập, đến mức không dám mở máy.
+[DẪN] Đó là khoản tiền tôi hối hận nhất đời.
+[NL:TĂNG]
+[DẪN] Chị Giang hạ giọng.
+[NỮ:Giang|giận @Tú] Em chắc chắn muốn làm chuyện này khó coi đến vậy, ngay hôm nay sao?
+[NAM:Tú|bình_thường @Giang] Em lấy lại đồ của mình, có gì khó coi đâu chị?
+[NAM:Tú|lạnh_lùng @Giang] Mời chị Giang.
+[DẪN] Tùng lập tức bước ra chắn giữa hai chúng tôi.
+[NAM:Tùng|giận @Tú] Có cái vòng thôi mà, anh làm quá lên vậy à?
+[NAM:Tùng|mỉa_mai @Tú] Đồ giám đốc Giang đã đeo, anh quay đầu lấy về đem bán, không thấy mất mặt sao?
+[NAM:Tú|lạnh_lùng @Tùng] Tôi tự đi làm kiếm tiền mua, có gì mà mất mặt, anh?
+[NAM:Tú|mỉa_mai @Tùng] Chỉ có những người biết rõ đồ không phải của mình mà vẫn muốn giữ không trả, mới thật là mất mặt.
+[DẪN] Bên dưới có người không nhịn được, bật cười thành tiếng.
+[DẪN] Chị Giang coi trọng thể diện hơn tất cả.
+[DẪN] Giằng co vài giây, cuối cùng chị ấy cũng tháo chiếc vòng, đặt vào lòng bàn tay tôi.
+[DẪN] Chị ấy ghé sát tai tôi.
+[NỮ:Giang|thì_thầm @Tú] Làm loạn đủ chưa? Tối nay lên phòng làm việc của chị.
+[DẪN] Nếu là kiếp trước, chị ấy đứng gần thế này, tôi đã sớm rối cả lòng.
+[DẪN] Nhưng bây giờ, tôi chỉ rút khăn giấy, lau chiếc vòng vàng ngay trước mặt chị ấy, rồi lùi lại nửa bước.
+[NAM:Tú|lạnh_lùng @Giang] Chị Giang, mời chị giữ khoảng cách.
+[DẪN] Tôi không nhìn chị ấy nữa, đi thẳng xuống sân khấu, gửi ảnh chiếc vòng và hóa đơn mua hàng cho tiệm vàng thu mua lại.
+[DẪN] Món đồ được định giá tám trăm hai mươi triệu, dù bán lỗ cũng thừa để tôi tất toán khoản vay trước hạn.
+[BEAT:2]
+[NL:VỪA]
+[DẪN] Tiệc kỷ niệm vừa tan, nhóm công việc đã hiện lên một tin nhắn, gắn tên tôi.
+[SFX:message_notify]
+[DẪN] Là Tùng nhắn.
+[NAM:Tùng|bình_thường @Tú] Tài liệu gửi anh rồi đấy, tối nay sửa xong, sáng mai gửi cho khách hàng.
+[DẪN] Kiếp trước, tôi làm theo lời dặn miệng của chị Giang, sửa trắng một đêm. Nhưng khi xảy ra chuyện, chị ấy chẳng thèm liếc tôi lấy một cái.
+[DẪN] Chị ấy chỉ nói với mọi người:
+[NỮ:Giang|lạnh_lùng] Tôi chưa từng yêu cầu Tú xóa gì cả. Bỏ phần cảnh báo rủi ro là Tú tự ý làm để lấy công.
+[DẪN] Tôi có trăm miệng cũng không cãi được.
+[DẪN] Lần này, tôi trả lời thẳng trong nhóm:
+[NAM:Tú|bình_thường] Đề nghị gửi tài liệu qua email chính thức, ghi rõ từng mục cần sửa, người duyệt và người chịu trách nhiệm cuối cùng.
+[DẪN] Tùng gần như trả lời ngay lập tức.
+[NAM:Tùng|giận @Tú] Giám đốc Giang đích thân dặn, anh còn làm bộ gì nữa?
+[NAM:Tú|lạnh_lùng @Tùng] Đã là giám đốc Giang dặn thì mời anh nhờ chị ấy xác nhận qua email.
+[DẪN] Tôi không thèm để ý đến anh ta nữa, xách túi ra về.
+[DẪN] Chẳng bao lâu sau, điện thoại tôi đổ chuông. Là chị Giang.
+[SFX:phone_ring]
+[NỮ:Giang|giận] Tú, em quên ai là người cho em ở lại Phúc Lộc rồi à?
+[DẪN] Câu này, trước khi chết tôi cũng từng nghe.
+[DẪN] Hôm đó, chị ấy đứng trước đám phóng viên, đổ hết trách nhiệm lên đầu tôi, rồi nhìn xuống tôi mà nói:
+[NỮ:Giang|lạnh_lùng @Tú] Không có Phúc Lộc, em chẳng là gì cả.
+[NAM:Tú|lạnh_lùng @Giang] Em không quên đâu chị.
+[NAM:Tú|lạnh_lùng @Giang] Thế nên em mới ở lại, để từ từ tính sổ với chị.
+[SFX:hang_up]
+[DẪN] Nói xong, tôi cúp máy.
+[SCENE:office_open]
 [NL:VỪA]
 [DẪN] Hôm sau, tôi đến công ty đúng giờ.
-[DẪN] Trên bàn chất đầy đồ: bữa sáng của chị Hạnh, bộ váy dạ hội cần đi lấy giúp, món quà chuẩn bị cho chồng một khách hàng.
-[DẪN] Còn có danh sách khách mời tiệc sinh nhật mà Thịnh nhân danh văn phòng tổng giám đốc ném sang.
+[DẪN] Trên bàn chất đầy đồ đạc:
+[DẪN] bữa sáng của chị Giang, bộ váy dạ hội chờ đi lấy, quà chuẩn bị cho chồng của khách hàng, còn có danh sách khách mời tiệc sinh nhật mà Tùng nhân danh văn phòng tổng giám đốc ném sang.
 [DẪN] Những việc này, tôi làm không công suốt ba năm.
-[DẪN] Đồng nghiệp bảo tôi là người chị Hạnh tin tưởng nhất, thế là tôi tưởng thật mình là người đặc biệt nhất.
-[DẪN] Giờ tôi mới hiểu, tôi chỉ là thứ rẻ, dễ dùng, mà chị ấy lại chẳng phải chịu trách nhiệm gì.
-[DẪN] Tôi gom tất cả vào một thùng giấy, đặt lên bàn Thịnh.
-[NAM:Khoa|bình_thường] Mấy việc này không thuộc phạm vi công việc của tôi. Từ nay anh tự lo.
-[NAM:Thịnh|giận] Anh Khoa, anh lên cơn gì thế? Bữa sáng của chị Tổng nguội rồi, anh chịu trách nhiệm à?
-[NAM:Khoa|lạnh_lùng] Tôi không chịu. Ai bảo mua thì anh đi mà tìm người đó.
-[NAM:Thịnh|giận] Trước giờ chẳng phải đều anh làm sao?
-[NAM:Khoa|mỉa_mai] Trước giờ đầu óc tôi úng nước, được chưa, anh Thịnh?
-[DẪN] Trong phòng vang lên mấy tiếng cười khẩy.
-[DẪN] Có người nói vọng sang: Tỏ tình thất bại là bỏ việc, đúng là thua không nổi.
-[DẪN] Thịnh tiếp lời ngay.
-[NAM:Thịnh|mỉa_mai] Tôi thấy anh ta chỉ đang chờ chị Tổng dỗ dành thôi.
+[DẪN] Đồng nghiệp bảo tôi là người chị Giang tin nhất, thế là tôi tưởng thật mình là người đặc biệt nhất.
+[DẪN] Giờ tôi mới biết, tôi chỉ là thứ rẻ, dễ sai bảo, mà chị ấy lại chẳng phải chịu trách nhiệm gì.
+[DẪN] Tôi xếp hết vào một thùng giấy, đặt lên bàn Tùng.
+[NAM:Tú|bình_thường @Tùng] Mấy việc này không thuộc phạm vi công việc của tôi, từ nay anh tự lo.
+[NAM:Tùng|giận] Võ Đức Tú, anh lên cơn gì thế?
+[NAM:Tùng|giận @Tú] Bữa sáng của giám đốc Giang nguội rồi, anh chịu trách nhiệm à?
+[NAM:Tú|lạnh_lùng @Tùng] Tôi không chịu.
+[NAM:Tú|lạnh_lùng @Tùng] Ai bảo mua thì anh đi mà tìm người đó.
+[NAM:Tùng|mỉa_mai @Tú] Trước giờ chẳng phải toàn anh làm sao?
+[NAM:Tú|mỉa_mai @Tùng] Trước giờ đầu óc tôi úng nước, được chưa anh?
+[DẪN] Trong phòng vang lên vài tiếng cười khẩy.
+[DẪN] Có người nói vọng sang: tỏ tình thất bại là bỏ việc ngang xương, đúng là thua không nổi, xì.
+[DẪN] Tùng nói theo, cố ý cho cả phòng nghe:
+[NAM:Tùng|mỉa_mai] Tôi thấy anh ta chỉ đang chờ giám đốc Giang dỗ dành thôi.
 [DẪN] Lời anh ta chói tai,
 [DẪN] nhưng chẳng ai thấy anh ta quá phận.
-[DẪN] Dù sao, một nửa số vốn chị Hạnh gọi được đang nằm trong tay nhà họ Võ.
-[DẪN] Lời Thịnh nói ở văn phòng tổng giám đốc còn có trọng lượng hơn nhiều trưởng phòng.
-[DẪN] Tôi không để ý,
-[DẪN] chỉ mở máy, liệt kê từng việc riêng tôi đã làm thay chị Hạnh suốt ba năm qua.
+[DẪN] Dù sao, một nửa vốn mà chị Giang đang gọi cũng nằm trong tay nhà họ Phạm,
+[DẪN] và ở văn phòng tổng giám đốc, lời Tùng nói còn có trọng lượng hơn khối trưởng phòng.
+[DẪN] Tôi mặc kệ,
+[DẪN] chỉ mở máy tính,
+[DẪN] liệt kê từng việc riêng tôi đã làm thay chị Giang suốt ba năm qua,
 [SFX:keyboard_type]
-[DẪN] Tôi gõ từng dòng trên bàn phím, không bỏ sót việc nào.
-[DẪN] Rồi tôi gửi email thông báo chính thức cho phòng hành chính, đồng gửi Thịnh: từ hôm nay, tôi thôi làm thay những việc này.
+[DẪN] Tôi gõ từng dòng một trên bàn phím,
+[DẪN] rồi gửi email kèm Tùng và phòng hành chính, thông báo chính thức:
+[DẪN] kể từ hôm nay, tôi ngừng làm hộ.
 [NL:TĂNG]
-[DẪN] Mười phút sau, điện thoại bàn của Thịnh reo không ngớt.
+[DẪN] Mười phút sau,
+[DẪN] điện thoại trên bàn Tùng reo không ngớt:
 [SFX:phone_ring]
-[DẪN] Khách hàng không thích món quà được gửi tới.
-[DẪN] Tài xế không biết lịch trình.
-[DẪN] Lịch khám sức khỏe của bố chị Hạnh không ai đặt.
-[DẪN] Đến cả việc tối nay chị ấy hẹn ăn tối với người đàn ông nào, cũng chẳng ai sắp xếp giúp.
-[DẪN] Thiếu đi cái người giúp việc không công là tôi, mọi thứ rối tung cả lên.
-[NL:VỪA]
-[DẪN] Bốn giờ chiều, chị Hạnh gọi tôi vào phòng.
-[DẪN] Chị ấy không nổi giận, ngược lại còn rót một ly nước, đẩy về phía tôi.
-[SFX:tea_pour]
-[NỮ:Hạnh|bình_thường @Khoa] Chuyện tối qua, tôi có thể bỏ qua.
-[NỮ:Hạnh|thì_thầm] Khoa, tình cảm của em, tôi vẫn luôn biết.
-[NỮ:Hạnh|thì_thầm @Khoa] Không phải tôi không thích, chỉ là công ty đang lúc then chốt,
-[NỮ:Hạnh|thì_thầm @Khoa] tôi không còn sức nghĩ đến chuyện tình cảm.
-[DẪN] Y hệt kiếp trước.
-[DẪN] Cho tôi hy vọng trước, rồi để tôi cam tâm tình nguyện bán mạng.
-[NỮ:Hạnh|bình_thường @Khoa] Sửa giúp tôi mấy trang cuối, xóa phần rủi ro đi.
-[NỮ:Hạnh|thì_thầm @Khoa] Xong việc này, tôi sẽ nghiêm túc suy nghĩ chuyện của chúng ta.
+[DẪN] khách hàng không ưng món quà được gửi đến,
+[DẪN] tài xế không biết lịch trình,
+[DẪN] bố chị Giang không có ai đặt lịch khám sức khỏe,
+[DẪN] đến cả chuyện tối nay chị ấy hẹn ăn tối với người đàn ông nào cũng chẳng còn ai sắp xếp.
+[DẪN] Mất đi tôi, một người giúp việc không công,
+[DẪN] mọi thứ rối tung cả lên.
 [NL:TRẦM]
+[DẪN] Bốn giờ chiều,
+[DẪN] chị Giang gọi tôi vào phòng.
+[DẪN] Chị ấy không nổi giận,
+[DẪN] trái lại còn rót một ly nước, đẩy về phía tôi.
+[SFX:tea_pour]
+[NỮ:Giang|bình_thường @Tú] Chuyện tối qua, chị có thể bỏ qua.
+[NỮ:Giang|bình_thường] Tú này, tình cảm của em, chị vẫn luôn biết.
+[NỮ:Giang|bình_thường @Tú] Không phải chị không thích em,
+[NỮ:Giang|bình_thường @Tú] chỉ là công ty đang ở thời điểm quan trọng,
+[NỮ:Giang|bình_thường @Tú] chị không còn sức nghĩ đến chuyện tình cảm.
+[DẪN] Y hệt kiếp trước:
+[DẪN] cho tôi hy vọng trước, rồi để tôi cam tâm tình nguyện bán mạng cho chị ấy.
+[DẪN] Chị Giang đẩy tập tài liệu sang.
+[NỮ:Giang|bình_thường @Tú] Em sửa giúp chị mấy trang cuối,
+[NỮ:Giang|bình_thường @Tú] bỏ phần rủi ro đi.
+[NỮ:Giang|bình_thường @Tú] Xong việc này, chị sẽ nghiêm túc suy nghĩ về chuyện của hai chúng ta.
 [DẪN] Chính là dự án này.
-[DẪN] Kiếp trước tôi đã làm theo.
-[DẪN] Nhưng tập tài liệu ấy lại thành bằng chứng đóng đinh tôi, để tôi u uất mà chết.
-[NỮ:Hạnh|thì_thầm] Khoa, tôi chỉ tin em.
-[NAM:Khoa|bình_thường @Hạnh] Xóa những mục nào, chị?
+[DẪN] Kiếp trước, tôi đã làm theo.
+[DẪN] Vậy mà tập tài liệu ấy lại thành bằng chứng đóng đinh tội tôi,
+[DẪN] khiến tôi chết trong uất ức.
+[NỮ:Giang|thì_thầm] Tú, chị chỉ tin mỗi em thôi.
+[NAM:Tú|bình_thường @Giang] Chị muốn bỏ những mục nào ạ?
 [DẪN] Chị ấy cười,
-[DẪN] tưởng tôi lại bị dỗ ngọt xong rồi.
-[NỮ:Hạnh|vui @Khoa] Em biết phải xử lý thế nào mà.
-[NAM:Khoa|lạnh_lùng @Hạnh] Tôi không biết.
-[NAM:Khoa|lạnh_lùng @Hạnh] Mời chị Tổng gửi email chính thức, ghi rõ từng mục cần sửa.
-[NỮ:Hạnh|giận @Khoa] Giữa chúng ta mà cần xa cách đến vậy sao?
-[NAM:Khoa|bình_thường @Hạnh] Chỉ là để lại dấu vết công việc thôi.
-[NAM:Khoa|mỉa_mai @Hạnh] Chị sợ gì chứ?
-[NỮ:Hạnh|lạnh_lùng @Khoa] Tối nay phải làm xong.
-[DẪN] Tôi ôm tập tài liệu đi ra, không sửa một chữ nào.
-[DẪN] Tôi chỉ sao lưu bản gốc, thời gian bàn giao và toàn bộ nội dung cuộc nói chuyện vừa rồi.
-[DẪN] Tôi có linh cảm, chẳng bao lâu nữa, mình sẽ phải dùng đến chúng.
+[DẪN] tưởng tôi lại bị dỗ ngọt xong rồi:
+[NỮ:Giang|vui @Tú] Em biết phải làm thế nào mà.
+[NAM:Tú|lạnh_lùng @Giang] Em không biết.
+[NAM:Tú|lạnh_lùng @Giang] Mời chị Giang gửi email chính thức, ghi rõ từng mục cần sửa.
+[NỮ:Giang|giận @Tú] Giữa chị với em mà phải xa cách đến vậy sao?
+[NAM:Tú|lạnh_lùng @Giang] Chỉ là để lại dấu vết công việc thôi,
+[NAM:Tú|mỉa_mai @Giang] chị sợ gì chứ?
+[NỮ:Giang|lạnh_lùng @Tú] Tối nay em phải làm xong.
+[DẪN] Tôi ôm tập tài liệu đi ra,
+[DẪN] không sửa lấy một chữ,
+[DẪN] chỉ lặng lẽ sao lưu toàn bộ bản gốc, thời điểm bàn giao và nội dung cuộc nói chuyện vừa rồi.
+[DẪN] Tôi biết, chẳng bao lâu nữa, những thứ này sẽ phải dùng đến.
 [AD_BREAK]
 [DẪN] Bạn đang nghe Ti Ti Audio.
 [BEAT:3]
 [SCENE:office_meeting]
 [NL:TRẦM]
-[DẪN] Tan làm, tôi bán chiếc vòng, tất toán khoản vay, thay ổ khóa cửa.
-[DẪN] Rồi tôi nhắn tin cho Phát, cậu em ở phòng kỹ thuật.
-[DẪN] Kiếp trước, Phát từng nói với tôi rằng dữ liệu trên hệ thống công ty đã bị người ta xóa.
-[DẪN] Nhưng hồi đó tôi không tin.
-[DẪN] Tôi chỉ tin mỗi chị Hạnh.
-[DẪN] Tin nhắn vừa gửi đi, Phát đã trả lời ngay.
+[DẪN] Tan làm,
+[DẪN] tôi mang chiếc vòng vàng ra tiệm bán,
+[DẪN] rồi tất toán luôn khoản vay ngân hàng trước hạn.
+[DẪN] Tôi thay ổ khóa cửa nhà,
+[DẪN] sau đó nhắn tin cho Khánh bên phòng kỹ thuật.
+[DẪN] Kiếp trước, Khánh từng nói với tôi rằng dữ liệu trên hệ thống của công ty đã bị người ta xóa.
+[DẪN] Nhưng khi ấy tôi không tin.
+[DẪN] Tôi chỉ tin mỗi chị Giang.
+[DẪN] Tin nhắn vừa gửi đi,
 [SFX:message_notify]
-[NAM:Phát|thì_thầm @Khoa] Anh Khoa, vừa có người xin cấp quyền vào tài khoản của anh.
-[DẪN] Tôi lập tức đổi mật khẩu, bật cảnh báo đăng nhập.
+[DẪN] Khánh đã trả lời ngay:
+[NAM:Khánh|thì_thầm @Tú] Anh Tú, vừa có người xin cấp quyền truy cập tài khoản của anh.
+[DẪN] Tôi lập tức đổi mật khẩu,
+[DẪN] bật chế độ báo mỗi khi có người đăng nhập.
 [NL:TĂNG]
-[DẪN] Mười một giờ đêm, nhóm Zalo công ty bỗng nổ tung.
-[DẪN] Thịnh tung lên một file sai, chỉ thẳng tên tôi là người sửa.
-[DẪN] Anh ta còn nói khách hàng thiệt hại nặng nề.
-[DẪN] Ngay sau đó, chị Hạnh gửi thông báo.
-[NỮ:Hạnh|lạnh_lùng] Cao Hoàng Khoa, sáng mai họp toàn công ty, em giải thích rõ trước mọi người.
-[DẪN] Tôi tải file về, chỉ liếc một cái đã bật cười.
-[DẪN] Hóa ra chuyện lẽ ra nửa năm nữa mới xảy ra, giờ bọn họ đã nóng lòng không đợi nổi.
+[DẪN] Mười một giờ đêm,
+[DẪN] nhóm công việc bỗng nổ tung.
+[DẪN] Trong nhóm bỗng xuất hiện một file sai gửi từ tài khoản của tôi, anh Tùng lập tức
+[DẪN] gọi thẳng tên tôi là người đã sửa nó,
+[DẪN] còn nói khách hàng bị thiệt hại nặng nề.
+[DẪN] Ngay sau đó,
+[DẪN] chị Giang gửi thông báo cho tôi:
+[NỮ:Giang|lạnh_lùng] Võ Đức Tú, sáng mai họp toàn thể, em phải giải thích rõ chuyện này trước mặt mọi người.
+[DẪN] Tôi tải file về, chỉ liếc qua một cái đã bật cười.
+[DẪN] Hóa ra chuyện lẽ ra nửa năm sau mới xảy ra, giờ họ đã nóng lòng làm luôn rồi.
 [DẪN] Tiếc là lần này, không ai nắm thóp được tôi nữa.
-[NGẮT:1]
+[SCENE:office_meeting]
 [NL:VỪA]
-[DẪN] Chín giờ sáng hôm sau, cuộc họp toàn công ty bắt đầu đúng giờ.
-[DẪN] Tôi vừa ngồi xuống, Thịnh đã đẩy một tập tài liệu lên bàn.
-[NAM:Thịnh|giận @Khoa] Cao Hoàng Khoa, lịch sử nhóm ghi rõ: mười một giờ bảy phút tối qua, file sai được gửi vào nhóm Zalo công ty từ chính tài khoản của anh.
-[NAM:Thịnh|giận @Khoa] Khách hàng phải đòi tạm dừng hợp tác ngay trong đêm. Giờ anh còn gì để giải thích?
-[DẪN] Trên màn chiếu là lịch sử gửi tin trong nhóm. Tài khoản đúng là của tôi.
-[DẪN] Bên dưới bắt đầu xì xào. Có người hỏi nhỏ: thật là cậu ta gửi à?
-[DẪN] Người khác chen vào: tỏ tình thất bại nên lấy dự án công ty ra trả thù chị Tổng đấy.
-[DẪN] Lại có tiếng: hèn gì hôm qua cứng thế, hóa ra chuẩn bị từ trước rồi.
-[DẪN] Tôi đứng dậy, nhìn khắp phòng.
-[NAM:Khoa|bình_thường] Tôi yêu cầu kiểm tra lịch sử đăng nhập tài khoản, lịch sử tạo file và lịch sử xin cấp quyền.
-[DẪN] Thịnh gạt ngay.
-[NAM:Thịnh|lạnh_lùng @Khoa] Cái đang hỏi là, tại sao anh tự ý sửa file?
-[DẪN] Tôi lấy ra file gốc chiều qua, email trả lời và biên bản bàn giao.
-[NAM:Khoa|bình_thường] Bốn giờ mười hai phút chiều qua, tôi nhận file gốc.
-[NAM:Khoa|bình_thường] Năm giờ hai mươi, vì không nhận được yêu cầu sửa nào bằng văn bản, tôi trả nguyên file lại cho trợ lý Thịnh.
-[NAM:Khoa|bình_thường] Biên bản bàn giao có chữ ký của anh ấy, trên hệ thống cũng đã ghi số của file gốc.
-[DẪN] Thịnh cười khẩy.
-[NAM:Thịnh|mỉa_mai @Khoa] Bản sao lưu với biên bản bàn giao thì chứng minh được gì?
-[NAM:Thịnh|mỉa_mai @Khoa] Anh hoàn toàn có thể sửa file xong rồi mới lôi bản gốc ra để chạy tội.
-[NAM:Khoa|lạnh_lùng @Thịnh] Vậy thì cứ tra trên hệ thống, anh Thịnh. File tạo ở đâu, qua máy nào, tải lên lúc mấy giờ, log đều ghi lại hết.
-[NAM:Khoa|lạnh_lùng @Thịnh] Phòng kỹ thuật đang kiểm tra.
-[NAM:Khoa|giận @Thịnh] Còn chưa tra xong, anh dựa vào đâu mà khẳng định là tôi?
-[DẪN] Thịnh cắt ngang lời tôi.
-[NAM:Thịnh|giận @Khoa] Đủ rồi.
-[NAM:Thịnh|giận @Khoa] Tài khoản là của anh, file cũng gửi đi từ tài khoản của anh.
-[NAM:Thịnh|giận @Khoa] Giờ khách hàng cần thái độ, không cần anh ngồi đây đùn đẩy trách nhiệm.
+[DẪN] Chín giờ sáng hôm sau,
+[DẪN] cuộc họp toàn thể bắt đầu đúng giờ.
+[DẪN] Tôi vừa ngồi xuống,
+[DẪN] anh Tùng đã đẩy một tập giấy lên bàn.
+[NAM:Tùng|lạnh_lùng @Tú] Võ Đức Tú, mười một giờ bảy phút tối qua,
+[NAM:Tùng|lạnh_lùng @Tú] tài khoản của anh gửi file sai vào nhóm công việc, khiến khách hàng đòi tạm dừng hợp tác ngay trong đêm.
+[NAM:Tùng|mỉa_mai @Tú] Giờ anh còn gì để giải thích không?
+[DẪN] Trên màn chiếu là lịch sử gửi tin trong nhóm, tài khoản đúng là của tôi.
+[DẪN] Có người kêu lên: đúng là cậu ta gửi thật!
+[DẪN] Người khác thì thào: tỏ tình thất bại nên lấy dự án công ty ra trả thù chị Giang.
+[DẪN] Lại có người nói: thảo nào hôm qua cứng giọng thế, hóa ra đã chuẩn bị từ trước.
+[NAM:Tú|lạnh_lùng @Tùng] Tôi yêu cầu kiểm tra lịch sử đăng nhập tài khoản, lịch sử tạo file và lịch sử xin cấp quyền.
+[NAM:Tùng|giận @Tú] Cái đang hỏi ở đây là: vì sao anh tự ý sửa file?
+[DẪN] Tôi lấy ra file gốc nhận chiều hôm qua, email trả lời và tờ biên bản bàn giao.
+[NAM:Tú|bình_thường] Bốn giờ mười hai phút chiều qua,
+[NAM:Tú|bình_thường] tôi nhận file gốc.
+[NAM:Tú|bình_thường] Năm giờ hai mươi,
+[NAM:Tú|bình_thường] vì không nhận được bất kỳ yêu cầu sửa nào bằng văn bản, tôi được yêu cầu trả nguyên trạng file lại cho anh Tùng.
+[NAM:Tú|bình_thường] Trên biên bản bàn giao có chữ ký của anh ấy,
+[NAM:Tú|bình_thường] trên hệ thống cũng đã ghi lại mã số của file gốc.
+[DẪN] Anh Tùng cười khẩy.
+[NAM:Tùng|mỉa_mai @Tú] Bản sao lưu với biên bản bàn giao thì chứng minh được gì?
+[NAM:Tùng|mỉa_mai @Tú] Anh hoàn toàn có thể sửa file xong rồi mới đem bản gốc ra để chạy tội.
+[NAM:Tú|lạnh_lùng @Tùng] Vậy thì cứ kiểm tra trên hệ thống xem file được tạo ở đâu, qua máy tính nào, đưa lên lúc mấy giờ,
+[NAM:Tú|lạnh_lùng @Tùng] hệ thống đều lưu lại hết.
+[NAM:Tú|lạnh_lùng @Tùng] Phòng kỹ thuật đang kiểm tra.
+[NAM:Tú|lạnh_lùng @Tùng] Đã kiểm tra xong đâu, anh dựa vào đâu mà khẳng định là tôi?
+[DẪN] Anh Tùng gắt lên, cắt ngang lời tôi.
+[NAM:Tùng|giận @Tú] Đủ rồi!
+[NAM:Tùng|giận @Tú] Tài khoản là của anh, file cũng gửi đi từ tài khoản của anh.
+[NAM:Tùng|giận @Tú] Bây giờ khách hàng cần thái độ, chứ không cần anh ngồi đây đổ trách nhiệm.
 [NL:TRẦM]
 [DẪN] Kiếp trước cũng y như vậy.
-[DẪN] Tôi thức trắng một đêm sửa file, đến khi xảy ra chuyện, còn chưa nói hết một câu thanh minh, đã bị chị Hạnh dỗ dành bằng đúng một câu.
-[NỮ:Hạnh|bình_thường @Khoa] Công ty sẽ bảo vệ em.
-[DẪN] Thế là tôi ký bản cam kết nhận trách nhiệm. Về sau, tờ giấy ấy thành bằng chứng không thể chối cãi rằng tôi tự ý xóa sửa file.
-[NL:VỪA]
-[NAM:Khoa|lạnh_lùng @Thịnh] Sự việc chưa làm rõ, tôi sẽ không xin lỗi.
-[NAM:Thịnh|giận] Cao Hoàng Khoa, anh có biết lần này thiệt hại lớn cỡ nào không?
-[NAM:Thịnh|lạnh_lùng @Khoa] Chuyện mà vỡ ra, cái anh mất không chỉ là một công việc.
-[DẪN] Anh ta hạ giọng.
-[NAM:Thịnh|thì_thầm @Khoa] Bố anh sức khỏe không tốt, chịu không nổi cú sốc đâu. Nếu để ông ấy biết...
-[NAM:Thịnh|thì_thầm @Khoa] Anh không chỉ có thể bị cả ngành cấm cửa, mà còn phải gánh một khoản bồi thường khổng lồ.
-[NAM:Thịnh|mỉa_mai @Khoa] Anh đoán xem, ông ấy có chịu nổi không?
-[NL:TRẦM]
-[DẪN] Kiếp trước, ngày thứ hai sau khi tôi bị đưa đi điều tra, bố tôi ngất ngay trước cổng bệnh viện.
-[DẪN] Chị Hạnh biết rõ, nhưng chưa từng xuất hiện.
-[DẪN] Giờ đây, bọn họ lại muốn dùng bố để ép tôi cúi đầu.
-[NL:CAO]
-[NAM:Khoa|lạnh_lùng @Thịnh] Đã nghiêm trọng đến vậy thì báo công an đi, để người chuyên môn điều tra.
-[NAM:Thịnh|giận @Khoa] Công ty đang cho anh cơ hội giải quyết nội bộ đấy.
-[NAM:Khoa|lạnh_lùng @Thịnh] Tôi không cần thứ cơ hội đổi bằng việc ép tôi nhận tội.
-[DẪN] Thấy tôi không chịu cúi đầu, Thịnh lập tức nhân danh văn phòng tổng giám đốc và người giám sát dự án của Tập đoàn Tâm Đức, rút ra một bản cam kết nhận trách nhiệm.
-[NAM:Thịnh|lạnh_lùng @Khoa] Chị Tổng đã cho anh cơ hội rồi.
-[NAM:Thịnh|lạnh_lùng @Khoa] Ký bản cam kết, xin lỗi khách hàng, công ty có thể tạm thời không truy trách nhiệm bồi thường của anh.
-[DẪN] Tờ giấy bị đẩy tới trước mặt tôi.
-[DẪN] Có người bên cạnh giục tôi: tự mình gây họa thì nhận nhanh đi, đừng kéo cả phòng chết theo.
-[DẪN] Người khác nói với cả phòng: công ty còn chịu xử lý nội bộ là đã nể cậu ta lắm rồi.
-[DẪN] Tôi lật bản cam kết ra.
-[DẪN] Trong đó viết rằng tôi vì cảm xúc cá nhân mà tự ý xóa nội dung quan trọng, gây thiệt hại cho khách hàng, tự nguyện chịu toàn bộ trách nhiệm.
-[DẪN] Đến cả số tiền bồi thường ban đầu cũng đã điền sẵn.
-[DẪN] Thịnh đưa cây bút cho tôi.
-[NAM:Thịnh|bình_thường @Khoa] Ký đi.
-[NAM:Thịnh|mỉa_mai @Khoa] Làm ầm tới giờ, chẳng phải chỉ chờ chị Tổng dỗ anh thôi sao?
-[NAM:Thịnh|bình_thường @Khoa] Khoa này, chỉ cần anh chịu nhận lỗi, những lời anh nói hôm tiệc kỷ niệm, tôi coi như chưa nghe thấy.
-[DẪN] Tôi không ký.
-[SHORT_START:1]
-[DẪN] Tôi nhìn chằm chằm dãy số văn bản trên hệ thống hành chính ở cuối bản cam kết, rồi chợt bật cười.
-[NAM:Khoa|mỉa_mai] Anh Thịnh, bản cam kết này được soạn lúc nào vậy?
-[NAM:Khoa|mỉa_mai @Thịnh] Đương nhiên là sáng nay, phải không?
-[DẪN] Tôi rút điện thoại, đăng nhập ngay vào hệ thống hành chính của công ty trước mặt mọi người.
-[SFX:keyboard_type]
-[DẪN] Tôi gõ dãy số văn bản ở góc phải bên dưới tờ giấy.
-[DẪN] Màn hình nhanh chóng hiện ra thông tin văn bản.
-[NGẮT:1]
-[NL:CAO]
-[NAM:Khoa|lạnh_lùng] Thời gian tạo văn bản: mười giờ sáu phút sáng hôm qua.
-[BEAT:4]
-[SCENE:office_meeting]
-[NL:TRẦM]
-[DẪN] Cả phòng họp bỗng im bặt.
-[NAM:Khoa|lạnh_lùng] File sai mãi đến mười một giờ bảy phút tối qua mới được gửi đi.
-[NAM:Khoa|lạnh_lùng] Vậy mà bản cam kết nhận trách nhiệm nhắm thẳng vào tôi này đã được tạo từ mười ba tiếng trước đó.
-[NAM:Khoa|lạnh_lùng] Sáng hôm qua, file sai còn chưa hề tồn tại.
-[NAM:Khoa|mỉa_mai @Thịnh] Anh Thịnh, sao các người biết trước hôm nay dự án sẽ gặp sự cố? Lại biết trước là chỉ một mình tôi phải gánh hết trách nhiệm?
-[SHORT_END:1]
-[DẪN] Mặt Thịnh tái đi trong chớp mắt, rồi anh ta giật vội tờ cam kết lại.
-[NAM:Thịnh|giận @Khoa] Chẳng qua là mẫu trống hành chính tạo sẵn thôi. Một cái giờ tạo file thì nói lên được gì?
-[NAM:Khoa|mỉa_mai @Thịnh] Mẫu trống mà cũng điền sẵn họ tên tôi, chức vụ tôi, tên dự án và cả số tiền bồi thường à?
-[NAM:Thịnh|giận] Cao Hoàng Khoa, anh đừng có cãi cố.
-[NAM:Thịnh|giận] Giờ tạo file không thay đổi được sự thật.
-[NAM:Thịnh|lạnh_lùng] File sai được gửi đi từ tài khoản của anh. Đó là điều duy nhất chắc chắn lúc này.
-[NAM:Khoa|lạnh_lùng @Thịnh] Kiểm tra hệ thống còn chưa xong, chắc chắn cái gì?
-[NAM:Thịnh|giận @Khoa] Tôi không rảnh vòng vo với anh. Ký đi, rồi xin lỗi khách hàng.
-[DẪN] Nói rồi, Thịnh bật ngay máy chiếu.
-[NAM:Thịnh|lạnh_lùng @Hạnh] Chị Tổng, anh ta không chịu nhận, vậy thì để mọi người cùng xem.
-[DẪN] Trên màn hình là một ảnh chụp đoạn chat. Người mang ảnh đại diện của tôi đã gửi một câu:
-[DẪN] Phần cảnh báo rủi ro là tôi xóa, khách hàng sẽ không đọc kỹ đâu, có chuyện gì tôi chịu.
-[NL:CAO]
-[DẪN] Phòng họp lập tức nổ tung.
-[NAM:Khoa|lạnh_lùng @Thịnh] Mở toàn bộ đoạn chat ra.
-[NAM:Thịnh|mỉa_mai @Khoa] Cái này khách hàng chuyển cho tôi, dính đến chuyện riêng tư của người ta. Dựa vào đâu mà anh đòi xem?
-[NAM:Khoa|lạnh_lùng @Thịnh] Đến đoạn chat gốc đầy đủ còn không dám đưa ra, thì anh chứng minh ảnh chụp này là thật bằng cách nào?
-[NAM:Thịnh|giận @Khoa] Trên đó ghi rõ rành rành, anh còn định chối gì nữa?
-[DẪN] Thịnh quay sang cả phòng, nói to.
-[NAM:Thịnh|giận] Tôi dám cam đoan mọi tài liệu đưa ra hôm nay đều là thật. Chỉ cần một tài liệu là giả, tôi sẽ lập tức từ chức trợ lý đặc biệt của Quỹ đầu tư Việt Tín, rút khỏi nhóm dự án ngay.
-[NAM:Khoa|lạnh_lùng @Hạnh] Được. Chị Tổng, mọi người đều đã nghe thấy.
-[NAM:Thịnh|lạnh_lùng] Tạm khóa quyền hệ thống của Cao Hoàng Khoa, niêm phong máy tính và chỗ ngồi của anh ta.
-[DẪN] Người trong phòng họp kéo ra đứng kín cửa, như thể tội của tôi đã đóng đinh.
-[DẪN] Ngăn kéo bàn tôi bị kéo ra, giấy tờ và đồ đạc riêng bị lôi ra từng món một.
-[NAM:Thịnh|lạnh_lùng] Lục cho kỹ vào, đừng để anh ta mang dữ liệu khách hàng đi.
-[SFX:glass_break]
-[DẪN] Giữa mớ hỗn loạn, cái cốc uống nước của tôi rơi xuống sàn.
-[NL:TRẦM]
-[DẪN] Đó là cái cốc bố tặng tôi.
-[DẪN] Kiếp trước, tôi sợ mất việc, sợ bố lo, nên nuốt hết mọi nhục nhã. Rốt cuộc đổi lại là ngồi tù, bị cả ngành cấm cửa, rồi mất luôn mạng sống.
-[DẪN] Lần này, tôi sẽ không lùi nữa.
-[NAM:Khoa|lạnh_lùng @Thịnh] Niêm phong thì được. Nhưng mọi thiết bị và giấy tờ phải lập danh sách ngay trước mặt tôi, bảng bàn giao phải có chữ ký xác nhận của tôi.
-[NAM:Thịnh|mỉa_mai @Khoa] Chỉ cần anh hợp tác, công ty sẽ không để anh quá mất mặt.
-[NAM:Khoa|mỉa_mai @Thịnh] Kết tội tôi trước mặt mọi người, lục tung đồ riêng của tôi, thế mà còn chưa gọi là mất mặt à?
-[SFX:door_open]
-[DẪN] Thịnh vừa định mở miệng thì cửa phòng họp bất ngờ bị đẩy ra.
-[DẪN] Phát đi vào cùng trưởng phòng kỹ thuật.
-[DẪN] Trưởng phòng kỹ thuật lên tiếng: thưa chị Tổng, theo yêu cầu của văn phòng tổng giám đốc, bước kiểm tra sơ bộ trên hệ thống đã xong.
-[NAM:Thịnh|giận] Ai cho các anh vào đây?
-[DẪN] Trưởng phòng kỹ thuật đáp: văn phòng tổng giám đốc yêu cầu chúng tôi nộp kết quả trước chín giờ rưỡi, trước khi cuộc họp kết thúc.
-[DẪN] Trưởng phòng kỹ thuật quay sang Hạnh: chị đã yêu cầu lấy kết quả kiểm tra của phòng kỹ thuật làm chuẩn, đúng không ạ?
-[NỮ:Hạnh|lạnh_lùng] Đúng.
-[SFX:papers_throw]
-[DẪN] Trưởng phòng kỹ thuật đặt bản báo cáo lên bàn.
-[DẪN] Anh ấy đọc: mười giờ bốn mươi bảy phút tối qua, văn phòng tổng giám đốc gửi yêu cầu cấp quyền phối hợp khẩn cấp lần thứ hai.
-[DẪN] Tài khoản được yêu cầu cấp quyền là tài khoản dự án của trưởng nhóm Khoa.
-[DẪN] Máy gửi yêu cầu đăng ký dưới tên anh Thịnh, trợ lý tổng giám đốc.
-[DẪN] Tôi cầm bản báo cáo, đọc tiếp những dòng bên dưới cho Hạnh nghe.
-[NAM:Khoa|lạnh_lùng @Hạnh] Mười một giờ ba phút, file sai được tạo ra trên chính máy này.
-[NAM:Khoa|lạnh_lùng @Hạnh] Mười một giờ bảy phút, máy này dùng trộm tài khoản của tôi, gửi file vào nhóm làm việc phòng họp.
-[NGẮT:1]
-[DẪN] Cả phòng chết lặng.
-[NAM:Khoa|lạnh_lùng @Thịnh] Anh Thịnh, file tạo ra từ máy của anh, sao lại được gửi đi từ tài khoản của tôi?
-[NAM:Thịnh|sợ] Không phải tôi! Là chị Tổng!
-[DẪN] Thịnh khựng lại, tự cắt ngang lời mình.
-[NAM:Thịnh|sợ @Khoa] Không... tôi im đây. Ý tôi là chị Tổng không biết chuyện này.
-[NỮ:Hạnh|lạnh_lùng] Báo cáo sơ bộ có thể có sai sót.
-[NAM:Khoa|lạnh_lùng] Vậy thì đối chiếu lại quy trình duyệt. Người xin quyền là anh Thịnh, lý do là cần sửa gấp file trong hệ thống của khách hàng.
-[NAM:Khoa|lạnh_lùng] Không có chữ ký của chính Tổng giám đốc. Chỉ có một dòng ghi lại rằng chị Tổng đã đồng ý miệng, kèm một lần xác nhận bổ sung từ tài khoản hành chính của văn phòng tổng giám đốc.
-[NAM:Khoa|lạnh_lùng] Những dòng này chưa đủ chứng minh chị ấy trực tiếp nhúng tay. Nhưng đã quá đủ để chứng minh cái gọi là tài khoản gửi nhầm, từ đầu đến cuối là một vụ gài bẫy.
-[DẪN] Tôi mở túi hồ sơ, rút ra bản file dự án gốc, lật đến phần duyệt nội bộ ba ngày trước. Ở đó còn rõ ràng tài khoản và lời phê của Hạnh.
-[NAM:Khoa|mỉa_mai @Hạnh] Chị Tổng đừng vội, vẫn chưa hết đâu.
-[DẪN] Tờ ghi chép duyệt nội bộ ấy vẫn kẹp ngay sau trang đầu bản gốc, chưa ai kịp rút đi.
-[NAM:Khoa|lạnh_lùng @Hạnh] Chị Tổng, tài khoản này chắc chị nhận ra chứ?
-[NAM:Khoa|lạnh_lùng] Tài khoản duyệt là của Trần Thu Hạnh, thời điểm là ba ngày trước.
-[NAM:Khoa|lạnh_lùng @Hạnh] Bên dưới còn hai dòng lời phê: phần cảnh báo rủi ro phải giữ nguyên đầy đủ, số liệu lợi nhuận không được tự ý điều chỉnh.
-[NAM:Khoa|giận @Hạnh] Chị rõ ràng đã duyệt bản đúng, cũng biết phần nào không được sửa. Vậy tại sao hôm qua chị còn bắt tôi xóa phần cảnh báo rủi ro?
-[NỮ:Hạnh|lạnh_lùng @Khoa] Văn phòng tổng giám đốc mỗi ngày duyệt cả đống file, đây chỉ là quy trình thường lệ.
-[NỮ:Hạnh|lạnh_lùng @Khoa] Cho nên đó không phải lời phê của tôi. Lịch sử điện tử chỉ cho thấy file đã đi qua văn phòng tổng giám đốc, không chứng minh được từng chữ là do chính tôi gõ.
-[NAM:Khoa|mỉa_mai @Hạnh] Lịch sử duyệt nằm ngay trên tài khoản của chị, mà vẫn không chứng minh được là chị tự tay làm sao?
-[DẪN] Sắc mặt những người xung quanh bắt đầu khác đi.
-[NỮ:Hạnh|giận] Cao Hoàng Khoa!
-[NỮ:Hạnh|giận] Chuyện này chỉ chứng minh khâu quản lý có sơ hở, không chứng minh được file sai có liên quan đến tôi.
-[NAM:Khoa|mỉa_mai @Hạnh] Tôi đâu có nói là chị làm. Chị Tổng vội vàng giải thích làm gì?
-[NAM:Khoa|lạnh_lùng] Nhưng thế là đủ rồi.
-[NAM:Khoa|lạnh_lùng] Yêu cầu ban đầu của khách hàng ghi rất rõ: mọi chỗ xóa, sửa đều phải được xác nhận bằng văn bản.
-[NAM:Khoa|lạnh_lùng] Năm giờ hai mươi chiều hôm qua, file tôi nộp có số hiệu đầy đủ.
-[NAM:Khoa|bình_thường] Phát,
-[NAM:Khoa|bình_thường] em đối chiếu ngay bây giờ được không?
-[SFX:keyboard_type]
-[DẪN] Phát đăng nhập hệ thống ngay tại chỗ, chỉ một lát đã có kết quả.
-[NAM:Phát|bình_thường] Anh Khoa ơi, file anh sao lưu khớp với bản bàn giao.
-[NAM:Phát|bình_thường] Phần cảnh báo rủi ro còn nguyên.
-[NAM:Phát|bình_thường] Số liệu lợi nhuận cũng không bị sửa.
-[NAM:Khoa|lạnh_lùng] File tôi nộp không có vấn đề gì.
-[NAM:Khoa|lạnh_lùng @Thịnh] Còn anh, anh xin quyền vào tài khoản của tôi, lại chuẩn bị sẵn cả tờ cam kết để bắt tôi nhận tội.
-[DẪN] Tôi đẩy tấm ảnh chụp đoạn chat đến trước mặt Thịnh.
-[NAM:Khoa|mỉa_mai @Hạnh] Chị Tổng, anh ấy bảo cái này là khách hàng gửi.
-[NỮ:Hạnh|lạnh_lùng @Khoa] Thì sao? Dựa vào đâu mà em đòi xem?
-[NAM:Khoa|lạnh_lùng @Hạnh] Vì vừa nãy anh ấy đã nói, chỉ cần một tài liệu là giả, anh ấy sẽ từ chức.
-[NỮ:Hạnh|lạnh_lùng] Cuộc họp dừng ở đây.
-[NỮ:Hạnh|lạnh_lùng] Những người khác ra ngoài trước.
-[NAM:Khoa|giận @Hạnh] Vừa rồi các người còn tố tôi trước mặt cả phòng, giờ chứng cứ có vấn đề lại muốn đóng cửa bảo nhau à?
-[DẪN] Tôi vừa dứt lời, chị Hạnh còn chưa kịp mở miệng, thì
-[SCENE:office_meeting]
+[DẪN] Tôi thức trắng một đêm sửa file,
+[DẪN] xảy ra chuyện thì chưa nói hết nổi một câu biện minh, đã bị anh ta dỗ bằng câu: công ty sẽ bảo vệ anh,
+[DẪN] rồi ký vào tờ giấy nhận trách nhiệm.
+[DẪN] Sau này, chính tờ giấy đó thành bằng chứng chắc nịch rằng tôi tự ý xóa sửa file.
+[NAM:Tú|lạnh_lùng] Sự thật chưa rõ, tôi sẽ không xin lỗi.
+[DẪN] Có người hỏi tôi: Tú, cậu có biết lần này thiệt hại lớn cỡ nào không?
+[DẪN] Chuyện mà lộ ra ngoài, cái cậu mất không chỉ là một công việc đâu.
+[DẪN] Bố cậu sức khỏe yếu, không chịu nổi cú sốc.
+[DẪN] Nếu để ông ấy biết…
+[DẪN] Anh Tùng nói tiếp:
+[NAM:Tùng|mỉa_mai @Tú] Anh không chỉ có thể bị cả ngành cấm cửa, mà còn phải gánh một khoản bồi thường khổng lồ. Anh đoán xem ông ấy có chịu nổi không?
+[DẪN] Kiếp trước, ngày thứ hai sau khi tôi bị đưa đi điều tra, bố tôi ngất ngay trước cổng bệnh viện. Chị Giang biết rõ, nhưng chưa từng xuất hiện.
+[DẪN] Giờ họ lại muốn lấy bố tôi ra ép tôi cúi đầu.
+[NAM:Tú|lạnh_lùng @Tùng] Chuyện đã nghiêm trọng như vậy thì báo công an đi, để người có chuyên môn điều tra.
+[NAM:Tùng|lạnh_lùng @Tú] Công ty đang cho anh cơ hội giải quyết nội bộ.
+[NAM:Tú|mỉa_mai @Tùng] Tôi không cần thứ cơ hội đổi bằng việc ép tôi nhận tội.
 [NL:TĂNG]
-[SFX:door_open]
+[DẪN] Thấy tôi không chịu cúi đầu, anh Tùng lập tức nhân danh văn phòng tổng giám đốc và người giám sát dự án bên Tập đoàn Phúc Thịnh, rút ra một tờ cam kết nhận trách nhiệm.
+[NAM:Tùng|lạnh_lùng @Tú] Giám đốc Giang đã cho anh cơ hội rồi. Ký vào bản cam kết trách nhiệm này, xin lỗi khách hàng, công ty có thể tạm thời không truy cứu trách nhiệm bồi thường của anh.
+[DẪN] Tờ giấy bị đẩy đến trước mặt tôi.
+[DẪN] Có người nói với tôi: tự gây họa thì nhận nhanh đi, đừng kéo cả phòng chết chung.
+[DẪN] Người bên cạnh phụ họa: công ty còn chịu xử lý nội bộ là đã nể cậu ta lắm rồi.
+[DẪN] Tôi lật tờ cam kết, trong đó viết:
+[DẪN] Tôi vì cảm xúc cá nhân mà tự ý xóa nội dung quan trọng, gây thiệt hại cho khách hàng, tự nguyện chịu toàn bộ trách nhiệm.
+[DẪN] Đến cả số tiền bồi thường ban đầu cũng đã ghi sẵn.
+[DẪN] Anh Tùng đưa bút cho tôi.
+[NAM:Tùng|mỉa_mai @Tú] Ký đi.
+[NAM:Tùng|mỉa_mai @Tú] Làm ầm lên đến giờ chẳng phải là muốn chờ Giám đốc Giang dỗ anh sao?
+[NAM:Tùng|thì_thầm @Tú] Tú này, chỉ cần anh chịu nhận sai, mấy lời anh nói tối qua, tôi có thể coi như chưa nghe thấy.
+[SHORT_START:1]
+[DẪN] Tôi không ký.
+[DẪN] Tôi nhìn chằm chằm vào dãy số văn bản trên hệ thống quản lý hồ sơ ở cuối tờ cam kết, bỗng bật cười.
+[NAM:Tú|bình_thường @Tùng] Anh Tùng, tờ cam kết này soạn lúc nào vậy?
+[NAM:Tú|mỉa_mai @Tùng] Đương nhiên là sáng nay, đúng không?
+[DẪN] Tôi lấy điện thoại, đăng nhập ngay hệ thống hành chính của công ty, gõ số văn bản ở góc dưới bên phải tờ giấy. Màn hình hiện ra thông tin rất nhanh.
+[NGẮT:1]
+[DẪN] Thời điểm tạo văn bản: mười giờ sáu phút sáng hôm qua.
+[BEAT:4]
+[DẪN] Cả phòng họp lặng ngắt.
+[NAM:Tú|lạnh_lùng @Tùng] File sai mãi mười một giờ bảy phút tối qua mới được gửi đi, vậy mà tờ cam kết nhắm riêng vào tôi này đã được tạo từ mười ba tiếng trước.
+[NAM:Tú|lạnh_lùng @Tùng] Sáng hôm qua file sai còn chưa xuất hiện, sao các anh đã biết hôm nay sẽ có sự cố dự án, lại còn biết trước là một mình tôi phải gánh hết trách nhiệm?
+[DẪN] Mặt anh Tùng tái đi trong thoáng chốc, rồi anh ta giật vội tờ cam kết lại.
+[NAM:Tùng|giận @Tú] Chỉ là mẫu trống hành chính tạo sẵn thôi, một cái thời điểm tạo thì nói lên được gì?
+[NAM:Tú|mỉa_mai @Tùng] Mẫu trống mà cũng điền sẵn họ tên, vị trí, tên dự án của tôi, cả số tiền bồi thường nữa à?
+[SHORT_END:1]
+[NAM:Tùng|giận @Tú] Võ Đức Tú, anh đừng có cãi cố. Thời điểm tạo không thay đổi được sự thật.
+[NAM:Tùng|giận @Tú] File sai được gửi đi từ tài khoản của anh, đó là điều duy nhất xác định được lúc này.
+[NAM:Tú|lạnh_lùng @Tùng] Hệ thống còn chưa kiểm tra xong, xác định cái gì?
+[NAM:Tùng|giận @Tú] Tôi không rảnh vòng vo với anh. Ký đi, rồi xin lỗi khách hàng.
+[DẪN] Anh Tùng lập tức bật máy chiếu.
+[NAM:Tùng|lạnh_lùng @Giang] Giang, cậu ta không chịu nhận thì để mọi người cùng xem.
+[DẪN] Trong ảnh chụp màn hình, người mang ảnh đại diện của tôi đã gửi một câu:
+[DẪN] Phần rủi ro là tôi xóa, khách hàng không đọc kỹ đâu, có chuyện gì tôi chịu.
+[DẪN] Phòng họp lập tức ồn ào hẳn lên.
+[NAM:Tú|lạnh_lùng @Tùng] Anh mở toàn bộ đoạn tin nhắn ra.
+[NAM:Tùng|mỉa_mai @Tú] Cái này khách hàng chuyển cho tôi, liên quan đến chuyện riêng của người ta, dựa vào đâu mà đưa anh xem?
+[NAM:Tú|lạnh_lùng @Tùng] Đến bản gốc đầy đủ còn không đưa ra được, anh lấy gì chứng minh ảnh chụp là thật?
+[NAM:Tùng|giận @Tú] Trên đó ghi rõ rành rành, anh còn muốn chối gì nữa?
+[DẪN] Anh Tùng quay sang cả phòng.
+[NAM:Tùng|giận] Tôi dám bảo đảm tất cả tài liệu đưa ra hôm nay đều là thật. Chỉ cần một tờ là giả, tôi lập tức từ chức trợ lý đặc biệt ở Công ty Tài chính Phúc Lộc, rút khỏi tổ dự án ngay.
+[NAM:Tú|lạnh_lùng @Giang] Được. Chị Giang, mọi người đều nghe thấy rồi đấy.
+[DẪN] Anh Tùng ra lệnh:
+[NAM:Tùng|lạnh_lùng] Tạm khóa quyền truy cập hệ thống của Tú, niêm phong máy tính và bàn làm việc của cậu ta.
+[NL:CAO]
+[DẪN] Người trong phòng họp kéo nhau ra cửa đứng xem, như thể tội của tôi đã được định đoạt.
+[DẪN] Ngăn kéo bị kéo ra, giấy tờ và đồ riêng bị lôi ra từng món một.
+[NAM:Tùng|lạnh_lùng] Lục cho kỹ, đừng để cậu ta mang tài liệu khách hàng đi.
+[DẪN] Giữa lúc lộn xộn, chiếc cốc nước của tôi rơi xuống đất. Đó là cốc bố tặng tôi.
+[NL:TRẦM]
+[DẪN] Kiếp trước, tôi sợ mất việc, sợ bố lo, nên nuốt hết mọi nhục nhã, để rồi cuối cùng đổi lại cảnh ngồi tù, bị cả ngành cấm cửa, và mất luôn mạng sống.
+[DẪN] Lần này, tôi sẽ không lùi nữa.
+[NAM:Tú|lạnh_lùng @Tùng] Niêm phong thì được, nhưng mọi thiết bị và giấy tờ phải ghi danh sách ngay trước mặt tôi, biên bản bàn giao do tôi ký xác nhận.
+[NAM:Tùng|mỉa_mai @Tú] Chỉ cần anh hợp tác, công ty sẽ không để anh quá khó coi.
+[DẪN] Kết tội tôi trước mặt bao người, lục tung đồ riêng của tôi, thế mà còn chưa gọi là khó coi sao?
+[DẪN] Anh ta vừa định mở miệng nói tiếp,
+[DẪN] thì ngoài hành lang chợt vang lên tiếng bước chân dồn dập.
 [AD_BREAK]
 [BEAT:5]
-[DẪN] cửa phòng họp lại bị đẩy ra. Đại diện khách hàng dẫn theo hai nhân viên bước vào.
-[DẪN] Đại diện khách hàng hỏi thẳng: ai giải thích giúp tôi, tại sao hai file chúng tôi nhận được lại khác nhau?
-[SHORT_START:2]
-[DẪN] Thịnh lập tức đưa tấm ảnh chụp ra.
-[NAM:Thịnh|bình_thường] Là Cao Hoàng Khoa tự ý xóa sửa, chính anh ta đã thừa nhận.
-[DẪN] Đại diện khách hàng nhìn qua rồi nói: cái này không phải chúng tôi cung cấp. Ảnh đại diện này đã bỏ từ nửa năm trước. Hơn nữa, sửa file phải xác nhận qua email, chúng tôi chưa bao giờ ra chỉ thị bằng tài khoản cá nhân.
-[DẪN] Rồi người đó nói với cả phòng: ảnh chụp này là giả.
-[NAM:Thịnh|sợ] Có thể là người khác bên đó gửi.
-[NAM:Khoa|lạnh_lùng @Thịnh] Anh Thịnh, vừa rồi anh cam kết chỉ cần một tài liệu là giả thì anh từ chức. Giờ thì từ chức đi.
-[NAM:Thịnh|sợ] Chị Tổng,
-[NAM:Thịnh|sợ] em làm thế cũng là vì công ty thôi mà.
-[DẪN] Hạnh quay sang đại diện khách hàng: đây là lỗi thao tác của nhân viên, công ty sẽ xử lý nghiêm.
-[DẪN] Đại diện khách hàng hỏi lại: vậy kết quả xử lý sẽ trả lời chúng tôi thế nào?
-[NAM:Khoa|lạnh_lùng] Thứ anh ấy cam kết là từ chức.
-[NỮ:Hạnh|giận] Khoa,
-[NỮ:Hạnh|giận] em đừng được đằng chân lân đằng đầu.
-[NAM:Khoa|mỉa_mai @Hạnh] Hóa ra lời hứa của Quỹ đầu tư Việt Tín chỉ có hiệu lực khi đổ oan cho người khác.
-[DẪN] Đại diện khách hàng nói dứt khoát: trước khi chuyện này được làm rõ, chúng tôi sẽ không hợp tác lại.
-[SHORT_END:2]
-[NL:CAO]
-[DẪN] Tôi lấy tờ thông báo đơn phương chấm dứt hợp đồng lao động đã chuẩn bị sẵn, đặt trước mặt Hạnh.
-[NAM:Khoa|lạnh_lùng @Hạnh] Công ty đã chỉ điều tra người mình muốn điều tra, thì tôi cũng không tiếp nữa.
-[NỮ:Hạnh|giận @Khoa] Em muốn nghỉ việc? Tôi không đồng ý.
-[NAM:Khoa|lạnh_lùng @Hạnh] Đây không phải bàn bạc, mà là thông báo.
-[DẪN] Tôi quay người bước ra ngoài, sau lưng vang lên tiếng ghế cào xuống sàn chói tai.
-[DẪN] Hạnh không đuổi theo, chỉ lạnh giọng gọi tôi lại.
-[NỮ:Hạnh|lạnh_lùng] Cao Hoàng Khoa,
-[NỮ:Hạnh|lạnh_lùng] em tưởng cầm mấy thứ này là muốn đi thì đi à?
-[NAM:Khoa|mỉa_mai @Hạnh] Chị Tổng định giữ tôi lại trái luật sao?
-[NAM:Khoa|lạnh_lùng] Đại diện khách hàng vẫn còn đứng đây đấy.
-[DẪN] Hạnh ra lệnh: làm thủ tục rà soát nghỉ việc cho cậu ta.
-[DẪN] Chẳng mấy chốc, trưởng phòng nhân sự mang đến một bản cam kết không làm cho đối thủ.
-[DẪN] Chị ta nói với tôi: anh đã tiếp xúc với khách hàng cốt lõi, nghỉ việc rồi thì hai năm không được làm cho bên đối thủ.
-[NAM:Khoa|lạnh_lùng] Lúc vào làm, tôi chưa từng ký thỏa thuận không làm cho đối thủ nào cả.
-[DẪN] Trưởng phòng nhân sự đáp: đây là quy định chung của công ty.
-[NAM:Khoa|lạnh_lùng] Thỏa thuận kiểu này phải viết rõ ràng và hai bên cùng ký, các người không được tự ý áp thêm.
-[NAM:Khoa|lạnh_lùng] Muốn ràng buộc tôi hai năm, thì trước hết ghi rõ phạm vi và khoản bù đắp, rồi mới tính chuyện tôi có ký hay không.
-[NỮ:Hạnh|lạnh_lùng @Khoa] Em mang tài liệu công ty đi, chuyện cam kết đó đã không còn là trọng tâm.
-[NAM:Khoa|lạnh_lùng @Hạnh] Tôi mang đi cái gì?
-[NỮ:Hạnh|lạnh_lùng @Khoa] Mấy email và file dự án em vừa đưa ra đều là bí mật của công ty.
-[NAM:Khoa|lạnh_lùng @Hạnh] Đó là thứ để chứng minh tôi không hề xóa sửa file.
-[NAM:Khoa|lạnh_lùng] Đó là hồ sơ bàn giao, không chứa thông tin riêng của khách hàng hay dữ liệu kinh doanh.
-[NAM:Khoa|lạnh_lùng @Hạnh] Laptop của tôi đã bị niêm phong mà chưa có danh sách, muốn kiểm tra ngay bây giờ cũng được. Mời phòng kỹ thuật kiểm đếm lại thiết bị trước mặt tôi, ghi lại giờ bàn giao.
-[NAM:Khoa|lạnh_lùng] Không có danh sách, tôi không giao.
-[NL:TRẦM]
-[DẪN] Cái laptop. Kiếp trước, ai đã động vào nó? Ai đã nhét tài liệu vào? Tôi hoàn toàn không biết.
-[DẪN] Lần này, dù chỉ một tờ giấy, tôi cũng không để ai nhét thêm vào.
-[DẪN] Phát dẫn người niêm phong laptop, ghi hết số máy, số lượng file và trạng thái đăng nhập vào danh sách. Tôi kiểm tra không sai sót gì mới giao lại thẻ ra vào.
+[SCENE:office_meeting]
+[NL:TĂNG]
+[SFX:door_open]
+[DẪN] Cửa phòng họp bỗng bị đẩy ra.
+[DẪN] Khánh bước vào, đi cùng trưởng phòng kỹ thuật.
+[NAM:Khánh|bình_thường @Giang] Chị Giang, theo yêu cầu của văn phòng tổng giám đốc, phần kiểm tra sơ bộ trên hệ thống đã xong rồi ạ.
+[DẪN] Tùng sầm mặt lại.
+[NAM:Tùng|giận @Khánh] Ai cho em vào đây?
+[NAM:Khánh|bình_thường @Tùng] Anh Tùng, trước khi cuộc họp kết thúc, văn phòng tổng giám đốc yêu cầu bọn em nộp kết quả trước chín giờ ba mươi.
+[NAM:Khánh|bình_thường @Giang] Chị Giang, cuộc họp này sẽ lấy kết quả kiểm tra của phòng kỹ thuật làm chuẩn, đúng không ạ?
+[DẪN] Trưởng phòng kỹ thuật đặt bản báo cáo lên bàn.
+[DẪN] Rồi ông ấy đọc rõ từng mốc giờ.
+[DẪN] Mười giờ bốn mươi bảy tối qua, văn phòng tổng giám đốc gửi yêu cầu cấp quyền phối hợp khẩn. Tài khoản bị xin quyền là tài khoản dự án của Tú. Còn thiết bị gửi yêu cầu thì đăng ký dưới tên trợ lý Tùng.
+[DẪN] Mười một giờ không ba phút, file lỗi được tạo ra trên chính chiếc laptop này.
+[DẪN] Mười một giờ không bảy phút, chiếc laptop ấy dùng trộm tài khoản của Tú, gửi file vào nhóm làm việc của phòng họp.
+[NGẮT:1.5]
+[DẪN] Cả phòng lặng ngắt.
+[NAM:Tú|lạnh_lùng @Tùng] File tạo ra từ laptop của anh, sao lại được gửi đi từ tài khoản của tôi?
+[DẪN] Tùng tái mặt, buột miệng.
+[NAM:Tùng|sợ] Không phải tôi, là chị Giang.
+[NAM:Tùng|sợ] Chị ấy còn bảo tôi im miệng.
+[DẪN] Tôi không để chị ấy kịp xoay.
+[NAM:Tú|lạnh_lùng] Báo cáo sơ bộ có thể có sai sót, vậy thì đối chiếu lại quy trình phê duyệt.
+[NAM:Tú|lạnh_lùng] Người xin quyền là trợ lý Tùng, lý do ghi là cần sửa gấp file của khách hàng.
+[NAM:Tú|lạnh_lùng] Không có chữ ký của chính chị Giang. Chỉ có một dòng ghi lại rằng chị Giang đã đồng ý bằng miệng, cộng thêm xác nhận bổ sung từ tài khoản hành chính của văn phòng tổng giám đốc.
+[NAM:Tú|lạnh_lùng] Bấy nhiêu chưa đủ chứng minh chị ấy tự tay nhúng vào. Nhưng đã đủ chứng minh cái gọi là gửi nhầm tài khoản, từ đầu đến cuối, là một cú gài bẫy.
+[DẪN] Tôi mở túi hồ sơ, rút ra bản gốc của file dự án hôm qua. Ngay sau trang đầu có kẹp một tờ ghi lại lượt duyệt nội bộ từ ba ngày trước.
+[DẪN] Trên đó còn rành rành tên tài khoản của chị Giang và mấy dòng chị ấy ghi chú.
+[NAM:Tú|mỉa_mai @Giang] Chị Giang đừng vội, chưa xong đâu.
+[NAM:Tú|lạnh_lùng @Giang] Chị Giang, tài khoản này chắc chị nhận ra chứ?
+[NAM:Tú|lạnh_lùng @Giang] Người duyệt là chị, thời gian là ba ngày trước.
+[NAM:Tú|lạnh_lùng @Giang] Bên dưới còn hai dòng chị ghi.
+[NAM:Tú|lạnh_lùng @Giang] Phần cảnh báo rủi ro phải giữ nguyên đầy đủ. Số liệu lợi nhuận không được tự ý điều chỉnh.
+[NAM:Tú|giận @Giang] Chị rõ ràng đã duyệt bản đúng, cũng biết chỗ nào không được sửa. Vậy sao hôm qua chị còn bắt em xóa phần cảnh báo rủi ro?
+[DẪN] Chị Giang vẫn giữ giọng đều đều.
+[NỮ:Giang|lạnh_lùng @Tú] Văn phòng tổng giám đốc mỗi ngày duyệt cả đống file, đó chỉ là quy trình bình thường.
+[NỮ:Giang|lạnh_lùng @Tú] Nên mấy dòng đó chưa chắc là của chị. Hồ sơ điện tử chỉ chứng minh file đã đi qua văn phòng tổng giám đốc, không chứng minh từng chữ đều do chính chị gõ.
+[NAM:Tú|mỉa_mai @Giang] Dấu duyệt nằm ngay trên tài khoản của chị, mà vẫn không chứng minh được là chính chị bấm sao?
+[DẪN] Sắc mặt những người xung quanh bắt đầu khác đi.
+[NỮ:Giang|lạnh_lùng @Tú] Tú, chuyện này chỉ chứng minh khâu quản lý có sơ hở, không chứng minh file lỗi dính gì tới chị.
+[NAM:Tú|mỉa_mai @Giang] Em cũng đâu có nói là chị làm, chị Giang vội giải thích làm gì?
+[NAM:Tú|lạnh_lùng @Giang] Nhưng chừng này là đủ rồi.
+[DẪN] Tôi quay sang mọi người.
+[NAM:Tú|bình_thường] Yêu cầu ban đầu của khách hàng ghi rất rõ: bất kỳ chỗ nào xóa hay sửa đều phải được xác nhận bằng văn bản.
+[NAM:Tú|bình_thường] Năm giờ hai mươi chiều qua, file tôi bàn giao có đánh số đầy đủ.
+[NAM:Tú|bình_thường @Khánh] Khánh, em đối chiếu ngay bây giờ được không?
+[DẪN] Khánh đăng nhập hệ thống ngay tại chỗ, chẳng mấy chốc đã có kết quả.
+[SFX:keyboard_type]
+[NAM:Khánh|bình_thường] File anh Tú backup khớp hoàn toàn với bản bàn giao. Phần cảnh báo rủi ro còn đủ, số liệu lợi nhuận cũng không bị sửa.
+[NAM:Tú|bình_thường] File tôi giao không có vấn đề gì.
+[NAM:Tú|lạnh_lùng @Tùng] Còn anh, anh xin quyền vào tài khoản của tôi, lại chuẩn bị sẵn cả tờ nhận trách nhiệm để tôi ký nhận tội.
+[DẪN] Tôi đẩy tấm ảnh chụp đoạn tin nhắn tới trước mặt anh ta.
+[NAM:Tú|lạnh_lùng @Tùng] Anh Tùng, anh bảo đây là tin nhắn khách hàng gửi cho anh?
+[NỮ:Giang|giận @Tú] Em lấy tư cách gì mà đòi xem?
+[NAM:Tú|lạnh_lùng @Giang] Vì vừa nãy anh Tùng nói, chỉ cần có một tờ tài liệu là giả, anh ấy sẽ từ chức.
+[DẪN] Chị Giang đứng phắt dậy.
+[NỮ:Giang|lạnh_lùng] Cuộc họp dừng ở đây, mọi người ra ngoài trước đi.
+[NAM:Tú|giận @Giang] Vừa nãy các chị còn kết tội em trước mặt bao người. Giờ chứng cứ có vấn đề thì lại muốn đóng cửa xử lý với nhau sao?
 [BEAT:6]
+[SCENE:office_meeting]
+[NL:CAO]
+[SFX:door_open]
+[DẪN] Tôi vừa dứt lời, cửa phòng họp lại bị đẩy ra.
+[SHORT_START:2]
+[DẪN] Đại diện bên khách hàng bước vào, theo sau là hai nhân viên.
+[DẪN] Người đại diện hỏi thẳng: ai giải thích giùm, tại sao hai file chúng tôi nhận được lại khác nhau?
+[DẪN] Tùng lập tức đưa tấm ảnh chụp tin nhắn ra.
+[NAM:Tùng|bình_thường] Là Võ Đức Tú tự ý xóa sửa, chính anh ta đã thừa nhận rồi.
+[NGẮT:1]
+[DẪN] Người đại diện liếc qua rồi lắc đầu: cái này không phải bên chúng tôi gửi. Ảnh đại diện này đã ngừng dùng từ nửa năm trước. Hơn nữa, mọi chỗ sửa file đều phải xác nhận qua email, chúng tôi chưa bao giờ ra chỉ đạo bằng tài khoản cá nhân.
+[DẪN] Tùng vội đổi giọng.
+[NAM:Tùng|sợ] Ảnh chụp là giả, có thể là người khác làm.
+[NAM:Tú|lạnh_lùng @Tùng] Anh Tùng, anh vừa cam kết chỉ cần một tờ là giả thì anh từ chức. Vậy giờ từ chức đi.
+[NỮ:Giang|giận @Tú] Chị làm vậy cũng là vì công ty.
+[NỮ:Giang|lạnh_lùng] Đây là lỗi thao tác của nhân viên, công ty sẽ xử lý nghiêm.
+[NAM:Tú|mỉa_mai] Xử lý thế nào đây? Anh ta hứa là từ chức cơ mà.
+[NỮ:Giang|giận @Tú] Tú, em đừng có được đằng chân lân đằng đầu.
+[NAM:Tú|mỉa_mai @Giang] Hóa ra lời hứa của Công ty Tài chính Phúc Lộc chỉ có hiệu lực lúc đổ oan cho người khác.
+[SHORT_END:2]
+[DẪN] Người đại diện khách hàng nói dứt khoát: chưa làm rõ mọi chuyện thì chúng tôi sẽ không hợp tác lại.
+[DẪN] Tôi lấy tờ thông báo đơn phương chấm dứt hợp đồng lao động đã soạn sẵn, đặt xuống trước mặt chị Giang.
+[DẪN] Tờ giấy trượt trên mặt bàn, dừng ngay trước mặt chị ấy.
+[NAM:Tú|lạnh_lùng @Giang] Công ty đã chỉ điều tra người mình muốn điều tra, thì em cũng không theo nữa.
+[NỮ:Giang|giận @Tú] Em muốn nghỉ việc? Chị không đồng ý.
+[NAM:Tú|lạnh_lùng @Giang] Đây không phải bàn bạc, mà là thông báo.
+[DẪN] Tôi quay người đi ra, sau lưng vang lên tiếng ghế cào xuống sàn chói tai.
+[DẪN] Chị Giang không đuổi theo, chỉ lạnh giọng gọi tôi lại.
+[NỮ:Giang|lạnh_lùng @Tú] Tú, em tưởng cầm mấy thứ đó là muốn đi thì đi à?
+[NAM:Tú|lạnh_lùng @Giang] Chị Giang định giữ em lại trái luật sao?
+[NAM:Tú|lạnh_lùng @Giang] Đại diện khách hàng vẫn còn ở đây đấy.
+[DẪN] Chị Giang quay sang trưởng phòng nhân sự: làm thủ tục rà soát nghỉ việc cho cậu ta.
+[DẪN] Trưởng phòng nhân sự nhanh chóng mang tới một bản cam kết không làm cho đối thủ.
+[NỮ:Giang|lạnh_lùng @Tú] Em đã tiếp xúc với khách hàng cốt lõi, nghỉ rồi thì hai năm không được làm cho bên đối thủ.
+[NAM:Tú|bình_thường @Giang] Lúc vào làm, em chưa từng ký cam kết không làm cho đối thủ nào cả.
+[NỮ:Giang|lạnh_lùng @Tú] Đây là quy định chung của công ty.
+[NAM:Tú|lạnh_lùng @Giang] Thỏa thuận kiểu này phải hai bên đồng ý, ghi rõ bằng giấy trắng mực đen, công ty không được tự áp thêm.
+[NAM:Tú|lạnh_lùng @Giang] Muốn cấm em hai năm thì ghi rõ phạm vi và khoản hỗ trợ trước đã, rồi xem em có ký hay không.
+[NỮ:Giang|giận @Tú] Em mang tài liệu của công ty đi, chuyện cam kết giờ không còn là chính nữa.
+[NAM:Tú|bình_thường @Giang] Em mang đi cái gì?
+[NỮ:Giang|lạnh_lùng @Tú] Mấy email với file dự án em vừa đưa ra đều là bí mật của công ty.
+[NAM:Tú|lạnh_lùng @Giang] Mấy thứ đó là để chứng minh em không xóa sửa file.
+[NAM:Tú|lạnh_lùng @Giang] Đồ em bàn giao không chứa thông tin riêng của khách hàng hay số liệu kinh doanh nào.
+[NAM:Tú|lạnh_lùng @Giang] Laptop của em vẫn ở trên bàn làm việc, niêm phong kiểm tra ngay bây giờ cũng được.
+[NAM:Tú|lạnh_lùng @Giang] Mời phòng kỹ thuật kiểm đếm thiết bị trước mặt mọi người, ghi lại giờ bàn giao.
+[NAM:Tú|lạnh_lùng @Giang] Không có danh sách, em không giao.
+[NL:TRẦM]
+[DẪN] Cái laptop.
+[DẪN] Kiếp trước, ai đã động vào nó, ai đã nhét tài liệu vào trong, tôi hoàn toàn không biết.
+[DẪN] Lần này, dù chỉ một tờ giấy, tôi cũng không cho ai nhét thêm vào.
+[DẪN] Khánh dẫn người niêm phong laptop, ghi hết số thiết bị, số lượng file và trạng thái đăng nhập vào danh sách. Tôi kiểm tra không sai một chỗ nào, mới giao thẻ ra vào.
+[DẪN] Tôi tưởng mình đã bịt kín mọi kẽ hở, nhưng chị Giang rõ ràng vẫn chưa chịu dừng tay.
+[AD_BREAK]
+[BEAT:7]
 [SCENE:office_ceo]
 [NL:VỪA]
-[DẪN] Chưa tới nửa tiếng, trong văn phòng lại lan ra tin mới: tôi đã bán dữ liệu khách hàng cho công ty đối thủ từ lâu.
-[DẪN] Người này truyền tai người kia: hèn gì vội nghỉ thế, hóa ra chỗ làm mới tìm xong rồi, loại người này ai dám dùng?
-[DẪN] Tôi không cãi lại. Tôi chỉ ghi nội dung những lời đó và thời điểm chúng lan ra vào email, gửi cho phòng nhân sự và phòng pháp chế.
-[DẪN] Chẳng bao lâu, chị Hạnh gọi tôi vào phòng.
-[NỮ:Hạnh|lạnh_lùng @Khoa] Làm căng tới mức này, em chẳng được lợi gì đâu.
-[DẪN] Chị ấy đẩy sang một tờ quyết định bổ nhiệm mới.
-[NỮ:Hạnh|bình_thường @Khoa] Ở lại đi, tôi cho em làm phụ trách dự án.
-[NỮ:Hạnh|bình_thường @Khoa] Lương gấp đôi.
-[NỮ:Hạnh|bình_thường @Khoa] Chuyện của Thịnh, cả dự án của Tâm Đức nữa, tôi cũng sẽ cho em một lời giải thích.
-[NAM:Khoa|lạnh_lùng] Giải thích gì, thưa chị?
-[NỮ:Hạnh|bình_thường @Khoa] Thịnh sẽ xin lỗi em.
-[NAM:Khoa|mỉa_mai] Dùng trộm tài khoản, làm giả chứng cứ, rồi một câu xin lỗi là xong hả chị?
-[NỮ:Hạnh|bình_thường] Khoa, Thịnh làm vậy là để bảo vệ công ty. Em cũng có chỗ sai, đâu cần ép tất cả mọi người phải mất mặt.
-[NỮ:Hạnh|thì_thầm @Khoa] Không phải em vẫn luôn muốn biết câu trả lời của tôi sao? Mối quan hệ em muốn, tôi có thể nghiêm túc suy nghĩ.
-[NỮ:Hạnh|thì_thầm @Khoa] Ở lại đi, mình bắt đầu lại.
+[DẪN] Chưa đầy nửa tiếng sau, trong văn phòng lại rộ lên tin đồn mới: tôi đã bán dữ liệu khách hàng cho công ty đối thủ từ lâu.
+[DẪN] Người này truyền tai người kia: hèn gì vội nghỉ việc, hóa ra đã tìm được chỗ mới rồi, loại người như thế ai dám dùng?
+[DẪN] Tôi không cãi lại câu nào.
+[DẪN] Tôi chỉ ghi lại nội dung những lời đồn và thời gian chúng lan ra, đưa luôn vào email, gửi cho phòng nhân sự và phòng pháp chế.
+[DẪN] Rất nhanh, chị Giang gọi tôi vào phòng.
+[NỮ:Giang|lạnh_lùng @Tú] Làm ầm đến mức này, em chẳng được lợi gì đâu.
+[DẪN] Chị ấy đẩy sang trước mặt tôi một quyết định bổ nhiệm mới.
+[NỮ:Giang|bình_thường @Tú] Ở lại đi. Chị cho em làm trưởng dự án, lương gấp đôi.
+[NỮ:Giang|bình_thường @Tú] Chuyện của anh Tùng, cả dự án của Tập đoàn Phúc Thịnh nữa, chị cũng sẽ cho em một lời giải thích thỏa đáng.
+[NAM:Tú|lạnh_lùng] Giải thích thế nào hả chị?
+[NỮ:Giang|bình_thường @Tú] Anh ấy sẽ xin lỗi em.
+[NAM:Tú|mỉa_mai] Dùng trộm tài khoản, làm giả chứng cứ, rồi chỉ một câu xin lỗi?
+[NỮ:Giang|bình_thường] Tú, anh ấy làm vậy cũng là để bảo vệ công ty. Em cũng có chỗ sai, đâu cần phải khiến ai cũng mất mặt.
+[DẪN] Giọng chị ấy chợt dịu xuống.
+[NỮ:Giang|thì_thầm @Tú] Chẳng phải em vẫn luôn muốn biết câu trả lời của chị sao?
+[NỮ:Giang|thì_thầm @Tú] Mối quan hệ em muốn, chị có thể nghiêm túc suy nghĩ.
+[NỮ:Giang|thì_thầm @Tú] Ở lại đi, mình bắt đầu lại.
 [NL:TRẦM]
-[DẪN] Kiếp trước, chính chút hy vọng mơ hồ ấy đã khiến tôi hết lần này tới lần khác ký thay chị ấy, tăng ca thay chị ấy, gánh rủi ro thay chị ấy.
-[DẪN] Bây giờ nghe lại, tôi chỉ thấy rẻ mạt.
-[NAM:Khoa|lạnh_lùng] Chị Hạnh, tới giờ chị vẫn nghĩ tôi làm ầm lên là để chị thích tôi sao?
-[NAM:Khoa|lạnh_lùng] Tôi sẽ nộp văn bản chấm dứt hợp đồng đúng thủ tục. Chuyện tài khoản bị dùng trộm và ảnh chụp màn hình bị làm giả, tôi sẽ giao cho cơ quan điều tra.
-[NAM:Khoa|lạnh_lùng] Công ty giữ giấy tờ thôi việc, tung tin sai sự thật, tôi sẽ truy trách nhiệm luôn một thể.
-[NỮ:Hạnh|giận @Khoa] Giới này nhỏ lắm. Nếu Việt Tín đưa ra đánh giá xấu về em, em nghĩ ai còn dám nhận em?
-[NAM:Khoa|lạnh_lùng] Đánh giá phải có căn cứ sự thật. Chị dám viết, tôi dám kiện.
-[DẪN] Tôi kéo cửa, đi thẳng không ngoảnh lại.
-[SFX:door_close]
+[DẪN] Kiếp trước, chính chút hy vọng mơ hồ ấy đã khiến tôi hết lần này đến lần khác ký thay chị ấy, tăng ca, gánh rủi ro.
+[DẪN] Bây giờ nghe lại, chỉ thấy rẻ mạt.
+[NAM:Tú|lạnh_lùng] Chị Giang, đến giờ chị vẫn nghĩ em làm ầm lên là để chị thích em sao?
+[NAM:Tú|lạnh_lùng] Em sẽ nộp hồ sơ nghỉ việc đúng quy định. Chuyện tài khoản bị dùng trộm và ảnh chụp màn hình bị làm giả, em cũng sẽ giao cho công an.
+[NAM:Tú|lạnh_lùng] Công ty giữ giấy xác nhận nghỉ việc của em, tung tin sai sự thật về em, em sẽ truy cứu trách nhiệm luôn một thể.
+[NỮ:Giang|giận @Tú] Ngành này nhỏ lắm. Nếu Công ty Tài chính Phúc Lộc đưa ra nhận xét xấu về em, em nghĩ còn ai dám nhận em?
+[NAM:Tú|lạnh_lùng] Nhận xét thì phải có sự thật làm căn cứ. Chị dám viết, em dám truy cứu.
+[SFX:door_open]
+[DẪN] Tôi kéo cửa, đi thẳng ra ngoài, không ngoảnh đầu lại.
 [NL:VỪA]
-[DẪN] Vừa ra khỏi tòa nhà, trưởng phòng nhân sự bên công ty khách hàng gọi tới, mời tôi dự buổi họp rà soát sự cố của dự án.
-[DẪN] Tôi đề nghị bên đó gửi email chính thức, ghi rõ phạm vi rà soát và tư cách tôi tham dự.
-[DẪN] Vừa cúp máy, một email khác bật lên.
-[SFX:message_notify]
-[NGẮT:1]
-[DẪN] Vì nghi tôi tiết lộ bí mật kinh doanh, công ty đòi tôi bồi thường sáu tỷ hai trăm triệu.
-[NL:TRẦM]
-[DẪN] Hóa ra trong mắt chị Hạnh, tôi chỉ có hai lựa chọn: hoặc ở lại để chị ấy tiếp tục điều khiển, hoặc bị chị ấy hủy hoại hoàn toàn.
-[DẪN] Sáu tỷ hai trăm triệu.
-[DẪN] Kiếp trước, khoản bồi thường chỉ có một tỷ thôi mà tôi đã thức trắng mấy đêm liền.
-[DẪN] Giờ nhìn con số này, tôi lại bình tĩnh đến lạ.
-[NL:VỪA]
-[DẪN] Rất nhanh, luật sư của Việt Tín gọi tới.
 [SFX:phone_ring]
-[DẪN] Ông ta nói: anh Khoa, thông báo đã gửi tới anh. Công ty cho anh hai mươi bốn tiếng để phản hồi, nếu không sẽ có biện pháp tiếp theo.
-[NAM:Khoa|lạnh_lùng] Các anh nói tôi tiết lộ bí mật kinh doanh, cụ thể là tài liệu nào?
-[DẪN] Luật sư đáp: chứng cứ liên quan sẽ được nộp trong phần trình bày sau.
-[NAM:Khoa|lạnh_lùng] Lộ lúc nào, ai nhận, thiệt hại tính theo căn cứ gì?
-[DẪN] Ông ta lại đáp: những thứ đó là thông tin nội bộ của công ty.
-[NAM:Khoa|mỉa_mai] Cái gì cũng không nói được, mà đòi tôi sáu tỷ hai trăm triệu trước?
-[NAM:Khoa|mỉa_mai] Công ty đã đòi bồi thường thì chắc hẳn đã nắm chứng cứ rồi.
-[NAM:Khoa|lạnh_lùng] Mời anh ghi những chứng cứ anh nói vào văn bản chính thức.
-[SFX:hang_up]
-[DẪN] Tôi cúp máy, chuyển thông báo cho luật sư của mình, rồi gom hết danh sách niêm phong thiết bị, lịch sử đăng nhập tài khoản và hồ sơ bàn giao file.
-[DẪN] Luật sư của tôi xem xong thì dặn: hiện họ chưa đủ chứng cứ, nhưng có thể họ sẽ nộp đơn ra tòa xin phong tỏa tài khoản của anh trước, để ép anh chấp nhận hòa giải.
-[NL:TRẦM]
-[DẪN] Tiền bán chiếc vòng tay vừa tất toán xong khoản vay, số còn lại trong tài khoản là tiền chữa bệnh tiếp theo của bố tôi.
-[DẪN] Chị Hạnh biết quá rõ phải đâm vào chỗ nào mới đau nhất.
-[DẪN] Nhưng tôi còn rõ hơn: chỉ cần lùi một bước, chị ấy sẽ như kiếp trước, chồng từng lớp tội danh lên đầu tôi lần nữa.
-[NL:VỪA]
-[DẪN] Tôi cất hồ sơ, chạy tới buổi họp rà soát sự cố ở công ty khách hàng. Trước khi vào, tôi kiểm tra lại email mời và tư cách tham dự của mình.
-[DẪN] Người chủ trì nói với tôi: thưa anh trưởng nhóm, chúng tôi chỉ cần anh nói rõ, tài liệu này lúc rời khỏi tay anh ở trạng thái nào.
-[NAM:Khoa|bình_thường] Phần cảnh báo rủi ro đầy đủ, số liệu lợi nhuận cũng khớp với bản tính toán gốc.
-[NAM:Khoa|bình_thường] Đây không phải tài liệu tôi giao đi.
-[DẪN] Anh ta hỏi lại: anh chắc chứ?
-[NAM:Khoa|bình_thường] Số hiệu trên hệ thống và biên bản bàn giao đều chứng minh được.
-[DẪN] Bên đó hỏi thêm vài câu. Tôi chỉ trả lời phần mình trực tiếp làm, không đoán ai đã sửa, cũng không kết luận thay ai.
-[DẪN] Người chủ trì nói: có lẽ anh chưa biết, bản sai không chỉ bị xóa phần cảnh báo rủi ro.
-[DẪN] Anh ta đặt hai bộ tài liệu cạnh nhau.
+[DẪN] Vừa ra khỏi tòa nhà, trưởng phòng nhân sự bên công ty khách hàng gọi tới, mời tôi tham dự buổi họp rà soát sự cố của dự án.
+[DẪN] Tôi đề nghị họ gửi email chính thức, ghi rõ phạm vi buổi họp và tư cách tôi tham dự.
+[SFX:message_notify]
+[DẪN] Vừa cúp máy, một email khác đã bật lên.
 [NGẮT:1]
+[DẪN] Vì nghi tôi làm lộ bí mật kinh doanh, công ty yêu cầu tôi bồi thường sáu tỷ hai trăm triệu.
+[NL:TRẦM]
+[DẪN] Thì ra trong mắt chị Giang, tôi chỉ có hai lựa chọn: hoặc ở lại để chị ấy tiếp tục nắm trong tay, hoặc bị chị ấy hủy hoại hoàn toàn.
+[DẪN] Sáu tỷ hai trăm triệu.
+[DẪN] Kiếp trước, khoản bồi thường chỉ có một tỷ, vậy mà đã khiến tôi thức trắng cả đêm.
+[DẪN] Giờ nhìn con số này, tôi lại thấy bình tĩnh đến lạ.
+[NL:VỪA]
+[SFX:phone_ring]
+[DẪN] Ngay sau đó, luật sư của Phúc Lộc gọi tới.
+[DẪN] Anh ta nói: anh Tú, thông báo đã gửi tới anh, công ty cho anh hai mươi bốn tiếng để phản hồi, nếu không sẽ có biện pháp tiếp theo.
+[NAM:Tú|lạnh_lùng] Các anh nói tôi làm lộ bí mật kinh doanh, cụ thể là file nào?
+[DẪN] Luật sư đáp: chứng cứ liên quan sẽ được nộp trong phần trình bày sau.
+[NAM:Tú|lạnh_lùng] Vậy lộ lúc nào, ai nhận, thiệt hại tính dựa vào đâu?
+[DẪN] Anh ta nói: những thông tin đó là thông tin nội bộ của công ty.
+[NAM:Tú|mỉa_mai] Cái gì cũng không nói được, mà đã đòi tôi sáu tỷ hai trăm triệu trước?
+[NAM:Tú|lạnh_lùng] Công ty đã đòi bồi thường thì hẳn là có chứng cứ. Anh cứ ghi chứng cứ đó vào văn bản chính thức gửi tôi.
+[SFX:hang_up]
+[DẪN] Tôi cúp máy, chuyển thông báo cho luật sư của mình, rồi gom hết danh sách niêm phong thiết bị, lịch sử đăng nhập tài khoản và biên bản bàn giao file.
+[DẪN] Luật sư xem xong, nói với tôi: hiện họ chưa đủ chứng cứ, nhưng có thể sẽ xin tòa phong tỏa tài khoản của anh trước, ép anh chấp nhận hòa giải.
+[NL:TRẦM]
+[DẪN] Tiền bán chiếc vòng vừa trả xong khoản vay, số còn lại trong tài khoản là tiền chữa bệnh sắp tới của bố.
+[DẪN] Chị Giang biết quá rõ đâm vào chỗ nào thì đau nhất.
+[DẪN] Nhưng tôi còn rõ hơn: chỉ cần lùi một bước, chị ấy sẽ lại như kiếp trước, chồng từng tội danh một lên đầu tôi.
+[NL:VỪA]
+[DẪN] Tôi cất kỹ tài liệu, vội đến buổi họp rà soát sự cố bên công ty khách hàng.
+[DẪN] Trước khi vào phòng, tôi kiểm tra lại email mời và tư cách tham dự của mình.
+[DẪN] Người chủ trì nói với tôi: anh Tú, chúng tôi chỉ cần anh nói rõ, lúc file này rời tay anh, nó ở trạng thái thế nào.
+[NAM:Tú|bình_thường] Bản tôi giao đi có đầy đủ cảnh báo rủi ro, số liệu lợi nhuận cũng khớp với bản tính toán gốc.
+[NAM:Tú|bình_thường] Đây không phải file tôi giao.
+[DẪN] Người chủ trì hỏi lại: anh chắc số hiệu trên hệ thống và biên bản bàn giao đều chứng minh được chứ?
+[DẪN] Họ hỏi thêm vài câu nữa. Tôi chỉ trả lời phần mình trực tiếp làm, không đoán ai đã sửa, cũng không kết luận thay ai.
+[DẪN] Người chủ trì nói: có lẽ anh chưa biết, bản sai không chỉ xóa phần cảnh báo rủi ro.
+[DẪN] Anh ta đặt hai tập tài liệu cạnh nhau.
 [DẪN] Lợi nhuận dự kiến cũng bị nâng lên.
 [NL:TRẦM]
-[DẪN] Nếu chỉ muốn hại tôi, xóa phần cảnh báo rủi ro là đủ.
+[DẪN] Nếu chỉ muốn hãm hại tôi, xóa phần cảnh báo rủi ro là đủ.
 [DẪN] Thổi phồng lợi nhuận là để lừa ai?
 [DẪN] Bên rót vốn, hay khách hàng?
-[DẪN] Chị Hạnh gấp gáp bắt tôi nhận tội như vậy, đâu chỉ để trả thù tôi.
+[DẪN] Chị Giang vội vàng bắt tôi nhận tội như vậy, đâu chỉ để trả thù tôi.
 [DẪN] Chị ấy đang tìm một người gánh trách nhiệm cho cả dự án.
 [NL:VỪA]
-[DẪN] Rời công ty khách hàng, tôi mang hồ sơ về việc tài khoản bị dùng trộm, ảnh chụp màn hình và những tài liệu nghi bị làm giả đi làm thủ tục đăng ký, ghi nhận hồ sơ.
-[DẪN] Cán bộ tiếp nhận không kết luận ngay tại chỗ, chỉ nói dữ liệu server còn cần Việt Tín phối hợp cung cấp.
-[DẪN] Tôi đã chuẩn bị từ trước.
-[DẪN] Đời thật không phải phim, không phải tôi đưa ra vài tờ giấy là lập tức có người đứng ra đòi công bằng cho tôi.
-[DẪN] Nhưng chỉ cần có hồ sơ lưu lại, sau này chị Hạnh muốn ém chuyện xuống thành hiểu lầm nội bộ thì không dễ nữa.
-[DẪN] Trên đường về, quả nhiên chị ấy gọi.
-[SFX:phone_vibrate]
-[NỮ:Hạnh|giận @Khoa] Em ra ngoài nói những gì?
-[NAM:Khoa|lạnh_lùng] Trình bày sự thật, thưa chị.
-[NỮ:Hạnh|lạnh_lùng @Khoa] Sáu tỷ hai trăm triệu mới chỉ là bắt đầu. Em rút trình báo, nhận là em gửi nhầm tài liệu, công ty có thể rút đơn, còn cho em một khoản hỗ trợ.
-[NAM:Khoa|mỉa_mai] Rồi sao nữa, chị?
-[NAM:Khoa|mỉa_mai] Bắt tôi ký thêm một tờ nhận trách nhiệm nữa à?
-[NỮ:Hạnh|giận @Khoa] Em tưởng mình thông minh lắm sao?
-[NỮ:Hạnh|lạnh_lùng @Khoa] Tôi đã gửi cảnh báo rủi ro về em tới mấy công ty cùng ngành. Chỉ cần Việt Tín không rút lại, chẳng ai dùng em đâu.
-[DẪN] Tôi cúp máy.
+[DẪN] Rời công ty khách hàng, tôi mang tài liệu về chuyện tài khoản bị dùng trộm và ảnh chụp màn hình nghi bị làm giả đến công an quận nộp đơn tố giác.
+[DẪN] Cán bộ tiếp nhận không kết luận ngay, chỉ nói dữ liệu server còn cần Phúc Lộc phối hợp cung cấp.
+[DẪN] Tôi đã lường trước điều đó.
+[DẪN] Đời thật không phải phim truyền hình, không phải cứ đưa ra vài tờ giấy là lập tức có người đứng ra đòi công bằng cho mình.
+[DẪN] Nhưng chỉ cần đã có hồ sơ lưu lại, sau này chị Giang muốn ém chuyện thành hiểu lầm nội bộ thì không dễ nữa.
+[SFX:phone_ring]
+[DẪN] Trên đường về, quả nhiên chị ấy gọi tới.
+[NỮ:Giang|giận @Tú] Em ra ngoài nói những gì rồi?
+[NAM:Tú|lạnh_lùng] Nói sự thật thôi chị.
+[NỮ:Giang|lạnh_lùng @Tú] Sáu tỷ hai trăm triệu mới chỉ là bắt đầu.
+[NỮ:Giang|lạnh_lùng @Tú] Em rút đơn tố giác, nhận là em gửi nhầm file, công ty có thể rút đơn kiện, còn cho em một khoản bù đắp.
+[NAM:Tú|mỉa_mai] Rồi sao nữa chị?
+[NAM:Tú|mỉa_mai] Bắt em ký thêm một bản cam kết nhận trách nhiệm?
+[NỮ:Giang|giận @Tú] Em tưởng mình thông minh lắm à?
+[NỮ:Giang|lạnh_lùng @Tú] Chị đã gửi cảnh báo rủi ro về em cho mấy công ty cùng ngành rồi. Chừng nào Phúc Lộc chưa rút lại, sẽ không ai dám dùng em.
 [SFX:hang_up]
-[DẪN] Vừa về tới nhà, tin nhắn của luật sư đã tới.
+[DẪN] Tôi cúp máy.
 [SFX:message_notify]
-[DẪN] Anh ấy báo: Việt Tín đã nộp đơn ra tòa xin phong tỏa tài khoản của anh.
-[DẪN] Tôi chưa kịp trả lời, tin thứ hai bật lên ngay sau.
+[DẪN] Vừa về đến nhà, luật sư đã nhắn tin tới.
 [NGẮT:1]
-[DẪN] Bên kia đã nộp một bản lịch sử mạng.
-[DẪN] Họ nói tài liệu bị lộ được gửi đi từ mạng wifi nhà anh.
+[DẪN] Tin nhắn viết: Phúc Lộc đã xin phong tỏa tài khoản của anh.
+[SFX:message_notify]
+[DẪN] Tôi còn chưa kịp trả lời, tin nhắn thứ hai đã bật lên ngay sau.
+[DẪN] Bên kia nộp một bản ghi truy cập mạng. Họ nói file bị lộ được gửi đi từ mạng wifi nhà anh.
 [NL:TRẦM]
-[DẪN] Câu luật sư gửi, tôi đọc đi đọc lại ba lần.
-[DẪN] Tôi nhắn lại hỏi: toàn bộ hồ sơ bên kia nộp đâu?
-[DẪN] Luật sư trả lời: hiện chỉ có địa chỉ IP và thời gian tải lên, chỉ dựa vào đó thì không chứng minh được chính anh thao tác.
-[DẪN] Nhưng chắc chắn họ còn chiêu sau.
-[DẪN] Tôi lập tức đối chiếu thời gian.
-[BEAT:7]
+[DẪN] Câu đó của luật sư, tôi đọc đi đọc lại ba lần.
+[DẪN] Tôi nhắn hỏi luật sư: toàn bộ tài liệu bên kia nộp đâu?
+[DẪN] Luật sư trả lời: hiện mới chỉ có địa chỉ IP và thời gian tải lên, chỉ chừng đó thì không chứng minh được chính anh làm.
+[DẪN] Nhưng chắc chắn họ vẫn còn đòn sau.
+[DẪN] Tôi lập tức đối chiếu lại thời gian.
+[BEAT:8]
 [SCENE:apartment_small]
-[NL:VỪA]
+[NL:TRẦM]
 [DẪN] File được tải lên lúc mười giờ năm mươi tám phút tối, đúng đêm tiệc kỷ niệm thành lập công ty.
-[DẪN] Giờ đó tôi còn đang gửi xe ở khách sạn. Biên lai gửi xe và danh sách ký tên ở hội trường đều chứng minh được.
-[DẪN] Nhưng tôi ở ngoài, không có nghĩa là thiết bị trong nhà không thể bị ai đó điều khiển từ xa.
-[DẪN] Tôi vội về nhà. Tôi không đụng vào máy tính, mà kiểm tra khóa cửa và cửa sổ trước.
+[DẪN] Giờ đó tôi vẫn còn ở bãi đỗ xe khách sạn. Biên lai gửi xe và chữ ký điểm danh ở hội trường đều chứng minh được.
+[DẪN] Nhưng tôi ở ngoài, đâu có nghĩa là máy móc trong nhà không thể bị ai đó điều khiển từ xa.
+[DẪN] Tôi chưa đụng vào máy tính, mà kiểm tra khóa cửa và cửa sổ trước.
 [DẪN] Khóa cửa còn nguyên, trong nhà cũng không có dấu vết bị lục lọi.
-[NGẮT:1]
-[DẪN] Cho tới khi tôi nhìn thấy cái hộp màu đen dưới gầm bàn làm việc.
-[DẪN] Đó là bộ phát mạng làm việc từ xa, công ty phát đồng loạt cho nhân viên từ ba năm trước, lúc nào cũng cắm vào router.
-[DẪN] Nhân viên chỉ được dùng, còn phần quản trị bên trong do phòng kỹ thuật nắm.
-[DẪN] Kiếp trước, ngay hôm xảy ra chuyện, công ty đã cho người tới tận nhà thu nó đi.
-[DẪN] Hồi đó tôi chỉ biết sợ, thậm chí còn mừng vì có người xử lý giúp mình. Tôi chưa từng nghĩ có ai đã động tay vào nó hay không.
-[NL:TĂNG]
+[DẪN] Cho đến khi tôi nhìn thấy cái hộp màu đen dưới gầm bàn làm việc.
+[DẪN] Đó là bộ thiết bị kết nối làm việc từ xa của công ty, phát đồng loạt cho nhân viên từ ba năm trước, lúc nào cũng cắm vào router.
+[DẪN] Nhân viên chỉ được quyền dùng, còn phần quản trị bên trong do phòng kỹ thuật nắm.
+[DẪN] Kiếp trước, ngay hôm xảy ra chuyện, công ty đã cho người đến tận nhà thu nó đi.
+[DẪN] Hồi đó tôi chỉ biết sợ, thậm chí còn mừng vì có người lo giúp. Tôi chưa bao giờ nghĩ kỹ xem có ai giở trò trên cái máy này không.
+[NL:VỪA]
 [DẪN] Tôi lập tức gọi cho luật sư.
 [SFX:phone_ring]
-[NAM:Khoa|bình_thường] Đừng rút điện, cũng đừng tháo ra. Giữ nguyên hiện trường trước đã.
-[DẪN] Tôi liên hệ một bên thứ ba tới kiểm tra.
-[DẪN] Trong lúc chờ, tôi gọi ban quản lý tòa nhà, xin xem sổ đăng ký khách ra vào.
-[DẪN] Nhân viên ban quản lý nói với tôi: chiều hôm tiệc kỷ niệm, đúng là có người lên tầng nhà anh.
-[DẪN] Người đó đăng ký là văn phòng tổng giám đốc Quỹ đầu tư Việt Tín, lý do là kiểm tra bộ phát mạng làm việc từ xa theo yêu cầu giám sát của Tập đoàn Tâm Đức.
-[NAM:Khoa|giận] Ai cho người đó vào?
-[DẪN] Nhân viên ban quản lý đáp: bảo vệ có gọi điện cho anh, là một người đàn ông nghe máy.
-[DẪN] Người đó bảo là đồng nghiệp của anh tới kiểm tra thiết bị, đã sắp xếp từ trước rồi.
-[DẪN] Chiều hôm đó tôi bận bày trí hội trường, điện thoại để trong phòng nghỉ.
-[DẪN] Thịnh đúng là đã nghe máy thay tôi mấy lần.
-[NAM:Khoa|lạnh_lùng] Phiền chị gửi tôi thông tin người đăng ký, và giữ lại camera giúp tôi trước.
-[DẪN] Nhân viên ban quản lý nói: muốn vậy phải làm đơn đề nghị.
-[NAM:Khoa|bình_thường] Tôi sẽ nhờ luật sư gửi văn bản chính thức cho bên chị.
-[NL:VỪA]
-[DẪN] Người của bên thứ ba tới nơi, chụp ảnh từng thiết bị, từng sợi dây, rồi niêm phong ngay trước mặt tôi.
-[DẪN] Cái hộp đen từng bị khôi phục cài đặt đúng vào ngày tiệc kỷ niệm, chế độ quản lý từ xa cũng được bật lại trong chính hôm đó.
-[DẪN] Quan trọng hơn, vào đúng lúc gọi là lộ bí mật, thiết bị này quả thật đã kết nối với một server bên ngoài.
-[DẪN] Chừng đó đủ chứng minh địa chỉ IP kia không đồng nghĩa với bản thân tôi.
-[DẪN] Nhưng muốn biết ai là người thao tác, vẫn phải có log quản trị do Quỹ đầu tư Việt Tín cung cấp.
-[DẪN] Ngay sau đó, ban quản lý gửi thông tin đăng ký sang.
-[DẪN] Người tới nhà tôi tên là Trần Quốc Tú, nhân viên dịch vụ thuê ngoài của văn phòng tổng giám đốc.
-[DẪN] Địa chỉ tới, giờ kiểm tra thiết bị, tất cả đều ghi rõ ràng.
-[DẪN] Tôi chuyển hết cho luật sư.
-[NAM:Khoa|bình_thường] Có lật được đơn xin phong tỏa không?
-[DẪN] Luật sư trả lời: có cơ sở để phản đối, nhưng chưa chắc gỡ phong tỏa ngay được.
-[DẪN] Bên kia sẽ nói thiết bị để ở nhà anh, anh có trách nhiệm bảo quản.
+[DẪN] Luật sư dặn tôi: đừng rút điện, cũng đừng tháo ra, cứ giữ nguyên hiện trường.
+[DẪN] Tôi liên hệ một đơn vị độc lập đến kiểm tra.
+[DẪN] Trong lúc chờ, tôi gọi ban quản lý chung cư, xin trích sổ đăng ký khách ra vào.
+[DẪN] Nhân viên ban quản lý nói: chiều hôm tiệc kỷ niệm, đúng là có người lên tầng nhà anh.
+[DẪN] Người đó đăng ký là bên văn phòng tổng giám đốc Công ty Tài chính Phúc Lộc, lý do là theo yêu cầu giám sát của Tập đoàn Phúc Thịnh, đến kiểm tra bảo dưỡng bộ thiết bị làm việc từ xa.
+[DẪN] Tôi hỏi lại ngay.
+[NAM:Tú|giận] Ai cho phép người đó vào?
+[DẪN] Nhân viên ban quản lý đáp: bảo vệ có gọi vào số của anh, một người đàn ông nghe máy.
+[DẪN] Người đó bảo là đồng nghiệp của anh đến sửa, đã sắp xếp trước rồi.
 [NL:TRẦM]
-[DẪN] Quả nhiên, nửa tiếng sau, ngân hàng báo các giao dịch lớn trong tài khoản của tôi tạm thời bị hạn chế.
+[DẪN] Chiều hôm ấy tôi bận dựng hội trường, điện thoại để trong phòng nghỉ.
+[DẪN] Phạm Quốc Tùng đúng là đã nghe máy giúp tôi mấy lần.
+[NL:VỪA]
+[DẪN] Tôi nói với ban quản lý.
+[NAM:Tú|lạnh_lùng] Anh gửi tôi thông tin người đăng ký, và giữ lại giúp tôi đoạn camera hôm đó.
+[DẪN] Bên kia đáp: cái đó phải làm đơn yêu cầu.
+[NAM:Tú|bình_thường] Tôi sẽ nhờ luật sư liên hệ chính thức với các anh.
+[DẪN] Người của đơn vị độc lập đến nơi, chụp ảnh từng thiết bị, từng sợi dây, rồi niêm phong ngay trước mặt tôi.
+[DẪN] Kết quả cho thấy cái máy đã bị khôi phục cài đặt đúng vào ngày tiệc kỷ niệm, chế độ quản lý từ xa cũng được bật lại hôm đó.
+[DẪN] Quan trọng hơn, vào đúng lúc gọi là bị lộ file, cái máy này thật sự đã kết nối tới một server bên ngoài.
+[DẪN] Chừng đó đủ chứng minh địa chỉ IP kia không đồng nghĩa với bản thân tôi.
+[DẪN] Nhưng muốn biết ai là người thao tác, còn phải có nhật ký quản trị từ phía Phúc Lộc.
+[DẪN] Sau đó ban quản lý gửi thông tin đăng ký tới.
+[DẪN] Người đến nhà tôi tên là Lê Quốc Bảo, nhân viên dịch vụ thuê ngoài của văn phòng tổng giám đốc. Địa chỉ đến, giờ sửa máy, ghi rõ mồn một.
+[DẪN] Tôi chuyển hết cho luật sư, rồi hỏi.
+[NAM:Tú|bình_thường] Chừng này có lật được yêu cầu phong tỏa không anh?
+[DẪN] Luật sư nói: có cơ sở để phản đối, nhưng chưa chắc gỡ được phong tỏa ngay.
+[DẪN] Bên kia sẽ nói máy để ở nhà anh, anh có trách nhiệm giữ gìn.
+[NL:TĂNG]
+[DẪN] Quả nhiên nửa tiếng sau, ngân hàng báo tài khoản của tôi tạm thời bị giới hạn giao dịch lớn.
 [SFX:phone_vibrate]
 [DẪN] Ngay sau đó, bố gọi tới.
-[DẪN] Bố hỏi: bệnh viện bảo không trừ được tiền tạm ứng viện phí, thẻ có trục trặc gì không con?
-[DẪN] Trong tài khoản không có bao nhiêu, nhưng đó là tiền để mai bố chữa bệnh.
-[NAM:Khoa|bình_thường] Lỗi hệ thống thôi bố, con đang xử lý, bố đừng lo.
-[DẪN] Bố hỏi tiếp: công việc có chuyện gì phải không con?
-[NAM:Khoa|bình_thường] Không có gì đâu bố. Sáng mai con vào với bố.
+[DẪN] Bố hỏi: bệnh viện bảo trừ tiền tạm ứng viện phí không được, thẻ có vấn đề gì hả con?
+[DẪN] Số tiền còn lại trong tài khoản là tiền ngày mai bố cần để chữa bệnh.
+[NAM:Tú|bình_thường] Lỗi hệ thống thôi bố, con đang xử lý, bố đừng lo.
+[DẪN] Bố hỏi: công việc có chuyện gì không con?
+[NAM:Tú|bình_thường] Không có gì đâu bố.
+[NAM:Tú|bình_thường] Sáng mai con vào với bố.
 [SFX:hang_up]
 [DẪN] Tôi cúp máy.
-[DẪN] Rồi lập tức gọi luật sư, chuẩn bị giấy tờ bệnh án và giấy tờ chứng minh tiền dùng vào việc gì.
+[DẪN] Tôi lập tức liên hệ luật sư, chuẩn bị giấy tờ của bệnh viện và giấy giải trình khoản tiền dùng vào việc gì.
 [SFX:message_notify]
-[DẪN] Đúng lúc đó, tin nhắn của chị Hạnh hiện lên.
-[NỮ:Hạnh|lạnh_lùng @Khoa] Rút đơn đi, nhận là em gửi nhầm file. Tiền chữa bệnh ngày mai của bố em, tôi có thể trả trước giúp em.
+[DẪN] Đúng lúc đó, tin nhắn của chị Giang hiện lên.
+[NỮ:Giang|lạnh_lùng @Tú] Rút yêu cầu trích sổ đăng ký đi, nhận là em gửi nhầm file. Tiền chữa bệnh ngày mai của bố em, chị có thể trả trước giúp.
 [NGẮT:1]
-[DẪN] Tin tài khoản bị hạn chế vừa mới tới, đến bố tôi cũng chỉ biết là trừ tiền không được. Vậy mà chị ta không chỉ biết tiền của tôi có vấn đề,
-[DẪN] mà còn biết mai bố tôi phải điều trị.
-[DẪN] Kiếp trước, chị ta cũng y như vậy. Bóp chặt thứ tôi sợ mất nhất, rồi đóng vai người duy nhất cứu được tôi.
+[NL:TRẦM]
+[DẪN] Tin tài khoản bị giới hạn vừa mới có, đến bố tôi cũng chỉ biết là trừ tiền không được. Vậy mà chị ta không chỉ biết tiền của tôi đang có chuyện.
+[DẪN] Chị ta còn biết ngày mai bố tôi phải chữa bệnh.
+[DẪN] Kiếp trước, chị ta cũng y như vậy. Trước hết bóp chặt thứ tôi sợ mất nhất, rồi đóng vai người duy nhất cứu được tôi.
 [DẪN] Hồi đó, tôi đã cúi đầu.
-[DẪN] Lần này, tôi chuyển tin nhắn cho luật sư, lưu lại kèm cả thời gian.
-[DẪN] Chị Hạnh đâu phải đang đòi cái gọi là sáu tỷ hai trăm triệu. Chị ta đang lấy mạng bố tôi ra ép tôi nhận tội.
-[DẪN] Tôi không trả lời chị Hạnh.
-[DẪN] Nhưng việc chữa bệnh của bố không chờ được.
-[DẪN] Tôi nhờ luật sư ứng tiền trước. Tiền tạm ứng viện phí vừa vào, tôi lập tức nộp bổ sung lịch điều trị, giấy tờ về mục đích dùng tiền và biên bản niêm phong thiết bị, xin được rút số tiền chữa bệnh cần thiết.
-[NL:TĂNG]
-[DẪN] Quỹ đầu tư Việt Tín phản hồi rất nhanh.
-[DẪN] Họ thừa nhận bộ phát mạng làm việc từ xa là do công ty cấp, nhưng lại bảo thiết bị để ở nhà tôi lâu nay, nên chuyện lộ bí mật tôi phải chịu.
-[DẪN] Nộp kèm còn có một bản hướng dẫn sử dụng thiết bị. Trong đó ghi nhân viên không được để người khác dùng, hễ lộ bí mật thì người sử dụng chịu toàn bộ trách nhiệm.
-[DẪN] Ở chỗ ký nhận, sờ sờ tên tôi.
-[DẪN] Luật sư hỏi tôi: chữ ký này có phải của anh không?
-[NAM:Khoa|lạnh_lùng] Không phải. Ba chữ đó nhái rất giống, nhưng cách đặt bút khác hẳn tôi.
-[DẪN] Chúng tôi yêu cầu họ trước hết phải đưa bản gốc ra, đối chiếu với thời gian và lịch trình của tôi.
-[DẪN] Quỹ đầu tư Việt Tín từ chối. Họ nói bản gốc đã niêm phong trong phòng lưu trữ, chỉ đưa được bản chụp và ảnh chụp màn hình đoạn chat.
-[DẪN] Không có bản ghi gốc, bản hướng dẫn thiết bị cũng không đưa ra được bản gốc.
-[DẪN] Lần nào họ cũng dùng một tờ giấy không ai kiểm chứng được để buộc tội tôi, rồi bảo tôi, đây là bằng chứng.
-[NGẮT:1]
+[DẪN] Lần này, tôi chuyển tin nhắn cho luật sư, lưu lại cả thời gian nhận.
+[DẪN] Vũ Phương Giang đâu phải đang đòi cái gọi là sáu tỷ hai trăm triệu. Chị ta đang lấy mạng bố tôi ra ép tôi nhận tội.
+[DẪN] Tôi không trả lời chị ta.
+[DẪN] Bố chữa bệnh thì không chờ được, tôi nhờ luật sư xoay giúp một khoản.
+[DẪN] Tiền vừa về để đóng tạm ứng viện phí, tôi lập tức nộp bổ sung lịch điều trị, giải trình mục đích dùng tài khoản và biên bản niêm phong thiết bị, xin giữ lại khoản chi chữa bệnh cần thiết.
+[NL:VỪA]
+[DẪN] Phúc Lộc phản hồi rất nhanh.
+[DẪN] Họ thừa nhận bộ thiết bị làm việc từ xa do công ty cấp, nhưng nói máy để ở nhà tôi lâu năm, nên lộ bí mật thì tôi phải chịu.
+[DẪN] Kèm theo là một bản cam kết sử dụng thiết bị, ghi rằng nhân viên không được cho người khác động vào máy, hễ để lộ bí mật thì người sử dụng chịu toàn bộ trách nhiệm.
+[DẪN] Ở chỗ ký nhận, sừng sững tên tôi.
+[DẪN] Luật sư hỏi: đây có phải chữ ký của anh không?
+[NAM:Tú|lạnh_lùng] Không phải. Ba chữ đó bắt chước rất giống, nhưng thói quen đặt bút khác hẳn tôi.
+[DẪN] Trước hết, chúng tôi yêu cầu họ xuất trình bản gốc để đối chiếu thời gian và giám định.
+[DẪN] Phúc Lộc từ chối, nói bản gốc đã niêm phong trong kho lưu trữ, chỉ đưa được bản quét và ảnh chụp tin nhắn.
+[DẪN] Không có dữ liệu gốc, bản cam kết cũng không đưa nổi bản gốc. Lần nào họ cũng dùng một tờ giấy không ai kiểm chứng được để buộc tội tôi, rồi bảo: đây là bằng chứng.
 [SFX:message_notify]
-[DẪN] Đúng lúc ấy, ban quản lý tòa nhà cũng báo tin sang.
+[DẪN] Đúng lúc ấy, bên ban quản lý chung cư cũng báo tin về.
 [DẪN] Đây là Ti Ti Audio, bài tập luyện chuyển thể.

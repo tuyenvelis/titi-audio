@@ -1,0 +1,121 @@
+{
+  "source_title": "前世替白月光背锅坐牢，她却嫁给了豪门公子，重生这一世只为自己而活！",
+  "source_owner": "",
+  "clean": "前世替白月光背锅坐牢，她却嫁给了豪门公子，重生这一世只为自己而活！",
+  "translation": "Kiếp Trước Đi Tù Thay Người Thương, Cô Lấy Cậu Ấm, Trọng Sinh Sống Vì Mình",
+  "literal": "Kiếp trước gánh tội ngồi tù thay người mình thầm thương, cô ấy lại lấy cậu ấm hào môn, trọng sinh kiếp này (tôi) chỉ sống vì bản thân mình!",
+  "check": {
+    "ok": false,
+    "tests": {
+      "doc_la_hieu": false,
+      "giu_y_goc": false,
+      "co_trong_sinh": true
+    },
+    "problems": [
+      "người lạ hiểu sai/không hiểu (kể: «Kiếp trước có một người đi tù thay người mình thương, còn người đó lại lấy cậu ấm; sau khi trọng sinh, người này sống vì bản thân. Chỉ đọc câu móc thì không rõ ai đi tù, ai lấy cậu ấm, ai trọng sinh, và dễ hiểu nhầm cô gái lấy cậu ấm cũng là người trọng sinh.»; khựng ở: \"Nàng\": không rõ chỉ ai, dễ tưởng là nhân vật chính, trong khi nhân vật chính là nam và \"nàng\" là người được thầm thương, \"Nàng Lại Lấy Cậu Ấm\": thiếu chủ ngữ ở vế đầu và vế cuối nên người nghe không biết \"đi tù\" và \"trọng sinh\" là cùng một người, \"Người Thương\": mơ hồ về giới tính và quan hệ, người nghe không biết là người yêu hay người thầm thương, \"Trọng Sinh Vì Mình\": nghe cụt, nghĩa gốc là \"chỉ sống cho mình\")",
+      "lệch ý tiêu đề gốc: 白月光 → \"Người Thương\": mất sắc thái người mình thầm thương, ánh trăng sáng không với tới, nghe như người yêu bình thường; 背锅坐牢 → \"Đi Tù Thay\": mất ý gánh tội, chịu oan thay, chỉ còn nghĩa đi tù thay; 豪门公子 → \"Cậu Ấm\": bỏ mất \"hào môn\"; 重生这一世只为自己而活 → \"Trọng Sinh Vì Mình\": mất ý \"đời này chỉ sống cho mình\", \"vì mình\" nghe như trọng sinh để làm gì đó cho mình",
+      "gợi ý: Sửa 4 chỗ, vẫn giữ ý gốc. (1) Thay \"Người Thương\" bằng cách dịch rõ ý 白月光, như \"người mình thầm thương\" hoặc \"ánh trăng sáng\". (2) Thay \"Nàng\" bằng đại từ chỉ rõ người được thầm thương và không đọc nhầm thành nhân vật chính, ví dụ \"cô ấy\" hoặc \"người ấy\", và cân nhắc bỏ \"lại\". (3) Đổi \"Cậu Ấm\" thành \"cậu ấm hào môn\" để không bỏ 豪门. (4) Đổi \"Trọng Sinh Vì Mình\" thành dạng \"sống lại, kiếp này chỉ sống cho mình\" để giữ 只为自己而活 và nối được chủ ngữ với người đi tù ở vế đầu. Có thể thêm \"gánh tội\" thay cho \"đi tù\" để giữ ý 背锅."
+    ],
+    "retell": "Kiếp trước có một người đi tù thay người mình thương, còn người đó lại lấy cậu ấm; sau khi trọng sinh, người này sống vì bản thân. Chỉ đọc câu móc thì không rõ ai đi tù, ai lấy cậu ấm, ai trọng sinh, và dễ hiểu nhầm cô gái lấy cậu ấm cũng là người trọng sinh.",
+    "raw": {
+      "retell": "Kiếp trước có một người đi tù thay người mình thương, còn người đó lại lấy cậu ấm; sau khi trọng sinh, người này sống vì bản thân. Chỉ đọc câu móc thì không rõ ai đi tù, ai lấy cậu ấm, ai trọng sinh, và dễ hiểu nhầm cô gái lấy cậu ấm cũng là người trọng sinh.",
+      "understood": false,
+      "retell_correct": false,
+      "keeps_source": false,
+      "drift": [
+        "白月光 → \"Người Thương\": mất sắc thái người mình thầm thương, ánh trăng sáng không với tới, nghe như người yêu bình thường",
+        "背锅坐牢 → \"Đi Tù Thay\": mất ý gánh tội, chịu oan thay, chỉ còn nghĩa đi tù thay",
+        "豪门公子 → \"Cậu Ấm\": bỏ mất \"hào môn\"",
+        "重生这一世只为自己而活 → \"Trọng Sinh Vì Mình\": mất ý \"đời này chỉ sống cho mình\", \"vì mình\" nghe như trọng sinh để làm gì đó cho mình"
+      ],
+      "confusing": [
+        "\"Nàng\": không rõ chỉ ai, dễ tưởng là nhân vật chính, trong khi nhân vật chính là nam và \"nàng\" là người được thầm thương",
+        "\"Nàng Lại Lấy Cậu Ấm\": thiếu chủ ngữ ở vế đầu và vế cuối nên người nghe không biết \"đi tù\" và \"trọng sinh\" là cùng một người",
+        "\"Người Thương\": mơ hồ về giới tính và quan hệ, người nghe không biết là người yêu hay người thầm thương",
+        "\"Trọng Sinh Vì Mình\": nghe cụt, nghĩa gốc là \"chỉ sống cho mình\""
+      ],
+      "fix_hint": "Sửa 4 chỗ, vẫn giữ ý gốc. (1) Thay \"Người Thương\" bằng cách dịch rõ ý 白月光, như \"người mình thầm thương\" hoặc \"ánh trăng sáng\". (2) Thay \"Nàng\" bằng đại từ chỉ rõ người được thầm thương và không đọc nhầm thành nhân vật chính, ví dụ \"cô ấy\" hoặc \"người ấy\", và cân nhắc bỏ \"lại\". (3) Đổi \"Cậu Ấm\" thành \"cậu ấm hào môn\" để không bỏ 豪门. (4) Đổi \"Trọng Sinh Vì Mình\" thành dạng \"sống lại, kiếp này chỉ sống cho mình\" để giữ 只为自己而活 và nối được chủ ngữ với người đi tù ở vế đầu. Có thể thêm \"gánh tội\" thay cho \"đi tù\" để giữ ý 背锅."
+    },
+    "before_fix": {
+      "ok": false,
+      "tests": {
+        "doc_la_hieu": false,
+        "giu_y_goc": false,
+        "co_trong_sinh": true
+      },
+      "problems": [
+        "người lạ hiểu sai/không hiểu (kể: «Kiếp trước một người đi tù thay người mình thương, người thương ấy lại lấy cậu ấm nhà giàu; sau khi trọng sinh người đó chỉ sống cho bản thân (nhưng không chắc \"cô\" là người đi tù hay là người thương).»; khựng ở: \"Cô\" trong vế giữa: người lạ dễ hiểu là nhân vật chính (người đi tù) đã lấy cậu ấm, trong khi thực tế là người thương lấy cậu ấm, Ba vế nối bằng dấu phẩy, không có từ chỉ sự đối lập nên khó thấy ai phản bội ai)",
+        "lệch ý tiêu đề gốc: 白月光 → \"Người Thương\": đúng nghĩa chính nhưng mất sắc thái \"thầm thương\", nhẹ, chấp nhận được; 她却嫁给 → \"Cô lấy\": mất chữ \"lại/mà\" thể hiện sự trớ trêu, và đổi chủ ngữ \"người thương\" thành \"Cô\" khiến câu mơ hồ",
+        "gợi ý: Sửa vế \"Cô Lấy Cậu Ấm\" để chủ ngữ rõ là người được thương, chứ không phải người đi tù: thay \"Cô\" bằng cách gọi chỉ đúng người thương (ví dụ \"Người Ấy\") và thêm từ chỉ sự trớ trêu như \"lại\" (\"Người Ấy Lại Lấy Cậu Ấm\"). Giữ nguyên \"đi tù thay người thương\", \"cậu ấm\", \"trọng sinh sống vì mình\"."
+      ],
+      "retell": "Kiếp trước một người đi tù thay người mình thương, người thương ấy lại lấy cậu ấm nhà giàu; sau khi trọng sinh người đó chỉ sống cho bản thân (nhưng không chắc \"cô\" là người đi tù hay là người thương).",
+      "raw": {
+        "retell": "Kiếp trước một người đi tù thay người mình thương, người thương ấy lại lấy cậu ấm nhà giàu; sau khi trọng sinh người đó chỉ sống cho bản thân (nhưng không chắc \"cô\" là người đi tù hay là người thương).",
+        "understood": false,
+        "retell_correct": true,
+        "keeps_source": true,
+        "drift": [
+          "白月光 → \"Người Thương\": đúng nghĩa chính nhưng mất sắc thái \"thầm thương\", nhẹ, chấp nhận được",
+          "她却嫁给 → \"Cô lấy\": mất chữ \"lại/mà\" thể hiện sự trớ trêu, và đổi chủ ngữ \"người thương\" thành \"Cô\" khiến câu mơ hồ"
+        ],
+        "confusing": [
+          "\"Cô\" trong vế giữa: người lạ dễ hiểu là nhân vật chính (người đi tù) đã lấy cậu ấm, trong khi thực tế là người thương lấy cậu ấm",
+          "Ba vế nối bằng dấu phẩy, không có từ chỉ sự đối lập nên khó thấy ai phản bội ai"
+        ],
+        "fix_hint": "Sửa vế \"Cô Lấy Cậu Ấm\" để chủ ngữ rõ là người được thương, chứ không phải người đi tù: thay \"Cô\" bằng cách gọi chỉ đúng người thương (ví dụ \"Người Ấy\") và thêm từ chỉ sự trớ trêu như \"lại\" (\"Người Ấy Lại Lấy Cậu Ấm\"). Giữ nguyên \"đi tù thay người thương\", \"cậu ấm\", \"trọng sinh sống vì mình\"."
+      }
+    }
+  },
+  "fix": {
+    "from": "Kiếp Trước Đi Tù Thay Người Thương, Cô Lấy Cậu Ấm, Trọng Sinh Sống Vì Mình",
+    "to": "Kiếp Trước Đi Tù Thay Người Thương, Nàng Lại Lấy Cậu Ấm, Trọng Sinh Vì Mình",
+    "changed": "Đổi 'Cô Lấy Cậu Ấm' thành 'Nàng Lại Lấy Cậu Ấm'. Người kể là nam, nên 'Nàng' chỉ rõ người được thương là người lấy cậu ấm, không phải người đi tù. Thêm 'Lại' để giữ ý trớ trêu của 却. 'Nàng' được dùng thay cho 'Người Ấy' để vừa giới hạn 76 ký tự. Rút 'Trọng Sinh Sống Vì Mình' thành 'Trọng Sinh Vì Mình' cũng để vừa độ dài, vẫn giữ ý chỉ sống cho bản thân. Giữ nguyên ba vế, thứ tự, 'đi tù thay người thương' và 'cậu ấm'.",
+    "because": [
+      "người lạ hiểu sai/không hiểu (kể: «Kiếp trước một người đi tù thay người mình thương, người thương ấy lại lấy cậu ấm nhà giàu; sau khi trọng sinh người đó chỉ sống cho bản thân (nhưng không chắc \"cô\" là người đi tù hay là người thương).»; khựng ở: \"Cô\" trong vế giữa: người lạ dễ hiểu là nhân vật chính (người đi tù) đã lấy cậu ấm, trong khi thực tế là người thương lấy cậu ấm, Ba vế nối bằng dấu phẩy, không có từ chỉ sự đối lập nên khó thấy ai phản bội ai)",
+      "lệch ý tiêu đề gốc: 白月光 → \"Người Thương\": đúng nghĩa chính nhưng mất sắc thái \"thầm thương\", nhẹ, chấp nhận được; 她却嫁给 → \"Cô lấy\": mất chữ \"lại/mà\" thể hiện sự trớ trêu, và đổi chủ ngữ \"người thương\" thành \"Cô\" khiến câu mơ hồ",
+      "gợi ý: Sửa vế \"Cô Lấy Cậu Ấm\" để chủ ngữ rõ là người được thương, chứ không phải người đi tù: thay \"Cô\" bằng cách gọi chỉ đúng người thương (ví dụ \"Người Ấy\") và thêm từ chỉ sự trớ trêu như \"lại\" (\"Người Ấy Lại Lấy Cậu Ấm\"). Giữ nguyên \"đi tù thay người thương\", \"cậu ấm\", \"trọng sinh sống vì mình\"."
+    ]
+  },
+  "text": "Kiếp Trước Đi Tù Thay Người Thương, Nàng Lại Lấy Cậu Ấm, Trọng Sinh Vì Mình",
+  "chosen": "Kiếp Trước Đi Tù Thay Người Thương, Nàng Lại Lấy Cậu Ấm, Trọng Sinh Vì Mình",
+  "title": "Kiếp Trước Đi Tù Thay Người Thương, Nàng Lại Lấy Cậu Ấm, Trọng Sinh Vì Mình | Ti Ti Audio · Bài tập",
+  "seconds": 114.0,
+  "calls": [
+    {
+      "step": "hook.translate",
+      "role": "write",
+      "model": "opus",
+      "s": 19.5,
+      "in": 5594,
+      "out": 240,
+      "at": "08:38:41"
+    },
+    {
+      "step": "hook.check",
+      "role": "judge",
+      "model": "sonnet",
+      "s": 20.9,
+      "in": 8139,
+      "out": 1127,
+      "at": "08:39:01"
+    },
+    {
+      "step": "hook.fix",
+      "role": "write",
+      "model": "opus",
+      "s": 51.2,
+      "in": 5735,
+      "out": 522,
+      "at": "08:39:53"
+    },
+    {
+      "step": "hook.recheck",
+      "role": "judge",
+      "model": "sonnet",
+      "s": 22.3,
+      "in": 8140,
+      "out": 1758,
+      "at": "08:40:15"
+    }
+  ]
+}

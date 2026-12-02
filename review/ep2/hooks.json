@@ -1,0 +1,116 @@
+{
+  "source_title": "前世替白月光背锅坐牢，她却嫁给了豪门公子，重生这一世只为自己而活！",
+  "source_owner": "",
+  "clean": "前世替白月光背锅坐牢，她却嫁给了豪门公子，重生这一世只为自己而活！",
+  "translation": "Kiếp Trước Đi Tù Thay Người Thương, Nàng Lấy Cậu Ấm, Trọng Sinh Sống Vì Mình",
+  "literal": "Kiếp trước tôi gánh tội thay người mình thầm thương và phải ngồi tù / Vậy mà cô ấy lại lấy một cậu ấm hào môn / Trọng sinh kiếp này tôi chỉ sống vì chính mình",
+  "check": {
+    "ok": false,
+    "tests": {
+      "doc_la_hieu": false,
+      "giu_y_goc": true,
+      "co_trong_sinh": true
+    },
+    "problems": [
+      "người lạ hiểu sai/không hiểu (kể: «Kiếp trước một cô gái đi tù thay người mình thương, rồi chính cô lại lấy cậu ấm nhà giàu; sống lại, cô quyết sống cho bản thân.»; khựng ở: \"Cô Lại Gả Cậu Ấm\": chữ \"Cô\" bị hiểu là chính người ở tù (người kể), trong khi ở bản gốc 她 là người được che chở (白月光) mới là người gả vào nhà giàu. Người kể trong truyện là nam (Tú), nên người nghe dễ tưởng nhân vật chính là nữ., Câu bỏ lửng chủ ngữ của \"Ở Tù Thay Người Thương\" nên không rõ ai ở tù, ai gả., \"Người Thương\" nghe như người yêu hai chiều, mất sắc thái thầm thương, không có được của 白月光.)",
+      "gợi ý: Sửa chữ \"Cô\" ở vế giữa thành đại từ chỉ rõ người được che chở, ví dụ \"Nàng\" hoặc \"Người Ấy\" (hoặc \"Người Thương Lại Gả Cậu Ấm\"), và đổi \"Người Thương\" thành \"Người Mình Thầm Thương\" cho sát nghĩa 白月光. Cần để người nghe thấy rõ người ở tù là người kể (nam) còn người gả cậu ấm là người được che chở. Vẫn giữ nguyên các vế: ở tù thay, gả cậu ấm hào môn, trọng sinh sống vì mình."
+    ],
+    "retell": "Kiếp trước một cô gái đi tù thay người mình thương, rồi chính cô lại lấy cậu ấm nhà giàu; sống lại, cô quyết sống cho bản thân.",
+    "raw": {
+      "retell": "Kiếp trước một cô gái đi tù thay người mình thương, rồi chính cô lại lấy cậu ấm nhà giàu; sống lại, cô quyết sống cho bản thân.",
+      "understood": true,
+      "retell_correct": false,
+      "keeps_source": true,
+      "drift": [],
+      "confusing": [
+        "\"Cô Lại Gả Cậu Ấm\": chữ \"Cô\" bị hiểu là chính người ở tù (người kể), trong khi ở bản gốc 她 là người được che chở (白月光) mới là người gả vào nhà giàu. Người kể trong truyện là nam (Tú), nên người nghe dễ tưởng nhân vật chính là nữ.",
+        "Câu bỏ lửng chủ ngữ của \"Ở Tù Thay Người Thương\" nên không rõ ai ở tù, ai gả.",
+        "\"Người Thương\" nghe như người yêu hai chiều, mất sắc thái thầm thương, không có được của 白月光."
+      ],
+      "fix_hint": "Sửa chữ \"Cô\" ở vế giữa thành đại từ chỉ rõ người được che chở, ví dụ \"Nàng\" hoặc \"Người Ấy\" (hoặc \"Người Thương Lại Gả Cậu Ấm\"), và đổi \"Người Thương\" thành \"Người Mình Thầm Thương\" cho sát nghĩa 白月光. Cần để người nghe thấy rõ người ở tù là người kể (nam) còn người gả cậu ấm là người được che chở. Vẫn giữ nguyên các vế: ở tù thay, gả cậu ấm hào môn, trọng sinh sống vì mình."
+    },
+    "before_fix": {
+      "ok": false,
+      "tests": {
+        "doc_la_hieu": false,
+        "giu_y_goc": false,
+        "co_trong_sinh": true
+      },
+      "problems": [
+        "người lạ hiểu sai/không hiểu (kể: «Một người (có vẻ là con gái) kiếp trước đi tù thay người mình thương, người đó lại lấy cậu ấm; sau khi trọng sinh thì sống vì bản thân. Không rõ 'nàng' là người đi tù hay chính người được thương.»; khựng ở: 'Nàng lấy cậu ấm': không rõ 'nàng' là ai (người đi tù hay người thương). Người nghe dễ gán 'nàng' cho nhân vật chính và hiểu nhầm đây là nữ chính., Thiếu từ nối giữa 'Đi Tù Thay Người Thương' và 'Nàng Lấy Cậu Ấm', nên hai vế như chung một chủ thể, không thấy ý 'người kia lại sung sướng'., 'Lấy cậu ấm' đối với phụ nữ nghe thiếu tự nhiên, thường nói 'gả'.)",
+        "lệch ý tiêu đề gốc: 她却嫁给了豪门公子 → 'Nàng lấy cậu ấm': mất chữ 却 (thế mà/lại), nên mất ý đối lập 'người này ngồi tù, người kia hưởng sung sướng'. Đại từ 'nàng' không chỉ rõ là người được thương (白月光) nên dễ bị hiểu là chính người đi tù.; 背锅坐牢 → 'đi tù thay': mất sắc thái 背锅 (gánh tội oan), chỉ còn 'đi tù thay' nghe như hy sinh tự nguyện.; 白月光 → 'người thương': hơi nhạt, mất sắc thái người mình thầm thương, không với tới. Chấp nhận được nhưng dễ bị hiểu thành người yêu thông thường.",
+        "gợi ý: Sửa vế giữa 'Nàng Lấy Cậu Ấm': (1) thêm từ nối đối lập như 'lại' / 'thế mà' để thể hiện 她却; (2) làm rõ 'nàng' là người được thương, ví dụ 'Nàng Ấy' hoặc 'Người Thương' làm chủ ngữ để không bị hiểu là người đi tù; (3) đổi 'lấy' thành 'gả' cho đúng văn cảnh; (4) cân nhắc 'Gánh Tội Ngồi Tù Thay' thay cho 'Đi Tù Thay' để giữ 背锅. Giữ nguyên vế 'Trọng Sinh Sống Vì Mình'."
+      ],
+      "retell": "Một người (có vẻ là con gái) kiếp trước đi tù thay người mình thương, người đó lại lấy cậu ấm; sau khi trọng sinh thì sống vì bản thân. Không rõ 'nàng' là người đi tù hay chính người được thương.",
+      "raw": {
+        "retell": "Một người (có vẻ là con gái) kiếp trước đi tù thay người mình thương, người đó lại lấy cậu ấm; sau khi trọng sinh thì sống vì bản thân. Không rõ 'nàng' là người đi tù hay chính người được thương.",
+        "understood": false,
+        "retell_correct": false,
+        "keeps_source": false,
+        "drift": [
+          "她却嫁给了豪门公子 → 'Nàng lấy cậu ấm': mất chữ 却 (thế mà/lại), nên mất ý đối lập 'người này ngồi tù, người kia hưởng sung sướng'. Đại từ 'nàng' không chỉ rõ là người được thương (白月光) nên dễ bị hiểu là chính người đi tù.",
+          "背锅坐牢 → 'đi tù thay': mất sắc thái 背锅 (gánh tội oan), chỉ còn 'đi tù thay' nghe như hy sinh tự nguyện.",
+          "白月光 → 'người thương': hơi nhạt, mất sắc thái người mình thầm thương, không với tới. Chấp nhận được nhưng dễ bị hiểu thành người yêu thông thường."
+        ],
+        "confusing": [
+          "'Nàng lấy cậu ấm': không rõ 'nàng' là ai (người đi tù hay người thương). Người nghe dễ gán 'nàng' cho nhân vật chính và hiểu nhầm đây là nữ chính.",
+          "Thiếu từ nối giữa 'Đi Tù Thay Người Thương' và 'Nàng Lấy Cậu Ấm', nên hai vế như chung một chủ thể, không thấy ý 'người kia lại sung sướng'.",
+          "'Lấy cậu ấm' đối với phụ nữ nghe thiếu tự nhiên, thường nói 'gả'."
+        ],
+        "fix_hint": "Sửa vế giữa 'Nàng Lấy Cậu Ấm': (1) thêm từ nối đối lập như 'lại' / 'thế mà' để thể hiện 她却; (2) làm rõ 'nàng' là người được thương, ví dụ 'Nàng Ấy' hoặc 'Người Thương' làm chủ ngữ để không bị hiểu là người đi tù; (3) đổi 'lấy' thành 'gả' cho đúng văn cảnh; (4) cân nhắc 'Gánh Tội Ngồi Tù Thay' thay cho 'Đi Tù Thay' để giữ 背锅. Giữ nguyên vế 'Trọng Sinh Sống Vì Mình'."
+      }
+    }
+  },
+  "fix": {
+    "from": "Kiếp Trước Đi Tù Thay Người Thương, Nàng Lấy Cậu Ấm, Trọng Sinh Sống Vì Mình",
+    "to": "Đời Trước Ở Tù Thay Người Thương, Cô Lại Gả Cậu Ấm, Trọng Sinh Sống Vì Mình",
+    "changed": "Thêm 'Lại' để giữ ý đối lập của 却: người này ở tù, người kia hưởng sung sướng. Đổi 'Nàng' thành 'Cô' và đặt ngay sau từ nối đối lập, nên người nghe hiểu đây là người thương, khác với người kể đi tù. Đổi 'Lấy' thành 'Gả' cho đúng cách nói về phụ nữ. Đổi 'Kiếp Trước Đi Tù' thành 'Đời Trước Ở Tù' để có chỗ cho từ nối mà vẫn trong giới hạn 76 ký tự. Gợi ý 'Gánh Tội Ngồi Tù' vượt giới hạn ký tự nên không dùng; chữ 'Thay' vẫn giữ ý chịu tội thay. Giữ nguyên ba vế, thứ tự và vế 'Trọng Sinh Sống Vì Mình'.",
+    "because": [
+      "người lạ hiểu sai/không hiểu (kể: «Một người (có vẻ là con gái) kiếp trước đi tù thay người mình thương, người đó lại lấy cậu ấm; sau khi trọng sinh thì sống vì bản thân. Không rõ 'nàng' là người đi tù hay chính người được thương.»; khựng ở: 'Nàng lấy cậu ấm': không rõ 'nàng' là ai (người đi tù hay người thương). Người nghe dễ gán 'nàng' cho nhân vật chính và hiểu nhầm đây là nữ chính., Thiếu từ nối giữa 'Đi Tù Thay Người Thương' và 'Nàng Lấy Cậu Ấm', nên hai vế như chung một chủ thể, không thấy ý 'người kia lại sung sướng'., 'Lấy cậu ấm' đối với phụ nữ nghe thiếu tự nhiên, thường nói 'gả'.)",
+      "lệch ý tiêu đề gốc: 她却嫁给了豪门公子 → 'Nàng lấy cậu ấm': mất chữ 却 (thế mà/lại), nên mất ý đối lập 'người này ngồi tù, người kia hưởng sung sướng'. Đại từ 'nàng' không chỉ rõ là người được thương (白月光) nên dễ bị hiểu là chính người đi tù.; 背锅坐牢 → 'đi tù thay': mất sắc thái 背锅 (gánh tội oan), chỉ còn 'đi tù thay' nghe như hy sinh tự nguyện.; 白月光 → 'người thương': hơi nhạt, mất sắc thái người mình thầm thương, không với tới. Chấp nhận được nhưng dễ bị hiểu thành người yêu thông thường.",
+      "gợi ý: Sửa vế giữa 'Nàng Lấy Cậu Ấm': (1) thêm từ nối đối lập như 'lại' / 'thế mà' để thể hiện 她却; (2) làm rõ 'nàng' là người được thương, ví dụ 'Nàng Ấy' hoặc 'Người Thương' làm chủ ngữ để không bị hiểu là người đi tù; (3) đổi 'lấy' thành 'gả' cho đúng văn cảnh; (4) cân nhắc 'Gánh Tội Ngồi Tù Thay' thay cho 'Đi Tù Thay' để giữ 背锅. Giữ nguyên vế 'Trọng Sinh Sống Vì Mình'."
+    ]
+  },
+  "text": "Đời Trước Ở Tù Thay Người Thương, Cô Lại Gả Cậu Ấm, Trọng Sinh Sống Vì Mình",
+  "chosen": "Đời Trước Ở Tù Thay Người Thương, Cô Lại Gả Cậu Ấm, Trọng Sinh Sống Vì Mình",
+  "title": "Đời Trước Ở Tù Thay Người Thương, Cô Lại Gả Cậu Ấm, Trọng Sinh Sống Vì Mình | Ti Ti Audio · Bài tập",
+  "seconds": 117.3,
+  "calls": [
+    {
+      "step": "hook.translate",
+      "role": "write",
+      "model": "opus",
+      "s": 33.9,
+      "in": 5974,
+      "out": 261,
+      "at": "09:05:29"
+    },
+    {
+      "step": "hook.check",
+      "role": "judge",
+      "model": "sonnet",
+      "s": 24.0,
+      "in": 7760,
+      "out": 1580,
+      "at": "09:05:53"
+    },
+    {
+      "step": "hook.fix",
+      "role": "write",
+      "model": "opus",
+      "s": 37.8,
+      "in": 6588,
+      "out": 604,
+      "at": "09:06:31"
+    },
+    {
+      "step": "hook.recheck",
+      "role": "judge",
+      "model": "sonnet",
+      "s": 21.5,
+      "in": 7759,
+      "out": 1059,
+      "at": "09:06:52"
+    }
+  ]
+}
