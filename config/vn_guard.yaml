@@ -42,6 +42,7 @@ name_compounds: [hạnh phúc, hạnh kiểm, tâm sự, tâm trạng, tâm lý,
                  trâm cài, cường độ, hưng thịnh, thắng lợi, quân đội, tuấn tú, nhân viên, nhân viên, đông người]
 
 # Dấu vết Trung Quốc trong KỊCH BẢN Việt (titi/adapt/hard.py, kiểm cứng G1/G2). So khớp chữ thường, theo ranh giới từ.
+# Chỉ áp cho lời kể. Tiêu đề/thumbnail được giữ từ khóa thể loại ("Trọng Sinh" — style.yaml → title_words), chủ kênh chốt 02/12/2026.
 cn_traces:
   block: [nhân dân tệ, đồng tệ, ndt, phong sát, bị phong sát, trọng sinh, bạch nguyệt quang, chu sa nốt ruồi, wechat, weibo, alipay, taobao, douyin, didi, bắc kinh, thượng hải, quảng châu, thâm quyến,
           hàng châu, trùng khánh, thành đô, nam kinh, tô châu, thiên tân, hồng kông, đài loan, tiên sinh, lão gia, thiếu gia,

@@ -65,7 +65,7 @@ Kết quả:
   - 7 SFX bị bỏ.
 
 ## Cần chủ kênh quyết
-- Câu móc có chữ "**Trọng Sinh**". Chữ này nằm trong danh sách cấm của kịch bản (`vn_guard.yaml → block`), nhưng lại là từ khóa thể loại trong `style.yaml → title_words`. Hiện cho phép ở tiêu đề và cấm trong lời kể. Anh có giữ cách này không?
+- Câu móc có chữ "**Trọng Sinh**". Chữ này nằm trong danh sách cấm của kịch bản (`vn_guard.yaml → block`), nhưng lại là từ khóa thể loại trong `style.yaml → title_words`. Cho phép ở tiêu đề, cấm trong lời kể. **Đã chốt (02/12/2026): giữ ở tiêu đề.**
 - Hai mục trong `report.md`:
   - Tách tập: tập 1 là cảnh 1–8.
   - Giới tính của 唐宇宁 cần xác nhận.
