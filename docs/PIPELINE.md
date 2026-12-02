@@ -55,7 +55,7 @@ Luồng rút gọn 12/2026 (~50 lượt gọi model / truyện thay vì ~400; sa
    trong truyện, sửa đúng câu trước mỗi [AD_BREAK], chọn đoạn Shorts; chèn/thay theo id câu.
 - **Cổng G2**: đạt khi kiểm code cuối sạch và không còn S1. Còn S1 → vẫn ra `script.txt` nháp + `verdict.json` (danh sách S1 kèm
   vị trí). Ra `bible.json`, `seo_draft.json`, `adapt/content_facts.json`, `adapt/report.md`, `adapt/calls.jsonl` (lượt + giây),
-  `adapt/steps.jsonl` (giờ đồng hồ từng bước). Trần lượt gọi: `config/adapt.yaml → budget.max_calls`.
+  `adapt/steps.jsonl` (giờ đồng hồ từng bước). Trần lượt gọi theo lần chạy + theo bước: `config/adapt.yaml → budget`.
 - Mọi bước sau (voice → … → qa) từ chối chạy khi `adapt.gates.ok(st, "G2")` sai (verdict chưa đạt hoặc script đã đổi).
 - `--practice`: không cấp Số N, không ghi registry/used.json/motif/tên đã dùng/used_art/usage log; cổng vẫn chặn.
 

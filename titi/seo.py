@@ -109,7 +109,7 @@ def verify_text(cfg: Config, st: Story, items: dict[str, str]) -> dict:
     from . import resilience
     from .adapt.common import Ctx, tpl
     from .adapt.review import scene_lines
-    ctx = Ctx(cfg, st, practice=st.practice)
+    ctx = Ctx(cfg, st, practice=st.practice, group="seo")
     loc = read_json(st.p("adapt", "localization.json"), default={}) or {}
     people = "; ".join(f"{p.get('name')} · {p.get('role_short')} · {p.get('gender')}" for p in loc.get("persons") or [])
     script = _script_for_check(st)

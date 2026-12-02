@@ -117,6 +117,8 @@ Một ứng viên bị loại nếu trượt bất kỳ điều kiện nào dư�
 ## 6. Nhiều tập cùng nguồn
 - Các tập dùng chung tiêu đề của tập 1 (cùng `scout.json → bvid`), chỉ đổi `· Tập {k}`. Tập ≥ 2 không viết hay chấm lại.
 - Thumbnail có thêm huy hiệu "TẬP {k}".
+- **Tiêu đề tập 1 lỗi** (kể cả chạm trần lượt gọi): ghi `hooks.json → failed` cho MỌI tập cùng nguồn (không còn `chosen`), các bước
+  phụ thuộc tiêu đề (đóng băng chữ, SEO, hình, Shorts, thumbnail, QA, duyệt 2) chuyển ↻ — không tập nào dùng lại tiêu đề cũ; báo ngay.
 
 ## 7. Thumbnail
 - Chữ trên thumbnail = phần móc của tiêu đề đã chọn.

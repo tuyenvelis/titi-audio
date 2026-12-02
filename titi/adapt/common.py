@@ -57,11 +57,24 @@ def tpl(name: str, **kv) -> str:
     return t
 
 
-class Ctx:
-    """Một lần chạy adapt cho một truyện: thư mục adapt/, chế độ practice, sổ lượt gọi."""
+_RUN_CALLS: dict[str, int] = {}     # lượt gọi THẬT trong LẦN CHẠY này (tiến trình), theo bước — trần ở adapt.yaml → budget
+_RUN_EXTRA: dict[str, int] = {}
 
-    def __init__(self, cfg: Config, st, practice: bool = False):
-        self.cfg, self.st, self.practice = cfg, st, practice
+
+def run_cap(group: str) -> int:
+    """Trần lượt gọi của một bước trong lần chạy này: số (hook, seo) hoặc {base, per_pass} (adapt: + per_pass × số lượt dịch)."""
+    B = (acfg().get("budget") or {}).get(group)
+    if isinstance(B, dict):
+        return int(B.get("base", 0)) + _RUN_EXTRA.get(group, 0)
+    return int(B or 0)
+
+
+class Ctx:
+    """Một lần chạy adapt cho một truyện: thư mục adapt/, chế độ practice, sổ lượt gọi. group = bước tính trần lượt gọi
+    (adapt | hook | seo)."""
+
+    def __init__(self, cfg: Config, st, practice: bool = False, group: str = "adapt"):
+        self.cfg, self.st, self.practice, self.group = cfg, st, practice, group
         self.dir = st.p("adapt")
         self.dir.mkdir(parents=True, exist_ok=True)
         (self.dir / "cache").mkdir(exist_ok=True)
@@ -98,9 +111,13 @@ class Ctx:
                 cached = True
                 log(f"  · {step}: dùng cache")
             else:
-                cap = int((acfg().get("budget") or {}).get("max_calls") or 0)
-                if cap and len(self.calls()) >= cap:
-                    raise TitiError(f"[{step}] chạm ngân sách {cap} lượt gọi model cho truyện này (config/adapt.yaml → budget.max_calls) — dừng")
+                cap = run_cap(self.group)
+                with self._lock:
+                    used = _RUN_CALLS.get(self.group, 0)
+                    if cap and used >= cap:
+                        raise TitiError(f"[{step}] chạm trần {cap} lượt gọi của bước «{self.group}» trong lần chạy này "
+                                        f"(config/adapt.yaml → budget.{self.group}) — dừng")
+                    _RUN_CALLS[self.group] = used + 1
                 t0 = time.time()
                 p = prompt if attempt == 0 else prompt + f"\n\nLẦN TRƯỚC LỖI: {last}. Làm lại, đúng định dạng yêu cầu."
                 log(f"  · {step}: gọi {model or 'model mặc định'} ({len(p):,} ký tự vào)…")
@@ -134,6 +151,12 @@ class Ctx:
                     cf.unlink(missing_ok=True)
                 log(f"  [{step}] JSON chưa hợp lệ ({last}), gọi lại")
         raise TitiError(f"[{step}] LLM không trả kết quả hợp lệ sau {tries + 1} lần: {last}")
+
+    def set_passes(self, n: int) -> None:
+        """Trần bước dịch chuyển thể = base + per_pass × số lượt dịch (biết sau khi chia lượt)."""
+        B = (acfg().get("budget") or {}).get(self.group)
+        if isinstance(B, dict):
+            _RUN_EXTRA[self.group] = int(B.get("per_pass", 0)) * int(n)
 
     def calls(self) -> list[dict]:
         f = self.p("calls.jsonl")

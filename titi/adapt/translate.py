@@ -471,6 +471,7 @@ def run_translate(ctx: Ctx, end_line: int | None = None, start_line: int = 1) ->
     bible = bible_view(loc)
     scenes = load_scenes(ctx)
     passes = plan_passes({"scenes": scenes}, sents, end_line, start_line)
+    ctx.set_passes(len(passes))
     keys = ent_keys(loc)
     loc_sha = text_sha(json.dumps(loc, ensure_ascii=False, sort_keys=True))
     csha = code_sha()

@@ -217,5 +217,21 @@ class LoneVocative(unittest.TestCase):
             apply_fixes(lines, {3: ""}, {2, 3}, {2})
 
 
+
+class RunBudget(unittest.TestCase):
+    def test_cap_per_run_and_step(self):
+        """Trần lượt gọi theo LẦN CHẠY + theo BƯỚC (adapt.yaml → budget); dịch chuyển thể = base + per_pass × số lượt dịch."""
+        from unittest import mock
+
+        from titi.adapt import common as CM
+        with mock.patch.object(CM, "acfg", return_value={"budget": {"adapt": {"base": 30, "per_pass": 5}, "hook": 8}}):
+            CM._RUN_EXTRA.clear()
+            self.assertEqual(CM.run_cap("adapt"), 30)
+            CM._RUN_EXTRA["adapt"] = 5 * 5
+            self.assertEqual(CM.run_cap("adapt"), 55)
+            self.assertEqual(CM.run_cap("hook"), 8)
+            self.assertEqual(CM.run_cap("seo"), 0)            # không khai = không trần
+        CM._RUN_EXTRA.clear()
+
 if __name__ == "__main__":
     unittest.main()

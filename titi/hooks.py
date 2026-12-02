@@ -169,6 +169,41 @@ def _names(loc: dict) -> list[str]:
     return sorted(out, key=len, reverse=True)
 
 
+def series_all(cfg: Config, st: Story) -> list[Story]:
+    """Mọi tập của cùng nguồn (cùng video Bilibili trong scout.json), kể cả truyện này."""
+    me = read_json(st.p("scout.json"), default={}) or {}
+    key = me.get("bvid") or me.get("title")
+    out = [st]
+    if not key:
+        return out
+    for d in sorted(st.dir.parent.iterdir()):
+        if d == st.dir or not (d / "state.json").exists() or not (d / "scout.json").exists():
+            continue
+        sc = read_json(d / "scout.json", default={}) or {}
+        if (sc.get("bvid") or sc.get("title")) == key:
+            o = Story(cfg, str(d))
+            if o.episode and bool(o.practice) == bool(st.practice):
+                out.append(o)
+    return out
+
+
+TITLE_DEPENDENT = ("seo_plan", "seo_pack", "visual", "shorts", "thumb", "qa", "gate2")
+
+
+def fail_series(cfg: Config, st: Story, why: str) -> list[str]:
+    """Bước tiêu đề lỗi: MỌI tập cùng nguồn không được dùng lại tiêu đề cũ — ghi hooks.json lỗi (không còn `chosen`) và đánh dấu
+    các bước phụ thuộc tiêu đề (đóng băng chữ, SEO, hình, Shorts, thumbnail, QA, duyệt 2) phải làm lại. Trả danh sách id đã dừng."""
+    done = []
+    for o in series_all(cfg, st):
+        _save(o, {"failed": why, "chosen": None, "at": time.strftime("%Y-%m-%d %H:%M:%S")})
+        for s in TITLE_DEPENDENT:
+            if (o.state.get("steps") or {}).get(s, {}).get("status") == "done":
+                o.state["steps"][s]["status"] = "stale"
+        o.save()
+        done.append(o.id)
+    return done
+
+
 def series_first(cfg: Config, st: Story) -> Story | None:
     """Tập 1 của cùng nguồn (cùng video Bilibili trong scout.json, Story.episode.n == 1) — các tập chung tiêu đề."""
     me = read_json(st.p("scout.json"), default={}) or {}
@@ -210,6 +245,18 @@ def _save(st: Story, out: dict) -> dict:
 
 
 def propose(cfg: Config, st: Story) -> dict:
+    """Tiêu đề lỗi → dừng mọi tập cùng nguồn (không dùng lại tiêu đề cũ), báo ngay, rồi ném lỗi lên."""
+    try:
+        return _propose(cfg, st)
+    except Exception as e:  # noqa: BLE001
+        if int(st.episode.get("n") or 1) == 1:
+            ids = fail_series(cfg, st, str(e)[:300])
+            log(f"✘ tiêu đề lỗi: {str(e)[:200]}")
+            log(f"  → dừng các bước phụ thuộc tiêu đề (SEO, thumbnail, video) của: {', '.join(ids)}")
+        raise
+
+
+def _propose(cfg: Config, st: Story) -> dict:
     """docs/TITLE.md: viết 5 ứng viên (một lượt) → lọc bằng code → đọc lạnh có đáp án (một lượt rẻ) → xếp hạng mù trộn với tiêu đề
     thắng thật (một lượt rẻ) → chọn cao nhất, thứ hai làm A/B. Tập ≥ 2 cùng nguồn: chung tiêu đề tập 1, chỉ đổi nhãn tập."""
     import random
@@ -223,7 +270,8 @@ def propose(cfg: Config, st: Story) -> dict:
         first = series_first(cfg, st)
         src = (read_json(first.p("upload", "hooks.json"), default={}) or {}) if first else {}
         if not src.get("chosen"):
-            raise TitiError(f"Tập {st.episode['n']}: chưa có tiêu đề của tập 1 cùng nguồn — chạy `titi hook` cho tập 1 trước")
+            why = f" (tập 1 lỗi: {src['failed']})" if src.get("failed") else ""
+            raise TitiError(f"Tập {st.episode['n']}: chưa có tiêu đề của tập 1 cùng nguồn{why} — chạy `titi hook` cho tập 1 trước")
         order = [src["chosen"]] + [c["text"] for c in src.get("ranked") or [] if c["text"] != src["chosen"]]
         text = next((t for t in order if len(full_title(cfg, t, label)) <= max_chars), src["chosen"])
         thumb_alts = [t for t in order if len(t) < len(text)]       # ứng viên đạt ngắn hơn tiêu đề của TẬP NÀY
@@ -241,7 +289,7 @@ def propose(cfg: Config, st: Story) -> dict:
     lo, hi = [int(x) for x in G.get("hook_len") or [30, room]]
     hi = min(hi, room)
     kws = list(G.get("keywords") or [])
-    ctx = Ctx(cfg, st, practice=st.practice)
+    ctx = Ctx(cfg, st, practice=st.practice, group="hook")
     t0 = time.time()
     raw, owner = source_title(st)
     src = clean_source(raw, owner, H)

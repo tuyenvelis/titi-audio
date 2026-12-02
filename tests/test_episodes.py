@@ -51,6 +51,26 @@ class Episodes(unittest.TestCase):
         self.assertEqual(out["shared_from"], self.ep[0].id)
         self.assertEqual(hooks.chosen(self.ep[1]), out["chosen"])
 
+    def test_title_failure_stops_all_episodes(self):
+        """Tiêu đề tập 1 lỗi → mọi tập cùng nguồn không dùng lại tiêu đề cũ; bước phụ thuộc tiêu đề phải làm lại."""
+        from unittest import mock
+        for o in self.ep:
+            o.p("upload").mkdir(exist_ok=True)
+            write_json(o.p("upload", "hooks.json"), {"chosen": "Tiêu Đề Cũ", "ranked": []})
+            o.mark("seo_plan")
+            o.mark("thumb")
+        with mock.patch.object(hooks, "_propose", side_effect=TitiError("chạm trần")):
+            with self.assertRaises(TitiError):
+                hooks.propose(self.cfg, self.ep[0])
+        for o in self.ep:
+            o2 = Story(self.cfg, str(o.dir))
+            self.assertIsNone(hooks.chosen(o2))
+            self.assertFalse(o2.done("seo_plan"))
+            self.assertFalse(o2.done("thumb"))
+        with self.assertRaises(TitiError) as cm:
+            hooks.propose(self.cfg, Story(self.cfg, str(self.ep[1].dir)))
+        self.assertIn("tập 1 lỗi", str(cm.exception))
+
 
 class Filter(unittest.TestCase):
     KW = ["trọng sinh", "kiếp trước"]

@@ -72,7 +72,9 @@ nháp + verdict liệt kê S1 kèm vị trí (`where`, `line`), không sửa th�
 ## Sổ lượt gọi + ngân sách
 `adapt/calls.jsonl` (bước, model, giây, độ dài vào/ra; chỉ lượt gọi thật), `adapt/steps.jsonl` (giờ đồng hồ từng bước),
 `report.md` (bảng lượt, lỗi theo mức/loại). Cache theo băm (model + prompt) ở `adapt/cache/`; chạy lại = không gọi lại.
-`budget.max_calls` (70): chạm trần → dừng có báo lỗi.
+Trần lượt gọi THẬT tính theo TỪNG LẦN CHẠY (một lệnh titi) và TỪNG BƯỚC, không cộng dồn qua các lần chạy (`config/adapt.yaml → budget`):
+dịch chuyển thể = `base` + `per_pass` × số lượt dịch; tiêu đề `hook`; SEO `seo`. Chạm trần → dừng có báo lỗi. Tổng tích lũy của truyện vẫn
+ghi ở `adapt/calls.jsonl` + `report.md` (chi phí), không dùng để chặn.
 
 ## Đã cất (`legacy/`, git mv giữ lịch sử)
 `legacy/titi_adapt/`: srcmap.py (bản đồ nguồn), ledger.py (sổ + quyết toán), dramatize.py (nâng kịch tính cả hồi + chấm cặp),
