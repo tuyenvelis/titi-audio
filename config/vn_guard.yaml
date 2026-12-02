@@ -65,6 +65,13 @@ cn_traces:
 family_names:
   extra_surnames: [Ngụy, Lâm, Viên, Triệu, Lưu, Vương, Trương, Tôn, Chu, Quách, Tạ, Lương, Phùng, Tào, Tiết, Tưởng, Từ, Kiều, Hứa,
                    Lã, Lữ, Thôi, Bành, Thân, Khổng, Mạc, Đàm, Diêu, Uông, Thương]
+  # chữ Hán của họ → họ Hán Việt: "nhà họ Ngụy" mà bảng chọn 魏… → Lê Văn Chính thì code biết nhà họ Ngụy = nhà họ Lê
+  han: {魏: Ngụy, 林: Lâm, 袁: Viên, 赵: Triệu, 刘: Lưu, 王: Vương, 张: Trương, 孙: Tôn, 周: Chu, 郭: Quách, 谢: Tạ, 梁: Lương,
+        冯: Phùng, 曹: Tào, 薛: Tiết, 蒋: Tưởng, 徐: Từ, 乔: Kiều, 许: Hứa, 吕: [Lã, Lữ], 崔: Thôi, 彭: Bành, 申: Thân, 孔: Khổng,
+        莫: Mạc, 谭: Đàm, 姚: Diêu, 汪: Uông, 商: Thương, 陈: Trần, 李: Lý, 黄: Hoàng, 杨: Dương, 吴: Ngô, 胡: Hồ, 何: Hà, 宋: Tống,
+        苏: Tô, 叶: Diệp, 沈: Thẩm, 顾: Cố, 陆: Lục, 江: Giang, 傅: Phó, 秦: Tần, 白: Bạch, 唐: Đường, 韩: Hàn, 温: Ôn, 萧: Tiêu,
+        程: Trình, 慕: Mộ, 霍: Hoắc, 厉: Lệ, 贺: Hạ, 范: Phạm, 郑: Trịnh, 邓: Đặng, 黎: Lê, 阮: Nguyễn, 潘: Phan, 武: Võ, 杜: Đỗ,
+        丁: Đinh, 高: Cao, 马: Mã, 罗: La, 方: Phương, 石: Thạch, 金: Kim, 钱: Tiền, 朱: Chu, 于: Vu, 夏: Hạ, 段: Đoàn, 卫: Vệ}
 
 # ĐƠN VỊ TIỀN (titi/adapt/viet.py): cả truyện một đơn vị — đồng (nghìn / triệu / tỷ). Gặp đơn vị dưới đây (kèm số / kèm bạc, vàng)
 # → lỗi chặn; "N cây / chỉ vàng" chỉ được khi bảng Việt hóa chốt vàng (money_units).

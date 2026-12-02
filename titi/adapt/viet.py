@@ -157,36 +157,62 @@ def _loc_texts(loc: dict):
                 yield (sec, i, "vn"), c["vn"], None, "/".join(c.get("variants") or [])
 
 
-def _family_surname(loc: dict, src: str) -> str | None:
-    """Chữ Hán đầu của tên gốc → nhân vật cùng chữ đầu (cùng nhà) → họ chung nhiều nhất (ưu tiên người làm bố)."""
-    chars = {v.strip()[0] for v in re.split(r"[/、,，\s]+", src) if v.strip() and HAN1.match(v.strip()[0])}
-    if not chars:
-        return None
-    fathers = {str(x.get("bo")) for x in (loc.get("family") or {}).get("parents") or []}
+def _han_of(x: str) -> set[str]:
+    """Họ Hán Việt → các chữ Hán của họ đó (`vn_guard.yaml → family_names.han`)."""
+    H = (_guard().get("family_names") or {}).get("han") or {}
+    return {str(c) for c, v in H.items() for y in (v if isinstance(v, list) else [v]) if nfc(str(y)) == x}
+
+
+def _house(loc: dict, x: str, src: str) -> list[dict]:
+    """Người thuộc nhà họ X (theo nguồn): tên gốc mở đầu bằng chữ Hán của họ X; không có trong bảng chữ → chữ Hán đầu của `src`."""
+    chars = _han_of(x) or {v.strip()[0] for v in re.split(r"[/、,，\s]+", src) if v.strip() and HAN1.match(v.strip()[0])}
+    return [p for p in loc.get("persons") or [] if any(v and v[0] in chars for v in p.get("variants") or [])]
+
+
+def _rel(loc: dict) -> tuple[set, set, set, dict]:
+    F = loc.get("family") or {}
+    par = F.get("parents") or []
+    wives = {str(m.get("chong")): str(m.get("vo")) for m in F.get("marriages") or []}
+    for r in par:
+        if r.get("bo") and r.get("me"):
+            wives.setdefault(str(r["bo"]), str(r["me"]))
+    return ({str(r.get("bo")) for r in par}, {str(r.get("me")) for r in par}, {str(r.get("con")) for r in par}, wives)
+
+
+def _family_surname(loc: dict, x: str, src: str) -> str | None:
+    """Họ sai X → họ gia đình: người thuộc nhà họ X (chữ Hán của họ) → họ chung nhiều nhất, người làm bố nặng hơn."""
+    fathers, _, _, _ = _rel(loc)
     c = Counter()
-    for p in loc.get("persons") or []:
-        if any(v and v[0] in chars for v in p.get("variants") or []):
-            c[_surname(p)] += 3 if p.get("key") in fathers else 1
+    for p in _house(loc, x, src):
+        c[_surname(p)] += 3 if p.get("key") in fathers else 1
     return c.most_common(1)[0][0] if c else None
 
 
-def _person_by_src(loc: dict, src: str) -> dict | None:
-    parts = [v.strip() for v in re.split(r"[/、,，\s]+", src) if v.strip()]
-    hit = [p for p in loc.get("persons") or [] if any(v in parts for v in p.get("variants") or [])]
-    return hit[0] if len(hit) == 1 else None
+def _referent(loc: dict, pre: str, x: str, src: str, owner: dict | None) -> dict | None:
+    """"ông X" = người cha của nhà họ X; "bà X" = vợ ông ấy (dâu giữ họ riêng), không có thì người mẹ thuộc nhà họ X."""
+    fathers, mothers, kids, wives = _rel(loc)
+    P = {p.get("key"): p for p in loc.get("persons") or []}
+    H = _house(loc, x, src)
+    men = [p for p in H if p.get("gender") == "nam" and p.get("key") in fathers] or \
+          [p for p in H if p.get("gender") == "nam" and p.get("key") not in kids]
+    if pre == "ông":
+        hit = men
+    else:
+        hit = [P[wives[m["key"]]] for m in men if wives.get(m["key"]) in P] or \
+              [p for p in H if p.get("gender") == "nữ" and p.get("key") in mothers]
+    if len(hit) == 1:
+        return hit[0]
+    want = "nam" if pre == "ông" else "nữ"
+    return owner if owner and owner.get("gender") == want and owner.get("key") not in kids else None
 
 
 def fix_house_names(loc: dict) -> list[str]:
     """Ánh xạ mọi biến thể tên nhà sai về đúng họ gia đình (sửa tại chỗ `loc`, ghi `loc.house_map`). → các thay đổi đã làm."""
     hm: dict[str, str] = dict(loc.get("house_map") or {})
-    # lượt 1: học ánh xạ họ sai → họ gia đình từ chữ Hán của tên gốc; "nhà họ X" / "họ X" (tên nhà) trước, "bà X" (gọi một người —
-    # dâu giữ họ riêng, chữ gốc là họ bà ấy) chỉ dùng khi chưa có
-    for house in (True, False):
-        for _, text, owner, src in _loc_texts(loc):
-            for _, pre, x in wrong_houses(text, loc):
-                if (pre in ("nhà họ", "họ")) != house or x in hm:
-                    continue
-                s = _family_surname(loc, src)
+    for _, text, owner, src in _loc_texts(loc):          # lượt 1: học ánh xạ họ sai → họ gia đình
+        for _, _, x in wrong_houses(text, loc):
+            if x not in hm:
+                s = _family_surname(loc, x, src)
                 if s:
                     hm[x] = s
     done = []
@@ -198,8 +224,8 @@ def fix_house_names(loc: dict) -> list[str]:
                 continue
             if pre in ("nhà họ", "họ"):
                 rep = f"{m[1]} {s}"
-            else:
-                who = owner or _person_by_src(loc, src)
+            else:                                         # gọi một người → gọi bằng tên người đó
+                who = _referent(loc, pre, x, src, owner)
                 rep = f"{m[1]} {nfc(str(who.get('given')))}" if who and who.get("given") else f"{m[1]} {s}"
             new = new[:m.start()] + rep + new[m.end():]
         if new != text:

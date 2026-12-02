@@ -49,6 +49,19 @@ class House(unittest.TestCase):
         self.assertEqual(loc["house_map"], {"Ngụy": "Lê"})
         self.assertEqual(viet.house_problems(loc), [])
 
+    def test_house_by_han_char_not_by_owner(self):
+        """p002: "người quán xuyến cả nhà họ Ngụy" ở dòng của bà Yến (họ Đoàn) vẫn là nhà họ Lê; "chồng bà Ngụy" ở dòng của ông
+        Chính = vợ ông ấy; "nhà họ Lâm" (林夫人) = nhà bà Yến → Đoàn."""
+        loc = copy.deepcopy(FAM)
+        loc["persons"][2]["role_vn"] = "vợ chủ tịch, người quán xuyến cả nhà họ Ngụy"
+        loc["persons"][1]["role_vn"] = "chủ tịch, chồng bà Ngụy"
+        loc["terms"].append({"src": "先帝墨宝", "vn": "bằng khen tặng nhà họ Lâm"})
+        viet.fix_house_names(loc)
+        self.assertEqual(loc["persons"][2]["role_vn"], "vợ chủ tịch, người quán xuyến cả nhà họ Lê")
+        self.assertEqual(loc["persons"][1]["role_vn"], "chủ tịch, chồng bà Yến")
+        self.assertEqual(loc["terms"][-1]["vn"], "bằng khen tặng nhà họ Đoàn")
+        self.assertEqual(loc["house_map"], {"Ngụy": "Lê", "Lâm": "Đoàn"})
+
     def test_child_must_take_father_surname(self):
         loc = copy.deepcopy(FAM)
         loc["family"]["persons"][2]["ho_khai_sinh"] = "Phan"
