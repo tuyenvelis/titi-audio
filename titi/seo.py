@@ -100,62 +100,169 @@ def _script_for_check(st: Story) -> str:
     return "\n".join(out)
 
 
-def verify_text(cfg: Config, st: Story, items: dict[str, str]) -> dict:
-    """Kiểm MỌI chi tiết của chữ đăng (tiêu đề, dòng đầu mô tả, tóm tắt, tên chương) khớp kịch bản — như kiểm câu móc: MỘT lượt
-    kiểm; trượt → sửa câu chữ MỘT lần chỉ các mục trượt (code so theo id; tiêu đề = câu móc, không sửa ở đây) → kiểm lại một lượt.
-    Bước kiểm là phụ: model lỗi mãi → bỏ qua, ghi cảnh báo. → {items, check, fix, warnings}."""
-    import json as _json
+TITLE_IDS = re.compile(r"^(title|ab\d+|short\w+)$")      # chữ kiểu tiêu đề: chỉ sửa đúng cụm lệch bằng code
+QUOTES = "\"“”«»'‘’"
 
+
+def split_sentences(text: str) -> list[str]:
+    return [x.strip() for x in re.split(r"(?<=[.!?…])\s+", nfc(text or "").strip()) if x.strip()]
+
+
+def desc_rules(cfg: Config) -> dict:
+    return cfg.channel.get("description_rules") or {}
+
+
+def title_roles(cfg: Config, st: Story, title: str) -> list[str]:
+    """Tên / vai trong tiêu đề gói mặc định (docs/SEO: mô tả phải gọi đúng như vậy). Từ điển: vai quen (config/title.yaml
+    rank.familiar_roles) + channel.yaml description_rules.role_words + tên đã Việt hóa (cả tên, tên bỏ họ). Lấy cụm dài nhất."""
+    from .iq.common import contains_phrase
+    from .iq.title_kb import tcfg
+    loc = read_json(st.p("adapt", "localization.json"), default={}) or {}
+    vocab = [*((tcfg().get("rank") or {}).get("familiar_roles") or []), *(desc_rules(cfg).get("role_words") or [])]
+    for pz in loc.get("persons") or []:
+        nm = str(pz.get("name") or "").split()
+        if nm:
+            vocab += [" ".join(nm)] + ([" ".join(nm[1:])] if len(nm) > 2 else [])
+    found = sorted({nfc(v).lower() for v in vocab if v and contains_phrase(title, v)}, key=len, reverse=True)
+    return [f for f in found if not any(f != g and contains_phrase(g, f) for g in found)]
+
+
+def code_problems(cfg: Config, items: dict[str, str], *, roles: list[str], primary: str) -> dict[str, str]:
+    """Luật đo được bằng code (chủ kênh 02/12/2026): tên chương 3–8 chữ, không câu hỏi / trích thoại / bỏ lửng; mô tả gọi đúng
+    tên/vai của tiêu đề gói mặc định; từ khóa chính trong `keyword_chars` ký tự đầu. → {id: lỗi} (gắn vào đúng câu cần sửa)."""
+    from .iq.common import contains_phrase
+    R = desc_rules(cfg)
+    lo, hi = (int(x) for x in R.get("chapter_words") or [3, 8])
+    out: dict[str, str] = {}
+    for k, v in items.items():
+        if k.startswith("ch"):
+            n = len(v.split())
+            why = []
+            if not lo <= n <= hi:
+                why.append(f"{n} chữ (cần {lo}–{hi})")
+            if any(q in v for q in QUOTES) or re.search(r"[?!…]|\.\.\.", v):
+                why.append("có dấu hỏi / chấm than / bỏ lửng / ngoặc kép (câu móc, trích thoại)")
+            if why:
+                out[k] = "tên chương: " + "; ".join(why)
+    desc_ids = ["line1"] + sorted((k for k in items if re.fullmatch(r"sum\d+", k)), key=lambda k: int(k[3:]))
+    desc_ids = [k for k in desc_ids if k in items]
+    if not desc_ids:
+        return out
+    full = " ".join(items[k] for k in desc_ids)
+    miss = [r for r in roles if not contains_phrase(full, r)]
+    if miss:
+        loc_terms = [*((__import__("titi.iq.title_kb", fromlist=["tcfg"]).tcfg().get("rank") or {}).get("familiar_roles") or []),
+                     *(R.get("role_words") or [])]
+        at = next((k for k in desc_ids if any(contains_phrase(items[k], t) for t in loc_terms)), desc_ids[0])
+        out[at] = (out.get(at, "") + "; " if at in out else "") + \
+            f"gọi nhân vật như tiêu đề gói mặc định: thiếu {', '.join('«' + m + '»' for m in miss)}"
+    n_kw = int(R.get("keyword_chars", 200))
+    if primary and not contains_phrase(full[:n_kw], primary):
+        k0 = desc_ids[0]
+        out[k0] = (out.get(k0, "") + "; " if k0 in out else "") + f"thiếu từ khóa chính «{primary}» trong {n_kw} ký tự đầu mô tả"
+    return out
+
+
+def verify_text(cfg: Config, st: Story, items: dict[str, str], *, roles: list[str] | None = None, primary: str = "",
+                secondary: list[str] | None = None, title: str = "") -> dict:
+    """Kiểm chữ đăng (docs/RULES.md §6) — tiêu đề các gói, tiêu đề Shorts, dòng đầu + từng câu tóm tắt, tên chương:
+    1. code đo luật đo được (code_problems); 2. MỘT lượt model đối chiếu kịch bản đến từng chi tiết (vật, ai làm/ai chịu, số lượng,
+    quan hệ) + kiểu tên chương + mô tả không nhập hai nhân vật làm một.
+    Sửa MỘT vòng, chỉ các id trượt (SAI CÂU NÀO SỬA CÂU ĐÓ): chữ kiểu tiêu đề → code thay đúng cụm lệch (hooks.swap_phrase), không
+    viết lại; câu mô tả / tên chương → seo_fix chỉ trả đúng các id lỗi (trả id khác = hủy lần sửa). Rồi kiểm lại một lượt; lỗi
+    còn lại ghi cảnh báo, không dừng. Lượt model lỗi mãi → bỏ kiểm phần đó, ghi cảnh báo. → {items, check, fix, warnings}."""
     from . import resilience
     from .adapt.common import Ctx, tpl
     from .adapt.review import scene_lines
+    from .hooks import fact_items, swap_phrase
     ctx = Ctx(cfg, st, practice=st.practice, group="seo")
     loc = read_json(st.p("adapt", "localization.json"), default={}) or {}
     people = "; ".join(f"{p.get('name')} · {p.get('role_short')} · {p.get('gender')}" for p in loc.get("persons") or [])
     script = _script_for_check(st)
-    items = {k: v for k, v in items.items() if str(v or "").strip()}
+    roles, secondary = list(roles or []), list(secondary or [])
+    items = {k: re.sub(r"\s+", " ", str(v)).strip() for k, v in items.items() if str(v or "").strip()}
+
+    def kind(k):
+        return "tiêu đề" if TITLE_IDS.match(k) else "chương" if k.startswith("ch") else "mô tả"
 
     def run_check(its, step):
-        rows = "\n".join(f"{k} · {v}" for k, v in its.items())
+        rows = "\n".join(f"{k} · [{kind(k)}] {v}" for k, v in its.items())
 
         def val(d):
             got = {str(x.get("id")) for x in d.get("items") or []}
             assert set(its) <= got, f"thiếu id {sorted(set(its) - got)}"
         return resilience.optional(f"{step} (khớp kịch bản)", lambda: ctx.llm(
-            tpl("seo_check", ITEMS=rows, PEOPLE=people, SCRIPT=script), role="check", step=step, as_json=True, validate=val))
+            tpl("seo_check", ITEMS=rows, PEOPLE=people, SCRIPT=script, TITLE=title or "(không có)",
+                ROLES=", ".join(roles) or "(không có)"), role="check", step=step, as_json=True, validate=val))
+
+    def failures(its, v):
+        bad = {k: w for k, w in code_problems(cfg, its, roles=roles, primary=primary).items()}
+        swaps = {}
+        for x in (v or {}).get("items") or []:
+            k = str(x.get("id"))
+            if k not in its or x.get("ok"):
+                continue
+            txt, sw = fact_items(x.get("sai") or ([{"cum": x.get("cum"), "dung": x.get("dung"), "ke": x.get("wrong")}]
+                                                 if x.get("cum") else []))
+            w = str(x.get("wrong") or "").strip() or "; ".join(txt)
+            bad[k] = (bad[k] + "; " if k in bad else "") + w
+            if sw:
+                swaps[k] = sw
+        return bad, swaps
 
     v = run_check(items, "seo.check")
+    warns = []
     if v is None:
-        resilience.note("bỏ kiểm", "chữ đăng chưa được kiểm khớp kịch bản (model lỗi mãi)")
-        return {"items": items, "check": None, "fix": None, "warnings": ["chữ đăng chưa được kiểm khớp kịch bản"]}
-    bad = {str(x["id"]): str(x.get("wrong") or "") for x in v["items"] if str(x.get("id")) in items and not x.get("ok")}
-    log("  kiểm chữ đăng khớp kịch bản: " + ("đạt" if not bad else "trượt " + ", ".join(bad)))
-    fix = None
-    fixable = {k: w for k, w in bad.items() if k != "title"}
+        resilience.note("bỏ kiểm", "chữ đăng chưa được đối chiếu kịch bản (model lỗi mãi)")
+        warns.append("chữ đăng chưa được đối chiếu kịch bản (model lỗi mãi) — chỉ kiểm phần đo bằng code")
+    bad, swaps = failures(items, v)
+    log("  kiểm chữ đăng: " + ("đạt" if not bad else "trượt " + ", ".join(bad)))
+    for k, w in bad.items():
+        log(f"    ✗ {k} «{items[k]}»: {w}")
+    fix = {"from": {}, "to": {}, "because": dict(bad), "changed": ""}
+    new: dict[str, str] = {}
+    for k in [k for k in bad if TITLE_IDS.match(k)]:            # tiêu đề: thay đúng cụm lệch, không viết lại câu
+        t = items[k]
+        for w_, r_ in swaps.get(k) or []:
+            t = swap_phrase(t, w_, r_) or t
+        if t != items[k]:
+            new[k] = t
+    fixable = {k: w for k, w in bad.items() if not TITLE_IDS.match(k)}
     if fixable:
         beats = "\n".join(f"{sid} · {next((re.sub(r'^\[[^\]]*\]\s*', '', l) for _, l in ls if l.startswith(('[DẪN]', '[NAM', '[NỮ'))), '')[:90]}"
                            for sid, ls in scene_lines(st.p("script.txt").read_text(encoding="utf-8")).items())
-        probs = "\n".join(f"{k} · {items[k]} · {w}" for k, w in fixable.items())
+        probs = "\n".join(f"{k} · [{kind(k)}] {items[k]} · {w}" for k, w in fixable.items())
+        ctxt = "\n".join(f"{k} · {items[k]}" for k in items if kind(k) == "mô tả")
 
-        def run_fix():
-            return ctx.llm(tpl("seo_fix", PROBLEMS=probs, PEOPLE=people, BEATS=beats), role="seo", step="seo.fix", as_json=True,
-                           validate=lambda d: all(str(d.get(k) or "").strip() for k in fixable) or (_ for _ in ()).throw(
-                               AssertionError("thiếu mục đã sửa")))
-        fx = resilience.optional("seo.fix (sửa câu chữ)", run_fix)
+        def val_fix(d):
+            got = {k for k in d if k != "changed"}
+            assert got == set(fixable), f"chỉ trả đúng các id lỗi {sorted(fixable)} (nhận {sorted(got)})"
+            assert all(str(d.get(k) or "").strip() for k in fixable), "thiếu mục đã sửa"
+        fx = resilience.optional("seo.fix (sửa đúng câu lỗi)", lambda: ctx.llm(
+            tpl("seo_fix", PROBLEMS=probs, PEOPLE=people, BEATS=beats, TITLE=title or "(không có)", ROLES=", ".join(roles) or "(không có)",
+                PRIMARY=primary or "(không có)", SECONDARY=", ".join(secondary) or "(không có)", DESC=ctxt or "(không có)"),
+            role="seo", step="seo.fix", as_json=True, validate=val_fix))
         if fx:
-            new = {k: re.sub(r"\s+", " ", str(fx[k])).strip() for k in fixable}     # chỉ nhận các id trượt
-            fix = {"from": {k: items[k] for k in new}, "to": new, "changed": fx.get("changed", ""), "because": fixable}
-            items = {**items, **new}
-            for k in new:
-                log(f"  sửa {k}: «{fix['from'][k]}» → «{new[k]}»")
-            v2 = run_check(new, "seo.recheck")
-            if v2:
-                still = {str(x["id"]): str(x.get("wrong") or "") for x in v2["items"] if str(x.get("id")) in new and not x.get("ok")}
-                bad = {**{k: w for k, w in bad.items() if k not in new}, **still}
-    warns = [f"{k} chưa khớp kịch bản: {w}" for k, w in bad.items()]
+            new |= {k: re.sub(r"\s+", " ", str(fx[k])).strip() for k in fixable}
+            fix["changed"] = str(fx.get("changed") or "")
+        else:
+            warns.append("chưa sửa được câu chữ đăng (model lỗi mãi)")
+    if new:
+        fix["from"], fix["to"] = {k: items[k] for k in new}, dict(new)
+        for k in new:
+            log(f"  sửa {k}: «{items[k]}» → «{new[k]}»")
+        items = {**items, **new}
+        v2 = run_check(new, "seo.recheck") if v is not None else None
+        still, _ = failures(items, None)                         # luật code: đo lại trên toàn bộ
+        if v2 is not None:
+            still2, _ = failures(new, v2)
+            still = {**still, **{k: w for k, w in still2.items() if k in new}}
+        bad = {**{k: w for k, w in bad.items() if k not in new}, **{k: w for k, w in still.items()}}
+    warns += [f"{k} chưa đạt: {w}" for k, w in bad.items()]
     for w in warns:
         log(f"  ⚠ {w}")
-    return {"items": items, "check": {"failed": bad, "raw": v}, "fix": fix, "warnings": warns}
+    return {"items": items, "check": {"failed": bad, "raw": v} if v is not None else None, "fix": fix if new else None,
+            "warnings": warns}
 
 
 def words(s: str) -> set[str]:
@@ -275,11 +382,12 @@ def _sha1(p) -> str:
     return hashlib.sha1(p.read_bytes()).hexdigest() if p.exists() else ""
 
 
-FROZEN_KEYS = ["title", "keyword", "description_line1", "summary", "thumb_texts", "label", "hashtags", "tags", "ab"]
+FROZEN_KEYS = ["title", "keyword", "description_line1", "summary", "thumb_texts", "label", "hashtags", "tags", "ab", "shorts_hooks"]
 # mục đóng băng đổi → bước phải làm lại
 AFFECTS = {"title": ["seo_pack", "thumb", "qa"], "label": ["visual", "shorts", "qa"], "thumb_texts": ["thumb", "qa"],
            "keyword": ["seo_pack", "qa"], "description_line1": ["seo_pack", "qa"], "summary": ["seo_pack", "qa"],
-           "hashtags": ["seo_pack", "qa"], "tags": ["seo_pack", "qa"], "ab": ["seo_pack", "thumb", "qa"]}
+           "hashtags": ["seo_pack", "qa"], "tags": ["seo_pack", "qa"], "ab": ["seo_pack", "thumb", "qa"],
+           "shorts_hooks": ["shorts", "qa"]}
 
 
 def rebuild_estimate(cfg: Config, st: Story, steps: list[str]) -> dict:
@@ -380,9 +488,25 @@ def plan(cfg: Config, st: Story) -> dict:
     if dropped or dropped1:
         log(f"  bỏ {len(dropped) + len(dropped1)} câu kiểu hướng dẫn kênh khỏi mô tả")
     chs = {f"ch{c['beat']}": str(c.get("label") or "") for c in draft.get("chapters") or [] if c.get("beat") is not None}
-    V = verify_text(cfg, st, {"title": hook, "line1": line1, "summary": summary, **chs})
-    line1, summary = V["items"].get("line1", line1), V["items"].get("summary", summary)
-    chapter_rows = [{"beat": k[2:], "label": t} for k, t in V["items"].items() if k.startswith("ch")]
+    hk = read_json(st.p("upload", "hooks.json"), default={}) or {}
+    packs = [p for p in hk.get("packages") or [] if p.get("text")]
+    abx = {f"ab{p['n']}": title_core(p["text"]) for p in packs if title_core(p["text"]) != hook}
+    sh = {f"short{x.get('k')}": str(x.get("hook") or "") for x in draft.get("shorts") or []}
+    sums = {f"sum{i}": t for i, t in enumerate(split_sentences(summary), 1)}
+    roles = title_roles(cfg, st, hook)
+    V = verify_text(cfg, st, {"title": hook, **abx, **sh, "line1": line1, **sums, **chs}, roles=roles, primary=primary,
+                    secondary=iq["secondary"] if iq else [], title=hook)
+    VI = V["items"]
+    line1 = VI.get("line1", line1)
+    summary = " ".join(VI[k] for k in sorted((k for k in VI if re.fullmatch(r"sum\d+", k)), key=lambda k: int(k[3:]))) or summary
+    chapter_rows = [{"beat": k[2:], "label": t} for k, t in VI.items() if k.startswith("ch")]
+    shorts_hooks = {k[5:]: t for k, t in VI.items() if k.startswith("short")}
+    if VI.get("title", hook) != hook:                              # cụm lệch chi tiết đã thay: tiêu đề mới phải còn hợp lệ
+        t2 = full_title(cfg, VI["title"], label)
+        if check_title(cfg, t2, n, label=label):
+            log(f"  ⚠ tiêu đề sau khi sửa cụm lệch không hợp lệ ({'; '.join(check_title(cfg, t2, n, label=label))}) — giữ bản cũ")
+        else:
+            title, hook = t2, VI["title"]
     desc_warn: list[str] = list(V["warnings"])
     if iq and primary:
         from .iq.titles import check_description
@@ -391,14 +515,17 @@ def plan(cfg: Config, st: Story) -> dict:
         log(f"  ⚠ {w}")
     tags = build_tags(cfg, n, motifs, keywords, seo_kw, label_variants=not st.practice)
     from .thumb import hook_of   # chữ thumbnail = phần móc của tiêu đề đã chọn; đọc 168×94 trượt → ứng viên đạt ngắn hơn (docs/TITLE.md §7)
-    hk = read_json(st.p("upload", "hooks.json"), default={}) or {}
     thumb_texts = [{"text": hook_of(title), "warnings": []}]
-    ab = [{"n": p["n"], "hook": p["text"], "title": full_title(cfg, title_core(p["text"]), label)}      # gói A/B (chủ kênh 02/12/2026)
-          for p in hk.get("packages") or [] if len(full_title(cfg, title_core(p["text"]), label)) <= cfg.channel["title"]["max_chars"]]
+    ab = []                                                         # gói A/B (chủ kênh 02/12/2026); gói mặc định = tiêu đề đã sửa
+    for p in packs:
+        core = hook if title_core(p["text"]) == title_core(hk.get("chosen") or "") or p["n"] == 1 else VI.get(f"ab{p['n']}", title_core(p["text"]))
+        if len(full_title(cfg, core, label)) <= cfg.channel["title"]["max_chars"]:
+            ab.append({"n": p["n"], "hook": core, "title": full_title(cfg, core, label)})
     from .visual import label_from_title
     new = {"title": title, "title_errors": errors, "keyword": {"primary": primary, "secondary": iq["secondary"] if iq else []},
            "description_line1": line1, "summary": summary, "thumb_texts": thumb_texts, "label": label_from_title(st, title),
            "hashtags": hashtags, "tags": tags, "practice": st.practice, "chapters": chapter_rows, "ab": ab,
+           "shorts_hooks": shorts_hooks, "roles": roles,
            "text_check": {"failed": (V["check"] or {}).get("failed"), "fix": V["fix"], "checked": V["check"] is not None},
            "inputs": {"script.txt": _sha1(st.p("script.txt")), "bible.json": _sha1(st.p("bible.json")),
                       "seo_draft.json": _sha1(st.p("seo_draft.json")), "content_facts.json": _sha1(st.p("adapt", "content_facts.json"))}}

@@ -48,6 +48,13 @@ description_template: |
   {hashtags}
 description_banned: ["tìm số truyện", "số truyện", "kênh này", "đăng ký kênh", "bấm chuông", "subscribe", "like và share", "nhấn like"]
 short_title_format: "{hook} | Ti Ti Audio Số {n}"
+# Luật chữ đăng đo bằng code (seo.code_problems; chủ kênh 02/12/2026). Trượt → sửa đúng câu một vòng, không dừng.
+description_rules:
+  keyword_chars: 200            # từ khóa chính phải có trong chừng này ký tự đầu mô tả (dòng 1 + tóm tắt)
+  chapter_words: [3, 8]         # tên chương: số chữ
+  # tên vai trong tiêu đề gói mặc định phải có mặt trong mô tả — từ điển = config/title.yaml rank.familiar_roles + danh sách này
+  # + tên đã Việt hóa
+  role_words: [thần y, thầy thuốc, quản gia, cô giáo, sư phụ, bác sĩ, phu nhân, đại tiểu thư, giám đốc, thư ký, trợ lý]
 # Kênh YouTube của mình — cho `titi iq audit` / giờ đăng / `titi iq track` (điền MỘT trong hai; để trống = bỏ qua phần kênh mình)
 youtube_channel_id: "UC8Fqm0q87jPcmMyACr9mhDg"            # UC… (YouTube Studio → Cài đặt → Kênh → Cài đặt nâng cao)
 youtube_handle: "TiTiAudioOfficial"                # @handle, không cần dấu @

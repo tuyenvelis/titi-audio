@@ -21,7 +21,7 @@ XUẤT DUY NHẤT MỘT JSON:
  "description_line1": "MỘT câu tự nhiên gợi tò mò, đúng chi tiết kịch bản; không gạch nối thêm cụm từ khóa, không lặp từ khóa",
  "keyword": "từ khóa người Việt gõ tìm, viết thường",
  "thumbnail_text_options": ["3–6 chữ", "…", "…"],
- "chapters": [{"beat": 1, "label": "tên chương gây tò mò, không lộ twist"}],
+ "chapters": [{"beat": 1, "label": "cụm 3–8 chữ: ai – làm gì trong cảnh này"}],
  "shorts": [{"k": "1", "hook": "câu móc ≤ 30 ký tự"}],
  "hashtags": ["#…"]}
 
@@ -30,5 +30,9 @@ QUY TẮC
   báo thù, trọng sinh, công sở, sếp, đồng nghiệp, giả nghèo, nhân quả… — chọn cái hợp truyện).
 - Hashtag 1–3 theo motif, không dấu, viết hoa chữ đầu mỗi từ (không cần #TiTiAudio #TruyenAudio).
 - Mọi chi tiết (ai, quan hệ, nghề, đồ vật, con số) phải đúng như kịch bản — code kiểm lại với kịch bản.
-- Chương: chương đầu ở BEAT đầu tiên; 5–10 chương; "beat" là số trong danh sách BEAT.
+- Chương: chương đầu ở BEAT đầu tiên; 5–10 chương; "beat" là số trong danh sách BEAT. Mỗi tên chương là một cụm 3–8 chữ nói
+  rõ chuyện gì xảy ra trong đoạn đó (ai – làm gì), dùng tên/vai đã Việt hóa; KHÔNG câu móc, câu bí ẩn, trích thoại, dấu hỏi,
+  chấm than, ngoặc kép. Chen từ khóa khi tự nhiên. (Code đo 3–8 chữ; model kiểm lại với kịch bản.)
+- Tóm tắt: gọi nhân vật bằng vai người xem quen, rõ ràng từng người — không viết câu khiến người đọc hiểu nhầm hai nhân vật là
+  một. Từ khóa chính nên có trong câu đầu; chen 1–2 từ khóa phụ nếu đọc tự nhiên.
 - Shorts: một mục cho mỗi k trong danh sách đoạn Shorts.

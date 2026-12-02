@@ -63,6 +63,46 @@ def _clean(text: str) -> str:
     return re.sub(r"\s+", " ", nfc(str(text))).strip(" .\"'“”")
 
 
+def _case_like(model: str, text: str) -> str:
+    """Viết `text` theo kiểu hoa/thường của `model` (IN HOA · Viết Hoa Mỗi Từ · giữ nguyên)."""
+    letters = [ch for ch in model if ch.isalpha()]
+    if letters and all(ch.isupper() for ch in letters):
+        return text.upper()
+    ws = [w for w in model.split() if w[:1].isalpha()]
+    if ws and all(w[:1].isupper() for w in ws):
+        return " ".join(w[:1].upper() + w[1:] for w in text.split())
+    return text
+
+
+def swap_phrase(text: str, wrong: str, right: str) -> str | None:
+    """SỬA ĐÚNG CỤM LỆCH (chủ kênh 02/12/2026): thay đúng một cụm `wrong` trong `text` (không phân biệt hoa/thường) bằng `right`
+    viết theo kiểu chữ của cụm cũ; mọi chữ khác giữ nguyên. Không tìm thấy cụm / cụm rỗng → None (không đoán)."""
+    t, w, r = nfc(text), _clean(wrong), _clean(right)
+    if not w or not r or w.lower() == r.lower():
+        return None
+    m = re.search(rf"(?<!\w){re.escape(w)}(?!\w)", t, flags=re.I)
+    if not m:
+        return None
+    return re.sub(r"\s+", " ", t[:m.start()] + _case_like(m.group(0), r) + t[m.end():]).strip()
+
+
+def fact_items(raw) -> tuple[list[str], list[tuple[str, str]]]:
+    """Dòng "sai" của lượt đối chiếu → (mô tả để log/lọc, [(cụm lệch, cụm đúng)]). Chấp nhận dạng cũ (chuỗi)."""
+    texts, swaps = [], []
+    for x in raw or []:
+        if isinstance(x, dict):
+            cum, dung = str(x.get("cum") or "").strip(), str(x.get("dung") or "").strip()
+            ke = str(x.get("ke") or x.get("kich_ban") or "").strip()
+            if not cum:
+                continue
+            texts.append(f"«{cum}» → «{dung}»" + (f" — kịch bản: {ke}" if ke else ""))
+            if dung:
+                swaps.append((cum, dung))
+        elif str(x).strip():
+            texts.append(str(x).strip())
+    return texts, swaps
+
+
 def hard_problems(text: str, *, title_len: int, max_chars: int, names_ok: list[str], names_used: list[str], era: str,
                   address: dict) -> list[str]:
     """LỌC CỨNG bằng code (docs/TITLE.md §4, chủ kênh 02/12/2026) — chỉ các điều a, b, d; điều c (sự việc có trong truyện) do lượt
@@ -309,7 +349,7 @@ def _propose(cfg: Config, st: Story) -> dict:
                      TITLES="\n".join(f"{c['id']} · {c['text']}" for c in cs))
         for c in cs:
             r = (res or {}).get(c["id"]) or {}
-            c["facts"] = [str(x) for x in r.get("sai") or [] if str(x).strip()] if res is not None and r.get("ok") is False else []
+            c["facts"], c["facts_fix"] = fact_items(r.get("sai")) if res is not None and r.get("ok") is False else ([], [])
             c["facts_checked"] = res is not None
 
     def check(cs: list[dict]) -> None:
@@ -329,17 +369,34 @@ def _propose(cfg: Config, st: Story) -> dict:
         warns.append("chưa đối chiếu kịch bản được (model lỗi mãi) — điều c bỏ kiểm")
     bad = [c for c in cands if not c["passed"]]
     if bad:     # SAI CÂU NÀO SỬA CÂU ĐÓ: sửa đúng chỗ vi phạm của ứng viên trượt, một vòng, rồi lọc lại
+        swapped = []
+        for c in bad:   # chi tiết lệch kịch bản (vật, ai làm/ai chịu, số lượng, quan hệ): code thay đúng cụm lệch, không viết lại câu
+            t, all_ok = c["text"], bool(c["facts_fix"]) and len(c["facts_fix"]) == len(c["facts"])
+            for w_, r_ in c["facts_fix"]:
+                t2 = swap_phrase(t, w_, r_)
+                all_ok = all_ok and t2 is not None
+                t = t2 or t
+            if t != c["text"]:
+                c["before"], c["text"] = {"text": c["text"], "filter": c["filter"]}, t
+                log(f"  {c['id']}: sửa đúng cụm lệch → {t}")
+                hp = hard_problems(t, title_len=len(full_title(cfg, t, label)), max_chars=max_chars, names_ok=names_ok,
+                                   names_used=c["names"], era=era, address=A)
+                if all_ok and not hp:
+                    swapped.append(c)
+                else:
+                    c["filter"] = hp + [f"sự việc không có trong truyện: {x}" for x in c["facts"]]
+        bad = [c for c in bad if c not in swapped]
         ids = {c["id"] for c in bad}
 
         def val_fix(x):
             got = {str(r.get("id")) for r in x.get("fixes") or []}
             assert got == ids, f"chỉ sửa đúng các id {sorted(ids)} (nhận {sorted(got)})"
-        fx = resilience.optional("hook.fix (sửa ứng viên trượt)", lambda: ctx.llm(
+        fx = None if not bad else resilience.optional("hook.fix (sửa ứng viên trượt)", lambda: ctx.llm(
             tpl("title_fix", SOURCE=src, ERA=era, ADDRESS_RULE=addr_rule, MAX_LEN=room, NAMES=", ".join(names_ok) or "(không có)",
                 ITEMS=json.dumps([{"id": c["id"], "text": c["text"], "loi": c["filter"]} for c in bad], ensure_ascii=False)),
             role=(T.get("fix") or {}).get("model_role", "judge"), model=(T.get("fix") or {}).get("model"), step="hook.fix",
             as_json=True, validate=val_fix))
-        fixed = []
+        fixed = list(swapped)
         for r in (fx or {}).get("fixes") or []:
             c = next(c for c in bad if c["id"] == str(r["id"]))
             c["before"], c["text"] = {"text": c["text"], "filter": c["filter"]}, _clean(r.get("text") or c["text"]).rstrip(",")
@@ -348,7 +405,7 @@ def _propose(cfg: Config, st: Story) -> dict:
         if fixed:
             log(f"  sửa {len(fixed)} ứng viên trượt rồi lọc lại:")
             check(fixed)
-        else:
+        if bad and not fx:
             warns.append("không sửa được ứng viên trượt (model lỗi mãi)")
     passed = [c for c in cands if c["passed"]]
     if not passed:      # vẫn trượt cả: dùng bản dịch sát tiêu đề nguồn đã sửa — không dừng quy trình

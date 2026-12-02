@@ -89,8 +89,18 @@ Cú pháp tag: `prompts/adapt_translate.md`; parser `titi/script.py`. `[BEAT]` d
 - Mô tả: dòng 1 = MỘT câu tự nhiên gợi tò mò (không gạch nối thêm cụm từ khóa, không lặp từ khóa, không lặp nguyên văn tiêu đề), 2–3 câu tóm tắt cho người đọc, không lộ twist,
   không câu hướng dẫn kiểu "tìm số truyện"/"kênh này sẽ…"; chương (0:00, ≥ 3, cách ≥ 10 s); "Truyện hư cấu, nhân vật và tình
   tiết không có thật. Giọng đọc được tạo bằng AI."; hashtag #TiTiAudio #TruyenAudio đứng đầu + 1–3 theo motif (không dấu, viết hoa chữ đầu). *(máy)*
-- Mọi chi tiết trong tiêu đề, dòng 1, tóm tắt, tên chương phải khớp kịch bản: `titi seo` kiểm một lượt (`prompts/seo_check.md`),
-  trượt → sửa câu chữ MỘT lần chỉ các mục trượt (tiêu đề = câu móc, sửa ở `titi hook`) → kiểm lại; còn lại ghi cảnh báo. *(máy)*
+- Mọi chi tiết trong tiêu đề các gói, tiêu đề Shorts, dòng 1, từng câu tóm tắt, tên chương phải khớp kịch bản — so đến chi tiết
+  cụ thể (vật: dao hay kiếm; ai làm / ai chịu; số lượng; quan hệ), không chỉ "có sự việc này". `titi seo` kiểm một lượt
+  (`prompts/seo_check.md`). Trượt → sửa MỘT vòng, chỉ các mục trượt: tiêu đề / chữ thumbnail / tiêu đề Shorts → code thay ĐÚNG CỤM
+  LỆCH bằng cụm đúng theo kịch bản (`hooks.swap_phrase`, không viết lại câu; thumbnail chỉ dựng lại gói đổi chữ); câu mô tả, tên
+  chương → `prompts/seo_fix.md` trả đúng các id lỗi (id khác = hủy lần sửa) → kiểm lại; còn lại ghi cảnh báo, không dừng. *(máy)*
+- Tên chương: cụm 3–8 chữ nói rõ chuyện gì xảy ra trong đoạn (ai – làm gì), dùng tên/vai đã Việt hóa; không câu móc, câu bí ẩn,
+  trích thoại; chen từ khóa khi tự nhiên. Code đo số chữ + cấm dấu hỏi/chấm than/bỏ lửng/ngoặc kép (`channel.yaml →
+  description_rules.chapter_words`); model kiểm "ai – làm gì". *(máy)*
+- Mô tả gọi nhân vật / vai ĐÚNG CHỮ như tiêu đề gói mặc định (thần y, cậu ấm, bà chủ tịch…), không câu khiến người đọc hiểu nhầm
+  hai nhân vật là một; từ khóa chính trong 2 câu đầu, 1–2 từ khóa phụ trong tóm tắt nếu đọc tự nhiên. Code kiểm: tên vai của tiêu
+  đề gói mặc định có trong mô tả (`seo.title_roles`: vai quen + `description_rules.role_words` + tên đã Việt hóa), từ khóa chính
+  trong `keyword_chars` = 200 ký tự đầu; trượt → sửa đúng câu một vòng, không dừng. *(máy)*
 - Tag: biến thể nhãn số (`ti ti audio số 20`, `ti ti audio so 20`, `titi audio so 20`…) + từ khóa search intent + motif của truyện.
 - Tải `captions.srt` làm phụ đề (không đốt vào hình).
 - **Câu hỏi "Nội dung đã thay đổi hoặc tổng hợp"** của YouTube Studio khi đăng: trả lời đúng thực tế — giọng đọc là giọng AI;

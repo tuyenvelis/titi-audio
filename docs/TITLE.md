@@ -99,17 +99,21 @@ Mỗi ứng viên kèm `names` (tên người có trong câu) và `cues` (cụm 
 |---|---|---|
 | a | Cả tiêu đề, kể cả nhãn `\| Ti Ti Audio Số {n}`, dài ≤ 100 ký tự. | code |
 | b | Không sót chữ Hán / pinyin (`vn_guard.yaml → cn_traces`); tên người phải đúng tên đã Việt hóa trong bảng Việt hóa. | code |
-| c | Không có sự việc / kết quả không có trong truyện. | một lượt đối chiếu kịch bản (`prompts/title_facts.md`, `facts.model`) |
+| c | Không có sự việc / kết quả không có trong truyện, và mọi CHI TIẾT cụ thể khớp kịch bản: vật (dao/kiếm…), người làm / người chịu, số lượng, quan hệ. | một lượt đối chiếu kịch bản (`prompts/title_facts.md`, `facts.model`) trả cụm lệch + cụm đúng |
 | d | Truyện hiện đại không dùng xưng hô cổ (`address.archaic`: ta, ngươi, nàng…); truyện cổ không dùng xưng hô hiện đại (`address.modern`). Từ ghép như "thần y", "anh ta", "chúng ta" không tính (`address.not_address`). | code |
 
 Đã xóa hẳn: bắt buộc từ khóa thể loại, ràng buộc vị trí từ khóa, ràng buộc `role_terms`, khoảng độ dài phần móc của kho, cấm tên
 nhân vật, cấm dấu chấm phẩy, giữ ý lõi, và lọc theo khối chữ thumbnail.
 
 **Trượt lọc cứng — tự sửa, không dừng**
-- Ứng viên trượt được sửa **đúng chỗ vi phạm**: cắt dài, đổi tên, bỏ chi tiết không có trong truyện (`prompts/title_fix.md`,
+- Lệch chi tiết (điều c) mà lượt đối chiếu chỉ ra được cụm lệch + cụm đúng → **code thay đúng cụm đó** (`hooks.swap_phrase`,
+  vd: "Một Dao" → "Bằng Kiếm"), không viết lại câu, không gọi model sửa.
+- Các lỗi khác được sửa **đúng chỗ vi phạm**: cắt dài, đổi tên, thay chi tiết sai (`prompts/title_fix.md`,
   `fix.model`). Mỗi lần sửa chỉ được trả đúng các id trượt; trả id khác thì hủy lần sửa. Sửa một vòng, rồi lọc lại một lần.
 - Vẫn trượt cả 3 thì dùng bản dịch sát tiêu đề nguồn đã sửa (ghi cảnh báo). KHÔNG dừng chờ, KHÔNG báo lỗi chặn quy trình.
 - Lượt đối chiếu / sửa lỗi mãi thì bỏ kiểm và ghi cảnh báo.
+- `titi seo` đối chiếu lại cả 3 gói + tiêu đề Shorts với kịch bản và thay đúng cụm lệch (docs/RULES.md §6); gói đổi chữ thì
+  thumbnail gói đó dựng lại, gói khác giữ nguyên.
 - Độ dài tiêu đề không phụ thuộc thumbnail: thumbnail tự co giãn cho vừa trọn câu móc (docs/THUMB.md §3a).
 
 ## 5. Xếp hạng (không loại ai)

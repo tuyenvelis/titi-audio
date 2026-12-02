@@ -705,6 +705,7 @@ def make(cfg: Config, st: Story, *, use_llm: bool = True) -> list:
     mdir = _wf(C.get("mascot_dir", "assets/brand/mascot"))
     S = T.get("spec") or {}
     report, outs, used = [], [], []
+    prev = {int(r["pack"]): r for r in read_json(up / "thumbnails.json", default=[]) or [] if isinstance(r, dict) and r.get("pack")}
 
     def mascot_panel(colors):
         def fn(spec):
@@ -719,6 +720,14 @@ def make(cfg: Config, st: Story, *, use_llm: bool = True) -> list:
         d.mkdir(parents=True, exist_ok=True)
         (d / "title.txt").write_text(pk["title"] + "\n", encoding="utf-8")
         png = d / "thumbnail.png"
+        old = prev.get(n)
+        if old and png.exists() and old.get("hook") == nfc(pk["hook"]).upper() and int(old.get("episode") or 0) == int(ep or 0):
+            old = {**old, "title": pk["title"], "reused": True}           # chữ không đổi → giữ ảnh cũ, không dựng / kiểm lại
+            used.append(str(old.get("model", "")).split(":", 1)[1]) if str(old.get("model", "")).startswith("mascot:") else None
+            log(f"  = gói {n}: chữ không đổi — giữ thumbnail cũ")
+            report.append(old)
+            outs.append(png)
+            continue
         seed = int(sha1(st.id, "thumb", "ab", n)[:8], 16) % 2**31
         mascot, warn = None, []
         colors = C.get("mascot_bg") or ["#FBD9D3", "#F4A9A0"]
@@ -747,6 +756,7 @@ def make(cfg: Config, st: Story, *, use_llm: bool = True) -> list:
         log(f"  {'✔' if chk['pass'] else '✘'} gói {n} ({info.get('model')}, {meta['size']} px, {len(meta['lines'])} dòng)"
             + "".join(f" · đọc {s_} {r['ratio']:.0%}" for s_, r in chk["read"].items()))
         report.append({"pack": n, "file": f"ab/goi_{n}/thumbnail.png", "title": pk["title"], "hook": nfc(pk["hook"]).upper(),
+                       "episode": ep or 0,
                        "kind": "tranh minh họa" if not str(info.get("model", "")).startswith("mascot") else "linh vật",
                        "model": info.get("model"), "image": {k: v for k, v in info.items() if k != "model"},
                        "mascot_reason": spec.get("mascot_reason"), "layout": meta, "check": chk})

@@ -34,6 +34,8 @@ def cut(cfg: Config, st: Story) -> list[dict]:
     tl = read_json(st.p("timeline.json"))
     seo = read_json(st.p("seo_draft.json"), default={})
     hooks = {str(x.get("k")): x.get("hook", "") for x in (seo.get("shorts") or [])}
+    from .seo import frozen
+    hooks |= {str(k): v for k, v in (frozen(st).get("shorts_hooks") or {}).items() if str(v).strip()}   # đã đối chiếu kịch bản
     fmt = cfg.channel.get("short_title_format", "{hook} | Ti Ti Audio {n}")
     min_s = float((cfg.pipeline.get("shorts") or {}).get("min_s", MIN_S))
     out = []
