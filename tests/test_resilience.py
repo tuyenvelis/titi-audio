@@ -85,7 +85,7 @@ class HookStillProduced(TmpStory):
         from titi.adapt.common import Ctx
         self.st.p("scout.json").write_text(json.dumps({"title": "重生后我要回了金镯子", "owner": "x"}, ensure_ascii=False), encoding="utf-8")
         kb = {"built": "x", "genres": {}, "overall": {"winners": [{"hook": "Trọng Sinh, Tôi Thắng", "lift": 3}], "patterns": []}}
-        with mock.patch.object(Ctx, "llm", fake_llm), mock.patch.object(hooks, "loc_brief", return_value=""),                 mock.patch("titi.iq.title_kb.load", return_value=kb),                 mock.patch("titi.iq.title_kb.for_genre", return_value={**kb["overall"], "name": "chung", "keywords": ["hào môn"]}),                 mock.patch.object(hooks, "script_plain", return_value="kịch bản"),                 mock.patch("titi.thumb.fit_problem", return_value=None):
+        with mock.patch.object(Ctx, "llm", fake_llm), mock.patch.object(hooks, "loc_brief", return_value=""),                 mock.patch("titi.iq.title_kb.load", return_value=kb),                 mock.patch("titi.iq.title_kb.for_genre", return_value={**kb["overall"], "name": "chung", "keywords": ["hào môn"]}),                 mock.patch.object(hooks, "script_plain", return_value="kịch bản"):
             return hooks.propose(self.cfg, self.st)
 
     @staticmethod

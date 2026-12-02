@@ -15,8 +15,8 @@ linh vật: `titi/brand/mascot.py` (xuất `assets/brand/mascot/*.png`, không c
 - Tỉ lệ bề ngang giấy, số dòng, cỡ chữ tối thiểu KHÔNG viết cứng: công cụ đã cất `legacy/style/thumb_bench.py` từng tải thumbnail của ~20 video thắng
   trong `data/style/benchmark.json` (chỉ để đo, ảnh ở `data/style/thumbs/` không commit), claude -p đo khối chữ/số dòng/chiều cao chữ
   → `data/style/thumb_bench.json` (phân phối). `thumb.bench_layout`: giấy = trung vị bề ngang khối chữ + 2 lề; số dòng = [p25, p75];
-  cỡ chữ tối thiểu = chữ hoa cao bằng p25. Đo 2026-12-01 (n = 20): khối chữ rộng 47% (p25–p75 43–55%), 3–4 dòng, chữ hoa cao 7–13%
-  khung, 1–2 cụm tô màu, 60% có huy hiệu FULL.
+  cỡ chữ ưu tiên = chữ hoa cao bằng p25. Đo 2026-12-01 (n = 20): khối chữ rộng 47% (p25–p75 43–55%), 3–4 dòng, chữ hoa cao 7–13%
+  khung, 1–2 cụm tô màu, 60% có huy hiệu FULL. Đây là điểm XUẤT PHÁT; câu dài thì bố cục tự co giãn (§3a), không phải giới hạn.
 
 ## 2. Câu móc (dùng chung tiêu đề và thumbnail)
 - Tiêu đề / câu móc: **docs/TITLE.md** (kỹ năng tiêu đề — 5 ứng viên, lọc bằng code, đọc lạnh có đáp án, xếp hạng mù với
@@ -28,6 +28,20 @@ linh vật: `titi/brand/mascot.py` (xuất `assets/brand/mascot/*.png`, không c
 - IN HOA, Barlow Condensed Black (OFL); code kiểm đủ glyph tiếng Việt có dấu (fontTools), không rơi về font thay thế.
 - Ngắt dòng chỉ ở ranh giới cụm nghĩa (LLM cắt cụm, code kiểm không cắt đôi cụm trong `compounds`); không dòng một chữ; các dòng dài
   gần bằng nhau; chữ tự tăng tới sát giới hạn khối; khối chữ sát dưới "FULL".
+
+### 3a. Tự co giãn cho vừa TRỌN câu móc (chủ kênh 02/12/2026 — không đụng tiêu đề)
+Chữ thumbnail = TOÀN BỘ câu móc, không cắt, không rút gọn. `thumb.plan_layout` thử theo thứ tự, dừng ở nấc đầu tiên vừa:
+1. **Xếp lại dòng** (`card.fit_lines` 2 → 4), ngắt ở ranh giới cụm nghĩa, giấy rộng chuẩn, cỡ ≥ cỡ ưu tiên của benchmark.
+2. **Nới khối chữ**: tờ giấy rộng dần (`paper_frac_step`) tới `paper_frac_max` 0.72 (khối chữ ~64% bề ngang); linh vật / tranh
+   bên phải vẽ lại theo bề ngang còn lại (thu nhỏ / dời), không bị cắt méo.
+3. **Giảm cỡ chữ** từng bước tới **sàn đọc**: cỡ nhỏ nhất mà khi thu thumbnail về 320×180, chữ hoa có dấu còn cao ≥ `read_px`
+   14 px — đo bằng cách render chữ rồi thu nhỏ (`thumb.read_floor`, Barlow Condensed Black ≈ 48 px ở 1280×720). Sàn 72 px cố
+   định cũ đã bỏ.
+4. Nấc cuối (câu quá dài, hiếm): thêm dòng tới `fit_lines_max`, rồi cho ngắt giữa cụm, rồi xuống dưới sàn đọc — vẫn ra ảnh,
+   ghi cảnh báo trong `thumbnails.json`.
+Không nấc nào báo lỗi chặn quy trình; câu 100 ký tự vẫn ra thumbnail (p001: câu 76 ký tự → cỡ 74 px, 4 dòng, giấy 0.60).
+`thumbnails.json → meta`: `fit_stage`, `paper_frac`, `read_floor`, `below_read_floor`.
+
 - Màu: chữ chính xanh đen rất đậm; tối đa 2 cụm tô ĐỎ, cụm trọn nghĩa (ưu tiên từ khóa thể loại → chi tiết gây sốc → cụm phản đòn).
   Code kéo từ phủ định/mức độ đứng trước vào cụm (`modifiers`) và chặn nếu còn tách; model chấm riêng làm phép thử "chỉ đọc chữ đỏ".
 

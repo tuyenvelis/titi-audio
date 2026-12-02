@@ -66,7 +66,7 @@ class Phrases(unittest.TestCase):
 
     def test_fit_breaks_only_between_phrases(self):
         ph = ["MẸ CHỒNG", "THIÊN VỊ", "EM DÂU,", "TÔI LIỀN", "CHO", "GIÚP VIỆC", "NGHỈ"]
-        lay = TH.fit_text(ph, CARD["font"], 660, 420, CARD)
+        lay = TH.fit_try(ph, CARD["font"], 660, 420, CARD, sizes=(260, 60), lines=(3, 6), min_words=2)
         self.assertTrue(3 <= len(lay["lines"]) <= 6)
         joined = [" ".join(ph[:i]) for i in range(len(ph) + 1)]
         acc = ""
@@ -111,7 +111,7 @@ class Compose(unittest.TestCase):
 
     def test_no_single_word_line(self):
         ph = ["SỐNG LẠI", "LẦN HAI,", "TÔI", "KHÔNG NHỊN NỮA", "ĐÂU"]
-        lay = TH.fit_text(ph, CARD["font"], 640, 460, CARD)
+        lay = TH.fit_try(ph, CARD["font"], 640, 460, CARD, sizes=(260, 60), lines=(3, 6), min_words=2)
         self.assertTrue(all(len(x.split()) >= 2 for x in lay["lines"]), lay["lines"])
 
 
@@ -134,19 +134,17 @@ if __name__ == "__main__":
 
 
 class EpisodeBadge(__import__("unittest").TestCase):
-    def test_episode_badge_and_no_floor_shrink(self):
-        """Huy hiệu "TẬP k" cạnh FULL; chữ không vừa cỡ sàn → lỗi (make bỏ vế ưu tiên thấp, không thu chữ)."""
+    def test_episode_badge_and_auto_fit(self):
+        """Huy hiệu "TẬP k" cạnh FULL; câu không vừa ở sàn 72 px của bản cũ giờ tự co giãn, không lỗi."""
         import tempfile
         from pathlib import Path as P_
 
         from PIL import Image as I_
         from titi import thumb
-        from titi.util import ROOT, TitiError
-        font = ROOT / "titi/art/fonts/BarlowCondensed-Black.ttf"
         ph = ["KIẾP TRƯỚC", "ĐI TÙ", "THAY NGƯỜI THƯƠNG,", "NÀNG LẠI", "LẤY CẬU ẤM,", "TRỌNG SINH", "VÌ MÌNH"]
-        C = {"lines": [3, 5], "size_max": 260, "size_min": 72, "line_gap": 0.02, "balance_tol": 0.3, "size_floor_frac": 0.9}
-        with self.assertRaises(TitiError):
-            thumb.fit_text(ph, font, 589, 416, C)
+        self.assertIsNone(thumb.fit_try(ph, CARD["font"], 589, 416, CARD, sizes=(260, 72), lines=(3, 5), min_words=2))
+        lay = thumb.plan_layout(ph, CARD, lambda fr: (int(1280 * fr) - 102, 416))
+        self.assertGreaterEqual(lay["size"], lay["read_floor"])
         hook = "MẸ CHỒNG ĐUỔI TÔI GIỮA ĐÊM"
         spec = {"phrases": ["MẸ CHỒNG", "ĐUỔI TÔI", "GIỮA ĐÊM"], "highlights": ["MẸ CHỒNG"], "accent": "red"}
         with tempfile.TemporaryDirectory() as d:

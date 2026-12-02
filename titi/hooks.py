@@ -294,7 +294,6 @@ def _propose(cfg: Config, st: Story) -> dict:
                 role=W.get("model_role", "write"), step="hook.write", as_json=True, validate=val_write)
     gword = nfc(str(d.get("genre_word") or "")).strip().lower()
     kw_all = [*kws, *([gword] if gword else [])]
-    from .thumb import fit_problem as thumb_fit
     P = KB.packs()
     cands = []
     for i, c in enumerate(d["candidates"], 1):
@@ -356,11 +355,6 @@ def _propose(cfg: Config, st: Story) -> dict:
         passed = [cands[0]]
         warns.append(f"cả {n} ứng viên trượt lọc cứng sau khi sửa — dùng bản dịch sát tiêu đề nguồn: {cands[0]['text']} "
                      f"(lỗi còn: {'; '.join(cands[0]['filter'])})")
-    for c in passed:
-        fp = thumb_fit(cfg, st, c["text"])
-        if fp:
-            c["thumb_note"] = fp
-            warns.append(f"{c['id']}: {fp} (không loại — bước thumbnail sẽ báo)")
     # đọc nguội (model rẻ, không biết truyện) — chấm bằng cụm nhận diện của chính ứng viên; chỉ thành điểm cộng
     Cc = T.get("cold") or {}
     by_ans = _judge(ctx, prompt="title_cold", step="hook.cold", label="hook.cold (đọc nguội)", model=Cc.get("model"), key="answers",

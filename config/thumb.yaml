@@ -44,6 +44,13 @@ card:
   font: titi/art/fonts/BarlowCondensed-Black.ttf
   ui_font: titi/art/fonts/BarlowCondensed-ExtraBold.ttf
   size_max: 260                 # trần tìm cỡ chữ — thực tế chữ tự tăng tới sát giới hạn khối chữ
+  # Tự co giãn cho vừa TRỌN câu móc (docs/THUMB.md §Tự co giãn; không cắt, không lỗi): a) xếp lại dòng → b) nới khối chữ → c) giảm cỡ
+  fit_lines: [2, 4]             # a) số dòng thử, ngắt theo cụm nghĩa
+  paper_frac_max: 0.72          # b) tờ giấy rộng tối đa 72% khung → khối chữ ~64% bề ngang; hình bên phải thu / dời theo
+  paper_frac_step: 0.03
+  read_px: 14                   # c) sàn cỡ: chữ hoa có dấu còn cao ≥ 14 px khi thumbnail thu về 320×180 (đo bằng render thu nhỏ)
+  read_width: 320
+  fit_lines_max: 6              # nấc cuối khi vẫn chưa vừa ở sàn: thêm dòng, rồi ngắt giữa cụm (ghi cảnh báo nếu dưới sàn đọc)
   block_gap: 18                 # khoảng FULL → khối chữ → nhãn kênh
   line_gap: 0.02                # khoảng giữa dòng (theo cỡ chữ)
   balance_tol: 0.30             # độ lệch bề ngang giữa dòng dài nhất và ngắn nhất (tỉ lệ) — chọn cách ngắt đều nhất

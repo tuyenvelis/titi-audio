@@ -77,7 +77,7 @@ class LearnAB(unittest.TestCase):
 
 
 class ThumbFit(unittest.TestCase):
-    """p001 12/2026: tiêu đề dài 75–81 ký tự qua lọc nhưng không vừa khối chữ thumbnail → gói 1, 2 không có ảnh mà bước vẫn ✔."""
+    """Chủ kênh 02/12/2026: thumbnail tự co giãn cho vừa TRỌN câu móc (p001: câu 76–80 ký tự không vừa sàn 72 px cũ)."""
 
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp())
@@ -89,26 +89,46 @@ class ThumbFit(unittest.TestCase):
     def tearDown(self):
         shutil.rmtree(self.tmp, ignore_errors=True)
 
-    def test_fit_problem(self):
-        """Bước tiêu đề chỉ GHI CHÚ câu không vừa khối chữ (chủ kênh 02/12/2026: không loại); bước thumbnail mới báo lỗi."""
-        from titi.thumb import fit_problem
-        self.assertIsNone(fit_problem(self.cfg, self.st, "Nữ Cường Thần Y Và Con Gái Chủ Tịch: Cho Cá Không Bằng Dạy Cách Câu Cá"))
-        self.assertTrue(fit_problem(self.cfg, self.st, "Nữ Cường Thần Y: Vì Sao Với Con Gái Chủ Tịch, Tôi Không Cho Cá Mà Dạy Cách Câu?"))
+    HOOKS = [   # 76–95 ký tự (gói 1, 2 của p001 và câu dài hơn) + câu dài nhất 100 ký tự
+        "Cậu Ấm Đòi Nuôi Nữ Thần Y Làm Vợ Bé Thay Tiền Thuốc, Bị Cô Đâm Thẳng Một Dao",
+        "Con Gái Chủ Tịch Giả Làm Anh Trai Về Nhà, Mẹ Chỉ Hỏi Con Trai Rồi Tát Cô Một Cái",
+        "Mẹ Chồng Đuổi Con Dâu Ra Khỏi Nhà Giữa Đêm Mưa, Sáng Hôm Sau Cả Họ Quỳ Trước Cổng Xin Về",
+        "Kiếp Trước Đi Tù Thay Người Thương, Trọng Sinh Nàng Lấy Cậu Ấm Nhà Bên Rồi Tự Tay Báo Thù Cả Hai Kẻ!",
+    ]
 
-    def test_thumb_step_fails_when_a_package_has_no_image(self):
+    def test_long_hooks_fit_readable(self):
+        """Câu 76–95 ký tự và 100 ký tự đều ra thumbnail TRỌN câu (không cắt, không lỗi), chữ ≥ sàn đọc ở 320×180."""
+        import numpy as np
+        from PIL import Image
         from titi import thumb
-        packs = [{"n": k, "hook": f"CÂU {k}", "title": f"Câu {k} | Ti Ti Audio Số 0"} for k in (1, 2, 3)]
+        T = thumb.settings(self.cfg)
+        C = T["card"]
+        self.assertTrue(all(76 <= len(h) <= 95 for h in self.HOOKS[:-1]) and len(self.HOOKS[-1]) == 100, [len(h) for h in self.HOOKS])
+        floor = thumb.read_floor(str(C["font"]), float(C["read_px"]), int(C["read_width"]))
+        for hook in self.HOOKS:
+            H = hook.upper()
+            spec = {"phrases": H.split(), "highlights": [], "accent": "red"}
+            with tempfile.TemporaryDirectory() as d:
+                out = Path(d) / "t.png"
+                meta = thumb.compose(Image.new("RGB", (600, 720), (30, 90, 160)), H, spec, "Ti Ti Audio · Số 0", C, out)
+                self.assertEqual(" ".join(meta["lines"]), H)                          # trọn câu, không cắt
+                self.assertFalse(meta["below_read_floor"], (hook, meta["size"], floor))
+                self.assertGreaterEqual(meta["size"], floor)
+                self.assertTrue(all(r[2] <= meta["image_x"] for r in meta["rows"]))   # chữ không đè hình
+                # đo thật ở 320×180: chiều cao một dòng chữ (pixel mực) ≥ card.read_px
+                sm = Image.open(out).convert("L").resize((320, 180), Image.LANCZOS)
+                y0, y1 = meta["rows"][0][1], meta["rows"][0][3]
+                x0, x1 = meta["rows"][0][0], meta["rows"][0][2]
+                box = np.asarray(sm)[int(y0 * 0.25):int(y1 * 0.25) + 1, int(x0 * 0.25):int(x1 * 0.25) + 1]
+                ink = np.where((box < 110).any(axis=1))[0]
+                self.assertGreaterEqual(ink[-1] - ink[0] + 1, float(C["read_px"]) - 1, hook)
 
-        def card(cfg, st, hook, T, C, panel_fn, png, *a, **kw):
-            if hook == "CÂU 2":
-                raise thumb.TextTooLong("Câu móc quá dài")
-            png.write_bytes(b"x")
-            return {"mascot": "nghi"}, {"size": 80, "lines": ["A"]}, {"pass": True, "errors": [], "warnings": [], "read": {}}, {"model": "mascot:nghi"}
-        with mock.patch("titi.seo.frozen", return_value={"ab": packs}), mock.patch.object(Story, "require"), \
-                mock.patch.object(thumb, "_card", card), self.assertRaises(TitiError) as e:
-            thumb.make(self.cfg, self.st, use_llm=False)
-        self.assertIn("gói 2", str(e.exception))
-        self.assertTrue(self.st.p("upload", "thumbnails.json").exists())       # báo cáo vẫn ghi
+    def test_floor_is_measured_not_fixed(self):
+        from titi import thumb
+        C = thumb.settings(self.cfg)["card"]
+        f = thumb.read_floor(str(C["font"]), 14.0, 320)
+        self.assertLess(f, 72)                                    # sàn cố định 72 px cũ đã bỏ
+        self.assertLess(thumb.read_floor(str(C["font"]), 14.0, 640), f)
 
     def test_stale_packages_removed(self):
         """p001 12/2026: chạy lại tiêu đề còn 1 gói, goi_2/goi_3 của tiêu đề cũ vẫn nằm trong upload/ab → dễ đăng nhầm."""

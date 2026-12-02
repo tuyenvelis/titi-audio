@@ -110,7 +110,7 @@ nhân vật, cấm dấu chấm phẩy, giữ ý lõi, và lọc theo khối ch�
   `fix.model`). Mỗi lần sửa chỉ được trả đúng các id trượt; trả id khác thì hủy lần sửa. Sửa một vòng, rồi lọc lại một lần.
 - Vẫn trượt cả 3 thì dùng bản dịch sát tiêu đề nguồn đã sửa (ghi cảnh báo). KHÔNG dừng chờ, KHÔNG báo lỗi chặn quy trình.
 - Lượt đối chiếu / sửa lỗi mãi thì bỏ kiểm và ghi cảnh báo.
-- Câu không vừa khối chữ thumbnail ở cỡ sàn chỉ được **ghi chú** (`thumb.fit_problem`). Bước thumbnail sẽ báo lỗi gói đó.
+- Độ dài tiêu đề không phụ thuộc thumbnail: thumbnail tự co giãn cho vừa trọn câu móc (docs/THUMB.md §3a).
 
 ## 5. Xếp hạng (không loại ai)
 **a. Đọc nguội** (MỘT lượt model rẻ, `prompts/title_cold.md`)
@@ -160,7 +160,7 @@ nhân vật, cấm dấu chấm phẩy, giữ ý lõi, và lọc theo khối ch�
 - **Nhiều tập cùng nguồn:** cả 3 gói dùng chung cho mọi tập, chỉ đổi `· Tập k` và huy hiệu "TẬP k".
 - **Kiểm thumbnail:** đọc ở cỡ 320×180 và 168×94, kiểm chữ đỏ. Trượt thì ghi cảnh báo; chữ trên thumbnail không bị đổi (luôn là câu
   móc của tiêu đề gói).
-- **Gói nào không dựng được thumbnail thì bước thumbnail trượt** (không ✔), báo cáo `thumbnails.json` vẫn ghi lỗi từng gói.
+- **Mọi gói đều ra thumbnail:** câu dài thì bố cục tự co giãn (docs/THUMB.md §3a), không gói nào bị bỏ vì chữ không vừa.
 
 ## 8. Học vòng lại
 - `titi iq ab <video|số truyện> <gói thắng>`: ghi kết quả thử A/B của YouTube vào kho (`ab`). Khuôn câu chỉ có ở gói thắng

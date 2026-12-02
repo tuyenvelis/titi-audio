@@ -14,6 +14,7 @@ from __future__ import annotations
 import json
 import random
 import re
+from functools import lru_cache
 from pathlib import Path
 
 from .config import Config
@@ -165,24 +166,6 @@ def fallback_spec(hook: str, T: dict) -> dict:
             "mascot": (T.get("spec") or {}).get("mascot_default", "nghi"), "mascot_reason": "mặc định (LLM lỗi)", "source": "fallback"}
 
 
-def fit_problem(cfg: Config, st: Story, hook: str) -> str | None:
-    """Câu móc có vừa khối chữ thumbnail ở cỡ sàn (card.size_min, đo từ thumbnail thắng) không — dựng thử đúng khuôn kênh (nhãn,
-    huy hiệu tập) trên nền trống, không gọi LLM. Bước tiêu đề dùng để GHI CHÚ (không loại ứng viên); bước thumbnail báo lỗi gói không dựng được."""
-    import tempfile
-
-    from PIL import Image
-    T = settings(cfg)
-    C = T["card"]
-    H = nfc(hook).upper()
-    ep = int(st.episode.get("n") or 0) if int(st.episode.get("total") or 1) > 1 else None
-    with tempfile.TemporaryDirectory() as td:
-        try:
-            compose(Image.new("RGB", (16, 9)), H, fallback_spec(H, T), label_text(st, C), C, Path(td) / "t.png", 0, episode=ep)
-        except TextTooLong:
-            return f"câu móc không vừa khối chữ thumbnail ở cỡ sàn {C.get('size_min')} px"
-    return None
-
-
 def card_spec(cfg: Config, st: Story, hook: str, T: dict, *, use_llm: bool = True, cache: Path | None = None) -> dict:
     """Một lượt LLM (cache theo băm câu móc + facts + prompt; mỗi gói A/B một file cache)."""
     facts = read_json(st.p("adapt", "content_facts.json"), default={}) or {}
@@ -266,45 +249,92 @@ def _partitions(widths: list[float], k: int, space: float, wc: list[int] | None 
     return None if r is None else list(r[2])
 
 
-class TextTooLong(TitiError):
-    """Câu móc không vừa khối chữ ở cỡ sàn (make() chuyển sang ứng viên ngắn hơn)."""
+def fit_try(units: list[str], font_path, box_w: int, box_h: int, C: dict, *, sizes: tuple[int, int], lines: tuple[int, int],
+            min_words: int) -> dict | None:
+    """Cỡ chữ lớn nhất trong `sizes` (lớn → nhỏ) mà câu vừa khối với số dòng trong `lines`, chỉ ngắt ở ranh giới `units`
+    (cụm nghĩa, hoặc từng chữ ở nấc cuối); cùng cỡ thì chọn cách ngắt đều nhất. Không vừa → None."""
+    hi_s, lo_s = sizes
+    lo, hi = lines
+    wc = [len(u.split()) for u in units]
+    for size in range(int(hi_s), int(lo_s) - 1, -2):
+        f = _font(font_path, size)
+        top, bot = _metrics(f)
+        lh = bot - top
+        gap = int(size * float(C.get("line_gap", 0.02)))
+        ws = [f.getlength(u) for u in units]
+        sp = f.getlength(" ")
+        best = None
+        for k in range(min(lo, len(units)), min(hi, len(units)) + 1):
+            if k * lh + (k - 1) * gap > box_h:
+                break
+            cuts = _partitions(ws, k, sp, wc, min_words)
+            if cuts is None:
+                continue
+            idx = [0] + cuts + [len(units)]
+            ls = [" ".join(units[x:y]) for x, y in zip(idx, idx[1:])]
+            lw = [f.getlength(x) for x in ls]
+            if max(lw) > box_w:
+                continue
+            imb = (max(lw) - min(lw)) / max(lw)
+            score = (imb > float(C.get("balance_tol", 0.30)), imb)
+            if best is None or score < best[0]:
+                best = (score, {"size": size, "lines": ls, "widths": [round(x) for x in lw], "line_h": lh, "gap": gap, "top": top,
+                                "imbalance": round(imb, 3), "single_word_lines_allowed": min_words == 1})
+        if best:
+            return best[1]
+    return None
 
 
-def fit_text(phrases: list[str], font_path, box_w: int, box_h: int, C: dict) -> dict:
-    """Cỡ chữ lớn nhất mà câu móc vừa khối (số dòng trong khoảng benchmark), chỉ ngắt ở ranh giới cụm, KHÔNG dòng một chữ;
-    cùng cỡ thì chọn cách ngắt đều nhất. Không được thì nới dần: ngắt giữa cụm → cho phép dòng một chữ (câu móc quá ngắn)."""
-    lo, hi = (C.get("lines") or [3, 5])
+@lru_cache(maxsize=8)
+def read_floor(font_path: str, read_px: float, read_w: int, W: int = 1280) -> int:
+    """Sàn cỡ chữ: cỡ nhỏ nhất mà khi thumbnail thu về `read_w` px bề ngang, chữ hoa có dấu (ỄỖẤ HĐQ) còn cao ≥ `read_px` px —
+    đo bằng cách RENDER rồi thu nhỏ (không ước lượng theo tỉ lệ font)."""
+    import numpy as np
+    from PIL import Image, ImageDraw
+    for size in range(30, 261, 2):
+        f = _font(font_path, size)
+        im = Image.new("L", (int(f.getlength("ỄỖẤ HĐQ") + 20), int(size * 2)), 0)
+        ImageDraw.Draw(im).text((10, size // 2), "ỄỖẤ HĐQ", font=f, fill=255)
+        sm = im.resize((max(1, round(im.width * read_w / W)), max(1, round(im.height * read_w / W))), Image.LANCZOS)
+        rows = np.where(np.asarray(sm).max(axis=1) > 96)[0]
+        if len(rows) and rows[-1] - rows[0] + 1 >= read_px:
+            return size
+    return 260
+
+
+def plan_layout(phrases: list[str], C: dict, box_for) -> dict:
+    """Bố cục tự co giãn cho vừa TRỌN câu móc (chủ kênh 02/12/2026: không cắt, không rút gọn, không bao giờ lỗi). Thứ tự:
+    a) xếp lại dòng (card.fit_lines: 2 → 4), ngắt theo cụm nghĩa, ở bề ngang giấy chuẩn và cỡ ≥ cỡ đo từ thumbnail thắng;
+    b) nới khối chữ: tờ giấy rộng dần tới card.paper_frac_max (~65% khung là chữ), hình bên phải thu nhỏ / dời theo;
+    c) giảm cỡ chữ từng bước tới sàn đọc được ở 320×180 (read_floor);
+    nấc cuối: thêm dòng (card.fit_lines_max), rồi ngắt giữa cụm, rồi dưới sàn đọc — ghi cờ để báo cáo, vẫn ra ảnh.
+    box_for(frac) → (rộng, cao) khối chữ. Trả lay + frac + stage."""
     words = " ".join(phrases).split()
-    for units, min_words in ((list(phrases), 2), (words, 2), (list(phrases), 1), (words, 1)):
-        wc = [len(u.split()) for u in units]
-        for size in range(int(C.get("size_max", 260)), int(C.get("size_min", 60)) - 1, -2):
-            f = _font(font_path, size)
-            top, bot = _metrics(f)
-            lh = bot - top
-            gap = int(size * float(C.get("line_gap", 0.02)))
-            ws = [f.getlength(u) for u in units]
-            sp = f.getlength(" ")
-            best = None
-            for k in range(min(lo, len(units)), min(hi, len(units)) + 1):
-                if k * lh + (k - 1) * gap > box_h:
-                    break
-                cuts = _partitions(ws, k, sp, wc, min_words)
-                if cuts is None:
-                    continue
-                idx = [0] + cuts + [len(units)]
-                lines = [" ".join(units[a:b]) for a, b in zip(idx, idx[1:])]
-                lw = [f.getlength(x) for x in lines]
-                if max(lw) > box_w:
-                    continue
-                imb = (max(lw) - min(lw)) / max(lw)
-                score = (imb > float(C.get("balance_tol", 0.30)), imb)
-                if best is None or score < best[0]:
-                    best = (score, {"size": size, "lines": lines, "widths": [round(x) for x in lw], "line_h": lh, "gap": gap,
-                                    "top": top, "imbalance": round(imb, 3), "split_inside_phrase": units is words,
-                                    "single_word_lines_allowed": min_words == 1})
-            if best:
-                return best[1]
-    raise TextTooLong(f"Câu móc quá dài, không vừa khối chữ ở cỡ {C.get('size_min')} px: {' '.join(phrases)}")
+    base = float(C.get("paper_frac", 0.6))
+    fmax = max(base, float(C.get("paper_frac_max", 0.72)))
+    step = float(C.get("paper_frac_step", 0.03))
+    fracs, fr = [base], base
+    while fr < fmax - 1e-6:
+        fr = round(min(fmax, fr + step), 3)
+        fracs.append(fr)
+    big, bench = int(C.get("size_max", 260)), int(C.get("size_min", 60))
+    floor = read_floor(str(C["font"]), float(C.get("read_px", 14)), int(C.get("read_width", 320)))
+    bench = max(bench, floor)
+    L = tuple(int(x) for x in C.get("fit_lines") or [2, 4])
+    Lmax = int(C.get("fit_lines_max", 6))
+    tries = [("a_xep_dong", [fracs[0]], (big, bench), L, phrases, 2),
+             ("b_noi_khoi", fracs[1:], (big, bench), L, phrases, 2),
+             ("c_giam_co", [fracs[-1]], (bench - 2, floor), L, phrases, 2),
+             ("d_them_dong", [fracs[-1]], (bench, floor), (L[0], Lmax), phrases, 2),
+             ("d_ngat_chu", [fracs[-1]], (bench, floor), (L[0], Lmax), words, 1),
+             ("d_duoi_san", [fracs[-1]], (floor - 2, 20), (L[0], Lmax + 4), words, 1)]
+    for stage, fs, sizes, lines, units, mw in tries:
+        for f_ in fs:
+            bw, bh = box_for(f_)
+            lay = fit_try(list(units), C["font"], bw, bh, C, sizes=sizes, lines=lines, min_words=mw)
+            if lay:
+                return {**lay, "frac": f_, "stage": stage, "read_floor": floor, "below_read_floor": lay["size"] < floor}
+    raise TitiError("Không dựng được khối chữ thumbnail kể cả ở cỡ 20 px")   # không xảy ra với câu ≤ 100 ký tự
 
 
 # ----------------------------------------------------------------------------------------------------------------------
@@ -402,12 +432,28 @@ def compose(panel, hook: str, spec: dict, label: str, C: dict, out: Path, seed: 
     """Ghép: giấy trái (chữ) + hình phải. Trả meta (vùng chữ, vùng hình, cỡ chữ, dòng)."""
     from PIL import Image, ImageDraw, ImageFilter
     W, H = 1280, 720
-    x0 = int(W * float(C.get("paper_frac", 0.6)))
     amp = int(C.get("tear_amp", 14))
     M = int(C.get("margin", 44))
+    B = C.get("badge") or {}
+    bf = _font(C["ui_font"], int(B.get("size", 58)))
+    bt, bb = _metrics(bf)
+    E = {**B, **(C.get("episode_badge") or {})}
+    ef = _font(C["ui_font"], int(E.get("size", 58)))
+    et, eb = _metrics(ef)
+    badge_h = max(bb - bt + 22, (eb - et + 22) if episode else 0)
+    badge_bottom_est = M - 14 + int(badge_h * 1.12) + 4      # huy hiệu xoay −4° cao thêm chút
+    P = C.get("pill") or {}
+    pf = _font(C["ui_font"], int(P.get("size", 34)))
+    pt, pb = _metrics(pf)
+    ph = int(pb - pt + 20)
+    logo = _logo(C, ph + 14)
+    lh_pill = max(ph, logo.height if logo else 0)
+    gap = int(C.get("block_gap", 18))
+    lay = plan_layout(spec["phrases"], C, lambda fr: (int(W * fr) - amp - 2 * M, (H - M - lh_pill - gap) - (badge_bottom_est + gap)))
+    x0 = int(W * lay["frac"])
     canvas = Image.new("RGB", (W, H), (0, 0, 0))
     px = x0 - amp - 30
-    canvas.paste(_cover(panel, W - px, H), (px, 0))
+    canvas.paste(panel(W - px, H) if callable(panel) else _cover(panel, W - px, H), (px, 0))
     pts = _tear(H, x0, amp, seed)
     poly = [(0, 0)] + pts + [(0, H)]
     mask = Image.new("L", (W, H), 0)
@@ -421,10 +467,7 @@ def compose(panel, hook: str, spec: dict, label: str, C: dict, out: Path, seed: 
     canvas.paste(paper(W, H, C.get("paper", "#F6EFDF"), C.get("grid"), int(C.get("grid_step", 34)), seed), (0, 0), mask)
     d = ImageDraw.Draw(canvas)
     # huy hiệu FULL
-    B = C.get("badge") or {}
-    bf = _font(C["ui_font"], int(B.get("size", 58)))
     tw = bf.getlength(B.get("text", "FULL"))
-    bt, bb = _metrics(bf)
     bw, bh = int(tw + 40), int(bb - bt + 22)
     badge = Image.new("RGBA", (bw, bh), (0, 0, 0, 0))
     bd = ImageDraw.Draw(badge)
@@ -435,10 +478,7 @@ def compose(panel, hook: str, spec: dict, label: str, C: dict, out: Path, seed: 
     badge_bottom = M - 14 + badge.height
     ep_text = None
     if episode:                                      # nguồn chia nhiều tập: huy hiệu "TẬP k" cạnh FULL
-        E = {**B, **(C.get("episode_badge") or {})}
         ep_text = str(E.get("text", "TẬP {k}")).format(k=episode)
-        ef = _font(C["ui_font"], int(E.get("size", 58)))
-        et, eb = _metrics(ef)
         ew, eh = int(ef.getlength(ep_text) + 40), int(eb - et + 22)
         eimg = Image.new("RGBA", (ew, eh), (0, 0, 0, 0))
         ed_ = ImageDraw.Draw(eimg)
@@ -448,19 +488,11 @@ def compose(panel, hook: str, spec: dict, label: str, C: dict, out: Path, seed: 
         canvas.paste(eimg, (M - 6 + badge.width + int(E.get("gap", 14)), M - 14), eimg)
         badge_bottom = max(badge_bottom, M - 14 + eimg.height)
     # nhãn viên thuốc + logo
-    P = C.get("pill") or {}
-    pf = _font(C["ui_font"], int(P.get("size", 34)))
-    pt, pb = _metrics(pf)
-    ph = int(pb - pt + 20)
     pw = int(pf.getlength(label) + 44)
-    logo = _logo(C, ph + 14)
     group_w = pw + ((logo.width + 12) if logo else 0)
     text_right = x0 - amp - M
-    gap = int(C.get("block_gap", 18))
-    lh_pill = max(ph, logo.height if logo else 0)
-    # khối chữ: sát dưới FULL, tự tăng cỡ tới giới hạn khối; nhãn viên thuốc nằm ngay dưới khối chữ
-    box = (M, badge_bottom + gap, text_right, H - M - lh_pill - gap)
-    lay = fit_text(spec["phrases"], C["font"], box[2] - box[0], box[3] - box[1], C)
+    # khối chữ: sát dưới FULL (bố cục đã tính ở plan_layout); nhãn viên thuốc nằm ngay dưới khối chữ
+    box = (M, max(badge_bottom, badge_bottom_est) + gap, text_right, H - M - lh_pill - gap)
     total_h = len(lay["lines"]) * lay["line_h"] + (len(lay["lines"]) - 1) * lay["gap"]
     py = box[1] + total_h + gap + (lh_pill - ph) // 2
     gx = M + ((text_right - M) - group_w) // 2
@@ -495,6 +527,8 @@ def compose(panel, hook: str, spec: dict, label: str, C: dict, out: Path, seed: 
         y += lay["line_h"] + lay["gap"]
     canvas.save(out)
     return {"text_box": box, "rows": rects, "image_x": x0 - amp, "size": lay["size"], "lines": lay["lines"], "imbalance": lay["imbalance"],
+            "paper_frac": lay["frac"], "fit_stage": lay["stage"], "read_floor": lay["read_floor"],
+            "below_read_floor": lay["below_read_floor"],
 
             "highlights": spec.get("highlights"), "accent": spec.get("accent"), "badge": B.get("text", "FULL"), "pill": label,
             "episode_badge": ep_text,
@@ -668,7 +702,6 @@ def make(cfg: Config, st: Story, *, use_llm: bool = True) -> list:
     for old in ab.glob("goi_*"):             # gói của tiêu đề cũ (lần trước nhiều gói hơn) — xóa để không đăng nhầm
         if old.is_dir() and old.name not in keep:
             shutil.rmtree(old)
-    x_img = int(1280 * float(C.get("paper_frac", 0.6))) - int(C.get("tear_amp", 14)) - 30
     mdir = _wf(C.get("mascot_dir", "assets/brand/mascot"))
     S = T.get("spec") or {}
     report, outs, used = [], [], []
@@ -678,7 +711,7 @@ def make(cfg: Config, st: Story, *, use_llm: bool = True) -> list:
             m = mdir / f"{spec['mascot']}.png"
             if not m.exists():
                 raise TitiError(f"Chưa có linh vật {m.name} (chạy python -m titi.brand.mascot)")
-            return panel_mascot(m, 1280 - x_img, 720, colors), {"model": f"mascot:{spec['mascot']}"}
+            return (lambda w, h: panel_mascot(m, w, h, colors)), {"model": f"mascot:{spec['mascot']}"}   # vẽ theo bề ngang thật
         return fn
     for pk in packs:
         n = int(pk["n"])
@@ -704,12 +737,9 @@ def make(cfg: Config, st: Story, *, use_llm: bool = True) -> list:
         elif n >= 3:
             mascot = next((m for m in C.get("alt_mascots") or S.get("mascots") or [] if m not in used), None)
             panel_fn = mascot_panel(C.get("mascot_bg_alt") or colors)
-        try:
-            spec, meta, chk, info = _card(cfg, st, pk["hook"], T, C, panel_fn, png, seed, ep, use_llm, d / "spec.json", mascot)
-        except TextTooLong as e:
-            log(f"  ✘ gói {n}: {e}")
-            report.append({"pack": n, "title": pk["title"], "hook": pk["hook"], "error": str(e)})
-            continue
+        spec, meta, chk, info = _card(cfg, st, pk["hook"], T, C, panel_fn, png, seed, ep, use_llm, d / "spec.json", mascot)
+        if meta.get("below_read_floor"):
+            chk["warnings"].append(f"chữ {meta['size']} px dưới sàn đọc {meta['read_floor']} px (câu quá dài cho khối chữ)")
         used.append(spec["mascot"]) if str(info.get("model", "")).startswith("mascot") else None
         chk["warnings"] = warn + chk["warnings"]
         for w in chk["errors"] + chk["warnings"]:
@@ -728,9 +758,5 @@ def make(cfg: Config, st: Story, *, use_llm: bool = True) -> list:
     for f in [*up.glob("thumbnail_[0-9]*.png"), *up.glob("thumbnail_B*.png"), *up.glob("thumb_B_*.png"), up / "thumb_spec.json"]:
         if f.exists():
             f.unlink()
-    failed = [r for r in report if r.get("error")]
-    if failed:                       # bước tạo sản phẩm: mọi gói A/B phải có thumbnail (p001 12/2026: gói 1, 2 thiếu mà vẫn ✔)
-        raise TitiError("Thumbnail chưa dựng được cho gói " + ", ".join(str(r["pack"]) for r in failed) + ": "
-                        + " | ".join(r["error"][:120] for r in failed))
     st.mark("thumb", count=len(outs))
     return [up / "thumbnail.png"] + outs
