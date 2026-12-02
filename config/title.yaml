@@ -15,6 +15,8 @@ cold:
   match: 0.34             # một ý "đúng" khi ≥ tỉ lệ này từ nội dung của dữ kiện móc có trong câu trả lời
   need: 2                 # đúng ít nhất 2/3 ý (ai, chuyện gì, cú lật)
   fact_words: 10          # mỗi ý dữ kiện móc (đáp án đọc lạnh) tối đa chừng này chữ — code kiểm
+keep:
+  model: sonnet           # kiểm "giữ ý gốc" (đọc tiêu đề nguồn tiếng Trung) — LỖI CHẶN
 rank:
   model: haiku
 learn:

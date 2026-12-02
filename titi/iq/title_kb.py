@@ -185,7 +185,12 @@ def build(save: bool = True) -> dict:
         grp = _group(rs, C, weights) if len(rs) >= int(C.get("min_titles", 30)) else {**overall, "fallback": "chung cả ngách"}
         genres[g] = {"name": p["name"], "n_titles": len(rs), "keywords": [w for w, n in sorted(kwc.items(), key=lambda x: -x[1]) if n > 0]
                      or p["keywords"], "keyword_counts": kwc, **grp}
+    role_terms: dict = {}
+    for r in rows:                     # cách gọi vai có chữ "nữ" mà tiêu đề ngách thật sự dùng (lọc kiểu dịch "nữ + chức danh")
+        for m in re.finditer(r"(?<!\w)(nữ \w+|\w+ nữ)(?!\w)", r["f"]["hook"].lower()):
+            role_terms[m.group(1)] = role_terms.get(m.group(1), 0) + 1
     kb = {"built": datetime.now(timezone.utc).isoformat(timespec="seconds"), "source": "data/iq/rivals/*.json",
+          "role_terms": dict(sorted(role_terms.items(), key=lambda x: -x[1])),
           "lift": "view/ngày ÷ trung vị view/ngày của chính kênh", "n_titles": len(rows),
           "features": _feature_table(rows, top_ids), "overall": overall, "genres": genres,
           "own": old.get("own") or {}, "weights": weights, "low_patterns": old.get("low_patterns") or []}

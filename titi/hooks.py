@@ -94,10 +94,15 @@ def _cn_block() -> list[str]:
     return [nfc(x).lower() for x in G.get("block") or []]
 
 
-def filter_problems(text: str, *, title_len: int, max_chars: int, lo: int, hi: int, keywords: list[str], names: list[str]) -> list[str]:
+def filter_problems(text: str, *, title_len: int, max_chars: int, lo: int, hi: int, keywords: list[str], names: list[str],
+                    role_terms: dict | None = None) -> list[str]:
     """Lọc bằng code (docs/TITLE.md §4). Rỗng = đạt."""
     low = nfc(text).lower()
     out = []
+    if role_terms is not None:     # "nữ + chức danh" kiểu dịch Trung: chỉ nhận cách gọi có trong kho tiêu đề ngách
+        bad = [m.group(0) for m in re.finditer(r"(?<!\w)nữ \w+", low) if m.group(0) not in role_terms]
+        if bad:
+            out.append(f"cách gọi vai kiểu dịch không có trong kho: {', '.join(bad)} (→ sếp nữ / bà sếp / chị sếp…)")
     if title_len > max_chars:
         out.append(f"cả tiêu đề {title_len} > {max_chars} ký tự")
     if not lo <= len(text) <= hi:
@@ -199,20 +204,31 @@ def propose(cfg: Config, st: Story) -> dict:
     log(f"  kho: thể loại {G.get('name', genre)} · móc {lo}–{hi} ký tự · từ khóa {', '.join(kws[:8])}")
     W = T.get("write") or {}
     n = int(W.get("candidates", 5))
+    role_terms = kb.get("role_terms") or {}
     pats = "\n".join(f"- {w['pattern']} (lift ×{w['median_lift']}, {w['n']} video, trọng số {w.get('weight', 1)}): "
                      + " | ".join(w["examples"]) for w in (G.get("patterns") or [])[:6]) or "(chưa có dữ liệu)"
 
     fw = int((T.get("cold") or {}).get("fact_words", 10))
 
+    first_person = "thứ nhất" in str(locj.get("pov") or "")
+
     def val_write(d):
         f = d.get("facts") or {}
+        assert [x for x in d.get("source_ideas") or [] if str(x).strip()], "thiếu source_ideas (các ý móc của tiêu đề nguồn)"
         assert all(str(f.get(k) or "").strip() for k in ("ai", "chuyen_gi", "cu_lat")), "facts thiếu ai/chuyen_gi/cu_lat"
+        if first_person:   # ngôi thứ nhất: "ai" = quan hệ giữa "tôi" và vai đối diện (không nghề/giới của người kể)
+            a = nfc(str(f["ai"])).lower()
+            assert a.startswith("tôi") and " và " in a, "facts.ai phải là quan hệ «tôi và <vai đối diện>»"
         long_ = [k for k in ("ai", "chuyen_gi", "cu_lat") if len(str(f[k]).split()) > fw]
         assert not long_, f"dữ kiện móc {long_} dài quá {fw} chữ — viết ngắn như người lạ nói lại (đáp án đọc lạnh)"
         assert len([c for c in d.get("candidates") or [] if str(c.get("text") or "").strip()]) == n, f"cần đúng {n} ứng viên"
     d = ctx.llm(_fill(_prompt("title_write"), CHANNEL=cfg.channel["name"], SOURCE=src, LOC=loc_brief(st),
                       OPENING=opening(st, int(W.get("opening_lines", 40))), GENRE=G.get("name", genre or "—"), KEYWORDS=", ".join(kws),
-                      PATTERNS=pats, LEN_LO=lo, LEN_HI=hi, N=n, FACT_WORDS=fw),
+                      PATTERNS=pats, LEN_LO=lo, LEN_HI=hi, N=n, FACT_WORDS=fw,
+                      ROLE_TERMS=", ".join(list(role_terms)[:25]) or "(chưa có)",
+                      AI_RULE=('quan hệ giữa "tôi" và vai đối diện, dạng "tôi và <vai>" (vd. "tôi và người mình thầm thương", '
+                               '"tôi và mẹ chồng") — KHÔNG nêu nghề hay giới tính của người kể') if first_person else
+                      "nhân vật chính và vai đối diện, nêu QUAN HỆ (vd. \"con dâu và mẹ chồng\")"),
                 role=W.get("model_role", "write"), step="hook.write", as_json=True, validate=val_write)
     facts = {k: str(v) for k, v in (d.get("facts") or {}).items()}
     names = _names(locj)
@@ -220,10 +236,33 @@ def propose(cfg: Config, st: Story) -> dict:
     for i, c in enumerate(d["candidates"], 1):
         text = _clean(c["text"]).rstrip(",")
         tl = len(full_title(cfg, text, label))
-        probs = filter_problems(text, title_len=tl, max_chars=max_chars, lo=lo, hi=hi, keywords=kws, names=names)
+        probs = filter_problems(text, title_len=tl, max_chars=max_chars, lo=lo, hi=hi, keywords=kws, names=names, role_terms=role_terms)
         cands.append({"id": f"c{i}", "text": text, "pattern": c.get("pattern"), "len": len(text), "title_len": tl,
                       "patterns_code": KB.features(text, KB.packs())["patterns"], "filter": probs, "passed": not probs})
         log(f"  ứng viên {i} ({len(text)} ký tự): {text} → " + ("qua lọc" if not probs else "LOẠI: " + "; ".join(probs)))
+    ideas = [str(x).strip() for x in d.get("source_ideas") or [] if str(x).strip()]
+    # giữ ý gốc (LỖI CHẶN): ứng viên phải là cách diễn đạt khác của tiêu đề nguồn — đủ ý móc, không thêm móc mới
+    pre = [c for c in cands if c["passed"]]
+    Ck = T.get("keep") or {}
+
+    def val_keep(x):
+        got = {str(r.get("id")) for r in x.get("results") or []}
+        assert {c["id"] for c in pre} <= got, "thiếu kết quả cho một số id"
+    keep = resilience.optional("hook.keep (giữ ý gốc)", lambda: ctx.llm(
+        _fill(_prompt("title_keep"), SOURCE=src, IDEAS="\n".join(f"- {x}" for x in ideas),
+              TITLES="\n".join(f"{c['id']} · {c['text']}" for c in pre)),
+        role="judge", model=Ck.get("model"), step="hook.keep", as_json=True, validate=val_keep)) if pre else None
+    kr = {str(r.get("id")): r for r in (keep or {}).get("results") or []}
+    for c in pre:
+        r = kr.get(c["id"])
+        if r is None:
+            continue
+        c["keep"] = {"keeps": bool(r.get("keeps")), "missing": r.get("missing") or [], "added": r.get("added") or []}
+        miss, add = [x for x in c["keep"]["missing"] if str(x).strip()], [x for x in c["keep"]["added"] if str(x).strip()]
+        if not c["keep"]["keeps"] or miss or add:
+            c["filter"].append("lệch ý gốc" + (f" — thiếu: {'; '.join(miss)}" if miss else "") + (f" — thêm: {'; '.join(add)}" if add else ""))
+            c["passed"] = False
+        log(f"  giữ ý gốc {c['id']}: " + ("ĐẠT" if c["passed"] else "LOẠI — " + c["filter"][-1]))
     passed = [c for c in cands if c["passed"]]
     if not passed:
         raise TitiError("Không ứng viên tiêu đề nào qua lọc: " + " | ".join(f"{c['id']}: {'; '.join(c['filter'])}" for c in cands))
@@ -281,7 +320,9 @@ def propose(cfg: Config, st: Story) -> dict:
         log(f"  ⚠ {w}")
         resilience.note("bỏ kiểm", f"tiêu đề: {w}")
     calls = [c for c in ctx.calls() if str(c.get("step", "")).startswith("hook.")]
-    out = {"source_title": raw, "source_owner": owner, "clean": src, "genre": genre, "kb": {"built": kb.get("built"), "hook_len": [lo, hi],
+    if keep is None and pre:
+        warns.append("chưa kiểm được giữ ý gốc (model lỗi mãi)")
+    out = {"source_title": raw, "source_owner": owner, "clean": src, "source_ideas": ideas, "genre": genre, "kb": {"built": kb.get("built"), "hook_len": [lo, hi],
            "keywords": kws}, "facts": facts, "candidates": cands, "rank_order": full_order,
            "winners_in_rank": [{"id": w["id"], "text": w["text"], "rank": pos.get(w["id"])} for w in wins],
            "ranked": [{"id": c["id"], "text": c["text"]} for c in ranked], "text": chosen["text"], "chosen": chosen["text"],

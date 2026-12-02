@@ -87,7 +87,7 @@ class HookStillProduced(TmpStory):
 
         def fake_llm(self_ctx, prompt, *, role, step, **kw):
             if step == "hook.write":
-                d = {"facts": {"ai": "nhân viên", "chuyen_gi": "gánh tội thay sếp", "cu_lat": "đòi lại chiếc vòng"},
+                d = {"source_ideas": ["đòi lại chiếc vòng"], "facts": {"ai": "tôi và sếp", "chuyen_gi": "gánh tội thay sếp", "cu_lat": "đòi lại chiếc vòng"},
                      "candidates": [{"text": t, "pattern": "x"} for t in texts]}
                 kw.get("validate", lambda _: None)(d)
                 return d

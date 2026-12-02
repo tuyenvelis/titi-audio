@@ -1,6 +1,45 @@
 {
-  "built": "2026-12-02T04:13:56+00:00",
+  "built": "2026-12-02T05:06:09+00:00",
   "source": "data/iq/rivals/*.json",
+  "role_terms": {
+    "audio nữ": 32,
+    "nữ tỷ": 7,
+    "phụ nữ": 6,
+    "thành nữ": 6,
+    "nữ tổng": 4,
+    "là nữ": 4,
+    "ác nữ": 3,
+    "bị nữ": 3,
+    "của nữ": 3,
+    "cứu nữ": 3,
+    "cho nữ": 2,
+    "nữ chủ": 2,
+    "nữ sinh": 2,
+    "nữ phụ": 2,
+    "đích nữ": 1,
+    "trúng nữ": 1,
+    "khi nữ": 1,
+    "giả nữ": 1,
+    "thường nữ": 1,
+    "nữ giám": 1,
+    "nữ doanh": 1,
+    "vào nữ": 1,
+    "mặt nữ": 1,
+    "tiếng nữ": 1,
+    "nữ luật": 1,
+    "mức nữ": 1,
+    "phận nữ": 1,
+    "nữ chính": 1,
+    "chỉ nữ": 1,
+    "các nữ": 1,
+    "mỹ nữ": 1,
+    "nữ quỷ": 1,
+    "nhầm nữ": 1,
+    "nữ chiến": 1,
+    "chọc nữ": 1,
+    "được nữ": 1,
+    "vai nữ": 1
+  },
   "lift": "view/ngày ÷ trung vị view/ngày của chính kênh",
   "n_titles": 1509,
   "features": {
@@ -95,8 +134,8 @@
         "share_top": 0.319
       },
       "giữa": {
-        "n": 241,
-        "median_lift": 1.024,
+        "n": 244,
+        "median_lift": 1.023,
         "share_top": 0.266
       },
       "không": {
@@ -105,9 +144,9 @@
         "share_top": 0.218
       },
       "đầu": {
-        "n": 259,
-        "median_lift": 1.286,
-        "share_top": 0.313
+        "n": 256,
+        "median_lift": 1.309,
+        "share_top": 0.312
       }
     },
     "có_số": {

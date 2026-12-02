@@ -66,6 +66,19 @@ class Filter(unittest.TestCase):
         self.assertTrue(any("khoảng" in p for p in self.probs("Trọng Sinh, Tôi Đòi Lại")))
         self.assertTrue(any("Trung" in p for p in self.probs("Trọng Sinh, Tôi Không Làm Bạch Nguyệt Quang Của Anh Nữa Đâu")))
 
+    def test_role_terms_from_kb(self):
+        """'nữ + chức danh' kiểu dịch Trung: chỉ nhận cách gọi có trong kho tiêu đề ngách."""
+        p = hooks.filter_problems("Trọng Sinh, Tôi Không Gánh Tội Thay Nữ Sếp Để Cô Ta Cưới Cậu Ấm", title_len=80, max_chars=100,
+                                  lo=40, hi=70, keywords=self.KW, names=[], role_terms={"nữ tổng": 4})
+        self.assertTrue(any("nữ sếp" in x for x in p))
+        ok = hooks.filter_problems("Trọng Sinh, Tôi Không Gánh Tội Thay Nữ Tổng Tài Để Cô Ta Cưới Cậu Ấm", title_len=80, max_chars=100,
+                                   lo=40, hi=70, keywords=self.KW, names=[], role_terms={"nữ tổng": 4})
+        self.assertEqual(ok, [])
+
+    def test_cold_match_relation(self):
+        self.assertTrue(hooks.cold_match("tôi và người mình thầm thương", "tôi và người mình thương", 0.34))
+        self.assertFalse(hooks.cold_match("tôi và người mình thầm thương", "nhân viên văn phòng", 0.34))
+
     def test_cold_match(self):
         self.assertTrue(hooks.cold_match("cô ấy lấy cậu ấm nhà giàu", "người yêu cũ đi lấy một cậu ấm giàu có", 0.34))
         self.assertFalse(hooks.cold_match("cô ấy lấy cậu ấm nhà giàu", "không rõ", 0.34))
