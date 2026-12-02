@@ -1,4 +1,4 @@
-"""Mục 6–7 — ĐỌC TOÀN TRUYỆN + sửa theo câu; MỞ ĐẦU + CÂU TREO + SHORTS; kiểm code cuối (docs/ADAPT.md).
+"""Mục 6–7 — ĐỌC TOÀN TRUYỆN + sửa theo câu; MỞ ĐẦU + CÂU TREO (Shorts chọn sau giọng: titi/shorts_plan.py); kiểm code cuối (docs/ADAPT.md).
 
 - Đọc toàn truyện: 1 lượt model mạnh (2 lượt khi kịch bản dài hơn review.max_chars, cắt ở ranh giới cảnh) → lỗi mạch theo id câu
   (thời gian / tiền / ai biết gì / lặp ý / lộ trước / nhân vật không rõ) → sửa theo câu 1 vòng (translate.fix_lines).
@@ -133,7 +133,7 @@ def finalize(ctx: Ctx, loc: dict, body: list[str], partial: bool = False, commen
     """body (không ⟦n⟧) → kịch bản cuối. comment: lời bình cuối tập (commentary.make), chèn sau truyện, trước câu nhãn + câu kết.
     recheck(lines) → lỗi chặn đo bằng code (line = id dòng): câu làm sắc / câu treo nào làm phát sinh lỗi chặn mới thì giữ câu cũ
     (như mọi bước sửa theo câu; chủ kênh 02/12/2026 sau p002 — câu treo "Em chưa biết…" lọt cổng xưng hô).
-    → (dòng, báo cáo {points, cliffs, open, shorts, warnings})."""
+    → (dòng, báo cáo {points, cliffs, open, warnings})."""
     cfg, st = ctx.cfg, ctx.st
     O = acfg().get("open") or {}
     label = cfg.channel["label"]
@@ -142,8 +142,7 @@ def finalize(ctx: Ctx, loc: dict, body: list[str], partial: bool = False, commen
             and not (closing and l.strip() == f"[DẪN] {closing}")]
     points = ad_break_points(cfg, body)
     cids = cliff_ids(body, points)
-    lo, hi = O.get("short_lines", [6, 18])
-    rep = {"ad_breaks": len(points), "cliffs": [], "open": 0, "sharpened": [], "has_hook": None, "shorts": [], "warnings": []}
+    rep = {"ad_breaks": len(points), "cliffs": [], "open": 0, "sharpened": [], "has_hook": None, "warnings": []}
     sharpen = [i for i, l in enumerate(body, 1) if l.startswith(SPEECH)][: int(O.get("sharpen_lines", 6))]
     ts0 = line_times(cfg, body)
     min_id = next((i for i, t in enumerate(ts0, 1) if t >= float(O.get("excerpt_min_frac", 0.25)) * (ts0[-1] if ts0 else 0)), len(body))
@@ -157,8 +156,7 @@ def finalize(ctx: Ctx, loc: dict, body: list[str], partial: bool = False, commen
         assert isinstance(d.get("sharpen") or {}, dict), "sharpen phải là object"
         assert isinstance(d.get("cliffs", {}), dict), "cliffs phải là object"
     d = ctx.llm(tpl("adapt_open", LOC=loc_brief(loc), SCRIPT=_numbered(body), SHARPEN_IDS=", ".join(map(str, sharpen)),
-                    OPEN_FALLBACK=fallback, CLIFF_IDS=", ".join(map(str, cids)) or "(không có)",
-                    SHORTS=str(O.get("shorts", 2)), SHORT_LINES=f"{lo}–{hi}"), role="open", step="open", as_json=True, validate=val)
+                    OPEN_FALLBACK=fallback, CLIFF_IDS=", ".join(map(str, cids)) or "(không có)"), role="open", step="open", as_json=True, validate=val)
     rep["has_hook"] = d.get("has_hook")
     # làm sắc mở đầu tại chỗ + câu treo: thay đúng các câu được phép (id), câu khác giữ nguyên
     fixes, allowed = {}, set(cids) | set(sharpen)
@@ -187,27 +185,6 @@ def finalize(ctx: Ctx, loc: dict, body: list[str], partial: bool = False, commen
     first = {i: v[0] for i, v in where.items()}
     last = {i: v[-1] for i, v in where.items()}
     ins: dict[int, list[str]] = {}
-    pre: dict[int, list[str]] = {}       # SHORT_END phải đứng trước AD_BREAK / SHORT_START ở cùng vị trí
-    # Shorts
-    taken: list[tuple[int, int]] = []
-    for k, s in enumerate(d.get("shorts") or [], 1):
-        try:
-            a, b = int(s.get("from")), int(s.get("to"))
-        except (TypeError, ValueError, AttributeError):
-            continue
-        if not (a in first and b in last and a <= b):
-            rep["warnings"].append(f"Shorts {s} ngoài phạm vi")
-            continue
-        A, B = first[a], last[b]
-        nsp = sum(1 for l in body[A - 1:B] if l.startswith(SPEECH))
-        if not lo <= nsp <= hi + 2 or any(not (B < x or A > y) for x, y in taken) or any(A < first[p] <= B for p in points):
-            rep["warnings"].append(f"Shorts {a}–{b} bị bỏ ({nsp} câu / chồng đoạn khác / qua điểm quảng cáo)")
-            continue
-        n = len(taken) + 1
-        taken.append((A, B))
-        ins.setdefault(A, []).append(f"[SHORT_START:{n}]")
-        pre.setdefault(B + 1, []).append(f"[SHORT_END:{n}]")
-        rep["shorts"].append([a, b])
     # AD_BREAK + câu nhắc kênh (sau AD_BREAK đầu tiên ≥ rules.channel_mention_after_min)
     ts = line_times(cfg, body)
     after = float(cfg.pipeline["rules"].get("channel_mention_after_min", 8)) * 60
@@ -235,8 +212,6 @@ def finalize(ctx: Ctx, loc: dict, body: list[str], partial: bool = False, commen
         rep["open"] = len(ol)
     elif op.get("lines"):
         rep["warnings"].append("đoạn mở đầu bị bỏ (sai tag hoặc ids không có trong truyện)")
-    for k, v in pre.items():
-        ins[k] = v + ins.get(k, [])
     out = insert_lines(body, ins)
     if comment:                       # lời bình cuối tập: sau truyện, trước câu nhãn + câu kết cố định
         out += ["[NGẮT:1.0]"] + list(comment)

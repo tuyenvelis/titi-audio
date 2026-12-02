@@ -104,10 +104,8 @@ def build(cfg: Config, st: Story) -> dict:
         elif k == "AD_BREAK":
             t += G["ad_break"]
             out["ad_breaks"].append(round(t - G["ad_break"] / 2, 3))
-        elif k == "SHORT_START":
-            out["shorts"].setdefault(e.value, {})["start"] = round(max(0, t - 0.05), 3)
-        elif k == "SHORT_END":
-            out["shorts"].setdefault(e.value, {})["end"] = round(t - G["line"] + 0.05, 3)
+        elif k in ("SHORT_START", "SHORT_END"):
+            pass                       # truyện cũ còn mốc Shorts: bỏ qua (Shorts chọn sau giọng → shorts/plan.json)
         elif k == "BEAT":
             out["beats"].append({"n": int(e.value) if e.value.isdigit() else e.value, "at": round(t, 3)})
         elif k == "PART":

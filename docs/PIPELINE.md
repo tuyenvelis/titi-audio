@@ -11,7 +11,7 @@
 | audio | `titi audio N` | voice | `timeline.json`, `transcript.json`, `audio/mix.wav`, `audio/mix.json` | `titi/timeline.py`, `titi/mix.py` |
 | seo (gói đăng) | `titi seo N` (tự chạy trong `titi run`) | `plan.json`, timeline | `upload/metadata.{md,json}`, `captions.srt`, `chapters.txt`, `ad_breaks.txt`, `chapters.json` | `titi/seo.py` (`pack`) |
 | visual | `titi visual N` | timeline, mix.wav, bible, tiêu đề đóng băng | `visual/art.json`, `visual/art/<k>/plan.json`, `visual/video.mp4`, `final.mp4`, sổ `data/visual/used_art.json` | `titi/visual.py`, `titi/art/` |
-| shorts | `titi shorts N` | timeline, mix, `visual/art.json` | `shorts/short_k.mp4`, `shorts/shorts.json` (+ mục Shorts của metadata.md) | `titi/shorts.py` |
+| shorts | `titi shorts N` (`--plan-only`: chỉ chọn đoạn) | script.txt, `voice/lines.json`, timeline, `visual/art.json` | `shorts/plan.json` + `plan.md` (chọn sau giọng), `shorts/short_k.mp4`, `shorts/shorts.json` (+ mục Shorts của metadata.md) | `titi/shorts_plan.py`, `titi/shorts.py` |
 | thumb | `titi thumb N [--no-llm]` | tiêu đề đóng băng (`upload/plan.json`), `adapt/content_facts.json` | `upload/thumbnail.png`, `upload/thumbnails.json` | `titi/thumb.py` (docs/THUMB.md) |
 | qa | `titi qa N` | tất cả | `qa_final.json` (kỹ thuật + `content`), `REVIEW.md` | `titi/qa.py`, `titi/content_gate.py` |
 | ✅ 2 | `titi approve N 2 [--force "lý do"]` (terminal) | nội dung đạt (không bỏ qua được); kỹ thuật đạt hoặc --force | | |
@@ -51,8 +51,8 @@ Luồng rút gọn 12/2026 (~50 lượt gọi model / truyện thay vì ~400; sa
    sonnet (thiếu/sai ý, sai người nói, nghe không rõ ai nói, lệch bảng) → lỗi theo id câu, S1/S2/S3.
 5. **Sửa theo câu** 1 vòng (`linefix`: đổi câu ngoài danh sách → hủy lần sửa); lỗi còn lại = cảnh báo.
 6. **Đọc toàn truyện** (1–2 lượt opus: thời gian/tiền/ai biết gì/lặp ý/lộ trước/nhân vật không rõ) → sửa theo câu 1 vòng.
-7. **Mở đầu + câu treo + Shorts** (1 lượt): code đặt [AD_BREAK] ở ranh giới cảnh, model viết đoạn mở đầu từ câu móc mạnh nhất có
-   trong truyện, sửa đúng câu trước mỗi [AD_BREAK], chọn đoạn Shorts; chèn/thay theo id câu.
+7. **Mở đầu + câu treo** (1 lượt): code đặt [AD_BREAK] ở ranh giới cảnh, model viết đoạn mở đầu từ câu móc mạnh nhất có
+   trong truyện, sửa đúng câu trước mỗi [AD_BREAK]; chèn/thay theo id câu. (Shorts chọn sau giọng ở `titi shorts`.)
 - **Cổng G2**: đạt khi kiểm code cuối sạch và không còn S1. Còn S1 → vẫn ra `script.txt` nháp + `verdict.json` (danh sách S1 kèm
   vị trí). Ra `bible.json`, `seo_draft.json`, `adapt/content_facts.json`, `adapt/report.md`, `adapt/calls.jsonl` (lượt + giây),
   `adapt/steps.jsonl` (giờ đồng hồ từng bước). Trần lượt gọi theo lần chạy + theo bước: `config/adapt.yaml → budget`.

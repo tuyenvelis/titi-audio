@@ -146,7 +146,9 @@ def cmd_visual(cfg, a):
 
 def cmd_shorts(cfg, a):
     from .shorts import cut
-    cut(cfg, _story(cfg, a.id))
+    out = cut(cfg, _story(cfg, a.id), plan_only=bool(getattr(a, "plan_only", False)))
+    if getattr(a, "plan_only", False):
+        log(f"  → {_story(cfg, a.id).p('shorts', 'plan.md')} ({len(out)} Short, chưa dựng)")
 
 
 def cmd_seo(cfg, a):
@@ -550,7 +552,7 @@ def main(argv=None):
     s = sp.add_parser("voice", help="đọc giọng từng câu (VieNeu)"); s.add_argument("id"); s.add_argument("--flagged", action="store_true", help="chỉ đọc lại câu nghi lỗi"); s.set_defaults(fn=cmd_voice)
     s = sp.add_parser("audio", help="dựng timeline + trộn âm"); s.add_argument("id"); s.set_defaults(fn=cmd_audio)
     s = sp.add_parser("visual", help="dựng hình + ghép final.mp4"); s.add_argument("id"); s.set_defaults(fn=cmd_visual)
-    s = sp.add_parser("shorts", help="cắt Shorts/TikTok"); s.add_argument("id"); s.set_defaults(fn=cmd_shorts)
+    s = sp.add_parser("shorts", help="chọn Short sau giọng (shorts/plan.json) rồi dựng Shorts/TikTok"); s.add_argument("id"); s.add_argument("--plan-only", action="store_true", help="chỉ chọn đoạn, ghi shorts/plan.md để duyệt chữ (không dựng)"); s.set_defaults(fn=cmd_shorts)
     s = sp.add_parser("seo", help="đóng băng chữ (tiêu đề, từ khóa, mô tả ngắn, chữ thumbnail, nhãn, hashtag → upload/plan.json); có audio thì đóng gói (chương, srt, mốc QC → metadata)"); s.add_argument("id"); s.set_defaults(fn=cmd_seo)
     s = sp.add_parser("hook", help="câu móc = dịch tiêu đề video nguồn, Việt hóa theo bảng của truyện; kiểm đọc là hiểu (dùng cho tiêu đề và thumbnail)"); s.add_argument("id"); s.set_defaults(fn=cmd_hook)
     s = sp.add_parser("thumb", help="thumbnail mẫu kênh (giấy trái + câu móc tiêu đề, linh vật phải) → upload/thumbnail.png; kiểm claude -p đọc 320×180 và 168×94"); s.add_argument("id"); s.add_argument("--no-llm", action="store_true", help="cắt cụm theo bảng, không kiểm đọc"); s.set_defaults(fn=cmd_thumb)

@@ -11,18 +11,12 @@ CÁC CẢNH (BEAT · câu đầu):
 {{BEATS}}
 </beats>
 
-ĐOẠN SHORTS (k · câu đầu):
-<shorts>
-{{SHORTS}}
-</shorts>
-
 XUẤT DUY NHẤT MỘT JSON:
 {"summary": "2–3 câu tóm tắt cho người đọc, KHÔNG lộ twist, KHÔNG câu hướng dẫn kiểu 'tìm số truyện', 'kênh này sẽ…'",
  "description_line1": "MỘT câu tự nhiên gợi tò mò, đúng chi tiết kịch bản; không gạch nối thêm cụm từ khóa, không lặp từ khóa",
  "keyword": "từ khóa người Việt gõ tìm, viết thường",
  "thumbnail_text_options": ["3–6 chữ", "…", "…"],
  "chapters": [{"beat": 1, "label": "cụm 3–8 chữ: ai – làm gì trong cảnh này"}],
- "shorts": [{"k": "1", "hook": "câu móc ≤ 30 ký tự"}],
  "hashtags": ["#…"]}
 
 QUY TẮC
@@ -35,4 +29,4 @@ QUY TẮC
   chấm than, ngoặc kép. Chen từ khóa khi tự nhiên. (Code đo 3–8 chữ; model kiểm lại với kịch bản.)
 - Tóm tắt: gọi nhân vật bằng vai người xem quen, rõ ràng từng người — không viết câu khiến người đọc hiểu nhầm hai nhân vật là
   một. Từ khóa chính nên có trong câu đầu; chen 1–2 từ khóa phụ nếu đọc tự nhiên.
-- Shorts: một mục cho mỗi k trong danh sách đoạn Shorts.
+- Không viết tiêu đề Shorts (chọn sau giọng ở `titi shorts`).

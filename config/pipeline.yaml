@@ -134,8 +134,19 @@ visual:                       # titi visual — tranh tô màu (titi/art, thông
   gpu_encode: false           # libx264 (0 VRAM — chừa GPU cho VieNeu/ComfyUI); true = h264_nvenc
   audio_kbps: 128             # AAC của final.mp4/Shorts (giọng đọc). Trước: 192
 
-shorts:
-  min_s: 15                   # Short ngắn hơn → nới tới hết câu sau mốc tối thiểu (sát cuối thì nới về trước); video ngắn hơn → bỏ
+shorts:                       # chọn SAU giọng (titi/shorts_plan.py, docs/RULES.md §7); một bản dùng chung YouTube Shorts + TikTok
+  count: [2, 5]               # bắt buộc 1 mở màn + 1 cao trào; thêm tới 5 chỉ khi qua kiểm
+  target_s: [30, 60]          # nhắm ~45 s
+  max_s: 85                   # trần cứng
+  max_speed: 1.3              # tăng tốc đều cả Short (atempo, giữ cao độ) tối đa
+  gap_min: 0.12               # rút nghỉ giữa câu tối đa về mức này
+  title_max: 30               # câu móc (tiêu đề Short) ≤ chừng này ký tự
+  hook_s: 2.0                 # câu móc chữ lớn ở đầu Short (giây)
+  screen_mask:                # chữ TRÊN MÀN HÌNH (phụ đề + câu móc) lách từ nhạy cảm; lời đọc giữ nguyên. Từ ở đây cũng cấm trong tiêu đề Short
+    giết: g.iết
+    chết: ch.ết
+    chém: ch.ém
+    đâm: đ.âm
 
 adapt:
   require_verdict: true       # cổng nội dung sau G2 (titi/content_gate.py). false CHỈ để chạy thử nội bộ
@@ -159,8 +170,6 @@ rules:                         # docs/RULES.md
   channel_mention_window_s: 90   # … trong khoảng này quanh AD_BREAK đầu tiên
   channel_mention_max_s: 5       # … và dài không quá
   min_free_gb: 10             # titi run: ổ đĩa phải còn ít nhất chừng này
-  short_lengths_s: [[10, 18], [40, 62]]
-  shorts_min: 3
   kinship:                    # cây gia phả bible.family + danh xưng (titi/kinship.py, config/kinship.yaml) — lỗi chặn
     enabled: true
     parent_min_gap: 16        # bố/mẹ hơn con ít nhất

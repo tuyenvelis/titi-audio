@@ -158,7 +158,8 @@ def _review_md(cfg: Config, st: Story, tl: dict, flagged: list, res: dict, meta:
     return "\n".join(L) + "\n"
 
 
-KIND = {"card": "thẻ tên", "tcard": "thẻ mốc thời gian", "label": "nhãn in trên sổ (Ti Ti Audio · Số N · tên truyện)"}
+KIND = {"card": "thẻ tên", "tcard": "thẻ mốc thời gian", "label": "nhãn in trên sổ (Ti Ti Audio · Số N · tên truyện)",
+        "sub": "phụ đề Short", "hook": "câu móc Short"}
 
 
 def safe_zone(cfg: Config, st: Story) -> dict:

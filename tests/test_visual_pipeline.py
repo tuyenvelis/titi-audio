@@ -122,19 +122,6 @@ class TestOrderAndShorts(unittest.TestCase):
         self.assertLess(AUTO.index("seo_pack"), AUTO.index("visual"))
         self.assertLess(AUTO.index("visual"), AUTO.index("shorts"))
 
-    def test_short_min_length(self):
-        from titi.shorts import fit_min
-        lines = [{"start": s, "end": s + 3.5} for s in np.arange(0, 100, 4.0)]
-        self.assertEqual(fit_min(10.0, 40.0, lines, 100.0, 15), (10.0, 40.0))
-        a, b = fit_min(20.0, 27.0, lines, 100.0, 15)                 # 7 s → nới tới hết câu sau mốc 35 s
-        self.assertEqual(a, 20.0)
-        self.assertGreaterEqual(b - a, 15)
-        self.assertAlmostEqual(b, 35.55, places=2)
-        a, b = fit_min(92.0, 99.0, lines, 100.0, 15)                 # sát cuối → nới về trước
-        self.assertGreaterEqual(b - a, 15)
-        self.assertLessEqual(b, 100.0)
-        self.assertIsNone(fit_min(1.0, 5.0, lines[:2], 9.0, 15))     # video ngắn hơn mức tối thiểu → bỏ
-
 
 # rút từ .cache/e2e/full10 (truyện công sở: tái sinh, đồng hồ 2,3 tỷ, bẫy đổ tội — không có mẹ chồng / hôn nhân)
 FULL10 = {

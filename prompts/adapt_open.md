@@ -1,4 +1,4 @@
-Bạn làm ba việc nhỏ trên một kịch bản truyện audio tiếng Việt đã xong (dịch chuyển thể từ tiếng Trung, MỘT giọng đọc). KHÔNG
+Bạn làm hai việc nhỏ trên một kịch bản truyện audio tiếng Việt đã xong (dịch chuyển thể từ tiếng Trung, MỘT giọng đọc). KHÔNG
 viết lại hồi nào; chỉ trả đúng các mục dưới đây. Không thêm sự kiện / nhân vật / con số / tên mới; số viết bằng chữ; đúng tag.
 
 BẢNG VIỆT HÓA (tóm tắt):
@@ -19,13 +19,10 @@ KỊCH BẢN (id · dòng):
 2. CÂU TREO: với MỖI id trong danh sách {{CLIFF_IDS}} (câu ngay trước điểm quảng cáo), viết lại CHÍNH câu đó thành câu treo: giữ
    đủ ý cũ của câu, kết ở chỗ khiến người nghe muốn nghe tiếp (gợi điều sắp xảy ra ở đoạn sau, không lộ kết quả, không sáo rỗng).
    Có thể thành 1–2 dòng (ngăn bằng \n). Giữ tag và người nói của câu đó.
-3. SHORTS: chọn {{SHORTS}} đoạn liền nhau, mỗi đoạn {{SHORT_LINES}} câu, tự hiểu được khi nghe riêng, có xung đột rõ. Trả id dòng
-   đầu và id dòng cuối.
 
 XUẤT DUY NHẤT MỘT JSON:
 {"has_hook": true,
  "sharpen": {"<id>": "[DẪN] …"},
  "open": {"lines": [{"line": "[DẪN] …", "ids": [120, 121]}], "scene_id": 120},
- "cliffs": {"<id>": "[DẪN] …"},
- "shorts": [{"from": 300, "to": 312}]}
+ "cliffs": {"<id>": "[DẪN] …"}}
 ("open" chỉ khi mục ĐOẠN TRÍCH bên trên cho phép; không thì {"lines": []}.)

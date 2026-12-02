@@ -15,7 +15,7 @@ Mục tiêu ~50 lượt gọi model / truyện (luồng cũ ~400). Sai câu nào
 | 4 | Kiểm mỗi lượt: (a) code; (b) MỘT lượt model gộp | sonnet (không haiku) | trong `passes/` | `translate.code_checks`, `model_check` |
 | 5 | Sửa theo câu, 1 vòng | opus | trong `passes/` | `translate.fix_lines` (+ `linefix`) |
 | 6 | Đọc toàn truyện → sửa theo câu 1 vòng | opus 1–2 lượt + 1 lượt sửa | `script_marked.txt` | `review.review_story` |
-| 7 | Mở đầu + câu treo + Shorts (code đặt [AD_BREAK]) | 1 lượt opus | `script.txt` | `review.finalize` |
+| 7 | Mở đầu + câu treo (code đặt [AD_BREAK]; Shorts chọn SAU giọng — `titi shorts`, docs/RULES.md §7) | 1 lượt opus | `script.txt` | `review.finalize` |
 | — | Cổng G2 (code), `content_facts.json`, `seo_draft.json`, `report.md` | seo: 1 lượt sonnet | `verdict.json` | `__init__.run_script` |
 
 (Tiêu đề / câu móc: `titi hook` + `seo.py`, không thuộc remake.)
@@ -72,12 +72,13 @@ câu đã sửa → `đã_sửa`; còn lại thành cảnh báo. Không lặp.
 1 lượt opus (2 lượt khi dài hơn `review.max_chars`, cắt ở [BEAT]): thời_gian / tiền / ai_biết / lặp_ý / lộ_trước / nhân_vật_không_rõ /
 mâu_thuẫn_khác theo id câu → sửa theo câu 1 vòng như mục 5. Bản ghép còn ⟦n⟧: `adapt/script_marked.txt` (id lỗi lượt / đọc trỏ vào file này).
 
-### 7. Mở đầu + câu treo + Shorts (`prompts/adapt_open.md`, `review.finalize`)
+### 7. Mở đầu + câu treo (`prompts/adapt_open.md`, `review.finalize`)
 CODE đặt [AD_BREAK] ngay trước dòng [BEAT:n] gần mỗi `open.ad_break_every_min` phút (cách nhau ≥ `rules.ad_break_min_gap_min`),
 câu nhắc kênh sau AD_BREAK đầu tiên ≥ `rules.channel_mention_after_min`, câu nhãn cuối. MỘT lượt model: (1) đoạn mở đầu từ câu móc
 mạnh nhất CÓ trong truyện (số câu theo benchmark `hook_sentences`; mỗi câu khai id dòng truyện lấy ý — id lạ thì bỏ cả đoạn), chèn
 trước truyện dưới [BEAT:0]; (2) viết lại ĐÚNG câu ngay trước mỗi [AD_BREAK] thành câu treo (id ngoài danh sách bị bỏ qua; linefix);
-(3) chọn đoạn Shorts (`open.short_lines`, không qua điểm quảng cáo) → [SHORT_START/END:k]. Chèn theo id (`insert_lines`).
+Chèn theo id (`insert_lines`). Bước 7 KHÔNG chọn Shorts nữa (chủ kênh 02/12/2026): Shorts chọn sau giọng từ `script.txt` +
+`voice/lines.json` (`titi/shorts_plan.py`), không ghi mốc vào kịch bản.
 Câu làm sắc / câu treo được kiểm lại bằng lint của cổng: câu thay nào làm PHÁT SINH lỗi chặn (vd. lời dẫn mở câu bằng
 "Em" trần) thì giữ câu cũ, ghi cảnh báo (chủ kênh 02/12/2026 sau p002).
 

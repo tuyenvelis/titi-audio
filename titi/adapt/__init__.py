@@ -353,11 +353,8 @@ def seo_draft(ctx: Ctx, facts: dict, text: str) -> dict:
     for sid, ls in scene_lines(text).items():
         first = next((re.sub(r"^\[[^\]]*\]\s*", "", l) for _, l in ls if l.startswith(("[DẪN]", "[NAM", "[NỮ"))), "")
         beats.append(f"{sid} · {first[:90]}")
-    shorts = []
-    for m in re.finditer(r"^\[SHORT_START:(\w+)\]\s*\n(.+)$", text, re.M):
-        shorts.append(f"{m[1]} · {re.sub(r'^\[[^\]]*\]\s*', '', m[2])[:90]}")
     d = ctx.llm(tpl("adapt_seo", CHANNEL=ch.get("name", "Ti Ti Audio"), FACTS=json.dumps(facts, ensure_ascii=False)[:6000],
-                    BEATS="\n".join(beats), SHORTS="\n".join(shorts) or "(không có)"),
+                    BEATS="\n".join(beats)),
                 role="seo", step="seo", as_json=True,
                 validate=lambda d: bool(str(d.get("keyword") or "").strip()) or (_ for _ in ()).throw(AssertionError("thiếu keyword")))
     d["script_sha"] = file_sha(ctx.st.p("script.txt"))
@@ -403,7 +400,7 @@ def report(ctx: Ctx, v: dict, tr: dict, R: list, orep: dict) -> None:
          f"- Phạm vi: câu nguồn {v['inputs'].get('start_line', 1)}–{v['inputs'].get('end_line')}" + (" (một phần)" if v["inputs"].get("partial") else ""),
          f"- Nguồn {han} ký tự Hán → {syl} âm tiết (tỉ lệ {syl / max(1, han):.2f}, ~{syl / spm:.0f} phút ở {spm:.0f} âm tiết/phút)",
          f"- Mở đầu {orep.get('open', 0)} câu · {orep.get('ad_breaks', 0)} điểm quảng cáo · câu treo {len(orep.get('cliffs') or [])} · "
-         f"Shorts {orep.get('shorts')}" + (f" · cảnh báo: {'; '.join(orep['warnings'])}" if orep.get("warnings") else ""),
+         "Shorts: chọn sau giọng (titi shorts)" + (f" · cảnh báo: {'; '.join(orep['warnings'])}" if orep.get("warnings") else ""),
          f"- Gói thể loại: {(loc.get('genre') or {}).get('name') or '(không)'}", "",
          "## Lượt gọi model và thời gian", "", f"- Tổng: **{calls['llm_calls']} lượt**, {calls['llm_seconds']:.0f} giây gọi model", ""]
     L += [f"- {k}: {r['calls']} lượt, {r['seconds']:.0f} s" for k, r in sorted(calls["by_step"].items())]

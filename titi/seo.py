@@ -372,7 +372,10 @@ def json_text(x) -> str:
 
 def shorts_md(shorts: list[dict]) -> list[str]:
     """Mục Shorts của metadata.md (titi shorts ghi lại mục này sau khi cắt — seo chạy trước visual/shorts)."""
-    return ["## Shorts / TikTok"] + [f"- `{s['file']}` ({s['duration']}s): {s['title']}" for s in shorts]
+    return (["## Shorts / TikTok", "",
+             "Một bản dùng chung YouTube Shorts + TikTok. Khi đăng Short lên YouTube: gắn **Video liên quan** trỏ về video dài + "
+             "bình luận ghim dẫn về video dài (Short kết ngang, không kêu gọi trong video).", ""]
+            + [f"- `{s['file']}` ({s['duration']}s): {s['title']}" for s in shorts])
 
 
 def frozen(st: Story) -> dict:
@@ -399,8 +402,9 @@ def rebuild_estimate(cfg: Config, st: Story, steps: list[str]) -> dict:
     tl = read_json(st.p("timeline.json"), default={}) or {}
     dur = float(tl.get("duration") or 0)
     fps = int((cfg.pipeline.get("visual") or {}).get("fps", 15))
-    sh = sum(float(x.get("end", 0)) - float(x.get("start", 0)) for x in tl.get("shorts") or [])
-    est = {"visual": dur * fps / 150 / 60 + 0.5, "shorts": max(15.0, sh) * fps / 60 / 60 + 0.3 * len(tl.get("shorts") or []),
+    P = (read_json(st.p("shorts", "plan.json"), default={}) or {}).get("shorts") or []
+    sh = sum(float(x.get("est_s", 45)) for x in P) or 45.0 * 3
+    est = {"visual": dur * fps / 150 / 60 + 0.5, "shorts": sh * fps / 60 / 60 + 0.3 * max(1, len(P)),
            "thumb": 3.0, "seo_pack": 0.1, "qa": 0.5 + dur / 3600}
     return {s: round(est.get(s, 0.5), 1) for s in steps}
 

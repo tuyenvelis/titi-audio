@@ -92,6 +92,7 @@ text:
   role_font: BeVietnamPro-Regular.ttf
   tcard_font: PlayfairDisplay-Italic-VF.ttf
   wm_font: BeVietnamPro-SemiBold.ttf
+  sub_font: BeVietnamPro-Bold.ttf   # Shorts: phụ đề + câu móc chữ lớn
 
 # ≥ 12 bộ bút (6–8 màu), tươi nhẹ, pastel — không bộ nặng/đục (đã bỏ dat_nung, tra_sua, thu_vang, ca_phe, re_cay)
 palettes:

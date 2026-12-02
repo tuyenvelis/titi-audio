@@ -1,46 +1,126 @@
-"""Cắt Shorts / TikTok từ các đoạn [SHORT_START:k] … [SHORT_END:k]: khung dọc 9:16, cùng bộ dựng tranh tô màu (titi/art) —
-tua nhanh tô TRỌN trang của khung trang chứa đoạn clip trong đúng thời lượng Short; cùng nhãn sổ, chữ trôi chống reup;
-không phụ đề, không thẻ, không kêu gọi, kết ngang đúng chỗ cao trào (chỉ chống tiếng 'bụp' bằng 30 ms).
+"""Dựng Shorts / TikTok (MỘT bản dùng chung) theo shorts/plan.json — chọn đoạn sau giọng ở `titi.shorts_plan` (docs/RULES.md §7).
 
-Đoạn ngắn hơn `shorts.min_s` (mặc định 15 s) được nới tới hết câu đang đọc sau mốc tối thiểu (không đủ thì nới về phía trước);
-cả video còn ngắn hơn thì bỏ. Các Short render song song (titi.art.render.run_jobs, mỗi Short chia đoạn như video dài)."""
+- Âm thanh: ghép đúng file giọng từng câu (voice/lines/…wav) theo thứ tự đọc của plan (câu kéo lên đầu = lặp đúng audio câu đó),
+  nghỉ giữa câu theo plan (`gap`), tăng tốc đều cả Short giữ cao độ (atempo, `speed` ≤ ×1,3), master cùng độ lớn video dài
+  (mix.master_lufs / master_tp). Không đọc lại giọng, không đổi script.txt.
+- Hình: khung dọc 9:16, cùng bộ dựng tranh tô màu (titi/art) — tô trọn trang của khung trang chứa câu đầu đoạn trong đúng thời
+  lượng Short; nhãn sổ + chữ trôi chống reup như cũ.
+- Chữ: phụ đề chữ lớn theo lời đọc (mốc từng câu, chia theo tốc độ đã tăng; câu dài chia cụm), câu móc (= tiêu đề Short) chữ lớn
+  2 giây đầu; chữ trên màn hình lách từ nhạy cảm (`shorts.screen_mask`: giết → g.iết …), lời đọc giữ nguyên. Kết ngang, không
+  kêu gọi. Video dài vẫn không phụ đề.
+"""
 from __future__ import annotations
+
+import re
+from pathlib import Path
+
+import numpy as np
 
 from .config import Config
 from .project import Story
-from .util import log, read_json, sha1, write_json, write_text
+from .util import ffmpeg, log, read_json, sha1, write_json, write_text
 from .visual import audio_bitrate, label_of, mux
 
-MIN_S = 15.0
+PRE_S, TAIL_S = 0.12, 0.25          # lặng đầu / cuối Short (kết ngang: dừng ngay sau câu cuối)
 
 
-def fit_min(a: float, b: float, lines: list[dict], duration: float, min_s: float) -> tuple[float, float] | None:
-    """Nới [a, b] cho đủ min_s giây, ranh giới rơi vào cuối/đầu câu (lines: [{start, end}]). Không đủ dài → None."""
-    if b - a >= min_s:
-        return a, b
-    if duration < min_s:
-        return None
-    ends = sorted(float(l["end"]) for l in lines)
-    nb = next((e + 0.05 for e in ends if e + 0.05 >= a + min_s), None)
-    if nb is not None and nb <= duration:
-        return a, round(nb, 3)
-    starts = sorted((float(l["start"]) for l in lines), reverse=True)
-    na = next((s - 0.05 for s in starts if s - 0.05 <= duration - min_s), 0.0)
-    return round(max(0.0, na), 3), round(duration, 3)
+def mask(text: str, M: dict) -> str:
+    """Lách từ nhạy cảm trên CHỮ hiện màn hình (không đổi lời đọc): giết → g.iết, giữ chữ hoa đầu từ."""
+    for w, r in M.items():
+        def rep(m, r=r):
+            s = m.group(0)
+            return r[0].upper() + r[1:] if s[:1].isupper() else r
+        text = re.sub(rf"(?<!\w){re.escape(w)}(?!\w)", rep, text, flags=re.IGNORECASE)
+    return text
 
 
-def cut(cfg: Config, st: Story) -> list[dict]:
-    st.require("shorts")
-    tl = read_json(st.p("timeline.json"))
-    seo = read_json(st.p("seo_draft.json"), default={})
-    hooks = {str(x.get("k")): x.get("hook", "") for x in (seo.get("shorts") or [])}
-    from .seo import frozen
-    hooks |= {str(k): v for k, v in (frozen(st).get("shorts_hooks") or {}).items() if str(v).strip()}   # đã đối chiếu kịch bản
-    fmt = cfg.channel.get("short_title_format", "{hook} | Ti Ti Audio {n}")
-    min_s = float((cfg.pipeline.get("shorts") or {}).get("min_s", MIN_S))
+def chunks(text: str, max_words: int = 9) -> list[str]:
+    """Câu dài → cụm phụ đề ≤ max_words từ, ưu tiên cắt sau dấu câu."""
+    words = text.split()
+    if len(words) <= max_words:
+        return [text]
+    out, cur = [], []
+    for w in words:
+        cur.append(w)
+        if len(cur) >= max_words or (len(cur) >= max_words * 0.5 and re.search(r"[,.;:!?…]$", w)):
+            out.append(" ".join(cur))
+            cur = []
+    if cur:
+        if out and len(cur) <= 2:
+            out[-1] += " " + " ".join(cur)
+        else:
+            out.append(" ".join(cur))
+    return out
+
+
+def layout(sh: dict, durs: dict[int, float]) -> tuple[list[dict], float]:
+    """Mốc từng lượt đọc TRƯỚC khi tăng tốc: [{id, start, end}], tổng (giây)."""
+    t, seq = PRE_S, []
+    order = sh["order"]
+    for j, i in enumerate(order):
+        seq.append({"id": i, "start": round(t, 3), "end": round(t + durs[i], 3)})
+        t += durs[i] + (float(sh["gap"]) if j + 1 < len(order) else 0.0)
+    return seq, round(t + TAIL_S, 3)
+
+
+def subs(sh: dict, seq: list[dict], texts: dict[int, str], M: dict) -> list[dict]:
+    """Phụ đề theo mốc đã chia tốc độ: mỗi câu chia cụm, thời gian mỗi cụm theo số ký tự."""
+    sp = float(sh["speed"])
     out = []
+    for x in seq:
+        a, b = x["start"] / sp, x["end"] / sp
+        cs = chunks(mask(texts[x["id"]], M))
+        n = sum(len(c) for c in cs) or 1
+        t = a
+        for c in cs:
+            d = (b - a) * len(c) / n
+            out.append({"at": round(t, 3), "end": round(t + d, 3), "text": c})
+            t += d
+    for k in range(len(out) - 1):              # giữ phụ đề tới cụm sau (không nháy trống trong khoảng nghỉ ngắn)
+        if out[k + 1]["at"] - out[k]["end"] < 0.6:
+            out[k]["end"] = out[k + 1]["at"]
+    return out
+
+
+def build_audio(cfg: Config, st: Story, sh: dict, files: dict[int, str], out: Path) -> tuple[list[dict], float]:
+    from . import audio as A
+    segs = {i: A.load(st.p("voice", files[i])) for i in set(sh["order"])}
+    durs = {i: len(a) / A.SR for i, a in segs.items()}
+    seq, total = layout(sh, durs)
+    buf = np.zeros(int(round(total * A.SR)) + 1, np.float32)
+    for x in seq:
+        a = segs[x["id"]]
+        s = int(round(x["start"] * A.SR))
+        buf[s:s + len(a)] += a[:len(buf) - s]
+    raw, fast = out.with_suffix(".raw.wav"), out.with_suffix(".fast.wav")
+    A.save_wav(raw, buf)
+    chain = A.stretch_chain(float(sh["speed"]))
+    if chain:
+        ffmpeg("-i", str(raw), "-af", chain, "-ar", str(A.SR), "-c:a", "pcm_s24le", str(fast))
+    else:
+        raw.replace(fast)
+    M = cfg.pipeline.get("mix") or {}
+    A.master(fast, out, float(M.get("master_lufs", -14)), float(M.get("master_tp", -1.5)))
+    raw.unlink(missing_ok=True)
+    fast.unlink(missing_ok=True)
+    return seq, round(total / float(sh["speed"]), 3)
+
+
+def cut(cfg: Config, st: Story, *, plan_only: bool = False) -> list[dict]:
+    st.require("shorts")
+    from .shorts_plan import S, ensure_plan
+    P = ensure_plan(cfg, st)
+    if plan_only:
+        return P["shorts"]
+    C = S(cfg)
+    tl = read_json(st.p("timeline.json"))
+    V = {int(l["lineno"]): l for l in read_json(st.p("voice", "lines.json"))["lines"]}
+    t_of = {l["i"]: float(l["start"]) for l in tl.get("lines", [])}
+    fmt = cfg.channel.get("short_title_format", "{hook} | Ti Ti Audio {n}")
     d = st.p("shorts")
     d.mkdir(exist_ok=True)
+    for f in list(d.glob("short_*.mp4")) + list(d.glob("short_*.art.json")) + list(d.glob("short_*.wav")):
+        f.unlink()                                                # Short cũ (cắt theo mốc cũ) không lẫn với bản mới
     from .art import story as ART
     from .art.conf import settings
     from .art.render import run_jobs
@@ -54,40 +134,37 @@ def cut(cfg: Config, st: Story) -> list[dict]:
     label = label_of(st)
     h = int(sha1("desk", st.id), 16)
     jobs, metas = [], []
-    for s in tl["shorts"]:
-        a0, b0 = float(s["start"]), float(s["end"])
-        ab = fit_min(a0, b0, tl.get("lines", []), float(tl["duration"]), min_s)
-        if ab is None:
-            log(f"  ⚠ bỏ Short {s['k']}: {b0 - a0:.1f}s < {min_s:.0f}s và video không đủ dài để nới")
-            continue
-        a, b = ab
-        if (a, b) != (a0, b0):
-            log(f"  Short {s['k']}: {b0 - a0:.1f}s < {min_s:.0f}s → nới thành {b - a:.1f}s ({a:.1f}–{b:.1f})")
-        dur = round(b - a, 3)
-        w = ART.window_for(wins, a, b)
-        seed = f"{st.id}|short{s['k']}"
-        ov = build_overlay("doc", dur, A, seed=seed, num_text="" if st.practice else st.num_text)
-        write_json(d / f"short_{s['k']}.art.json", {"window": w, "duration": dur, "overlay": ov, "label": label})   # titi qa soát vùng an toàn
-        vid = d / f"short_{s['k']}.video.mp4"
+    for sh in P["shorts"]:
+        k = sh["k"]
+        wav = d / f"short_{k}.wav"
+        files = {i: V[i]["file"] for i in sh["order"]}
+        seq, dur = build_audio(cfg, st, sh, files, wav)
+        texts = {i: re.sub(r"^\[[^\]]*\]\s*", "", V[i]["text"]).strip() for i in sh["order"]}
+        sub = subs(sh, seq, texts, C["screen_mask"])
+        a0 = t_of.get(V[sh["ids"][0]]["i"], 0.0)
+        w = ART.window_for(wins, a0, a0 + 1.0)
+        ov = build_overlay("doc", dur, A, seed=f"{st.id}|short{k}", num_text="" if st.practice else st.num_text,
+                           subs=sub, hook=mask(sh["title"], C["screen_mask"]), hook_s=float(C.get("hook_s", 2.0)))
+        write_json(d / f"short_{k}.art.json", {"window": w, "duration": dur, "overlay": ov, "label": label})   # titi qa soát vùng an toàn
+        vid = d / f"short_{k}.video.mp4"
         jobs.append({"out": str(vid), "fmt": "doc", "size": tuple(A["render"]["short_size"]), "fps": int(art.get("fps", A["render"]["fps"])),
                      "a": 0.0, "b": dur, "page": w["page"], "plan_path": w.get("plan_path"), "prev": None, "overlay": ov, "overlay_rel": True,
                      "label": label, "desk": h % len(A["render"]["desks"]), "seed": h % 100000, "A": A})
-        metas.append((s, a, b, a0, b0, vid))
+        metas.append((sh, dur, vid, wav))
     if jobs:
         par = int(Vc.get("parallel_renders") or A["render"].get("parallel", 4))
         run_jobs(jobs, d / "_parts", parallel=par, A=A)
         import shutil
         shutil.rmtree(d / "_parts", ignore_errors=True)
-    for s, a, b, a0, b0, vid in metas:
-        f = mux(vid, st.p("audio", "mix.wav"), d / f"short_{s['k']}.mp4", start=a, dur=round(b - a, 3), abr=audio_bitrate(cfg))
+    out = []
+    for sh, dur, vid, wav in metas:
+        f = mux(vid, wav, d / f"short_{sh['k']}.mp4", start=0.0, dur=dur, abr=audio_bitrate(cfg))
         vid.unlink(missing_ok=True)
         title = fmt.replace("Số {n}", "{num}").replace("{n}", "{num}").format(   # bài tập: "Bài tập", không "Số N"
-            hook=hooks.get(str(s["k"]), "").strip() or st.state.get("title", ""), num=st.num_text)
-        row = {"k": s["k"], "file": f.name, "start": a, "end": b, "duration": round(b - a, 1), "title": title}
-        if (a, b) != (a0, b0):
-            row["extended_from"] = [a0, b0]
-        out.append(row)
-        log(f"  ✔ {f.name} · {b - a:.0f}s · {title}")
+            hook=sh["title"].strip() or st.state.get("title", ""), num=st.num_text)
+        out.append({"k": sh["k"], "kind": sh["kind"], "file": f.name, "duration": round(dur, 1), "speed": sh["speed"], "title": title,
+                    "ids": sh["ids"], "lead": sh.get("lead")})
+        log(f"  ✔ {f.name} · {sh['kind']} · {dur:.0f}s · ×{float(sh['speed']):.2f} · {title}")
     write_json(d / "shorts.json", out)
     _update_metadata_md(st, out)
     st.mark("shorts", count=len(out))

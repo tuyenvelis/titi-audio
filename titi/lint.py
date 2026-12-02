@@ -193,24 +193,6 @@ def lint(script: Script, cfg: Config, bible: dict | None = None, times: list[flo
         if b - a < R["ad_break_min_gap_min"] * 60:
             rep.add("warn", "ad_break", f"Hai điểm quảng cáo cách {mmss(b - a)} (< {R['ad_break_min_gap_min']} phút)", at=b)
 
-    # ---- Shorts ----
-    starts = {e.value: times[i] for i, e in enumerate(ev) if e.kind == "SHORT_START"}
-    ends = {e.value: times[i] for i, e in enumerate(ev) if e.kind == "SHORT_END"}
-    for k in sorted(starts):   # cùng số k hai lần → timeline chỉ giữ đoạn sau, đoạn đầu mất im lặng
-        n = sum(1 for e in ev if e.kind == "SHORT_START" and e.value == k)
-        if n > 1:
-            rep.add("error", "short", f"SHORT {k} trùng số ({n} lần [SHORT_START:{k}]) — mỗi đoạn Shorts một số riêng")
-    for k in sorted(set(starts) | set(ends)):
-        if k not in starts or k not in ends:
-            rep.add("error", "short", f"SHORT {k} thiếu START hoặc END")
-            continue
-        d = ends[k] - starts[k]
-        ok = any(a <= d <= b for a, b in R["short_lengths_s"])
-        if not ok:
-            rep.add("warn", "short", f"SHORT {k} dài ~{d:.0f}s (mục tiêu {R['short_lengths_s']})", at=starts[k])
-    if len(starts) < R["shorts_min"]:
-        rep.add("warn", "short", f"Chỉ có {len(starts)} đoạn Shorts (cần ≥ {R['shorts_min']})")
-
     # ---- đoạn kết ----
     label = cfg.channel["label"]
     tail = " ".join(e.text for _, e in sp[-6:]).lower()
@@ -254,7 +236,6 @@ def lint(script: Script, cfg: Config, bible: dict | None = None, times: list[flo
         "thời_lượng": mmss(total),
         "câu": len(sp),
         "thoại": f"{ratio:.0%}",
-        "shorts": len(starts),
         "ad_break": len(ads),
     }}
     return rep

@@ -1,4 +1,5 @@
-"""Lớp chữ của renderer: thẻ tên (tên + vai, không chân dung), thẻ mốc thời gian, chữ "Ti Ti Audio" trôi chống reup (+ "Số N").
+"""Lớp chữ của renderer: thẻ tên (tên + vai, không chân dung), thẻ mốc thời gian, chữ "Ti Ti Audio" trôi chống reup (+ "Số N");
+riêng Shorts: phụ đề chữ lớn theo lời đọc + câu móc 2 giây đầu (video dài vẫn không phụ đề).
 
 Chữ dựng sẵn một lần thành sprite RGBA rồi trộn alpha mỗi khung. Quỹ đạo chữ trôi dùng titi/watermark.py (trajectory,
 position, fit_nums) — né vùng thẻ theo thời gian. overlay_boxes(ov, t) trả các khung chữ nhật đang hiện để qa kiểm né nhau
@@ -98,6 +99,57 @@ def tcard_sprite(text: str, f: float, A: dict) -> np.ndarray:
     return spr
 
 
+# ------------------------------------------------------------------ Shorts: phụ đề + câu móc
+SUB_BOX = (60.0, 960.0, 1130.0, 1440.0)     # vùng phụ đề Short (toạ độ gốc 1080×1920): trong vùng an toàn, tránh cột nút bên phải
+HOOK_BOX = (60.0, 960.0, 700.0, 1060.0)     # câu móc 2 giây đầu
+
+
+def _wrap(fnt, s: str, max_w: float) -> list[str]:
+    out, cur = [], ""
+    for w in s.split():
+        t = f"{cur} {w}".strip()
+        if cur and _text_size(fnt, t)[0] > max_w:
+            out.append(cur)
+            cur = w
+        else:
+            cur = t
+    return out + ([cur] if cur else [])
+
+
+def big_text_sprite(text: str, f: float, A: dict, *, px: int = 66, max_w: float = 880, max_lines: int = 3,
+                    rgb=(255, 255, 255)) -> np.ndarray:
+    """Chữ lớn căn giữa, viền tối dày (đọc được trên giấy kem lẫn bàn tối). Tự thu nhỏ cho vừa max_lines dòng."""
+    T = A["text"]
+    name = T.get("sub_font") or T["name_font"]
+    while True:
+        fn = font(name, int(px * f), T.get("name_weight") if name == T["name_font"] else None)
+        lines = _wrap(fn, text, max_w * f)
+        if len(lines) <= max_lines or px <= 40:
+            break
+        px -= 4
+    sw = max(2, int(px * f * 0.09))
+    lh = int(px * f * 1.22)
+    w = int(max(_text_size(fn, l)[0] for l in lines) + 4 * sw + 8)
+    h = int(lh * len(lines) + 4 * sw + 8)
+    im = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    for k, l in enumerate(lines):
+        lw = _text_size(fn, l)[0]
+        d.text(((w - lw) / 2, 2 * sw + k * lh), l, font=fn, fill=tuple(rgb) + (255,), stroke_width=sw, stroke_fill=(20, 16, 14, 235))
+    a = np.asarray(im, np.float32)
+    out = np.zeros((h, w, 4), np.float32)
+    out[..., :3] = a[..., :3]
+    out[..., 3] = a[..., 3] / 255
+    return out
+
+
+def _centered(box: tuple, spr_hw: tuple[int, int]) -> tuple[float, float, float, float]:
+    x0, x1, y0, y1 = box
+    h, w = spr_hw
+    cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+    return (cx - w / 2, cx + w / 2, cy - h / 2, cy + h / 2)
+
+
 # ------------------------------------------------------------------ nhãn in trên sổ
 def story_name(title: str, limit: int = 45) -> str:
     """Tên truyện trên nhãn = phần hook của tiêu đề (trước "|"), cắt ≤ limit ký tự (theo từ, thêm "…")."""
@@ -172,9 +224,10 @@ ANCHORS = {"ngang": {"card": (52, 952), "tcard": (52, 96)}, "doc": {"card": (40,
 
 
 def build_overlay(fmt: str, duration: float, A: dict, *, seed: str, cards=(), time_cards=(), num_text: str = "", bounds=None,
-                  W: dict | None = None) -> dict:
+                  W: dict | None = None, subs=(), hook: str = "", hook_s: float = 2.0) -> dict:
     """cards = [{at, name, role}], time_cards = [{at, text}] (giây tuyệt đối). bounds = [(a, b)] khung trang — "Số N" nằm gọn
-    trong một khung (không vắt qua lúc lật trang)."""
+    trong một khung (không vắt qua lúc lật trang). Shorts: subs = [{at, end, text}] phụ đề chữ lớn (vùng SUB_BOX), hook = câu
+    móc chữ lớn `hook_s` giây đầu (vùng HOOK_BOX); chữ trôi né cả hai."""
     W = W or watermark_settings()
     T = A["text"]
     out_cards, out_t, busy = [], [], []
@@ -201,13 +254,25 @@ def build_overlay(fmt: str, duration: float, A: dict, *, seed: str, cards=(), ti
         box = (tx, tx + w, ty, ty + h + 16)
         out_t.append({"at": float(c["at"]), "hold": hold, "text": c["text"], "box": box})
         busy.append({"start": c["at"] - 0.3, "end": c["at"] + hold + 0.7, "box": box})
+    out_subs = []
+    for s in subs:
+        spr = big_text_sprite(s["text"], 1.0, A)
+        out_subs.append({"at": float(s["at"]), "end": float(s["end"]), "text": s["text"], "box": _centered(SUB_BOX, spr.shape[:2])})
+    if out_subs:
+        busy.append({"start": -1.0, "end": duration + 1.0, "box": SUB_BOX})
+    out_hook = None
+    if hook:
+        spr = big_text_sprite(hook, 1.0, A, px=92, max_lines=3, rgb=(255, 236, 160))
+        out_hook = {"at": 0.0, "hold": float(hook_s), "text": hook, "box": _centered(HOOK_BOX, spr.shape[:2])}
+        busy.append({"start": -1.0, "end": float(hook_s) + 0.6, "box": HOOK_BOX})
     lb = label_box(fmt)
     busy.append({"start": -1.0, "end": duration + 1.0, "box": lb})   # nhãn in trên sổ ("Ti Ti Audio" · "Số N" · tên truyện) luôn hiện
     wm = None
     if W.get("enabled", True):
         wm = WM.trajectory(W, fmt, duration, busy, seed=seed)
         wm["nums"] = WM.fit_nums(wm["nums"], list(bounds or [(0.0, duration)])) if num_text else []
-    return {"fmt": fmt, "duration": duration, "cards": out_cards, "tcards": out_t, "wm": wm, "num_text": num_text, "label_box": list(lb),
+    return {"fmt": fmt, "duration": duration, "cards": out_cards, "tcards": out_t, "subs": out_subs, "hook": out_hook,
+            "wm": wm, "num_text": num_text, "label_box": list(lb),
             "W": {k: W[k] for k in ("text", "font_px", "blend", "size", "opacity")}}
 
 
@@ -229,6 +294,10 @@ def overlay_boxes(ov: dict, t: float) -> list[dict]:
     """Các khung đang hiện tại giây t (toạ độ gốc): [{kind, box: (x0, x1, y0, y1)}] — để qa kiểm chữ trôi né thẻ."""
     out = [{"kind": "card", "box": c["box"]} for c in ov["cards"] if _vis(c["at"], c["hold"], t) > 0]
     out += [{"kind": "tcard", "box": c["box"]} for c in ov["tcards"] if _vis(c["at"], c["hold"], t) > 0]
+    out += [{"kind": "sub", "box": s["box"]} for s in ov.get("subs") or [] if s["at"] <= t < s["end"]]
+    hk = ov.get("hook")
+    if hk and _vis(hk["at"], hk["hold"], t) > 0:
+        out.append({"kind": "hook", "box": hk["box"]})
     if ov.get("label_box"):
         out.append({"kind": "label", "box": tuple(ov["label_box"])})
     if ov.get("wm"):
@@ -246,6 +315,9 @@ class OverlayRenderer:
         self.ov, self.f, self.A = ov, f, A
         self.cards = [(c, card_sprite(c["name"], c["role"], f, A)) for c in ov["cards"]]
         self.tcards = [(c, tcard_sprite(c["text"], f, A)) for c in ov["tcards"]]
+        self.subs = [(s, big_text_sprite(s["text"], f, A)) for s in ov.get("subs") or []]
+        hk = ov.get("hook")
+        self.hook = (hk, big_text_sprite(hk["text"], f, A, px=92, max_lines=3, rgb=(255, 236, 160))) if hk else None
         self.wm = None
         if ov.get("wm"):
             T = A["text"]
@@ -279,6 +351,14 @@ class OverlayRenderer:
                 _over(frame, x0 * f, (y0 + (1 - v) * 14) * f, spr, v)
         if self.wm is not None:
             self._wm(frame, t)
+        for s, spr in self.subs:                 # phụ đề trên cùng (trên chữ trôi): đổi câu ngay, không mờ dần
+            if s["at"] <= t < s["end"]:
+                _over(frame, s["box"][0] * f, s["box"][2] * f, spr, 1.0)
+        if self.hook:
+            hk, spr = self.hook
+            v = _vis(hk["at"], hk["hold"], t) if t > 0.2 else (1.0 if t <= hk["hold"] else 0.0)
+            if v > 0:
+                _over(frame, hk["box"][0] * f, hk["box"][2] * f, spr, v)
 
     def _wm(self, frame, t):
         ov = self.ov
