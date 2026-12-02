@@ -307,11 +307,17 @@ def story_corpus_full(st: Story, draft: dict) -> dict:
 
 
 def title_label(cfg: Config, st: Story) -> str:
-    """Nhãn cuối tiêu đề: "| Ti Ti Audio Số N"; truyện bài tập: "| Ti Ti Audio · Bài tập" (không số)."""
+    """Nhãn cuối tiêu đề: "| Ti Ti Audio Số N"; truyện bài tập: "| Ti Ti Audio · Bài tập" (không số). Nguồn chia nhiều tập
+    (Story.episode): thêm " · Tập k" — các tập CHUNG câu móc (titi hook), chỉ khác nhãn tập (chủ kênh 02/12/2026)."""
     if st.practice:
         from .project import PRACTICE_LABEL
-        return f"| {cfg.channel.get('label', 'Ti Ti Audio')} · {PRACTICE_LABEL}"
-    return cfg.channel["title"]["label_format"].format(n=st.index)
+        out = f"| {cfg.channel.get('label', 'Ti Ti Audio')} · {PRACTICE_LABEL}"
+    else:
+        out = cfg.channel["title"]["label_format"].format(n=st.index)
+    ep = st.episode
+    if int(ep.get("total") or 1) > 1:
+        out += cfg.channel["title"].get("episode_format", " · Tập {k}").format(k=int(ep["n"]))
+    return out
 
 
 def plan(cfg: Config, st: Story) -> dict:

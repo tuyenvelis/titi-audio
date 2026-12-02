@@ -129,6 +129,11 @@ class Story:
         """Truyện bài tập: không "Số N", không ghi registry / used.json / sổ motif-tên / used_art.json / log iq / proof thật."""
         return bool(self.state.get("practice"))
 
+    @property
+    def episode(self) -> dict:
+        """{"n", "total"} khi truyện là MỘT TẬP của một nguồn chia nhiều tập (`titi remake --scope epN` ghi); không thì {}."""
+        return self.state.get("episode") or {}
+
     def set_practice(self, on: bool = True) -> None:
         self.state["practice"] = bool(on)
         self.save()

@@ -21,6 +21,7 @@ linh vật: `titi/brand/mascot.py` (xuất `assets/brand/mascot/*.png`, không c
 - `titi hook N`: câu móc = dịch tiêu đề video nguồn, Việt hóa theo bảng của truyện (1 lượt) → kiểm (1 lượt: đọc nguội là hiểu + GIỮ Ý TIÊU ĐỀ GỐC — mọi danh từ / quan hệ dịch theo nghĩa của chữ, vd. 白月光 = người mình
   thầm thương, không thay bằng vai trong truyện như sếp, tổng giám đốc) → sửa chữ một lần nếu cần → `upload/hooks.json`.
   Truyện trọng sinh (nguồn có 重生 / motif trọng sinh): câu móc phải có "Trọng Sinh" (code kiểm). `titi seo N` đóng băng tiêu đề `{Câu Móc} | Ti Ti Audio Số N`.
+- Nguồn chia nhiều tập: tập ≥ 2 dùng CHUNG câu móc của tập 1 (cùng `scout.json → bvid`), tiêu đề thêm " · Tập k".
 - Thumbnail chạy sau seo.plan và KHÔNG tự đổi câu móc.
 
 ## 3. Chữ trên thumbnail

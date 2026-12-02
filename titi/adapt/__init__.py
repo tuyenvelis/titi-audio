@@ -52,7 +52,11 @@ def run(cfg, st, *, upto: str = "G2", practice: bool | None = None, scope=None, 
         return v
     from .clean import load_scenes
     sc = load_scenes(ctx)
-    start, end = _scope_range(sc, scope, ctx.read("localization.json").get("episodes") or [])
+    eps = ctx.read("localization.json").get("episodes") or []
+    start, end = _scope_range(sc, scope, eps)
+    if isinstance(scope, str) and scope.lower().startswith("ep") and len(eps) > 1:   # một tập của nguồn chia nhiều tập
+        st.state["episode"] = {"n": int(scope[2:]), "total": len(eps)}
+        st.save()
     v = run_script(ctx, end, partial=end < sc[-1]["to"], start_line=start)
     log(f"adapt xong {v['stage']} · {'ĐẠT' if v['pass'] else 'CHƯA ĐẠT'} · {time.time() - t0:.0f}s")
     return v

@@ -4,6 +4,7 @@ title:
   max_chars: 100
   prefix: ""                       # tiền tố tiêu đề — bỏ "[Truyện Audio Full]" (chủ kênh, 2026-12-02): "{Câu Móc} | Ti Ti Audio Số {n}"
   label_format: "| Ti Ti Audio Số {n}"   # chuẩn đánh số của ngách (docs/AUDIT-DOI-THU.md)
+  episode_format: " · Tập {k}"     # nguồn chia nhiều tập: các tập chung câu móc, thêm nhãn tập sau nhãn số (chủ kênh 02/12/2026)
 label_tag_variants:               # tag chỉ hữu ích cho lỗi gõ: đặt mọi biến thể của nhãn
   - "ti ti audio số {n}"
   - "ti ti audio so {n}"

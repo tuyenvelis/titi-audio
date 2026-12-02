@@ -124,9 +124,40 @@ def check(ctx, text: str, *, source: str, op: str, loc: str, step: str = "hook.c
     return {"ok": all(tests.values()), "tests": tests, "problems": probs, "retell": v.get("retell"), "raw": v}
 
 
+def series_first(cfg: Config, st: Story) -> Story | None:
+    """Tập 1 của cùng nguồn (cùng video Bilibili trong scout.json, Story.episode.n == 1) — các tập chung câu móc."""
+    me = read_json(st.p("scout.json"), default={}) or {}
+    key = me.get("bvid") or me.get("title")
+    if not key:
+        return None
+    for d in sorted(st.dir.parent.iterdir()):
+        if d == st.dir or not (d / "state.json").exists() or not (d / "scout.json").exists():
+            continue
+        sc = read_json(d / "scout.json", default={}) or {}
+        if (sc.get("bvid") or sc.get("title")) != key:
+            continue
+        o = Story(cfg, str(d))
+        if int(o.episode.get("n") or 0) == 1 and bool(o.practice) == bool(st.practice):
+            return o
+    return None
+
+
 def propose(cfg: Config, st: Story) -> dict:
     from .adapt.common import Ctx
     from .seo import full_title, title_label
+    if int(st.episode.get("n") or 1) > 1:          # tập ≥ 2: dùng CHUNG câu móc của tập 1 (không dịch lại), chỉ khác nhãn tập
+        first = series_first(cfg, st)
+        text = chosen(first) if first else None
+        if not text:
+            raise TitiError(f"Tập {st.episode['n']}: chưa có câu móc của tập 1 cùng nguồn — chạy `titi hook` cho tập 1 trước")
+        src = read_json(first.p("upload", "hooks.json"), default={}) or {}
+        label = title_label(cfg, st)
+        out = {**{k: src.get(k) for k in ("source_title", "source_owner", "clean", "translation", "literal", "check", "fix")},
+               "text": text, "chosen": text, "title": full_title(cfg, text, label), "shared_from": first.id, "seconds": 0.0, "calls": []}
+        st.p("upload").mkdir(exist_ok=True)
+        write_json(st.p("upload", "hooks.json"), out)
+        log(f"✔ câu móc (chung với tập 1 {first.id}): {text} · tiêu đề: {out['title']}")
+        return out
     H = _settings(cfg)
     ctx = Ctx(cfg, st, practice=st.practice)
     t0 = time.time()
