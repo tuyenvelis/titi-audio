@@ -1,0 +1,55 @@
+{"step": "G0.entities", "role": "entities", "model": "opus", "s": 39.8, "in": 17738, "out": 3756, "at": "15:12:52"}
+{"step": "G0.clean", "role": "clean", "model": "sonnet", "s": 108.8, "in": 7737, "out": 15034, "at": "15:14:41"}
+{"step": "G0.clean", "role": "clean", "model": "sonnet", "s": 164.2, "in": 7515, "out": 15220, "at": "15:15:36"}
+{"step": "G0.clean", "role": "clean", "model": "sonnet", "s": 167.7, "in": 7564, "out": 18767, "at": "15:15:40"}
+{"step": "G0.clean", "role": "clean", "model": "sonnet", "s": 193.4, "in": 7432, "out": 16969, "at": "15:16:06"}
+{"step": "G0.clean", "role": "clean", "model": "sonnet", "s": 127.3, "in": 7836, "out": 18546, "at": "15:16:48"}
+{"step": "G0.clean", "role": "clean", "model": "sonnet", "s": 141.8, "in": 7324, "out": 17935, "at": "15:17:58"}
+{"step": "G0.localize", "role": "localize", "model": "opus", "s": 121.3, "in": 31036, "out": 11536, "at": "15:20:00"}
+{"step": "G0.localize", "role": "localize", "model": "opus", "s": 134.8, "in": 31207, "out": 11731, "at": "15:24:37"}
+{"step": "write p1", "role": "write", "model": "opus", "s": 102.4, "in": 19118, "out": 10464, "at": "15:26:19"}
+{"step": "write p2", "role": "write", "model": "opus", "s": 95.0, "in": 17971, "out": 10125, "at": "15:27:54"}
+{"step": "write p3", "role": "write", "model": "opus", "s": 129.0, "in": 18272, "out": 11817, "at": "15:30:03"}
+{"step": "write p4", "role": "write", "model": "opus", "s": 103.4, "in": 20117, "out": 10473, "at": "15:31:47"}
+{"step": "write p5", "role": "write", "model": "opus", "s": 121.3, "in": 19803, "out": 12209, "at": "15:33:48"}
+{"step": "write p6", "role": "write", "model": "opus", "s": 44.2, "in": 12561, "out": 3339, "at": "15:34:32"}
+{"step": "check p1", "role": "check", "model": "sonnet", "s": 26.8, "in": 20985, "out": 658, "at": "15:35:00"}
+{"step": "check p2", "role": "check", "model": "sonnet", "s": 34.0, "in": 20483, "out": 1175, "at": "15:35:07"}
+{"step": "check p3", "role": "check", "model": "sonnet", "s": 41.7, "in": 23028, "out": 2211, "at": "15:35:15"}
+{"step": "check p4", "role": "check", "model": "sonnet", "s": 42.7, "in": 21152, "out": 1792, "at": "15:35:16"}
+{"step": "fix p1", "role": "write", "model": "opus", "s": 17.0, "in": 10800, "out": 1322, "at": "15:35:17"}
+{"step": "fix p2", "role": "write", "model": "opus", "s": 12.6, "in": 7601, "out": 774, "at": "15:35:20"}
+{"step": "fix p4", "role": "write", "model": "opus", "s": 17.5, "in": 9990, "out": 964, "at": "15:35:33"}
+{"step": "fix p3", "role": "write", "model": "opus", "s": 20.5, "in": 11671, "out": 1458, "at": "15:35:35"}
+{"step": "check p6", "role": "check", "model": "sonnet", "s": 19.7, "in": 9697, "out": 771, "at": "15:35:40"}
+{"step": "check p5", "role": "check", "model": "sonnet", "s": 31.6, "in": 24056, "out": 530, "at": "15:35:49"}
+{"step": "fix p6", "role": "write", "model": "opus", "s": 10.8, "in": 5572, "out": 371, "at": "15:35:51"}
+{"step": "fix p5", "role": "write", "model": "opus", "s": 6.4, "in": 4614, "out": 136, "at": "15:35:56"}
+{"step": "review r1", "role": "review", "model": "opus", "s": 56.9, "in": 62146, "out": 3301, "at": "15:36:53"}
+{"step": "review.fix", "role": "write", "model": "opus", "s": 23.2, "in": 9233, "out": 1087, "at": "15:37:17"}
+{"step": "open", "role": "open", "model": "opus", "s": 30.2, "in": 62682, "out": 1270, "at": "15:37:49"}
+{"step": "seo", "role": "seo", "model": "sonnet", "s": 15.6, "in": 4787, "out": 1040, "at": "15:38:06"}
+{"step": "fix p3", "role": "write", "model": "opus", "s": 19.2, "in": 10594, "out": 1253, "at": "15:41:09"}
+{"step": "review r1", "role": "review", "model": "opus", "s": 56.6, "in": 62160, "out": 3566, "at": "15:42:06"}
+{"step": "review.fix", "role": "write", "model": "opus", "s": 25.2, "in": 10236, "out": 1132, "at": "15:42:31"}
+{"step": "open", "role": "open", "model": "opus", "s": 23.8, "in": 62686, "out": 1145, "at": "15:42:57"}
+{"step": "seo", "role": "seo", "model": "sonnet", "s": 9.3, "in": 4800, "out": 1078, "at": "15:43:08"}
+{"step": "hook.write", "role": "write", "model": "opus", "s": 35.6, "in": 12072, "out": 1567, "at": "15:44:00"}
+{"step": "hook.write", "role": "write", "model": "opus", "s": 35.1, "in": 12145, "out": 1360, "at": "15:45:36"}
+{"step": "hook.cold", "role": "judge", "model": "haiku", "s": 10.1, "in": 818, "out": 472, "at": "15:45:46"}
+{"step": "hook.rank", "role": "judge", "model": "haiku", "s": 6.8, "in": 1562, "out": 93, "at": "15:45:53"}
+{"step": "seo.check", "role": "check", "model": "sonnet", "s": 14.7, "in": 47436, "out": 717, "at": "15:46:07"}
+{"step": "seo.fix", "role": "seo", "model": "sonnet", "s": 8.0, "in": 2112, "out": 836, "at": "15:46:15"}
+{"step": "seo.recheck", "role": "check", "model": "sonnet", "s": 10.5, "in": 47193, "out": 316, "at": "15:46:26"}
+{"step": "hook.cold", "role": "judge", "model": "haiku", "s": 9.0, "in": 651, "out": 236, "at": "16:10:44"}
+{"step": "hook.rank", "role": "judge", "model": "haiku", "s": 8.5, "in": 1393, "out": 79, "at": "16:10:52"}
+{"step": "seo.check", "role": "check", "model": "sonnet", "s": 12.8, "in": 47427, "out": 715, "at": "16:11:05"}
+{"step": "seo.fix", "role": "seo", "model": "sonnet", "s": 8.2, "in": 2121, "out": 845, "at": "16:11:14"}
+{"step": "seo.recheck", "role": "check", "model": "sonnet", "s": 11.6, "in": 47203, "out": 97, "at": "16:11:25"}
+{"step": "hook.write", "role": "write", "model": "opus", "s": 28.9, "in": 12145, "out": 1119, "at": "16:18:23"}
+{"step": "hook.write", "role": "write", "model": "opus", "s": 32.6, "in": 12330, "out": 1328, "at": "16:23:42"}
+{"step": "hook.cold", "role": "judge", "model": "haiku", "s": 11.2, "in": 932, "out": 816, "at": "16:23:55"}
+{"step": "hook.rank", "role": "judge", "model": "haiku", "s": 7.9, "in": 1389, "out": 79, "at": "16:24:03"}
+{"step": "seo.check", "role": "check", "model": "sonnet", "s": 15.1, "in": 47423, "out": 850, "at": "16:24:18"}
+{"step": "seo.fix", "role": "seo", "model": "sonnet", "s": 8.3, "in": 2202, "out": 762, "at": "16:24:26"}
+{"step": "seo.recheck", "role": "check", "model": "sonnet", "s": 13.0, "in": 47186, "out": 97, "at": "16:24:39"}

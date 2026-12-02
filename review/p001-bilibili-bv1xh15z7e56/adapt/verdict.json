@@ -1,0 +1,619 @@
+{
+  "stage": "G2",
+  "pass": true,
+  "script_sha": "ae0ed163e431e1c0896fc68ab82d0c4d07ac1968",
+  "artifact": "script.txt",
+  "practice": true,
+  "at": "2026-12-02T15:42:58",
+  "failures": [
+    {
+      "check": "tỉ_lệ",
+      "severity": "S3",
+      "msg": "tỉ lệ âm tiết/Hán 0.87 ngoài 0.9–1.8",
+      "line": 0,
+      "where": "adapt/script_marked.txt"
+    },
+    {
+      "check": "lint:năng_lượng",
+      "severity": "S4",
+      "msg": "[NL:VỪA] kéo dài 8:28",
+      "line": 137,
+      "quote": "",
+      "where": "script.txt"
+    },
+    {
+      "check": "lint:tỉ_lệ_thoại",
+      "severity": "S4",
+      "msg": "Thoại chiếm 31% (mục tiêu 40%–60%)",
+      "line": 0,
+      "quote": "",
+      "where": "script.txt"
+    },
+    {
+      "check": "lint:dẫn_dài",
+      "severity": "S4",
+      "msg": "Lời dẫn liền 139s không có thoại",
+      "line": 0,
+      "quote": "",
+      "where": "script.txt"
+    },
+    {
+      "check": "lint:dẫn_dài",
+      "severity": "S4",
+      "msg": "Lời dẫn liền 110s không có thoại",
+      "line": 0,
+      "quote": "",
+      "where": "script.txt"
+    },
+    {
+      "check": "lint:dẫn_dài",
+      "severity": "S4",
+      "msg": "Lời dẫn liền 96s không có thoại",
+      "line": 0,
+      "quote": "",
+      "where": "script.txt"
+    },
+    {
+      "check": "lint:dẫn_dài",
+      "severity": "S4",
+      "msg": "Lời dẫn liền 111s không có thoại",
+      "line": 0,
+      "quote": "",
+      "where": "script.txt"
+    },
+    {
+      "check": "lint:dẫn_dài",
+      "severity": "S4",
+      "msg": "Lời dẫn liền 227s không có thoại",
+      "line": 0,
+      "quote": "",
+      "where": "script.txt"
+    },
+    {
+      "check": "lint:câu_dài",
+      "severity": "S4",
+      "msg": "36 âm tiết (> 35): Tôi nghĩ thầm, máu chẳng còn bao nhiêu mà giọng to thế, thối…",
+      "line": 52,
+      "quote": "",
+      "where": "script.txt"
+    },
+    {
+      "check": "lint:câu_dài",
+      "severity": "S4",
+      "msg": "28 âm tiết (> 25): Cô thiển cận lắm! Làm người của tôi, đừng nói chút tiền ấy, …",
+      "line": 54,
+      "quote": "",
+      "where": "script.txt"
+    },
+    {
+      "check": "lint:câu_dài",
+      "severity": "S4",
+      "msg": "36 âm tiết (> 25): Không không không, trong tay chị không có ai được uống thuốc…",
+      "line": 88,
+      "quote": "",
+      "where": "script.txt"
+    },
+    {
+      "check": "lint:câu_dài",
+      "severity": "S4",
+      "msg": "27 âm tiết (> 25): Anh em bảo em là con gái. Người ngoài mà biết, họ không khen…",
+      "line": 112,
+      "quote": "",
+      "where": "script.txt"
+    },
+    {
+      "check": "lint:câu_dài",
+      "severity": "S4",
+      "msg": "54 âm tiết (> 25): Bây giờ ai cũng đề cao chữ hiếu. Ngày trước có người vì bà n…",
+      "line": 115,
+      "quote": "",
+      "where": "script.txt"
+    },
+    {
+      "check": "lint:câu_dài",
+      "severity": "S4",
+      "msg": "82 âm tiết (> 25): Con gái đi đường xa tìm thầy chữa bệnh cho bố, ai cũng khen …",
+      "line": 116,
+      "quote": "",
+      "where": "script.txt"
+    },
+    {
+      "check": "lint:câu_dài",
+      "severity": "S4",
+      "msg": "40 âm tiết (> 25): Vừa nãy anh em bỏ em trước, rồi còn định kéo em chết thay. Đ…",
+      "line": 124,
+      "quote": "",
+      "where": "script.txt"
+    },
+    {
+      "check": "lint:câu_dài",
+      "severity": "S4",
+      "msg": "39 âm tiết (> 35): Tôi nghĩ thầm, Huyền có làm thế cũng chẳng sao. Vì tôi không…",
+      "line": 125,
+      "quote": "",
+      "where": "script.txt"
+    },
+    {
+      "check": "lint:sáo_ngữ",
+      "severity": "S4",
+      "msg": "'không chỉ'",
+      "line": 125,
+      "quote": "",
+      "where": "script.txt"
+    },
+    {
+      "check": "lint:câu_dài",
+      "severity": "S4",
+      "msg": "29 âm tiết (> 25): Chỉ cần nói rõ em là ai, họ sẽ gọi điện về nhà. Rồi mình cứ …",
+      "line": 140,
+      "quote": "",
+      "where": "script.txt"
+    },
+    {
+      "check": "lint:câu_dài",
+      "severity": "S4",
+      "msg": "27 âm tiết (> 25): Đổi gương mặt một người không khó, đổi giọng nói cũng không …",
+      "line": 149,
+      "quote": "",
+      "where": "script.txt"
+    },
+    {
+      "check": "lint:câu_dài",
+      "severity": "S4",
+      "msg": "29 âm tiết (> 25): Nó nói thật à? Anh con chết thật rồi sao? Sao anh con lại ch…",
+      "line": 202,
+      "quote": "",
+      "where": "script.txt"
+    },
+    {
+      "check": "lint:câu_dài",
+      "severity": "S4",
+      "msg": "28 âm tiết (> 25): Sao anh con lại chết được? Chẳng phải có bao nhiêu người bảo…",
+      "line": 207,
+      "quote": "",
+      "where": "script.txt"
+    },
+    {
+      "check": "lint:câu_dài",
+      "severity": "S4",
+      "msg": "26 âm tiết (> 25): Bao nhiêu bác sĩ mà không ai chữa nổi! Anh bình thường điềm …",
+      "line": 217,
+      "quote": "",
+      "where": "script.txt"
+    },
+    {
+      "check": "lint:câu_dài",
+      "severity": "S4",
+      "msg": "31 âm tiết (> 25): Lại vừa lên đường đã gặp cướp. Có kẻ nhắm vào nhà mình, muốn…",
+      "line": 218,
+      "quote": "",
+      "where": "script.txt"
+    },
+    {
+      "check": "lint:câu_dài",
+      "severity": "S4",
+      "msg": "28 âm tiết (> 25): Không, không được đi. Gửi đơn lên đó là nói cho cả thiên hạ …",
+      "line": 224,
+      "quote": "",
+      "where": "script.txt"
+    },
+    {
+      "check": "lint:câu_dài",
+      "severity": "S4",
+      "msg": "33 âm tiết (> 25): Loại độc này ở đây không phổ biến. Tôi cũng là lúc theo cô g…",
+      "line": 243,
+      "quote": "",
+      "where": "script.txt"
+    },
+    {
+      "check": "lint:câu_dài",
+      "severity": "S4",
+      "msg": "36 âm tiết (> 25): Trừ khi có người vẫn lén cho ông ấy uống thuốc giải. Trừ khi…",
+      "line": 246,
+      "quote": "",
+      "where": "script.txt"
+    },
+    {
+      "check": "lint:câu_dài",
+      "severity": "S4",
+      "msg": "41 âm tiết (> 35): Một trăm hai mươi lạng thù lao, năm trăm hai mươi lạng tiền …",
+      "line": 249,
+      "quote": "",
+      "where": "script.txt"
+    },
+    {
+      "check": "lint:câu_dài",
+      "severity": "S4",
+      "msg": "29 âm tiết (> 25): Chuyện anh ấy thật ra bị đầu độc, tôi mong không có người th…",
+      "line": 262,
+      "quote": "",
+      "where": "script.txt"
+    },
+    {
+      "check": "lint:câu_dài",
+      "severity": "S4",
+      "msg": "27 âm tiết (> 25): Nếu người anh ấy không có gì đáng ngại, thì cứ để anh ấy nằm…",
+      "line": 266,
+      "quote": "",
+      "where": "script.txt"
+    },
+    {
+      "check": "lint:câu_dài",
+      "severity": "S4",
+      "msg": "33 âm tiết (> 25): Khoản trước em còn phải lấy cả tiền và trang sức bố mẹ để dà…",
+      "line": 279,
+      "quote": "",
+      "where": "script.txt"
+    },
+    {
+      "check": "lint:câu_dài",
+      "severity": "S4",
+      "msg": "26 âm tiết (> 25): Hai người chẳng ai chịu để người khác đè đầu. Họ ép cả hội đ…",
+      "line": 295,
+      "quote": "",
+      "where": "script.txt"
+    },
+    {
+      "check": "lint:câu_dài",
+      "severity": "S4",
+      "msg": "26 âm tiết (> 25): Cuối cùng, hai người phụ nữ ấy, một người làm chủ tịch, một …",
+      "line": 299,
+      "quote": "",
+      "where": "script.txt"
+    },
+    {
+      "check": "lint:sáo_ngữ",
+      "severity": "S4",
+      "msg": "'không chỉ'",
+      "line": 342,
+      "quote": "",
+      "where": "script.txt"
+    },
+    {
+      "check": "lint:sáo_ngữ",
+      "severity": "S4",
+      "msg": "'vô cùng'",
+      "line": 412,
+      "quote": "",
+      "where": "script.txt"
+    },
+    {
+      "check": "lint:câu_dài",
+      "severity": "S4",
+      "msg": "27 âm tiết (> 25): Cháu là người tài giỏi hơn đời. Trong nhà có kẻ xấu làm hại,…",
+      "line": 488,
+      "quote": "",
+      "where": "script.txt"
+    },
+    {
+      "check": "lint:sáo_ngữ",
+      "severity": "S4",
+      "msg": "'không chỉ'",
+      "line": 601,
+      "quote": "",
+      "where": "script.txt"
+    },
+    {
+      "check": "lint:short",
+      "severity": "S4",
+      "msg": "SHORT 2 dài ~77s (mục tiêu [[10, 18], [40, 62]])",
+      "line": 0,
+      "quote": "",
+      "where": "script.txt"
+    },
+    {
+      "check": "lint:short",
+      "severity": "S4",
+      "msg": "Chỉ có 2 đoạn Shorts (cần ≥ 3)",
+      "line": 0,
+      "quote": "",
+      "where": "script.txt"
+    },
+    {
+      "check": "kiểm:thiếu_ý",
+      "severity": "S2",
+      "msg": "thiếu_ý: Nguồn nêu số tiền thưởng mỗi ngày ở lại (52), bản Việt chỉ nói 'một khoản'.",
+      "fix": "Nêu rõ số tiền mỗi ngày như nguồn, ví dụ 'tôi trả thêm cho cháu năm mươi hai nghìn mỗi ngày'.",
+      "line": 258,
+      "quote": "",
+      "src_lines": [
+        218
+      ],
+      "where": "lượt 3 (câu nguồn 211–337)",
+      "id_in": "adapt/script_marked.txt"
+    },
+    {
+      "check": "kiểm:thiếu_ý",
+      "severity": "S2",
+      "msg": "thiếu_ý: Bỏ con số 520 mà Thanh_Hương đưa ra.",
+      "fix": "Nói rõ mức giá chị đề nghị, theo đúng con số nguồn.",
+      "line": 268,
+      "quote": "lấy thêm một khoản nữa",
+      "src_lines": [
+        225
+      ],
+      "where": "lượt 3 (câu nguồn 211–337)",
+      "id_in": "adapt/script_marked.txt"
+    },
+    {
+      "check": "kiểm:thiếu_ý",
+      "severity": "S2",
+      "msg": "thiếu_ý: Mất hai con số 620 (đã trả) và thêm 520 (không có đủ).",
+      "fix": "Nêu đủ hai số: khoản trước 620 phải lấy cả của hồi môn mới gom đủ, thêm 520 nữa thì em không còn.",
+      "line": 270,
+      "quote": "Khoản trước em còn phải lấy cả tiền và trang sức bố mẹ để dành cho lúc em lấy chồng ra mới gom đủ. Thêm một khoản nữa, em thật sự không có.",
+      "src_lines": [
+        227
+      ],
+      "where": "lượt 3 (câu nguồn 211–337)",
+      "id_in": "adapt/script_marked.txt"
+    },
+    {
+      "check": "kiểm:sai_ý",
+      "severity": "S2",
+      "msg": "sai_ý: Nguồn Huyền nói con số 1200 rồi xin hai gói ghi nợ; bản Việt đổi thành 'giá gấp đôi', sai và mất số tiền.",
+      "fix": "Cho Huyền nói con số 1200, rồi 'em lấy hai gói, chị ghi nợ trước'.",
+      "line": 301,
+      "quote": "Giá gấp đôi cũng được.",
+      "src_lines": [
+        257
+      ],
+      "where": "lượt 3 (câu nguồn 211–337)",
+      "id_in": "adapt/script_marked.txt"
+    },
+    {
+      "check": "kiểm:thiếu_ý",
+      "severity": "S3",
+      "msg": "thiếu_ý: Không nói tên cũ là 'Dẫn' (Dẫn Tử); lại thêm ví dụ tên Đủ, Thôi, Chót nguồn không có, khiến câu cô giáo hỏi 'cháu tên ...' ở sau mất chỗ bám.",
+      "fix": "Nói rõ 'tôi có tên là Dẫn', bỏ các ví dụ thêm.",
+      "line": 323,
+      "quote": "Tôi được đặt một cái tên ở nhà, mang nghĩa dắt em trai về, kiểu như tên Đủ, tên Thôi, tên Chót.",
+      "src_lines": [
+        275
+      ],
+      "where": "lượt 3 (câu nguồn 211–337)",
+      "id_in": "adapt/script_marked.txt"
+    }
+  ],
+  "needs_review": [
+    {
+      "kind": "cần_xác_nhận",
+      "msg": "tổ chức/phòng ban 林家 chưa có cách nói Việt trong terms",
+      "src_lines": []
+    },
+    {
+      "kind": "cần_xác_nhận",
+      "msg": "nguồn có thuật ngữ 证据 (ghi_am_lam_chung_cu) mà bảng Việt hóa không xử lý",
+      "src_lines": [
+        99
+      ]
+    },
+    {
+      "kind": "cần_xác_nhận",
+      "msg": "魏白轩: kiểu viết '谓白轩' gắn thêm khi làm sạch — cần xác nhận",
+      "src_lines": []
+    },
+    {
+      "kind": "cần_xác_nhận",
+      "msg": "林夫人: kiểu viết '去夫人' gắn thêm khi làm sạch — cần xác nhận",
+      "src_lines": []
+    },
+    {
+      "kind": "cần_xác_nhận",
+      "msg": "câu 7: Người nói là thiếu niên sống sót, không có id thực thể; thoại chưa rõ người nói — 我们祈求上天的时候，你们在做什么？",
+      "src_lines": [
+        7
+      ]
+    },
+    {
+      "kind": "cần_xác_nhận",
+      "msg": "câu 8: Người nói là thiếu niên sống sót, không có id thực thể; thoại chưa rõ người nói — 我们受罪的时候，你们又在哪里？",
+      "src_lines": [
+        8
+      ]
+    },
+    {
+      "kind": "cần_xác_nhận",
+      "msg": "câu 9: Người nói là thiếu niên sống sót, không có id thực thể; thoại chưa rõ người nói — 你们为什么现在才来？",
+      "src_lines": [
+        9
+      ]
+    },
+    {
+      "kind": "cần_xác_nhận",
+      "msg": "câu 10: Người nói là thiếu niên sống sót, không có id thực thể; thoại chưa rõ người nói — 要是早一点来，我爹娘和全村人就不会死！",
+      "src_lines": [
+        10
+      ]
+    },
+    {
+      "kind": "cần_xác_nhận",
+      "msg": "câu 11: Người nói là thiếu niên sống sót, không có id thực thể; thoại chưa rõ người nói — 现在只有我一个活着，还有什么用？",
+      "src_lines": [
+        11
+      ]
+    },
+    {
+      "kind": "cần_xác_nhận",
+      "msg": "câu 12: Người nói là thiếu niên sống sót, không có id thực thể; thoại chưa rõ người nói — 这么多条人命都是因为你们才死的！",
+      "src_lines": [
+        12
+      ]
+    },
+    {
+      "kind": "cần_xác_nhận",
+      "msg": "câu 13: Người nói là thiếu niên sống sót, không có id thực thể; thoại chưa rõ người nói — 身为医者，你们不会愧疚吗？",
+      "src_lines": [
+        13
+      ]
+    },
+    {
+      "kind": "cần_xác_nhận",
+      "msg": "câu 38: Dòng 79-80 ('不同', '你都对不起我自己') có vẻ nhận diện sai; cần xác nhận — 你赖账就算了，还想弄我为妾？不同，你都对不起我自己，呸，狗东西！",
+      "src_lines": [
+        38
+      ]
+    },
+    {
+      "kind": "cần_xác_nhận",
+      "msg": "câu 42: '没有血气' và '真是臭不救他' có thể nhận diện sai; ranh giới câu cần xác nhận — 没有血气却好大的口气，真是臭。不救他，他死了还好；没死，定会寻我麻烦，倒不如直接杀了省事。",
+      "src_lines": [
+        42
+      ]
+    },
+    {
+      "kind": "cần_xác_nhận",
+      "msg": "câu 46: Chữ '得' đầu câu có thể là 就/才; cần xác nhận — 得短短两句话，又得给他生孩子了。",
+      "src_lines": [
+        46
+      ]
+    },
+    {
+      "kind": "cần_xác_nhận",
+      "msg": "câu 58: '清澈' có thể là chữ khác (vd. 涣散); cần xác nhận — 魏白泽的眼神终于清澈，没了声息。",
+      "src_lines": [
+        58
+      ]
+    },
+    {
+      "kind": "cần_xác_nhận",
+      "msg": "câu 117: '你为白轩的身份吗' có thể nhận diện sai (你以白轩的身份?); cần xác nhận — 你为白轩的身份吗？",
+      "src_lines": [
+        117
+      ]
+    },
+    {
+      "kind": "cần_xác_nhận",
+      "msg": "câu 169: Chữ 不 cuối câu khó hiểu (có thể là '是，他死了。'); cần xác nhận — 是他死了不。",
+      "src_lines": [
+        169
+      ]
+    },
+    {
+      "kind": "cần_xác_nhận",
+      "msg": "câu 200: Chữ 赌 có thể là 病/毒 nhận diện sai; người nói có thể là E4 hoặc E5, cần xác nhận — 赌怎么会是毒呢？",
+      "src_lines": [
+        200
+      ]
+    },
+    {
+      "kind": "cần_xác_nhận",
+      "msg": "câu 222: Dòng 588–589 bị cụt/sai chữ (có thể 布下天罗地网); cần xác nhận ranh giới câu — 我知道他急着去给魏白泽收尸，也急着去……不知天罗地网。",
+      "src_lines": [
+        222
+      ]
+    },
+    {
+      "kind": "cần_xác_nhận",
+      "msg": "… và 20 câu nữa độ tin cậy thấp / chưa rõ người nói (adapt/source_clean.jsonl, trường low/flags)",
+      "src_lines": [
+        230,
+        252,
+        257,
+        259,
+        296,
+        298,
+        329,
+        332,
+        353,
+        409,
+        410,
+        521,
+        526,
+        544,
+        588,
+        616,
+        630,
+        631,
+        632,
+        633
+      ]
+    }
+  ],
+  "inputs": {
+    "localization_sha": "eb19e09836521c38273f49d97fdc2bfb0c8f9fa5",
+    "start_line": 1,
+    "end_line": 636,
+    "partial": false
+  },
+  "counts": {
+    "llm_calls": 35,
+    "llm_seconds": 2326.4,
+    "by_step": {
+      "G0.entities": {
+        "calls": 1,
+        "seconds": 39.8
+      },
+      "G0.clean": {
+        "calls": 6,
+        "seconds": 903.2
+      },
+      "G0.localize": {
+        "calls": 2,
+        "seconds": 256.1
+      },
+      "write": {
+        "calls": 6,
+        "seconds": 595.3
+      },
+      "check": {
+        "calls": 6,
+        "seconds": 196.5
+      },
+      "fix": {
+        "calls": 7,
+        "seconds": 104.0
+      },
+      "review": {
+        "calls": 2,
+        "seconds": 113.5
+      },
+      "review.fix": {
+        "calls": 2,
+        "seconds": 48.4
+      },
+      "open": {
+        "calls": 2,
+        "seconds": 54.0
+      },
+      "seo": {
+        "calls": 1,
+        "seconds": 15.6
+      }
+    },
+    "passes": 6,
+    "open": {
+      "ad_breaks": 5,
+      "cliffs": [
+        129,
+        244,
+        389,
+        525,
+        697
+      ],
+      "open": 0,
+      "sharpened": [
+        4,
+        6,
+        8
+      ],
+      "has_hook": true,
+      "shorts": [
+        [
+          8,
+          25
+        ],
+        [
+          181,
+          198
+        ]
+      ],
+      "warnings": []
+    },
+    "severity": {
+      "S3": 2,
+      "S4": 37,
+      "S2": 4
+    }
+  }
+}

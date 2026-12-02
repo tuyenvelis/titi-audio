@@ -1,0 +1,31 @@
+[
+  {
+    "at": "2026-12-02 16:09:33",
+    "title": "titi run",
+    "events": [
+      {
+        "at": "15:45:53",
+        "kind": "bỏ kiểm",
+        "msg": "tiêu đề: hướng cam_xuc không có ứng viên đạt — thay bằng ứng viên đạt tiếp theo c2 (hướng su_viec)"
+      }
+    ],
+    "pending": []
+  },
+  {
+    "at": "2026-12-02 16:30:11",
+    "title": "titi run",
+    "events": [
+      {
+        "at": "16:24:03",
+        "kind": "bỏ kiểm",
+        "msg": "tiêu đề: hướng su_viec không có ứng viên đạt và không còn ứng viên thay"
+      },
+      {
+        "at": "16:24:03",
+        "kind": "bỏ kiểm",
+        "msg": "tiêu đề: hướng cam_xuc không có ứng viên đạt và không còn ứng viên thay"
+      }
+    ],
+    "pending": []
+  }
+]

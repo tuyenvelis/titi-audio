@@ -1,0 +1,388 @@
+{
+  "source_title": "【完结文】古言/大女主：授人以鱼不如授人以渔！~",
+  "source_owner": "你我本有缘V",
+  "clean": "古言/大女主：授人以鱼不如授人以渔！",
+  "ideas": [
+    {
+      "text": "Cho cá không bằng dạy cách câu cá: giúp người cho đúng cách, không làm từ thiện mù quáng",
+      "rank": "lõi",
+      "slot": "chuyen_gi",
+      "cues": [
+        [
+          "cho cá",
+          "tặng cá",
+          "cho con cá"
+        ],
+        [
+          "cho cần câu",
+          "dạy câu cá",
+          "dạy cách câu",
+          "cách câu cá",
+          "trao cần câu"
+        ]
+      ]
+    },
+    {
+      "text": "Nữ chính mạnh mẽ, tự quyết, không ai thao túng được",
+      "rank": "phụ",
+      "slot": "khac",
+      "cues": [
+        [
+          "nữ cường",
+          "nữ chính mạnh mẽ",
+          "nữ chủ"
+        ]
+      ]
+    }
+  ],
+  "opposite": {
+    "text": "cậu ấm hào môn đòi được cứu không công",
+    "cues": [
+      "cậu ấm",
+      "thiếu gia",
+      "cậu ấm hào môn",
+      "thiếu gia hào môn",
+      "con trai chủ tịch"
+    ]
+  },
+  "genre_in_source": true,
+  "genre_word": "nữ cường",
+  "keyword_position": "đầu",
+  "genre": "hao_mon",
+  "kb": {
+    "built": "2026-12-02T07:52:40+00:00",
+    "hook_len": [
+      48,
+      71
+    ],
+    "keywords": [
+      "tổng tài",
+      "hào môn",
+      "chủ tịch",
+      "tỷ phú",
+      "giả nghèo",
+      "gia tộc",
+      "thiếu gia",
+      "nghìn tỷ",
+      "ông trùm",
+      "thái tử gia",
+      "ngàn tỷ",
+      "thế gia",
+      "thẻ đen"
+    ]
+  },
+  "facts": {
+    "ai": "tôi và cậu ấm hào môn đòi được cứu không công",
+    "chuyen_gi": "Cho cá không bằng dạy cách câu cá: giúp người cho đúng cách, không làm từ thiện mù quáng",
+    "cu_lat": ""
+  },
+  "candidates": [
+    {
+      "id": "c1",
+      "text": "Nữ Cường: Cho Cá Không Bằng Dạy Câu Cá, Thần Y Chẳng Nể Thiếu Gia",
+      "pattern": "dịch_sát",
+      "direction": "su_viec",
+      "direction_code": "su_viec",
+      "len": 65,
+      "title_len": 84,
+      "patterns_code": [
+        "kể_thẳng",
+        "thể_loại_mở_đầu"
+      ],
+      "filter": [],
+      "passed": true,
+      "cold": {
+        "answer": {
+          "ai": "nữ thần y và thiếu gia (đối đầu)",
+          "chuyen_gi": "thần y dạy thiếu gia câu cá thay vì cho cá",
+          "cu_lat": "không nể thiếu gia; dạy cách tự lập"
+        },
+        "hits": {
+          "ai": true,
+          "chuyen_gi": false
+        },
+        "score": 1,
+        "of": 2,
+        "ok": false
+      },
+      "rank_overall": null
+    },
+    {
+      "id": "c2",
+      "text": "Nữ Cường Thần Y Giữa Hào Môn: Cho Cá Không Bằng Cho Cần Câu",
+      "pattern": "thể_loại_mở_đầu",
+      "direction": "su_viec",
+      "direction_code": "su_viec",
+      "len": 59,
+      "title_len": 78,
+      "patterns_code": [
+        "kể_thẳng",
+        "thể_loại_mở_đầu"
+      ],
+      "filter": [],
+      "passed": true,
+      "cold": {
+        "answer": {
+          "ai": "nữ thần y và người trong hào môn",
+          "chuyen_gi": "nữ thần y ở giữa hào môn",
+          "cu_lat": "cho cần câu thay vì cho cá"
+        },
+        "hits": {
+          "ai": false,
+          "chuyen_gi": true
+        },
+        "score": 1,
+        "of": 2,
+        "ok": false
+      },
+      "rank_overall": null
+    },
+    {
+      "id": "c3",
+      "text": "Nữ Cường Thần Y Đặt Luật Với Hào Môn: Cho Cá Không Bằng Cho Cần Câu",
+      "pattern": "kể_thẳng",
+      "direction": "su_viec",
+      "direction_code": "su_viec",
+      "len": 67,
+      "title_len": 86,
+      "patterns_code": [
+        "kể_thẳng",
+        "thể_loại_mở_đầu"
+      ],
+      "filter": [],
+      "passed": true,
+      "cold": {
+        "answer": {
+          "ai": "nữ thần y và hào môn",
+          "chuyen_gi": "thần y đặt luật với hào môn",
+          "cu_lat": "đặt luật; cho cần câu thay vì cho cá"
+        },
+        "hits": {
+          "ai": false,
+          "chuyen_gi": true
+        },
+        "score": 1,
+        "of": 2,
+        "ok": false
+      },
+      "rank_overall": null
+    },
+    {
+      "id": "c4",
+      "text": "Nữ Cường Lòng Cứng Như Đá: Cho Cá Không Bằng Dạy Câu Cá Ở Chốn Hào Môn",
+      "pattern": "thể_loại_mở_đầu",
+      "direction": "cam_xuc",
+      "direction_code": "su_viec",
+      "len": 70,
+      "title_len": 89,
+      "patterns_code": [
+        "kể_thẳng",
+        "thể_loại_mở_đầu"
+      ],
+      "filter": [],
+      "passed": true,
+      "cold": {
+        "answer": {
+          "ai": "nữ cường và hào môn",
+          "chuyen_gi": "nữ chính lòng cứng như đá, dạy câu cá ở hào môn",
+          "cu_lat": "không mềm lòng; dạy câu cá thay vì cho cá"
+        },
+        "hits": {
+          "ai": false,
+          "chuyen_gi": true
+        },
+        "score": 1,
+        "of": 2,
+        "ok": false
+      },
+      "rank_overall": null
+    },
+    {
+      "id": "c5",
+      "text": "Nữ Cường: Thiếu Gia Đòi Cứu Không Công? Cho Cá Sao Bằng Dạy Câu Cá",
+      "pattern": "xung_đột_phản_đòn",
+      "direction": "cau_hoi_dao_nguoc",
+      "direction_code": "cau_hoi_dao_nguoc",
+      "len": 66,
+      "title_len": 85,
+      "patterns_code": [
+        "câu_hỏi",
+        "thể_loại_mở_đầu"
+      ],
+      "filter": [],
+      "passed": true,
+      "cold": {
+        "answer": {
+          "ai": "nữ cường và thiếu gia",
+          "chuyen_gi": "thiếu gia đòi được cứu không công, nữ chính từ chối",
+          "cu_lat": "phản vấn \"cho cá sao bằng dạy câu cá\"; không cứu không công"
+        },
+        "hits": {
+          "ai": true,
+          "chuyen_gi": true
+        },
+        "score": 2,
+        "of": 2,
+        "ok": true
+      },
+      "rank_overall": 9
+    }
+  ],
+  "rank_order": [
+    "w7",
+    "w9",
+    "w10",
+    "w2",
+    "w3",
+    "w6",
+    "w8",
+    "w4",
+    "c5",
+    "w5",
+    "w1"
+  ],
+  "winners_in_rank": [
+    {
+      "id": "w1",
+      "text": "Nữ tổng tài giàu nhất giả nghèo đến dự tiệc em dâu, nào ngờ bị gia đình khinh thường, sỉ nhục như...",
+      "rank": 11
+    },
+    {
+      "id": "w2",
+      "text": "Chủ Tịch Giàu Nhất Giả Nghèo Về Thăm Chị Gái, Thấy Chị Bị Ck Bạo Hành Liền Khiến Cả Nhà Hắn Trả Giá",
+      "rank": 4
+    },
+    {
+      "id": "w3",
+      "text": "Vợ Con Bị Gia Tộc Ruồng Bỏ Sống Khu Ổ Chuột, Nào Ngờ Chồng Là Ông Trùm Quyền Lực Nhất Hải Ngoại!",
+      "rank": 5
+    },
+    {
+      "id": "w4",
+      "text": "XUYÊN THÀNH NỮ PHỤ, BÀ HOÀNG TẤU HÀI KHIẾN TRÀ XANH VÀ NHÀ HÀO MÔN MÊ NHƯ ĐIẾU ĐỔ",
+      "rank": 8
+    },
+    {
+      "id": "w5",
+      "text": "CÁ MẶN MỎ HỖN VỀ LÀM THIÊN KIM THẬT NHÀ HÀO MÔN NHƯNG QUÁ LƯỜI ĐỂ TRANH SỦNG",
+      "rank": 10
+    },
+    {
+      "id": "w6",
+      "text": "Chủ Tịch Gửi 50 Vạn Tệ Mỗi Tháng, Về Thấy Mẹ Và Con Gái Ăn Cơm Chan Nước Mắt Liền Quyết Ly Hôn",
+      "rank": 6
+    },
+    {
+      "id": "w7",
+      "text": "Giả Nghèo Làm Võ Quán Nhỏ Thăm Con Gái Bị Nhà Chồng Hành Hạ, Bố Lộ Thân Phận Chủ Tịch Cả Nhà Tái Mặt",
+      "rank": 1
+    },
+    {
+      "id": "w8",
+      "text": "CÁ MẶN MỎ HỖN XUYÊN VÀO THIÊN KIM THẬT, VẢ MẶT TRÀ XANH CHỈNH ĐỐN CẢ HÀO MÔN",
+      "rank": 7
+    },
+    {
+      "id": "w9",
+      "text": "Bố tỷ phú giả nghèo thấy con gái bị nhà chồng hành hạ 5 năm, ông ra tay khiến cả gia tộc quỳ xin!",
+      "rank": 2
+    },
+    {
+      "id": "w10",
+      "text": "Tổng Tài tàn nhẫn tống vợ vào tù, ngày ra tù cô bế con quyết ly hôn, anh hối hận nhưng đã muộn!",
+      "rank": 3
+    }
+  ],
+  "ranked": [
+    {
+      "id": "c5",
+      "text": "Nữ Cường: Thiếu Gia Đòi Cứu Không Công? Cho Cá Sao Bằng Dạy Câu Cá"
+    }
+  ],
+  "text": "Nữ Cường: Thiếu Gia Đòi Cứu Không Công? Cho Cá Sao Bằng Dạy Câu Cá",
+  "chosen": "Nữ Cường: Thiếu Gia Đòi Cứu Không Công? Cho Cá Sao Bằng Dạy Câu Cá",
+  "chosen_id": "c5",
+  "pattern": [
+    "câu_hỏi",
+    "thể_loại_mở_đầu"
+  ],
+  "ab": null,
+  "title": "Nữ Cường: Thiếu Gia Đòi Cứu Không Công? Cho Cá Sao Bằng Dạy Câu Cá | Ti Ti Audio Số 0",
+  "thumb_alts": [],
+  "warnings": [
+    "hướng su_viec không có ứng viên đạt và không còn ứng viên thay",
+    "hướng cam_xuc không có ứng viên đạt và không còn ứng viên thay"
+  ],
+  "packages": [
+    {
+      "n": 1,
+      "id": "c5",
+      "text": "Nữ Cường: Thiếu Gia Đòi Cứu Không Công? Cho Cá Sao Bằng Dạy Câu Cá",
+      "patterns": [
+        "câu_hỏi",
+        "thể_loại_mở_đầu"
+      ],
+      "rank": 9,
+      "direction": "cau_hoi_dao_nguoc",
+      "candidate_direction": "cau_hoi_dao_nguoc",
+      "substitute": false
+    }
+  ],
+  "seconds": 53.0,
+  "calls": [
+    {
+      "step": "hook.cold",
+      "role": "judge",
+      "model": "haiku",
+      "s": 9.0,
+      "in": 651,
+      "out": 236,
+      "at": "16:10:44"
+    },
+    {
+      "step": "hook.rank",
+      "role": "judge",
+      "model": "haiku",
+      "s": 8.5,
+      "in": 1393,
+      "out": 79,
+      "at": "16:10:52"
+    },
+    {
+      "step": "hook.write",
+      "role": "write",
+      "model": "opus",
+      "s": 28.9,
+      "in": 12145,
+      "out": 1119,
+      "at": "16:18:23"
+    },
+    {
+      "step": "hook.write",
+      "role": "write",
+      "model": "opus",
+      "s": 32.6,
+      "in": 12330,
+      "out": 1328,
+      "at": "16:23:42"
+    },
+    {
+      "step": "hook.cold",
+      "role": "judge",
+      "model": "haiku",
+      "s": 11.2,
+      "in": 932,
+      "out": 816,
+      "at": "16:23:55"
+    },
+    {
+      "step": "hook.rank",
+      "role": "judge",
+      "model": "haiku",
+      "s": 7.9,
+      "in": 1389,
+      "out": 79,
+      "at": "16:24:03"
+    }
+  ]
+}

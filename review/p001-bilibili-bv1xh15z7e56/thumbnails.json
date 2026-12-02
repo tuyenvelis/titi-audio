@@ -1,0 +1,126 @@
+[
+  {
+    "pack": 1,
+    "file": "ab/goi_1/thumbnail.png",
+    "title": "Nữ Cường: Thiếu Gia Đòi Cứu Không Công? Cho Cá Sao Bằng Dạy Câu Cá | Ti Ti Audio Số 0",
+    "hook": "NỮ CƯỜNG: THIẾU GIA ĐÒI CỨU KHÔNG CÔNG? CHO CÁ SAO BẰNG DẠY CÂU CÁ",
+    "kind": "linh vật",
+    "model": "mascot:dac_thang",
+    "image": {},
+    "mascot_reason": "Câu móc mang giọng mỉa mai, đắc ý của nữ chính khi từ chối cứu không công và dạy cho thiếu gia một bài học.",
+    "layout": {
+      "text_box": [
+        44,
+        157,
+        633,
+        573
+      ],
+      "rows": [
+        [
+          59,
+          157,
+          617,
+          253
+        ],
+        [
+          44,
+          254,
+          633,
+          350
+        ],
+        [
+          104,
+          351,
+          573,
+          447
+        ],
+        [
+          180,
+          448,
+          497,
+          544
+        ]
+      ],
+      "image_x": 677,
+      "size": 72,
+      "lines": [
+        "NỮ CƯỜNG: THIẾU GIA",
+        "ĐÒI CỨU KHÔNG CÔNG?",
+        "CHO CÁ SAO BẰNG",
+        "DẠY CÂU CÁ"
+      ],
+      "imbalance": 0.462,
+      "highlights": [
+        "NỮ CƯỜNG:",
+        "DẠY CÂU CÁ"
+      ],
+      "accent": "red",
+      "badge": "FULL",
+      "pill": "Ti Ti Audio · Số 0",
+      "episode_badge": null,
+      "badge_bottom": 139,
+      "text_top": 157
+    },
+    "check": {
+      "warnings": [],
+      "errors": [
+        "doc_168x94: chỉ đọc đúng 87% câu móc"
+      ],
+      "read": {
+        "320x180": {
+          "text": "NỮ CƯỜNG: THIẾU GIA ĐÒI CỨU KHÔNG CÔNG? CHO CÁ SAO BẰNG DẠY CÂU CÁ",
+          "ratio": 1.0
+        },
+        "168x94": {
+          "text": "NỮ CƯỜNG: THIẾU GIA ĐÌNH KHÔNG CÔNG? CHO CÁ SAO BẰNG DẠY CÂU CÁ",
+          "ratio": 0.867
+        }
+      },
+      "tests": {
+        "font_glyph": {
+          "ok": true
+        },
+        "chu_khong_de_hinh": {
+          "ok": true
+        },
+        "full_va_nhan": {
+          "ok": true,
+          "badge": "FULL",
+          "pill": "Ti Ti Audio · Số 0"
+        },
+        "to_mau_cum_tron_nghia": {
+          "ok": true,
+          "highlights": [
+            "NỮ CƯỜNG:",
+            "DẠY CÂU CÁ"
+          ]
+        },
+        "khong_dong_mot_chu": {
+          "ok": true,
+          "lines": [
+            "NỮ CƯỜNG: THIẾU GIA",
+            "ĐÒI CỨU KHÔNG CÔNG?",
+            "CHO CÁ SAO BẰNG",
+            "DẠY CÂU CÁ"
+          ]
+        },
+        "doc_320x180": {
+          "ok": true,
+          "ratio": 1.0,
+          "text": "NỮ CƯỜNG: THIẾU GIA ĐÒI CỨU KHÔNG CÔNG? CHO CÁ SAO BẰNG DẠY CÂU CÁ"
+        },
+        "doc_168x94": {
+          "ok": false,
+          "msg": "chỉ đọc đúng 87% câu móc",
+          "ratio": 0.867,
+          "text": "NỮ CƯỜNG: THIẾU GIA ĐÌNH KHÔNG CÔNG? CHO CÁ SAO BẰNG DẠY CÂU CÁ"
+        },
+        "chi_doc_chu_do": {
+          "ok": true,
+          "why": "Câu ghép «NỮ CƯỜNG: DẠY CÂU CÁ» vẫn giữ đúng phần nghĩa cốt lõi của câu móc là nữ cường chọn dạy người ta tự lập thay vì cho không, không bị ngược nghĩa hay vô nghĩa, chỉ thiếu vế thiếu gia đòi cứu."
+        }
+      },
+      "pass": false
+    }
+  }
+]

@@ -1,0 +1,29 @@
+{
+  "errors": [],
+  "warnings": [
+    "5 câu giọng nghi đọc sai (CER > 0.12)"
+  ],
+  "checks": {
+    "loudness": {
+      "lufs": -14.0,
+      "true_peak": -1.7
+    },
+    "final_duration": 2417.266667,
+    "mix_duration": 2417.277021,
+    "video_duration": 2417.266667,
+    "safe_zone": {
+      "samples": 5062,
+      "errors": [],
+      "warnings": []
+    },
+    "tts_flagged": 5
+  },
+  "pass": true,
+  "content": {
+    "pass": true,
+    "current": true,
+    "stage": "G2",
+    "reason": "",
+    "line": "Nội dung (verdict G2, mã băm khớp): ĐẠT · 20 mục cần người xem"
+  }
+}

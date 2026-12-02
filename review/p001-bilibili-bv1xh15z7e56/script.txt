@@ -1,0 +1,767 @@
+[BEAT:1]
+[SCENE:countryside]
+[NL:CAO]
+[DẪN] Truyện này, nghe không hết e là cả đời còn day dứt.
+[DẪN] Truyện nữ chính mạnh mẽ, nghe một lần cho trọn.
+[DẪN] Tôi học thuốc từ nhỏ, nhưng lòng dạ cứng như đá.
+[DẪN] Lần ấy tôi cùng mấy đứa em đồng môn xuống núi đi khám chữa bệnh.
+[SHORT_START:1]
+[DẪN] Cả làng ấy chết vì dịch bệnh, chỉ còn sót một thiếu niên đang thoi thóp.
+[DẪN] Mấy đứa em tôi không nỡ, định chữa cho cậu ta.
+[DẪN] Cậu ta lại hất văng viên thuốc trên tay chúng nó, mắt đầy căm hận.
+[DẪN] Cậu ta gào lên: lúc bọn tôi cầu trời, các người đang làm gì?
+[DẪN] Lúc bọn tôi chịu khổ, các người ở đâu?
+[DẪN] Sao bây giờ các người mới tới?
+[DẪN] Tới sớm một chút thì bố mẹ tôi, cả làng tôi đã không chết!
+[DẪN] Giờ chỉ còn mình tôi sống, thì còn ích gì?
+[DẪN] Bao nhiêu mạng người chết đều tại các người!
+[DẪN] Làm thầy thuốc, các người không thấy áy náy à?
+[DẪN] Tôi đạp ngã thằng nhãi đang sủa bậy.
+[DẪN] Rồi nhặt viên thuốc, ném thẳng xuống sông.
+[DẪN] Tôi quay sang mấy đứa em, đặt ra ba điều luật.
+[NỮ:Thanh_Hương|lạnh_lùng] Từ nay về sau, người giàu không trả tiền, không cứu.
+[NỮ:Thanh_Hương|lạnh_lùng] Người nghèo không mở miệng xin cứu, không cứu.
+[NỮ:Thanh_Hương|lạnh_lùng] Kẻ lòng lang dạ sói, không cứu.
+[DẪN] Luật đã đặt ra, đi chữa bệnh mới không đau lòng.
+[DẪN] Thằng nhóc ấy lỡ mất cơ hội cuối cùng, cứ thế mà chết.
+[SHORT_END:1]
+[NL:VỪA]
+[DẪN] Về núi, cô giáo tôi nổi giận, phạt tôi một mình xuống núi chữa bệnh.
+[DẪN] Hoặc đi đủ ba năm, hoặc kiếm đủ mười hai nghìn cây vàng bằng nghề thuốc, mới được quay về.
+[DẪN] Vừa tới lưng chừng núi, tôi gặp một đôi nam nữ bị thương nặng, sắp chết.
+[DẪN] Nhưng thuốc tôi mang lúc ấy chỉ đủ cứu một người.
+[DẪN] Cô gái túm lấy vạt áo tôi, khẩn thiết van xin.
+[NỮ:Huyền|khóc @Thanh_Hương] Em là con gái ông chủ tịch tập đoàn.
+[NỮ:Huyền|khóc @Thanh_Hương] Chị ơi, chị cứu em, em xin dâng hết đồ mang theo. Toàn bộ tiền bạc, quần áo, trang sức, đều là của chị.
+[DẪN] Gã thanh niên cười khẩy, giọng như nắm chắc phần thắng.
+[NAM:Thành|mỉa_mai @Huyền] Chút tiền ấy thì đáng là bao?
+[NAM:Thành|bình_thường @Huyền] Tôi là con trai trưởng, người được chọn nắm tập đoàn sau này.
+[NAM:Thành|bình_thường @Thanh_Hương] Cô mà cứu tôi, tôi sẽ nuôi cô làm vợ bé, sau này thì—
+[NL:TĂNG]
+[DẪN] Không đợi hắn nói hết, thanh kiếm dài bên hông tôi đã đâm xuyên ngực hắn.
+[NỮ:Thanh_Hương|giận @Thành] Không trả tiền thì thôi, còn định lấy oán báo ơn. Tôi giết—
+[DẪN] Thành cúi nhìn vết máu loang trên ngực, trợn tròn mắt không tin nổi.
+[DẪN] Cơn đau đến muộn khiến hắn hét thảm, ôm ngực lùi mãi về sau.
+[NAM:Thành|sợ @Thanh_Hương] Cô… cô dám đâm tôi!
+[DẪN] Tôi tặc lưỡi, khó chịu ra mặt.
+[NỮ:Thanh_Hương|giận @Thành] Chữa bệnh thì trả tiền, dân thường ai cũng hiểu.
+[NỮ:Thanh_Hương|giận @Thành] Anh quỵt tiền đã đành, còn muốn bắt tôi làm vợ bé? Làm thế là có lỗi với tôi đấy. Phì, đồ chó!
+[DẪN] Từ ngày theo cô giáo đi chữa bệnh, người hay ma tôi đều gặp cả rồi.
+[DẪN] Thành mở miệng là hạ thấp người khác, số tiền kia hắn cũng chê.
+[DẪN] Tôi tưởng hắn định trả cả vạn cây vàng, ai ngờ mở miệng ra toàn tiếng chó sủa.
+[DẪN] Tôi nghĩ thầm, máu chẳng còn bao nhiêu mà giọng to thế, thối thật. Không cứu, hắn chết thì tốt. Không chết, kiểu gì cũng tìm tôi gây chuyện. Chi bằng giết luôn cho đỡ việc.
+[DẪN] Còn cứu hắn ư? Cứu hắn thì tôi mới là đứa có bệnh.
+[NAM:Thành|giận @Thanh_Hương] Cô thiển cận lắm! Làm người của tôi, đừng nói chút tiền ấy, chỉ cần đẻ được một mụn con, cả đời này cô khỏi lo ăn mặc.
+[DẪN] Thành nghiến răng nhìn tôi như nhìn kẻ điên. Tôi nhìn hắn như nhìn thằng ngốc.
+[DẪN] Tôi nghĩ bụng, mới có hai câu mà lại bắt tôi đẻ con cho hắn rồi.
+[DẪN] Tại tôi cả, tại tôi ra tay chưa đủ mạnh, để hắn có dịp làm tôi buồn nôn.
+[DẪN] Tôi hít sâu một hơi, rút dao ra, đâm thẳng vào miệng hắn.
+[DẪN] Thành hét lên: Á á á á!
+[DẪN] Hắn lăn mạnh một vòng dưới đất, thở hồng hộc, mặt mày hoảng loạn.
+[DẪN] Thấy tôi tiến lại, hắn kéo Huyền đang sợ cứng người ra chắn trước mặt.
+[NAM:Thành|giận @Huyền] Em còn đứng ngây ra đấy à? Không thấy con điên này định giết anh sao?
+[NAM:Thành|giận @Huyền] Còn không giúp anh!
+[NAM:Thành|giận @Huyền] Về nhà, anh sẽ nói với bố mẹ, bắt con tiện nhân này sống không bằng chết!
+[DẪN] Tôi khẽ nhướng mày, vui hẳn lên.
+[NỮ:Thanh_Hương|vui @Thành] Tôi thích nhất là súc sinh, giết chẳng phải nghĩ ngợi gì.
+[DẪN] Tôi vừa cười khành khạch, vừa vòng nhanh sang một bên trước ánh mắt kinh hãi của hai anh em, cứa ngang cổ Thành.
+[DẪN] Ánh mắt Thành cuối cùng cũng trong veo, rồi tắt thở.
+[NGẮT:1]
+[NL:VỪA]
+[DẪN] Tôi ngồi xổm xuống, thích thú nhìn Huyền.
+[DẪN] Lúc đầu tôi đã nói rõ, thuốc mang sẵn chỉ đủ cứu một người.
+[DẪN] Hoặc hai người mỗi người uống một nửa cho đỡ, xuống thị trấn mua thêm thuốc. Hoặc một người uống, một người chờ, sống chết nhờ may rủi.
+[DẪN] Huyền cắn môi đắn đo, mãi không quyết.
+[DẪN] Còn Thành chọn cứu mình ngay, chờ một khắc cũng không chịu.
+[NAM:Thành|bình_thường @Thanh_Hương] Đương nhiên là cứu tôi!
+[NAM:Thành|bình_thường @Thanh_Hương] Ai biết cái thị trấn khỉ ho cò gáy ấy có mua nổi thuốc không? Cứu được người nào thì cứu trước.
+[DẪN] Hai người phản ứng thế nào, tôi cũng chẳng bận lòng. Tôi là thầy thuốc, họ là người bệnh. Tôi chữa, họ trả tiền, thế là đủ.
+[DẪN] Ai ngờ Thành không biết điều, chẳng nhắc gì tới tiền công, còn đòi nuôi tôi làm vợ bé, lấy oán báo ơn.
+[DẪN] Ba điều luật của tôi, hắn phạm luôn hai. Thế không phải khiêu khích tôi thì là gì?
+[DẪN] Giờ Thành chết rồi, khỏi phải đắn đo cứu ai nữa.
+[DẪN] Tôi lấy viên thuốc nhét vào miệng Huyền.
+[NỮ:Thanh_Hương|mỉa_mai @Huyền] Số tiền em vừa hứa vẫn còn tính chứ? Dám lừa chị thì chị giết em đấy.
+[DẪN] Huyền vươn cổ dài ra, cuối cùng cũng nuốt trôi viên thuốc.
+[DẪN] Rồi cô ấy méo miệng, khóc òa lên.
+[NỮ:Huyền|khóc @Thanh_Hương] Chị giết luôn em đi! Anh em chết rồi, đừng nói số tiền hứa với chị, em về nhà cũng khó thoát chết.
+[DẪN] Tôi đưa tay bóp miệng cô ấy lại.
+[NỮ:Thanh_Hương|lạnh_lùng @Huyền] Không không không, trong tay chị không có ai được uống thuốc mà không trả tiền. Trước khi em trả đủ số tiền đã hứa, chị đảm bảo thần chết cũng không mang em đi được.
+[DẪN] Tôi cho Huyền uống thuốc, cầm được vết thương.
+[NL:TRẦM]
+[DẪN] Huyền kể cho tôi nghe.
+[DẪN] Hai anh em đi tìm thầy thuốc. Ông chủ tịch ốm nặng đã lâu, các giáo sư bác sĩ đầu ngành ở Hà Nội cũng bó tay.
+[DẪN] Gia đình đành cho người đi khắp nơi tìm thầy giỏi. Thầy đến không ít, nhưng chẳng ai chữa khỏi.
+[DẪN] Cuối cùng, họ nghe một ông lang đi chữa dạo nhắc tên cô giáo tôi.
+[DẪN] Vốn dĩ hai anh em không cần đến. Nhưng Thành say rượu, trước bao nhiêu người, khoe rằng sẽ tự đi tìm thầy chữa bệnh cho bố.
+[DẪN] Nơi này núi cao đường xa, lại không rõ chỗ.
+[DẪN] Bà chủ tịch đương nhiên không muốn con trai trưởng gặp chuyện.
+[DẪN] Thành cũng định nhân đó mà thôi luôn.
+[DẪN] Khổ nỗi lời say đã lan khắp Tây Hồ, Hà Nội. Ai cũng khen Thành là con có hiếu.
+[DẪN] Không đi, sau này hắn còn mặt mũi nào đứng ở Tây Hồ?
+[DẪN] Thế là Thành giấu mẹ, lén theo đoàn người đi tìm thầy.
+[DẪN] Đường xóc nảy, vất vả lắm mới hỏi ra lối, thì gặp bọn cướp.
+[DẪN] Bọn cướp hung tợn, vừa đòi tiền, vừa đòi mạng.
+[DẪN] Đám vệ sĩ đi cùng chết sạch.
+[DẪN] Hai anh em mới chạy được tới đây, rồi gặp tôi.
+[NỮ:Thanh_Hương|bình_thường @Huyền] Thế sao em cũng đến?
+[DẪN] Huyền đang đào đất, nghe tôi hỏi thì mím môi.
+[NỮ:Huyền|bình_thường @Thanh_Hương] Anh em bảo, bọn em đều là con của bố. Bố ốm mà con cái khoanh tay đứng nhìn là bất hiếu.
+[DẪN] Tôi chống một tay lên má, hỏi tiếp.
+[NỮ:Thanh_Hương|mỉa_mai @Huyền] Thế người ở Tây Hồ có biết đứa con có hiếu là em cũng đi tìm thầy cho bố không?
+[DẪN] Huyền lắc đầu.
+[NỮ:Huyền|bình_thường @Thanh_Hương] Anh em bảo em là con gái. Người ngoài mà biết, họ không khen em hiếu thảo đâu, chỉ xì xào xem em còn trong trắng không.
+[DẪN] Tôi trợn mắt.
+[NỮ:Thanh_Hương|giận @Huyền] Nói láo!
+[NỮ:Thanh_Hương|giận @Huyền] Bây giờ ai cũng đề cao chữ hiếu. Ngày trước có người vì bà nội già yếu không ai chăm, đã xin từ chối lời mời đi làm nơi xa. Cấp trên cảm động, cho ở nhà chăm bà, còn gửi người giúp việc và tiền bạc. Ai cũng khen người ấy có hiếu.
+[NỮ:Thanh_Hương|giận @Huyền] Con gái đi đường xa tìm thầy chữa bệnh cho bố, ai cũng khen có hiếu. Đứa nào đầu óc có vấn đề mới dám đồn bậy chuyện trinh tiết. Thế là vu khống, xâm phạm danh dự. Muốn bôi nhọ thì phải có bằng chứng, không thì bị xử phạt hành chính, thậm chí bị truy cứu tội vu khống. Chưa kể còn anh trai và cả đám vệ sĩ đi cùng làm chứng. Tưởng pháp luật là trò đùa chắc?
+[NỮ:Thanh_Hương|lạnh_lùng @Huyền] Anh em lừa em đi cùng. Khổ thì em chịu, còn tiếng tốt chỉ mình anh ấy hưởng.
+[NỮ:Thanh_Hương|lạnh_lùng @Huyền] Hai người đúng là anh em ruột thật à?
+[DẪN] Mặt Huyền trắng bệch từng chút, không biết trả lời ra sao.
+[DẪN] Cô ấy không đáp, tôi cũng biết hai người là cặp song sinh một trai một gái, mặt mũi giống nhau bảy tám phần.
+[DẪN] Người dưng thì câu người không vì mình, trời tru đất diệt, còn nghe được.
+[DẪN] Nhưng ruột thịt mà làm đến mức ấy, đủ thấy lòng Thành bệnh từ lâu rồi. Bệnh này thuốc thang nào chữa nổi.
+[DẪN] Tôi lại hỏi.
+[NỮ:Thanh_Hương|lạnh_lùng @Huyền] Vừa nãy anh em bỏ em trước, rồi còn định kéo em chết thay. Đừng nói với chị là em vẫn coi anh ấy là người thân, định về Hà Nội tố cáo để báo thù cho anh ấy nhé.
+[DẪN] Tôi nghĩ thầm, Huyền có làm thế cũng chẳng sao. Vì tôi không chỉ cho cô ấy uống thuốc cầm máu chữa thương. Tôi còn cho cô ấy uống cả thuốc độc. Phản tôi thì chỉ có đường chết.
+[DẪN] Một mình Huyền không lo hết được xác đám vệ sĩ và xác Thành. Cô ấy đành chôn Thành, xếp ngay ngắn từng xác vệ sĩ, rồi mới cúi đầu cảm ơn tôi.
+[NỮ:Huyền|bình_thường @Thanh_Hương] Chị ơi, anh em bị bọn cướp giết, không liên quan gì đến chị.
+[NỮ:Huyền|bình_thường @Thanh_Hương] Ơn cứu mạng, em không bao giờ quên. Thứ đã hứa, em nhất định dâng tận tay chị.
+[NL:TĂNG]
+[NGẮT:1]
+[DẪN] Trước khi về tới Hà Nội, tôi làm một việc.
+[DẪN] Tôi dùng cách hóa trang, biến Huyền thành Thành, đứa con trai mà cả nhà họ Ngụy đang ngóng về.
+[AD_BREAK]
+[DẪN] Bạn đang nghe Ti Ti Audio.
+[BEAT:2]
+[SCENE:villa_living]
+[NL:VỪA]
+[DẪN] Lớp trang điểm khác, quần áo khác, đến dáng đi, dáng ngồi cũng khác hẳn. Huyền vẫn chưa quen.
+[NỮ:Huyền|bình_thường @Thanh_Hương] Chị ơi, chị không cần làm thế đâu. Thị trấn này cũng có chi nhánh công ty nhà em.
+[NỮ:Huyền|bình_thường @Thanh_Hương] Chỉ cần nói rõ em là ai, họ sẽ gọi điện về nhà. Rồi mình cứ đi thẳng về Hà Nội, mẹ em cũng sẽ cho người ra đón.
+[DẪN] Tôi vỗ vỗ lưng cô ấy, bảo đứng thẳng lưng lên.
+[NỮ:Thanh_Hương|mỉa_mai @Huyền] Nói rõ em là ai? Mà là ai mới được?
+[NỮ:Thanh_Hương|mỉa_mai @Huyền] Nói em là Huyền à?
+[NỮ:Thanh_Hương|mỉa_mai @Huyền] Đừng làm chị buồn cười. Ai mà chẳng biết anh Thành hiếu thảo, tự mình đi tìm thuốc cho bố.
+[NỮ:Thanh_Hương|bình_thường @Huyền] Còn trong mắt người ngoài, em vẫn đang ở trong nhà, cửa chính không ra, cửa sau không bước.
+[NỮ:Thanh_Hương|bình_thường @Huyền] Em nói em là Huyền, người ở chi nhánh có tin không? Mà dù họ tin, em lấy danh nghĩa gì để về?
+[NỮ:Thanh_Hương|bình_thường @Huyền] Rồi người ở Hà Nội sẽ bàn tán thế nào?
+[NỮ:Thanh_Hương|thì_thầm @Huyền] Huống hồ, em không muốn làm con trai một lần sao?
+[NỮ:Thanh_Hương|bình_thường @Huyền] Đổi gương mặt một người không khó, đổi giọng nói cũng không khó. Khó nhất là đổi cái suy nghĩ đã ăn sâu trong đầu người ta.
+[NỮ:Thanh_Hương|bình_thường @Huyền] Trừ khi chính người đó tự mình trải qua.
+[DẪN] Chi nhánh xác nhận xong thân phận cậu ấm, Huyền bảo họ trình báo công an địa phương vụ cướp trên đèo, lo liệu thi thể các vệ sĩ.
+[DẪN] Rồi cô ấy bảo họ gọi điện về nhà, cử người hộ tống chúng tôi về Hà Nội.
+[DẪN] Có chi nhánh đỡ đần, đường về của tôi và Huyền dễ đi hơn nhiều.
+[DẪN] Bà chủ tịch cũng chẳng phải người ngốc. Trước khi chúng tôi về tới Hà Nội, mọi chuyện đều yên ắng.
+[DẪN] Xe vừa tới đầu cầu vào nội đô, khắp Hà Nội ai cũng đã biết.
+[DẪN] Con trai trưởng nhà chủ tịch tập đoàn là Thành gặp cướp trên đường, thập tử nhất sinh, may sao cuối cùng vẫn đưa được thần y về.
+[DẪN] Ai cũng khen Thành, ai cũng muốn được nhìn tận mặt vị thần y.
+[DẪN] Tôi chẳng sợ chút nào. Tôi hạ kính xe xuống, mặc cho người ta nhìn.
+[DẪN] Có người sững sờ, có người khó hiểu, có người khinh khỉnh.
+[DẪN] Những ánh mắt ấy tôi đã quen từ lâu. Chẳng ngoài mấy câu quen thuộc.
+[DẪN] Đàn bà con gái không nên ra mặt. Phụ nữ chữa bệnh cho đàn ông là mang tiếng.
+[DẪN] Cô giáo tôi là phụ nữ, tôi cũng là phụ nữ, thì đã sao?
+[DẪN] Đến lúc mạng sống treo trên sợi tóc, chính những người này cũng phải vì muốn sống mà quỵ lụy trước mặt tôi.
+[DẪN] Tôi phải nhớ thật kỹ mặt từng người.
+[DẪN] Đợi đến khi họ cầu xin, tôi sẽ chặt chém cho thật đậm.
+[DẪN] Có thế mới đổi được những ánh mắt lạnh tanh kia thành những đồng tiền nóng hổi.
+[NGẮT:1]
+[DẪN] Xe dừng trước cổng biệt thự. Bà chủ tịch đã ngóng đến mỏi mắt.
+[DẪN] Vừa thấy Huyền trong bộ dạng con trai, mắt bà đỏ hoe.
+[NỮ:Thảo|khóc @Huyền] Con ơi, cuối cùng con cũng về rồi!
+[NỮ:Thảo|khóc @Huyền] Bố con đang ốm nặng nằm liệt giường, con mà có mệnh hệ gì thì mẹ sống sao nổi!
+[NỮ:Thảo|khóc @Huyền] Nghe nói con bị người ta ám hại, mau để mẹ xem nào, con có bị thương chỗ nào không?
+[DẪN] Tôi đi sau Huyền, thích thú xem màn mẹ hiền con thảo này.
+[DẪN] Người ngoài không biết sự thật thì thôi. Bà chủ tịch nắm cả cái nhà này, lẽ nào không biết?
+[DẪN] Người gặp nạn đâu chỉ có Thành, còn cả con gái của bà nữa.
+[DẪN] Vậy mà từ đầu đến cuối, bà chưa hỏi Huyền lấy một câu.
+[DẪN] Tôi tạm coi như bà không muốn để lộ sơ hở cho người ngoài biết.
+[DẪN] Nhưng nét mặt con người thì không biết nói dối.
+[DẪN] Bà chủ tịch không hề nhìn ra phía sau. Quả nhiên, Huyền vừa mở miệng đáp, nụ cười của bà liền cứng lại.
+[DẪN] Không ai hiểu con bằng mẹ. Bà nhận ra được đây là đứa con nào của mình.
+[DẪN] Lúc này bà mới nhìn ra phía sau.
+[DẪN] Tiếc là ngoài tôi ra, chỉ có mấy người làm đi theo.
+[DẪN] Huyền cũng nhận ra mẹ đã khác. Cô ấy khựng lại, rồi gắng tỏ ra bình tĩnh, ánh mắt van nài.
+[NỮ:Huyền|bình_thường @Thảo] Mẹ, con đã mời được thần y về rồi. Mình vào nhà xem bố trước đã mẹ.
+[DẪN] Cửa vừa đóng lại, Huyền ngập ngừng mãi, định nói ra chuyện anh trai đã chết.
+[SHORT_START:2]
+[DẪN] Chưa kịp mở lời, bà chủ tịch đã sốt ruột chộp lấy hai cánh tay cô ấy.
+[NỮ:Thảo|sợ @Huyền] Anh con đâu? Sao con phải giả làm anh? Sao không thấy anh con?
+[NỮ:Thảo|sợ @Huyền] Có phải nó bị thương nặng quá, không đi được không? Sao trong tin nhắn con không nói với mẹ?
+[DẪN] Câu nọ nối câu kia, câu nào cũng chỉ lo cho Thành.
+[DẪN] Huyền mấp máy môi, rồi như ma xui quỷ khiến, không trả lời thẳng câu của mẹ.
+[NỮ:Huyền|khóc @Thảo] Thế còn con? Lúc nãy sao mẹ không hỏi han con như bây giờ? Mẹ có từng lo cho con không?
+[DẪN] Bà chủ tịch tát thẳng một cái vào mặt Huyền.
+[NỮ:Thảo|giận @Huyền] Ai bảo con cứ đòi bám theo anh? Chẳng phải vì ganh tị, sợ bố mẹ chê con không hiếu thảo sao?
+[NỮ:Thảo|giận @Huyền] Mà con chẳng phải vẫn lành lặn đấy à? Nói mau, anh con đâu, con muốn mẹ lo đến chết à?
+[DẪN] Tôi thở dài, nhanh chân đứng chắn trước mặt Huyền.
+[DẪN] Một trăm hai mươi lạng bạc này đúng là không dễ cầm.
+[DẪN] Tôi nói thẳng với bà.
+[NỮ:Thanh_Hương|lạnh_lùng @Thảo] Cô không cần sốt ruột. Con trai cô chết rồi, chôn cất xong cả rồi.
+[NGẮT:1]
+[DẪN] Bà chủ tịch ngã phịch xuống đất, sững sờ nhìn Huyền, giọng run bần bật.
+[NỮ:Thảo|khóc @Huyền] Nó nói thật à? Anh con chết thật rồi sao? Sao anh con lại chết? Con tận mắt thấy nó chết trước mặt con à? Hay là… hay là…
+[DẪN] Má Huyền sưng đỏ. Cô ấy khàn giọng, đập tan hy vọng cuối cùng của mẹ.
+[NỮ:Huyền|khóc @Thảo] Anh ấy chết rồi, mẹ ạ.
+[SHORT_END:2]
+[DẪN] Bà chủ tịch gào lên một tiếng, mắt đỏ ngầu.
+[NỮ:Thảo|khóc @Huyền] Sao anh con lại chết được? Chẳng phải có bao nhiêu người bảo vệ các con sao? Con còn chạy thoát được, sao lại cứ phải là nó?
+[NỮ:Thảo|khóc] Không, con trai tôi! Con trai tôi ơi!
+[DẪN] Bà đau đến xé lòng, khóc thật tình.
+[DẪN] Còn Huyền, người suốt dọc đường cứ đau buồn, sợ bố mẹ không chịu nổi, giờ lặng lẽ đứng một bên nhìn tôi, mặt trắng bệch.
+[DẪN] Trên đường về, tôi đã cá với Huyền. Trong lòng bố mẹ, cô ấy có được bằng một nửa anh trai hay không. Tiền cược là năm trăm hai mươi lạng bạc.
+[DẪN] Nhìn bà chủ tịch thế này, tôi thắng rồi.
+[DẪN] Tôi lặng lẽ nhìn Huyền.
+[DẪN] Cô ấy không ngốc, chắc biết mình nên làm gì.
+[DẪN] Huyền mím môi, chậm rãi bước đến trước mặt mẹ, ôm bà vào lòng.
+[NỮ:Huyền|khóc @Thảo] Mẹ ơi, anh bị người ta gài bẫy giết chết đấy mẹ! Mẹ nghĩ xem, sao bố tự nhiên lại đổ bệnh?
+[NỮ:Huyền|khóc @Thảo] Bao nhiêu bác sĩ mà không ai chữa nổi! Anh bình thường điềm đạm thế, vậy mà vài câu nói đã bị đồn khắp thành phố!
+[NỮ:Huyền|giận @Thảo] Lại vừa lên đường đã gặp cướp. Có kẻ nhắm vào nhà mình, muốn hại cả nhà mình đấy mẹ! Mình không thể để chúng đạt được ý đồ, mẹ ạ!
+[DẪN] Sự thật có phải vậy không chẳng quan trọng. Quan trọng là bà chủ tịch tin.
+[DẪN] Tiếng khóc của bà như bị bóp nghẹt. Không biết bà nghĩ tới điều gì, mà càng lúc càng kích động.
+[NỮ:Thảo|giận @Huyền] Đúng, con nói đúng. Anh con là con trai duy nhất của nhà này, nó chết, bố con thì hôn mê bất tỉnh.
+[NỮ:Thảo|giận @Huyền] Đây là âm mưu. Mẹ sẽ gửi đơn tố giác lên thẳng Bộ Công an!
+[DẪN] Vừa lồm cồm đứng dậy, đi tới cửa, bà lại đứng sững, mặt trắng bệch.
+[NỮ:Thảo|sợ @Huyền] Không, không được đi. Gửi đơn lên đó là nói cho cả thiên hạ biết nhà mình đang lung lay. Không được nói, không được nói con ạ!
+[DẪN] Huyền đỡ lấy mẹ đúng lúc, rồi lái câu chuyện sang tôi.
+[NỮ:Huyền|bình_thường @Thảo] Mẹ đừng sợ. Con đã mời được thần y Thanh Hương về rồi. Việc trước mắt là chữa khỏi cho bố đã.
+[DẪN] Bà chủ tịch hít một hơi thật sâu, gượng cười nhìn tôi, nhưng trong mắt vẫn còn ngờ vực.
+[DẪN] Bà biết thần y là phụ nữ, nhưng không ngờ lại trẻ đến vậy.
+[NỮ:Thảo|bình_thường @Thanh_Hương] Cháu Thanh Hương, xin cháu cứu chồng tôi. Dù được hay không, nhà tôi cũng ghi nhớ ơn cháu.
+[DẪN] Tôi gật đầu nhận lời.
+[DẪN] Vừa đặt tay lên cổ tay ông chủ tịch bắt mạch, tôi nhướng mày.
+[DẪN] Đây đâu phải bệnh. Rõ ràng là trúng độc!
+[DẪN] Mối làm ăn chẳng phải tự tìm tới đây sao?
+[DẪN] Có khi chỉ riêng nhà họ Ngụy thôi, tôi đã kiếm đủ mười hai nghìn lượng vàng.
+[DẪN] Trong bụng tôi mở cờ, ngoài mặt vẫn không chút biểu cảm.
+[DẪN] Đợi đến khi bà chủ tịch và Huyền sốt ruột lắm rồi, tôi mới từ tốn lên tiếng.
+[NỮ:Thanh_Hương|bình_thường @Thảo] Bệnh của ông chủ tịch hơi phức tạp. Mời cô ra chỗ khác nói chuyện.
+[DẪN] Đợi trong phòng chỉ còn ba người, tôi mới nói ra sự thật.
+[NỮ:Huyền|sợ @Thanh_Hương] Sao lại là độc được hả chị?
+[DẪN] Lời vừa dứt, bà chủ tịch lại cau mày nhìn tôi.
+[NỮ:Thảo|lạnh_lùng @Thanh_Hương] Đã là độc, sao lúc nãy cháu lại bảo là bệnh?
+[DẪN] Tôi không trả lời, nói tiếp.
+[NỮ:Thanh_Hương|bình_thường @Thảo] Loại độc này ở đây không phổ biến. Tôi cũng là lúc theo cô giáo đi khắp nơi mới gặp. Bác sĩ ở Hà Nội không tìm ra bệnh cũng là bình thường.
+[NỮ:Thanh_Hương|bình_thường @Thảo] Cái không bình thường là, trúng độc này lâu ngày thì người phải gầy trơ xương, chân tay thâm đen.
+[NỮ:Thanh_Hương|bình_thường @Thảo] Thế mà ông chủ tịch tuy hôn mê, gầy đi nhiều, vẫn còn xa mới đến mức đó.
+[NỮ:Thanh_Hương|lạnh_lùng @Thảo] Trừ khi có người vẫn lén cho ông ấy uống thuốc giải. Trừ khi kẻ hạ độc không muốn lấy mạng ông ấy. Trừ khi ngay từ đầu, mục tiêu vốn không phải là ông ấy.
+[DẪN] Căn phòng im lặng đến đáng sợ. Tôi thì như chẳng hề hay biết, trong bụng gảy bàn tính lách cách.
+[DẪN] Cứu Huyền, được một khoản thù lao, tôi nhận. Huyền cá cược thua tôi, thêm một khoản, tôi cũng nhận.
+[DẪN] Một trăm hai mươi lạng thù lao, năm trăm hai mươi lạng tiền cược, mới một ngày đã bỏ túi sáu trăm bốn mươi lạng bạc, giờ lại còn có mối làm ăn. Cô ơi, cháu thuận buồm xuôi gió quá!
+[NL:TĂNG]
+[DẪN] Còn bà chủ tịch đứng bên cạnh, suýt nữa nghiến nát cả hàm răng.
+[DẪN] Bà ấy hiểu, kẻ hạ độc đang ở ngay trong căn nhà này.
+[AD_BREAK]
+[BEAT:3]
+[SCENE:villa_garden]
+[NL:TRẦM]
+[DẪN] Nếu ông chủ tịch thật sự chỉ bị bệnh, ông ấy còn có thể tự an ủi rằng mọi chuyện là số trời, không thể đổi.
+[DẪN] Nhưng rốt cuộc lại có kẻ cố ý đầu độc.
+[DẪN] Kẻ đó nhắm tới điều gì đi nữa, đứa con trai duy nhất của ông bà cũng đã chết. Bà chủ tịch làm sao không hận cho được?
+[DẪN] Bà chủ tịch hít một hơi, nhìn thẳng vào tôi.
+[NỮ:Thảo|lạnh_lùng @Thanh_Hương] Cháu cứ tạm giữ cho bệnh của chồng tôi ổn định.
+[NỮ:Thảo|lạnh_lùng @Thanh_Hương] Chuyện anh ấy thật ra bị đầu độc, tôi mong không có người thứ tư biết. Đợi chồng tôi tỉnh lại, nhất định sẽ cảm ơn cháu thật hậu.
+[DẪN] Tôi gật đầu nhận lời.
+[NỮ:Thanh_Hương|bình_thường @Thảo] Cô cứ yên tâm. Tôi là thầy thuốc, đến đây chính là để chữa bệnh cho chú nhà. Chuyện khác không liên quan đến tôi.
+[DẪN] Lúc này bà chủ tịch đã bình tĩnh lại, cuối cùng còn dặn thêm một câu.
+[NỮ:Thảo|thì_thầm @Thanh_Hương] Nếu người anh ấy không có gì đáng ngại, thì cứ để anh ấy nằm đó đã. Chuyện này rắc rối, không nên đánh rắn động cỏ.
+[NỮ:Thảo|bình_thường @Thanh_Hương] Nếu xong việc, cháu ở lại nhà này thêm ngày nào, tôi trả cháu thêm một khoản ngày đó.
+[NL:TĂNG]
+[DẪN] Lại có chuyện tốt thế này cơ à!
+[DẪN] Tôi nhận lời ngay tắp lự.
+[DẪN] Đôi mắt bà chủ tịch giờ đầy căm hận. Thỏa thuận xong với tôi, bà ấy vội vã bỏ đi.
+[DẪN] Tôi biết bà ấy vội đi lo hậu sự cho Thành, cũng vội đi giăng một tấm lưới kín không lọt gió.
+[DẪN] Kẻ kia đầu độc được, lại có thể đút thuốc giải bất cứ lúc nào, hẳn phải là người quen trong nhà.
+[NGẮT:1]
+[NL:VỪA]
+[DẪN] Bà ấy đi rồi, đúng lúc tôi đang nóng ruột làm mối tiếp theo. Tôi lại quay sang nhìn Huyền.
+[NỮ:Thanh_Hương|vui @Huyền] Huyền này, chị giúp em thêm một lần nữa, lấy thêm một khoản nữa, em thấy sao?
+[DẪN] Huyền cười khổ, lắc đầu.
+[NỮ:Huyền|bình_thường @Thanh_Hương] Khoản trước em còn phải lấy cả tiền và trang sức bố mẹ để dành cho lúc em lấy chồng ra mới gom đủ. Thêm một khoản nữa, em thật sự không có.
+[NỮ:Huyền|bình_thường @Thanh_Hương] Chị là ân nhân cứu mạng em, em không muốn lừa chị.
+[DẪN] Tôi đi vòng quanh Huyền hai vòng.
+[NỮ:Thanh_Hương|mỉa_mai @Huyền] Thật thế không em?
+[NỮ:Thanh_Hương|bình_thường @Huyền] Huyền của trước kia có lẽ không bỏ ra nổi chừng ấy tiền.
+[NỮ:Thanh_Hương|bình_thường @Huyền] Nhưng anh Thành chẳng phải từng nói rồi sao?
+[NỮ:Thanh_Hương|bình_thường @Huyền] Anh ấy là người thừa kế của tập đoàn. Đừng nói khoản này, nhiều hơn nữa anh ấy cũng có.
+[NỮ:Thanh_Hương|lạnh_lùng @Huyền] Nhưng giờ anh ấy chết rồi.
+[NỮ:Thanh_Hương|lạnh_lùng @Huyền] Em là người con duy nhất, em chính là người thừa kế.
+[NỮ:Thanh_Hương|vui @Huyền] Chị không sợ em không trả nổi.
+[DẪN] Huyền trợn mắt há miệng, nói cũng lắp bắp.
+[NỮ:Huyền|sợ @Thanh_Hương] Nhưng, nhưng em là con gái mà chị!
+[NỮ:Huyền|sợ @Thanh_Hương] Sau này kiểu gì em cũng phải đi lấy chồng.
+[DẪN] Tôi tặc lưỡi một tiếng.
+[NỮ:Thanh_Hương|bình_thường @Huyền] Hồi theo cô giáo đi khắp nơi, chị từng gặp một nữ chủ tịch nổi tiếng như huyền thoại.
+[NỮ:Thanh_Hương|bình_thường @Huyền] Hồi còn là tiểu thư, bà ấy chọn một cô gái làm chồng mình.
+[NỮ:Thanh_Hương|bình_thường @Huyền] Hai người chẳng ai chịu để người khác đè đầu. Họ ép cả hội đồng quản trị và ban lãnh đạo lên chung một con thuyền.
+[NỮ:Thanh_Hương|bình_thường @Huyền] Họ vừa phải làm việc cho vị tiểu thư ấy, vừa phải giúp người chồng vốn là con gái kia giấu thân phận.
+[NỮ:Thanh_Hương|bình_thường @Huyền] Bà ấy kể, bố bà không chọn bà, chính vì bố bà có quá nhiều lựa chọn.
+[NỮ:Thanh_Hương|mỉa_mai @Huyền] Nhưng bà ấy là đứa con hiếu thảo, nên đã giải quyết giúp bố luôn nỗi phiền ấy.
+[NỮ:Thanh_Hương|bình_thường @Huyền] Cuối cùng, hai người phụ nữ ấy, một người làm chủ tịch, một người nắm quyền lớn nhất trong ban điều hành, ai cũng phải nể.
+[NỮ:Thanh_Hương|mỉa_mai @Huyền] Thế mới thấy, hai chữ kiểu gì ấy, chỉ là nói nhảm.
+[NỮ:Thanh_Hương|lạnh_lùng @Huyền] Con trai hay con gái gì cũng thế, ai còn sống, người đó là người thừa kế.
+[NỮ:Thanh_Hương|lạnh_lùng @Huyền] Ai là đứa con duy nhất, người đó là người thừa kế.
+[DẪN] Tôi sờ túi, lôi ra một gói thuốc bột, đưa đến trước mặt Huyền.
+[NỮ:Thanh_Hương|thì_thầm @Huyền] Đảm bảo không hại người, không chết người.
+[NỮ:Thanh_Hương|thì_thầm @Huyền] Chuyên trị cái bệnh còn muốn đẻ thêm đứa nữa.
+[NỮ:Thanh_Hương|thì_thầm @Huyền] Chỉ có một gói, hết là không còn.
+[NỮ:Thanh_Hương|vui @Huyền] Đàn ông dùng rồi... à không, phụ nữ dùng rồi đều khen.
+[NỮ:Thanh_Hương|vui @Huyền] Em lấy không?
+[DẪN] Huyền sững sờ, một lúc sau thì chìa tay ra.
+[NỮ:Huyền|thì_thầm @Thanh_Hương] Giá gấp đôi cũng được.
+[NỮ:Huyền|thì_thầm @Thanh_Hương] Em lấy hai gói, chị ghi nợ trước.
+[DẪN] Hay thật, chỉ gợi một chút là hiểu ngay.
+[NGẮT:1]
+[NL:TRẦM]
+[DẪN] Tôi và cô giáo tôi, từ lúc sinh ra đã khác nhau.
+[DẪN] Cô số sướng, sinh ra trong nhà giàu có. Ăn mặc chẳng phải lo, lại có bố mẹ thương yêu.
+[DẪN] Nhà cô chỉ có mình cô, nhưng cô không hề được nuông chiều sinh hư.
+[DẪN] Từ nhỏ cô đã biết lấy tiền tiêu vặt hàng tháng của mình giúp người nghèo, cứu người khốn khó.
+[DẪN] Cho đến khi một đứa trẻ cô vẫn luôn giúp đỡ chết vì bệnh.
+[DẪN] Cô mới hiểu ra, trên đời người khổ nhiều quá, mà con người đâu chỉ cần cái ăn là sống được.
+[DẪN] Người ta còn ốm đau. Dù cô có đem hết tiền ra cho, cũng không cứu nổi tất cả mọi người.
+[DẪN] Cô nảy ra ý học thuốc. Cô muốn dành cả đời làm thầy thuốc, chữa bệnh cứu người.
+[DẪN] Hồi ấy, nữ thầy thuốc không nhiều, người chịu dạy nghề thuốc cho con gái lại càng hiếm.
+[DẪN] May mà nhà cô giàu, vung tiền không tiếc, cuối cùng cũng được như ý.
+[DẪN] Cũng may cô giáo tôi thông minh, học đâu hiểu đó, lại rất chịu khó. Học rồi ngẫm, phân biệt rồi dùng, chẳng bỏ sót gì.
+[DẪN] Số tôi thì ngược hẳn với cô, từ lúc lọt lòng đã định phải chịu nhiều khổ sở.
+[DẪN] Nhà nghèo đến không có gạo nấu, vậy mà bố tôi vẫn nhất quyết đòi đẻ cho được một thằng con trai, để ông được ngẩng mặt với cả làng.
+[DẪN] Trước tôi, mẹ tôi đã sinh hai đứa con gái. Một đứa chết đói, một đứa chết bệnh.
+[DẪN] Đến lúc tôi ra đời, ông thầy cúng già trong làng thật sự nhìn không nổi nữa.
+[DẪN] Ông bảo bố mẹ tôi, nếu đứa này mà cũng mất, bà Mụ sẽ không bao giờ cho họ con nữa.
+[DẪN] Tôi nhờ thế mới sống sót.
+[DẪN] Tôi được đặt một cái tên ở nhà, mang nghĩa dắt em trai về, kiểu như tên Đủ, tên Thôi, tên Chót.
+[DẪN] Nói ra cũng lạ, năm tôi ba tuổi, bố mẹ tôi thật sự sinh được một thằng con trai.
+[DẪN] Họ mừng rỡ gõ cái bát mẻ chạy khắp làng.
+[DẪN] Từ đó về sau, tôi mới biết, trẻ con mà không ai trông nom thì dễ chết bệnh, chết đói nhất.
+[DẪN] Tôi rõ ràng chỉ bị cảm lạnh, vậy mà bị họ vứt ra bên đường.
+[DẪN] Họ bảo tôi mắc dịch bệnh, sẽ lây cho người khác.
+[DẪN] Tôi số lớn, sống sót được, nhưng cũng nếm đủ mọi đắng cay.
+[DẪN] Người giàu không vì có nhiều hơn mà tốt bụng hơn. Người nghèo cũng chẳng vì cùng cảnh khổ với mình mà nương tay.
+[DẪN] Để giữ mạng, tôi ăn cả đồ bẩn, nôn đến chết đi sống lại, chỉ còn thoi thóp.
+[DẪN] Chính cô giáo đã cứu mạng tôi.
+[DẪN] Không chỉ cứu tôi, cô còn nhận tôi làm học trò.
+[NL:VỪA]
+[DẪN] Nghe tên tôi, cô bật cười.
+[NỮ:bà_Huế|vui @Thanh_Hương] Tên cháu nghe giống chữ trong nghề thuốc nhỉ? Vậy là có duyên với cô lắm rồi.
+[NỮ:bà_Huế|vui @Thanh_Hương] Cô đã nhận cháu làm học trò, thì cũng cho cháu một cái tên mới.
+[NỮ:bà_Huế|vui @Thanh_Hương] Theo cô, cháu tên là Thanh Hương.
+[NỮ:bà_Huế|vui @Thanh_Hương] Cháu biết không? Cái tên này cô cũng lấy từ một vị thuốc đấy.
+[DẪN] Cô giáo không biết, cái tên cũ của tôi chẳng phải chữ trong nghề thuốc. Nó là mong dắt về một đứa con trai.
+[DẪN] Nhưng không sao, cô nói gì thì là cái đó.
+[DẪN] Những ngày ở bên cô là những ngày vui nhất đời tôi.
+[DẪN] Chỉ là cô hiền quá, ai đến cũng không từ chối.
+[DẪN] Dân dưới núi, nhức đầu sổ mũi cũng được, bong gân trật khớp cũng xong, đều kéo lên tìm cô chữa.
+[DẪN] Giả bộ đáng thương một chút, khóc lóc vài câu, cô đã mềm lòng.
+[DẪN] Có bà nghe tiếng, còn nhân dịp đứng ra làm trung gian, kiếm chác từ giữa.
+[DẪN] Có gã lười đói bụng, tay chân lành lặn chẳng chịu làm, lại bảo mình bị bệnh.
+[DẪN] Có nhà vợ sinh con, không gọi bố mẹ nhà mình sang, cũng bảo mình bị bệnh.
+[DẪN] Nhưng tôi thì chẳng có lòng dạ từ bi gì, tôi cứng lòng lắm.
+[DẪN] Tôi vừa đuổi những người không bệnh đi, vừa khiến bọn kiếm chác thật sự đổ bệnh, cho chừa.
+[DẪN] Cô giáo tôi hiền lành.
+[DẪN] Tôi nghĩ bụng, không sao, nhận thêm vài học trò là được.
+[DẪN] Tôi chọn kỹ từng đứa, tìm cho cô mấy đứa học trò vừa sáng dạ, vừa biết ơn.
+[DẪN] Học trò đông lên, cô lo không xuể, đành giao hết việc nhận khám cho tôi.
+[DẪN] Mà tôi thì thừa sức, cũng thừa cách.
+[NL:TĂNG]
+[DẪN] Cô giáo phạt tôi, tôi nhận. Hoặc là đi chữa bệnh ba năm, hoặc là dùng nghề thuốc kiếm đủ mười hai nghìn lượng vàng.
+[DẪN] Ba năm lâu quá, phải xa cô những ba năm.
+[DẪN] Tôi không chịu nổi.
+[DẪN] Đương nhiên tôi chọn cách thứ hai.
+[DẪN] Kiếm tiền người giàu dễ hơn kiếm tiền người nghèo.
+[DẪN] Tiền của người giàu như nước trong tấm vải bông, cứ vắt một cái là vẫn còn.
+[DẪN] Còn tiền của người nghèo, bảo không có là thật sự không có.
+[DẪN] Huyền là con gái nhà ông chủ tịch. Theo cô ấy về Tây Hồ, Hà Nội, vừa lấy được tiền khám, vừa gặp được nhiều nhà giàu hơn. Sao lại không làm?
+[DẪN] Quan trọng nhất là, lúc cô giáo đuổi tôi xuống núi, trên người tôi chẳng có đồng nào.
+[DẪN] Trước khi chôn Thành, tôi đã lục sạch sành sanh đồ trên người anh ta.
+[DẪN] Lúc ấy Huyền còn có phần không nỡ.
+[NỮ:Huyền|khóc @Thanh_Hương] Chị ơi, anh em chết rồi, thì để những thứ đó lại cho anh ấy đi.
+[NỮ:Huyền|khóc @Thanh_Hương] Về đến nhà, em sẽ không đưa chị nữa đâu.
+[DẪN] Tôi cười tít mắt hỏi lại.
+[NỮ:Thanh_Hương|mỉa_mai @Huyền] Thế mình về Tây Hồ bằng gì? Đi bộ bằng bốn cái chân à?
+[NỮ:Thanh_Hương|bình_thường @Huyền] Người chết như đèn tắt, chi bằng để người sống được sống khá hơn một chút.
+[NỮ:Thanh_Hương|bình_thường @Huyền] Xe của mấy người bị phá, bánh cũng hỏng cả. Không có tiền, đợi mình lết về đến nơi thì bố em tắt thở rồi.
+[DẪN] Huyền ngậm miệng lại, im lặng một lúc.
+[NỮ:Huyền|thì_thầm @Thanh_Hương] Bọn em chạy từ hướng kia tới, xác vệ sĩ với bọn cướp cũng nằm ở bên đó.
+[DẪN] Nhìn Huyền nhắm chặt mắt, mò mẫm trên đống xác, tôi hài lòng gật đầu.
+[DẪN] Con bé này dạy được.
+[DẪN] Sự thật chứng minh, cô ấy đúng là đáng để dạy dỗ.
+[DẪN] Nếu không phải bố mẹ cô ấy còn đó, mà tự mình đứng lên cũng sống tốt được, tôi đã muốn đưa cô ấy về làm học trò cho cô giáo rồi.
+[DẪN] Phải, để dưỡng già cho cô giáo, chứ không phải để truyền nghề.
+[DẪN] Huyền giữ lời, quay đi là giao toàn bộ gia tài của mình cho tôi.
+[DẪN] Tôi chẳng cần làm gì, thỉnh thoảng nghịch chút thảo dược, làm bộ làm tịch là có tiền. Thật sung sướng.
+[NL:TRẦM]
+[DẪN] Người Huyền hận nhất đời là anh trai mình. Chính anh ta nửa dỗ nửa ép, kéo cô cùng rời khỏi Tây Hồ, Hà Nội.
+[DẪN] Làm con, cô cũng sẵn lòng tự mình đi tìm thầy tìm thuốc cho bố.
+[DẪN] Nhưng lúc gặp bọn cướp, giữa cơn nguy khốn, người anh mà cô vẫn coi là ruột thịt ấy lại đẩy cô ra chắn trước người mình.
+[DẪN] Mũi tên sượt qua má cô. Lệch thêm chút nữa thôi là cắm thẳng vào giữa trán.
+[DẪN] Giữa loạn dao loạn kiếm, máu nóng bắn đầy người cô. Nếu không có vệ sĩ trung thành, cô đã mất mạng từ lâu.
+[DẪN] Lúc ấy, trong đầu cô chỉ còn một ý nghĩ: chạy.
+[DẪN] Cô chưa biết, thứ đáng sợ hơn bọn cướp vẫn đang chạy ngay bên cạnh mình.
+[AD_BREAK]
+[BEAT:4]
+[SCENE:villa_night]
+[NL:TRẦM]
+[DẪN] Đến khi Huyền định thần lại, trong miệng chỉ còn vị tanh như gỉ sắt.
+[DẪN] Sợ phát ra tiếng sẽ kéo bọn cướp quay lại, cô đã cắn môi mình đến rách toạc.
+[DẪN] Hai chân cô tê dại, không còn cảm giác gì.
+[DẪN] Khắp người là vết thương đang rỉ máu, chỉ cử động một chút đã đau không chịu nổi.
+[DẪN] Máu mới hòa với vết máu cũ trên áo, nhìn mà ghê người.
+[DẪN] Bỗng Thành ở bên cạnh lên tiếng. Giọng anh khàn đặc, nhưng kéo cô ra khỏi cơn tê dại.
+[NAM:Thành|thì_thầm] Em gái, em có sao không?
+[NAM:Thành|thì_thầm] Cố lên, cố thêm chút nữa thôi.
+[DẪN] Thành cũng bị thương nặng, trông thảm hại vô cùng.
+[DẪN] Huyền rất muốn hỏi anh, lúc nãy sao lại đẩy cô ra. Nhưng lời đến miệng, cô lại nuốt xuống.
+[DẪN] Cô nghĩ, hai anh em cùng một mẹ sinh ra, cùng nhau lớn lên. Thành sao lại hại cô, sao lại đẩy cô vào chỗ chết được?
+[DẪN] Nghĩ vậy, cô cũng khàn giọng đáp lại anh.
+[DẪN] Hai người dìu nhau, lê bước lên đỉnh núi.
+[DẪN] Huyền gần như tin rằng chuyện lúc trước chỉ là do nguy cấp quá, trí nhớ cô bị rối loạn.
+[DẪN] Cho đến khi tôi, học trò của thần y, xuất hiện.
+[DẪN] Tôi nói với họ, viên thuốc trong tay tôi chỉ cứu được một người. Thành chẳng chút do dự, chọn ngay bản thân mình.
+[NAM:Thành|bình_thường @Thanh_Hương] Đương nhiên là cứu tôi rồi.
+[DẪN] Rồi anh quay sang em gái.
+[NAM:Thành|bình_thường] Ai biết cái thị trấn khỉ ho cò gáy kia có mua được thuốc không? Cứu được người nào thì cứu trước người đó.
+[DẪN] Vẻ sững sờ trong mắt Huyền quá rõ, Thành cũng nhận ra mình đã quá tuyệt tình.
+[DẪN] Nhưng Thành không xin lỗi, cũng không đổi ý. Thành chỉ giả vờ dỗ dành em gái.
+[NAM:Thành|bình_thường] Em gái, anh bị thương nặng hơn em.
+[NAM:Thành|bình_thường] Không cho anh uống thuốc thì anh chết mất. Đợi anh uống xong, anh nhất định cõng em xuống thị trấn, được không?
+[NAM:Thành|bình_thường] Bố mẹ mà biết, chắc chắn sẽ vui vì em hiểu chuyện như vậy.
+[DẪN] Huyền mím chặt môi.
+[DẪN] Thế nào cũng không gật đầu nổi.
+[NL:VỪA]
+[DẪN] Không phải cô chưa từng nhận ra bố mẹ thiên vị. Nhưng bố mẹ là người sinh ra anh cô.
+[DẪN] Từ lúc cô còn trong bụng mẹ, cô đã chung dòng máu với anh.
+[DẪN] Từ nhỏ, người ta dạy cô con gái thì không tranh không giành, phải hiền lành, đúng mực, phải biết phận mình.
+[DẪN] Chưa ai dạy cô cách nói ra nỗi chua xót trong lòng, nói ra điều mình muốn, mình cần.
+[DẪN] Huyền chỉ biết tự nhủ:
+[DẪN] Người nhà vẫn thương mình. Con gái ai cũng vậy cả, không ai khác.
+[DẪN] Nhưng lúc này, cô không thể tự lừa mình được nữa.
+[DẪN] Anh ruột cô, vì muốn sống, một lần đẩy cô ra đỡ tên, một lần giành viên thuốc cứu mạng, nửa viên cũng không chịu chia.
+[DẪN] Cô nghĩ, cùng là người nhà, anh có thể ích kỷ đến thế, vậy sao cô lại không thể giành phần cho mình?
+[DẪN] Thế là cô nhào tới dưới chân tôi, túm chặt lấy vạt áo tôi.
+[NỮ:Huyền|khóc @Thanh_Hương] Chị ơi, em là con gái ông chủ tịch tập đoàn.
+[NỮ:Huyền|khóc @Thanh_Hương] Chị cứu em, em sẽ dâng hết gia tài. Tiền bạc, quần áo, trang sức, em đưa hết cho chị.
+[DẪN] Nhưng Huyền quên mất, những gì Thành có, từ nhỏ đã luôn nhiều hơn cô.
+[DẪN] Sau lưng cô vang lên một tiếng cười khẩy.
+[DẪN] Anh trai cô lý lẽ hùng hồn như khoe khoang, khiến cô lạnh toát cả người:
+[NAM:Thành|mỉa_mai @Thanh_Hương] Chút tiền đó thì đáng gì?
+[NAM:Thành|mỉa_mai @Thanh_Hương] Tôi là con trai trưởng, người sẽ thừa kế cả tập đoàn.
+[NAM:Thành|mỉa_mai @Thanh_Hương] Cô mà cứu tôi, tôi sẽ nuôi cô làm vợ bé, sau này…
+[NGẮT:1]
+[NL:CAO]
+[DẪN] Chỉ nghe "phập" một tiếng.
+[DẪN] Dao của tôi đâm trúng anh ta. Còn viên thuốc cứu mạng, sau đó tôi đút vào miệng Huyền.
+[NL:VỪA]
+[DẪN] Tôi thật chẳng phải kiểu phụ nữ tốt theo cách người đời nghĩ.
+[DẪN] Làm thầy thuốc, tôi không coi chữa bệnh cứu người là bổn phận. Là phụ nữ, tôi cũng chẳng sợ người chết.
+[DẪN] Tôi vừa lột sạch đồ dùng được trên người anh trai cô xuống.
+[DẪN] Huyền thậm chí thấy, trong mắt tôi, cô còn chẳng tính là một người sống. Cô chỉ là một vụ làm ăn.
+[DẪN] Vậy mà lạ thay, lòng cô lại rục rịch.
+[DẪN] Cô nghe lời bố mẹ, nghe lời anh, rồi suýt mất mạng.
+[DẪN] Giờ cô muốn thử sống giống tôi một lần.
+[DẪN] Nên dù sợ đến run người, cô vẫn tái mặt đi lục đồ trên những người đã chết.
+[DẪN] Ngoài đồ dùng được, cô còn gom hết những thứ có thể làm manh mối, cùng di vật của các vệ sĩ.
+[DẪN] Huyền nghe lời tôi, mặc tôi sắp đặt.
+[DẪN] Như biến hình, dưới tay tôi, cô thành dáng vẻ của anh trai mình.
+[DẪN] Tôi chớp mắt, nhìn cô cười tinh nghịch:
+[NỮ:Thanh_Hương|vui @Huyền] Em có muốn làm đàn ông một lần không?
+[DẪN] Huyền xiêu lòng.
+[DẪN] Rõ ràng cô vẫn là cô, vẫn là con ruột nhà ấy. Chỉ vì mang dáng đàn ông, cô đã thấy đời nể trọng mình như chưa từng có.
+[DẪN] Huyền chưa quen dáng đi, dáng ngồi, dáng nằm của đàn ông, trông còn hơi gượng.
+[DẪN] Người ngoài lại khen dáng cô nhẹ nhàng, không có thói xấu như đám đàn ông lười nhác.
+[DẪN] Cô làm gì, hình như cũng hợp tình hợp lý.
+[DẪN] Càng được ưu ái, Huyền càng thấy giận, càng thấy bất lực.
+[DẪN] Không hay biết, cô đã bật hỏi thành tiếng.
+[NỮ:Huyền|khóc @Thanh_Hương] Tại sao chứ? Rốt cuộc là tại sao?
+[DẪN] Tôi không cho cô câu trả lời, mà rủ cô đánh cược một ván.
+[DẪN] Huyền hiểu:
+[DẪN] Trong mắt mẹ, chỉ con trai mới nối dõi tông đường. Nhưng cô cũng là đứa con mẹ mười tháng mang nặng sinh ra.
+[DẪN] Thuốc bắc thông thường thì chắc chắn phải có chứ? Chuyện sống chết, mẹ thế nào cũng hỏi đến cô chứ?
+[DẪN] Tiếc là cô thua cược.
+[DẪN] Lúc ấy tôi mới kể cho cô nghe những nơi tôi từng đi qua.
+[NỮ:Thanh_Hương|bình_thường @Huyền] Phụ nữ làm tổng thống được, làm thủ tướng được, thì em nối nghiệp nhà mình có gì mà không được?
+[NỮ:Thanh_Hương|lạnh_lùng @Huyền] Anh em chết rồi. Chỉ cần bố mẹ em không sinh thêm được nữa, em là lựa chọn duy nhất.
+[NỮ:Thanh_Hương|lạnh_lùng @Huyền] Hoặc họ dốc lòng nâng đỡ em, hoặc cả nhà cùng tiêu. Dù sao em cũng chết một lần rồi, đúng không?
+[DẪN] Tôi nghĩ thầm, mất có năm trăm hai mươi lạng thôi, quá đáng giá.
+[NL:TĂNG]
+[DẪN] Huyền là người thông minh. Chưa đầy một ngày, cô đã thuyết phục được bà chủ tịch, rồi nài tôi tiếp tục hóa trang cho cô thành Thành.
+[DẪN] Bà Thảo nói với tôi.
+[NỮ:Thảo|bình_thường @Thanh_Hương] Cháu là người tài giỏi hơn đời. Trong nhà có kẻ xấu làm hại, không tìm ra người đó thì tôi ăn không ngon, ngủ không yên.
+[NỮ:Thảo|bình_thường @Thanh_Hương] Mong cháu tiếp tục hóa trang cho Huyền giống hệt Thành, để lừa được kẻ xấu.
+[NỮ:Thảo|bình_thường @Thanh_Hương] Cháu yên tâm, tôi không để cháu thiệt đâu.
+[DẪN] Tôi nghĩ, còn gì mà phải bàn?
+[DẪN] Đương nhiên là nhận lời.
+[DẪN] Tiền đã dâng tới tận tay, không lấy thì phí.
+[DẪN] Sớm kiếm đủ mười hai nghìn lượng vàng, tôi sẽ được về lại bên cô giáo.
+[DẪN] Bà chủ tịch là người làm việc chớp nhoáng.
+[DẪN] Từ hôm tôi vào nhà, bà tăng gấp đôi người quanh ông chủ tịch. Ba người một nhóm, thay phiên canh suốt ngày đêm. Không ai được một mình lại gần ông.
+[DẪN] Bà nói thay chồng, ông chủ tịch Phan Văn Quân đang hôn mê, rồi tuyên bố với người ngoài:
+[NỮ:Thảo|bình_thường] Đây là giai đoạn then chốt thần y chữa bệnh cho chồng tôi, tuyệt đối không được sơ suất gì.
+[DẪN] Còn Huyền vẫn đóng vai đứa con hiếu thảo, bôn ba bên ngoài.
+[DẪN] Chỉ là bà chủ tịch không biết, cô con gái ngoan của bà đã có tính toán riêng.
+[DẪN] Được bảo vệ chu toàn như thế, ông Quân vẫn gầy rộc đi từng ngày, đúng như kế hoạch.
+[DẪN] Người trong nhà hoang mang, xì xào bàn tán.
+[DẪN] Vậy mà bà chủ tịch như bị bỏ bùa, tin tay nghề tôi tuyệt đối, không chút lung lay.
+[NL:CAO]
+[DẪN] Kẻ giấu đầu hở đuôi kia cuối cùng cũng không nhịn được nữa.
+[DẪN] Hắn không tìm được dịp cho ông Quân uống thuốc giải, cuống như kiến bò chảo nóng.
+[DẪN] Rốt cuộc hắn cũng tìm ra cơ hội.
+[DẪN] Đêm ấy, ba người canh ông Quân, một là tay chân thân tín của hắn, một là họ hàng xa lơ xa lắc, còn một là người làm mới vào, không dám cãi lời hắn.
+[DẪN] Hắn lấy cớ việc vặt điều tay chân đi. Rồi nép vào góc khuất hai người kia không thấy, đổ thuốc giải vào cốc nước.
+[DẪN] Hắn vừa định cho ông Quân uống, thì bà chủ tịch dẫn người ập vào, bắt tại trận.
+[NỮ:Thảo|giận @Hiển] Hay lắm, hóa ra là anh!
+[DẪN] Bà giận không kìm được, khẽ giơ tay lên.
+[DẪN] Bà giúp việc to khỏe bên cạnh lao tới, tát ông quản gia đang ôm đầu chạy trốn hai cái, rụng luôn một chiếc răng cửa.
+[NỮ:Thảo|giận @Hiển] Anh Quân đối xử với anh đâu có tệ, anh dám phản anh ấy, đúng là đồ lòng lang dạ sói!
+[DẪN] Ông Hiển nhăn nhó xin tha rối rít, nhưng thế nào cũng không chịu khai.
+[DẪN] Nhưng đêm nay, mọi thứ đã chuẩn bị chu toàn.
+[DẪN] Bà chủ tịch cười lạnh:
+[NỮ:Thảo|lạnh_lùng] Trói hắn lại cho tôi. Không cần giao cho công an phường.
+[NỮ:Thảo|lạnh_lùng] Ngày trước nhà ngoại tôi được Nhà nước tặng bằng khen, ghi nhận cả nhà trung nghĩa hiếm có.
+[NỮ:Thảo|lạnh_lùng] Hôm nay tôi mang bằng khen ấy nộp thẳng lên tận trung ương, xin được đòi lại công bằng.
+[DẪN] Ông Hiển tái mét mặt.
+[DẪN] Ông quỳ sụp xuống.
+[DẪN] Chuyện mà đưa lên tới trung ương thì ông chắc chắn không còn đường sống, cả nhà ông cũng khó thoát.
+[NAM:Hiển|sợ @Thảo] Em ơi tha cho anh! Anh chỉ… chỉ làm theo lệnh thôi mà! Em tha cho anh!
+[NGẮT:1]
+[NL:TRẦM]
+[DẪN] Khí thế bà chủ tịch gắng gượng nãy giờ phút chốc sụp đổ.
+[DẪN] Bà ngồi phịch xuống ghế, mặt trắng bệch.
+[DẪN] Nghe đến đó, tôi biết ý rời khỏi sân.
+[DẪN] Ông Hiển chỉ nghe lệnh một mình ông Quân. Ông ta làm theo lệnh ai, khỏi nói cũng rõ.
+[DẪN] Tôi nghĩ, mình chỉ là thầy thuốc, nghe thêm nữa thì không hợp.
+[DẪN] Có điều, ngay đêm ấy, bà chủ tịch tìm đến phòng tôi.
+[NỮ:Thảo|thì_thầm @Thanh_Hương] Cháu giỏi nghề, tôi có một chuyện muốn nhờ cháu giúp.
+[NỮ:Thảo|thì_thầm @Thanh_Hương] Bên ngoại tôi có một con chó đực đang động đực, đi gieo giống khắp nơi, đau đầu lắm.
+[NỮ:Thảo|thì_thầm @Thanh_Hương] Có điều con chó ấy nuôi lâu ngày, cũng có tình cảm rồi, không nỡ giết.
+[NỮ:Thảo|lạnh_lùng @Thanh_Hương] Nhờ cháu nghĩ cách triệt sản nó, mà không hại đến tính mạng, để gỡ cái lo trước mắt cho tôi.
+[NỮ:Thảo|lạnh_lùng @Thanh_Hương] Cháu hiểu tôi đang nói con chó nào, phải không?
+[AD_BREAK]
+[BEAT:5]
+[SCENE:villa_bedroom]
+[NL:VỪA]
+[DẪN] Tôi khẽ mỉm cười.
+[NỮ:Thanh_Hương|bình_thường @Thảo] Chuyện này dễ thôi cô.
+[NỮ:Thanh_Hương|bình_thường @Thảo] Hồi theo cô giáo tôi tu luyện trên núi, tôi cũng từng gặp thú dữ động đực cắn người.
+[NỮ:Thanh_Hương|bình_thường @Thảo] Tôi đã bào chế riêng một thứ thuốc triệt sản, uống vào là dứt hẳn, một lần cho xong, mà không hại đến tính mạng.
+[NỮ:Thanh_Hương|bình_thường @Thảo] Chỉ có điều, thuốc này có một cái hại.
+[DẪN] Bà chủ tịch vội vàng hỏi.
+[NỮ:Thảo|thì_thầm @Thanh_Hương] Cái hại gì thế cháu?
+[DẪN] Tôi thở dài, vẻ rất bất đắc dĩ.
+[NỮ:Thanh_Hương|bình_thường @Thảo] Thuốc rất mạnh, uống nhiều sẽ đọng lại trong người mà không cách nào dò ra.
+[NỮ:Thanh_Hương|bình_thường @Thảo] Lỡ sau này hối hận thì không chữa được nữa đâu.
+[NỮ:Thanh_Hương|bình_thường @Thảo] Cô nhớ kỹ giúp tôi, tuyệt đối đừng dùng quá liều.
+[DẪN] Mắt bà chủ tịch lóe lên một tia sáng.
+[DẪN] Miệng bà cười toe đến tận mang tai.
+[NỮ:Thảo|vui @Thanh_Hương] Đương nhiên, đương nhiên rồi.
+[NỮ:Thảo|vui @Thanh_Hương] Vậy cháu cho tôi mười liều nhé.
+[DẪN] Tôi hít sâu một hơi.
+[DẪN] Mười liều thế này đâu còn là triệt sản nữa, sắp thành lấy mạng người ta luôn rồi.
+[NGẮT:1]
+[NL:TRẦM]
+[DẪN] Hôm sau, ông quản gia Hiển biến mất không để lại dấu vết.
+[DẪN] Mấy ngày sau nữa, bà chủ tịch mới mệt mỏi trở về, mời tôi chữa bệnh cho ông chủ tịch.
+[DẪN] Tôi vui vẻ nhận lời.
+[DẪN] Vừa đưa tay bắt mạch, tôi đã thầm tặc lưỡi.
+[DẪN] Giờ mà ông chủ tịch có lên chùa cầu con, chắc Phật cũng phải trả lại tiền công đức cho ông ta.
+[DẪN] Ông ta hoàn toàn hết khả năng có con nữa rồi.
+[DẪN] Tôi giả như không biết gì, cứ thế sắc thuốc.
+[DẪN] Thuốc vừa nhấc khỏi bếp, bà chủ tịch đã bưng bát thuốc nóng bỏng, đổ một hơi vào miệng ông chủ tịch.
+[NL:CAO]
+[DẪN] Chỉ một lát sau, trong phòng vang lên tiếng gào xé gan xé ruột.
+[NAM:ông_Quân|sợ] Á á á! Bỏng chết tôi rồi! Bỏng chết tôi rồi!
+[DẪN] Khổ nỗi ông ta gầy quá, lại nằm liệt lâu ngày, người chẳng còn chút sức.
+[DẪN] Bà chủ tịch chỉ khẽ nhào tới là ông ta đã không nhúc nhích nổi.
+[DẪN] Bà khóc như mưa, tay liên tục đấm vào cái ngực chẳng mấy vạm vỡ của chồng.
+[NỮ:Thảo|khóc @ông_Quân] Anh ơi, cuối cùng anh cũng tỉnh rồi!
+[NỮ:Thảo|khóc @ông_Quân] Anh mà không tỉnh nữa, em biết sống làm sao đây!
+[DẪN] Ông chủ tịch trợn tròn mắt, suýt nữa thì tắt thở.
+[NAM:ông_Quân|giận @Thảo] Em, em đứng dậy trước đã!
+[NỮ:Thảo|khóc @ông_Quân] Anh nói gì cơ? Em nghe không rõ.
+[NỮ:Thảo|khóc @ông_Quân] Hay là thuốc chưa đủ liều? Anh khản cả giọng rồi à?
+[DẪN] Bà vừa nghẹn ngào vừa cuống quýt đòi đổi bát khác.
+[DẪN] Cô tiểu thư Huyền lặng lẽ đặt vào tay mẹ một bát thuốc nóng bỏng nữa.
+[DẪN] Bà chủ tịch rất hài lòng, quay sang đổ luôn vào miệng chồng.
+[NAM:ông_Quân|sợ] Á á á á!
+[NAM:ông_Quân|giận @Thảo] Nóng, nóng, nóng quá! Cút ra!
+[DẪN] Ông chủ tịch dồn hết sức bình sinh, đẩy phắt vợ ra.
+[DẪN] Ông ta chộp lấy ấm trà trên bàn, định tu thẳng vào miệng.
+[DẪN] Bà chủ tịch không cản, hả hê đứng nhìn.
+[DẪN] Huyền cũng khẽ mỉm cười, nhìn mẹ đầy khích lệ.
+[NL:VỪA]
+[DẪN] Hôm ấy xong việc, tôi về phòng riêng.
+[DẪN] Chuyện kín của nhà giàu, tôi không tiện nghe nhiều.
+[DẪN] Vậy mà Huyền uống say, cứ nhất định ở lì chỗ tôi để kể cho tôi nghe.
+[DẪN] Kể tới đây, tôi không nhịn được tò mò.
+[NỮ:Thanh_Hương|bình_thường @Huyền] Huyền này, em bỏ gì vào nước thế?
+[DẪN] Huyền nhếch môi.
+[NỮ:Huyền|mỉa_mai @Thanh_Hương] Thuốc triệt sản đấy chị.
+[NỮ:Huyền|mỉa_mai] Chị Thanh Hương, em bỏ thuốc triệt sản vào nước.
+[NỮ:Thanh_Hương|bình_thường @Huyền] Chỉ bỏ một gói thôi à em?
+[DẪN] Huyền lắc đầu.
+[NỮ:Huyền|lạnh_lùng @Thanh_Hương] Không chỉ thế đâu chị.
+[NỮ:Huyền|lạnh_lùng @Thanh_Hương] Mẹ em cũng ôm lòng trả thù, bỏ vào không ít.
+[NỮ:Huyền|lạnh_lùng @Thanh_Hương] Mẹ cứ nhìn thấy ông ấy là muốn nôn, nên mới làm vậy.
+[DẪN] Thảo nào đêm qua Huyền lại tìm tôi mua thêm mấy gói. Câu chỉ có một gói hôm trước, vốn là tôi nói để làm giá thôi.
+[DẪN] Cũng may tay nghề tôi giỏi, thuốc liều nhỏ mà tác dụng mạnh.
+[DẪN] Bằng không, giờ ông chủ tịch đâu chỉ uống nước lạnh, mà đã phải nằm húp cháo rồi.
+[DẪN] Đợi đến lúc ông chủ tịch quay người lại, môi đã sưng dày như mõm lợn, mắt đỏ ngầu những tia máu.
+[DẪN] Ông ta vẫn phải nén cơn giận, làm ra vẻ bình tĩnh.
+[NAM:ông_Quân|bình_thường @Thảo] Em đừng khóc nữa, anh không sao.
+[DẪN] Bà chủ tịch òa lên khóc.
+[NGẮT:1]
+[NL:TRẦM]
+[NỮ:Thảo|khóc @ông_Quân] Anh ơi, sao số mình khổ thế này!
+[NỮ:Thảo|khóc @ông_Quân] Thành... thằng Thành nhà mình... chết rồi.
+[DẪN] Ông chủ tịch sững người, chỉ tay về phía Huyền đứng bên cạnh.
+[NAM:ông_Quân|bình_thường @Thảo] Thành nhà mình chẳng phải đang đứng đây sao?
+[DẪN] Mắt Huyền đỏ hoe.
+[NỮ:Huyền|khóc @ông_Quân] Bố ơi, con là Huyền mà.
+[NỮ:Huyền|khóc @ông_Quân] Để tìm thầy chữa bệnh cho bố, con với anh rời Hà Nội, giữa đường thì gặp bọn cướp.
+[NỮ:Huyền|khóc @ông_Quân] Bọn chúng điên cuồng đuổi riết anh không tha, con cũng suýt mất mạng theo.
+[DẪN] Nói rồi Huyền nức nở khóc.
+[DẪN] Ông chủ tịch mấp máy môi, rồi rất nhanh đã kịp hiểu ra.
+[DẪN] Ông ta lập tức làm ra vẻ đau đớn tột cùng.
+[NAM:ông_Quân|khóc] Trời ơi!
+[NAM:ông_Quân|khóc @Thành] Con ơi! Thành ơi! Sao con nỡ để bố tóc bạc tiễn kẻ tóc xanh!
+[DẪN] Vừa nói, người ông ta vừa lảo đảo, như sắp ngất đến nơi.
+[NGẮT:1]
+[NL:CAO]
+[DẪN] Đúng lúc ấy, bà chủ tịch bất ngờ lên tiếng, mắt u ám, giọng lạnh tanh.
+[NỮ:Thảo|lạnh_lùng @ông_Quân] Anh à, kẻ đầu độc anh là Hiển. Em giết hắn rồi.
+[DẪN] Người ông chủ tịch khựng lại, rồi bật thẳng dậy.
+[NAM:ông_Quân|sợ @Thảo] Chuyện này là thật sao? Không thể nào. Tuyệt đối không thể nào!
+[NỮ:Thảo|lạnh_lùng @ông_Quân] Anh ơi, em biết anh tin hắn, nhưng Hiển đúng là hung thủ.
+[NỮ:Thảo|lạnh_lùng @ông_Quân] Em với con Huyền bắt quả tang hắn đang định đổ thuốc vào miệng anh.
+[NỮ:Thảo|giận @ông_Quân] Nếu không phải thằng khốn ấy hạ độc, sao anh lại mê man không tỉnh?
+[NỮ:Thảo|giận @ông_Quân] Nếu không phải thằng súc sinh ấy, sao thằng Thành lại chết?
+[NỮ:Thảo|lạnh_lùng @ông_Quân] Anh cứ yên tâm.
+[NỮ:Thảo|lạnh_lùng @ông_Quân] Em giết hắn rồi, em giết hắn ngay tại chỗ.
+[DẪN] Bà chủ tịch bước nhanh tới, nép sát vào lòng ông chồng mặt trắng như tờ giấy, ôm chặt lấy ông ta.
+[DẪN] Gương mặt bà dữ tợn như ác quỷ.
+[NỮ:Thảo|lạnh_lùng @ông_Quân] Dù biết giết người là có tội, nhưng thằng súc sinh ấy đáng chết, đáng bị băm vằm trăm mảnh.
+[NỮ:Thảo|lạnh_lùng @ông_Quân] Dù có bị bắt tội, em cũng phải giết hắn.
+[NỮ:Thảo|khóc @ông_Quân] Anh ơi, hắn hại chết con trai chúng mình.
+[NỮ:Thảo|thì_thầm @ông_Quân] Anh sẽ giúp em, phải không?
+[NỮ:Thảo|thì_thầm @ông_Quân] Anh cũng sẽ giúp em, đúng không anh?
+[DẪN] Ông chủ tịch sợ đến vã mồ hôi lạnh, thở hổn hển không ngừng.
+[DẪN] Tính kế hại vợ, giết con đâu phải chuyện vẻ vang, biết càng ít người càng tốt.
+[DẪN] Nên ông ta cũng chỉ giao việc cho mỗi một mình Hiển.
+[DẪN] Giờ ông ta có khổ cũng không nói ra được, đành ngậm đắng nuốt cay.
+[DẪN] Âu cũng là lẽ đương nhiên.
+[DẪN] Bà chủ tịch cúi đầu, áp mặt vào ngực chồng, khóe môi nhếch lên một nụ cười lạnh.
+[NỮ:Thảo|khóc @ông_Quân] Anh ơi, em đau lắm.
+[NỮ:Thảo|khóc @ông_Quân] Đó là đứa con trai duy nhất của chúng mình, lòng em đau lắm anh ơi.
+[NL:TRẦM]
+[DẪN] Huyền nhại lại y như thật trước mặt tôi, rồi vòng tay ôm lấy eo tôi, khóc nấc không thành tiếng.
+[NỮ:Huyền|khóc] Chị Thanh Hương, em không hiểu sao ông ấy lại làm thế.
+[NỮ:Huyền|khóc @Thanh_Hương] Chỉ vì người yêu thuở nhỏ của ông ấy vừa góa chồng, ông ấy đã vội vàng nuôi bà ta ở nhà riêng bên ngoài.
+[NỮ:Huyền|khóc @Thanh_Hương] Chỉ vì bà ta có thai, ông ấy liền bỏ mẹ con em.
+[NỮ:Huyền|khóc @Thanh_Hương] Lẽ ra em phải biết từ sớm.
+[NỮ:Huyền|khóc @Thanh_Hương] So với mẹ em, bố em độc ác hơn nhiều.
+[NỮ:Huyền|khóc @Thanh_Hương] Em chẳng mong gì nhiều ở ông ấy, nhưng cũng không ngờ ông ấy nhẫn tâm đến mức này.
+[NỮ:Huyền|khóc @Thanh_Hương] Ông ấy định giết cả mẹ con em.
+[DẪN] Huyền vừa cười vừa giàn giụa nước mắt, ho sặc sụa.
+[NỮ:Huyền|mỉa_mai @Thanh_Hương] Anh Thành còn tưởng mình là đứa con ông ấy thương thật lòng.
+[NỮ:Huyền|mỉa_mai @Thanh_Hương] Anh ấy còn tưởng mình quan trọng hơn em.
+[DẪN] Tôi tu một ngụm rượu, lặng im xoa đầu em.
+[DẪN] Năm xưa, bà chủ tịch lấy chồng từ khi ông ta còn chưa có gì trong tay, một lòng không rời bỏ, đúng là người vợ hiền.
+[DẪN] Ông chủ tịch thành đạt rồi thì chuyện trăng hoa không thiếu, bà biết rõ cả, nhưng đành bó tay.
+[DẪN] Nhà ngoại của bà, đặt cạnh nhà chồng bây giờ, chẳng khác gì con kiến.
+[DẪN] Đến cả bố mẹ đẻ cũng bóng gió khuyên bà phải hiền thục, nhẫn nhịn, mặc chồng nuôi vài cô bồ bên ngoài.
+[DẪN] May mà mấy người đàn bà ấy chẳng ai sinh được con.
+[DẪN] Chỉ có bà sinh cho ông ta một cặp song sinh một trai một gái.
+[DẪN] Chỉ con trai mới được nắm cơ nghiệp nhà này.
+[DẪN] Bố mẹ bà dạy bà như thế.
+[DẪN] Chồng bà cũng nghĩ như thế.
+[DẪN] Nên bà tưởng mình đã thắng, đã cười được đến cuối cùng.
+[DẪN] Bà chẳng ngờ, vì người tình đích thực, ông chủ tịch muốn dọn sạch cả vợ lẫn con.
+[DẪN] Bà dồn hết mọi thứ đặt cược vào một người đàn ông, rồi thua trắng tay.
+[DẪN] Có điều, ông chủ tịch cũng chẳng thắng.
+[DẪN] Cô bồ ông nuôi ở nhà riêng biến mất không dấu vết, người tâm phúc là Hiển lại bị giết.
+[DẪN] Ông ta chẳng những không thể truy cứu, còn phải giúp giấu giếm.
+[DẪN] Bà chủ tịch vẫn hiền thục như xưa, mặc ông đi tìm người, cũng mặc ông nuôi thêm bồ.
+[DẪN] Chỉ cần ông làm ăn phát đạt, bà chẳng bận tâm gì nữa.
+[DẪN] Tốt nhất là ông kiệt sức chết gục trên bàn làm việc, đổi ông chồng lòng lang dạ sói lấy cả gia sản khiến người đời thèm muốn.
+[DẪN] Tôi ngồi bên cửa sổ, nhìn xuống từ trên cao, chỉ thấy cả đất Tây Hồ, Hà Nội này đâu chỉ mình ông chủ tịch mắc bệnh.
+[DẪN] Thành đã chết.
+[DẪN] Vậy mà vì cái sĩ diện nực cười, ông bà vẫn bắt Huyền ăn mặc như con trai, để họ còn ưỡn ngực được với đời.
+[DẪN] Huyền cuối cùng cũng được đường hoàng thể hiện tài năng, không còn bị trói buộc.
+[DẪN] Chỉ vì em giả làm con trai.
+[DẪN] Kẻ mắc bệnh xưa nay chưa bao giờ chỉ có mình ông chủ tịch.
+[DẪN] Huyền siết chặt hai tay, dụi đầu vào eo tôi.
+[NỮ:Huyền|khóc] Chị Thanh Hương, em không muốn sống dưới cái tên của anh Thành.
+[NỮ:Huyền|khóc @Thanh_Hương] Em là Huyền, em là con gái, em là Phan Phương Huyền, chỉ có một mà thôi.
+[DẪN] Tôi lau khô nước mắt cho em.
+[DẪN] Rồi khe khẽ ngân bài hát ru mà cô giáo tôi từng hát dỗ tôi ngủ.
+[DẪN] Hết một bài, Huyền đã ngủ say.
+[DẪN] Tôi thở dài, bế em đặt lên giường.
+[NỮ:Thanh_Hương|thì_thầm @Huyền] Huyền à, một mình em không lật đổ nổi cả cái lề lối trọng nam khinh nữ này đâu.
+[NỮ:Thanh_Hương|thì_thầm @Huyền] Em chỉ cần có đồng minh, hết người này đến người khác.
+[NỮ:Thanh_Hương|thì_thầm @Huyền] Rồi sẽ có ngày, một trận vùng lên không đường lùi mới đổi lại được công bằng.
+[NL:VỪA]
+[DẪN] Tôi ở lại Tây Hồ, Hà Nội hơn một năm.
+[DẪN] Trong một năm ấy, ông chủ tịch và bà chủ tịch mỗi người đều lén nuôi người tình ở nhà riêng, cố sinh thêm một đứa con.
+[DẪN] Tiếc là cả hai đều thất bại.
+[DẪN] Họ tìm khắp danh y, cầu thần lạy Phật, có lần còn hỏi đến tận chỗ tôi.
+[DẪN] Tôi nói với ông chủ tịch, ông trúng độc nặng, tổn hại nguyên khí, khó lòng có con được nữa.
+[DẪN] Tôi nói với bà chủ tịch, bà lao lực nhiều năm, lại từng sinh đôi, cơ thể đã tổn hại, khó lòng có con được nữa.
+[DẪN] Đến lúc ấy hai người mới chịu thôi.
+[DẪN] Họ chẳng còn trọng nam khinh nữ, chẳng còn nói con gái không cần học cao, cũng chẳng còn bắt phải nhẫn nhịn không tranh giành.
+[DẪN] Họ dốc hết sức vun đắp cho đứa con gái duy nhất ấy.
+[DẪN] Nhưng thứ Huyền muốn, đã không còn là sự vun đắp của họ nữa.
+[AD_BREAK]
+[BEAT:6]
+[SCENE:street_day]
+[NL:VỪA]
+[DẪN] Huyền thường đến tìm tôi.
+[DẪN] Em ấy bảo, đến giờ em mới hiểu thế nào là thật lòng nuôi dạy một đứa con.
+[DẪN] Chỉ có điều, thứ em mong mỏi bây giờ đã không còn là những điều ấy nữa.
+[DẪN] Huyền có tài, lại được cả hai bên nhà nội nhà ngoại chống lưng.
+[DẪN] Chẳng bao lâu em đã làm nên chuyện, tiếng tăm vang khắp nơi.
+[DẪN] Chỉ mình tôi biết, sau những tiếng cười nói ấy, trong lòng em vẫn luôn day dứt không cam.
+[NL:TĂNG]
+[DẪN] Vì chữa khỏi bệnh cho ông chủ tịch, tiếng thần y của tôi càng vang xa.
+[DẪN] Người tìm đến xin chữa bệnh mỗi lúc một đông.
+[DẪN] Ai đến tôi cũng nhận.
+[DẪN] Nhất là những kẻ ngày trước từng khinh khỉnh, coi thường tôi, tôi chém cho họ một khoản thật đau.
+[DẪN] Con người cũng lạ.
+[DẪN] Họ chẳng những không giận, còn lấy đó làm hãnh diện, đi khoe khắp nơi.
+[DẪN] Họ cho rằng tiền khám càng đắt, bệnh càng khó chữa, thì càng có thể diện.
+[DẪN] Tôi chỉ cười, không nói gì, rồi lại nâng giá thêm một chút.
+[DẪN] Tây Hồ, Hà Nội, rốt cuộc vẫn là chốn quá phức tạp.
+[DẪN] Chẳng mấy chốc, tôi đã thành nhân vật có tiếng thứ nhì ở cái đất này.
+[DẪN] Dĩ nhiên bà chủ tịch cũng giúp tôi không ít.
+[DẪN] Nhiều bà vợ nhà giàu nhờ bà ấy mối lái, tôi chẳng hỏi han gì, cứ thế bán giá cao.
+[DẪN] Tôi bán ra rất nhiều thuốc triệt sản.
+[DẪN] Còn những người do Huyền giới thiệu đến, tôi đều lấy giá phải chăng, tuyệt không hét giá.
+[DẪN] Dù gì tôi cũng muốn xem họ đi được đến đâu.
+[DẪN] Lúc tôi rời Tây Hồ, chỉ mới hơn một năm, tôi đã kiếm đủ mười hai nghìn lượng vàng.
+[DẪN] Cánh đàn ông bảo y thuật của tôi tinh thông, đáng giá cả một gia tài.
+[DẪN] Các bà vợ thì bảo, tôi là người quý nhất với họ, có đem cả gia tài ra đổi cũng không đổi.
+[DẪN] Chỉ riêng Huyền là chẳng thấy bóng dáng đâu.
+[NL:CAO]
+[DẪN] Tôi rời Tây Hồ, ra khỏi thành phố.
+[DẪN] Hôm ấy, ngay trong cổng thành bỗng ồn ào hẳn lên, người người bàn tán xôn xao.
+[DẪN] Có người hớt hải hỏi: nghe chưa?
+[DẪN] Cậu cả nhà ông chủ tịch hóa ra đã chết từ lâu rồi!
+[DẪN] Người đưa ra đề án chống ngập và trị thủy, hóa ra là Phan Phương Huyền, con gái ruột nhà ông chủ tịch!
+[DẪN] Một người khác kêu lên: thế này là cái gì chứ?
+[DẪN] Nghe nói người mở được tuyến buôn bán lên tận Lào Cai, Sa Pa cũng là một người đàn bà!
+[DẪN] Lại có tiếng than: đúng là lạ đời!
+[DẪN] Mấy mụ đàn bà này sao cứ lũ lượt kéo nhau mọc ra thế!
+[DẪN] Thế chẳng phải gà mái đòi gáy, âm thịnh dương suy hay sao?
+[DẪN] Có kẻ gào lên: phải giết hết lũ đàn bà không giữ đạo vợ ấy đi!
+[DẪN] Giết sạch!
+[NL:TRẦM]
+[DẪN] Bỗng một giọng khác cất lên, đanh lại.
+[DẪN] Giọng ấy hỏi vặn: thế anh có đi chống ngập không, có bỏ tiền ra quyên góp không, có mở đường lên Lào Cai không, có nuôi nổi cả nhà già trẻ không?
+[DẪN] Lúc đàn ông làm chủ, cũng chẳng thấy anh giỏi giang gì.
+[DẪN] Giờ đàn bà muốn đứng lên, anh lại cuống cả lên.
+[DẪN] Đúng là đồ đàn ông nhỏ mọn.
+[DẪN] Tôi thấy ấy à, trời sắp đổi rồi.
+[NL:VỪA]
+[DẪN] Chiếc xe trắng rồ máy, bụi đường tung mù.
+[DẪN] Tôi nhấn ga, phóng vút đi, bỏ lại tất cả sau lưng.
+[DẪN] Tôi thầm nghĩ, phải về nói với cô giáo tôi rằng, thứ cháu kiếm được nhờ nghề thuốc, đâu chỉ có một núi vàng.
+[DẪN] Đây là Ti Ti Audio, bài tập luyện chuyển thể.
+[DẪN] Cảm ơn bạn đã lắng nghe câu chuyện đến đây. Câu chuyện hoàn toàn hư cấu; toàn bộ nhân vật, tình tiết và tổ chức trong truyện đều do tác giả tưởng tượng, không nhằm ám chỉ hay xúc phạm bất kỳ cá nhân hay tổ chức nào.

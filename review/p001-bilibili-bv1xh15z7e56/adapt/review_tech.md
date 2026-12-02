@@ -1,0 +1,22 @@
+# Chi tiết kỹ thuật cần xem (không phải quyết định)
+
+- [cần_xác_nhận] tổ chức/phòng ban 林家 chưa có cách nói Việt trong terms
+- [cần_xác_nhận] nguồn có thuật ngữ 证据 (ghi_am_lam_chung_cu) mà bảng Việt hóa không xử lý
+- [cần_xác_nhận] 魏白轩: kiểu viết '谓白轩' gắn thêm khi làm sạch — cần xác nhận
+- [cần_xác_nhận] 林夫人: kiểu viết '去夫人' gắn thêm khi làm sạch — cần xác nhận
+- [cần_xác_nhận] câu 7: Người nói là thiếu niên sống sót, không có id thực thể; thoại chưa rõ người nói — 我们祈求上天的时候，你们在做什么？
+- [cần_xác_nhận] câu 8: Người nói là thiếu niên sống sót, không có id thực thể; thoại chưa rõ người nói — 我们受罪的时候，你们又在哪里？
+- [cần_xác_nhận] câu 9: Người nói là thiếu niên sống sót, không có id thực thể; thoại chưa rõ người nói — 你们为什么现在才来？
+- [cần_xác_nhận] câu 10: Người nói là thiếu niên sống sót, không có id thực thể; thoại chưa rõ người nói — 要是早一点来，我爹娘和全村人就不会死！
+- [cần_xác_nhận] câu 11: Người nói là thiếu niên sống sót, không có id thực thể; thoại chưa rõ người nói — 现在只有我一个活着，还有什么用？
+- [cần_xác_nhận] câu 12: Người nói là thiếu niên sống sót, không có id thực thể; thoại chưa rõ người nói — 这么多条人命都是因为你们才死的！
+- [cần_xác_nhận] câu 13: Người nói là thiếu niên sống sót, không có id thực thể; thoại chưa rõ người nói — 身为医者，你们不会愧疚吗？
+- [cần_xác_nhận] câu 38: Dòng 79-80 ('不同', '你都对不起我自己') có vẻ nhận diện sai; cần xác nhận — 你赖账就算了，还想弄我为妾？不同，你都对不起我自己，呸，狗东西！
+- [cần_xác_nhận] câu 42: '没有血气' và '真是臭不救他' có thể nhận diện sai; ranh giới câu cần xác nhận — 没有血气却好大的口气，真是臭。不救他，他死了还好；没死，定会寻我麻烦，倒不如直接杀了省事。
+- [cần_xác_nhận] câu 46: Chữ '得' đầu câu có thể là 就/才; cần xác nhận — 得短短两句话，又得给他生孩子了。
+- [cần_xác_nhận] câu 58: '清澈' có thể là chữ khác (vd. 涣散); cần xác nhận — 魏白泽的眼神终于清澈，没了声息。
+- [cần_xác_nhận] câu 117: '你为白轩的身份吗' có thể nhận diện sai (你以白轩的身份?); cần xác nhận — 你为白轩的身份吗？
+- [cần_xác_nhận] câu 169: Chữ 不 cuối câu khó hiểu (có thể là '是，他死了。'); cần xác nhận — 是他死了不。
+- [cần_xác_nhận] câu 200: Chữ 赌 có thể là 病/毒 nhận diện sai; người nói có thể là E4 hoặc E5, cần xác nhận — 赌怎么会是毒呢？
+- [cần_xác_nhận] câu 222: Dòng 588–589 bị cụt/sai chữ (có thể 布下天罗地网); cần xác nhận ranh giới câu — 我知道他急着去给魏白泽收尸，也急着去……不知天罗地网。
+- [cần_xác_nhận] … và 20 câu nữa độ tin cậy thấp / chưa rõ người nói (adapt/source_clean.jsonl, trường low/flags)

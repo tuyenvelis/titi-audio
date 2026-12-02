@@ -1,0 +1,260 @@
+{
+  "title": "Nữ Cường: Thiếu Gia Đòi Cứu Không Công? Cho Cá Sao Bằng Dạy Câu Cá | Ti Ti Audio Số 0",
+  "title_errors": [],
+  "keyword": {
+    "primary": "truyện hào môn",
+    "secondary": [
+      "truyện hào môn thế gia",
+      "truyện audio hào môn thế gia",
+      "truyện audio hào môn ẩn hôn",
+      "phim truyện hào môn"
+    ]
+  },
+  "description_line1": "Cô thầy thuốc trẻ lạnh lùng xuống núi kiếm tiền, nào ngờ giữa lưng chừng núi lại gặp một cô gái trẻ đang bị thương, kéo cô vào chuyện hào môn Tây Hồ.",
+  "summary": "Bị cô giáo phạt xuống núi tự kiếm đủ tiền mới được về, cô thầy thuốc trẻ Thanh Hương bước vào một gia đình hào môn ở Tây Hồ, nơi người cha nằm liệt giường và bà chủ tịch sắc sảo luôn quan sát từng người. Một cô tiểu thư giả trai và một ông quản gia thấp thỏm cùng khuấy lên những bí mật không ai ngờ tới.",
+  "thumb_texts": [
+    {
+      "text": "NỮ CƯỜNG: THIẾU GIA ĐÒI CỨU KHÔNG CÔNG? CHO CÁ SAO BẰNG DẠY CÂU CÁ",
+      "warnings": []
+    }
+  ],
+  "label": {
+    "num": "Bài tập",
+    "title": "Nữ Cường: Thiếu Gia Đòi Cứu Không Công? Cho Cá Sao Bằng Dạy Câu Cá | Ti Ti Audio Số 0"
+  },
+  "hashtags": [
+    "#TiTiAudio",
+    "#TruyenAudio",
+    "#TruyenHaoMon",
+    "#HaoMon",
+    "#NuGiaNam"
+  ],
+  "tags": [
+    "truyện hào môn",
+    "truyen hao mon",
+    "truyện hào môn thế gia",
+    "truyen hao mon the gia",
+    "truyện audio hào môn thế gia",
+    "truyen audio hao mon the gia",
+    "truyện audio hào môn ẩn hôn",
+    "truyen audio hao mon an hon",
+    "phim truyện hào môn",
+    "phim truyen hao mon",
+    "truyện audio hào môn full",
+    "nữ chủ lạnh lùng",
+    "thần y",
+    "hào môn đấu đá",
+    "nữ giả nam",
+    "trọng nam khinh nữ",
+    "truyện audio"
+  ],
+  "practice": true,
+  "chapters": [
+    {
+      "beat": "1",
+      "label": "Nghe không hết là day dứt"
+    },
+    {
+      "beat": "2",
+      "label": "Dáng đi cũng khác hẳn"
+    },
+    {
+      "beat": "3",
+      "label": "Ông chủ tịch và nỗi tự an ủi"
+    },
+    {
+      "beat": "4",
+      "label": "Vị tanh như gỉ sắt"
+    },
+    {
+      "beat": "5",
+      "label": "Nụ cười khẽ của Thanh Hương"
+    },
+    {
+      "beat": "6",
+      "label": "Người thường tìm đến tôi"
+    }
+  ],
+  "ab": [
+    {
+      "n": 1,
+      "hook": "Nữ Cường: Thiếu Gia Đòi Cứu Không Công? Cho Cá Sao Bằng Dạy Câu Cá",
+      "title": "Nữ Cường: Thiếu Gia Đòi Cứu Không Công? Cho Cá Sao Bằng Dạy Câu Cá | Ti Ti Audio Số 0"
+    }
+  ],
+  "text_check": {
+    "failed": {},
+    "fix": {
+      "from": {
+        "line1": "Cô thầy thuốc trẻ lạnh lùng xuống núi kiếm tiền, nào ngờ gặp ngay cô tiểu thư giả trai giữa chốn hào môn Tây Hồ.",
+        "summary": "Bị cô giáo phạt xuống núi tự kiếm đủ tiền mới được về, cô thầy thuốc trẻ Thanh Hương bước vào một gia đình hào môn ở Tây Hồ, nơi người cha nằm liệt giường và cậu ấm kiêu ngạo coi thường mọi người. Một cô tiểu thư giả trai, một ông quản gia thấp thỏm và bà chủ tịch sắc sảo cùng khuấy lên những bí mật không ai ngờ tới."
+      },
+      "to": {
+        "line1": "Cô thầy thuốc trẻ lạnh lùng xuống núi kiếm tiền, nào ngờ giữa lưng chừng núi lại gặp một cô gái trẻ đang bị thương, kéo cô vào chuyện hào môn Tây Hồ.",
+        "summary": "Bị cô giáo phạt xuống núi tự kiếm đủ tiền mới được về, cô thầy thuốc trẻ Thanh Hương bước vào một gia đình hào môn ở Tây Hồ, nơi người cha nằm liệt giường và bà chủ tịch sắc sảo luôn quan sát từng người. Một cô tiểu thư giả trai và một ông quản gia thấp thỏm cùng khuấy lên những bí mật không ai ngờ tới."
+      },
+      "changed": "line1: đổi nơi gặp thành lưng chừng núi, người gặp là cô gái trẻ đang bị thương (chưa giả trai), bỏ ý gặp giữa chốn hào môn. summary: bỏ cậu ấm kiêu ngạo vì không có mặt trong nhà, chỉ giữ người cha nằm liệt giường, bà chủ tịch, cô tiểu thư giả trai và ông quản gia.",
+      "because": {
+        "line1": "Nói cô gặp cô tiểu thư giả trai giữa chốn hào môn Tây Hồ là sai thứ tự và nơi chốn. Trong kịch bản, cô gặp Huyền ở lưng chừng núi, lúc Huyền còn là con gái và đang bị thương. Chỉ sau đó cô mới hóa trang cho Huyền thành Thành, trên đường về Hà Nội.",
+        "summary": "Cậu ấm kiêu ngạo không có mặt trong gia đình hào môn lúc Thanh Hương bước vào. Thành đã bị cô giết và chôn trên đường trước khi cô về Tây Hồ. Nhà chỉ có người cha nằm liệt giường, bà chủ tịch và Huyền (đang giả làm Thành)."
+      }
+    },
+    "checked": true
+  },
+  "inputs": {
+    "script.txt": "ae0ed163e431e1c0896fc68ab82d0c4d07ac1968",
+    "bible.json": "edcdb894c6acf4327a1065b052f43d08f1ebeebb",
+    "seo_draft.json": "2a6f8f0dd36b2f1ed29f078ad24273293324ee2f",
+    "content_facts.json": "d25a0ce2532548090552c7721e2adc8462c418be"
+  },
+  "iq": {
+    "primary": "truyện hào môn",
+    "secondary": [
+      "truyện hào môn thế gia",
+      "truyện audio hào môn thế gia",
+      "truyện audio hào môn ẩn hôn",
+      "phim truyện hào môn"
+    ],
+    "rejected": [
+      {
+        "phrase": "truyện audio mẹ chồng hào môn",
+        "why": "truyện không có cụm «me chong hao mon»"
+      },
+      {
+        "phrase": "truyện hào môn livestream bắt gian full",
+        "why": "truyện không có «livestream»"
+      },
+      {
+        "phrase": "truyện về hào môn đoạt lại giang sơn",
+        "why": "truyện không có «đoạt sơn»"
+      },
+      {
+        "phrase": "truyện hào môn gia đấu",
+        "why": "truyện không có cụm «hao mon gia dau»"
+      },
+      {
+        "phrase": "truyện hào môn livestream bắt gian",
+        "why": "truyện không có «livestream»"
+      },
+      {
+        "phrase": "phim truyện hào môn dậy sóng",
+        "why": "truyện không có «sóng»"
+      },
+      {
+        "phrase": "truyện hào môn ghi nợ con gái",
+        "why": "truyện không có cụm «hao mon ghi gai»"
+      },
+      {
+        "phrase": "truyện hào môn nghìn tỷ",
+        "why": "truyện không có «tỷ»"
+      },
+      {
+        "phrase": "truyện hào môn quy thuận",
+        "why": "truyện không có «quy»"
+      },
+      {
+        "phrase": "truyện hào môn thế gia sủng ngọt",
+        "why": "truyện không có «sủng ngọt»"
+      },
+      {
+        "phrase": "truyện thiếu gia hào môn siêu cuồng vợ",
+        "why": "truyện không có cụm «thieu gia hao mon cuong vo»"
+      },
+      {
+        "phrase": "truyện hào môn gặp báo thủ",
+        "why": "truyện không có cụm «hao mon gap bao thu»"
+      }
+    ],
+    "post_windows": [
+      {
+        "start": 18,
+        "end": 20,
+        "weight": 68.5,
+        "rival": 70,
+        "own": 0
+      },
+      {
+        "start": 11,
+        "end": 13,
+        "weight": 59.0,
+        "rival": 62,
+        "own": 0
+      },
+      {
+        "start": 16,
+        "end": 18,
+        "weight": 14.5,
+        "rival": 19,
+        "own": 0
+      }
+    ],
+    "post_note": "từ giờ đăng video vượt trội đối thủ (dữ liệu 2026-11-29)",
+    "store_size": 227,
+    "has_rivals": true,
+    "candidates": [
+      {
+        "phrase": "truyện hào môn",
+        "score": 77.9,
+        "label": "còn đất",
+        "from": "kho iq"
+      },
+      {
+        "phrase": "truyện hào môn thế gia",
+        "score": 63.7,
+        "label": "chưa đo cạnh tranh",
+        "from": "kho iq"
+      },
+      {
+        "phrase": "truyện audio hào môn thế gia",
+        "score": 60.6,
+        "label": "chưa đo cạnh tranh",
+        "from": "kho iq"
+      },
+      {
+        "phrase": "truyện audio hào môn ẩn hôn",
+        "score": 43.5,
+        "label": "chưa đo cạnh tranh",
+        "from": "kho iq"
+      },
+      {
+        "phrase": "phim truyện hào môn",
+        "score": 40.8,
+        "label": "chưa đo cạnh tranh",
+        "from": "kho iq"
+      },
+      {
+        "phrase": "truyện lấy chồng hào môn",
+        "score": 40.1,
+        "label": "chưa đo cạnh tranh",
+        "from": "kho iq"
+      },
+      {
+        "phrase": "truyện audio hào môn full",
+        "score": 40.0,
+        "label": "chưa đo",
+        "from": "phương án tiêu đề"
+      },
+      {
+        "phrase": "truyện bàn cờ hào môn",
+        "score": 39.9,
+        "label": "chưa đo cạnh tranh",
+        "from": "kho iq"
+      },
+      {
+        "phrase": "truyện audio hào môn",
+        "score": 39.4,
+        "label": "chưa đo cạnh tranh",
+        "from": "kho iq"
+      },
+      {
+        "phrase": "truyện trở về hào môn",
+        "score": 33.5,
+        "label": "chưa đo cạnh tranh",
+        "from": "kho iq"
+      }
+    ]
+  },
+  "description_warnings": [
+    "tóm tắt chưa có từ khóa phụ nào (truyện hào môn thế gia, truyện audio hào môn thế gia, truyện audio hào môn ẩn hôn, phim truyện hào môn) — sửa tay nếu tự nhiên được"
+  ]
+}
