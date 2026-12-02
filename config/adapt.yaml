@@ -18,7 +18,7 @@ budget:
 parallel: 4              # số lượt gọi chạy song song ở các bước độc lập (làm sạch, kiểm + sửa từng lượt)
 
 clean:
-  chunk_chars: 1200      # khúc nguồn gỡ băng ~1.200 ký tự / lượt
+  chunk_chars: 2400      # khúc nguồn gỡ băng ~2.400 ký tự / lượt (đo 02/12/2026: 8 lượt thay 17, 450 s thay ~566 s, câu tin cậy thấp 69 thay 97; lỗi dịch không tăng)
   context_lines: 6       # số câu đã dựng của khúc trước đưa kèm để nối mạch
   min_conf: 0.6          # độ tin cậy dưới mức này → cờ "cần xác nhận"
 

@@ -107,7 +107,7 @@ def marks_of(line: str) -> list[int]:
 def place_beats(lines: list[str], scenes: list[dict], a: int, b: int) -> list[str]:
     """[BEAT] là CẤU TRÚC, code đặt (model không đánh số được khi một lượt bắt đầu giữa cảnh → trùng số / nhịp rỗng): bỏ mọi
     [BEAT:*] model viết, chèn [BEAT:id] trước câu đầu tiên (theo ⟦n⟧) của mỗi cảnh nguồn BẮT ĐẦU trong lượt [a, b]; lùi qua các
-    dòng tag [SCENE]/[NL] ngay trước câu đó để [BEAT] đứng đầu cảnh."""
+    dòng tag [SCENE]/[NL]/[SFX]/[NGẮT] ngay trước câu đó để [BEAT] (và [AD_BREAK] đặt trước nó) đứng đầu cảnh."""
     out = [l for l in lines if not l.startswith("[BEAT:")]
     pos = []
     for sc in scenes:
@@ -116,7 +116,7 @@ def place_beats(lines: list[str], scenes: list[dict], a: int, b: int) -> list[st
         i = next((k for k, l in enumerate(out) if marks_of(l) and max(marks_of(l)) >= int(sc["from"])), None)
         if i is None:
             continue
-        while i > 0 and out[i - 1].startswith(("[SCENE:", "[NL:")):
+        while i > 0 and out[i - 1].startswith(("[SCENE:", "[NL:", "[SFX:", "[NGẮT:")):   # tag đầu cảnh (cả tiếng động) đi sau [BEAT]
             i -= 1
         pos.append((i, int(sc["id"])))
     for i, sid in sorted(set(pos), reverse=True):

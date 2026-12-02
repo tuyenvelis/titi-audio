@@ -1,7 +1,7 @@
 """Mục 2 — LÀM SẠCH NGUỒN: source_clean.jsonl + aliases.json.
 
 Nguồn là bản gỡ băng (phụ đề AI Bilibili / Whisper): không dấu câu, không người nói, lẫn đồng âm. LLM rẻ dựng câu từng khúc
-~1.200 ký tự (song song, cache theo băm khúc); CODE kiểm: mọi dòng gốc được dùng đúng thứ tự, chữ dựng lại = chữ gốc trừ các
+~2.400 ký tự (song song, cache theo băm khúc); CODE kiểm: mọi dòng gốc được dùng đúng thứ tự, chữ dựng lại = chữ gốc trừ các
 chỗ sửa đã khai (`fixes`). Tên: gom biến thể thành thực thể TRƯỚC, trên toàn văn (một lượt model "entities"); code kiểm mỗi biến thể thuộc đúng một thực thể,
 câu trích căn cứ có thật. Chỗ không chắc → cờ "cần xác nhận" (không đoán).
 """
