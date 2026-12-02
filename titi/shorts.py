@@ -21,6 +21,42 @@ from .project import Story
 from .util import ffmpeg, log, read_json, sha1, write_json, write_text
 from .visual import audio_bitrate, label_of, mux
 
+
+def proper_names(st: Story) -> list[str]:
+    """Tên riêng theo bảng Việt hóa (người: họ tên / tên / họ; công ty; địa danh; tổ chức) + tên kênh — giữ viết hoa khi viết thường."""
+    loc = read_json(st.p("adapt", "localization.json"), default={}) or {}
+    out = ["Ti Ti Audio"]
+    for pz in loc.get("persons") or []:
+        out += [str(pz.get(k) or "") for k in ("name", "given", "surname")]
+    for key in ("companies", "places", "orgs"):
+        for e in loc.get(key) or []:
+            for part in re.split(r"[,/()]", str(e.get("vn") or e.get("name") or "")):
+                part = re.sub(r"^(nhà họ|tập đoàn nhà họ|công ty)\s+", "", part.strip(), flags=re.I)
+                if part and part[0].isupper():
+                    out.append(part)
+    return [x for x in dict.fromkeys(out) if x]
+
+
+def short_label(cfg: Config, st: Story) -> dict:
+    """Nhãn trên Short: tên truyện hiện TRỌN, VIẾT THƯỜNG kiểu câu (chỉ hoa đầu câu + tên riêng), xuống dòng theo LUẬT NGẮT DÒNG
+    CỦA THUMBNAIL — ở ranh giới cụm nghĩa mà thumbnail đã cắt cho chính câu móc này (upload/ab/*/spec.json), không thì cắt cụm theo
+    bảng `compounds` (thumb.fallback_phrases). Chủ kênh 02/12/2026."""
+    from .textnorm import sentence_case
+    from .util import nfc
+    lab = dict(label_of(st))
+    name = " ".join(str(lab.get("title") or "").split("|")[0].split())
+    units = None
+    for f in [*sorted(st.p("upload", "ab").glob("*/spec.json")), st.p("upload", "thumb_spec.json")]:
+        d = read_json(f, default={}) or {}
+        if d.get("phrases") and nfc(str(d.get("hook") or "")).split() == nfc(name.upper()).split():
+            units = list(d["phrases"])
+            break
+    if not units:
+        from .thumb import fallback_phrases, settings as thumb_settings
+        units = fallback_phrases(name.upper(), thumb_settings(cfg))
+    lab.update(title=sentence_case(name, proper_names(st)), full=True, units=units)
+    return lab
+
 PRE_S, TAIL_S = 0.12, 0.25          # lặng đầu / cuối Short (kết ngang: dừng ngay sau câu cuối)
 
 
@@ -131,7 +167,7 @@ def cut(cfg: Config, st: Story, *, plan_only: bool = False) -> list[dict]:
         A["render"]["encoder"] = "h264_nvenc"
     art = read_json(st.p("visual", "art.json"))          # khung trang của video dài (titi visual)
     wins = art["windows"]
-    label = label_of(st)
+    label = short_label(cfg, st)
     h = int(sha1("desk", st.id), 16)
     jobs, metas = [], []
     for sh in P["shorts"]:

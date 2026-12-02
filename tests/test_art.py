@@ -257,6 +257,22 @@ class TestNotebook(unittest.TestCase):
         top = ys[ys < 70]
         self.assertGreaterEqual(top.max() - top.min(), 40)
 
+    def test_short_label_breaks_like_thumbnail_and_sentence_case(self):
+        """Nhãn Short: xuống dòng theo luật thumbnail (cụm nghĩa, ranh giới mệnh đề trước, không dòng một chữ); viết thường kiểu câu."""
+        from titi.art.text import splits2
+        from titi.textnorm import sentence_case
+        name = "Tiểu thư thoát chết về nhà hỏi mẹ 'Còn con thì sao?', liền bị tát thẳng mặt"
+        units = ["TIỂU THƯ", "THOÁT CHẾT", "VỀ NHÀ", "HỎI MẸ", "'CÒN CON", "THÌ SAO?',", "LIỀN BỊ", "TÁT THẲNG MẶT"]
+        c = splits2(name, units)
+        self.assertEqual(c[0], ["Tiểu thư thoát chết về nhà hỏi mẹ 'Còn con thì sao?',", "liền bị tát thẳng mặt"])
+        for a, b in c:                                              # chỉ ở ranh giới cụm, không dòng một chữ, không giữa ngoặc
+            self.assertGreaterEqual(min(len(a.split()), len(b.split())), 2)
+            self.assertNotIn("Còn con thì", a + "|" if a.endswith("'Còn") else "")
+            self.assertNotEqual(a.split()[-1], "'Còn")
+        self.assertEqual(sentence_case("Tiểu Thư Thoát Chết Về Nhà Hỏi Mẹ 'Còn Con Thì Sao?', Liền Bị Tát Thẳng Mặt"), name)
+        self.assertEqual(sentence_case("Chị Lê Thị Thảo Về Hà Nội. Ai Ngờ…", ["Lê Thị Thảo", "Hà Nội"]),
+                         "Chị Lê Thị Thảo về Hà Nội. Ai ngờ…")
+
     def test_label_title_never_touches_stamp(self):
         """Tên truyện (kể cả dấu thanh, kể cả bản Shorts hiện trọn tên) không được có mực trong khung con dấu."""
         from titi.art.text import label_ink, splits2

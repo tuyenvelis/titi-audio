@@ -8,6 +8,7 @@ mà không cần trình duyệt. Mọi toạ độ trong overlay là toạ độ
 from __future__ import annotations
 
 import math
+import re
 from functools import lru_cache
 
 import cv2
@@ -160,19 +161,29 @@ def story_name(title: str, limit: int = 45) -> str:
     return cut.rstrip(" ,.;:–-") + "…"
 
 
-def splits2(s: str) -> list[list[str]]:
-    """Mọi cách tách tên thành 2 dòng tại dấu cách, trừ chỗ nằm GIỮA cặp ngoặc kép ('Còn / Con Thì Sao?' là tách xấu).
-    Thứ tự: cân nhau nhất trước (tách sau dấu phẩy được cộng điểm như lệch ít hơn 6 ký tự)."""
+def splits2(s: str, units: list[str] | None = None) -> list[list[str]]:
+    """Các cách xuống 2 dòng THEO LUẬT NGẮT DÒNG CỦA THUMBNAIL (docs/THUMB.md §2): chỉ ngắt ở ranh giới cụm nghĩa (`units` = cụm
+    câu móc thumbnail đã cắt, cùng số chữ với `s`; không có thì từng chữ), không ngắt giữa cặp ngoặc kép, không dòng một chữ.
+    Thứ tự ưu tiên: ngắt ở ranh giới mệnh đề (cụm kết thúc bằng , : ; . ! ?) trước, rồi hai dòng cân nhất."""
     w = s.split()
-    if len(w) < 2:
-        return [[s]]
+    if units and sum(len(u.split()) for u in units) == len(w):
+        cuts, n = [], 0
+        for u in units[:-1]:
+            n += len(u.split())
+            cuts.append(n)
+    else:
+        cuts = list(range(1, len(w)))
     q = lambda t: sum(t.count(c) for c in "'\"“”‘’") % 2
-    cut = [i for i in range(1, len(w)) if not q(" ".join(w[:i]))] or list(range(1, len(w)))
-    cut.sort(key=lambda i: abs(len(" ".join(w[:i])) - len(" ".join(w[i:]))) - (6 if w[i - 1].endswith(",") else 0))
-    return [[" ".join(w[:i]), " ".join(w[i:])] for i in cut]
+    cuts = [i for i in cuts if 2 <= i <= len(w) - 2 and not q(" ".join(w[:i]))]
+    if not cuts:
+        return [[s]]
+    clause = lambda i: bool(re.search(r"[,:;.!?…]['\"”’]?$", w[i - 1]))
+    cuts.sort(key=lambda i: (not clause(i), abs(len(" ".join(w[:i])) - len(" ".join(w[i:])))))
+    return [[" ".join(w[:i]), " ".join(w[i:])] for i in cuts]
 
 
-def label_ink(w: int, h: int, f: float, A: dict, num_text: str = "", title: str = "", seed: int = 0, full: bool = False) -> np.ndarray:
+def label_ink(w: int, h: int, f: float, A: dict, num_text: str = "", title: str = "", seed: int = 0, full: bool = False,
+              units: list[str] | None = None) -> np.ndarray:
     """Dải nhãn in trên giấy (w×h px đầu ra) → hệ số nhân RGB (mực nâu sẫm, nhân lên giấy, nghiêng ≤ 0,5°).
     Dòng 1: "Ti Ti Audio" (trái, chữ cao ≥ 40 px ở 1080p) + "Số N" (phải, kiểu con dấu). Dòng 2: tên truyện, tự thu nhỏ, không xuống dòng.
     full (Shorts): tên truyện hiện TRỌN, không cắt "…" — một dòng nếu co tới `label.full_min_px` còn vừa, không thì xuống 2 dòng
@@ -233,11 +244,10 @@ def label_ink(w: int, h: int, f: float, A: dict, num_text: str = "", title: str 
             brand_px = L.get("brand_px_two_lines", 44)
             bh = _text_size(font(T.get("label_brand_font", "BeVietnamPro-Bold.ttf"), int(brand_px * k)), "Ti Ti Audio")[1]
             y2 = y1 + bh + int(10 * k)
-            # cách tách cân nhất mà cỡ chữ không kém quá 15% so với cách cho chữ to nhất (dòng 1 ngang khung dấu hẹp hơn dòng 2)
-            tries = [(c, fit(c, y2, 1.12, int(L.get("title_px", 34) * k), int(14 * k), H2 - y2 - int(4 * k))) for c in splits2(name)]
-            top_px = max(r[0].size for _, r in tries if r[3]) if any(r[3] for _, r in tries) else 0
-            lines, (fn, sz, step, ok) = next(((c, r) for c, r in tries if r[3] and r[0].size >= 0.85 * top_px),
-                                             max(tries, key=lambda t: t[1][0].size))
+            # cách ngắt đúng luật thumbnail đầu tiên còn vừa ở cỡ ≥ label.full_min_px (không bỏ ranh giới mệnh đề để được chữ to hơn)
+            min2 = int(L.get("full_min_px", 26) * k * float(L.get("two_line_min_ratio", 0.8)))
+            tries = [(c, fit(c, y2, 1.12, int(L.get("title_px", 34) * k), min2, H2 - y2 - int(4 * k))) for c in splits2(name, units)]
+            lines, (fn, sz, step, ok) = next(((c, r) for c, r in tries if r[3]), max(tries, key=lambda t: t[1][0].size))
     brand = font(T.get("label_brand_font", "BeVietnamPro-Bold.ttf"), int(brand_px * k))
     bw, bh, by = _text_size(brand, "Ti Ti Audio")
     d.text((int(4 * k), y1 - by), "Ti Ti Audio", font=brand, fill=255)

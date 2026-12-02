@@ -159,6 +159,24 @@ def normalize_for_tts(text: str, lexicon: dict[str, str] | None = None) -> str:
 _WORD = re.compile(r"[^\W\d_]+", re.UNICODE)
 
 
+def sentence_case(text: str, names: list[str] = ()) -> str:
+    """Viết thường kiểu câu (chủ kênh 02/12/2026, chữ trên Shorts): chỉ viết hoa chữ đầu câu (đầu chuỗi, sau . ! ? kết câu, chữ
+    đầu trong ngoặc kép mở) và tên riêng (`names`, giữ đúng cách viết trong bảng Việt hóa)."""
+    ws = text.split()
+    out, start = [], True
+    for w in ws:
+        lw = w.lower()
+        m = re.match(r"^([\'\"“‘(]*)(.*)$", lw)
+        if (start or m[1]) and m[2]:
+            lw = m[1] + m[2][0].upper() + m[2][1:]
+        out.append(lw)
+        start = bool(re.search(r"[.!?…]['\"”’)]*$", w))
+    s = " ".join(out)
+    for nm in sorted({n for n in names if n and n.strip()}, key=len, reverse=True):
+        s = re.sub(rf"(?<!\w){re.escape(nm.lower())}(?!\w)", nm, s, flags=re.IGNORECASE)
+    return s
+
+
 def syllables(text: str) -> int:
     """Tiếng Việt: mỗi tiếng là một âm tiết; số đếm theo cách đọc."""
     return len(_WORD.findall(numbers_to_words(nfc(text))))

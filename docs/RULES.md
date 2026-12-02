@@ -124,6 +124,13 @@ Cú pháp tag: `prompts/adapt_translate.md`; parser `titi/script.py`. `[BEAT]` d
   căng; "không rõ" hoặc sai so với kịch bản → chọn lại 1 lần; vẫn trượt thì bỏ Short (bắt buộc thì lấy bản tốt nhất + cảnh báo).
   Câu cuối dừng TRƯỚC kết quả; code kiểm câu lời giải nằm SAU câu cuối và KHÔNG có trong Short — sai thì lùi điểm cắt. Không cần
   nói tên nhân vật nếu Short không nói tên; vai phải rõ qua lời.
+- **Tiêu đề / nhãn trên Short** (chủ kênh 02/12/2026): tên truyện hiện TRỌN (không cắt "…"), **viết thường kiểu câu** — chỉ viết
+  hoa chữ đầu câu (đầu tiêu đề, sau . ! ? kết câu, chữ đầu trong ngoặc kép) và tên riêng theo bảng Việt hóa (người, công ty, địa
+  danh, tổ chức, "Ti Ti Audio"); xuống dòng **theo đúng luật ngắt dòng của thumbnail** (docs/THUMB.md §2): chỉ ngắt ở ranh giới cụm
+  nghĩa (cụm thumbnail đã cắt cho chính câu móc đó, `upload/ab/*/spec.json`; không có thì cắt theo `compounds`), ưu tiên ranh giới
+  mệnh đề (sau , : ; . ! ?), không ngắt giữa ngoặc kép, không dòng một chữ; không vì chữ to hơn mà bỏ ranh giới mệnh đề. Chữ không
+  bao giờ chạm khung con dấu "Số N"/"Bài tập" (dòng ngang khung chỉ rộng tới mép trái khung). Code: `shorts.short_label`,
+  `textnorm.sentence_case`, `art.text.splits2`.
 - Hình: 9:16, tranh tô màu như video dài. Short CÓ phụ đề chữ lớn theo lời đọc (mốc từng câu, chia theo tốc độ đã tăng), trong
   vùng an toàn, không chồng nhãn sổ / chữ trôi; câu móc (= tiêu đề Short, không từ bạo lực) chữ lớn 2 giây đầu. Chữ trên màn hình
   lách từ nhạy cảm (`pipeline.yaml → shorts.screen_mask`: giết → g.iết, chết → ch.ết, chém → ch.ém, đâm → đ.âm); lời đọc giữ

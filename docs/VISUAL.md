@@ -57,7 +57,8 @@ vẽ tay/người**. Video < 20 phút: 1 trang; 20–45: 2; > 45: 3 (`art.yaml �
   chữ trắng có quầng tối mềm — đọc được ở 480p) + "Số N" 2–3 lần. Phông Be Vietnam Pro / Playfair Display (OFL, `titi/art/fonts/`).
 - **Shorts** (`titi shorts`, docs/RULES.md §7): đoạn chọn sau giọng (`shorts/plan.json`); audio ghép từ file giọng từng câu theo
   thứ tự đọc (câu kéo lên đầu lặp đúng audio), nghỉ + tốc độ theo plan (atempo ≤ ×1,3), master cùng độ lớn video dài. Hình cùng bộ
-  dựng, khung 9:16, tua nhanh tô trọn trang của khung trang chứa câu đầu đoạn trong đúng thời lượng Short; cùng nhãn sổ + chữ trôi;
+  dựng, khung 9:16, tua nhanh tô trọn trang của khung trang chứa câu đầu đoạn trong đúng thời lượng Short; cùng nhãn sổ + chữ trôi
+  (nhãn Short: tên truyện trọn, viết thường kiểu câu, xuống dòng theo luật thumbnail — docs/RULES.md §7 "Tiêu đề / nhãn trên Short");
   không thẻ. Phụ đề chữ lớn (BeVietnamPro Bold, viền tối, `art.text.SUB_BOX` y 1130–1440 trong vùng an toàn, đổi theo câu, câu dài chia
   cụm ≤ 9 từ theo số ký tự) + câu móc chữ lớn 2 giây đầu (`HOOK_BOX`); chữ trôi né cả hai (qa soát `sub` / `hook`). Chữ trên màn
   hình lách từ (`shorts.screen_mask`). Các Short render song song (chung bể tiến trình, chia đoạn như video dài).
