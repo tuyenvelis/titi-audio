@@ -326,3 +326,13 @@ class RivalDiscovery(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class AccentRelevance(unittest.TestCase):
+    def test_accented_keyword_not_matched_by_unaccented_lookalike(self):
+        """Tập 2 bài tập: kịch bản có "trao đổi", từ khóa "tráo đổi" → không hợp truyện."""
+        c = TT.story_corpus(["Họ cắt mất phần trao đổi phía trước. Âm mưu của chị ấy lộ ra, con tôi vẫn ổn."])
+        self.assertFalse(TT.relevant("truyện âm mưu tráo đổi con tôi", c)[0])
+        self.assertTrue(TT.relevant("âm mưu", c)[0])
+        self.assertTrue(TT.relevant("am muu", c)[0])               # cụm không dấu vẫn so bỏ dấu
+

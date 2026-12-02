@@ -150,6 +150,19 @@ class Sound(unittest.TestCase):
         ok = t.replace("Tôi ngồi xuống bàn.", "Cửa phòng bật mở.")
         self.assertFalse(errs(ok, {}, "sfx_nghĩa"))
 
+    def test_sfx_cue_two_lines_and_call_end(self):
+        """Lỗi bắt nhầm ở tập 2: chữ "ký" cách tiếng bút 2 câu; "Cuộc gọi kết thúc." là cúp máy."""
+        t = ("[PART:1]\n[BEAT:1]\n[SCENE:office_open]\n[DẪN] Anh ấy đưa bút cho tôi ký.\n[DẪN] Tôi gật đầu.\n[SFX:pen_sign]\n"
+             "[DẪN] Không ai nói gì.\n[DẪN] Chị kế toán nói xong.\n[SFX:hang_up]\n[DẪN] Cuộc gọi kết thúc.\n")
+        self.assertFalse(errs(t, {}, "sfx_nghĩa"))
+        far = t.replace("đưa bút cho tôi ký", "đứng dậy").replace("Tôi gật đầu.", "Tôi gật đầu.\n[DẪN] Rồi im lặng.")
+        self.assertTrue(errs(far, {}, "sfx_nghĩa"))
+
+    def test_ghi_chu_not_kin_term(self):
+        b = new_bible()
+        t = SCRIPT.replace("[DẪN] Anh xoay màn hình về phía tôi.", "[DẪN] Tài khoản ấy để lại ghi chú: tôi chịu trách nhiệm.")
+        self.assertFalse([i for i in errs(t, b, "danh_xưng") if i.lineno == 252])
+
 
 if __name__ == "__main__":
     unittest.main()

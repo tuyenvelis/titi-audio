@@ -131,3 +131,19 @@ class Spec(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class FloorFallback(__import__("unittest").TestCase):
+    def test_below_bench_min_with_warning(self):
+        """Câu móc chỉ vừa dưới sàn benchmark một chút → hạ tối đa size_floor_frac + cảnh báo; quá nữa vẫn lỗi."""
+        from titi import thumb
+        from titi.util import ROOT, TitiError
+        font = ROOT / "titi/art/fonts/BarlowCondensed-Black.ttf"
+        ph = ["KIẾP TRƯỚC", "ĐI TÙ", "THAY NGƯỜI THƯƠNG,", "NÀNG LẠI", "LẤY CẬU ẤM,", "TRỌNG SINH", "VÌ MÌNH"]
+        C = {"lines": [3, 5], "size_max": 260, "size_min": 72, "line_gap": 0.02, "balance_tol": 0.3}
+        with self.assertRaises(TitiError):
+            thumb.fit_text(ph, font, 589, 416, C)
+        lay = thumb.fit_text(ph, font, 589, 416, {**C, "size_floor_frac": 0.9})
+        self.assertGreaterEqual(lay["size"], 64)
+        self.assertIn("mức sàn", lay["below_bench_min"])
+

@@ -281,6 +281,11 @@ def fit_text(phrases: list[str], font_path, box_w: int, box_h: int, C: dict) -> 
                                     "single_word_lines_allowed": min_words == 1})
             if best:
                 return best[1]
+    floor = int(int(C.get("size_min", 60)) * float(C.get("size_floor_frac", 1.0)))
+    if floor < int(C.get("size_min", 60)):    # sàn benchmark không vừa → hạ tối đa size_floor_frac, ghi cảnh báo (bước sản phẩm phải xong)
+        lay = fit_text(phrases, font_path, box_w, box_h, {**C, "size_min": floor, "size_floor_frac": 1.0})
+        lay["below_bench_min"] = f"chữ {lay['size']} px < mức sàn benchmark {C.get('size_min')} px (câu móc dài)"
+        return lay
     raise TitiError(f"Câu móc quá dài, không vừa khối chữ ở cỡ {C.get('size_min')} px: {' '.join(phrases)}")
 
 
@@ -458,6 +463,7 @@ def compose(panel, hook: str, spec: dict, label: str, C: dict, out: Path, seed: 
         y += lay["line_h"] + lay["gap"]
     canvas.save(out)
     return {"text_box": box, "rows": rects, "image_x": x0 - amp, "size": lay["size"], "lines": lay["lines"], "imbalance": lay["imbalance"],
+            "below_bench_min": lay.get("below_bench_min"),
             "highlights": spec.get("highlights"), "accent": spec.get("accent"), "badge": B.get("text", "FULL"), "pill": label,
             "badge_bottom": badge_bottom, "text_top": box[1]}
 
@@ -628,6 +634,8 @@ def make(cfg: Config, st: Story, *, use_llm: bool = True) -> list:
             meta = compose(panel, hook, spec2, label_text(st, C2), C2, png, seed)
             chk = {**check(cfg, png, hook, meta, T, title_hook=hook, use_llm=use_llm),
                    "first_try": {k: chk[k] for k in ("tests", "errors")}, "fixed": fixed}
+    if meta.get("below_bench_min"):
+        chk["warnings"].append(meta["below_bench_min"])
     for w in chk["errors"] + chk["warnings"]:
         log(f"  ⚠ thumbnail: {w}")
     write_json(up / "thumbnails.json", [{"file": png.name, "variant": "A", "kind": "linh vật", "hook": hook,

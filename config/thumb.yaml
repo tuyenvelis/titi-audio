@@ -45,6 +45,7 @@ card:
   font: titi/art/fonts/BarlowCondensed-Black.ttf
   ui_font: titi/art/fonts/BarlowCondensed-ExtraBold.ttf
   size_max: 260                 # trần tìm cỡ chữ — thực tế chữ tự tăng tới sát giới hạn khối chữ
+  size_floor_frac: 0.9          # không vừa ở cỡ sàn benchmark → hạ tối đa 10 % (cảnh báo), quá nữa mới báo lỗi
   block_gap: 18                 # khoảng FULL → khối chữ → nhãn kênh
   autofix: {ui_scale: 0.8, gap_scale: 0.5, margin_cut: 12}   # đọc 168×94 trượt → thu FULL/nhãn/khoảng/lề để chữ to hơn (1 vòng)
   line_gap: 0.02                # khoảng giữa dòng (theo cỡ chữ)

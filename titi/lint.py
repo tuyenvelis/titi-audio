@@ -192,10 +192,10 @@ def lint(script: Script, cfg: Config, bible: dict | None = None, times: list[flo
         if b - a < R["sfx_min_gap_s"]:
             rep.add("warn", "sfx_dày", f"{ea.value} → {eb.value} chỉ cách {b - a:.0f}s", eb, b)
     cues = sfx_cues(cfg)
-    for i, e in enumerate(ev):   # SFX phải là âm của một việc CÓ THẬT trong câu liền trước/liền sau (cửa mở, điện thoại rung…)
+    for i, e in enumerate(ev):   # SFX phải là âm của một việc CÓ THẬT trong 2 câu lời gần nhất mỗi phía (cửa mở, điện thoại rung…)
         if e.kind != "SFX" or e.value not in allowed_fx or not cues.get(e.value):
             continue
-        near = [x for x in ev[max(0, i - 3):i] if x.is_speech][-1:] + [x for x in ev[i + 1:i + 4] if x.is_speech][:1]
+        near = [x for x in ev[max(0, i - 5):i] if x.is_speech][-2:] + [x for x in ev[i + 1:i + 6] if x.is_speech][:2]
         txt = nfc(" ".join(x.text for x in near)).lower()
         if not any(re.search(_wb(nfc(c).lower()), txt) for c in cues[e.value]):
             rep.add("error", "sfx_nghĩa", f"SFX '{e.value}' không gắn với việc có thật trong câu liền kề (cần một trong: "
@@ -455,7 +455,7 @@ SFX_CUES = {
     "door_slam": ["cửa", "sập", "đóng sầm"], "door_knock": ["gõ cửa", "gõ"], "door_open": ["cửa"],
     "steps_heels": ["bước", "giày", "gót"], "steps_leather": ["bước", "giày"],
     "phone_ring": ["chuông", "reo", "đổ chuông", "gọi", "điện thoại"], "phone_vibrate": ["rung", "điện thoại", "gọi", "cuộc gọi"],
-    "message_notify": ["tin nhắn", "nhắn", "thông báo", "tin", "email", "thư"], "hang_up": ["cúp máy", "tắt máy", "dập máy", "cúp"],
+    "message_notify": ["tin nhắn", "nhắn", "thông báo", "tin", "email", "thư"], "hang_up": ["cúp máy", "tắt máy", "dập máy", "cúp", "ngắt máy", "cuộc gọi kết thúc", "kết thúc cuộc gọi"],
     "slap": ["tát"], "glass_break": ["vỡ", "ly", "cốc", "kính"], "table_slam": ["đập", "bàn"],
     "papers_throw": ["ném", "giấy", "hồ sơ", "xấp", "tập", "báo cáo", "tài liệu", "văn bản"], "paper_tear": ["xé"], "pen_sign": ["ký", "bút"],
     "champagne_pop": ["sâm panh", "champagne", "rượu", "khui"], "glass_clink": ["cụng ly", "chạm ly", "ly", "nâng ly"],

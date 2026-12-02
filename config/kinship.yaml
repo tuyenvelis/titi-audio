@@ -23,6 +23,6 @@ not_kin_after: [ấy, ta, nàng, tóc, trai, bạn, thanh, sinh, nhân, vệ, th
                 chó, mèo, ghẻ, bỏ, em, cậu, bác, chú, cô, dì, mợ, thím, thiếm, dượng, út ít, ruột, họ, ba, bốn, năm, hai, mười, mấy,
                 nào, kia, này, đó, nọ, lớn, nhỏ, già, trẻ, vợ, chồng, cả]
 # Trước danh xưng là các từ này → không xét (thầy cô, cô cậu, chú bác…)
-not_kin_before: [thầy, cô, cậu, chú, bác, dì, mợ, ông, bà, các, những, mấy, hai, ba, vợ, chồng, của]
+not_kin_before: [thầy, cô, cậu, chú, bác, dì, mợ, ông, bà, các, những, mấy, hai, ba, vợ, chồng, của, ghi, chăm, lưu]   # ghi chú, chăm chú, lưu ý
 # Danh xưng đứng sau là "của <tên>" → hợp lệ trong lời dẫn ngôi thứ ba ("cậu của Bảo").
 of_word: của

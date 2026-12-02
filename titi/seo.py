@@ -301,7 +301,9 @@ def story_corpus_full(st: Story, draft: dict) -> dict:
     if cf.get("relations") is not None:
         w = set(fold_words(rels))
         married = bool(w & {"vo", "chong", "dau", "re", "thong"})
-    return {"words": base["words"] | extra["words"], "bigrams": base["bigrams"] | extra["bigrams"], "married": married}
+    return {"words": base["words"] | extra["words"], "bigrams": base["bigrams"] | extra["bigrams"],
+            "awords": base.get("awords", set()) | extra["awords"], "abigrams": base.get("abigrams", set()) | extra["abigrams"],
+            "married": married}
 
 
 def title_label(cfg: Config, st: Story) -> str:

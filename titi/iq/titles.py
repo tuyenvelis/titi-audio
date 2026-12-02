@@ -109,6 +109,11 @@ KIN_MARRIAGE = {"me chong", "bo chong", "nang dau", "con dau", "con re", "o re",
                 "chong cu", "vo cu", "ly hon", "tieu tam", "ngoai tinh", "thong gia", "hon nhan"}
 
 
+def acc_words(s: str) -> list[str]:
+    """Từ CÓ DẤU (chữ thường, NFC) — để "trao đổi" không khớp "tráo đổi", "mê" không khớp "mẹ"."""
+    return re.findall(r"\w+", nfc(str(s).replace("_", " ")).lower())
+
+
 def keyword_core(phrase: str) -> list[str]:
     """Lõi nội dung của cụm từ khóa: từ đã bỏ dấu, bỏ từ dừng + từ vỏ ('truyện', 'trọn bộ', 'full'…)."""
     return [w for w in fold_words(phrase) if w not in STOP and w not in GENERIC]
@@ -118,16 +123,19 @@ def story_corpus(texts: list[str], family: dict | None = None) -> dict:
     """Vốn từ của truyện (bible, kịch bản, tiêu đề R3…) để xét từ khóa: từ + cặp từ liền nhau (bỏ dấu), có hôn nhân không."""
     words: set[str] = set()
     bigrams: set[str] = set()
+    awords: set[str] = set()
+    abigrams: set[str] = set()
     for t in texts:
-        for seq in (fold_words(str(t).replace("_", " ")),):
-            seq2 = [w for w in seq if w not in STOP]
-            words.update(seq)
+        for seq, W, B, stop in ((fold_words(str(t).replace("_", " ")), words, bigrams, lambda w: w in STOP),
+                                (acc_words(t), awords, abigrams, lambda w: fold(w) in STOP)):
+            seq2 = [w for w in seq if not stop(w)]
+            W.update(seq)
             for s in (seq, seq2):
-                bigrams.update(f"{a} {b}" for a, b in zip(s, s[1:]))
+                B.update(f"{a} {b}" for a, b in zip(s, s[1:]))
     married = None
     if isinstance(family, dict) and "marriages" in family:
         married = bool(family.get("marriages"))
-    return {"words": words, "bigrams": bigrams, "married": married}
+    return {"words": words, "bigrams": bigrams, "awords": awords, "abigrams": abigrams, "married": married}
 
 
 def relevant(phrase: str, corpus: dict | None) -> tuple[bool, str]:
@@ -144,6 +152,9 @@ def relevant(phrase: str, corpus: dict | None) -> tuple[bool, str]:
     if kin and corpus.get("married") is False:
         return False, f"«{kin[0]}» nhưng truyện không có hôn nhân"
     W, B = corpus["words"], corpus["bigrams"]
+    acc = [w for w in acc_words(phrase) if fold(w) not in STOP and fold(w) not in GENERIC]
+    if acc != core and len(acc) == len(core) and corpus.get("awords"):   # cụm có dấu → so CÓ DẤU (trao đổi ≠ tráo đổi)
+        core, W, B = acc, corpus["awords"], corpus["abigrams"]
     n = len(core)
     # DP: ít từ lẻ nhất để phủ lõi bằng cặp có trong truyện (từ lẻ phải có trong truyện)
     INF = 10 ** 6
