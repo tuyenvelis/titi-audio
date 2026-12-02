@@ -18,6 +18,10 @@ address:                  # cách gọi theo bối cảnh truyện (bảng Việ
   modern_hint: "cô ấy, cô ta, anh ấy, anh ta, người ấy"
 rank:
   model: haiku
+ab:
+  packages: 3             # gói A/B (tiêu đề + thumbnail) mỗi video dài; khác khuôn câu nhất
+  win_boost: 1.25         # titi iq ab: khuôn của gói thắng (không có ở gói thua) nhân trọng số này
+  max_weight: 2.0
 learn:
   min_videos: 3           # khuôn đã dùng ≥ chừng này video mới xét hạ trọng số
   low_weight: 0.5         # CTR trung vị của khuôn < trung vị kênh → nhân trọng số này

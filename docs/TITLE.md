@@ -122,12 +122,28 @@ Một ứng viên bị loại nếu trượt bất kỳ điều kiện nào dư�
 - **Tiêu đề tập 1 lỗi** (kể cả chạm trần lượt gọi): ghi `hooks.json → failed` cho MỌI tập cùng nguồn (không còn `chosen`), các bước
   phụ thuộc tiêu đề (đóng băng chữ, SEO, hình, Shorts, thumbnail, QA, duyệt 2) chuyển ↻ — không tập nào dùng lại tiêu đề cũ; báo ngay.
 
-## 7. Thumbnail
-- Chữ trên thumbnail = phần móc của tiêu đề đã chọn.
-- Nếu chữ không đọc đúng toàn bộ ở cỡ 168×94, hoặc không vừa khối chữ, thì dùng ứng viên đạt **ngắn hơn** kế tiếp, theo thứ tự
-  xếp hạng. Không thu chữ nhỏ lại.
+## 7. Gói A/B (tiêu đề + thumbnail) và thumbnail
+Áp cho video dài (Shorts không có A/B); chủ kênh chốt 02/12/2026.
+- **Mỗi video có 3 gói.** Mỗi gói gồm 1 tiêu đề và 1 thumbnail, chữ trên thumbnail là câu móc của **chính** tiêu đề đó. Lưu ở
+  `upload/ab/goi_1..3/{title.txt, thumbnail.png}`.
+- **Chọn 3 tiêu đề khác nhau rõ** (`hooks.pick_packages`), trong các ứng viên đạt kiểm:
+  - gói 1 là ứng viên xếp hạng mù cao nhất;
+  - mỗi gói sau là ứng viên khác các gói đã chọn nhất. Độ khác = ½ khác khuôn câu (Jaccard) + ½ khác chữ.
+- **Thumbnail khác hình:**
+  - gói 1: linh vật;
+  - gói 2: tranh minh họa mẫu B (Z-Image qua ComfyUI, `titi/thumb_b.py`, `config/thumb_b.yaml`). Nếu ComfyUI không chạy thì gói 2
+    dùng linh vật dự phòng và ghi cảnh báo;
+  - gói 3: linh vật biểu cảm khác, nền khác màu (`thumb.yaml → card.alt_mascots`, `mascot_bg_alt`).
+- **Gói mặc định** là gói 1; ảnh của nó chép thành `upload/thumbnail.png`.
+- **`metadata.md`** ghi 3 gói và cách đặt thử trên YouTube Studio bản máy tính: thử cả tiêu đề lẫn thumbnail, không đổi gì khi
+  đang thử.
+- **Nhiều tập cùng nguồn:** cả 3 gói dùng chung cho mọi tập, chỉ đổi `· Tập k` và huy hiệu "TẬP k".
+- **Kiểm thumbnail:** đọc ở cỡ 320×180 và 168×94, kiểm chữ đỏ. Trượt thì ghi cảnh báo; chữ trên thumbnail không bị đổi (luôn là câu
+  móc của tiêu đề gói).
 
 ## 8. Học vòng lại
+- `titi iq ab <video|số truyện> <gói thắng>`: ghi kết quả thử A/B của YouTube vào kho (`ab`). Khuôn câu chỉ có ở gói thắng
+  được nhân trọng số `title.yaml → ab.win_boost`, trần `ab.max_weight`. Trọng số này lưu ở `ab_weights` và được áp ngay khi đọc kho. Truyện bài tập không ghi.
 - Sau khi đăng, `titi iq track` ghi vào `data/title_kb.json → own`: CTR và giữ chân 48 giờ đầu, kèm khuôn tiêu đề đã dùng.
 - Khuôn nào đã dùng ≥ `title.yaml → learn.min_videos` video mà CTR trung vị thấp hơn trung vị CTR của kênh thì bị hạ trọng số
   (`weights`, nhân `learn.low_weight`). Bước viết ứng viên xếp khuôn theo lift × trọng số.

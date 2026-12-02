@@ -242,6 +242,23 @@ def _judge(ctx, *, prompt: str, step: str, label: str, model: str | None, key: s
     return {str(r): k for k, r in enumerate(rows)} if key == "order" else {str(r.get("id")): r for r in rows}
 
 
+def pick_packages(ranked: list[dict], n: int = 3) -> list[dict]:
+    """3 gói A/B KHÁC NHAU RÕ: gói 1 = ứng viên xếp hạng cao nhất; mỗi gói sau = ứng viên đạt khác các gói đã chọn NHẤT
+    (khoảng cách = ½ khác khuôn câu (Jaccard khuôn) + ½ khác chữ (difflib)); hòa → hạng cao hơn."""
+    from difflib import SequenceMatcher
+
+    def dist(a: dict, b: dict) -> float:
+        pa, pb = set(a.get("patterns_code") or []), set(b.get("patterns_code") or [])
+        jac = len(pa & pb) / len(pa | pb) if pa | pb else 1.0
+        return 0.5 * (1 - jac) + 0.5 * (1 - SequenceMatcher(None, a["text"].lower(), b["text"].lower()).ratio())
+    out, rest = ranked[:1], list(ranked[1:])
+    while len(out) < n and rest:
+        best = max(rest, key=lambda c: (round(min(dist(c, s) for s in out), 3), -rest.index(c)))
+        out.append(best)
+        rest.remove(best)
+    return out
+
+
 def _save(st: Story, out: dict) -> dict:
     st.p("upload").mkdir(exist_ok=True)
     write_json(st.p("upload", "hooks.json"), out)
@@ -278,7 +295,7 @@ def _propose(cfg: Config, st: Story) -> dict:
             raise TitiError(f"Tập {st.episode['n']}: chưa có tiêu đề của tập 1 cùng nguồn{why} — chạy `titi hook` cho tập 1 trước")
         order = [src["chosen"]] + [c["text"] for c in src.get("ranked") or [] if c["text"] != src["chosen"]]
         text = next((t for t in order if len(full_title(cfg, t, label)) <= max_chars), src["chosen"])
-        thumb_alts = [t for t in order if len(t) < len(text)]       # ứng viên đạt ngắn hơn tiêu đề của TẬP NÀY
+        thumb_alts = []
         out = {**src, "text": text, "chosen": text, "title": full_title(cfg, text, label), "thumb_alts": thumb_alts,
                "shared_from": first.id, "calls": []}
         log(f"✔ tiêu đề (chung với tập 1 {first.id}): {out['title']}")
@@ -395,8 +412,11 @@ def _propose(cfg: Config, st: Story) -> dict:
     ranked = sorted(good, key=lambda c: pos.get(c["id"], 999))
     for c in cands:
         c["rank_overall"] = pos.get(c["id"])
-    chosen, ab = ranked[0], (ranked[1] if len(ranked) > 1 else None)
-    thumb_alts = [c["text"] for c in ranked[1:] if c["len"] < chosen["len"]]
+    packs = pick_packages(ranked, int((T.get("ab") or {}).get("packages", 3)))   # gói A/B: tiêu đề + thumbnail khác nhau rõ
+    chosen, ab = packs[0], (packs[1] if len(packs) > 1 else None)
+    for k, c in enumerate(packs, 1):
+        log(f"  gói A/B {k}: {c['text']} (khuôn {', '.join(c['patterns_code'])}; hạng mù {pos.get(c['id'], '—')})")
+    thumb_alts = []
     for w in warns:
         log(f"  ⚠ {w}")
         resilience.note("bỏ kiểm", f"tiêu đề: {w}")
@@ -408,6 +428,8 @@ def _propose(cfg: Config, st: Story) -> dict:
            "ranked": [{"id": c["id"], "text": c["text"]} for c in ranked], "text": chosen["text"], "chosen": chosen["text"],
            "chosen_id": chosen["id"], "pattern": chosen["patterns_code"], "ab": ab["text"] if ab else None,
            "title": full_title(cfg, chosen["text"], label), "thumb_alts": thumb_alts, "warnings": warns,
+           "packages": [{"n": k, "id": c["id"], "text": c["text"], "patterns": c["patterns_code"], "rank": pos.get(c["id"])}
+                        for k, c in enumerate(packs, 1)],
            "seconds": round(time.time() - t0, 1), "calls": calls[-6:]}
     log(f"✔ tiêu đề: {out['title']} ({len(out['title'])} ký tự) · A/B: {out['ab'] or '—'} · {out['seconds']}s")
     return _save(st, out)

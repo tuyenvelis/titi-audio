@@ -165,8 +165,8 @@ def fallback_spec(hook: str, T: dict) -> dict:
             "mascot": (T.get("spec") or {}).get("mascot_default", "nghi"), "mascot_reason": "mặc định (LLM lỗi)", "source": "fallback"}
 
 
-def card_spec(cfg: Config, st: Story, hook: str, T: dict, *, use_llm: bool = True) -> dict:
-    """Một lượt LLM (cache upload/thumb_spec.json theo băm câu móc + facts + prompt)."""
+def card_spec(cfg: Config, st: Story, hook: str, T: dict, *, use_llm: bool = True, cache: Path | None = None) -> dict:
+    """Một lượt LLM (cache theo băm câu móc + facts + prompt; mỗi gói A/B một file cache)."""
     facts = read_json(st.p("adapt", "content_facts.json"), default={}) or {}
     b = st.bible() if st.p("bible.json").exists() else {}
     brief = {"logline": facts.get("logline") or b.get("logline", ""), "motifs": facts.get("motifs") or b.get("motif_tags", []),
@@ -178,7 +178,7 @@ def card_spec(cfg: Config, st: Story, hook: str, T: dict, *, use_llm: bool = Tru
     prompt = (tpl.replace("{{CHANNEL}}", cfg.channel["name"]).replace("{{HOOK}}", hook)
               .replace("{{FACTS}}", json.dumps(brief, ensure_ascii=False, indent=1)).replace("{{MASCOTS}}", ", ".join(S.get("mascots", []))))
     key = sha1(prompt, T.get("compounds"))[:12]
-    cache = st.p("upload", "thumb_spec.json")
+    cache = cache or st.p("upload", "thumb_spec.json")
     old = read_json(cache, default={}) or {}
     if old.get("key") == key and old.get("source") == "llm":
         return old
@@ -192,6 +192,7 @@ def card_spec(cfg: Config, st: Story, hook: str, T: dict, *, use_llm: bool = Tru
             log(f"  ⚠ phân tích câu móc bằng LLM lỗi ({str(e)[:100]}) — cắt cụm theo bảng")
     spec = spec or fallback_spec(hook, T)
     spec.update({"key": key, "hook": hook})
+    cache.parent.mkdir(parents=True, exist_ok=True)
     write_json(cache, spec)
     return spec
 
@@ -603,68 +604,109 @@ def resilience_optional(fn):
     return resilience.optional("thumb: phép thử chữ đỏ", fn)
 
 
+def _card(cfg: Config, st: Story, hook: str, T: dict, C: dict, panel_fn, png: Path, seed: int, ep: int | None,
+          use_llm: bool, spec_cache: Path, mascot: str | None = None) -> tuple[dict, dict, dict, dict]:
+    """Một thumbnail: chữ = câu móc của tiêu đề gói (không đổi chữ); panel_fn(spec) → (ảnh, thông tin hình). Kiểm; chữ đỏ trượt → sửa
+    MỘT vòng (bớt cụm đỏ)."""
+    hook = nfc(hook).upper()
+    for f in (C["font"], C["ui_font"]):
+        miss = font_missing(_wf(f), hook + " FULL TẬP " + label_text(st, C))
+        if miss:
+            raise TitiError(f"Font {f} thiếu glyph tiếng Việt: {''.join(miss)}")
+    spec = card_spec(cfg, st, hook, T, use_llm=use_llm, cache=spec_cache)
+    if mascot:
+        spec = {**spec, "mascot": mascot}
+    panel, info = panel_fn(spec)
+    meta = compose(panel, hook, spec, label_text(st, C), C, png, seed, episode=ep)
+    chk = check(cfg, png, hook, meta, T, use_llm=use_llm)
+    if not chk["pass"] and use_llm:
+        spec2, C2, fixed = autofix_layout(cfg, hook, spec, C, chk, T)
+        if fixed:
+            log(f"  thumbnail: tự sửa — {'; '.join(fixed)}")
+            meta = compose(panel, hook, spec2, label_text(st, C2), C2, png, seed, episode=ep)
+            chk = {**check(cfg, png, hook, meta, T, use_llm=use_llm), "first_try": {k: chk[k] for k in ("tests", "errors")}, "fixed": fixed}
+    return spec, meta, chk, info
+
+
 def make(cfg: Config, st: Story, *, use_llm: bool = True) -> list:
-    """Sau seo.plan (câu móc đã đóng băng): mẫu A linh vật → upload/thumbnail.png. Không tự đổi câu móc; kiểm trượt → sửa một vòng
-    rồi cảnh báo."""
+    """Sau seo.plan: 3 GÓI A/B (chủ kênh 02/12/2026) → upload/ab/goi_1..3/{title.txt, thumbnail.png}; gói 1 (xếp hạng cao nhất)
+    cũng là upload/thumbnail.png mặc định. Mỗi thumbnail có chữ = câu móc của CHÍNH tiêu đề gói đó; hình khác nhau:
+    gói 1 linh vật · gói 2 tranh minh họa mẫu B (Z-Image, titi/thumb_b.py) · gói 3 linh vật biểu cảm / màu khác. Nhiều tập: huy
+    hiệu "TẬP k". Kiểm trượt → cảnh báo (không đổi chữ)."""
+    import shutil
     st.require("thumb")
     T = settings(cfg)
     C = T["card"]
     from .seo import frozen
     P = frozen(st)
-    tt = (P.get("thumb_texts") or [{}])[0]
-    texts = [t for t in [tt.get("text") or hook_of(P.get("title") or "")] + list(tt.get("alts") or []) if t]
-    if not texts:
+    packs = P.get("ab") or [{"n": 1, "hook": hook_of(P.get("title") or ""), "title": P.get("title") or ""}]
+    if not packs[0].get("hook"):
         raise TitiError("Chưa có tiêu đề đóng băng (chạy titi hook rồi titi seo trước)")
     ep = int(st.episode.get("n") or 0) if int(st.episode.get("total") or 1) > 1 else None
     up = st.p("upload")
-    up.mkdir(exist_ok=True)
+    ab = up / "ab"
+    ab.mkdir(parents=True, exist_ok=True)
     x_img = int(1280 * float(C.get("paper_frac", 0.6))) - int(C.get("tear_amp", 14)) - 30
-    seed = int(sha1(st.id, "thumb", "A")[:8], 16) % 2**31
-    png = up / "thumbnail.png"
-    read_key = f"doc_{'x'.join(str(v) for v in ((T.get('check') or {}).get('sizes') or [[320, 180], [168, 94]])[-1])}"
-    tried = []
-    for k, hook in enumerate(texts):         # phần móc của tiêu đề; không đọc được / không vừa → ứng viên đạt ngắn hơn
-        hook = nfc(hook).upper()
-        last = k == len(texts) - 1
-        for f in (C["font"], C["ui_font"]):
-            miss = font_missing(_wf(f), hook + " FULL TẬP " + label_text(st, C))
-            if miss:
-                raise TitiError(f"Font {f} thiếu glyph tiếng Việt: {''.join(miss)}")
-        spec = card_spec(cfg, st, hook, T, use_llm=use_llm)
-        m = _wf(C.get("mascot_dir", "assets/brand/mascot")) / f"{spec['mascot']}.png"
-        if not m.exists():
-            raise TitiError(f"Chưa có linh vật {m.name} (chạy python -m titi.brand.mascot)")
-        panel = panel_mascot(m, 1280 - x_img, 720, C.get("mascot_bg") or ["#FBD9D3", "#F4A9A0"])
+    mdir = _wf(C.get("mascot_dir", "assets/brand/mascot"))
+    S = T.get("spec") or {}
+    report, outs, used = [], [], []
+
+    def mascot_panel(colors):
+        def fn(spec):
+            m = mdir / f"{spec['mascot']}.png"
+            if not m.exists():
+                raise TitiError(f"Chưa có linh vật {m.name} (chạy python -m titi.brand.mascot)")
+            return panel_mascot(m, 1280 - x_img, 720, colors), {"model": f"mascot:{spec['mascot']}"}
+        return fn
+    for pk in packs:
+        n = int(pk["n"])
+        d = ab / f"goi_{n}"
+        d.mkdir(parents=True, exist_ok=True)
+        (d / "title.txt").write_text(pk["title"] + "\n", encoding="utf-8")
+        png = d / "thumbnail.png"
+        seed = int(sha1(st.id, "thumb", "ab", n)[:8], 16) % 2**31
+        mascot, warn = None, []
+        colors = C.get("mascot_bg") or ["#FBD9D3", "#F4A9A0"]
+        panel_fn = mascot_panel(colors)
+        if n == 2:
+            from .thumb_b import scene_panel
+
+            def panel_fn(spec, _hook=pk["hook"], _seed=seed):
+                try:
+                    return scene_panel(cfg, st, nfc(_hook).upper(), _seed, use_llm=use_llm)
+                except TitiError as e:
+                    warn.append(f"mẫu B (tranh minh họa) chưa dựng được: {str(e)[:160]} — dùng linh vật dự phòng")
+                    log(f"  ⚠ gói 2: {warn[-1]}")
+                    alt = next((m for m in C.get("alt_mascots") or S.get("mascots") or [] if m not in used), None)
+                    return mascot_panel(C.get("mascot_bg_alt") or colors)({**spec, "mascot": alt or spec["mascot"]})
+        elif n >= 3:
+            mascot = next((m for m in C.get("alt_mascots") or S.get("mascots") or [] if m not in used), None)
+            panel_fn = mascot_panel(C.get("mascot_bg_alt") or colors)
         try:
-            meta = compose(panel, hook, spec, label_text(st, C), C, png, seed, episode=ep)
-        except TextTooLong:
-            if not last:
-                tried.append({"text": hook, "why": "không vừa khối chữ ở cỡ sàn"})
-                log(f"  thumbnail: «{hook}» không vừa khối chữ → ứng viên ngắn hơn")
-                continue
-            raise
-        chk = check(cfg, png, hook, meta, T, use_llm=use_llm)
-        if not chk["pass"] and use_llm:   # chữ đỏ trượt → sửa MỘT vòng (không đổi chữ)
-            spec2, C2, fixed = autofix_layout(cfg, hook, spec, C, chk, T)
-            if fixed:
-                log(f"  thumbnail: tự sửa — {'; '.join(fixed)}")
-                meta = compose(panel, hook, spec2, label_text(st, C2), C2, png, seed, episode=ep)
-                chk = {**check(cfg, png, hook, meta, T, use_llm=use_llm), "first_try": {k_: chk[k_] for k_ in ("tests", "errors")},
-                       "fixed": fixed}
-        if (chk["tests"].get(read_key) or {}).get("ok") is False and not last:
-            tried.append({"text": hook, "why": f"đọc {read_key[4:]} chưa đúng toàn bộ"})
-            log(f"  thumbnail: «{hook}» đọc {read_key[4:]} chưa đúng → ứng viên ngắn hơn")
+            spec, meta, chk, info = _card(cfg, st, pk["hook"], T, C, panel_fn, png, seed, ep, use_llm, d / "spec.json", mascot)
+        except TextTooLong as e:
+            log(f"  ✘ gói {n}: {e}")
+            report.append({"pack": n, "title": pk["title"], "hook": pk["hook"], "error": str(e)})
             continue
-        break
-    chk["tried"] = tried
-    for w in chk["errors"] + chk["warnings"]:
-        log(f"  ⚠ thumbnail: {w}")
-    write_json(up / "thumbnails.json", [{"file": png.name, "variant": "A", "kind": "linh vật", "hook": hook,
-                                         "model": f"mascot:{spec['mascot']}", "mascot_reason": spec.get("mascot_reason"),
-                                         "layout": meta, "check": chk}])
-    for f in [*up.glob("thumbnail_[0-9]*.png"), *up.glob("thumbnail_B*.png"), *up.glob("thumb_B_*.png")]:   # ảnh cũ (1/2/3, mẫu B)
-        f.unlink()
-    log(f"  {'✔' if chk['pass'] else '✘'} {png.name} (linh vật, {meta['size']} px, {len(meta['lines'])} dòng)"
-        + "".join(f" · đọc {s} {r['ratio']:.0%}" for s, r in chk["read"].items()))
-    st.mark("thumb", count=1)
-    return [png]
+        used.append(spec["mascot"]) if str(info.get("model", "")).startswith("mascot") else None
+        chk["warnings"] = warn + chk["warnings"]
+        for w in chk["errors"] + chk["warnings"]:
+            log(f"  ⚠ gói {n}: {w}")
+        log(f"  {'✔' if chk['pass'] else '✘'} gói {n} ({info.get('model')}, {meta['size']} px, {len(meta['lines'])} dòng)"
+            + "".join(f" · đọc {s_} {r['ratio']:.0%}" for s_, r in chk["read"].items()))
+        report.append({"pack": n, "file": f"ab/goi_{n}/thumbnail.png", "title": pk["title"], "hook": nfc(pk["hook"]).upper(),
+                       "kind": "tranh minh họa" if not str(info.get("model", "")).startswith("mascot") else "linh vật",
+                       "model": info.get("model"), "image": {k: v for k, v in info.items() if k != "model"},
+                       "mascot_reason": spec.get("mascot_reason"), "layout": meta, "check": chk})
+        outs.append(png)
+    if not outs:
+        raise TitiError("Không dựng được thumbnail gói nào")
+    first = ab / f"goi_{packs[0]['n']}" / "thumbnail.png"
+    if first.exists():
+        shutil.copyfile(first, up / "thumbnail.png")        # mặc định = gói xếp hạng cao nhất
+    write_json(up / "thumbnails.json", report)
+    for f in [*up.glob("thumbnail_[0-9]*.png"), *up.glob("thumbnail_B*.png"), *up.glob("thumb_B_*.png"), up / "thumb_spec.json"]:
+        if f.exists():
+            f.unlink()
+    st.mark("thumb", count=len(outs))
+    return [up / "thumbnail.png"] + outs

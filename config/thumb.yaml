@@ -55,6 +55,8 @@ card:
   logo: assets/brand/logo.png   # không có → đầu linh vật "vui" trong vòng tròn; không có linh vật → bỏ
   mascot_dir: assets/brand/mascot
   mascot_bg: ["#FBD9D3", "#F4A9A0"]   # nền phương án A (chuyển màu trên → dưới)
+  mascot_bg_alt: ["#D6E9FB", "#8FB8E8"]   # gói A/B số 3: linh vật biểu cảm khác, nền xanh (khác gói 1)
+  alt_mascots: [soc, gian, khoc, dac_thang, so, nghi, vui, tim]   # gói 3 / dự phòng gói 2: biểu cảm đầu tiên chưa dùng ở gói trước
 
 # ---- 3. Kiểm tự động (upload/thumbnails.json → check.tests): glyph, chữ không đè hình, FULL + nhãn, câu móc = tiêu đề, tô cụm trọn
 #         nghĩa, không dòng một chữ, claude -p đọc đúng toàn bộ ở 320×180 và 168×94, "chỉ đọc chữ đỏ". Không tự đổi câu móc.

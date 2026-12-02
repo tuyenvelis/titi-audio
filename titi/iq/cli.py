@@ -99,5 +99,10 @@ def main(cfg: Config, a) -> None:
         do_titlekb()                            # kho kiến thức tiêu đề dựng lại từ tiêu đề đối thủ mới (docs/TITLE.md §2, §8)
     elif act == "titlekb":
         do_titlekb()
+    elif act == "ab":
+        from .title_kb import record_ab
+        if len(a.args) < 2 or not str(a.args[1]).isdigit():
+            raise TitiError("dùng: titi iq ab <video_id | số truyện> <số gói thắng>")
+        record_ab(cfg, a.args[0], int(a.args[1]))
     else:
         raise TitiError(f"lệnh iq lạ: {act}")

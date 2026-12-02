@@ -210,7 +210,8 @@ def build(save: bool = True) -> dict:
           "role_terms": dict(sorted(role_terms.items(), key=lambda x: -x[1])),
           "lift": "view/ngày ÷ trung vị view/ngày của chính kênh", "n_titles": len(rows),
           "features": _feature_table(rows, top_ids), "overall": overall, "genres": genres,
-          "own": old.get("own") or {}, "weights": old.get("weights") or {}, "low_patterns": old.get("low_patterns") or []}
+          "own": old.get("own") or {}, "weights": old.get("weights") or {}, "low_patterns": old.get("low_patterns") or [],
+          "ab": old.get("ab") or {}, "ab_weights": old.get("ab_weights") or {}}
     if save:
         write_json(KB_PATH, kb)
         log(f"✔ data/title_kb.json · {len(rows)} tiêu đề trong ngách · {len(genres)} gói thể loại")
@@ -228,9 +229,11 @@ def for_genre(kb: dict, genre: str | None) -> dict:
     if not G:
         allkw = sorted({w for g in (kb.get("genres") or {}).values() for w in g.get("keywords") or []})
         G = {**kb.get("overall", {}), "name": "chung", "keywords": allkw}
-    W = kb.get("weights") or {}       # học vòng lại áp ngay khi đọc (không chờ dựng lại kho)
-    pats = [{**p, "weight": float(W.get(p["pattern"], 1.0)), "score": round(p["median_lift"] * float(W.get(p["pattern"], 1.0)), 3)}
-            for p in G.get("patterns") or []]
+    W, AB = kb.get("weights") or {}, kb.get("ab_weights") or {}      # học vòng lại (CTR + A/B) áp ngay khi đọc
+
+    def w(p):
+        return float(W.get(p, 1.0)) * float(AB.get(p, 1.0))
+    pats = [{**p, "weight": round(w(p["pattern"]), 3), "score": round(p["median_lift"] * w(p["pattern"]), 3)} for p in G.get("patterns") or []]
     return {**G, "patterns": sorted(pats, key=lambda p: -p["score"])}
 
 
@@ -265,11 +268,41 @@ def learn_weights(own: dict, min_videos: int, low_weight: float) -> tuple[dict, 
     return weights, low
 
 
+def record_ab(cfg, ref: str, winner: int) -> dict:
+    """`titi iq ab <video|số truyện> <gói thắng>` (docs/TITLE.md §8): ghi kết quả thử A/B của YouTube vào kho; khuôn câu chỉ có ở
+    gói THẮNG (không có ở gói thua) nhân trọng số `title.yaml → ab.win_boost` (trần ab.max_weight). Truyện bài tập: không ghi."""
+    from .track import find_story, story_by_video
+    st = story_by_video(cfg, ref) if re.fullmatch(r"[\w-]{11}", ref) and not ref.isdigit() else find_story(cfg, ref)
+    if not st:
+        raise TitiError(f"Không thấy truyện của «{ref}»")
+    if st.practice:
+        raise TitiError(f"{st.id} là truyện bài tập — không ghi kết quả A/B vào kho thật")
+    packs = (read_json(st.p("upload", "hooks.json"), default={}) or {}).get("packages") or []
+    win = next((p for p in packs if int(p["n"]) == int(winner)), None)
+    if not win:
+        raise TitiError(f"{st.id} không có gói {winner} (có: {', '.join(str(p['n']) for p in packs) or '—'})")
+    L = tcfg().get("ab") or {}
+    boost, cap = float(L.get("win_boost", 1.25)), float(L.get("max_weight", 2.0))
+    lose = set().union(*[set(p.get("patterns") or []) for p in packs if p is not win]) if len(packs) > 1 else set()
+    kb = read_json(KB_PATH, default={}) or {}
+    AB = kb.setdefault("ab_weights", {})
+    up = sorted(set(win.get("patterns") or []) - lose)
+    for p in up:
+        AB[p] = round(min(cap, float(AB.get(p, 1.0)) * boost), 3)
+    kb.setdefault("ab", {})[f"{st.id}:{ref}"] = {"story": st.id, "winner": int(winner), "packages": packs, "boosted": up,
+                                                 "at": datetime.now(timezone.utc).isoformat(timespec="seconds")}
+    write_json(KB_PATH, kb)
+    log(f"✔ A/B {st.id}: gói {winner} thắng — «{win['text']}» · tăng trọng số khuôn: {', '.join(up) or '(không có khuôn riêng)'}")
+    return kb
+
+
 def report_lines(kb: dict) -> list[str]:
     L = [f"- Kho tiêu đề: {kb.get('n_titles', 0)} tiêu đề trong ngách (dựng {kb.get('built', '?')})"]
     for g, G in (kb.get("genres") or {}).items():
         wp = ", ".join(f"{w['pattern']} ×{w['median_lift']}" for w in (G.get("winning_patterns") or [])[:3]) or "—"
         L.append(f"  - {G.get('name', g)}: {G.get('n_titles', 0)} tiêu đề · móc {G.get('hook_len')} ký tự · khuôn thắng: {wp}")
+    for p, w in (kb.get("ab_weights") or {}).items():
+        L.append(f"  - A/B: khuôn «{p}» thắng thử nghiệm → trọng số ×{w}")
     for x in kb.get("low_patterns") or []:
         L.append(f"  - ⚠ khuôn «{x['pattern']}» bị hạ trọng số: CTR {x['ctr_median']} % < trung vị kênh {x['channel_median']} % ({x['videos']} video)")
     return L

@@ -192,6 +192,25 @@ def chapters(tl: dict, draft: dict) -> list[dict]:
     return clean
 
 
+def ab_md(packs: list[dict]) -> list[str]:
+    """Mục metadata.md: 3 gói A/B + hướng dẫn đặt thử trên YouTube Studio bản máy tính (video dài; Shorts không có A/B)."""
+    if len(packs) < 2:
+        return []
+    L = ["", "## Thử A/B tiêu đề + thumbnail (YouTube Studio bản máy tính; chỉ video dài, Shorts không có)", "",
+         f"Gói MẶC ĐỊNH (xếp hạng cao nhất) = gói {packs[0]['n']}: đăng video với tiêu đề và `upload/thumbnail.png` của gói này.", "",
+         "| Gói | Tiêu đề (upload/ab/goi_N/title.txt) | Thumbnail |", "|---|---|---|"]
+    L += [f"| {p['n']}{' (mặc định)' if k == 0 else ''} | {p['title']} | `upload/ab/goi_{p['n']}/thumbnail.png` |"
+          for k, p in enumerate(packs)]
+    L += ["", "Cách đặt thử (chủ kênh tự làm trên máy tính):",
+          "1. YouTube Studio trên **máy tính** → Nội dung → chọn video → Chi tiết.",
+          "2. Ở phần tiêu đề / hình thu nhỏ chọn tính năng thử nghiệm (Test & compare / Thử nghiệm và so sánh), chọn thử **cả tiêu đề "
+          "lẫn hình thu nhỏ**.",
+          "3. Thêm đủ các gói trên: mỗi gói = tiêu đề trong `title.txt` + `thumbnail.png` CÙNG thư mục (không ghép chéo).",
+          "4. Bắt đầu thử. **Không đổi tiêu đề, thumbnail hay mô tả khi đang thử** (làm hỏng kết quả).",
+          "5. Có gói thắng → ghi lại để kho tiêu đề học: `titi iq ab <video_id|số truyện> <số gói thắng>`."]
+    return L
+
+
 def disclosure_lines(cfg: Config) -> list[str]:
     """Mục "Khai báo" của metadata.md: nhắc trả lời đúng câu hỏi nội dung đã thay đổi/tổng hợp của YouTube Studio."""
     return ["- YouTube Studio → Chi tiết → \"Nội dung đã thay đổi hoặc tổng hợp\": trả lời đúng thực tế — giọng đọc là giọng AI; "
@@ -256,11 +275,11 @@ def _sha1(p) -> str:
     return hashlib.sha1(p.read_bytes()).hexdigest() if p.exists() else ""
 
 
-FROZEN_KEYS = ["title", "keyword", "description_line1", "summary", "thumb_texts", "label", "hashtags", "tags"]
+FROZEN_KEYS = ["title", "keyword", "description_line1", "summary", "thumb_texts", "label", "hashtags", "tags", "ab"]
 # mục đóng băng đổi → bước phải làm lại
 AFFECTS = {"title": ["seo_pack", "thumb", "qa"], "label": ["visual", "shorts", "qa"], "thumb_texts": ["thumb", "qa"],
            "keyword": ["seo_pack", "qa"], "description_line1": ["seo_pack", "qa"], "summary": ["seo_pack", "qa"],
-           "hashtags": ["seo_pack", "qa"], "tags": ["seo_pack", "qa"]}
+           "hashtags": ["seo_pack", "qa"], "tags": ["seo_pack", "qa"], "ab": ["seo_pack", "thumb", "qa"]}
 
 
 def rebuild_estimate(cfg: Config, st: Story, steps: list[str]) -> dict:
@@ -373,11 +392,13 @@ def plan(cfg: Config, st: Story) -> dict:
     tags = build_tags(cfg, n, motifs, keywords, seo_kw, label_variants=not st.practice)
     from .thumb import hook_of   # chữ thumbnail = phần móc của tiêu đề đã chọn; đọc 168×94 trượt → ứng viên đạt ngắn hơn (docs/TITLE.md §7)
     hk = read_json(st.p("upload", "hooks.json"), default={}) or {}
-    thumb_texts = [{"text": hook_of(title), "alts": [nfc(t).upper() for t in hk.get("thumb_alts") or []], "warnings": []}]
+    thumb_texts = [{"text": hook_of(title), "warnings": []}]
+    ab = [{"n": p["n"], "hook": p["text"], "title": full_title(cfg, title_core(p["text"]), label)}      # gói A/B (chủ kênh 02/12/2026)
+          for p in hk.get("packages") or [] if len(full_title(cfg, title_core(p["text"]), label)) <= cfg.channel["title"]["max_chars"]]
     from .visual import label_from_title
     new = {"title": title, "title_errors": errors, "keyword": {"primary": primary, "secondary": iq["secondary"] if iq else []},
            "description_line1": line1, "summary": summary, "thumb_texts": thumb_texts, "label": label_from_title(st, title),
-           "hashtags": hashtags, "tags": tags, "practice": st.practice, "chapters": chapter_rows,
+           "hashtags": hashtags, "tags": tags, "practice": st.practice, "chapters": chapter_rows, "ab": ab,
            "text_check": {"failed": (V["check"] or {}).get("failed"), "fix": V["fix"], "checked": V["check"] is not None},
            "inputs": {"script.txt": _sha1(st.p("script.txt")), "bible.json": _sha1(st.p("bible.json")),
                       "seo_draft.json": _sha1(st.p("seo_draft.json")), "content_facts.json": _sha1(st.p("adapt", "content_facts.json"))}}
@@ -447,13 +468,14 @@ def pack(cfg: Config, st: Story) -> dict:
         md += ["", "## Cảnh báo chữ đăng"] + [f"- ⚠ {w}" for w in P["description_warnings"]]
     md += ["", "## Mô tả", "```", desc.strip(), "```", "", "## Tag", ", ".join(P["tags"]), "", "## Hashtag", " ".join(P["hashtags"]), "",
            "## Chữ thumbnail"] + [f"- {t['text']}" + (f"  ⚠ {'; '.join(t['warnings'])}" if t["warnings"] else "") for t in P["thumb_texts"]]
+    md += ab_md(P.get("ab") or [])
     md += ["", "## Mốc quảng cáo giữa video (dán vào YouTube Studio)", *[f"- {mmss(t)}" for t in tl["ad_breaks"]], "",
            "## Khai báo", *disclosure_lines(cfg), "- Tải `captions.srt` làm phụ đề (không đốt vào hình).", ""]
     if shorts:
         md += shorts_md(shorts)
     write_text(up / "metadata.md", "\n".join(md) + "\n")
     pkg = {"title": title, "title_errors": P.get("title_errors", []), "description": desc, "tags": P["tags"], "hashtags": P["hashtags"],
-           "chapters": chs, "thumb_texts": P["thumb_texts"], "ad_breaks": tl["ad_breaks"], "practice": st.practice,
+           "chapters": chs, "thumb_texts": P["thumb_texts"], "ab": P.get("ab") or [], "ad_breaks": tl["ad_breaks"], "practice": st.practice,
            "inputs": {"timeline.json": _sha1(st.p("timeline.json")), "plan.json": _sha1(up / "plan.json")}}
     if iq:
         pkg |= {"seo_keywords": P["keyword"],

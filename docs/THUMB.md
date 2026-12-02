@@ -21,8 +21,7 @@ linh vật: `titi/brand/mascot.py` (xuất `assets/brand/mascot/*.png`, không c
 ## 2. Câu móc (dùng chung tiêu đề và thumbnail)
 - Tiêu đề / câu móc: **docs/TITLE.md** (kỹ năng tiêu đề — 5 ứng viên, lọc bằng code, đọc lạnh có đáp án, xếp hạng mù với
   tiêu đề thắng thật; nhãn `| Ti Ti Audio Số {n} · Tập {k}`, bài tập `Số 0`; nhiều tập chung tiêu đề).
-- Chữ thumbnail = phần móc của tiêu đề đã chọn; không đọc đúng toàn bộ ở 168×94 / không vừa khối chữ → ứng viên đạt NGẮN hơn kế
-  tiếp (`hooks.json → thumb_alts`), không thu chữ nhỏ. Nhiều tập: huy hiệu "TẬP k".
+- 3 gói A/B: mỗi gói = tiêu đề + thumbnail có chữ là câu móc của chính tiêu đề đó. Gói 1 dùng linh vật, gói 2 dùng tranh minh họa mẫu B (Z-Image), gói 3 dùng linh vật khác biểu cảm và màu nền (docs/TITLE.md §7).
 - Thumbnail chạy sau seo.plan và KHÔNG tự đổi câu móc.
 
 ## 3. Chữ trên thumbnail
