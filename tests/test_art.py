@@ -257,6 +257,24 @@ class TestNotebook(unittest.TestCase):
         top = ys[ys < 70]
         self.assertGreaterEqual(top.max() - top.min(), 40)
 
+    def test_label_title_never_touches_stamp(self):
+        """Tên truyện (kể cả dấu thanh, kể cả bản Shorts hiện trọn tên) không được có mực trong khung con dấu."""
+        from titi.art.text import label_ink, splits2
+        self.assertNotIn(["Hỏi Mẹ 'Còn", "Con Thì Sao?'"], splits2("Hỏi Mẹ 'Còn Con Thì Sao?'"))   # không tách giữa ngoặc
+        titles = ["Tiểu Thư Thoát Chết Về Nhà Hỏi Mẹ 'Còn Con Thì Sao?', Liền Bị Tát Thẳng Mặt | Ti Ti Audio",
+                  "Mẹ Chồng Ép Tôi Ký Giấy Ly Hôn Ngay Trong Đêm Giao Thừa, Ai Ngờ Cả Họ Nhà Chồng Quỳ Xin Tôi Ở Lại",
+                  "Thuốc Chỉ Đủ Cứu Một Người"]
+        for w, full, num in ((932, True, "Bài tập"), (732, False, "Số 12")):
+            for t in titles:
+                img = np.array([232, 224, 214], np.float32)[None, None] * label_ink(w, 128, 1.0, A, num_text=num, title=t, full=full)
+                r, g = img[..., 0], img[..., 1]
+                stamp = r - g > 40
+                ys, xs = np.nonzero(stamp)
+                brown = (img.mean(axis=2) < 150) & ~stamp & (r - g < 25)
+                box = brown[max(0, ys.min() - 4):ys.max() + 5, max(0, xs.min() - 6):xs.max() + 7]
+                self.assertEqual(int(box.sum()), 0, (w, t))
+                self.assertLess(int(np.flatnonzero(brown.any(axis=1)).max()), 128)
+
 
 class TestRender(unittest.TestCase):
     @classmethod

@@ -160,9 +160,23 @@ def story_name(title: str, limit: int = 45) -> str:
     return cut.rstrip(" ,.;:–-") + "…"
 
 
-def label_ink(w: int, h: int, f: float, A: dict, num_text: str = "", title: str = "", seed: int = 0) -> np.ndarray:
+def splits2(s: str) -> list[list[str]]:
+    """Mọi cách tách tên thành 2 dòng tại dấu cách, trừ chỗ nằm GIỮA cặp ngoặc kép ('Còn / Con Thì Sao?' là tách xấu).
+    Thứ tự: cân nhau nhất trước (tách sau dấu phẩy được cộng điểm như lệch ít hơn 6 ký tự)."""
+    w = s.split()
+    if len(w) < 2:
+        return [[s]]
+    q = lambda t: sum(t.count(c) for c in "'\"“”‘’") % 2
+    cut = [i for i in range(1, len(w)) if not q(" ".join(w[:i]))] or list(range(1, len(w)))
+    cut.sort(key=lambda i: abs(len(" ".join(w[:i])) - len(" ".join(w[i:]))) - (6 if w[i - 1].endswith(",") else 0))
+    return [[" ".join(w[:i]), " ".join(w[i:])] for i in cut]
+
+
+def label_ink(w: int, h: int, f: float, A: dict, num_text: str = "", title: str = "", seed: int = 0, full: bool = False) -> np.ndarray:
     """Dải nhãn in trên giấy (w×h px đầu ra) → hệ số nhân RGB (mực nâu sẫm, nhân lên giấy, nghiêng ≤ 0,5°).
-    Dòng 1: "Ti Ti Audio" (trái, chữ cao ≥ 40 px ở 1080p) + "Số N" (phải, kiểu con dấu). Dòng 2: tên truyện, tự thu nhỏ, không xuống dòng."""
+    Dòng 1: "Ti Ti Audio" (trái, chữ cao ≥ 40 px ở 1080p) + "Số N" (phải, kiểu con dấu). Dòng 2: tên truyện, tự thu nhỏ, không xuống dòng.
+    full (Shorts): tên truyện hiện TRỌN, không cắt "…" — một dòng nếu co tới `label.full_min_px` còn vừa, không thì xuống 2 dòng
+    (thu nhỏ dòng "Ti Ti Audio" để nhường chỗ)."""
     T = A["text"]
     L = A.get("label", {})
     ink = np.asarray(L.get("ink_rgb", [66, 44, 32]), np.float32)
@@ -174,11 +188,12 @@ def label_ink(w: int, h: int, f: float, A: dict, num_text: str = "", title: str 
     d = ImageDraw.Draw(a_ink)
     ds = ImageDraw.Draw(a_st)
     k = f * S
-    brand = font(T.get("label_brand_font", "BeVietnamPro-Bold.ttf"), int(L.get("brand_px", 60) * k))
-    bw, bh, by = _text_size(brand, "Ti Ti Audio")
+    tfont = T.get("label_title_font", "PlayfairDisplay-Italic-VF.ttf")
+    full_w = W2 - int(8 * k)
+    # Con dấu "Số N" vẽ TRƯỚC để biết khung của nó: dòng tên nào có mực (kể cả dấu thanh) nằm ngang khung dấu thì chỉ được
+    # rộng tới mép trái khung, không được chạy đè lên (lỗi cũ: tên dài một dòng đè lên khung "Bài tập").
+    right, st_bottom = W2 - int(4 * k), None
     y1 = int(8 * k)
-    d.text((int(4 * k), y1 - by), "Ti Ti Audio", font=brand, fill=255)
-    right = W2 - int(4 * k)
     if num_text:
         fs = font(T.get("label_num_font", "PlayfairDisplay-VF.ttf"), int(L.get("num_px", 46) * k), 800)
         nw, nh, ny = _text_size(fs, num_text)
@@ -189,20 +204,48 @@ def label_ink(w: int, h: int, f: float, A: dict, num_text: str = "", title: str 
         ds.rounded_rectangle((bx0 + int(6 * k), by0 + int(6 * k), bx1 - int(6 * k), by1 - int(6 * k)), int(5 * k), outline=255,
                              width=max(1, int(1.4 * k)))
         ds.text((bx0 + pad, by0 + pad - ny), num_text, font=fs, fill=255)
-        right = bx0 - int(16 * k)
-    name = story_name(title, int(L.get("title_max_chars", 45)))
-    if name:
-        y2 = y1 + max(bh, int(42 * k)) + int(16 * k)
-        avail_h = H2 - y2 - int(6 * k)
-        px = int(L.get("title_px", 34) * k)
+        right, st_bottom = bx0 - int(16 * k), by1 + int(6 * k)
+
+    def room(top: int) -> int:
+        """Bề rộng được dùng cho một dòng tên có mực bắt đầu ở `top` (px 2×)."""
+        return full_w if st_bottom is None or top >= st_bottom else right - int(4 * k)
+
+    def fit(lines: list[str], y2: int, lh: int, px: int, min_px: int, avail_h: int):
+        """Thu nhỏ cỡ chữ tới khi mọi dòng nằm trong room() của dòng đó và vừa chiều cao. → (font, sizes, lh, vừa?)"""
         while True:
-            fn = font(T.get("label_title_font", "PlayfairDisplay-Italic-VF.ttf"), px, 500)
-            tw, th, ty = _text_size(fn, name)
-            if (tw <= W2 - int(8 * k) and th <= avail_h) or px <= int(14 * k):
-                break
+            fn = font(tfont, px, 500)
+            sz = [_text_size(fn, l) for l in lines]
+            step = max(int(px * lh), sz[0][1] + int(4 * k)) if len(lines) > 1 else 0   # dấu dòng dưới không chạm chân dòng trên
+            ok = all(s_[0] <= room(y2 + j * step) for j, s_ in enumerate(sz)) and sz[-1][1] + step * (len(lines) - 1) <= avail_h
+            if ok or px <= min_px:
+                return fn, sz, step, ok
             px -= max(1, int(k))
-        d.text((int(4 * k), y2 - ty), name, font=fn, fill=255)
-        d.line((int(4 * k), y2 - int(9 * k), min(W2 - int(4 * k), int(4 * k) + bw), y2 - int(9 * k)), fill=110, width=max(1, int(1.2 * k)))
+
+    name = " ".join((title or "").split("|")[0].split()) if full else story_name(title, int(L.get("title_max_chars", 45)))
+    brand_px = L.get("brand_px", 60)
+    lines, y2 = [name], 0
+    if name:
+        bh = _text_size(font(T.get("label_brand_font", "BeVietnamPro-Bold.ttf"), int(brand_px * k)), "Ti Ti Audio")[1]
+        y2 = y1 + max(bh, int(42 * k)) + int(16 * k)
+        min_px = int(L.get("full_min_px", 26) * k) if full else int(14 * k)
+        fn, sz, step, ok = fit(lines, y2, 1.12, int(L.get("title_px", 34) * k), min_px, H2 - y2 - int(6 * k))
+        if full and not ok:                     # tên dài: xuống 2 dòng, dòng "Ti Ti Audio" nhỏ lại để nhường chỗ
+            brand_px = L.get("brand_px_two_lines", 44)
+            bh = _text_size(font(T.get("label_brand_font", "BeVietnamPro-Bold.ttf"), int(brand_px * k)), "Ti Ti Audio")[1]
+            y2 = y1 + bh + int(10 * k)
+            # cách tách cân nhất mà cỡ chữ không kém quá 15% so với cách cho chữ to nhất (dòng 1 ngang khung dấu hẹp hơn dòng 2)
+            tries = [(c, fit(c, y2, 1.12, int(L.get("title_px", 34) * k), int(14 * k), H2 - y2 - int(4 * k))) for c in splits2(name)]
+            top_px = max(r[0].size for _, r in tries if r[3]) if any(r[3] for _, r in tries) else 0
+            lines, (fn, sz, step, ok) = next(((c, r) for c, r in tries if r[3] and r[0].size >= 0.85 * top_px),
+                                             max(tries, key=lambda t: t[1][0].size))
+    brand = font(T.get("label_brand_font", "BeVietnamPro-Bold.ttf"), int(brand_px * k))
+    bw, bh, by = _text_size(brand, "Ti Ti Audio")
+    d.text((int(4 * k), y1 - by), "Ti Ti Audio", font=brand, fill=255)
+    if name:
+        for j, (l, s_) in enumerate(zip(lines, sz)):
+            d.text((int(4 * k), y2 + j * step - s_[2]), l, font=fn, fill=255)
+        uy = y2 - int((6 if len(lines) > 1 else 9) * k)
+        d.line((int(4 * k), uy, min(W2 - int(4 * k), int(4 * k) + bw), uy), fill=110, width=max(1, int(1.2 * k)))
     ai = np.asarray(a_ink, np.float32) / 255
     ast = np.asarray(a_st, np.float32) / 255
     rng = np.random.default_rng(seed + 5)

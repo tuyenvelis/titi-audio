@@ -303,7 +303,8 @@ def label_for(L: SC.Layout, A: dict, job: dict) -> np.ndarray | None:
     if lab is None:
         return None
     from .text import label_ink
-    return label_ink(L.label[2], L.label[3], L.f, A, num_text=lab.get("num", ""), title=lab.get("title", ""), seed=int(job.get("seed", 0)))
+    return label_ink(L.label[2], L.label[3], L.f, A, num_text=lab.get("num", ""), title=lab.get("title", ""), seed=int(job.get("seed", 0)),
+                     full=bool(lab.get("full")))
 
 
 def window_frames(job: dict) -> int:
