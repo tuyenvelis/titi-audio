@@ -36,9 +36,16 @@ VIỆC:
    - Từ chỉ vai: cách người Việt nói hằng ngày hoặc có trong danh sách trên; không dịch kiểu "nữ + chức danh" (nữ sếp → sếp nữ…).
    - Nói được thành lời, không kiểu điện tín; không tên nhân vật; chữ quan trọng nhất đặt đầu; dài {{LEN_LO}}–{{LEN_HI}} ký tự;
      Viết Hoa Chữ Đầu Mỗi Từ; không dấu chấm phẩy, không emoji, không nhãn kênh. Ứng viên số 1 sát nghĩa tiêu đề nguồn nhất.
+   - Mỗi ứng viên gắn MỘT "direction" (hướng); MỖI hướng có ít nhất một ứng viên; mọi hướng vẫn giữ đủ ý lõi, không chế tình tiết:
+     · "su_viec": sự việc + cú lật, sát tiêu đề nguồn (ứng viên số 1 thuộc hướng này).
+     · "cam_xuc": nhấn cảm xúc gần gũi CÓ THẬT trong nguồn (hy sinh, phản bội, mất mát…); chỉ dùng MỘT từ cảm xúc mạnh khi truyện
+       đủ sức nặng — không hứa quá nội dung.
+     · "cau_hoi_dao_nguoc": dạng câu hỏi hoặc trái kỳ vọng ("Vì Sao…", "Tưởng… Hóa Ra…") dựa ĐÚNG cú lật của nguồn.
+     Lift theo hướng trong ngách (dữ liệu): {{DIRECTION_LIFT}}.
+   - KHÔNG dùng yếu tố khêu gợi / giới tính để câu click.
 
 Trả JSON:
 {"ideas": [{"text": "...", "rank": "lõi|phụ", "slot": "chuyen_gi|cu_lat|khac", "cues": [["...", "..."], ["..."]]}, ...],
  "opposite": {"text": "...", "cues": ["...", "..."]},
  "genre_in_source": true, "genre_word": "...",
- "candidates": [{"text": "...", "pattern": "<tên khuôn, hoặc dịch_sát cho số 1>"}, ...]}
+ "candidates": [{"text": "...", "direction": "su_viec|cam_xuc|cau_hoi_dao_nguoc", "pattern": "<tên khuôn, hoặc dịch_sát cho số 1>"}, ...]}

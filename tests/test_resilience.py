@@ -89,7 +89,8 @@ class HookStillProduced(TmpStory):
             if step == "hook.write":
                 d = {"ideas": [{"text": "đòi lại chiếc vòng", "rank": "lõi", "slot": "cu_lat", "cues": [["đòi lại"]]}],
                      "opposite": {"text": "sếp", "cues": ["sếp"]}, "genre_in_source": False,
-                     "candidates": [{"text": t, "pattern": "x"} for t in texts]}
+                     "candidates": [{"text": t, "pattern": "x", "direction": dr} for t, dr in
+                                    zip(texts, ["su_viec", "cam_xuc", "su_viec", "cau_hoi_dao_nguoc", "su_viec"])]}
                 kw.get("validate", lambda _: None)(d)
                 return d
             raise TitiError("model lỗi mãi")
@@ -102,6 +103,8 @@ class HookStillProduced(TmpStory):
             out = hooks.propose(self.cfg, self.st)
         self.assertEqual(out["chosen"], texts[0])          # đọc lạnh + xếp hạng lỗi mãi → vẫn ra tiêu đề (ứng viên qua lọc đầu tiên)
         self.assertTrue(out["warnings"])
+        self.assertTrue(all(p["direction"] for p in out["packages"]))                   # gói gắn hướng
+        self.assertTrue(any("cau_hoi_dao_nguoc" in w for w in out["warnings"]))          # hướng thiếu ứng viên đạt → ghi rõ
         self.assertEqual(hooks.chosen(self.st), out["chosen"])
         self.assertTrue(any(e["kind"] == "bỏ kiểm" for e in resilience.events()))
 

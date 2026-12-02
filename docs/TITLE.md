@@ -75,6 +75,34 @@ sau bước đối thủ.
   - Cách gọi hợp bối cảnh: truyện hiện đại không dùng nàng, chàng, y…, mà dùng cô ấy, cô ta, anh ta…
   - Từ chỉ vai theo cách người Việt nói hoặc cách có trong kho ngách. Không dịch kiểu "nữ + chức danh".
   - Ứng viên số 1 là bản sát nghĩa tiêu đề nguồn nhất.
+  - Mỗi ứng viên gắn **một hướng** (§3b); mỗi hướng có ít nhất một ứng viên (code kiểm, sai thì gọi lại trong cùng lượt).
+  - Không dùng yếu tố khêu gợi / giới tính để câu click.
+
+## 3b. Hướng của ứng viên (chủ kênh 02/12/2026; không thêm lượt gọi)
+Mọi hướng vẫn giữ **đủ ý lõi** của tiêu đề nguồn và vẫn qua đúng các bộ lọc ở §4. Không hướng nào được chế tình tiết mới.
+| Hướng | Nội dung |
+|---|---|
+| `su_viec` | Sự việc + cú lật, sát tiêu đề nguồn (ứng viên số 1). |
+| `cam_xuc` | Nhấn cảm xúc gần gũi **có thật** trong nguồn (hy sinh, phản bội, mất mát…). Chỉ dùng **một** từ cảm xúc mạnh, và chỉ khi truyện đủ sức nặng (không hứa quá nội dung). |
+| `cau_hoi_dao_nguoc` | Câu hỏi hoặc trái kỳ vọng ("Vì Sao…", "Tưởng… Hóa Ra…"), dựa **đúng** cú lật của nguồn. |
+
+- Model ghi hướng cho từng ứng viên (`direction`). Code cũng đo hướng bằng từ khóa (`title_kb.direction_of`, từ trong
+  `title.yaml → directions`), lưu ở `direction_code` để đối chiếu. Code dùng cách đo này để tính lift theo hướng cho tiêu đề đối thủ.
+- Bước viết nhận lift theo hướng của gói thể loại (lift đối thủ × trọng số A/B thật).
+
+**Hướng đang thắng trong ngách** (kho dựng 02/12/2026; 1.509 tiêu đề; lift trung vị, số video trong ngoặc; dưới 5 video là chưa đủ kết luận)
+| Gói thể loại | su_viec | cam_xuc | cau_hoi_dao_nguoc | Đang thắng |
+|---|---|---|---|---|
+| Cả ngách | ×1,04 (1.302) | ×0,85 (38) | ×0,98 (169) | su_viec |
+| Trọng sinh | ×1,48 (55) | — (0) | ×0,14 (1) | su_viec |
+| Mẹ chồng nàng dâu | ×1,17 (179) | ×1,15 (10) | ×0,98 (39) | su_viec (cam_xuc sát sau) |
+| Hào môn | ×1,31 (196) | ×0,80 (7) | ×0,90 (109) | su_viec |
+| Thiên kim thật giả | ×0,94 (49) | — (0) | ×1,37 (13) | cau_hoi_dao_nguoc |
+| Công sở báo thù | ×1,19 (56) | — (0) | ×0,71 (7) | su_viec |
+
+- `su_viec` thắng ở 4/5 gói. `cau_hoi_dao_nguoc` thắng ở thiên kim thật giả. `cam_xuc` hiếm trong ngách (38 video), chỉ đáng
+  kể ở mẹ chồng nàng dâu.
+- Bảng này sẽ đổi khi kho dựng lại (`titi iq daily`) và khi có kết quả A/B thật; `titi iq daily` in số mới.
 
 ## 4. Lọc bằng code (mọi điều kiện đều là lỗi chặn, không để model chấm đạt/không)
 Một ứng viên bị loại nếu trượt bất kỳ điều kiện nào dưới đây. Model không bị bắt nén lại.
@@ -110,7 +138,7 @@ Một ứng viên bị loại nếu trượt bất kỳ điều kiện nào dư�
 **b. Xếp hạng mù** (MỘT lượt model rẻ, `prompts/title_rank.md`)
 - Trộn các ứng viên đạt với 10 tiêu đề thắng thật cùng thể loại lấy từ kho. Thứ tự trộn cố định theo truyện.
 - Model xếp hạng theo khả năng tự mình bấm xem, không biết câu nào là của kênh.
-- Ứng viên xếp cao nhất thành tiêu đề. Ứng viên thứ hai được lưu làm bản thử A/B. Không hỏi chủ kênh chọn.
+- Ứng viên xếp cao nhất thành tiêu đề (gói 1). Các gói A/B chọn theo hướng (§7). Không hỏi chủ kênh chọn.
 
 **Khi không có ứng viên đạt**
 - Không ứng viên nào qua đọc lạnh → xếp hạng trên các ứng viên qua lọc, ghi cảnh báo.
@@ -126,9 +154,11 @@ Một ứng viên bị loại nếu trượt bất kỳ điều kiện nào dư�
 Áp cho video dài (Shorts không có A/B); chủ kênh chốt 02/12/2026.
 - **Mỗi video có 3 gói.** Mỗi gói gồm 1 tiêu đề và 1 thumbnail, chữ trên thumbnail là câu móc của **chính** tiêu đề đó. Lưu ở
   `upload/ab/goi_1..3/{title.txt, thumbnail.png}`.
-- **Chọn 3 tiêu đề khác nhau rõ** (`hooks.pick_packages`), trong các ứng viên đạt kiểm:
-  - gói 1 là ứng viên xếp hạng mù cao nhất;
-  - mỗi gói sau là ứng viên khác các gói đã chọn nhất. Độ khác = ½ khác khuôn câu (Jaccard) + ½ khác chữ.
+- **Chọn 3 tiêu đề theo hướng** (`hooks.pick_packages`, chủ kênh 02/12/2026): mỗi hướng (§3b) lấy ứng viên tốt nhất **của hướng
+  đó**, tức là ứng viên có hạng mù cao nhất trong các ứng viên đã qua lọc và đọc lạnh.
+  - Hướng không có ứng viên đạt → lấy ứng viên đạt tiếp theo (hạng cao nhất còn lại) của hướng khác, ghi cảnh báo nói rõ hướng
+    nào bị thay và bằng ứng viên nào (`packages[].substitute`).
+  - Các gói xếp theo hạng mù: gói 1 là ứng viên hạng cao nhất. `hooks.json → packages[]` ghi `direction` của từng gói.
 - **Thumbnail khác hình:**
   - gói 1: linh vật;
   - gói 2: tranh minh họa mẫu B (Z-Image qua ComfyUI, `titi/thumb_b.py`, `config/thumb_b.yaml`). Nếu ComfyUI không chạy thì gói 2
@@ -144,6 +174,8 @@ Một ứng viên bị loại nếu trượt bất kỳ điều kiện nào dư�
 ## 8. Học vòng lại
 - `titi iq ab <video|số truyện> <gói thắng>`: ghi kết quả thử A/B của YouTube vào kho (`ab`). Khuôn câu chỉ có ở gói thắng
   được nhân trọng số `title.yaml → ab.win_boost`, trần `ab.max_weight`. Trọng số này lưu ở `ab_weights` và được áp ngay khi đọc kho. Truyện bài tập không ghi.
+- Cùng lệnh đó: **hướng** của gói thắng (nếu khác hướng mọi gói thua) được nhân `ab.win_boost` trong `ab_dir_weights`. Điểm hướng
+  = lift đối thủ × trọng số này (`title_kb.for_genre`, `best_direction`), đưa vào bước viết.
 - Sau khi đăng, `titi iq track` ghi vào `data/title_kb.json → own`: CTR và giữ chân 48 giờ đầu, kèm khuôn tiêu đề đã dùng.
 - Khuôn nào đã dùng ≥ `title.yaml → learn.min_videos` video mà CTR trung vị thấp hơn trung vị CTR của kênh thì bị hạ trọng số
   (`weights`, nhân `learn.low_weight`). Bước viết ứng viên xếp khuôn theo lift × trọng số.
@@ -152,7 +184,7 @@ Một ứng viên bị loại nếu trượt bất kỳ điều kiện nào dư�
 ## 9. Tệp
 | Phần | Tệp |
 |---|---|
-| Code | `titi/hooks.py` (viết, lọc, đọc lạnh, xếp hạng, nhiều tập), `titi/iq/title_kb.py` (kho, học vòng lại) |
+| Code | `titi/hooks.py` (viết, lọc, đọc lạnh, xếp hạng, gói theo hướng, nhiều tập), `titi/iq/title_kb.py` (kho, hướng, học vòng lại) |
 | Prompt | `prompts/title_write.md`, `prompts/title_cold.md`, `prompts/title_rank.md` |
 | Cấu hình | `config/title.yaml` |
 | Kết quả | `upload/hooks.json` gồm: `ideas` (hạng, cụm nhận diện), `opposite`, `facts` (đáp án do code ghép), `candidates` (lọc, giữ ý gốc, đọc lạnh, hạng), `rank_order`, `chosen`, `ab`, `title`, `thumb_alts` |

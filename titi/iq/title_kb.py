@@ -95,8 +95,38 @@ def features(title: str, P: dict) -> dict:
     name = bool(re.search(r"\b(?:nhà họ|họ|cô|anh|chị|ông|bà|cậu)\s+[A-ZĐ][a-zà-ỹđ]+", hook)) and caps != "IN_HOA"
     punct = sorted({p for p, rx in (("!", r"!"), ("?", r"\?"), (":", r":"), (",", r","), ("…", r"…|\.\.\."), ("ngoặc", r"[\"“”«»()]"))
                     if re.search(rx, hook)})
-    return {"hook": hook, "len": len(hook), "patterns": sorted(pats), "kw_pos": pos,
+    return {"hook": hook, "len": len(hook), "patterns": sorted(pats), "kw_pos": pos, "direction": direction_of(hook),
             "number": "có_số" in pats, "role": bool(roles), "roles": roles, "name": name, "caps": caps, "punct": punct}
+
+
+@lru_cache(maxsize=1)
+def _dir_words() -> tuple:
+    from .titles import fold
+    D = tcfg().get("directions") or {}
+    return (tuple(fold(nfc(w).lower()) for w in D.get("question_words") or []),
+            tuple(fold(nfc(w).lower()) for w in D.get("emotion_words") or []))
+
+
+def direction_of(hook: str) -> str:
+    """Hướng của một phần móc (docs/TITLE.md §3b), code thuần: câu hỏi / trái kỳ vọng → cau_hoi_dao_nguoc; từ cảm xúc → cam_xuc;
+    còn lại su_viec."""
+    from .titles import fold
+    q, e = _dir_words()
+    f = " " + re.sub(r"\W+", " ", fold(nfc(hook).lower())) + " "
+    if "?" in hook or any(f" {w} " in f for w in q):
+        return "cau_hoi_dao_nguoc"
+    return "cam_xuc" if any(f" {w} " in f for w in e) else "su_viec"
+
+
+def _directions(rows: list[dict]) -> dict:
+    """Lift theo hướng cho một nhóm tiêu đề: {hướng: {n, median_lift, share_top}} (đủ các hướng; hướng không có video → n 0)."""
+    top_ids = {r["id"] for r in sorted(rows, key=lambda r: -r["lift"])[: max(1, len(rows) // 4)]}
+    out = {}
+    for d in (tcfg().get("directions") or {}).get("names") or []:
+        rs = [r for r in rows if r["f"].get("direction") == d]
+        out[d] = {"n": len(rs), "median_lift": round(statistics.median(r["lift"] for r in rs), 3) if rs else None,
+                  "share_top": round(sum(r["id"] in top_ids for r in rs) / len(rs), 3) if rs else None}
+    return out
 
 
 def genre_of(roles: list[str], P: dict) -> list[str]:
@@ -141,6 +171,7 @@ def _feature_table(rows: list[dict], top_ids: set) -> dict:
             add("khuôn", p, r)
         add("độ_dài", f"{(F['len'] // 15) * 15}–{(F['len'] // 15) * 15 + 14}", r)
         add("vị_trí_từ_khóa", F["kw_pos"], r)
+        add("hướng", F.get("direction"), r)
         add("có_số", F["number"], r)
         add("có_vai", F["role"], r)
         add("có_tên_riêng", F["name"], r)
@@ -171,7 +202,7 @@ def _group(rows: list[dict], C: dict) -> dict:
                     "examples": [x["f"]["hook"] for x in sorted(rs, key=lambda x: -x["lift"])[: int(C.get("examples", 3))]]})
     win.sort(key=lambda x: -x["median_lift"])
     lens = [r["f"]["len"] for r in top]
-    return {"n": len(rows), "patterns": win, "winning_patterns": [w for w in win if w["median_lift"] >= 1.0],
+    return {"n": len(rows), "patterns": win, "winning_patterns": [w for w in win if w["median_lift"] >= 1.0], "directions": _directions(rows),
             "hook_len": [round(percentile(lens, 0.25)), round(percentile(lens, 0.75))],
             "winners": [{"title": r["title"], "hook": r["f"]["hook"], "lift": r["lift"]} for r in rows[: int(C.get("winners", 10))]]}
 
@@ -211,7 +242,7 @@ def build(save: bool = True) -> dict:
           "lift": "view/ngày ÷ trung vị view/ngày của chính kênh", "n_titles": len(rows),
           "features": _feature_table(rows, top_ids), "overall": overall, "genres": genres,
           "own": old.get("own") or {}, "weights": old.get("weights") or {}, "low_patterns": old.get("low_patterns") or [],
-          "ab": old.get("ab") or {}, "ab_weights": old.get("ab_weights") or {}}
+          "ab": old.get("ab") or {}, "ab_weights": old.get("ab_weights") or {}, "ab_dir_weights": old.get("ab_dir_weights") or {}}
     if save:
         write_json(KB_PATH, kb)
         log(f"✔ data/title_kb.json · {len(rows)} tiêu đề trong ngách · {len(genres)} gói thể loại")
@@ -234,7 +265,18 @@ def for_genre(kb: dict, genre: str | None) -> dict:
     def w(p):
         return float(W.get(p, 1.0)) * float(AB.get(p, 1.0))
     pats = [{**p, "weight": round(w(p["pattern"]), 3), "score": round(p["median_lift"] * w(p["pattern"]), 3)} for p in G.get("patterns") or []]
-    return {**G, "patterns": sorted(pats, key=lambda p: -p["score"])}
+    AD = kb.get("ab_dir_weights") or {}                              # hướng: lift đối thủ × trọng số A/B thật của kênh
+    dirs = {d: {**v, "weight": float(AD.get(d, 1.0)),
+                "score": round(float(v["median_lift"]) * float(AD.get(d, 1.0)), 3) if v.get("median_lift") is not None else None}
+            for d, v in (G.get("directions") or {}).items()}
+    return {**G, "patterns": sorted(pats, key=lambda p: -p["score"]), "directions": dirs}
+
+
+def best_direction(G: dict) -> str | None:
+    """Hướng đang thắng của một gói thể loại đã qua for_genre (điểm = lift trung vị × trọng số A/B)."""
+    k = int((tcfg().get("kb") or {}).get("min_pattern", 5))          # hướng quá ít video → chưa đủ để kết luận
+    t = {d: v["score"] for d, v in (G.get("directions") or {}).items() if v.get("score") is not None and v.get("n", 0) >= k}
+    return max(t, key=t.get) if t else None
 
 
 # ---------------- học vòng lại (titi iq track) ----------------
@@ -289,10 +331,16 @@ def record_ab(cfg, ref: str, winner: int) -> dict:
     up = sorted(set(win.get("patterns") or []) - lose)
     for p in up:
         AB[p] = round(min(cap, float(AB.get(p, 1.0)) * boost), 3)
+    wd = win.get("direction")                                        # hướng của gói thắng (khác hướng mọi gói thua) → tăng trọng số
+    dir_up = wd if wd and all(p.get("direction") != wd for p in packs if p is not win) else None
+    if dir_up:
+        AD = kb.setdefault("ab_dir_weights", {})
+        AD[wd] = round(min(cap, float(AD.get(wd, 1.0)) * boost), 3)
     kb.setdefault("ab", {})[f"{st.id}:{ref}"] = {"story": st.id, "winner": int(winner), "packages": packs, "boosted": up,
-                                                 "at": datetime.now(timezone.utc).isoformat(timespec="seconds")}
+                                                 "direction": dir_up, "at": datetime.now(timezone.utc).isoformat(timespec="seconds")}
     write_json(KB_PATH, kb)
-    log(f"✔ A/B {st.id}: gói {winner} thắng — «{win['text']}» · tăng trọng số khuôn: {', '.join(up) or '(không có khuôn riêng)'}")
+    log(f"✔ A/B {st.id}: gói {winner} thắng — «{win['text']}» · tăng trọng số khuôn: {', '.join(up) or '(không có khuôn riêng)'}"
+        + (f" · hướng {dir_up}" if dir_up else ""))
     return kb
 
 
@@ -300,9 +348,12 @@ def report_lines(kb: dict) -> list[str]:
     L = [f"- Kho tiêu đề: {kb.get('n_titles', 0)} tiêu đề trong ngách (dựng {kb.get('built', '?')})"]
     for g, G in (kb.get("genres") or {}).items():
         wp = ", ".join(f"{w['pattern']} ×{w['median_lift']}" for w in (G.get("winning_patterns") or [])[:3]) or "—"
-        L.append(f"  - {G.get('name', g)}: {G.get('n_titles', 0)} tiêu đề · móc {G.get('hook_len')} ký tự · khuôn thắng: {wp}")
+        dl = ", ".join(f"{d} ×{v['median_lift']} ({v['n']})" for d, v in (G.get("directions") or {}).items() if v.get("n")) or "—"
+        L.append(f"  - {G.get('name', g)}: {G.get('n_titles', 0)} tiêu đề · móc {G.get('hook_len')} ký tự · khuôn thắng: {wp} · hướng: {dl}")
     for p, w in (kb.get("ab_weights") or {}).items():
         L.append(f"  - A/B: khuôn «{p}» thắng thử nghiệm → trọng số ×{w}")
+    for d, w in (kb.get("ab_dir_weights") or {}).items():
+        L.append(f"  - A/B: hướng «{d}» thắng thử nghiệm → trọng số ×{w}")
     for x in kb.get("low_patterns") or []:
         L.append(f"  - ⚠ khuôn «{x['pattern']}» bị hạ trọng số: CTR {x['ctr_median']} % < trung vị kênh {x['channel_median']} % ({x['videos']} video)")
     return L

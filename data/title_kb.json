@@ -1,5 +1,5 @@
 {
-  "built": "2026-12-02T05:37:02+00:00",
+  "built": "2026-12-02T07:52:40+00:00",
   "source": "data/iq/rivals/*.json",
   "role_terms": {
     "nữ cường": 32,
@@ -116,14 +116,14 @@
     },
     "vị_trí_từ_khóa": {
       "cuối": {
-        "n": 115,
-        "median_lift": 1.093,
-        "share_top": 0.322
+        "n": 99,
+        "median_lift": 1.221,
+        "share_top": 0.354
       },
       "giữa": {
-        "n": 244,
+        "n": 229,
         "median_lift": 1.023,
-        "share_top": 0.27
+        "share_top": 0.258
       },
       "không": {
         "n": 890,
@@ -131,9 +131,26 @@
         "share_top": 0.218
       },
       "đầu": {
-        "n": 260,
-        "median_lift": 1.282,
-        "share_top": 0.308
+        "n": 291,
+        "median_lift": 1.273,
+        "share_top": 0.306
+      }
+    },
+    "hướng": {
+      "cam_xuc": {
+        "n": 38,
+        "median_lift": 0.85,
+        "share_top": 0.184
+      },
+      "cau_hoi_dao_nguoc": {
+        "n": 169,
+        "median_lift": 0.983,
+        "share_top": 0.302
+      },
+      "su_viec": {
+        "n": 1302,
+        "median_lift": 1.038,
+        "share_top": 0.245
       }
     },
     "có_số": {
@@ -383,6 +400,23 @@
         ]
       }
     ],
+    "directions": {
+      "su_viec": {
+        "n": 1302,
+        "median_lift": 1.038,
+        "share_top": 0.245
+      },
+      "cam_xuc": {
+        "n": 38,
+        "median_lift": 0.85,
+        "share_top": 0.184
+      },
+      "cau_hoi_dao_nguoc": {
+        "n": 169,
+        "median_lift": 0.983,
+        "share_top": 0.302
+      }
+    },
     "hook_len": [
       45,
       81
@@ -563,6 +597,23 @@
           ]
         }
       ],
+      "directions": {
+        "su_viec": {
+          "n": 55,
+          "median_lift": 1.475,
+          "share_top": 0.255
+        },
+        "cam_xuc": {
+          "n": 0,
+          "median_lift": null,
+          "share_top": null
+        },
+        "cau_hoi_dao_nguoc": {
+          "n": 1,
+          "median_lift": 0.142,
+          "share_top": 0.0
+        }
+      },
       "hook_len": [
         54,
         63
@@ -780,6 +831,23 @@
           ]
         }
       ],
+      "directions": {
+        "su_viec": {
+          "n": 179,
+          "median_lift": 1.17,
+          "share_top": 0.246
+        },
+        "cam_xuc": {
+          "n": 10,
+          "median_lift": 1.148,
+          "share_top": 0.2
+        },
+        "cau_hoi_dao_nguoc": {
+          "n": 39,
+          "median_lift": 0.976,
+          "share_top": 0.282
+        }
+      },
       "hook_len": [
         57,
         97
@@ -995,6 +1063,23 @@
           ]
         }
       ],
+      "directions": {
+        "su_viec": {
+          "n": 196,
+          "median_lift": 1.31,
+          "share_top": 0.265
+        },
+        "cam_xuc": {
+          "n": 7,
+          "median_lift": 0.797,
+          "share_top": 0.286
+        },
+        "cau_hoi_dao_nguoc": {
+          "n": 109,
+          "median_lift": 0.897,
+          "share_top": 0.22
+        }
+      },
       "hook_len": [
         66,
         98
@@ -1153,6 +1238,23 @@
           ]
         }
       ],
+      "directions": {
+        "su_viec": {
+          "n": 49,
+          "median_lift": 0.941,
+          "share_top": 0.245
+        },
+        "cam_xuc": {
+          "n": 0,
+          "median_lift": null,
+          "share_top": null
+        },
+        "cau_hoi_dao_nguoc": {
+          "n": 13,
+          "median_lift": 1.365,
+          "share_top": 0.231
+        }
+      },
       "hook_len": [
         50,
         76
@@ -1338,6 +1440,23 @@
           ]
         }
       ],
+      "directions": {
+        "su_viec": {
+          "n": 56,
+          "median_lift": 1.185,
+          "share_top": 0.25
+        },
+        "cam_xuc": {
+          "n": 0,
+          "median_lift": null,
+          "share_top": null
+        },
+        "cau_hoi_dao_nguoc": {
+          "n": 7,
+          "median_lift": 0.709,
+          "share_top": 0.143
+        }
+      },
       "hook_len": [
         54,
         73
@@ -1398,5 +1517,8 @@
   },
   "own": {},
   "weights": {},
-  "low_patterns": []
+  "low_patterns": [],
+  "ab": {},
+  "ab_weights": {},
+  "ab_dir_weights": {}
 }

@@ -18,6 +18,13 @@ address:                  # cách gọi theo bối cảnh truyện (bảng Việ
   modern_hint: "cô ấy, cô ta, anh ấy, anh ta, người ấy"
 rank:
   model: haiku
+directions:               # HƯỚNG của ứng viên / gói A/B (chủ kênh 02/12/2026, docs/TITLE.md §3b) — mọi hướng giữ đủ ý lõi nguồn
+  names: [su_viec, cam_xuc, cau_hoi_dao_nguoc]
+  # code đo hướng trên tiêu đề đối thủ (kho): có "?" hoặc từ hỏi / trái kỳ vọng → cau_hoi_dao_nguoc; có từ cảm xúc → cam_xuc;
+  # còn lại → su_viec (so khớp không dấu theo ranh giới từ)
+  question_words: [vì sao, tại sao, sao lại, liệu, có nên, ai ngờ, nào ngờ, không ngờ, ngờ đâu, hóa ra, tưởng, ai dè]
+  emotion_words: [hy sinh, phản bội, đau lòng, đau đớn, nước mắt, bật khóc, uất ức, tủi nhục, cay đắng, xót xa, tuyệt vọng,
+                  mất mát, ân hận, hối hận, tan nát, lạnh lòng, nghẹn ngào, ghẻ lạnh, bạc bẽo, vô tâm]
 ab:
   packages: 3             # gói A/B (tiêu đề + thumbnail) mỗi video dài; khác khuôn câu nhất
   win_boost: 1.25         # titi iq ab: khuôn của gói thắng (không có ở gói thua) nhân trọng số này

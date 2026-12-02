@@ -17,15 +17,33 @@ CFG = C.load()
 
 
 class Packages(unittest.TestCase):
-    def test_pick_most_different(self):
-        r = [{"id": "c1", "text": "Trọng Sinh, Tôi Đi Tù Thay Người Thương, Cô Ấy Cưới Cậu Ấm", "patterns_code": ["ngôi_thứ_nhất", "thể_loại_mở_đầu"]},
-             {"id": "c2", "text": "Trọng Sinh, Tôi Đi Tù Thay Người Thương, Cô Ta Cưới Cậu Ấm", "patterns_code": ["ngôi_thứ_nhất", "thể_loại_mở_đầu"]},
-             {"id": "c3", "text": "Vì Sao Người Thương Để Tôi Ngồi Tù Rồi Cưới Cậu Ấm Hào Môn?", "patterns_code": ["câu_hỏi", "ngôi_thứ_nhất"]},
-             {"id": "c4", "text": "Kiếp Trước Gánh Tội Thay Nàng, Kiếp Này Tôi Sống Cho Mình", "patterns_code": ["xung_đột_phản_đòn"]}]
-        got = [c["id"] for c in hooks.pick_packages(r, 3)]
-        self.assertEqual(got[0], "c1")                     # gói 1 = xếp hạng cao nhất
-        self.assertNotIn("c2", got)                        # câu na ná gói 1 không được chọn
-        self.assertEqual(set(got), {"c1", "c3", "c4"})
+    D = ["su_viec", "cam_xuc", "cau_hoi_dao_nguoc"]
+
+    def test_pick_best_per_direction(self):
+        """Chủ kênh 02/12/2026: 3 gói = ứng viên tốt nhất của MỖI hướng (ranked đã qua lọc + đọc lạnh, xếp hạng); gói 1 = hạng cao nhất."""
+        r = [{"id": "c1", "text": "A", "direction": "su_viec"}, {"id": "c2", "text": "B", "direction": "su_viec"},
+             {"id": "c3", "text": "C", "direction": "cau_hoi_dao_nguoc"}, {"id": "c4", "text": "D", "direction": "cam_xuc"},
+             {"id": "c5", "text": "E", "direction": "cam_xuc"}]
+        got, notes = hooks.pick_packages(r, self.D, 3)
+        self.assertEqual([c["id"] for c in got], ["c1", "c3", "c4"])
+        self.assertEqual([c["package_direction"] for c in got], ["su_viec", "cau_hoi_dao_nguoc", "cam_xuc"])
+        self.assertEqual(notes, [])
+
+    def test_missing_direction_substituted_and_noted(self):
+        r = [{"id": "c1", "text": "A", "direction": "su_viec"}, {"id": "c2", "text": "B", "direction": "su_viec"},
+             {"id": "c3", "text": "C", "direction": "cam_xuc"}]
+        got, notes = hooks.pick_packages(r, self.D, 3)
+        self.assertEqual([c["id"] for c in got], ["c1", "c2", "c3"])
+        sub = [c for c in got if c.get("substitute")]
+        self.assertEqual([(c["id"], c["package_direction"]) for c in sub], [("c2", "cau_hoi_dao_nguoc")])
+        self.assertTrue(notes and "cau_hoi_dao_nguoc" in notes[0] and "c2" in notes[0])
+
+    def test_direction_of(self):
+        from titi.iq.title_kb import direction_of
+        self.assertEqual(direction_of("Trọng Sinh, Tôi Không Gánh Tội Thay Nữa"), "su_viec")
+        self.assertEqual(direction_of("Vì Sao Người Thương Để Tôi Ngồi Tù"), "cau_hoi_dao_nguoc")
+        self.assertEqual(direction_of("Tưởng Được Cưới, Hóa Ra Bị Lừa"), "cau_hoi_dao_nguoc")
+        self.assertEqual(direction_of("Hy Sinh Cả Đời Cho Kẻ Phản Bội"), "cam_xuc")
 
     def test_ab_md(self):
         from titi.seo import ab_md
@@ -56,13 +74,20 @@ class LearnAB(unittest.TestCase):
         st = Story.create(self.cfg, "thật")
         st.p("upload").mkdir(exist_ok=True)
         write_json(st.p("upload", "hooks.json"), {"packages": [
-            {"n": 1, "text": "A", "patterns": ["ngôi_thứ_nhất"]}, {"n": 2, "text": "B", "patterns": ["câu_hỏi", "ngôi_thứ_nhất"]},
-            {"n": 3, "text": "C", "patterns": ["kể_thẳng"]}]})
+            {"n": 1, "text": "A", "patterns": ["ngôi_thứ_nhất"], "direction": "su_viec"},
+            {"n": 2, "text": "B", "patterns": ["câu_hỏi", "ngôi_thứ_nhất"], "direction": "cau_hoi_dao_nguoc"},
+            {"n": 3, "text": "C", "patterns": ["kể_thẳng"], "direction": "cam_xuc"}]})
         write_json(self.kb, {"weights": {}})
         with mock.patch.object(KB, "KB_PATH", self.kb), mock.patch("titi.iq.track.find_story", return_value=Story(self.cfg, str(st.dir))):
             KB.record_ab(self.cfg, "1", 2)
             kb = json.loads(self.kb.read_text("utf-8"))
             self.assertEqual(kb["ab_weights"], {"câu_hỏi": 1.25})          # chỉ khuôn riêng của gói thắng
+            self.assertEqual(kb["ab_dir_weights"], {"cau_hoi_dao_nguoc": 1.25})   # hướng của gói thắng
+            Gd = KB.for_genre({**kb, "overall": {"patterns": [], "directions": {
+                "su_viec": {"n": 50, "median_lift": 1.1}, "cau_hoi_dao_nguoc": {"n": 20, "median_lift": 1.0},
+                "cam_xuc": {"n": 2, "median_lift": 3.0}}}}, None)
+            self.assertEqual(Gd["directions"]["cau_hoi_dao_nguoc"]["score"], 1.25)
+            self.assertEqual(KB.best_direction(Gd), "cau_hoi_dao_nguoc")        # cam_xuc 2 video: chưa đủ để kết luận
             G = KB.for_genre({**kb, "overall": {"patterns": [{"pattern": "câu_hỏi", "median_lift": 1.0, "n": 9, "examples": []}]}}, None)
             self.assertEqual(G["patterns"][0]["score"], 1.25)
             with self.assertRaises(TitiError):

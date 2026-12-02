@@ -242,21 +242,25 @@ def _judge(ctx, *, prompt: str, step: str, label: str, model: str | None, key: s
     return {str(r): k for k, r in enumerate(rows)} if key == "order" else {str(r.get("id")): r for r in rows}
 
 
-def pick_packages(ranked: list[dict], n: int = 3) -> list[dict]:
-    """3 gói A/B KHÁC NHAU RÕ: gói 1 = ứng viên xếp hạng cao nhất; mỗi gói sau = ứng viên đạt khác các gói đã chọn NHẤT
-    (khoảng cách = ½ khác khuôn câu (Jaccard khuôn) + ½ khác chữ (difflib)); hòa → hạng cao hơn."""
-    from difflib import SequenceMatcher
-
-    def dist(a: dict, b: dict) -> float:
-        pa, pb = set(a.get("patterns_code") or []), set(b.get("patterns_code") or [])
-        jac = len(pa & pb) / len(pa | pb) if pa | pb else 1.0
-        return 0.5 * (1 - jac) + 0.5 * (1 - SequenceMatcher(None, a["text"].lower(), b["text"].lower()).ratio())
-    out, rest = ranked[:1], list(ranked[1:])
-    while len(out) < n and rest:
-        best = max(rest, key=lambda c: (round(min(dist(c, s) for s in out), 3), -rest.index(c)))
-        out.append(best)
-        rest.remove(best)
-    return out
+def pick_packages(ranked: list[dict], directions: list[str], n: int = 3) -> tuple[list[dict], list[str]]:
+    """Gói A/B theo HƯỚNG (docs/TITLE.md §7): mỗi hướng lấy ứng viên tốt nhất của hướng đó (`ranked` = đã qua lọc + đọc lạnh, đã
+    xếp hạng). Hướng không có ứng viên đạt → lấy ứng viên đạt tiếp theo (hạng cao nhất còn lại) của hướng khác, ghi rõ. Gói xếp
+    theo hạng: gói 1 = hạng cao nhất (mặc định). Trả (gói, ghi chú)."""
+    out, notes = [], []
+    for d in directions[:n]:
+        c = next((c for c in ranked if c.get("direction") == d), None)
+        if c:
+            out.append({**c, "package_direction": d})
+    for d in [d for d in directions[:n] if d not in {c["package_direction"] for c in out}]:
+        used = {x["id"] for x in out}
+        c = next((c for c in ranked if c["id"] not in used), None)
+        if c:
+            out.append({**c, "package_direction": d, "substitute": True})
+            notes.append(f"hướng {d} không có ứng viên đạt — thay bằng ứng viên đạt tiếp theo {c['id']} (hướng {c.get('direction')})")
+        else:
+            notes.append(f"hướng {d} không có ứng viên đạt và không còn ứng viên thay")
+    rank = {c["id"]: k for k, c in enumerate(ranked)}
+    return sorted(out, key=lambda c: rank.get(c["id"], 999)), notes
 
 
 def _save(st: Story, out: dict) -> dict:
@@ -319,6 +323,9 @@ def _propose(cfg: Config, st: Story) -> dict:
     W = T.get("write") or {}
     n = int(W.get("candidates", 5))
     role_terms = kb.get("role_terms") or {}
+    dnames = list((T.get("directions") or {}).get("names") or ["su_viec", "cam_xuc", "cau_hoi_dao_nguoc"])
+    dlift = "; ".join(f"{k} ×{v['median_lift']} ({v['n']} video" + (f", trọng số A/B ×{v['weight']}" if v.get("weight", 1) != 1 else "") + ")"
+                      for k, v in (G.get("directions") or {}).items() if v.get("n")) or "(chưa có dữ liệu)"
     pats = "\n".join(f"- {w['pattern']} (lift ×{w['median_lift']}, {w['n']} video, trọng số {w.get('weight', 1)}): "
                      + " | ".join(w["examples"]) for w in (G.get("patterns") or [])[:6]) or "(chưa có dữ liệu)"
 
@@ -339,11 +346,16 @@ def _propose(cfg: Config, st: Story) -> dict:
         for i in core:
             assert i.get("slot") in ("chuyen_gi", "cu_lat"), f"ý lõi «{i.get('text')}» phải có slot chuyen_gi|cu_lat"
         assert [c for c in (d.get("opposite") or {}).get("cues") or [] if str(c).strip()], "thiếu opposite.cues (vai đối diện)"
-        assert len([c for c in d.get("candidates") or [] if str(c.get("text") or "").strip()]) == n, f"cần đúng {n} ứng viên"
+        cs = [c for c in d.get("candidates") or [] if str(c.get("text") or "").strip()]
+        assert len(cs) == n, f"cần đúng {n} ứng viên"
+        bad = [c.get("direction") for c in cs if c.get("direction") not in dnames]
+        assert not bad, f"direction phải là một trong {dnames}: {bad}"
+        miss = [x for x in dnames if x not in {c["direction"] for c in cs}]
+        assert not miss, f"mỗi hướng cần ít nhất một ứng viên — thiếu {miss}"
     from .adapt.common import tpl
     d = ctx.llm(tpl("title_write", CHANNEL=cfg.channel["name"], SOURCE=src, LOC=loc_brief(st),
                       OPENING=opening(st, int(W.get("opening_lines", 40))), GENRE=G.get("name", genre or "—"), KEYWORDS=", ".join(kws),
-                      PATTERNS=pats, LEN_LO=lo, LEN_HI=hi, N=n, ERA=era, KW_POS=best_pos or "đầu",
+                      PATTERNS=pats, LEN_LO=lo, LEN_HI=hi, N=n, ERA=era, KW_POS=best_pos or "đầu", DIRECTION_LIFT=dlift,
                       ROLE_TERMS=", ".join(list(role_terms)[:25]) or "(chưa có)",
                       ADDRESS_RULE=f"không dùng cách gọi cổ ({', '.join(A.get('archaic') or [])}); dùng {A.get('modern_hint', 'cô ấy, anh ta')}",
                       AI_RULE=('Truyện kể ngôi thứ nhất: người kể là "tôi" — không nêu nghề hay giới tính người kể; đáp án ý "ai" sẽ là '
@@ -370,9 +382,10 @@ def _propose(cfg: Config, st: Story) -> dict:
         if genre_src:
             probs += kw_position_problems(text, kws, best_pos)
         probs += keep_problems(text, ideas)              # giữ ý gốc: LỖI CHẶN, do code
-        cands.append({"id": f"c{i}", "text": text, "pattern": c.get("pattern"), "len": len(text), "title_len": tl,
+        cands.append({"id": f"c{i}", "text": text, "pattern": c.get("pattern"), "direction": c.get("direction"),
+                      "direction_code": KB.direction_of(text), "len": len(text), "title_len": tl,
                       "patterns_code": KB.features(text, P)["patterns"], "filter": probs, "passed": not probs})
-        log(f"  ứng viên {i} ({len(text)} ký tự): {text} → " + ("qua lọc" if not probs else "LOẠI: " + "; ".join(probs)))
+        log(f"  ứng viên {i} [{c.get('direction')}] ({len(text)} ký tự): {text} → " + ("qua lọc" if not probs else "LOẠI: " + "; ".join(probs)))
     warns = []
     passed = [c for c in cands if c["passed"]]
     if not passed:
@@ -412,10 +425,12 @@ def _propose(cfg: Config, st: Story) -> dict:
     ranked = sorted(good, key=lambda c: pos.get(c["id"], 999))
     for c in cands:
         c["rank_overall"] = pos.get(c["id"])
-    packs = pick_packages(ranked, int((T.get("ab") or {}).get("packages", 3)))   # gói A/B: tiêu đề + thumbnail khác nhau rõ
+    packs, pnotes = pick_packages(ranked, dnames, int((T.get("ab") or {}).get("packages", 3)))   # gói A/B: mỗi hướng một gói
+    warns += pnotes
     chosen, ab = packs[0], (packs[1] if len(packs) > 1 else None)
     for k, c in enumerate(packs, 1):
-        log(f"  gói A/B {k}: {c['text']} (khuôn {', '.join(c['patterns_code'])}; hạng mù {pos.get(c['id'], '—')})")
+        log(f"  gói A/B {k} [{c['package_direction']}{' — thay' if c.get('substitute') else ''}]: {c['text']} "
+            f"(khuôn {', '.join(c['patterns_code'])}; hạng mù {pos.get(c['id'], '—')})")
     thumb_alts = []
     for w in warns:
         log(f"  ⚠ {w}")
@@ -428,8 +443,9 @@ def _propose(cfg: Config, st: Story) -> dict:
            "ranked": [{"id": c["id"], "text": c["text"]} for c in ranked], "text": chosen["text"], "chosen": chosen["text"],
            "chosen_id": chosen["id"], "pattern": chosen["patterns_code"], "ab": ab["text"] if ab else None,
            "title": full_title(cfg, chosen["text"], label), "thumb_alts": thumb_alts, "warnings": warns,
-           "packages": [{"n": k, "id": c["id"], "text": c["text"], "patterns": c["patterns_code"], "rank": pos.get(c["id"])}
-                        for k, c in enumerate(packs, 1)],
+           "packages": [{"n": k, "id": c["id"], "text": c["text"], "patterns": c["patterns_code"], "rank": pos.get(c["id"]),
+                         "direction": c["package_direction"], "candidate_direction": c.get("direction"),
+                         "substitute": bool(c.get("substitute"))} for k, c in enumerate(packs, 1)],
            "seconds": round(time.time() - t0, 1), "calls": calls[-6:]}
     log(f"✔ tiêu đề: {out['title']} ({len(out['title'])} ký tự) · A/B: {out['ab'] or '—'} · {out['seconds']}s")
     return _save(st, out)
