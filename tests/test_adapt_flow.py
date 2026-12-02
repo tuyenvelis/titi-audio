@@ -188,7 +188,9 @@ class AdBreakAndOpen(unittest.TestCase):
         k = out.index("[AD_BREAK]")
         self.assertEqual(out[k - 1], "[DẪN] Và tôi chưa biết, cuộc gọi tiếp theo sẽ đổi tất cả.")
         self.assertIn("[SHORT_START:1]", out)
-        self.assertEqual(out[-1], f"[DẪN] Đây là {CFG.channel['label']}, bài tập luyện chuyển thể.")
+        self.assertEqual(out[-2], f"[DẪN] Đây là {CFG.channel['label']}, bài tập luyện chuyển thể.")
+        self.assertEqual(out[-1], f"[DẪN] {CFG.channel['closing']}")             # câu kết cố định do code chèn sau câu nhãn
+        self.assertEqual(sum(1 for l in out if CFG.channel["closing"] in l), 1)
         rest = [l for l in out if not l.startswith(("[AD_BREAK]", "[SHORT_")) and "Bạn đang nghe" not in l]
         self.assertEqual(len([l for l in rest if l in body]), len(body) - 2)      # chỉ câu làm sắc + câu treo bị thay
 

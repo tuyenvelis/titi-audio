@@ -1,5 +1,8 @@
 name: Ti Ti Audio
 label: Ti Ti Audio                 # câu nhãn cuối truyện: "Đây là Ti Ti Audio, truyện số <số đọc bằng chữ>."
+# Câu kết cố định cuối MỌI tập (chủ kênh 02/12/2026): code chèn ngay sau câu nhãn cuối, đọc giọng narrator ([DẪN]); KHÔNG để model
+# viết, không qua bước dịch / kiểm, không lời kêu gọi, không tính vào chương SEO.
+closing: "Cảm ơn bạn đã lắng nghe câu chuyện đến đây. Câu chuyện hoàn toàn hư cấu; toàn bộ nhân vật, tình tiết và tổ chức trong truyện đều do tác giả tưởng tượng, không nhằm ám chỉ hay xúc phạm bất kỳ cá nhân hay tổ chức nào."
 title:
   max_chars: 100
   prefix: ""                       # tiền tố tiêu đề — bỏ "[Truyện Audio Full]" (chủ kênh, 2026-12-02): "{Câu Móc} | Ti Ti Audio Số {n}"

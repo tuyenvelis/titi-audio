@@ -3,7 +3,10 @@
 - Thứ tự: theo MÀU BÚT (cầm một bút, tô hết các vùng màu đó rồi mới đổi), nhóm diện tích lớn trước; trong nhóm vùng lớn
   trước, chi tiết nhỏ sau, mỗi tầng đi theo láng giềng gần nhất.
 - Mỗi vùng tô bằng các đường zigzag song song (góc ngẫu nhiên), khoảng cách hàng < bề ngang nét → chỗ chồng đậm hơn.
-- Lịch (schedule): tô xong ở ~90% khung; 10% cuối là chấm sáng + đồ lại nét, rồi cất bút về chỗ nghỉ. Luôn có chuyển động.
+- Lịch (schedule) — NHỊP NHƯ NGƯỜI (chủ kênh 02/12/2026): tốc độ bút trong khoảng tự nhiên (art.yaml → color.speed_units_s);
+  độ dài giọng quyết định SỐ TRANG (pages_for_duration), không kéo giãn tốc độ. Biến thiên theo seed: vùng to nhanh, chi tiết
+  chậm, đoạn dồn nhanh / đoạn chậm (độ dài đoạn ngẫu nhiên), nghỉ ngắn ngẫu nhiên khác độ dài — không chu kỳ lặp đều. Không
+  đồ lại viền ở cuối; còn vài chấm sáng rồi cất bút. Luôn có chuyển động (qa freezedetect).
 """
 from __future__ import annotations
 
@@ -16,7 +19,7 @@ import numpy as np
 
 from ..util import read_json, write_json
 
-PLAN_VERSION = 1
+PLAN_VERSION = 2
 # vùng tranh trên khổ giấy cố định ở khung 1080p ngang (scene.layout): tranh vuông / 4:5 vừa khít trong PIC_W × PIC_H
 PIC_W, PIC_H = 732, 788
 
@@ -31,12 +34,17 @@ def marker_units(H: int, A: dict, W: int = 1000) -> float:
 
 
 # ---------------------------------------------------------------- số trang, chia khung
+def page_seconds(A: dict) -> float:
+    """Thời gian tô một trang ở tốc độ tự nhiên (giữa khoảng color.speed_units_s), cộng đổi bút / nhấc bút / nghỉ ngắn."""
+    C = A["color"]
+    lo, hi = C["speed_units_s"]
+    over = 1 + float(C["switch_budget"]) + float(C["move_budget"]) + float(C.get("pause_share", 0.08))
+    return float(A["pages"]["typical_len_units"]) / ((float(lo) + float(hi)) / 2) * over
+
+
 def pages_for_duration(seconds: float, A: dict) -> int:
-    mins = seconds / 60
-    for lim, n in A["pages"]["by_minutes"]:
-        if mins < lim:
-            return int(n)
-    return int(A["pages"]["by_minutes"][-1][1])
+    """Số trang = độ dài giọng ÷ thời gian tô một trang ở tốc độ tự nhiên (không giới hạn dưới cứng; chỉ trần pages.max_pages)."""
+    return max(1, min(int(A["pages"]["max_pages"]), int(round(float(seconds) / page_seconds(A)))))
 
 
 def split_windows(duration: float, n: int, ad_breaks=(), scene_bounds=(), tol: float = 0.2, min_len: float = 30.0) -> list[tuple[float, float]]:
@@ -135,10 +143,10 @@ def build_plan(page, A: dict) -> dict:
         L = float(np.hypot(*np.diff(p, axis=0).T).sum()) if len(p) > 1 else 0.0
         out_order.append({"r": it["r"], "c": it["c"], "rgb": [int(x) for x in page.rgb[it["r"]]], "len": round(L, 1),
                           "pts": [[round(float(x), 1), round(float(y), 1)] for x, y in p]})
-    # hoàn thiện: chấm sáng ở điểm "sâu" nhất của vùng vừa; đồ lại viền vài vùng lớn
+    # hoàn thiện: chấm sáng ở điểm "sâu" nhất của vùng vừa (không đồ lại viền — chủ kênh 02/12/2026)
     cand = [r for r in range(1, page.N + 1) if page.area[r] > 900 and page.bbox[r] is not None]
     rng.shuffle(cand)
-    dots, traces = [], []
+    dots = []
     for r in cand:
         sl = page.bbox[r]
         m = (f[sl] == r).astype(np.uint8)
@@ -149,22 +157,9 @@ def build_plan(page, A: dict) -> dict:
         p = (float(x + sl[1].start), float(y + sl[0].start))
         if all(math.hypot(p[0] - d["x"], p[1] - d["y"]) > 90 for d in dots) and len(dots) < int(A["color"]["highlight_dots"]):
             dots.append({"x": round(p[0], 1), "y": round(p[1], 1), "rad": round(float(min(5.5, dt[y, x] * 0.35)), 1), "r": r})
-    for r in sorted(range(1, page.N + 1), key=lambda r: -page.area[r])[:40]:
-        sl = page.bbox[r]
-        if sl is None:
-            continue
-        m = (f[sl] == r).astype(np.uint8)
-        cs, _ = cv2.findContours(m, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
-        if not cs:
-            continue
-        c = max(cs, key=len)
-        c = cv2.approxPolyDP(c, 1.5, True).reshape(-1, 2).astype(float) + (sl[1].start, sl[0].start)
-        if len(c) >= 3:
-            traces.append([[round(x, 1), round(y, 1)] for x, y in np.r_[c, c[:1]]])
-    rng.shuffle(traces)
     return {"version": PLAN_VERSION, "page": page.spec(), "W": page.W, "H": page.H, "marker_w": round(mw, 2),
             "markers": [list(x) for x in page.markers], "pen": list(A["color"]["pen_rgb"]), "order": out_order, "dots": dots,
-            "traces": traces[:24], "total_len": round(sum(x["len"] for x in out_order), 1)}
+            "total_len": round(sum(x["len"] for x in out_order), 1)}
 
 
 def load_or_build(page, A: dict, path: Path | None) -> dict:
@@ -185,9 +180,30 @@ def _plen(p) -> float:
     return float(np.hypot(*np.diff(p, axis=0).T).sum()) if len(p) > 1 else 0.0
 
 
+def rhythm(order: list[dict], C: dict, rng: random.Random) -> tuple[list[float], list[float]]:
+    """Nhịp như người, theo seed: hệ số tốc độ từng nét (vùng to nhanh, chi tiết chậm × đoạn dồn nhanh / chậm với độ dài
+    đoạn ngẫu nhiên) và khoảng nghỉ ngắn sau từng nét (xác suất + độ dài ngẫu nhiên). Không chu kỳ lặp đều."""
+    lens = np.array([max(o["len"], 1.0) for o in order], float)
+    med = float(np.median(lens)) if len(lens) else 1.0
+    a_lo, a_hi = C.get("area_factor", [0.75, 1.35])
+    size_f = np.clip((lens / med) ** 0.22, a_lo, a_hi)
+    runs = []
+    r_lo, r_hi = C.get("run_len", [3, 14])
+    m_lo, m_hi = C.get("run_factor", [0.8, 1.25])
+    while len(runs) < len(order):
+        n = rng.randint(int(r_lo), int(r_hi))
+        runs += [rng.uniform(float(m_lo), float(m_hi))] * n
+    f = [float(size_f[i] * runs[i] * rng.uniform(0.93, 1.07)) for i in range(len(order))]
+    p_lo, p_hi = C.get("pause_s", [0.25, 1.6])
+    pauses = [rng.uniform(float(p_lo), float(p_hi)) if rng.random() < float(C.get("pause_prob", 0.14)) else 0.0 for _ in order]
+    return f, pauses
+
+
 def schedule(plan: dict, T: float, A: dict, *, intro: float = 0.0, rest=(1250.0, 700.0), seed: int = 0) -> list[dict]:
-    """Sự kiện theo thời gian (giây tương đối trong khung, đơn vị trang). Loại: idle | switch | move | draw | dot | trace.
-    Bút bắt đầu và kết thúc ở chỗ nghỉ `rest`, nhấc, màu bút kẻ (c = -1) — nên hai khung nối nhau liền mạch."""
+    """Sự kiện theo thời gian (giây tương đối trong khung, đơn vị trang). Loại: idle | switch | move | draw | dot.
+    Bút bắt đầu và kết thúc ở chỗ nghỉ `rest`, nhấc, màu bút kẻ (c = -1) — nên hai khung nối nhau liền mạch.
+    Tốc độ nền = vừa khung; số trang đã chọn theo tốc độ tự nhiên (pages_for_duration) nên tốc độ nằm trong color.speed_units_s
+    (lệch ngoài khoảng chỉ khi trang dài/ngắn bất thường)."""
     C = A["color"]
     rng = random.Random(seed)
     ev: list[dict] = []
@@ -199,9 +215,12 @@ def schedule(plan: dict, T: float, A: dict, *, intro: float = 0.0, rest=(1250.0,
         ev.append({"k": k, "t0": round(st["t"], 4), "t1": round(st["t"] + dur, 4), **kw})
         st["t"] += dur
 
-    t_fin = float(C["finish_at"]) * T
     add("idle", intro if intro > 0 else min(0.4, 0.02 * T), p=rest, c=-1, lift=1.0)
     order = plan["order"]
+    dots = plan.get("dots", [])
+    rest_mv = min(1.0, 0.05 * T)                          # cất bút về chỗ nghỉ
+    sw_end = min(0.6, 0.02 * T)                           # đổi về bút kẻ
+    t_fin = T - rest_mv - sw_end - float(C.get("finish_share", 0.03)) * T      # phần còn lại: vài chấm sáng
     Tc = max(0.5, t_fin - st["t"])
     cols = [o["c"] for o in order]
     n_sw = sum(1 for i, c in enumerate(cols) if i == 0 or c != cols[i - 1])
@@ -213,13 +232,18 @@ def schedule(plan: dict, T: float, A: dict, *, intro: float = 0.0, rest=(1250.0,
     mv = []
     for o in order:
         q = np.array(o["pts"][0])
-        mv.append(min(1.2, max(0.25, float(np.hypot(*(q - pos))) / 900.0)))
+        mv.append(min(1.2, max(0.25, float(np.hypot(*(q - pos))) / 900.0)) * rng.uniform(0.8, 1.2))
         pos = np.array(o["pts"][-1])
     if sum(mv) > C["move_budget"] * Tc:
         k = C["move_budget"] * Tc / sum(mv)
         mv = [x * k for x in mv]
-    Ld = sum(max(o["len"], 1.0) for o in order)
-    v = Ld / max(0.1, Tc - sum(sw) - sum(mv))
+    f, pauses = rhythm(order, C, rng)
+    cap = float(C.get("pause_share", 0.08)) * Tc
+    if sum(pauses) > cap:
+        k = cap / sum(pauses)
+        pauses = [x * k for x in pauses]
+    w = sum(max(o["len"], 1.0) / f[i] for i, o in enumerate(order))
+    v = w / max(0.1, Tc - sum(sw) - sum(mv) - sum(pauses))            # tốc độ nền: nét i đi với tốc độ v × f[i]
     pos, col, si = rest, -1, 0
     for i, o in enumerate(order):
         lift = 0.6
@@ -229,44 +253,21 @@ def schedule(plan: dict, T: float, A: dict, *, intro: float = 0.0, rest=(1250.0,
             col = o["c"]
             lift = 1.0
         add("move", mv[i], a=list(pos), b=o["pts"][0], c=col, lift=lift)
-        add("draw", max(o["len"], 1.0) / v, i=i, c=col)
+        add("draw", max(o["len"], 1.0) / (v * f[i]), i=i, c=col, v=round(v * f[i], 2))
         pos = o["pts"][-1]
-    # ---- hoàn thiện
-    Tf = max(0.0, T - st["t"])
-    rest_mv = min(1.0, 0.25 * Tf)
-    add("switch", min(0.6, 0.15 * Tf), p=list(pos), a=col, b=-1)
+        if pauses[i] > 0:
+            add("idle", pauses[i], p=list(pos), c=col, lift=0.35, pause=True)
+    # ---- hoàn thiện: vài chấm sáng (KHÔNG đồ lại viền), cất bút
+    add("switch", sw_end, p=list(pos), a=col, b=-1)
     avail = T - st["t"] - rest_mv - 0.1
-    dots = plan.get("dots", [])
     if dots and avail > 0.3:
-        c = min(0.7, max(0.2, avail * 0.45 / len(dots)))
-        nd = min(len(dots), int(avail * 0.45 / c))
+        c = min(0.7, max(0.2, avail / len(dots)))
+        nd = min(len(dots), int(avail / c))
         for j in range(nd):
             d = dots[j]
             add("move", c * 0.6, a=list(pos), b=[d["x"], d["y"]], c=-1, lift=0.5)
             add("dot", c * 0.4, p=[d["x"], d["y"]], j=j)
             pos = [d["x"], d["y"]]
-    trs = plan.get("traces", [])
-    j = 0
-    v_tr = 70.0
-    while trs and T - st["t"] - rest_mv - 0.05 > 0.5:
-        rem = T - st["t"] - rest_mv - 0.05
-        tr = trs[j % len(trs)]
-        j += 1
-        m_ = min(0.5, rem * 0.3)
-        add("move", m_, a=list(pos), b=tr[0], c=-1, lift=0.5)
-        L = _plen(tr)
-        dur = L / v_tr
-        left = rem - m_
-        if dur > left:
-            # cắt bớt đường đồ cho vừa thời gian còn lại
-            p = np.asarray(tr, float)
-            seg = np.r_[0, np.cumsum(np.hypot(*np.diff(p, axis=0).T))]
-            keep = left * v_tr
-            n = int(np.searchsorted(seg, keep))
-            tr = [list(x) for x in p[:max(2, n)]]
-            dur = left
-        add("trace", dur, pts=tr)
-        pos = tr[-1]
     add("move", rest_mv, a=list(pos), b=list(rest), c=-1, lift=1.0)
     add("idle", max(0.0, T - st["t"]), p=list(rest), c=-1, lift=1.0)
     return ev

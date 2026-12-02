@@ -64,3 +64,9 @@ Xem docs/THUMB.md: mẫu A (giấy + câu móc + linh vật), dàn chữ Pillow,
 `start_comfy.bat` bật ComfyUI (mặc định `D:\ComfyUI\ComfyUI_windows_portable`, đổi bằng biến `COMFY_DIR`). Chỉ dùng cho
 thumbnail mẫu B (gói A/B số 2, Z-Image). Workflow API-format dùng chỗ thay `%PROMPT%` `%NEG%` `"%SEED%"` `"%W%"` `"%H%"` `"%GW%"` `"%GH%"`
 `"%CFG%"`. Model và giấy phép: docs/LICENSES.md.
+
+
+## Nhịp tô (chủ kênh 02/12/2026)
+- Tốc độ bút nằm trong khoảng tự nhiên `art.yaml → color.speed_units_s`. Độ dài giọng quyết định **số trang**: `pages_for_duration` = thời lượng ÷ thời gian tô một trang ở tốc độ giữa khoảng, chỉ có trần `pages.max_pages`. Không kéo giãn tốc độ.
+- Biến thiên theo seed (`plan.rhythm`): vùng to tô nhanh, chi tiết chậm; các đoạn dồn nhanh hoặc chậm với độ dài ngẫu nhiên; nghỉ ngắn có độ dài khác nhau. Không lặp theo chu kỳ đều.
+- Không đồ lại viền ở cuối tranh; chỉ còn vài chấm sáng rồi cất bút. QA vẫn chạy freezedetect.

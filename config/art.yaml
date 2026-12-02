@@ -2,8 +2,9 @@
 # Không GPU, không ảnh AI, không vẽ tay/người. Mọi số ở đây — code đọc, không hard-code.
 
 pages:
-  # số trang theo thời lượng video (phút): < 20 → 1; 20–45 → 2; > 45 → 3
-  by_minutes: [[20, 1], [45, 2], [100000, 3]]
+  # số trang = độ dài giọng ÷ thời gian tô một trang ở tốc độ tự nhiên (titi/art/plan.py: pages_for_duration); chỉ trần trên
+  max_pages: 8
+  typical_len_units: 95000    # độ dài nét tô điển hình một trang (đo 9 trang thật 12/2026: 56.7k–135.6k, trung vị ~87k)
   families: all               # "all" = mọi bố cục trong registry (titi/art/registry.py), hoặc danh sách tên
   disabled: []                # tắt bớt bố cục theo tên
   weights: {}                 # nhân trọng số khi chọn, vd {mandala: 0.5}
@@ -29,7 +30,14 @@ color:
   row_overlap: 0.72           # khoảng cách hàng zigzag = 0.72 × bề ngang nét (chồng nhau → đậm hơn như bút dạ)
   overlap_darken: 0.38
   min_mean_luma: 168          # độ sáng trung bình (0–255, theo diện tích) của màu tô; thấp hơn → pha sáng cả trang        # độ đậm thêm ở chỗ chồng nét
-  finish_at: 0.90             # tô xong ở 90% khung thời gian; 10% cuối: chấm sáng + đồ lại nét
+  speed_units_s: [80, 200]    # tốc độ bút tự nhiên (đơn vị trang / giây; ~0,73 px 1080p mỗi đơn vị) — nhịp như người
+  area_factor: [0.75, 1.35]   # vùng to tô nhanh hơn, chi tiết chậm hơn (hệ số theo độ dài nét so với trung vị)
+  run_len: [3, 14]            # đoạn dồn nhanh / đoạn chậm: số nét mỗi đoạn (ngẫu nhiên theo seed)
+  run_factor: [0.8, 1.25]     # hệ số tốc độ mỗi đoạn
+  pause_prob: 0.14            # xác suất nghỉ ngắn sau một nét
+  pause_s: [0.25, 1.6]        # độ dài nghỉ ngắn (ngẫu nhiên, khác nhau)
+  pause_share: 0.08           # tổng nghỉ ngắn ≤ 8% thời gian tô
+  finish_share: 0.03          # cuối khung: vài chấm sáng + cất bút (KHÔNG đồ lại viền — chủ kênh 02/12/2026)
   switch_s: [0.5, 1.0]        # đổi bút: dừng, nhấc bút, đổi màu thân bút
   switch_budget: 0.08         # tổng thời gian đổi bút ≤ 8% thời gian tô
   move_budget: 0.12           # tổng thời gian di chuyển (nhấc bút) ≤ 12%

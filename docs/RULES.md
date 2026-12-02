@@ -50,6 +50,9 @@ Cú pháp tag: `prompts/adapt_translate.md`; parser `titi/script.py`. `[BEAT]` d
 - Từ điển phát âm `config/lexicon.yaml`; số/ngày/giờ/% tự đổi ra chữ.
 - Kiểm tra từng câu bằng Whisper: sai > 12% ký tự thì đọc lại tối đa 3 lần, vẫn sai thì gắn cờ cho DUYỆT 2. *(máy)*
 
+- **Câu kết cố định cuối MỌI tập** (`channel.yaml → closing`): code chèn ngay sau câu nhãn cuối, giọng narrator; không để model viết,
+  không qua dịch/kiểm, không lời kêu gọi, không tính vào chương SEO. *(máy)*
+
 ## 4. Âm thanh
 - **Chỉ giọng: không nhạc nền, không âm nền (ENV), không SFX** (chủ kênh 12/2026; thư viện SFX cất ở `legacy/sfx/`).
 - Giọng: tốc độ chung ×1,10 (`voices.yaml → speed`), không đổi cao độ.

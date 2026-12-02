@@ -145,11 +145,12 @@ class TestLedger(unittest.TestCase):
 
 class TestPlan(unittest.TestCase):
     def test_pages_for_duration(self):
-        self.assertEqual(PL.pages_for_duration(15 * 60, A), 1)
-        self.assertEqual(PL.pages_for_duration(19.9 * 60, A), 1)
-        self.assertEqual(PL.pages_for_duration(20 * 60, A), 2)
-        self.assertEqual(PL.pages_for_duration(44 * 60, A), 2)
-        self.assertEqual(PL.pages_for_duration(46 * 60, A), 3)
+        """Độ dài giọng quyết định SỐ TRANG ở tốc độ tự nhiên (không kéo giãn tốc độ); chỉ trần trên."""
+        ps = PL.page_seconds(A)
+        self.assertEqual(PL.pages_for_duration(ps * 0.4, A), 1)
+        self.assertEqual(PL.pages_for_duration(ps * 2, A), 2)
+        self.assertEqual(PL.pages_for_duration(ps * 5, A), 5)                     # không còn giới hạn cứng 3 trang
+        self.assertEqual(PL.pages_for_duration(ps * 100, A), int(A["pages"]["max_pages"]))
 
     def test_split_windows(self):
         w = PL.split_windows(1800, 2, ad_breaks=[400, 940], scene_bounds=[880, 905])
@@ -166,8 +167,7 @@ class TestPlan(unittest.TestCase):
         for T in (20.0, 600.0):
             ev = PL.schedule(pl, T, A, intro=1.2)
             self.assertAlmostEqual(ev[-1]["t1"], T, places=2)
-            last_draw = max(e["t1"] for e in ev if e["k"] == "draw")
-            self.assertAlmostEqual(last_draw / T, A["color"]["finish_at"], delta=0.03)
+            self.assertFalse([e for e in ev if e["k"] == "trace"])                 # không đồ lại viền ở cuối
             self.assertEqual(sum(1 for e in ev if e["k"] == "draw"), len(pl["order"]))
             for a, b in zip(ev, ev[1:]):
                 self.assertAlmostEqual(a["t1"], b["t0"], places=3)
@@ -175,6 +175,26 @@ class TestPlan(unittest.TestCase):
             sw = [e for e in ev if e["k"] == "switch"]
             groups = 1 + sum(1 for x, y in zip(pl["order"], pl["order"][1:]) if x["c"] != y["c"])
             self.assertEqual(len(sw), groups + 1)
+
+    def test_rhythm_human_not_periodic(self):
+        """Nhịp như người: tốc độ ở khoảng tự nhiên với trang điển hình, có biến thiên (vùng to/chi tiết, đoạn dồn/chậm), nghỉ
+        ngắn khác độ dài, không chu kỳ lặp đều; seed khác → nhịp khác."""
+        pg = page("mandala", 1)
+        pl = PL.build_plan(pg, A)
+        T = PL.page_seconds(A) * pl["total_len"] / float(A["pages"]["typical_len_units"])   # khung vừa trang này ở tốc độ giữa
+        ev = PL.schedule(pl, T, A, seed=7)
+        v = np.array([e["v"] for e in ev if e["k"] == "draw"])
+        lo, hi = A["color"]["speed_units_s"]
+        self.assertTrue(lo * 0.7 <= np.median(v) <= hi * 1.3, np.median(v))
+        self.assertGreater(v.std() / v.mean(), 0.08)                             # có biến thiên
+        pauses = [round(e["t1"] - e["t0"], 2) for e in ev if e.get("pause")]
+        self.assertGreater(len(pauses), 3)
+        self.assertGreater(len(set(pauses)), len(pauses) * 0.6)                  # độ dài nghỉ khác nhau
+        d = v - v.mean()
+        ac = [float(np.dot(d[:-k], d[k:]) / np.dot(d, d)) for k in range(2, 12)]
+        self.assertLess(max(ac), 0.6)                                            # không chu kỳ lặp đều
+        v2 = np.array([e["v"] for e in PL.schedule(pl, T, A, seed=8) if e["k"] == "draw"])
+        self.assertFalse(np.allclose(v, v2))
 
     def test_overlay_avoids_cards(self):
         from titi.art.text import build_overlay, overlay_boxes

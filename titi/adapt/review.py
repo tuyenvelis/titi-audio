@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import re
 
-from ..util import log, nfc
+from ..util import ROOT, log, nfc, read_yaml
 from . import hard
 from .common import SPEECH, Ctx, acfg, bench_thresholds, quote_in, speech_text, tpl
 from .linefix import LineFixError, apply_fixes, insert_lines
@@ -124,7 +124,9 @@ def finalize(ctx: Ctx, loc: dict, body: list[str], partial: bool = False) -> tup
     cfg, st = ctx.cfg, ctx.st
     O = acfg().get("open") or {}
     label = cfg.channel["label"]
-    body = [l for l in body if l.strip() and l.strip() != "[AD_BREAK]" and not (l.startswith("[DẪN]") and label.lower() in l.lower())]
+    closing = str(cfg.channel.get("closing") or "").strip()
+    body = [l for l in body if l.strip() and l.strip() != "[AD_BREAK]" and not (l.startswith("[DẪN]") and label.lower() in l.lower())
+            and not (closing and l.strip() == f"[DẪN] {closing}")]
     points = ad_break_points(cfg, body)
     cids = cliff_ids(body, points)
     lo, hi = O.get("short_lines", [6, 18])
@@ -220,6 +222,8 @@ def finalize(ctx: Ctx, loc: dict, body: list[str], partial: bool = False) -> tup
     out = insert_lines(body, ins)
     out.append(f"[DẪN] Đây là {label}, bài tập luyện chuyển thể." if st.practice else f"[DẪN] Đây là {label}, truyện số "
                f"{__import__('titi.textnorm', fromlist=['read_int']).read_int(st.index)}.")
+    if closing:                       # câu kết cố định (channel.yaml → closing): code chèn, không qua dịch / kiểm
+        out.append(f"[DẪN] {closing}")
     return out, rep
 
 
@@ -227,7 +231,8 @@ def finalize(ctx: Ctx, loc: dict, body: list[str], partial: bool = False) -> tup
 def slogan_ending(text: str) -> list[dict]:
     pats = [nfc(p).lower() for p in (acfg().get("ending") or {}).get("slogan_patterns") or []]
     sp = [(i, l) for i, l in enumerate(text.splitlines(), 1) if l.startswith(SPEECH)]
-    tail = [(i, l) for i, l in sp if "ti ti audio" not in l.lower()][-8:]
+    closing = str((read_yaml(ROOT / "config" / "channel.yaml") or {}).get("closing") or "").strip()   # câu kết cố định: không xét
+    tail = [(i, l) for i, l in sp if "ti ti audio" not in l.lower() and speech_text(l).strip() != closing][-8:]
     out = []
     for i, l in tail:
         low = nfc(speech_text(l)).lower()
