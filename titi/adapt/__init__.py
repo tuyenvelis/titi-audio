@@ -156,7 +156,7 @@ def run_script(ctx: Ctx, end_line: int, partial: bool = False, start_line: int =
     from .translate import code_checks, fix_lines, open_findings, parse_lines, place_beats, resolve, run_translate
     from . import twostep
     t0 = time.time()
-    prev = gates.verdict(ctx.st)
+    prev = gates.last_g2(ctx.st)
     if (prev.get("stage") == "G2" and ctx.st.p("script.txt").exists() and ctx.p("script_marked.txt").exists()
             and (prev.get("inputs") or {}).get("start_line") == start_line and (prev.get("inputs") or {}).get("end_line") == end_line):
         return regate_existing(ctx, prev, end_line, partial, start_line)      # đã có kịch bản: chỉ kiểm + sửa tại chỗ, không sinh lại

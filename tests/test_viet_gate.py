@@ -198,6 +198,21 @@ class GateInPlace(unittest.TestCase):
         self.assertTrue(v["practice_warn"])
         self.assertLessEqual(len([s for s, _, _ in c.prompts if s.startswith("g2fix")]), 2)
 
+    def test_g2_verdict_survives_g0_rerun(self):
+        """Chạy lại remake: G0 ghi đè verdict.json — vẫn phải thấy verdict G2 cũ để đi đường sửa tại chỗ, không dịch lại (p002)."""
+        class St:
+            def p(s, *a):
+                q = self.tmp.joinpath(*a)
+                q.parent.mkdir(parents=True, exist_ok=True)
+                return q
+        st = St()
+        (self.tmp / "script.txt").write_text("x\n", encoding="utf-8")
+        (self.tmp / "adapt").mkdir(exist_ok=True)
+        (self.tmp / "adapt" / "localization.json").write_text("{}", encoding="utf-8")
+        gates.write_verdict(st, "G2", [], [], practice=True, inputs={"start_line": 1, "end_line": 9})
+        gates.write_verdict(st, "G0", [], [], practice=True)
+        self.assertEqual(gates.last_g2(st)["inputs"]["end_line"], 9)
+
     def test_real_story_stays_blocked(self):
         _, v = self._run({"lines": {}}, practice=False)
         self.assertFalse(v["pass"])

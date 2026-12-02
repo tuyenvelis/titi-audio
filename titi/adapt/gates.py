@@ -38,10 +38,18 @@ def write_verdict(st, stage: str, failures: list[dict], needs_review: list[dict]
          "practice": bool(practice), "at": datetime.now().isoformat(timespec="seconds"), "failures": failures,
          "needs_review": needs_review, "inputs": inputs or {}, "counts": counts or {}}
     write_json(st.p("adapt", "verdict.json"), v)
+    if stage == "G2":          # chạy lại G0 ghi đè verdict.json → giữ bản G2 riêng để biết đã có kịch bản (sửa tại chỗ, không sinh lại)
+        write_json(st.p("adapt", "verdict_g2.json"), v)
     hist = read_json(st.p("adapt", "verdict_history.json"), default=[]) or []
     hist.append({k: v[k] for k in ("stage", "pass", "script_sha", "at")} | {"blocking": len(b), "note": v["note"]})
     write_json(st.p("adapt", "verdict_history.json"), hist[-50:])
     return v
+
+
+def last_g2(st) -> dict:
+    """Verdict G2 gần nhất (kể cả khi G0 vừa chạy lại và ghi đè verdict.json)."""
+    v = read_json(st.p("adapt", "verdict.json"), default={}) or {}
+    return v if v.get("stage") == "G2" else (read_json(st.p("adapt", "verdict_g2.json"), default={}) or {})
 
 
 def verdict(st) -> dict:
