@@ -20,6 +20,7 @@ LUẬT
 3. Tên, công ty, địa danh, tiền, thể chế, xưng hô: tra bảng. Chức danh kiểu "王总" → theo bảng xưng hô. Số viết bằng CHỮ. Không còn
    chữ Hán, tên phiên âm Hán-Việt, chi tiết Trung Quốc (tệ, WeChat, Weibo…). Cách nói dịch sát (phong sát, bạch nguyệt quang…) thì
    nói bằng lời thường đúng nghĩa.
+   Địa danh nhiều cấp (khu – thành phố) không lặp cặp: nói đủ "Tây Hồ, Hà Nội" MỘT lần khi bối cảnh xuất hiện lần đầu; các lần sau đang ở Hà Nội thì chỉ "Tây Hồ", đang ở nơi khác thì chỉ "Hà Nội".
 4. Thoại của nguồn giữ là thoại (tag người nói); lời dẫn, nghĩ thầm giữ là [DẪN]. Người kể ngôi thứ nhất xưng "tôi".
 
 CÚ PHÁP (mỗi tag hoặc lời một dòng riêng)
