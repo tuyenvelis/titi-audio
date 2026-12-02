@@ -11,10 +11,13 @@ from __future__ import annotations
 import glob
 import re
 import statistics
+from collections import Counter
 from datetime import datetime, timezone
+from functools import lru_cache
 
-from ..util import ROOT, log, nfc, read_json, read_yaml, write_json
-from .common import fold, iq_dir, parse_time, strip_label
+from ..discover_heat import percentile
+from ..util import ROOT, TitiError, log, nfc, read_json, read_yaml, write_json
+from .common import iq_dir, parse_time, strip_label
 from .titles import structures
 
 KB_PATH = ROOT / "data" / "title_kb.json"
@@ -24,6 +27,7 @@ def tcfg() -> dict:
     return read_yaml(ROOT / "config" / "title.yaml") or {}
 
 
+@lru_cache(maxsize=1)
 def packs() -> dict:
     """Gói thể loại: {gói: {name, keywords (title_words), roles (core_words + title_words)}} — config/style.yaml genres."""
     from ..adapt.genre import style_cfg
@@ -36,8 +40,19 @@ def packs() -> dict:
     return out
 
 
-def _has(text_low: str, w: str) -> bool:
-    return re.search(rf"(?<!\w){re.escape(w)}(?!\w)", text_low) is not None
+def has_word(text: str, w: str) -> bool:
+    """Cụm `w` có trong `text` theo ranh giới từ (chữ thường, NFC)."""
+    return re.search(rf"(?<!\w){re.escape(nfc(w).lower())}(?!\w)", nfc(text).lower()) is not None
+
+
+def role_calques(text: str) -> list[str]:
+    """Cụm "nữ + X" (cách gọi vai) trong một chuỗi — dùng CHUNG cho kho (role_terms) và bộ lọc tiêu đề."""
+    return [m.group(0) for m in re.finditer(r"(?<!\w)nữ \w+", nfc(text).lower())]
+
+
+@lru_cache(maxsize=1)
+def _all_keywords() -> tuple:
+    return tuple(sorted({w for p in packs().values() for w in p["keywords"]}, key=len, reverse=True))
 
 
 def hook_part(title: str) -> str:
@@ -50,7 +65,7 @@ def features(title: str, P: dict) -> dict:
     """Đặc điểm một tiêu đề (code thuần)."""
     hook = hook_part(title)
     low = hook.lower()
-    allkw = sorted({w for p in P.values() for w in p["keywords"]}, key=len, reverse=True)
+    allkw = _all_keywords() if P is packs() else sorted({w for p in P.values() for w in p["keywords"]}, key=len, reverse=True)
     pos = "không"
     for w in allkw:
         m = re.search(rf"(?<!\w){re.escape(w)}(?!\w)", low)
@@ -66,7 +81,7 @@ def features(title: str, P: dict) -> dict:
     up = sum(c.isupper() for c in letters) / max(1, len(letters))
     words = [w for w in re.findall(r"\w+", hook) if w[0].isalpha()]
     caps = "IN_HOA" if up > 0.85 else "Hoa_Đầu_Từ" if words and sum(w[0].isupper() for w in words) / len(words) > 0.7 else "câu_thường"
-    roles = sorted({w for p in P.values() for w in p["roles"] if _has(low, w)})
+    roles = sorted({w for p in P.values() for w in p["roles"] if has_word(low, w)})
     name = bool(re.search(r"\b(?:nhà họ|họ|cô|anh|chị|ông|bà|cậu)\s+[A-ZĐ][a-zà-ỹđ]+", hook)) and caps != "IN_HOA"
     punct = sorted({p for p, rx in (("!", r"!"), ("?", r"\?"), (":", r":"), (",", r","), ("…", r"…|\.\.\."), ("ngoặc", r"[\"“”«»()]"))
                     if re.search(rx, hook)})
@@ -74,8 +89,10 @@ def features(title: str, P: dict) -> dict:
             "number": "có_số" in pats, "role": bool(roles), "roles": roles, "name": name, "caps": caps, "punct": punct}
 
 
-def genre_of(hook_low: str, P: dict) -> list[str]:
-    return [g for g, p in P.items() if any(_has(hook_low, w) for w in p["keywords"])]
+def genre_of(roles: list[str], P: dict) -> list[str]:
+    """Gói thể loại của một tiêu đề: gói có từ khóa nằm trong các vai/từ khóa features() đã tìm thấy."""
+    found = set(roles)
+    return [g for g, p in P.items() if found & set(p["keywords"])]
 
 
 def load_titles() -> list[dict]:
@@ -99,15 +116,6 @@ def load_titles() -> list[dict]:
             x["lift"] = round(x["vpd"] / med, 3) if med > 0 else 0.0
         rows += cur
     return rows
-
-
-def _q(xs: list[float], q: float) -> float:
-    xs = sorted(xs)
-    if not xs:
-        return 0.0
-    k = (len(xs) - 1) * q
-    lo, hi = int(k), min(len(xs) - 1, int(k) + 1)
-    return xs[lo] + (xs[hi] - xs[lo]) * (k - lo)
 
 
 def _feature_table(rows: list[dict], top_ids: set) -> dict:
@@ -136,7 +144,7 @@ def _feature_table(rows: list[dict], top_ids: set) -> dict:
     return out
 
 
-def _group(rows: list[dict], C: dict, weights: dict) -> dict:
+def _group(rows: list[dict], C: dict) -> dict:
     """Khuôn thắng + khoảng độ dài phần móc (nhóm 25 % lift cao nhất) + tiêu đề thắng thật cho một nhóm tiêu đề."""
     rows = sorted(rows, key=lambda r: -r["lift"])
     top = rows[: max(1, len(rows) // 4)]
@@ -149,13 +157,12 @@ def _group(rows: list[dict], C: dict, weights: dict) -> dict:
         if len(rs) < int(C.get("min_pattern", 5)):
             continue
         ml = statistics.median(x["lift"] for x in rs)
-        w = float(weights.get(p, 1.0))
-        win.append({"pattern": p, "n": len(rs), "median_lift": round(ml, 3), "weight": w, "score": round(ml * w, 3),
+        win.append({"pattern": p, "n": len(rs), "median_lift": round(ml, 3),
                     "examples": [x["f"]["hook"] for x in sorted(rs, key=lambda x: -x["lift"])[: int(C.get("examples", 3))]]})
-    win.sort(key=lambda x: -x["score"])
+    win.sort(key=lambda x: -x["median_lift"])
     lens = [r["f"]["len"] for r in top]
     return {"n": len(rows), "patterns": win, "winning_patterns": [w for w in win if w["median_lift"] >= 1.0],
-            "hook_len": [round(_q(lens, 0.25)), round(_q(lens, 0.75))],
+            "hook_len": [round(percentile(lens, 0.25)), round(percentile(lens, 0.75))],
             "winners": [{"title": r["title"], "hook": r["f"]["hook"], "lift": r["lift"]} for r in rows[: int(C.get("winners", 10))]]}
 
 
@@ -164,36 +171,36 @@ def build(save: bool = True) -> dict:
     C = tcfg().get("kb") or {}
     P = packs()
     old = read_json(KB_PATH, default={}) or {}
-    weights = old.get("weights") or {}
     niche = [nfc(w).lower() for w in C.get("niche_words") or ["truyện"]]
     rows = []
     for r in load_titles():
         F = features(r["title"], P)
         low = F["hook"].lower()
-        g = genre_of(low, P)
-        if not g and not any(_has(r["title"].lower(), w) for w in niche):
+        g = genre_of(F["roles"], P)
+        if not g and not any(has_word(r["title"], w) for w in niche):
             continue
         rows.append({**r, "f": F, "genres": g})
     if not rows:
-        raise RuntimeError("chưa có dữ liệu tiêu đề đối thủ (chạy `titi iq rivals`)")
+        raise TitiError("chưa có dữ liệu tiêu đề đối thủ (chạy `titi iq rivals`)")
     top_ids = {r["id"] for r in sorted(rows, key=lambda r: -r["lift"])[: max(1, len(rows) // 4)]}
-    overall = _group(rows, C, weights)
+    overall = _group(rows, C)
+    roles_count = Counter(w for r in rows for w in r["f"]["roles"])
     genres = {}
     for g, p in P.items():
         rs = [r for r in rows if g in r["genres"]]
-        kwc = {w: sum(1 for r in rows if _has(r["f"]["hook"].lower(), w)) for w in p["keywords"]}
-        grp = _group(rs, C, weights) if len(rs) >= int(C.get("min_titles", 30)) else {**overall, "fallback": "chung cả ngách"}
+        kwc = {w: roles_count[w] for w in p["keywords"]}
+        grp = _group(rs, C) if len(rs) >= int(C.get("min_titles", 30)) else {**overall, "fallback": "chung cả ngách"}
         genres[g] = {"name": p["name"], "n_titles": len(rs), "keywords": [w for w, n in sorted(kwc.items(), key=lambda x: -x[1]) if n > 0]
                      or p["keywords"], "keyword_counts": kwc, **grp}
     role_terms: dict = {}
     for r in rows:                     # cách gọi vai có chữ "nữ" mà tiêu đề ngách thật sự dùng (lọc kiểu dịch "nữ + chức danh")
-        for m in re.finditer(r"(?<!\w)(nữ \w+|\w+ nữ)(?!\w)", r["f"]["hook"].lower()):
-            role_terms[m.group(1)] = role_terms.get(m.group(1), 0) + 1
+        for t in role_calques(r["f"]["hook"]):
+            role_terms[t] = role_terms.get(t, 0) + 1
     kb = {"built": datetime.now(timezone.utc).isoformat(timespec="seconds"), "source": "data/iq/rivals/*.json",
           "role_terms": dict(sorted(role_terms.items(), key=lambda x: -x[1])),
           "lift": "view/ngày ÷ trung vị view/ngày của chính kênh", "n_titles": len(rows),
           "features": _feature_table(rows, top_ids), "overall": overall, "genres": genres,
-          "own": old.get("own") or {}, "weights": weights, "low_patterns": old.get("low_patterns") or []}
+          "own": old.get("own") or {}, "weights": old.get("weights") or {}, "low_patterns": old.get("low_patterns") or []}
     if save:
         write_json(KB_PATH, kb)
         log(f"✔ data/title_kb.json · {len(rows)} tiêu đề trong ngách · {len(genres)} gói thể loại")
@@ -208,10 +215,13 @@ def load() -> dict:
 def for_genre(kb: dict, genre: str | None) -> dict:
     """Số liệu của gói thể loại truyện (thiếu gói → số chung + từ khóa mọi gói)."""
     G = (kb.get("genres") or {}).get(genre or "")
-    if G:
-        return G
-    allkw = sorted({w for g in (kb.get("genres") or {}).values() for w in g.get("keywords") or []})
-    return {**kb.get("overall", {}), "name": "chung", "keywords": allkw}
+    if not G:
+        allkw = sorted({w for g in (kb.get("genres") or {}).values() for w in g.get("keywords") or []})
+        G = {**kb.get("overall", {}), "name": "chung", "keywords": allkw}
+    W = kb.get("weights") or {}       # học vòng lại áp ngay khi đọc (không chờ dựng lại kho)
+    pats = [{**p, "weight": float(W.get(p["pattern"], 1.0)), "score": round(p["median_lift"] * float(W.get(p["pattern"], 1.0)), 3)}
+            for p in G.get("patterns") or []]
+    return {**G, "patterns": sorted(pats, key=lambda p: -p["score"])}
 
 
 # ---------------- học vòng lại (titi iq track) ----------------
@@ -254,6 +264,3 @@ def report_lines(kb: dict) -> list[str]:
         L.append(f"  - ⚠ khuôn «{x['pattern']}» bị hạ trọng số: CTR {x['ctr_median']} % < trung vị kênh {x['channel_median']} % ({x['videos']} video)")
     return L
 
-
-def fold_eq(a: str, b: str) -> bool:
-    return fold(a) == fold(b)

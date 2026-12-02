@@ -43,7 +43,7 @@ def do_titlekb() -> dict:
     from . import title_kb as K
     try:
         kb = K.build()
-    except RuntimeError as e:
+    except TitiError as e:
         log(f"  ⚠ titlekb: {e}")
         return {}
     for line in K.report_lines(kb):

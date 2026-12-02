@@ -247,6 +247,10 @@ def _partitions(widths: list[float], k: int, space: float, wc: list[int] | None 
     return None if r is None else list(r[2])
 
 
+class TextTooLong(TitiError):
+    """Câu móc không vừa khối chữ ở cỡ sàn (make() chuyển sang ứng viên ngắn hơn)."""
+
+
 def fit_text(phrases: list[str], font_path, box_w: int, box_h: int, C: dict) -> dict:
     """Cỡ chữ lớn nhất mà câu móc vừa khối (số dòng trong khoảng benchmark), chỉ ngắt ở ranh giới cụm, KHÔNG dòng một chữ;
     cùng cỡ thì chọn cách ngắt đều nhất. Không được thì nới dần: ngắt giữa cụm → cho phép dòng một chữ (câu móc quá ngắn)."""
@@ -281,7 +285,7 @@ def fit_text(phrases: list[str], font_path, box_w: int, box_h: int, C: dict) -> 
                                     "single_word_lines_allowed": min_words == 1})
             if best:
                 return best[1]
-    raise TitiError(f"Câu móc quá dài, không vừa khối chữ ở cỡ {C.get('size_min')} px: {' '.join(phrases)}")
+    raise TextTooLong(f"Câu móc quá dài, không vừa khối chữ ở cỡ {C.get('size_min')} px: {' '.join(phrases)}")
 
 
 # ----------------------------------------------------------------------------------------------------------------------
@@ -633,8 +637,8 @@ def make(cfg: Config, st: Story, *, use_llm: bool = True) -> list:
         panel = panel_mascot(m, 1280 - x_img, 720, C.get("mascot_bg") or ["#FBD9D3", "#F4A9A0"])
         try:
             meta = compose(panel, hook, spec, label_text(st, C), C, png, seed, episode=ep)
-        except TitiError as e:
-            if not last and "quá dài" in str(e):
+        except TextTooLong:
+            if not last:
                 tried.append({"text": hook, "why": "không vừa khối chữ ở cỡ sàn"})
                 log(f"  thumbnail: «{hook}» không vừa khối chữ → ứng viên ngắn hơn")
                 continue

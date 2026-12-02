@@ -1,44 +1,31 @@
 {
-  "built": "2026-12-02T05:06:09+00:00",
+  "built": "2026-12-02T05:37:02+00:00",
   "source": "data/iq/rivals/*.json",
   "role_terms": {
-    "audio nữ": 32,
-    "nữ tỷ": 7,
-    "phụ nữ": 6,
-    "thành nữ": 6,
-    "nữ tổng": 4,
-    "là nữ": 4,
-    "ác nữ": 3,
-    "bị nữ": 3,
-    "của nữ": 3,
-    "cứu nữ": 3,
-    "cho nữ": 2,
-    "nữ chủ": 2,
-    "nữ sinh": 2,
-    "nữ phụ": 2,
-    "đích nữ": 1,
-    "trúng nữ": 1,
-    "khi nữ": 1,
-    "giả nữ": 1,
-    "thường nữ": 1,
-    "nữ giám": 1,
+    "nữ cường": 32,
+    "nữ tổng": 13,
+    "nữ tỷ": 11,
+    "nữ phụ": 10,
+    "nữ chính": 7,
+    "nữ chủ": 4,
+    "nữ sinh": 3,
+    "nữ giám": 2,
+    "nữ luật": 2,
+    "nữ đỉnh": 1,
+    "nữ truyện": 1,
+    "nữ góa": 1,
+    "nữ lừa": 1,
+    "nữ kỹ": 1,
     "nữ doanh": 1,
-    "vào nữ": 1,
-    "mặt nữ": 1,
-    "tiếng nữ": 1,
-    "nữ luật": 1,
-    "mức nữ": 1,
-    "phận nữ": 1,
-    "nữ chính": 1,
-    "chỉ nữ": 1,
-    "các nữ": 1,
-    "mỹ nữ": 1,
+    "nữ đại": 1,
+    "nữ cả": 1,
     "nữ quỷ": 1,
-    "nhầm nữ": 1,
     "nữ chiến": 1,
-    "chọc nữ": 1,
-    "được nữ": 1,
-    "vai nữ": 1
+    "nữ chuốt": 1,
+    "nữ ceo": 1,
+    "nữ trà": 1,
+    "nữ đầy": 1,
+    "nữ xưa": 1
   },
   "lift": "view/ngày ÷ trung vị view/ngày của chính kênh",
   "n_titles": 1509,
@@ -129,14 +116,14 @@
     },
     "vị_trí_từ_khóa": {
       "cuối": {
-        "n": 119,
-        "median_lift": 1.082,
-        "share_top": 0.319
+        "n": 115,
+        "median_lift": 1.093,
+        "share_top": 0.322
       },
       "giữa": {
         "n": 244,
         "median_lift": 1.023,
-        "share_top": 0.266
+        "share_top": 0.27
       },
       "không": {
         "n": 890,
@@ -144,9 +131,9 @@
         "share_top": 0.218
       },
       "đầu": {
-        "n": 256,
-        "median_lift": 1.309,
-        "share_top": 0.312
+        "n": 260,
+        "median_lift": 1.282,
+        "share_top": 0.308
       }
     },
     "có_số": {
@@ -247,8 +234,6 @@
         "pattern": "thể_loại_mở_đầu",
         "n": 420,
         "median_lift": 1.171,
-        "weight": 1.0,
-        "score": 1.171,
         "examples": [
           "Trọng Sinh, Kiếp Này Tôi Chỉ Cưng Chiều Mình Anh",
           "Chủ Tịch Giàu Nhất Giả Nghèo Về Thăm Chị Gái, Thấy Chị Bị Ck Bạo Hành Liền Khiến Cả Nhà Hắn Trả Giá",
@@ -259,8 +244,6 @@
         "pattern": "ngôi_thứ_nhất",
         "n": 372,
         "median_lift": 1.079,
-        "weight": 1.0,
-        "score": 1.079,
         "examples": [
           "Trọng Sinh, Kiếp Này Tôi Chỉ Cưng Chiều Mình Anh",
           "Cả Ký Túc Xá Tôi Đều Là Thiên Kim [Truyện Audio]",
@@ -271,8 +254,6 @@
         "pattern": "kết_quả",
         "n": 35,
         "median_lift": 1.053,
-        "weight": 1.0,
-        "score": 1.053,
         "examples": [
           "Chủ Tịch Giàu Nhất Giả Nghèo Về Thăm Chị Gái, Thấy Chị Bị Ck Bạo Hành Liền Khiến Cả Nhà Hắn Trả Giá",
           "Tổng Tài tàn nhẫn tống vợ vào tù, ngày ra tù cô bế con quyết ly hôn, anh hối hận nhưng đã muộn!",
@@ -283,8 +264,6 @@
         "pattern": "có_số",
         "n": 568,
         "median_lift": 1.031,
-        "weight": 1.0,
-        "score": 1.031,
         "examples": [
           "VỎ QUÝT DÀY CÓ MÓNG TAY NHỌN - DÂU QUÊ NGỨA MẮT TRỪNG TRỊ MẸ CHỒNG MỒM 5 MIỆNG 10, CÁI KẾT",
           "Vợ Con Bị Gia Tộc Ruồng Bỏ Sống Khu Ổ Chuột, Nào Ngờ Chồng Là Ông Trùm Quyền Lực Nhất Hải Ngoại!",
@@ -295,8 +274,6 @@
         "pattern": "kể_thẳng",
         "n": 588,
         "median_lift": 1.02,
-        "weight": 1.0,
-        "score": 1.02,
         "examples": [
           "KHI KẺ ĐIÊN XUYÊN VÀO VAI ĐÍCH NỮ TRUYỆN NGƯỢC",
           "Nữ tổng tài giàu nhất giả nghèo đến dự tiệc em dâu, nào ngờ bị gia đình khinh thường, sỉ nhục như...",
@@ -307,8 +284,6 @@
         "pattern": "xung_đột_phản_đòn",
         "n": 133,
         "median_lift": 1.014,
-        "weight": 1.0,
-        "score": 1.014,
         "examples": [
           "NGHỈ LÀM SÁT THỦ, TÔI MẢI DIỄN TRÀ XANH MÀ KHÔNG BIẾT CẢ NHÀ ĐỀU NGHE ĐƯỢC TIẾNG LÒNG",
           "NGHỈ LÀM SÁT THỦ, TÔI MỞ TIỆM BÓI TOÁN, NÀO NGỜ MỘT BƯỚC THÀNH ĐẠI MINH TINH",
@@ -319,8 +294,6 @@
         "pattern": "mốc_thời_gian",
         "n": 207,
         "median_lift": 1.01,
-        "weight": 1.0,
-        "score": 1.01,
         "examples": [
           "Đọc Truyện Đêm Khuya - CHÀNG THỢ KHÓA VÀ HẠNH PHÚC MUỘN MÀNG CỦA CHỊ CHỦ TẠP HÓA -Không Nghe Hơi Phí",
           "Đọc Truyện Đêm Khuya - GÃ TÀI XẾ CHỞ CÁM VÀ NGƯỜI GÓA PHỤ LÀM ĐẬU - Không Nghe Hơi Phí",
@@ -331,8 +304,6 @@
         "pattern": "trích_thoại",
         "n": 18,
         "median_lift": 0.861,
-        "weight": 1.0,
-        "score": 0.861,
         "examples": [
           "Truyện Nóng Giấu Kín : \" BÀ GÌ U45 MÊ TRAI TRẺ \"",
           "THỦ KHOA HARVARD \"NẰM PHẲNG\" VẢ NÁT HÀO MÔN ĐỊA ỐC",
@@ -345,8 +316,6 @@
         "pattern": "thể_loại_mở_đầu",
         "n": 420,
         "median_lift": 1.171,
-        "weight": 1.0,
-        "score": 1.171,
         "examples": [
           "Trọng Sinh, Kiếp Này Tôi Chỉ Cưng Chiều Mình Anh",
           "Chủ Tịch Giàu Nhất Giả Nghèo Về Thăm Chị Gái, Thấy Chị Bị Ck Bạo Hành Liền Khiến Cả Nhà Hắn Trả Giá",
@@ -357,8 +326,6 @@
         "pattern": "ngôi_thứ_nhất",
         "n": 372,
         "median_lift": 1.079,
-        "weight": 1.0,
-        "score": 1.079,
         "examples": [
           "Trọng Sinh, Kiếp Này Tôi Chỉ Cưng Chiều Mình Anh",
           "Cả Ký Túc Xá Tôi Đều Là Thiên Kim [Truyện Audio]",
@@ -369,8 +336,6 @@
         "pattern": "kết_quả",
         "n": 35,
         "median_lift": 1.053,
-        "weight": 1.0,
-        "score": 1.053,
         "examples": [
           "Chủ Tịch Giàu Nhất Giả Nghèo Về Thăm Chị Gái, Thấy Chị Bị Ck Bạo Hành Liền Khiến Cả Nhà Hắn Trả Giá",
           "Tổng Tài tàn nhẫn tống vợ vào tù, ngày ra tù cô bế con quyết ly hôn, anh hối hận nhưng đã muộn!",
@@ -381,8 +346,6 @@
         "pattern": "có_số",
         "n": 568,
         "median_lift": 1.031,
-        "weight": 1.0,
-        "score": 1.031,
         "examples": [
           "VỎ QUÝT DÀY CÓ MÓNG TAY NHỌN - DÂU QUÊ NGỨA MẮT TRỪNG TRỊ MẸ CHỒNG MỒM 5 MIỆNG 10, CÁI KẾT",
           "Vợ Con Bị Gia Tộc Ruồng Bỏ Sống Khu Ổ Chuột, Nào Ngờ Chồng Là Ông Trùm Quyền Lực Nhất Hải Ngoại!",
@@ -393,8 +356,6 @@
         "pattern": "kể_thẳng",
         "n": 588,
         "median_lift": 1.02,
-        "weight": 1.0,
-        "score": 1.02,
         "examples": [
           "KHI KẺ ĐIÊN XUYÊN VÀO VAI ĐÍCH NỮ TRUYỆN NGƯỢC",
           "Nữ tổng tài giàu nhất giả nghèo đến dự tiệc em dâu, nào ngờ bị gia đình khinh thường, sỉ nhục như...",
@@ -405,8 +366,6 @@
         "pattern": "xung_đột_phản_đòn",
         "n": 133,
         "median_lift": 1.014,
-        "weight": 1.0,
-        "score": 1.014,
         "examples": [
           "NGHỈ LÀM SÁT THỦ, TÔI MẢI DIỄN TRÀ XANH MÀ KHÔNG BIẾT CẢ NHÀ ĐỀU NGHE ĐƯỢC TIẾNG LÒNG",
           "NGHỈ LÀM SÁT THỦ, TÔI MỞ TIỆM BÓI TOÁN, NÀO NGỜ MỘT BƯỚC THÀNH ĐẠI MINH TINH",
@@ -417,8 +376,6 @@
         "pattern": "mốc_thời_gian",
         "n": 207,
         "median_lift": 1.01,
-        "weight": 1.0,
-        "score": 1.01,
         "examples": [
           "Đọc Truyện Đêm Khuya - CHÀNG THỢ KHÓA VÀ HẠNH PHÚC MUỘN MÀNG CỦA CHỊ CHỦ TẠP HÓA -Không Nghe Hơi Phí",
           "Đọc Truyện Đêm Khuya - GÃ TÀI XẾ CHỞ CÁM VÀ NGƯỜI GÓA PHỤ LÀM ĐẬU - Không Nghe Hơi Phí",
@@ -507,8 +464,6 @@
           "pattern": "thể_loại_mở_đầu",
           "n": 41,
           "median_lift": 1.525,
-          "weight": 1.0,
-          "score": 1.525,
           "examples": [
             "Trọng Sinh, Kiếp Này Tôi Chỉ Cưng Chiều Mình Anh",
             "Trùng Sinh, Tôi Không Giúp Chị Họ Và Tra Nam Đổi Đời Nữa",
@@ -519,8 +474,6 @@
           "pattern": "xung_đột_phản_đòn",
           "n": 21,
           "median_lift": 1.525,
-          "weight": 1.0,
-          "score": 1.525,
           "examples": [
             "Trùng Sinh, Tôi Không Giúp Chị Họ Và Tra Nam Đổi Đời Nữa",
             "Trùng Sinh, Tôi Nhường Con Gái Bất Hiếu Cho Bạn Thân Thánh Mẫu",
@@ -531,8 +484,6 @@
           "pattern": "có_số",
           "n": 17,
           "median_lift": 1.498,
-          "weight": 1.0,
-          "score": 1.498,
           "examples": [
             "Trùng Sinh, Tôi Không Giúp Chị Họ Và Tra Nam Đổi Đời Nữa",
             "Trùng Sinh, Tôi Không Cho Tra Nam Biết Bạch Nguyệt Quang Là Cú Có Gai",
@@ -543,8 +494,6 @@
           "pattern": "ngôi_thứ_nhất",
           "n": 44,
           "median_lift": 1.486,
-          "weight": 1.0,
-          "score": 1.486,
           "examples": [
             "Trọng Sinh, Kiếp Này Tôi Chỉ Cưng Chiều Mình Anh",
             "Trùng Sinh, Tôi Không Giúp Chị Họ Và Tra Nam Đổi Đời Nữa",
@@ -555,8 +504,6 @@
           "pattern": "kể_thẳng",
           "n": 10,
           "median_lift": 1.172,
-          "weight": 1.0,
-          "score": 1.172,
           "examples": [
             "TRỌNG SINH THÀNH TÊN PHẢN DIỆN THIÊN TÀI SỞ HỮU TỬ TIÊU MA PHÁP",
             "Gả Thúc Thúc, Ta Được Sủng Tận Trời; truyện cưới trước yêu sau, ngọt sủng, trùng sinh",
@@ -569,8 +516,6 @@
           "pattern": "thể_loại_mở_đầu",
           "n": 41,
           "median_lift": 1.525,
-          "weight": 1.0,
-          "score": 1.525,
           "examples": [
             "Trọng Sinh, Kiếp Này Tôi Chỉ Cưng Chiều Mình Anh",
             "Trùng Sinh, Tôi Không Giúp Chị Họ Và Tra Nam Đổi Đời Nữa",
@@ -581,8 +526,6 @@
           "pattern": "xung_đột_phản_đòn",
           "n": 21,
           "median_lift": 1.525,
-          "weight": 1.0,
-          "score": 1.525,
           "examples": [
             "Trùng Sinh, Tôi Không Giúp Chị Họ Và Tra Nam Đổi Đời Nữa",
             "Trùng Sinh, Tôi Nhường Con Gái Bất Hiếu Cho Bạn Thân Thánh Mẫu",
@@ -593,8 +536,6 @@
           "pattern": "có_số",
           "n": 17,
           "median_lift": 1.498,
-          "weight": 1.0,
-          "score": 1.498,
           "examples": [
             "Trùng Sinh, Tôi Không Giúp Chị Họ Và Tra Nam Đổi Đời Nữa",
             "Trùng Sinh, Tôi Không Cho Tra Nam Biết Bạch Nguyệt Quang Là Cú Có Gai",
@@ -605,8 +546,6 @@
           "pattern": "ngôi_thứ_nhất",
           "n": 44,
           "median_lift": 1.486,
-          "weight": 1.0,
-          "score": 1.486,
           "examples": [
             "Trọng Sinh, Kiếp Này Tôi Chỉ Cưng Chiều Mình Anh",
             "Trùng Sinh, Tôi Không Giúp Chị Họ Và Tra Nam Đổi Đời Nữa",
@@ -617,8 +556,6 @@
           "pattern": "kể_thẳng",
           "n": 10,
           "median_lift": 1.172,
-          "weight": 1.0,
-          "score": 1.172,
           "examples": [
             "TRỌNG SINH THÀNH TÊN PHẢN DIỆN THIÊN TÀI SỞ HỮU TỬ TIÊU MA PHÁP",
             "Gả Thúc Thúc, Ta Được Sủng Tận Trời; truyện cưới trước yêu sau, ngọt sủng, trùng sinh",
@@ -724,8 +661,6 @@
           "pattern": "có_số",
           "n": 108,
           "median_lift": 1.303,
-          "weight": 1.0,
-          "score": 1.303,
           "examples": [
             "VỎ QUÝT DÀY CÓ MÓNG TAY NHỌN - DÂU QUÊ NGỨA MẮT TRỪNG TRỊ MẸ CHỒNG MỒM 5 MIỆNG 10, CÁI KẾT",
             "Chủ Tịch Gửi 50 Vạn Tệ Mỗi Tháng, Về Thấy Mẹ Và Con Gái Ăn Cơm Chan Nước Mắt Liền Quyết Ly Hôn",
@@ -736,8 +671,6 @@
           "pattern": "thể_loại_mở_đầu",
           "n": 98,
           "median_lift": 1.208,
-          "weight": 1.0,
-          "score": 1.208,
           "examples": [
             "Chủ Tịch Gửi 50 Vạn Tệ Mỗi Tháng, Về Thấy Mẹ Và Con Gái Ăn Cơm Chan Nước Mắt Liền Quyết Ly Hôn",
             "Giả Nghèo Làm Võ Quán Nhỏ Thăm Con Gái Bị Nhà Chồng Hành Hạ, Bố Lộ Thân Phận Chủ Tịch Cả Nhà Tái Mặt",
@@ -748,8 +681,6 @@
           "pattern": "ngôi_thứ_nhất",
           "n": 102,
           "median_lift": 1.167,
-          "weight": 1.0,
-          "score": 1.167,
           "examples": [
             "MẸ CHỒNG ƠI, CON DÂU NÀY KHÔNG DỄ BẮT NẠT ĐÂU",
             "Tưởng Con Dâu Hiền Mẹ Chồng Liền Dẫn Bầy Tiểu Tam Tới Quậy, Nào Ngờ Đụng Nhầm Sư Tử Cái, Xử Cả Nhà",
@@ -760,8 +691,6 @@
           "pattern": "kể_thẳng",
           "n": 42,
           "median_lift": 1.065,
-          "weight": 1.0,
-          "score": 1.065,
           "examples": [
             "Giả Nghèo Làm Võ Quán Nhỏ Thăm Con Gái Bị Nhà Chồng Hành Hạ, Bố Lộ Thân Phận Chủ Tịch Cả Nhà Tái Mặt",
             "THIẾU TƯỚNG BỎ VỢ, KHÔNG NGỜ TIỂU TAM ĐÃ CÓ CHỒNG",
@@ -772,8 +701,6 @@
           "pattern": "xung_đột_phản_đòn",
           "n": 48,
           "median_lift": 1.006,
-          "weight": 1.0,
-          "score": 1.006,
           "examples": [
             "MẸ CHỒNG ƠI, CON DÂU NÀY KHÔNG DỄ BẮT NẠT ĐÂU",
             "TIỂU TAM KHOE HOA HỒNG, TÔI KHOE 19 CĂN NHÀ",
@@ -784,8 +711,6 @@
           "pattern": "mốc_thời_gian",
           "n": 15,
           "median_lift": 0.986,
-          "weight": 1.0,
-          "score": 0.986,
           "examples": [
             "Truyện hay chưa từng có: TRẢ GIÁ CƯỚP CHỒNG - NGÀY TÀN CỦA TIỂU TAM CƯỚP CHỒNG - Kể Chuyện Đêm Khuya",
             "Truyện Đêm Khuya Hay Nhất: MẸ CHỒNG ÁC NGHIỆT - MC Minh Ngọc kể truyện ngủ ngon",
@@ -796,8 +721,6 @@
           "pattern": "kết_quả",
           "n": 16,
           "median_lift": 0.871,
-          "weight": 1.0,
-          "score": 0.871,
           "examples": [
             "Tổng Tài tàn nhẫn tống vợ vào tù, ngày ra tù cô bế con quyết ly hôn, anh hối hận nhưng đã muộn!",
             "Truyện hay chưa từng có: TRẢ GIÁ CƯỚP CHỒNG - NGÀY TÀN CỦA TIỂU TAM CƯỚP CHỒNG - Kể Chuyện Đêm Khuya",
@@ -810,8 +733,6 @@
           "pattern": "có_số",
           "n": 108,
           "median_lift": 1.303,
-          "weight": 1.0,
-          "score": 1.303,
           "examples": [
             "VỎ QUÝT DÀY CÓ MÓNG TAY NHỌN - DÂU QUÊ NGỨA MẮT TRỪNG TRỊ MẸ CHỒNG MỒM 5 MIỆNG 10, CÁI KẾT",
             "Chủ Tịch Gửi 50 Vạn Tệ Mỗi Tháng, Về Thấy Mẹ Và Con Gái Ăn Cơm Chan Nước Mắt Liền Quyết Ly Hôn",
@@ -822,8 +743,6 @@
           "pattern": "thể_loại_mở_đầu",
           "n": 98,
           "median_lift": 1.208,
-          "weight": 1.0,
-          "score": 1.208,
           "examples": [
             "Chủ Tịch Gửi 50 Vạn Tệ Mỗi Tháng, Về Thấy Mẹ Và Con Gái Ăn Cơm Chan Nước Mắt Liền Quyết Ly Hôn",
             "Giả Nghèo Làm Võ Quán Nhỏ Thăm Con Gái Bị Nhà Chồng Hành Hạ, Bố Lộ Thân Phận Chủ Tịch Cả Nhà Tái Mặt",
@@ -834,8 +753,6 @@
           "pattern": "ngôi_thứ_nhất",
           "n": 102,
           "median_lift": 1.167,
-          "weight": 1.0,
-          "score": 1.167,
           "examples": [
             "MẸ CHỒNG ƠI, CON DÂU NÀY KHÔNG DỄ BẮT NẠT ĐÂU",
             "Tưởng Con Dâu Hiền Mẹ Chồng Liền Dẫn Bầy Tiểu Tam Tới Quậy, Nào Ngờ Đụng Nhầm Sư Tử Cái, Xử Cả Nhà",
@@ -846,8 +763,6 @@
           "pattern": "kể_thẳng",
           "n": 42,
           "median_lift": 1.065,
-          "weight": 1.0,
-          "score": 1.065,
           "examples": [
             "Giả Nghèo Làm Võ Quán Nhỏ Thăm Con Gái Bị Nhà Chồng Hành Hạ, Bố Lộ Thân Phận Chủ Tịch Cả Nhà Tái Mặt",
             "THIẾU TƯỚNG BỎ VỢ, KHÔNG NGỜ TIỂU TAM ĐÃ CÓ CHỒNG",
@@ -858,8 +773,6 @@
           "pattern": "xung_đột_phản_đòn",
           "n": 48,
           "median_lift": 1.006,
-          "weight": 1.0,
-          "score": 1.006,
           "examples": [
             "MẸ CHỒNG ƠI, CON DÂU NÀY KHÔNG DỄ BẮT NẠT ĐÂU",
             "TIỂU TAM KHOE HOA HỒNG, TÔI KHOE 19 CĂN NHÀ",
@@ -963,8 +876,6 @@
           "pattern": "kể_thẳng",
           "n": 110,
           "median_lift": 1.27,
-          "weight": 1.0,
-          "score": 1.27,
           "examples": [
             "Nữ tổng tài giàu nhất giả nghèo đến dự tiệc em dâu, nào ngờ bị gia đình khinh thường, sỉ nhục như...",
             "CÁ MẶN MỎ HỖN VỀ LÀM THIÊN KIM THẬT NHÀ HÀO MÔN NHƯNG QUÁ LƯỜI ĐỂ TRANH SỦNG",
@@ -975,8 +886,6 @@
           "pattern": "thể_loại_mở_đầu",
           "n": 84,
           "median_lift": 1.259,
-          "weight": 1.0,
-          "score": 1.259,
           "examples": [
             "Chủ Tịch Giàu Nhất Giả Nghèo Về Thăm Chị Gái, Thấy Chị Bị Ck Bạo Hành Liền Khiến Cả Nhà Hắn Trả Giá",
             "Chủ Tịch Gửi 50 Vạn Tệ Mỗi Tháng, Về Thấy Mẹ Và Con Gái Ăn Cơm Chan Nước Mắt Liền Quyết Ly Hôn",
@@ -987,8 +896,6 @@
           "pattern": "kết_quả",
           "n": 12,
           "median_lift": 1.184,
-          "weight": 1.0,
-          "score": 1.184,
           "examples": [
             "Chủ Tịch Giàu Nhất Giả Nghèo Về Thăm Chị Gái, Thấy Chị Bị Ck Bạo Hành Liền Khiến Cả Nhà Hắn Trả Giá",
             "Tổng Tài tàn nhẫn tống vợ vào tù, ngày ra tù cô bế con quyết ly hôn, anh hối hận nhưng đã muộn!",
@@ -999,8 +906,6 @@
           "pattern": "ngôi_thứ_nhất",
           "n": 55,
           "median_lift": 1.061,
-          "weight": 1.0,
-          "score": 1.061,
           "examples": [
             "Vợ Con Bị Gia Tộc Ruồng Bỏ Sống Khu Ổ Chuột, Nào Ngờ Chồng Là Ông Trùm Quyền Lực Nhất Hải Ngoại!",
             "TÔI LÀ CON GÁI DUY NHẤT CỦA HÀO MÔN",
@@ -1011,8 +916,6 @@
           "pattern": "có_số",
           "n": 158,
           "median_lift": 1.042,
-          "weight": 1.0,
-          "score": 1.042,
           "examples": [
             "Vợ Con Bị Gia Tộc Ruồng Bỏ Sống Khu Ổ Chuột, Nào Ngờ Chồng Là Ông Trùm Quyền Lực Nhất Hải Ngoại!",
             "XUYÊN THÀNH NỮ PHỤ, BÀ HOÀNG TẤU HÀI KHIẾN TRÀ XANH VÀ NHÀ HÀO MÔN MÊ NHƯ ĐIẾU ĐỔ",
@@ -1023,8 +926,6 @@
           "pattern": "xung_đột_phản_đòn",
           "n": 20,
           "median_lift": 0.883,
-          "weight": 1.0,
-          "score": 0.883,
           "examples": [
             "Bố Vợ Bắt Con Rể Ngồi Bàn Tài Xế, Còn Ép Trả Tiền Tiệc, Nào Ngờ Anh Là Chủ Tịch Tập Đoàn Nghìn Tỷ!",
             "Ngày Hợp Đồng Hết Hạn, Tôi Bị Nữ Tổng Tài Trừ Đi 2 Triệu Của 10 Triệu Trong Thỏa Thuận",
@@ -1035,8 +936,6 @@
           "pattern": "mốc_thời_gian",
           "n": 25,
           "median_lift": 0.795,
-          "weight": 1.0,
-          "score": 0.795,
           "examples": [
             "Cô Vợ Mẹ Chọn Sắp Sẵn Tổng Tài Ôm Gối Ngủ Riêng Không Đêm Tân Hôn Của Hoắc Tổng  Kể Ngủ Ngon",
             "Ngay ngày cưới bị nhà vợ sỉ nhục, khinh thường, anh hủy hôn và được nữ CEO tập đoàn nghìn tỷ cầu hôn",
@@ -1049,8 +948,6 @@
           "pattern": "kể_thẳng",
           "n": 110,
           "median_lift": 1.27,
-          "weight": 1.0,
-          "score": 1.27,
           "examples": [
             "Nữ tổng tài giàu nhất giả nghèo đến dự tiệc em dâu, nào ngờ bị gia đình khinh thường, sỉ nhục như...",
             "CÁ MẶN MỎ HỖN VỀ LÀM THIÊN KIM THẬT NHÀ HÀO MÔN NHƯNG QUÁ LƯỜI ĐỂ TRANH SỦNG",
@@ -1061,8 +958,6 @@
           "pattern": "thể_loại_mở_đầu",
           "n": 84,
           "median_lift": 1.259,
-          "weight": 1.0,
-          "score": 1.259,
           "examples": [
             "Chủ Tịch Giàu Nhất Giả Nghèo Về Thăm Chị Gái, Thấy Chị Bị Ck Bạo Hành Liền Khiến Cả Nhà Hắn Trả Giá",
             "Chủ Tịch Gửi 50 Vạn Tệ Mỗi Tháng, Về Thấy Mẹ Và Con Gái Ăn Cơm Chan Nước Mắt Liền Quyết Ly Hôn",
@@ -1073,8 +968,6 @@
           "pattern": "kết_quả",
           "n": 12,
           "median_lift": 1.184,
-          "weight": 1.0,
-          "score": 1.184,
           "examples": [
             "Chủ Tịch Giàu Nhất Giả Nghèo Về Thăm Chị Gái, Thấy Chị Bị Ck Bạo Hành Liền Khiến Cả Nhà Hắn Trả Giá",
             "Tổng Tài tàn nhẫn tống vợ vào tù, ngày ra tù cô bế con quyết ly hôn, anh hối hận nhưng đã muộn!",
@@ -1085,8 +978,6 @@
           "pattern": "ngôi_thứ_nhất",
           "n": 55,
           "median_lift": 1.061,
-          "weight": 1.0,
-          "score": 1.061,
           "examples": [
             "Vợ Con Bị Gia Tộc Ruồng Bỏ Sống Khu Ổ Chuột, Nào Ngờ Chồng Là Ông Trùm Quyền Lực Nhất Hải Ngoại!",
             "TÔI LÀ CON GÁI DUY NHẤT CỦA HÀO MÔN",
@@ -1097,8 +988,6 @@
           "pattern": "có_số",
           "n": 158,
           "median_lift": 1.042,
-          "weight": 1.0,
-          "score": 1.042,
           "examples": [
             "Vợ Con Bị Gia Tộc Ruồng Bỏ Sống Khu Ổ Chuột, Nào Ngờ Chồng Là Ông Trùm Quyền Lực Nhất Hải Ngoại!",
             "XUYÊN THÀNH NỮ PHỤ, BÀ HOÀNG TẤU HÀI KHIẾN TRÀ XANH VÀ NHÀ HÀO MÔN MÊ NHƯ ĐIẾU ĐỔ",
@@ -1185,8 +1074,6 @@
           "pattern": "kể_thẳng",
           "n": 30,
           "median_lift": 1.409,
-          "weight": 1.0,
-          "score": 1.409,
           "examples": [
             "CÁ MẶN MỎ HỖN VỀ LÀM THIÊN KIM THẬT NHÀ HÀO MÔN NHƯNG QUÁ LƯỜI ĐỂ TRANH SỦNG",
             "CÁ MẶN MỎ HỖN XUYÊN VÀO THIÊN KIM THẬT, VẢ MẶT TRÀ XANH CHỈNH ĐỐN CẢ HÀO MÔN",
@@ -1197,8 +1084,6 @@
           "pattern": "thể_loại_mở_đầu",
           "n": 29,
           "median_lift": 1.365,
-          "weight": 1.0,
-          "score": 1.365,
           "examples": [
             "THIÊN KIM THẬT XUỐNG NÚI, CẢ HÀO MÔN HÓA ĐIÊN RỒI",
             "THIÊN KIM THẬT TRỞ VỀ LÀ THỦ KHOA THANH HOA VẢ MẶT TRÀ XANH",
@@ -1209,8 +1094,6 @@
           "pattern": "ngôi_thứ_nhất",
           "n": 17,
           "median_lift": 1.061,
-          "weight": 1.0,
-          "score": 1.061,
           "examples": [
             "Cả Ký Túc Xá Tôi Đều Là Thiên Kim [Truyện Audio]",
             "Bị tráo bài phát biểu thành peppa pig, tôi vạch mặt chồng và nhân tình ra tế cờ",
@@ -1221,8 +1104,6 @@
           "pattern": "có_số",
           "n": 18,
           "median_lift": 0.95,
-          "weight": 1.0,
-          "score": 0.95,
           "examples": [
             "BÀ HOÀNG TẤU HÀI XUYÊN THÀNH THIÊN KIM THẬT LƯỜI BIẾNG NHẤT HÀO MÔN",
             "THIÊN KIM THẬT MỎ HỖN TRỞ VỀ HÓA RA LÀ TRÙM TRƯỜNG HỌC BÁ KHÉT TIẾNG",
@@ -1233,8 +1114,6 @@
           "pattern": "xung_đột_phản_đòn",
           "n": 9,
           "median_lift": 0.73,
-          "weight": 1.0,
-          "score": 0.73,
           "examples": [
             "Bị tráo bài phát biểu thành peppa pig, tôi vạch mặt chồng và nhân tình ra tế cờ",
             "Bị tráo bài phát biểu thành peppa pig, tôi vạch mặt chồng và nhân tình ra tế cờ",
@@ -1247,8 +1126,6 @@
           "pattern": "kể_thẳng",
           "n": 30,
           "median_lift": 1.409,
-          "weight": 1.0,
-          "score": 1.409,
           "examples": [
             "CÁ MẶN MỎ HỖN VỀ LÀM THIÊN KIM THẬT NHÀ HÀO MÔN NHƯNG QUÁ LƯỜI ĐỂ TRANH SỦNG",
             "CÁ MẶN MỎ HỖN XUYÊN VÀO THIÊN KIM THẬT, VẢ MẶT TRÀ XANH CHỈNH ĐỐN CẢ HÀO MÔN",
@@ -1259,8 +1136,6 @@
           "pattern": "thể_loại_mở_đầu",
           "n": 29,
           "median_lift": 1.365,
-          "weight": 1.0,
-          "score": 1.365,
           "examples": [
             "THIÊN KIM THẬT XUỐNG NÚI, CẢ HÀO MÔN HÓA ĐIÊN RỒI",
             "THIÊN KIM THẬT TRỞ VỀ LÀ THỦ KHOA THANH HOA VẢ MẶT TRÀ XANH",
@@ -1271,8 +1146,6 @@
           "pattern": "ngôi_thứ_nhất",
           "n": 17,
           "median_lift": 1.061,
-          "weight": 1.0,
-          "score": 1.061,
           "examples": [
             "Cả Ký Túc Xá Tôi Đều Là Thiên Kim [Truyện Audio]",
             "Bị tráo bài phát biểu thành peppa pig, tôi vạch mặt chồng và nhân tình ra tế cờ",
@@ -1376,8 +1249,6 @@
           "pattern": "thể_loại_mở_đầu",
           "n": 18,
           "median_lift": 1.746,
-          "weight": 1.0,
-          "score": 1.746,
           "examples": [
             "SẾP ĐUỔI TÔI ĐỂ NÂNG ĐỠ CHÁU TRAI, 14 KHÁCH HÀNG LẬP TỨC ĐÒI BỒI THƯỜNG",
             "TIỂU TAM TỰ XƯNG BÀ CHỦ, TÔI LẬP TỨC THU HỒI CÔNG TY",
@@ -1388,8 +1259,6 @@
           "pattern": "ngôi_thứ_nhất",
           "n": 43,
           "median_lift": 1.254,
-          "weight": 1.0,
-          "score": 1.254,
           "examples": [
             "SẾP ĐUỔI TÔI ĐỂ NÂNG ĐỠ CHÁU TRAI, 14 KHÁCH HÀNG LẬP TỨC ĐÒI BỒI THƯỜNG",
             "TIỂU TAM TỰ XƯNG BÀ CHỦ, TÔI LẬP TỨC THU HỒI CÔNG TY",
@@ -1400,8 +1269,6 @@
           "pattern": "xung_đột_phản_đòn",
           "n": 20,
           "median_lift": 1.128,
-          "weight": 1.0,
-          "score": 1.128,
           "examples": [
             "TIỂU TAM TỰ XƯNG BÀ CHỦ, TÔI LẬP TỨC THU HỒI CÔNG TY",
             "BỊ ĐỒNG NGHIỆP SỈ NHỤC VÌ NƯỚC HOA RẺ TIỀN, TÔI KHIẾN CÔ TA MẤT CẢ SỰ NGHIỆP",
@@ -1412,8 +1279,6 @@
           "pattern": "có_số",
           "n": 32,
           "median_lift": 1.0,
-          "weight": 1.0,
-          "score": 1.0,
           "examples": [
             "SẾP ĐUỔI TÔI ĐỂ NÂNG ĐỠ CHÁU TRAI, 14 KHÁCH HÀNG LẬP TỨC ĐÒI BỒI THƯỜNG",
             "TIỂU TAM TỰ XƯNG BÀ CHỦ, TÔI LẬP TỨC THU HỒI CÔNG TY",
@@ -1424,8 +1289,6 @@
           "pattern": "kể_thẳng",
           "n": 12,
           "median_lift": 0.745,
-          "weight": 1.0,
-          "score": 0.745,
           "examples": [
             "Bị Sa Thải Tự Tạo Game AI Khiến Cả Thế Giới Phát Cuồng Vietsub",
             "CHO ĐI NHỜ XE NGÀY TẾT GẶP CẢ NHÀ ĐỒNG NGHIỆP VÔ ƠN",
@@ -1438,8 +1301,6 @@
           "pattern": "thể_loại_mở_đầu",
           "n": 18,
           "median_lift": 1.746,
-          "weight": 1.0,
-          "score": 1.746,
           "examples": [
             "SẾP ĐUỔI TÔI ĐỂ NÂNG ĐỠ CHÁU TRAI, 14 KHÁCH HÀNG LẬP TỨC ĐÒI BỒI THƯỜNG",
             "TIỂU TAM TỰ XƯNG BÀ CHỦ, TÔI LẬP TỨC THU HỒI CÔNG TY",
@@ -1450,8 +1311,6 @@
           "pattern": "ngôi_thứ_nhất",
           "n": 43,
           "median_lift": 1.254,
-          "weight": 1.0,
-          "score": 1.254,
           "examples": [
             "SẾP ĐUỔI TÔI ĐỂ NÂNG ĐỠ CHÁU TRAI, 14 KHÁCH HÀNG LẬP TỨC ĐÒI BỒI THƯỜNG",
             "TIỂU TAM TỰ XƯNG BÀ CHỦ, TÔI LẬP TỨC THU HỒI CÔNG TY",
@@ -1462,8 +1321,6 @@
           "pattern": "xung_đột_phản_đòn",
           "n": 20,
           "median_lift": 1.128,
-          "weight": 1.0,
-          "score": 1.128,
           "examples": [
             "TIỂU TAM TỰ XƯNG BÀ CHỦ, TÔI LẬP TỨC THU HỒI CÔNG TY",
             "BỊ ĐỒNG NGHIỆP SỈ NHỤC VÌ NƯỚC HOA RẺ TIỀN, TÔI KHIẾN CÔ TA MẤT CẢ SỰ NGHIỆP",
@@ -1474,8 +1331,6 @@
           "pattern": "có_số",
           "n": 32,
           "median_lift": 1.0,
-          "weight": 1.0,
-          "score": 1.0,
           "examples": [
             "SẾP ĐUỔI TÔI ĐỂ NÂNG ĐỠ CHÁU TRAI, 14 KHÁCH HÀNG LẬP TỨC ĐÒI BỒI THƯỜNG",
             "TIỂU TAM TỰ XƯNG BÀ CHỦ, TÔI LẬP TỨC THU HỒI CÔNG TY",
