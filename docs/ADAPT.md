@@ -62,6 +62,42 @@ mạnh nhất CÓ trong truyện (số câu theo benchmark `hook_sentences`; m�
 trước truyện dưới [BEAT:0]; (2) viết lại ĐÚNG câu ngay trước mỗi [AD_BREAK] thành câu treo (id ngoài danh sách bị bỏ qua; linefix);
 (3) chọn đoạn Shorts (`open.short_lines`, không qua điểm quảng cáo) → [SHORT_START/END:k]. Chèn theo id (`insert_lines`).
 
+## Hai bước (chủ kênh 02/12/2026 — từ truyện kế tiếp; `titi/adapt/twostep.py`)
+Thay mục 3–5 ở trên cho truyện MỚI. Giữ nguyên: làm sạch nguồn, bảng Việt hóa, chia tập, gia phả, tiêu đề, A/B, giọng, hình, mục 6–7,
+cổng G2. Truyện đã dịch bằng cách cũ (có `adapt/passes/*.json`, chưa có `adapt/faithful/`) giữ cách cũ — không làm lại.
+Tắt: `config/adapt.yaml → two_step.enabled: false`.
+
+| # | Bước | Model (`models.*`) | File |
+|---|---|---|---|
+| 1 | DỊCH CHUẨN theo lượt 1–3 cảnh (`prompts/adapt_faithful.md`): đủ từng câu nguồn, đúng nghĩa + mức nghĩa, đúng người nói, áp bảng, giữ ⟦n⟧. Viết song song | `faithful` (sonnet — rẻ hơn model viết) | `stories/<id>/script_faithful.txt` (KHÔNG đọc thành audio), `adapt/faithful/` |
+| 1k | Kiểm như mục 4 (code: phủ 100% câu nguồn, chữ Hán, tên, tiền đúng bảng…; MỘT lượt model: sai nghĩa / sai người nói…) → sửa theo câu, một vòng | `check` + `faithful` | trong `adapt/faithful/` |
+| 2 | VIẾT LẠI THEO CẢNH, tuần tự (`prompts/adapt_rewrite.md`): vào = bản dịch chuẩn của cảnh (không tiếng Trung), bảng Việt hóa bỏ chữ Hán, "truyện đến đây", ~400 chữ cuối cảnh trước; viết bằng lời kể của kênh cho tai nghe một giọng; giữ đủ sự kiện, nhân quả, bằng chứng, nhân vật, con số; không thêm sự kiện; giữ ⟦n⟧ | `rewrite` (opus) | `script.txt` (sau mục 6–7) |
+| 3 | NGỮ CẢNH XA: sau mỗi cảnh cập nhật "truyện đến đây" ~150–250 chữ (`prompts/adapt_sofar.md`; tập 2 nối tiếp bản của tập 1) | `sofar` (haiku) | `adapt/sofar.json` |
+| 4 | KIỂM BƯỚC 2, mỗi lượt kiểm 1–3 cảnh nguyên (`two_step.check_group_chars`), song song: (a) model rẻ trích sự kiện từ bản dịch chuẩn (`prompts/adapt_events.md`: việc, số câu nguồn, 1–3 từ khóa cứng chép nguyên văn) — CODE giữ từ khóa có thật trong bản dịch chuẩn rồi so: không dòng nào mang số câu nguồn của sự kiện hoặc thiếu từ khóa = `thiếu_sự_kiện` mức **chặn**; (b) câu viết lại giống ≥ `copy_line_ratio` câu dịch chuẩn cùng ⟦n⟧ = gần như chép; tỉ lệ > `copy_max_share` → mỗi câu chép là lỗi `chép_bản_dịch` (S2); (c) các kiểm cũ (code mục 4a + MỘT lượt model so với nguồn). Sửa theo câu, một vòng (mục 5); lỗi còn lại: chặn → cổng, S2 → cảnh báo | `events` (haiku), `check`, `write` | `adapt/report.md` §Hai bước |
+
+Trần lượt gọi: `budget.adapt` = base + per_pass × lượt dịch chuẩn + per_scene × cảnh viết lại. Ước tính mỗi lượt (1–3 cảnh):
+bước 1 ≈ 3 lượt gọi; mỗi cảnh ≈ 2 (viết lại + truyện đến đây); mỗi lượt kiểm bước 2 ≈ 3 (sự kiện + kiểm + sửa). So với cách cũ
+(≈ 3 lượt gọi / lượt dịch) tăng khoảng 2–3 lần; số thật + thời gian từng bước của truyện kế tiếp ở `adapt/report.md` (so với
+`review/p001/`).
+
+## Lời bình cuối tập (`titi/adapt/commentary.py`, `prompts/adapt_comment.md`)
+Khi chạy hết truyện hoặc hết một tập (`--scope epN`), MỘT lượt `comment` (opus) viết ~1–2 phút (`comment.syllables`) góc nhìn riêng
+của người kể về CHÍNH truyện này, soi bằng pháp luật / đạo lý Việt Nam; chèn sau truyện, trước câu nhãn + câu kết cố định
+(`[NGẮT:1.0]` ngăn với truyện). Kiểm:
+- Luật: chỉ nhắc luật trong `config/laws.yaml` (mỗi mục đã kiểm nguồn web chính thức: url + ngày kiểm). Code dò câu nhắc luật
+  (`laws.yaml → markers`); câu không chứa đúng cụm `say` của một mục → bỏ câu đó.
+- Riêng từng truyện: code — phải gọi ≥ `comment.min_names` tên nhân vật; một lượt `comment_check` (haiku) đọc kèm logline
+  `comment.others` truyện khác của kênh: "thay tên thì dán được cho truyện khác không" → có = LOẠI cả lời bình.
+- Câu có chữ số / chữ Hán / dấu vết Trung → bỏ câu. Ngoài khoảng âm tiết → cảnh báo.
+Không chặn luồng (lỗi → không có lời bình + cảnh báo). Luật "cấm kết khẩu hiệu" xét đoạn kết của TRUYỆN, không xét lời bình.
+Kết quả: `adapt/commentary.json`.
+
+## Gói bằng chứng quy trình (`titi/proof.py`, khôi phục 02/12/2026)
+QA đạt kỹ thuật (truyện thật) → `stories/<id>/proof/`: chép bản dịch chuẩn, kịch bản, bảng Việt hóa, báo cáo chuyển thể, sổ lượt
+gọi, "truyện đến đây", lời bình, verdict; băm SHA-256 + thời điểm tạo mọi file giọng / ảnh / video (`manifest.json`,
+`SHA256SUMS.txt`). Lưu NGOÀI git (stories/ không commit). Lỗi → chỉ cảnh báo, không chặn QA. Mục đích: docs/RULES.md §Chính sách
+kiếm tiền.
+
 ## Cổng
 `verdict.json` stage **G2**, `script_sha` = sha1(script.txt) (`content_gate` → `gates.ok(st, "G2")` như cũ). ĐẠT khi không còn lỗi
 mức trong `gate.fail_severities` (mặc định `[S1, chặn]`): kiểm code cuối (`review.final_checks`: lint đầy đủ, dấu vết, tên, số,

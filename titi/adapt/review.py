@@ -119,8 +119,9 @@ def _scene_code_at(lines: list[str], lid: int) -> str:
     return "office_open"
 
 
-def finalize(ctx: Ctx, loc: dict, body: list[str], partial: bool = False) -> tuple[list[str], dict]:
-    """body (không ⟦n⟧) → kịch bản cuối. → (dòng, báo cáo {points, cliffs, open, shorts, warnings})."""
+def finalize(ctx: Ctx, loc: dict, body: list[str], partial: bool = False, comment: list[str] | None = None) -> tuple[list[str], dict]:
+    """body (không ⟦n⟧) → kịch bản cuối. comment: lời bình cuối tập (commentary.make), chèn sau truyện, trước câu nhãn + câu kết.
+    → (dòng, báo cáo {points, cliffs, open, shorts, warnings})."""
     cfg, st = ctx.cfg, ctx.st
     O = acfg().get("open") or {}
     label = cfg.channel["label"]
@@ -220,6 +221,9 @@ def finalize(ctx: Ctx, loc: dict, body: list[str], partial: bool = False) -> tup
     for k, v in pre.items():
         ins[k] = v + ins.get(k, [])
     out = insert_lines(body, ins)
+    if comment:                       # lời bình cuối tập: sau truyện, trước câu nhãn + câu kết cố định
+        out += ["[NGẮT:1.0]"] + list(comment)
+        rep["comment"] = len(comment)
     out.append(f"[DẪN] Đây là {label}, bài tập luyện chuyển thể." if st.practice else f"[DẪN] Đây là {label}, truyện số "
                f"{__import__('titi.textnorm', fromlist=['read_int']).read_int(st.index)}.")
     if closing:                       # câu kết cố định (channel.yaml → closing): code chèn, không qua dịch / kiểm
@@ -228,11 +232,13 @@ def finalize(ctx: Ctx, loc: dict, body: list[str], partial: bool = False) -> tup
 
 
 # ---------------- kiểm code cuối ----------------
-def slogan_ending(text: str) -> list[dict]:
+def slogan_ending(text: str, skip: set[str] | None = None) -> list[dict]:
+    """skip: lời các câu bình cuối tập — không xét (luật cấm kết khẩu hiệu áp cho đoạn kết của TRUYỆN)."""
     pats = [nfc(p).lower() for p in (acfg().get("ending") or {}).get("slogan_patterns") or []]
     sp = [(i, l) for i, l in enumerate(text.splitlines(), 1) if l.startswith(SPEECH)]
     closing = str((read_yaml(ROOT / "config" / "channel.yaml") or {}).get("closing") or "").strip()   # câu kết cố định: không xét
-    tail = [(i, l) for i, l in sp if "ti ti audio" not in l.lower() and speech_text(l).strip() != closing][-8:]
+    tail = [(i, l) for i, l in sp if "ti ti audio" not in l.lower() and speech_text(l).strip() != closing
+            and speech_text(l).strip() not in (skip or set())][-8:]
     out = []
     for i, l in tail:
         low = nfc(speech_text(l)).lower()
@@ -258,7 +264,8 @@ def final_checks(ctx: Ctx, text: str, loc: dict, bible: dict, partial: bool = Fa
     F += hard.digits(sp) + hard.money_in_table(sp, loc)
     F += opening_dup(ctx.cfg, text)
     if not partial:
-        F += slogan_ending(text)
+        from .commentary import comment_texts
+        F += slogan_ending(text, comment_texts(ctx))
     return F
 
 

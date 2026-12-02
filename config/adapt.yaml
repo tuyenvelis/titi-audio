@@ -11,11 +11,19 @@ models:
   seo: sonnet            # seo_draft.json (seo.plan đọc)
   entities: opus         # làm sạch: gom tên trên TOÀN VĂN (một lượt). Bản thử 11/2026: haiku gom sai người kể + giới tính → đổi lên
   clean: sonnet          # làm sạch: dựng câu + gán người nói. haiku gán người nói sai nhiều (~38% câu độ tin cậy < 0,6) → sonnet
+  # HAI BƯỚC (chủ kênh 02/12/2026, docs/ADAPT.md §Hai bước): dịch chuẩn bằng model rẻ hơn model viết, viết lại theo cảnh bằng opus
+  faithful: sonnet       # bước 1: dịch chuẩn (script_faithful.txt) + sửa theo câu của bước 1
+  rewrite: opus          # bước 2: viết lại theo cảnh bằng lời kể của kênh (script.txt)
+  sofar: haiku           # sau mỗi cảnh: cập nhật "truyện đến đây"
+  events: haiku          # kiểm bước 2 (a): trích danh sách sự kiện từ bản dịch chuẩn
+  comment: opus          # lời bình cuối tập
+  comment_check: haiku   # lời bình: kiểm "dán được cho truyện khác không"
 
 budget:                  # trần lượt gọi model THẬT (không tính cache) cho MỘT LẦN CHẠY (một lệnh titi), THEO BƯỚC — không cộng dồn qua
                          # các lần chạy. Tổng tích lũy của truyện vẫn ghi ở adapt/calls.jsonl + report.md để theo dõi chi phí, không dùng để chặn.
-  adapt: {base: 30, per_pass: 5}   # dịch chuyển thể: làm sạch + bảng Việt hóa + đọc soát + mở đầu + seo_draft (base) + mỗi lượt dịch
-                                   # (viết, kiểm, sửa + gọi lại) — trần = base + per_pass × số lượt dịch
+  adapt: {base: 30, per_pass: 5, per_scene: 6}   # dịch chuyển thể: làm sạch + bảng Việt hóa + đọc soát + mở đầu + lời bình +
+                                   # seo_draft (base) + mỗi lượt dịch (viết, kiểm, sửa + gọi lại) + (hai bước) mỗi cảnh viết lại (viết,
+                                   # truyện đến đây, trích sự kiện, kiểm, sửa + gọi lại) — trần = base + per_pass × lượt + per_scene × cảnh
   hook: 10               # tiêu đề (docs/TITLE.md): viết + đối chiếu kịch bản + sửa + đối chiếu lại + đọc nguội + xếp hạng + gọi lại
   seo: 6                 # kiểm chữ đăng khớp kịch bản: kiểm + sửa + kiểm lại + gọi lại
 
@@ -50,6 +58,20 @@ translate:
   near_dup_min_syl: 6        # câu ngắn hơn chừng này âm tiết không xét trùng
   near_dup_window: 80        # gần trùng: so với chừng này câu lời trước đó (trùng y hệt: so cả phần)
   fix_severities: [chặn, S1, S2, S3]   # lỗi đưa vào lượt sửa theo câu
+
+two_step:                  # CHUYỂN THỂ HAI BƯỚC (chủ kênh 02/12/2026; áp từ truyện kế tiếp — truyện đã có adapt/passes/ của cách cũ
+                           # giữ cách cũ, không làm lại)
+  enabled: true
+  sofar_words: [150, 250]  # "truyện đến đây": số chữ
+  check_group_chars: [1600, 2200]   # kiểm bước 2 gom 1–3 cảnh liền nhau ~chừng này ký tự Hán / lượt kiểm (cảnh không bị cắt)
+  copy_line_ratio: 0.9     # câu viết lại giống câu dịch chuẩn cùng ⟦n⟧ ≥ mức này = "gần như chép"
+  copy_max_share: 0.35     # tỉ lệ câu gần như chép trong một lượt kiểm vượt mức này → lỗi (sửa theo câu các câu chép)
+  copy_min_syl: 6          # câu ngắn hơn chừng này âm tiết không tính chép
+
+comment:                   # LỜI BÌNH cuối mỗi tập (~1–2 phút, trước câu nhãn + câu kết cố định) — chỉ khi chạy hết truyện / hết một tập
+  syllables: [230, 460]    # ~1–2 phút ở 230 âm tiết/phút (ngoài khoảng = cảnh báo)
+  others: 3                # số truyện khác (logline) đưa cho lượt kiểm "dán được cho truyện khác không"
+  min_names: 1             # phải nhắc ít nhất chừng này tên nhân vật của truyện (code) — không có → coi là chung chung, loại
 
 review:
   max_chars: 140000          # kịch bản dài hơn → đọc toàn truyện thành 2 lượt (cắt ở ranh giới cảnh)

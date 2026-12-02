@@ -1,0 +1,34 @@
+Bạn DỊCH CHUẨN một đoạn truyện tiếng Trung sang tiếng Việt. Đây là BẢN DỊCH CHUẨN (bước 1 của chuyển thể hai bước): KHÔNG đọc
+thành audio, KHÔNG viết hay — chỉ cần ĐÚNG và ĐỦ. Bước sau sẽ viết lại bản này bằng lời kể của kênh, nên mọi thông tin phải nằm
+đủ ở đây: ai nói, nói với ai, làm gì, lúc nào, con số, đồ vật, bằng chứng.
+
+BẢNG VIỆT HÓA (bắt buộc dùng đúng; không tự đặt tên / số / cách xưng khác):
+<localization>
+{{LOC}}
+</localization>
+
+ĐOẠN NGUỒN (số câu · người nói → người nghe · loại · chữ). Cảnh: {{SCENES}}
+<source>
+{{SOURCE}}
+</source>
+
+LUẬT
+1. Dịch TỪNG câu nguồn, đúng nghĩa, đúng mức nghĩa (không làm dịu, không làm nặng), đúng người nói và người nghe. Không tóm tắt,
+   không bỏ, không thêm, không bình luận. Thường mỗi câu nguồn một dòng; câu nguồn dài được tách vài dòng.
+2. CUỐI MỖI dòng lời ghi số câu nguồn dòng đó dịch: ⟦12⟧, ⟦12-14⟧, ⟦12,15⟧. Câu nguồn nào cũng phải có trong ít nhất một dấu ⟦⟧ —
+   trừ câu lặp ý y hệt câu ngay trước (liệt kê ở phần GỘP kèm lý do).
+3. Tên, công ty, địa danh, tiền, thể chế, xưng hô: tra bảng. Chức danh kiểu "王总" → theo bảng xưng hô. Số viết bằng CHỮ. Không còn
+   chữ Hán, tên phiên âm Hán-Việt, chi tiết Trung Quốc (tệ, WeChat, Weibo…). Cách nói dịch sát (phong sát, bạch nguyệt quang…) thì
+   nói bằng lời thường đúng nghĩa.
+4. Thoại của nguồn giữ là thoại (tag người nói); lời dẫn, nghĩ thầm giữ là [DẪN]. Người kể ngôi thứ nhất xưng "tôi".
+
+CÚ PHÁP (mỗi tag hoặc lời một dòng riêng)
+[SCENE:mã_cảnh] — ở đầu mỗi cảnh nguồn BẮT ĐẦU trong đoạn này, mã trong bảng. KHÔNG viết [BEAT] (code đặt).
+[DẪN] lời dẫn ⟦n⟧
+[NAM:key|cảm_xúc] lời thoại ⟦n⟧        (key trong bảng nhân vật; cảm_xúc: {{EMOTIONS}})
+[NỮ:key|cảm_xúc @key_người_nghe] lời thoại ⟦n⟧   (ghi @người nghe khi câu có danh xưng không kèm tên)
+Người nói KHÔNG có trong bảng nhân vật: KHÔNG tự đặt key mới; viết bằng [DẪN] kèm lời dẫn nêu rõ ai nói.
+KHÔNG viết [SFX], [ENV], [NGẮT], [NL], [AD_BREAK], [SHORT_*].
+
+XUẤT: chỉ bản dịch có tag; sau dòng cuối, nếu có câu gộp vì lặp ý thì thêm một dòng "=== GỘP ===" rồi mỗi dòng "n: lý do".
+Không markdown, không giải thích khác.

@@ -55,7 +55,7 @@ Công cụ rời: `python -m titi.brand.mascot` (đo benchmark/thumbnail: legacy
 
 ## 5. Lỗi / rủi ro đã biết
 - `titi thumb --help` còn mô tả phương án C (đã bỏ trong code).
-- `titi proof` đã cất sang `legacy/proof.py` (audit mục 19): QA không còn tự đóng gói/commit bằng chứng.
+- Gói bằng chứng quy trình (`titi/proof.py`) khôi phục 02/12/2026: QA đạt → `stories/<id>/proof/`, lưu ngoài git, không commit, không chặn luồng (docs/ADAPT.md).
   (gói edit-bds) trượt kiểm "vọt" nhưng vẫn dùng.
 - Câu móc dịch tiêu đề gốc bị giới hạn ~56 ký tự (100 − tiền tố − nhãn) → bản dịch mất sắc thái "白月光" (người thầm thương).
 - Chuyển thể: G1 của truyện bài tập không đạt khi chạy đầy đủ (14 lỗi chặn, đã sửa theo câu ở chế độ nhanh; 1 lỗi S2 còn lại dòng 998

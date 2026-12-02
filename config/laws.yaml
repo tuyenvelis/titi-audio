@@ -1,0 +1,42 @@
+# Luật được phép nhắc trong LỜI BÌNH cuối tập (titi/adapt/commentary.py, docs/ADAPT.md §Lời bình).
+# Mỗi mục ĐÃ KIỂM NGUỒN WEB CHÍNH THỨC (đọc toàn văn ngày 02/12/2026); ngoài danh sách này lời bình không được nhắc luật.
+# say  = cụm lời bình phải nói NGUYÊN VĂN (số bằng chữ, code so); gist = ý đúng của điều luật (không tư vấn, không diễn giải thêm —
+#        YouTube không cho kiếm tiền "AI personas giving legal advice or interpreting laws", docs/RULES.md §11).
+# Chưa đưa vào (chưa xác nhận tình trạng sửa đổi sau khi ban hành): Bộ luật Dân sự 2015 Điều 34, 651; Bộ luật Lao động 2019
+# Điều 36; Luật Phòng, chống bạo lực gia đình 2022 Điều 3.
+markers:                    # câu khớp một mẫu này = câu NHẮC LUẬT → phải chứa đúng một cụm `say` bên dưới
+  - '\bbộ luật\b'
+  - '\bluật hôn nhân\b'
+  - '\bluật (lao động|dân sự|hình sự|phòng)\b'
+  - '\bđiều (một|hai|ba|bốn|năm|sáu|bảy|tám|chín|mười)\b'
+  - '\bkhoản (một|hai|ba|bốn|năm)\b'
+sources:
+  blhs: {name: "Bộ luật Hình sự 2015 (văn bản hợp nhất 135/VBHN-VPQH, gồm sửa đổi 2017, 2024, 2025)",
+         url: "https://datafiles.chinhphu.vn/cpp/files/vbpq/2025/9/135-vbhn-vpqh.pdf", checked: 2026-12-02}
+  hngd: {name: "Luật Hôn nhân và gia đình 2014 (văn bản hợp nhất 121/VBHN-VPQH)",
+         url: "https://datafiles.chinhphu.vn/cpp/files/vbpq/2025/9/121-vbhn-vpqh.pdf", checked: 2026-12-02}
+laws:
+  - {key: blhs_134, src: blhs, say: "Điều một trăm ba mươi tư Bộ luật Hình sự",
+     gist: "cố ý gây thương tích cho người khác là tội; nhẹ nhất cải tạo không giam giữ đến ba năm hoặc tù sáu tháng đến ba năm, nặng có thể tới chung thân"}
+  - {key: blhs_155, src: blhs, say: "Điều một trăm năm mươi lăm Bộ luật Hình sự",
+     gist: "xúc phạm nghiêm trọng nhân phẩm, danh dự người khác là tội làm nhục người khác; dùng mạng, lợi dụng chức vụ thì khung tù ba tháng đến hai năm"}
+  - {key: blhs_156, src: blhs, say: "Điều một trăm năm mươi sáu Bộ luật Hình sự",
+     gist: "bịa đặt, loan truyền điều biết rõ là sai để xúc phạm danh dự người khác, hoặc bịa chuyện người khác phạm tội rồi tố cáo, là tội vu khống"}
+  - {key: blhs_174, src: blhs, say: "Điều một trăm bảy mươi tư Bộ luật Hình sự",
+     gist: "dùng thủ đoạn gian dối chiếm đoạt tài sản từ hai triệu đồng là tội lừa đảo; từ năm trăm triệu đồng có thể bị tù tới hai mươi năm hoặc chung thân"}
+  - {key: blhs_175, src: blhs, say: "Điều một trăm bảy mươi lăm Bộ luật Hình sự",
+     gist: "vay, mượn, nhận tài sản rồi gian dối, bỏ trốn hoặc cố tình không trả dù có khả năng là tội lạm dụng tín nhiệm chiếm đoạt tài sản"}
+  - {key: blhs_185, src: blhs, say: "Điều một trăm tám mươi lăm Bộ luật Hình sự",
+     gist: "thường xuyên ngược đãi, hành hạ ông bà, cha mẹ, vợ chồng, con cháu hoặc người có công nuôi dưỡng mình là tội"}
+  - {key: blhs_341, src: blhs, say: "Điều ba trăm bốn mươi mốt Bộ luật Hình sự",
+     gist: "làm giả hoặc dùng con dấu, tài liệu, giấy tờ giả của cơ quan, tổ chức để làm việc trái pháp luật là tội"}
+  - {key: blhs_353, src: blhs, say: "Điều ba trăm năm mươi ba Bộ luật Hình sự",
+     gist: "người có chức vụ chiếm đoạt tài sản mình có trách nhiệm quản lý là tội tham ô; khung nặng nhất tù hai mươi năm hoặc chung thân"}
+  - {key: blhs_390, src: blhs, say: "Điều ba trăm chín mươi Bộ luật Hình sự",
+     gist: "biết rõ tội phạm nghiêm trọng đang chuẩn bị hoặc đã xảy ra mà không tố giác cũng là tội; người đã can ngăn hoặc hạn chế tác hại có thể được miễn"}
+  - {key: hngd_33, src: hngd, say: "Điều ba mươi ba Luật Hôn nhân và gia đình",
+     gist: "tài sản, thu nhập tạo ra trong thời kỳ hôn nhân là tài sản chung của vợ chồng; không chứng minh được là tài sản riêng thì coi là tài sản chung"}
+  - {key: hngd_59, src: hngd, say: "Điều năm mươi chín Luật Hôn nhân và gia đình",
+     gist: "ly hôn mà không thỏa thuận được thì tài sản chung chia đôi, có tính công sức đóng góp (việc nhà cũng tính như lao động có thu nhập) và lỗi của mỗi bên"}
+  - {key: hngd_81, src: hngd, say: "Điều tám mươi mốt Luật Hôn nhân và gia đình",
+     gist: "sau ly hôn cha mẹ vẫn có quyền và nghĩa vụ với con; con dưới ba mươi sáu tháng tuổi giao cho mẹ trừ khi mẹ không đủ điều kiện; con từ đủ bảy tuổi được hỏi nguyện vọng"}

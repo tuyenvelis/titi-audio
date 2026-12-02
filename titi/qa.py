@@ -114,6 +114,12 @@ def run_qa(cfg: Config, st: Story) -> dict:
     write_json(st.p("qa_final.json"), res)
     write_text(st.p("REVIEW.md"), _review_md(cfg, st, tl, flagged, res, meta))
     st.mark("qa", pass_=res["pass"])
+    if res["pass"] and not st.practice:     # gói bằng chứng quy trình (ngoài git) — không chặn luồng
+        try:
+            from .proof import build as build_proof
+            build_proof(cfg, st)
+        except Exception as e:  # noqa: BLE001
+            log(f"  ⚠ gói bằng chứng (proof/) lỗi, bỏ qua: {e}")
     st.state["steps"]["gate2"] = {"status": "pending"}
     st.save()
     log(f"QA kỹ thuật: {'ĐẠT' if res['pass'] else 'CHƯA ĐẠT'} · {len(res['errors'])} lỗi · {len(res['warnings'])} cảnh báo · "

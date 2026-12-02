@@ -142,9 +142,11 @@ def run_script(ctx: Ctx, end_line: int, partial: bool = False, start_line: int =
     from .localize import record_used_names
     from .review import final_checks, finalize, plain, review_story
     from .translate import code_checks, fix_lines, open_findings, parse_lines, place_beats, resolve, run_translate
+    from . import twostep
     t0 = time.time()
-    tr = run_translate(ctx, end_line, start_line)
-    _step(ctx, "3–5 dịch + kiểm + sửa theo lượt", t0)
+    two = twostep.enabled(ctx)
+    tr = twostep.run(ctx, end_line, start_line) if two else run_translate(ctx, end_line, start_line)
+    _step(ctx, "3–5 dịch chuẩn + viết lại theo cảnh + kiểm + sửa" if two else "3–5 dịch + kiểm + sửa theo lượt", t0)
     loc, bible, sents, keys = tr["loc"], tr["bible"], tr["sents"], tr["keys"]
     # ghép: id câu toàn truyện; lỗi MODEL còn lại của từng lượt đổi sang id toàn truyện (lỗi code: kiểm lại trên cả truyện)
     lines, merged, M, off = [], {}, [], 0
@@ -173,9 +175,18 @@ def run_script(ctx: Ctx, end_line: int, partial: bool = False, start_line: int =
     R = resolve(R, fx)
     write_text(ctx.p("script_marked.txt"), "\n".join(lines) + "\n")
     _step(ctx, "6 đọc toàn truyện + sửa", t0)
+    # lời bình cuối tập (hai bước): chỉ khi chạy hết truyện hoặc hết một tập
+    comment = None
+    if two and (not partial or (getattr(ctx.st, "state", None) or {}).get("episode")):
+        from .commentary import make as make_comment
+        t0 = time.time()
+        comment = make_comment(ctx, loc, tr.get("sofar") or "", plain(lines))
+        _step(ctx, "lời bình cuối tập", t0)
     # 7: AD_BREAK + mở đầu + câu treo + Shorts
     t0 = time.time()
-    final, orep = finalize(ctx, loc, plain(lines), partial=partial)
+    final, orep = finalize(ctx, loc, plain(lines), partial=partial, comment=(comment or {}).get("lines"))
+    if comment:
+        orep["warnings"] += comment["warnings"]
     text = "\n".join(final) + "\n"
     write_text(ctx.st.p("script.txt"), text)
     _step(ctx, "7 mở đầu + câu treo + Shorts", t0)
@@ -328,6 +339,21 @@ def report(ctx: Ctx, v: dict, tr: dict, R: list, orep: dict) -> None:
         nm = sum(1 for f in r["issues"] if f["severity"] in ("S1", "S2", "S3"))
         L.append(f"| {p['id']} | {p['lines'][0]}–{p['lines'][1]} | {','.join(map(str, p['scenes']))} | {p['han']} | {s['syllables']} | "
                  f"{s['coverage']:.0%} | {nb0} → {nb1} | {nm} | {len(r['fix']['ids'])}{'' if r['fix']['applied'] or not r['fix']['reason'] else ' (hủy: ' + r['fix']['reason'][:60] + ')'} |")
+    if tr.get("faithful"):          # chuyển thể hai bước: bảng trên = lượt kiểm bước 2 (viết lại); bước 1 + kiểm riêng bước 2 ở đây
+        L += ["", "## Hai bước", "", "Bước 1 — dịch chuẩn (stories/<id>/script_faithful.txt, không đọc thành audio):", "",
+              "| lượt | câu nguồn | phủ | lỗi code trước → sau | lỗi model | sửa câu |", "|---|---|---|---|---|---|"]
+        for r in tr["faithful"]:
+            p, s = r["pass"], r["stats"]
+            L.append(f"| {p['id']} | {p['lines'][0]}–{p['lines'][1]} | {s['coverage']:.0%} | "
+                     f"{sum(1 for f in r['code_before'] if f['severity'] == 'chặn')} → {sum(1 for f in r['code'] if f['severity'] == 'chặn')} | "
+                     f"{sum(1 for f in r['issues'] if f['severity'] in ('S1', 'S2', 'S3'))} | {len(r['fix']['ids'])} |")
+        L += ["", "Bước 2 — viết lại theo cảnh, kiểm (a) đủ sự kiện (b) không quá giống bản dịch chuẩn:", ""]
+        L += [f"- kiểm {r['pass']['id']} (cảnh {', '.join(map(str, r['pass']['scenes']))}): sự kiện thiếu {r['stats'].get('events_missing', 0)}"
+              f"/{r['stats'].get('events', 0)} · câu gần như chép {r['stats'].get('copy_share', 0):.0%}" for r in tr["passes"]]
+        cm = ctx.read("commentary.json")
+        if cm:
+            L += ["", f"Lời bình cuối tập: {len(cm.get('lines') or [])} câu" + (f", bỏ {len(cm.get('dropped') or [])} câu" if cm.get("dropped") else "")
+                  + (f" — {'; '.join(cm['warnings'])}" if cm.get("warnings") else "") + " (adapt/commentary.json)"]
     L += ["", f"Đọc toàn truyện: {sum(1 for f in R if f['severity'] in ('S1', 'S2', 'S3'))} lỗi, đã sửa "
           f"{sum(1 for f in R if f.get('status') == 'đã_sửa')}", "", "## Lỗi còn lại theo mức", ""]
     by: dict[str, dict] = {}

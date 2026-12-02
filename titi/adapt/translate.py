@@ -145,7 +145,9 @@ def parse_marked(raw: str) -> dict:
 
 
 # ---------------- bảng Việt hóa rút gọn cho một lượt ----------------
-def loc_for_pass(loc: dict, sents: list[dict], p: dict) -> str:
+def loc_for_pass(loc: dict, sents: list[dict], p: dict, vi_only: bool = False) -> str:
+    """Bảng Việt hóa rút gọn cho một lượt. vi_only: bỏ mọi chữ Hán (tên gốc, tiền / thuật ngữ nguồn) — bước viết lại (hai bước)
+    không được thấy tiếng Trung."""
     a, b = p["lines"]
     seg = [s for s in sents if a <= s["n"] <= b]
     zh = "".join(s["zh"] for s in seg)
@@ -154,8 +156,8 @@ def loc_for_pass(loc: dict, sents: list[dict], p: dict) -> str:
     keys = {pe["key"] for pe in rel}
     L = ["NHÂN VẬT (key · họ tên · tên gọi · giới · tuổi · vai · tên gốc):"]
     for pe in rel:
-        L.append(f"- {pe['key']} · {pe['name']} · {pe['given']} · {pe['gender']} · {pe['age']} · {pe['role_vn']} ({pe['role_short']}) · "
-                 f"{'/'.join(pe['variants'][:4])}" + (" · NGƯỜI KỂ (tôi)" if pe["narrator"] else ""))
+        L.append(f"- {pe['key']} · {pe['name']} · {pe['given']} · {pe['gender']} · {pe['age']} · {pe['role_vn']} ({pe['role_short']})"
+                 + ("" if vi_only else f" · {'/'.join(pe['variants'][:4])}") + (" · NGƯỜI KỂ (tôi)" if pe["narrator"] else ""))
     L.append("XƯNG HÔ (X gọi Y / X xưng) — dùng đúng, một cặp một cách:")
     for r in loc["address"]:
         if r["a"] in keys and r["b"] in keys:
@@ -170,14 +172,17 @@ def loc_for_pass(loc: dict, sents: list[dict], p: dict) -> str:
     cs = [c for c in loc["companies"] if any(v in zh for v in c["variants"])]
     ps = [x for x in loc["places"] if any(v in zh for v in x["variants"])]
     if cs or ps:
-        L.append("CÔNG TY / ĐỊA DANH: " + "; ".join(f"{c['src']} → {c['vn']}" for c in cs + ps))
-    L.append("TIỀN (chỉ dùng các số này; nguồn → Việt): " + "; ".join(f"{'/'.join(m['zh'][:2])} → {m['words']}" for m in loc["money"]))
+        L.append("CÔNG TY / ĐỊA DANH: " + "; ".join(c["vn"] if vi_only else f"{c['src']} → {c['vn']}" for c in cs + ps))
+    if vi_only:
+        L.append("TIỀN (chỉ dùng các số này): " + "; ".join(m["words"] for m in loc["money"]))
+    else:
+        L.append("TIỀN (chỉ dùng các số này; nguồn → Việt): " + "; ".join(f"{'/'.join(m['zh'][:2])} → {m['words']}" for m in loc["money"]))
     for m in [m for m in loc["mechanisms"] if any(a <= int(n) <= b for n in m.get("lines") or [])]:
         L.append(f"CƠ CHẾ {m['key']}: {m.get('vn') or ''} — {m.get('rule') or m.get('new_mechanism') or ''} Truyện dùng: {m.get('how')} "
                  f"KHÔNG viết: {'; '.join(m.get('must_not') or [])}")
     ts = [t for t in loc["terms"] if t["src"] in zh]
     if ts:
-        L.append("THUẬT NGỮ: " + "; ".join(f"{t['src']} → {t['vn']}" for t in ts))
+        L.append("THUẬT NGỮ: " + "; ".join(t["vn"] if vi_only else f"{t['src']} → {t['vn']}" for t in ts))
     if loc.get("lexicon"):
         L.append("TỪ NGOẠI LAI được dùng: " + ", ".join(loc["lexicon"]))
     L.append("MÃ CẢNH: " + "; ".join(f"cảnh {sid}: {loc['scene_codes'].get(str(sid), 'office_open')}" for sid in p["scenes"]))
@@ -340,7 +345,7 @@ def model_check(ctx: Ctx, loc: dict, sents: list[dict], p: dict, lines: list[str
 
 # ---------------- 5: sửa theo câu, 1 vòng ----------------
 def fix_lines(ctx: Ctx, loc: dict, sents: list[dict], lines: list[str], findings: list[dict], keys: dict, step: str,
-              recheck=None) -> dict:
+              recheck=None, role: str = "write") -> dict:
     """Sửa đúng các câu có lỗi (id). recheck(lines) → danh sách lỗi code chặn (có "line"): câu nào sau khi sửa sinh lỗi chặn
     MỚI (loại lỗi chưa có ở câu đó trước khi sửa) thì trả riêng câu đó về bản cũ; tổng lỗi vẫn tăng thì hủy cả lần sửa.
     → {lines, applied: bool, ids: [...], reason, where}"""
@@ -373,7 +378,7 @@ def fix_lines(ctx: Ctx, loc: dict, sents: list[dict], lines: list[str], findings
     def val(d):
         assert isinstance(d.get("lines"), dict), "thiếu lines"
     d = ctx.llm(tpl("adapt_fixline", PEOPLE=loc_brief(loc), ITEMS="\n\n".join(items), EMOTIONS=", ".join(ctx.cfg.emotions)),
-                role="write", step=step, as_json=True, validate=val)
+                role=role, step=step, as_json=True, validate=val)
     fixes = {}
     for k, v in (d.get("lines") or {}).items():
         if str(k).strip().isdigit() and (str(v).strip() or int(str(k).strip()) in may_delete):
@@ -435,7 +440,8 @@ def write_pass(ctx: Ctx, loc: dict, sents: list[dict], p: dict, keys: dict, prev
 
 
 def check_and_fix(ctx: Ctx, loc: dict, bible: dict, sents: list[dict], p: dict, keys: dict, raw: str, prev_text: str,
-                  scenes: list[dict] | None = None) -> dict:
+                  scenes: list[dict] | None = None, tag: str = "", fix_role: str = "write") -> dict:
+    """tag: tiền tố tên bước (hai bước: "f" = bước 1 dịch chuẩn); fix_role: vai model của lượt sửa theo câu."""
     lines, merged = split_raw(raw)
     if scenes:
         lines = place_beats(lines, scenes, p["lines"][0], p["lines"][1])
@@ -446,14 +452,14 @@ def check_and_fix(ctx: Ctx, loc: dict, bible: dict, sents: list[dict], p: dict, 
     def nblock(ls):
         return [f for f in code(ls)[0] if f["severity"] == "chặn"]
     c0, _ = code(lines)
-    m0 = model_check(ctx, loc, sents, p, lines, keys, f"check p{p['id']}")
-    fx = fix_lines(ctx, loc, sents, lines, c0 + m0, keys, f"fix p{p['id']}", recheck=nblock)
+    m0 = model_check(ctx, loc, sents, p, lines, keys, f"{tag}check p{p['id']}")
+    fx = fix_lines(ctx, loc, sents, lines, c0 + m0, keys, f"{tag}fix p{p['id']}", recheck=nblock, role=fix_role)
     lines2 = place_beats(fx["lines"], scenes, p["lines"][0], p["lines"][1]) if scenes else fx["lines"]   # bản sửa không được đổi [BEAT]
     c1, stats = code(lines2)
     issues = resolve(m0, fx)
     parsed = parse_lines(lines2, merged)
     nb = sum(1 for f in c1 if f["severity"] == "chặn")
-    log(f"  lượt {p['id']} (câu {p['lines'][0]}–{p['lines'][1]}): code {sum(1 for f in c0 if f['severity'] == 'chặn')} → {nb} lỗi chặn; "
+    log(f"  {'dịch chuẩn ' if tag else ''}lượt {p['id']} (câu {p['lines'][0]}–{p['lines'][1]}): code {sum(1 for f in c0 if f['severity'] == 'chặn')} → {nb} lỗi chặn; "
         f"model {sum(1 for f in m0 if f['severity'] in ('S1', 'S2', 'S3'))} lỗi, sửa {len(fx['ids'])} câu"
         + ("" if fx["applied"] or not (c0 or m0) else f" (không sửa: {fx['reason']})"))
     return {"pass": p, "raw": raw, "lines": lines2, "merged": merged, "text": parsed["text"], "cover": parsed["cover"], "stats": stats,
