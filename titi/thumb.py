@@ -683,6 +683,10 @@ def make(cfg: Config, st: Story, *, use_llm: bool = True) -> list:
     up = st.p("upload")
     ab = up / "ab"
     ab.mkdir(parents=True, exist_ok=True)
+    keep = {f"goi_{int(pk['n'])}" for pk in packs}
+    for old in ab.glob("goi_*"):             # gói của tiêu đề cũ (lần trước nhiều gói hơn) — xóa để không đăng nhầm
+        if old.is_dir() and old.name not in keep:
+            shutil.rmtree(old)
     x_img = int(1280 * float(C.get("paper_frac", 0.6))) - int(C.get("tear_amp", 14)) - 30
     mdir = _wf(C.get("mascot_dir", "assets/brand/mascot"))
     S = T.get("spec") or {}

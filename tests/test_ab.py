@@ -139,6 +139,21 @@ class ThumbFit(unittest.TestCase):
         self.assertIn("gói 2", str(e.exception))
         self.assertTrue(self.st.p("upload", "thumbnails.json").exists())       # báo cáo vẫn ghi
 
+    def test_stale_packages_removed(self):
+        """p001 12/2026: chạy lại tiêu đề còn 1 gói, goi_2/goi_3 của tiêu đề cũ vẫn nằm trong upload/ab → dễ đăng nhầm."""
+        from titi import thumb
+        old = self.st.p("upload", "ab", "goi_3")
+        old.mkdir(parents=True)
+        (old / "title.txt").write_text("cũ", encoding="utf-8")
+
+        def card(cfg, st, hook, T, C, panel_fn, png, *a, **kw):
+            png.write_bytes(b"x")
+            return {"mascot": "nghi"}, {"size": 80, "lines": ["A"]}, {"pass": True, "errors": [], "warnings": [], "read": {}}, {"model": "m"}
+        with mock.patch("titi.seo.frozen", return_value={"ab": [{"n": 1, "hook": "CÂU", "title": "Câu | Ti Ti Audio Số 0"}]}),                 mock.patch.object(Story, "require"), mock.patch.object(thumb, "_card", card):
+            thumb.make(self.cfg, self.st, use_llm=False)
+        self.assertFalse(old.exists())
+        self.assertTrue(self.st.p("upload", "ab", "goi_1", "thumbnail.png").exists())
+
 
 if __name__ == "__main__":
     unittest.main()
