@@ -1,13 +1,14 @@
 """Mục 2 — LÀM SẠCH NGUỒN: source_clean.jsonl + aliases.json.
 
-Nguồn là bản gỡ băng (phụ đề AI Bilibili / Whisper): không dấu câu, không người nói, lẫn đồng âm. LLM rẻ dựng câu từng khúc
-~2.400 ký tự (song song, cache theo băm khúc); CODE kiểm: mọi dòng gốc được dùng đúng thứ tự, chữ dựng lại = chữ gốc trừ các
-chỗ sửa đã khai (`fixes`). Tên: gom biến thể thành thực thể TRƯỚC, trên toàn văn (một lượt model "entities"); code kiểm mỗi biến thể thuộc đúng một thực thể,
+Nguồn là bản gỡ băng (phụ đề AI Bilibili / Whisper): không dấu câu, không người nói, lẫn đồng âm.
+RÚT NGẮN (chủ kênh 02/12/2026): CODE lọc trước (`clean.prefilter`: mốc thời gian, lời rao, dòng trùng, câu râu ria ngoài truyện
+theo từ khóa); model rẻ KHÔNG chép lại chữ — từng khúc ~2.400 ký tự (song song, cache theo băm khúc) chỉ trả JSON số dòng: câu
+= dải dòng gốc (+ "at" khi một dòng chứa hai câu) + dẫn/thoại + người nói/nghe + chỗ sửa đã khai; dòng bỏ (ngoài truyện) + lý do;
+ranh giới cảnh. CODE ghép chữ câu từ dòng gốc, áp chỗ sửa, kiểm mọi dòng được dùng hoặc bỏ đúng một lần, đúng thứ tự. Tên: gom biến thể thành thực thể TRƯỚC, trên toàn văn (một lượt model "entities"); code kiểm mỗi biến thể thuộc đúng một thực thể,
 câu trích căn cứ có thật. Chỗ không chắc → cờ "cần xác nhận" (không đoán).
 """
 from __future__ import annotations
 
-import difflib
 import re
 import json
 
@@ -45,52 +46,110 @@ def _norm(s: str) -> str:
     return ZH_PUNCT.sub("", nfc(s))
 
 
-def _numbers(s: str) -> list[str]:
-    return re.findall(r"[0-9]+|[零一二两三四五六七八九十百千万亿]+", s)
+def prefilter(lines: list[str], C: dict | None = None) -> tuple[list[str], dict[int, str]]:
+    """CODE lọc trước khi gọi model. → (dòng đã gỡ mốc thời gian ở đầu dòng, {số dòng 1-based: lý do bỏ}).
+    Bỏ: dòng chỉ có mốc thời gian / số; lời rao (`prefilter.promo`, dòng ngắn ≤ promo_max_chars); câu râu ria ngoài truyện
+    (`prefilter.off_story`, có cụm đó là bỏ); dòng trùng nguyên văn dòng giữ ngay trước."""
+    P = (C or acfg()["clean"]).get("prefilter") or {}
+    ts = re.compile(r"^\s*(\[?\d{1,2}:\d{2}(?::\d{2})?(?:[.,]\d+)?\]?\s*(-->\s*\d{1,2}:\d{2}(?::\d{2})?(?:[.,]\d+)?)?\s*)+")
+    promo, off = [nfc(x) for x in P.get("promo") or []], [nfc(x) for x in P.get("off_story") or []]
+    pmax = int(P.get("promo_max_chars", 30))
+    out, drop, last = [], {}, None
+    for n, l in enumerate(lines, 1):
+        t = ts.sub("", l).strip()
+        out.append(t)
+        k = _norm(t)
+        if not HAN.search(k):
+            drop[n] = "mốc thời gian / không có chữ"
+        elif any(w in k for w in off):
+            drop[n] = "ngoài truyện (" + next(w for w in off if w in k) + ")"
+        elif len(k) <= pmax and any(w in k for w in promo):
+            drop[n] = "lời rao (" + next(w for w in promo if w in k) + ")"
+        elif last is not None and k == last and len(k) >= 4:
+            drop[n] = "dòng trùng dòng trước"
+        if n not in drop:
+            last = k
+    return out, drop
 
 
-def check_chunk(data: dict, lines: list[str], a: int, b: int) -> dict:
-    """Code quyết: phủ đủ dòng a..b theo thứ tự; chữ dựng lại khớp chữ gốc trừ chỗ sửa đã khai. → {ok, problems, undeclared}"""
-    sents = data.get("sentences")
-    assert isinstance(sents, list) and sents, "thiếu sentences"
-    probs, prev = [], a
-    covered = set()
-    for s in sents:
-        r = s.get("raw")
+def build_sentences(data: dict, lines: list[str], a: int, b: int, skip: set[int] | None = None) -> dict:
+    """Code ghép câu từ số dòng model trả + kiểm. → {ok, problems, sentences: [{raw, zh, kind, …}], drop: {n: why}}.
+    Kiểm: mọi dòng a..b không thuộc `skip` (code đã lọc) nằm trong đúng một câu hoặc trong "drop"; câu đúng thứ tự; "at" có thật
+    trong dòng. Chỗ sửa (`fixes`) không có nguyên văn trong câu → bỏ chỗ sửa đó + cờ (không đoán)."""
+    skip = skip or set()
+    items = data.get("sentences")
+    assert isinstance(items, list) and items, "thiếu sentences"
+    probs: list[str] = []
+    drop = {}
+    for d in data.get("drop") or []:
+        try:
+            n = int(d.get("line") if isinstance(d, dict) else d)
+        except (TypeError, ValueError):
+            continue
+        if a <= n <= b and n not in skip:
+            drop[n] = str((d.get("why") if isinstance(d, dict) else "") or "ngoài truyện")[:80]
+    spans, prev = [], (a - 1, 0, a - 1)
+    for it in items:
+        r = it.get("raw")
         assert isinstance(r, list) and len(r) == 2, f"raw phải [đầu, cuối]: {r}"
         x, y = int(r[0]), int(r[1])
-        if x < prev or y < x or x < a or y > b:
-            probs.append(f"raw {r} sai thứ tự/ngoài khúc {a}–{b}")
-        prev = x
-        covered.update(range(x, y + 1))
-        assert str(s.get("zh") or "").strip(), f"câu raw {r} rỗng"
-    miss = [i for i in range(a, b + 1) if i not in covered]
+        at = nfc(str(it.get("at") or "")).strip()
+        off = 0
+        if at:
+            off = lines[x - 1].find(at) if 1 <= x <= len(lines) else -1
+            if off < 0:
+                probs.append(f"\"at\" «{at}» không có trong dòng {x}")
+                off = 0
+        # câu sau bắt đầu SAU dòng cuối câu trước, hoặc giữa chính dòng đó (có "at", sau điểm bắt đầu câu trước)
+        ok_order = x > prev[2] or (x == prev[2] and off > 0 and (x, off) > prev[:2])
+        if x < a or y > b or y < x or not ok_order:
+            probs.append(f"raw {r} sai thứ tự / chồng câu trước / ngoài khúc {a}–{b}")
+        prev = (x, off, y)
+        spans.append((x, y, off, it))
+    covered: dict[int, int] = {}
+    for x, y, off, _ in spans:
+        for n in range(x, y + 1):
+            covered[n] = covered.get(n, 0) + 1
+    miss = [n for n in range(a, b + 1) if n not in skip and n not in drop and n not in covered]
     if miss:
-        probs.append(f"bỏ sót dòng gốc {miss[:10]}")
-    R = _norm("".join(lines[a - 1:b]))
-    for s in sents:
-        for f in s.get("fixes") or []:
-            fr, to = _norm(str(f.get("from") or "")), _norm(str(f.get("to") or ""))
-            if fr and fr in R:
-                R = R.replace(fr, to, 1)
-    Z = _norm("".join(str(s.get("zh") or "") for s in sents))
-    undeclared = []
-    if R != Z:
-        sm = difflib.SequenceMatcher(None, R, Z, autojunk=False)
-        bad = 0
-        for op, i1, i2, j1, j2 in sm.get_opcodes():
-            if op != "equal":
-                bad += max(i2 - i1, j2 - j1)
-                undeclared.append({"op": op, "raw": R[max(0, i1 - 4):i2 + 4], "zh": Z[max(0, j1 - 4):j2 + 4]})
-        if bad > max(3, 0.02 * len(R)):
-            probs.append(f"chữ dựng lại lệch chữ gốc {bad} ký tự (không khai trong fixes) — chỉ thêm dấu câu, sửa chữ phải khai")
-        num = re.compile(r"[0-9零一二两三四五六七八九十百千万亿]")
-        for u in undeclared:        # đổi con số (tiền, giờ, tuổi) mà không khai = lỗi, dù chỉ một chữ
-            if num.search(u["raw"][4:-4] if len(u["raw"]) > 8 else u["raw"]) or num.search(u["zh"][4:-4] if len(u["zh"]) > 8 else u["zh"]):
-                if u["op"] != "equal" and _numbers(u["raw"]) != _numbers(u["zh"]):
-                    probs.append(f"đổi con số không khai: '{u['raw']}' → '{u['zh']}'")
-                    break
-    return {"ok": not probs, "problems": probs, "undeclared": undeclared}
+        probs.append(f"bỏ sót dòng gốc {miss[:10]} (không thuộc câu nào, không nằm trong drop)")
+    both = [n for n in drop if n in covered]
+    if both:
+        probs.append(f"dòng {both[:10]} vừa trong câu vừa trong drop")
+    out = []
+    for k, (x, y, off, it) in enumerate(spans):
+        nxt = spans[k + 1] if k + 1 < len(spans) else None
+        parts = []
+        for n in range(x, y + 1):
+            if n in skip or n in drop or not 1 <= n <= len(lines):
+                continue
+            t = lines[n - 1]
+            lo = off if n == x else 0
+            hi = nxt[2] if nxt and nxt[0] == n == y and nxt[2] > lo else len(t)
+            parts.append(t[lo:hi].strip())
+        body = "，".join(re.sub(r"[，,。.！!？?…\s]+$", "", p_) for p_ in parts if p_)
+        end = str(it.get("end") or "。")
+        end = end if end in ("。", "？", "！", "…") else "。"
+        flags = [str(it["flag"])] if it.get("flag") else []
+        fixes = []
+        for f in it.get("fixes") or []:
+            fr, to = nfc(str(f.get("from") or "")), nfc(str(f.get("to") or ""))
+            if fr and fr in body:
+                body = body.replace(fr, to, 1)
+                fixes.append({"from": fr, "to": to, "why": str(f.get("why") or "")})
+            elif fr:
+                flags.append(f"chỗ sửa «{fr}→{to}» không có nguyên văn trong câu — bỏ, cần xác nhận")
+        if not body:
+            probs.append(f"câu raw {[x, y]} rỗng")
+            continue
+        out.append({**{k2: it.get(k2) for k2 in ("kind", "speaker", "listener", "conf")}, "raw": [x, y], "zh": body + end,
+                    "fixes": fixes, "flag": "; ".join(flags)})
+    return {"ok": not probs, "problems": probs, "sentences": out, "drop": drop}
+
+
+def check_chunk(data: dict, lines: list[str], a: int, b: int, skip: set[int] | None = None) -> dict:
+    """Tương thích tên cũ: kiểm + ghép (build_sentences)."""
+    return build_sentences(data, lines, a, b, skip)
 
 
 def _ent_rows(ents: list[dict]) -> str:
@@ -98,45 +157,67 @@ def _ent_rows(ents: list[dict]) -> str:
                      for e in ents if e["type"] != "không_phải_tên")
 
 
-def _do_chunk(ctx: Ctx, lines: list[str], ab: tuple[int, int], ents: list[dict], nid: str) -> dict:
+def _do_chunk(ctx: Ctx, lines: list[str], ab: tuple[int, int], ents: list[dict], nid: str, skip: set[int]) -> dict:
     a, b = ab
     C = acfg()["clean"]
-    before = "\n".join(lines[max(0, a - 1 - int(C.get("context_lines", 6))):a - 1])
-    body = "\n".join(f"{i}\t{lines[i - 1]}" for i in range(a, b + 1))
-    prompt = tpl("adapt_clean", BEFORE=before or "(đầu truyện)", LINES=body, FIRST=str(a), LAST=str(b), ENTITIES=_ent_rows(ents),
-                 NARRATOR=nid)
+    keep_before = [i for i in range(1, a) if i not in skip][-int(C.get("context_lines", 6)):]
+    before = "\n".join(lines[i - 1] for i in keep_before)
+    body = "\n".join(f"{i}\t{lines[i - 1]}" for i in range(a, b + 1) if i not in skip)
+    if not body:
+        return {"range": [a, b], "sentences": [], "drop": {}, "scene_starts": [], "names": []}
+    prompt = tpl("adapt_clean", BEFORE=before or "(đầu truyện)", LINES=body, FIRST=str(min(i for i in range(a, b + 1) if i not in skip)),
+                 LAST=str(b), ENTITIES=_ent_rows(ents), NARRATOR=nid)
     res = {}
 
     def val(d):
-        r = check_chunk(d, lines, a, b)
+        r = build_sentences(d, lines, a, b, skip)
         res["chk"] = r
         assert r["ok"], "; ".join(r["problems"])
 
     d = ctx.llm(prompt, role="clean", step="G0.clean", as_json=True, validate=val, tries=2)
     if "chk" not in res:
-        res["chk"] = check_chunk(d, lines, a, b)
-    return {"range": [a, b], "data": d, "undeclared": res["chk"].get("undeclared", [])}
+        res["chk"] = build_sentences(d, lines, a, b, skip)
+    ss = []
+    for x in d.get("scene_starts") or []:
+        try:
+            ss.append(int(x))
+        except (TypeError, ValueError):
+            pass
+    return {"range": [a, b], "sentences": res["chk"]["sentences"], "drop": res["chk"]["drop"], "problems": res["chk"]["problems"],
+            "scene_starts": ss, "names": d.get("names") or []}
 
 
 def run_clean(ctx: Ctx) -> dict:
     """→ adapt/source_clean.jsonl + adapt/aliases.json. Thực thể gom TRƯỚC trên toàn văn (một lượt), rồi làm sạch từng khúc
     với danh sách thực thể (người nói/nghe = id). Chạy lại: dùng cache LLM, không gọi lại khúc đã có."""
-    lines = raw_lines(ctx)
-    if not lines:
+    import time
+    lines0 = raw_lines(ctx)
+    if not lines0:
         raise TitiError("Nguồn rỗng")
     C = acfg()["clean"]
-    ents, narrator = entities_from_raw(ctx, lines)
+    t0 = time.time()
+    lines, pre = prefilter(lines0, C)
+    ctx.substep("1a lọc nguồn bằng code", t0, f"bỏ {len(pre)} dòng")
+    log(f"G0 · lọc code: bỏ {len(pre)}/{len(lines)} dòng (mốc thời gian, lời rao, trùng, ngoài truyện)")
+    t0 = time.time()
+    ents, narrator = entities_from_raw(ctx, [l for n, l in enumerate(lines, 1) if n not in pre])
+    ctx.substep("1b gom thực thể", t0)
     nid = narrator["entity"]
     parts = chunks(lines, int(C.get("chunk_chars", 1200)))
     log(f"G0 · làm sạch: {len(lines)} dòng gỡ băng, {len(parts)} khúc, {len(ents)} thực thể")
-    done = ctx.pmap(lambda ab: _do_chunk(ctx, lines, ab, ents, nid), parts)
+    t0 = time.time()
+    done = ctx.pmap(lambda ab: _do_chunk(ctx, lines, ab, ents, nid, set(pre)), parts)
+    ctx.substep("1c làm sạch (model trả số dòng)", t0, f"{len(parts)} khúc")
     by_surface = {v: e["id"] for e in ents for v in e["variants"]}
     ids = {e["id"] for e in ents}
-    sents, undeclared = [], []
+    sents, problems, starts = [], [], set()
+    dropped = [{"line": n, "text": lines0[n - 1], "why": w, "by": "code"} for n, w in sorted(pre.items())]
     for ch in done:
-        undeclared += [{**u, "range": ch["range"]} for u in ch["undeclared"]]
-        sents += ch["data"]["sentences"]
-        for nm in ch["data"].get("names") or []:      # kiểu viết lạ: gắn vào thực thể LLM chỉ ra, không thì thực thể mới + cờ
+        problems += [{"range": ch["range"], "msg": m} for m in ch.get("problems") or []]
+        sents += ch["sentences"]
+        starts |= set(ch.get("scene_starts") or [])
+        dropped += [{"line": n, "text": lines0[n - 1], "why": w, "by": "model"} for n, w in sorted(ch["drop"].items())]
+        for nm in ch.get("names") or []:      # kiểu viết lạ: gắn vào thực thể LLM chỉ ra, không thì thực thể mới + cờ
             sf = nfc(str(nm.get("surface") or "")).strip()
             if not sf or sf in by_surface:
                 continue
@@ -153,7 +234,7 @@ def run_clean(ctx: Ctx) -> dict:
                 ids.add(e["id"])
             by_surface[sf] = e["id"]
     min_conf = float(C.get("min_conf", 0.6))
-    raw_all = "".join(lines)
+    raw_all = "".join(lines0)
     for e in ents:
         e["count"] = sum(raw_all.count(v) for v in e["variants"])
 
@@ -176,14 +257,19 @@ def run_clean(ctx: Ctx) -> dict:
         sp, li = resolve(s.get("speaker")), resolve(s.get("listener"))
         if s.get("kind") == "thoại" and sp in ("", "?"):
             flags.append("thoại chưa rõ người nói")
-        out.append({"n": n, "raw": s["raw"], "zh": nfc(s["zh"]).strip(), "kind": s.get("kind") or "dẫn", "speaker": sp,
-                    "listener": li, "conf": conf, "fixes": s.get("fixes") or [], "flags": flags, "low": conf < min_conf})
+        row = {"n": n, "raw": s["raw"], "zh": nfc(s["zh"]).strip(), "kind": s.get("kind") or "dẫn", "speaker": sp,
+               "listener": li, "conf": conf, "fixes": s.get("fixes") or [], "flags": flags, "low": conf < min_conf}
+        if starts and (n == 1 or s["raw"][0] in starts and sents[n - 2]["raw"][0] != s["raw"][0]):
+            row["scene_start"] = True          # ranh giới cảnh model trả (code áp ở split_scenes)
+        out.append(row)
     ctx.p("source_clean.jsonl").write_text("\n".join(json.dumps(x, ensure_ascii=False) for x in out) + "\n", encoding="utf-8")
-    al = {"entities": ents, "narrator": narrator, "undeclared_edits": undeclared,
+    dropped.sort(key=lambda x: x["line"])
+    al = {"entities": ents, "narrator": narrator, "dropped": dropped, "clean_problems": problems,
           "fixes": [{"n": x["n"], **f} for x in out for f in x["fixes"]], "raw_lines": len(lines),
-          "source_sha": text_sha("\n".join(lines))}
+          "source_sha": text_sha("\n".join(lines0))}
     ctx.write("aliases.json", al)
-    log(f"  → {len(out)} câu, {len(ents)} thực thể, {sum(1 for x in out if x['low'])} câu độ tin cậy thấp")
+    log(f"  → {len(out)} câu, {len(ents)} thực thể, {sum(1 for x in out if x['low'])} câu độ tin cậy thấp, bỏ {len(dropped)} dòng "
+        f"({sum(1 for x in dropped if x['by'] == 'model')} do model: ngoài truyện)")
     return al
 
 
@@ -248,18 +334,21 @@ def load_clean(ctx: Ctx) -> list[dict]:
 
 # ---------------- chia cảnh (lấy từ bước làm sạch, không gọi model) ----------------
 def split_scenes(sents: list[dict], S: dict | None = None) -> list[dict]:
-    """Cảnh = đoạn câu đã làm sạch liền nhau. Cắt trước câu DẪN mở bằng mốc thời gian / nơi chốn (config/adapt.yaml → scenes.markers)
-    khi cảnh hiện tại đã đủ `min_han` ký tự Hán; cảnh vượt `max_han` thì cắt ở câu dẫn kế tiếp. → [{id, from, to, han}]"""
+    """Cảnh = đoạn câu đã làm sạch liền nhau. Cắt trước câu mà bước làm sạch đánh dấu `scene_start` (ranh giới model trả) — không có
+    thì câu DẪN mở bằng mốc thời gian / nơi chốn (config/adapt.yaml → scenes.markers) — khi cảnh hiện tại đã đủ `min_han` ký tự Hán;
+    cảnh vượt `max_han` thì cắt ở câu dẫn kế tiếp. → [{id, from, to, han}]"""
     S = S or acfg().get("scenes") or {}
     marks = [nfc(m) for m in S.get("markers") or []]
     head = int(S.get("marker_head", 12))
     lo, hi = int(S.get("min_han", 500)), int(S.get("max_han", 2500))
     out: list[dict] = []
     cur_from, n = None, 0
+    use_model = any(s.get("scene_start") for s in sents[1:])
     for s in sents:
         h = len(HAN.findall(s["zh"]))
         narr = s.get("kind") != "thoại"
-        if cur_from is not None and narr and ((n >= lo and any(m in s["zh"][:head] for m in marks)) or n >= hi):
+        mark = s.get("scene_start") if use_model else (narr and any(m in s["zh"][:head] for m in marks))
+        if cur_from is not None and ((n >= lo and mark) or (narr and n >= hi)):
             out.append({"id": len(out) + 1, "from": cur_from, "to": s["n"] - 1, "han": n})
             cur_from, n = None, 0
         if cur_from is None:
@@ -276,7 +365,8 @@ def split_scenes(sents: list[dict], S: dict | None = None) -> list[dict]:
 def load_scenes(ctx: Ctx) -> list[dict]:
     """adapt/scenes.json (dựng lại khi source_clean.jsonl đổi)."""
     sents = load_clean(ctx)
-    sha = text_sha(json.dumps([[s["n"], s["zh"], s.get("kind")] for s in sents], ensure_ascii=False) + json.dumps(acfg().get("scenes") or {}))
+    sha = text_sha(json.dumps([[s["n"], s["zh"], s.get("kind"), bool(s.get("scene_start"))] for s in sents], ensure_ascii=False)
+                   + json.dumps(acfg().get("scenes") or {}))
     d = ctx.read("scenes.json")
     if d.get("sha") != sha:
         d = {"sha": sha, "scenes": split_scenes(sents)}

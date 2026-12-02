@@ -37,7 +37,42 @@ def _counts(ctx: Ctx, extra: dict | None = None) -> dict:
 def _step(ctx: Ctx, name: str, t0: float) -> None:
     """Ghi thời gian thật (đồng hồ) của từng bước vào adapt/steps.jsonl (báo cáo)."""
     with open(ctx.p("steps.jsonl"), "a", encoding="utf-8") as fh:
-        fh.write(json.dumps({"step": name, "s": round(time.time() - t0, 1), "at": time.strftime("%H:%M:%S")}, ensure_ascii=False) + "\n")
+        fh.write(json.dumps({"step": name, "s": round(time.time() - t0, 1), "at": time.strftime("%H:%M:%S"), "t": round(time.time(), 1)},
+                            ensure_ascii=False) + "\n")
+
+
+def _steps(path) -> list[dict]:
+    return [json.loads(x) for x in read_text(path).splitlines() if x.strip()] if path.exists() else []
+
+
+def step_key(name: str) -> str:
+    """Khóa so bước giữa hai truyện: phần số đầu ("1", "1a", "3–5", "3c"…) hoặc tên ("seo_draft", "cổng…")."""
+    m = re.match(r"^(\d+(?:–\d+)?[a-z]?)\s", name)
+    return m[1] if m else name.split(" (")[0].split(" ·")[0]
+
+
+def timing_table(steps: list[dict], base: list[dict], base_id: str) -> list[str]:
+    """Bảng thời gian đồng hồ từng bước (bước con gộp theo khóa: tổng giây, số lần) so với truyện mốc (lần chạy có số giây > 1 gần
+    nhất của mỗi khóa)."""
+    def agg(rows):
+        out: dict[str, list] = {}
+        for r in rows:
+            k = step_key(r["step"])
+            if r.get("sub") and k in out and out[k][2]:
+                out[k][0] += float(r["s"])
+                out[k][1] += 1
+            else:
+                out[k] = [float(r["s"]), 1, bool(r.get("sub")), r["step"]]
+        return out
+    cur = agg(steps)
+    old = agg([r for r in base if float(r.get("s") or 0) > 1])
+    L = [f"| bước | lần này | {base_id or 'mốc'} |", "|---|---|---|"]
+    for k, (sec, n, sub, name) in cur.items():
+        b = old.get(k)
+        L.append(f"| {name if n == 1 else k + ' (' + str(n) + ' việc, cộng dồn)'} | {sec:.0f} s | {f'{b[0]:.0f} s' if b else '—'} |")
+    top = lambda d: sum(v[0] for v in d.values() if not v[2])
+    L.append(f"| **tổng bước chính** | **{top(cur):.0f} s** | **{top(old):.0f} s** |")
+    return L
 
 
 def run(cfg, st, *, upto: str = "G2", practice: bool | None = None, scope=None, force_stage: str | None = None) -> dict:
@@ -391,9 +426,10 @@ def report(ctx: Ctx, v: dict, tr: dict, R: list, orep: dict) -> None:
     syl = sum(syllables(speech_text(l)) for l in text.splitlines() if l.startswith(("[DẪN]", "[NAM", "[NỮ")))
     spm = float(ctx.cfg.pipeline["tts"].get("syllables_per_minute", 230))
     han = sum(r["pass"]["han"] for r in tr["passes"])
-    steps = []
-    if ctx.p("steps.jsonl").exists():
-        steps = [json.loads(x) for x in read_text(ctx.p("steps.jsonl")).splitlines() if x.strip()]
+    allst = _steps(ctx.p("steps.jsonl"))
+    steps = [s for s in allst if float(s.get("t") or 0) >= ctx.t0 - 1] or allst[-8:]          # lần chạy này
+    base_id = str((acfg().get("report") or {}).get("baseline") or "")
+    base = _steps(ctx.cfg.stories / base_id / "adapt" / "steps.jsonl") if base_id and base_id != ctx.st.id else []
     F = v["failures"]
     L = [f"# Báo cáo chuyển thể — {ctx.st.id}{' (BÀI TẬP)' if ctx.practice else ''}", "",
          f"- Cổng: **{v['stage']} · {'ĐẠT' if v['pass'] else 'CHƯA ĐẠT (bản nháp)'}** · mã băm script {v['script_sha'][:12]}",
@@ -404,7 +440,8 @@ def report(ctx: Ctx, v: dict, tr: dict, R: list, orep: dict) -> None:
          f"- Gói thể loại: {(loc.get('genre') or {}).get('name') or '(không)'}", "",
          "## Lượt gọi model và thời gian", "", f"- Tổng: **{calls['llm_calls']} lượt**, {calls['llm_seconds']:.0f} giây gọi model", ""]
     L += [f"- {k}: {r['calls']} lượt, {r['seconds']:.0f} s" for k, r in sorted(calls["by_step"].items())]
-    L += ["", "Thời gian đồng hồ từng bước (lần chạy gần nhất):", ""] + [f"- {s['step']}: {s['s']:.0f} s" for s in steps[-8:]]
+    L += ["", "Thời gian đồng hồ từng bước + bước con (lần chạy này; bước con chạy song song nên cộng dồn có thể lớn hơn bước cha):", ""]
+    L += timing_table(steps, base, base_id)
     L += ["", "## Lượt dịch", "", "| lượt | câu nguồn | cảnh | Hán | âm tiết | phủ | lỗi code trước → sau | lỗi model | sửa câu |",
           "|---|---|---|---|---|---|---|---|---|"]
     for r in tr["passes"]:
@@ -424,7 +461,13 @@ def report(ctx: Ctx, v: dict, tr: dict, R: list, orep: dict) -> None:
                      f"{sum(1 for f in r['issues'] if f['severity'] in ('S1', 'S2', 'S3'))} | {len(r['fix']['ids'])} |")
         L += ["", "Bước 2 — viết lại theo cảnh, kiểm (a) đủ sự kiện (b) không quá giống bản dịch chuẩn:", ""]
         L += [f"- kiểm {r['pass']['id']} (cảnh {', '.join(map(str, r['pass']['scenes']))}): sự kiện thiếu {r['stats'].get('events_missing', 0)}"
-              f"/{r['stats'].get('events', 0)} · câu gần như chép {r['stats'].get('copy_share', 0):.0%}" for r in tr["passes"]]
+              f"/{r['stats'].get('events', 0)} · câu gần như chép {r['stats'].get('copy_share', 0):.0%} · thoại nguồn → bản viết: "
+              + ", ".join(f"cảnh {d['scene']} {d['src']:.0%}→{d['rew']:.0%}" for d in r["stats"].get("dialogue") or [])
+              + f" · thoại thành kể còn {r['stats'].get('dialogue_lost', 0)}" for r in tr["passes"]]
+        al = ctx.read("aliases.json")
+        if al.get("dropped"):
+            L += ["", f"Làm sạch: bỏ {len(al['dropped'])} dòng nguồn ({sum(1 for x in al['dropped'] if x['by'] == 'model')} ngoài truyện do model): "
+                  + "; ".join(f"{x['line']} «{x['text'][:24]}» {x['why']}" for x in al["dropped"][:12])]
         cm = ctx.read("commentary.json")
         if cm:
             L += ["", f"Lời bình cuối tập: {len(cm.get('lines') or [])} câu" + (f", bỏ {len(cm.get('dropped') or [])} câu" if cm.get("dropped") else "")

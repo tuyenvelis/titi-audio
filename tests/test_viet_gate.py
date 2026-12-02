@@ -121,11 +121,8 @@ class Rolling(unittest.TestCase):
     def test_fix_in_scene_before_next(self):
         bad = "[SCENE:office_open]\n[DẪN] Tôi bước vào nhà họ Ngụy lúc chín giờ. ⟦1⟧\n[DẪN] Ông Chính ngẩng lên. ⟦2⟧\n"
         good2 = "[DẪN] Anh Nam đứng chờ ở cửa. ⟦3⟧\n"
-        rew = {"n": 0}
-
-        def rewrite(p):
-            rew["n"] += 1
-            return bad if rew["n"] == 1 else good2
+        def rewrite(p):                       # cảnh chạy song song: trả theo số cảnh trong prompt, không theo thứ tự gọi
+            return bad if "CẢNH 1 " in p else good2
         c = _Ctx({"rewrite": rewrite, "scenefix": {"lines": {"2": "[DẪN] Tôi bước vào nhà họ Lê lúc chín giờ. ⟦1⟧"}},
                   "sofar": lambda p: "Thảo đến nhà họ Lê." if "Ngụy" not in p else "Thảo đến nhà họ Ngụy."}, self.tmp)
         scs = [{"id": 1, "from": 1, "to": 2}, {"id": 2, "from": 3, "to": 3}]
@@ -138,6 +135,45 @@ class Rolling(unittest.TestCase):
         rec = json.loads(c.p("scene_checks.json").read_text(encoding="utf-8"))
         self.assertEqual(rec[0]["scene"], 1)
         self.assertGreater(rec[0]["before"], rec[0]["after"])
+
+
+class ParallelAndDialogue(unittest.TestCase):
+    """Rút ngắn chuyển thể (chủ kênh 02/12/2026): "truyện đến đây" + đoạn nối từ BẢN DỊCH CHUẨN; giữ thoại đo bằng code."""
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def test_sofar_and_tail_from_faithful(self):
+        f1 = ["[DẪN] Thảo về nhà họ Lê. ⟦1⟧", "[NỮ:Thảo|bình_thường] Con về rồi. ⟦2⟧"]
+        c = _Ctx({"rewrite": lambda p: "[DẪN] x ⟦3⟧\n", "scenefix": {"lines": {}},
+                  "sofar": lambda p: "TÓM:" + ("Con về rồi" in p and "có" or "không")}, self.tmp)
+        scs = [{"id": 1, "from": 1, "to": 2}, {"id": 2, "from": 3, "to": 3}]
+        TS.step2(c, FAM, SENTS, scs, {1: f1, 2: ["[DẪN] Anh Nam chờ. ⟦3⟧"]}, bible(), {})
+        rw2 = [p for st, _, p in c.prompts if st == "rewrite s2"][0]
+        self.assertIn("TÓM:có", rw2)                       # truyện đến đây dựng từ bản dịch chuẩn cảnh 1
+        self.assertIn("Con về rồi.", rw2)                  # đoạn nối = câu cuối bản dịch chuẩn cảnh 1
+
+    def test_dialogue_turned_narration_is_s2(self):
+        sents = [{"n": 1, "kind": "dẫn"}, {"n": 2, "kind": "thoại"}, {"n": 3, "kind": "thoại"}, {"n": 4, "kind": "thoại"}]
+        G = [{"id": 1, "from": 1, "to": 4}]
+        keep = ["[DẪN] a ⟦1⟧", "[NỮ:Thảo|giận] b ⟦2⟧", "[NAM:Nam|giận] c ⟦3⟧", "[NỮ:Thảo|giận] d ⟦4⟧"]
+        self.assertEqual(TS.dialogue_findings(sents, G, keep)[0], [])
+        lost = ["[DẪN] a ⟦1⟧", "[DẪN] Thảo mắng anh, anh cãi lại, cô lại mắng. ⟦2-4⟧"]
+        F, st = TS.dialogue_findings(sents, G, lost)
+        self.assertEqual([f["src_lines"] for f in F], [[2], [3], [4]])
+        self.assertTrue(all(f["severity"] == "S2" and f["line"] == 2 for f in F))
+        self.assertEqual(st, [{"scene": 1, "src": 0.75, "rew": 0.0}])
+
+    def test_timing_table_vs_baseline(self):
+        from titi.adapt import timing_table
+        cur = [{"step": "1a lọc nguồn bằng code", "s": 0.1, "sub": True}, {"step": "3c viết lại + kiểm + sửa cảnh 1", "s": 100, "sub": True},
+               {"step": "3c viết lại + kiểm + sửa cảnh 2", "s": 120, "sub": True}, {"step": "3–5 dịch chuẩn + viết lại", "s": 400}]
+        base = [{"step": "3–5 dịch chuẩn + viết lại theo cảnh + kiểm + sửa", "s": 1025.6}]
+        L = "\n".join(timing_table(cur, base, "p002"))
+        self.assertIn("3c (2 việc, cộng dồn) | 220 s", L)
+        self.assertIn("| 400 s | 1026 s |", L)
 
 
 class Events(unittest.TestCase):

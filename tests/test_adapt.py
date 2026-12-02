@@ -10,7 +10,7 @@ from unittest import mock
 from pathlib import Path
 
 from titi.adapt import gates
-from titi.adapt.clean import check_chunk
+from titi.adapt.clean import build_sentences, prefilter, split_scenes
 from titi.adapt.common import nice_round, quote_in
 from titi.adapt.hard import foreign_words, is_vn_syllable
 from titi.adapt.localize import banned_names, episodes, money_map, pick_name
@@ -171,15 +171,35 @@ class Episodes(unittest.TestCase):
 
 
 class Clean(unittest.TestCase):
-    LINES = ["我叫王芳", "今天发工资八千块", "我很开心"]
+    """Làm sạch rút ngắn: code lọc trước; model chỉ trả số dòng, code ghép chữ (chủ kênh 02/12/2026)."""
+    LINES = ["我叫王芳", "今天发工资八千块", "我很开心妈说你别乱花"]
 
-    def test_declared_fix_ok_undeclared_number_change_blocked(self):
-        ok = {"sentences": [{"raw": [1, 1], "zh": "我叫王芳。"}, {"raw": [2, 3], "zh": "今天发工资八千块，我很开心。"}]}
-        self.assertTrue(check_chunk(ok, self.LINES, 1, 3)["ok"])
-        bad = {"sentences": [{"raw": [1, 1], "zh": "我叫王芳。"}, {"raw": [2, 3], "zh": "今天发工资八万块，我很开心。"}]}
-        self.assertFalse(check_chunk(bad, self.LINES, 1, 3)["ok"])
-        miss = {"sentences": [{"raw": [1, 2], "zh": "我叫王芳，今天发工资八千块。"}]}
-        self.assertFalse(check_chunk(miss, self.LINES, 1, 3)["ok"])
+    def test_model_returns_line_numbers_code_builds_text(self):
+        d = {"sentences": [{"raw": [1, 1], "end": "。", "kind": "dẫn"},
+                           {"raw": [2, 3], "end": "。", "kind": "dẫn", "fixes": [{"from": "八千", "to": "八千", "why": ""}]},
+                           {"raw": [3, 3], "at": "妈说", "end": "！", "kind": "thoại", "speaker": "E2"}]}
+        r = build_sentences(d, self.LINES, 1, 3)
+        self.assertTrue(r["ok"], r["problems"])
+        self.assertEqual([x["zh"] for x in r["sentences"]], ["我叫王芳。", "今天发工资八千块，我很开心。", "妈说你别乱花！"])
+        miss = {"sentences": [{"raw": [1, 2], "end": "。"}]}
+        self.assertFalse(build_sentences(miss, self.LINES, 1, 3)["ok"])               # dòng 3 không thuộc câu nào
+        dropped = {"sentences": [{"raw": [1, 2], "end": "。"}], "drop": [{"line": 3, "why": "ngoài truyện"}]}
+        r = build_sentences(dropped, self.LINES, 1, 3)
+        self.assertTrue(r["ok"])
+        self.assertEqual(r["drop"], {3: "ngoài truyện"})
+        bad_at = {"sentences": [{"raw": [1, 3], "end": "。"}, {"raw": [3, 3], "at": "không có", "end": "。"}]}
+        self.assertFalse(build_sentences(bad_at, self.LINES, 1, 3)["ok"])
+
+    def test_prefilter(self):
+        lines, drop = prefilter(["00:01:02 我叫王芳", "00:03", "我叫王芳", "喜欢的话记得点赞关注", "本故事纯属虚构，我们开始", "今天发工资"])
+        self.assertEqual(lines[0], "我叫王芳")
+        self.assertEqual(set(drop), {2, 3, 4, 5})
+        self.assertNotIn(6, drop)
+
+    def test_scene_cut_from_model_marks(self):
+        S = {"min_han": 4, "max_han": 1000, "markers": [], "marker_head": 4}
+        sents = [{"n": i, "zh": "我叫王芳今天", "kind": "dẫn", **({"scene_start": True} if i in (1, 3) else {})} for i in range(1, 5)]
+        self.assertEqual([(x["from"], x["to"]) for x in split_scenes(sents, S)], [(1, 2), (3, 4)])
 
 
 class Quote(unittest.TestCase):

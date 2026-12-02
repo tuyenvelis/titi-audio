@@ -90,6 +90,12 @@ class Ctx:
     def write(self, name: str, data) -> None:
         write_json(self.p(name), data)
 
+    def substep(self, name: str, t0: float, note: str = "") -> None:
+        """Thời gian đồng hồ của một bước con → adapt/steps.jsonl (report.md in bảng, so với truyện mốc)."""
+        with self._lock, open(self.p("steps.jsonl"), "a", encoding="utf-8") as fh:
+            fh.write(json.dumps({"step": name, "s": round(time.time() - t0, 1), "at": time.strftime("%H:%M:%S"), "t": round(time.time(), 1), "sub": True,
+                                 **({"note": note} if note else {})}, ensure_ascii=False) + "\n")
+
     def model(self, role: str) -> str:
         m = (acfg().get("models") or {}).get(role) or ""
         if not m and role == "check":

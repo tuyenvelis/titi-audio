@@ -3,12 +3,17 @@
 BƯỚC 1 — DỊCH CHUẨN (`script_faithful.txt`, model `faithful` rẻ hơn model viết): theo lượt 1–3 cảnh, dịch đủ từng câu nguồn, đúng
   nghĩa, đúng người nói, áp bảng Việt hóa, giữ ⟦n⟧. Kiểm như cũ (`translate.check_and_fix`): code (phủ 100% câu nguồn, chữ Hán, tên,
   tiền đúng bảng…) + MỘT lượt model (sai nghĩa / sai người nói…) → sửa theo câu, một vòng. Bản này KHÔNG đọc thành audio.
-BƯỚC 2 — VIẾT LẠI THEO CẢNH (`script.txt`, model `rewrite` = opus), tuần tự từng cảnh: đầu vào là bản dịch chuẩn của cảnh (không
-  tiếng Trung), bảng Việt hóa (bỏ chữ Hán), bản "truyện đến đây", ~400 chữ cuối cảnh trước. Sau mỗi cảnh một lượt model rẻ cập nhật
-  "truyện đến đây" (`adapt/sofar.json`).
+BƯỚC 2 — VIẾT LẠI THEO CẢNH, SONG SONG (`script.txt`, model `rewrite` = opus; chủ kênh 02/12/2026 "rút ngắn chuyển thể"): đầu vào
+  là bản dịch chuẩn của cảnh (không tiếng Trung), bảng Việt hóa (bỏ chữ Hán), "truyện đến đây" và đoạn nối. "Truyện đến đây" của
+  cảnh k dựng từ BẢN DỊCH CHUẨN các cảnh 1..k-1 (có ngay sau bước 1; một lượt model rẻ / cảnh, `adapt/sofar.json`), đoạn nối = vài
+  câu cuối bản dịch chuẩn cảnh trước (`two_step.tail_lines`) — nên không cảnh nào phải chờ cảnh trước viết xong. Viết lại + kiểm +
+  sửa theo câu từng cảnh chạy song song (tối đa `two_step.parallel_scenes`, giới hạn gói); trích sự kiện (model rẻ) chạy cùng lúc
+  trên bản dịch chuẩn. Chỗ nối giữa cảnh: lượt đọc toàn truyện (mục 6) xử lý như cũ.
 KIỂM BƯỚC 2 (gom 1–3 cảnh / lượt kiểm, chạy song song): (a) đủ sự kiện — model rẻ trích danh sách sự kiện (từ khóa cứng + số câu
   nguồn) từ bản dịch chuẩn, CODE so với bản viết lại; thiếu = lỗi chặn; (b) không quá giống bản dịch chuẩn — tỉ lệ câu gần như chép
-  vượt `two_step.copy_max_share` → lỗi các câu chép; (c) các kiểm cũ (code + một lượt model so với nguồn). Sửa theo câu, một vòng.
+  vượt `two_step.copy_max_share` → lỗi các câu chép; (c) GIỮ THOẠI — tỉ lệ câu nguồn được kể bằng lời thoại từng cảnh thấp hơn tỉ lệ
+  thoại của nguồn quá `two_step.dialogue_drop_max` → S2, mỗi câu thoại nguồn bị chuyển thành lời kể là một lỗi; (d) các kiểm cũ
+  (code + một lượt model so với nguồn). Tất cả sửa theo câu trong CÙNG một vòng sửa.
 Kết quả trả về cùng dạng `translate.run_translate` → mục 6–7 + cổng G2 chạy như cũ.
 """
 from __future__ import annotations
@@ -16,6 +21,8 @@ from __future__ import annotations
 import difflib
 import json
 import re
+import time
+from concurrent.futures import ThreadPoolExecutor
 
 from ..textnorm import syllables
 from ..util import TitiError, log, nfc, write_text
@@ -110,25 +117,46 @@ def update_sofar(ctx: Ctx, sofar: str, sid: int, lines: list[str]) -> str:
                    role="sofar", step=f"sofar s{sid}").strip()
 
 
+def tail_of(lines: list[str], n: int) -> str:
+    """Đoạn nối = `n` câu lời cuối của bản dịch chuẩn cảnh trước."""
+    return "\n".join(speech_text(l) for l in [l for l in lines if l.startswith(SPEECH)][-n:])
+
+
 def step2(ctx: Ctx, loc: dict, sents: list[dict], scs: list[dict], faithful: dict[int, list[str]], bible: dict | None = None,
-          keys: dict | None = None) -> tuple[dict[int, list[str]], str]:
-    """Viết lại TUẦN TỰ từng cảnh (cần "truyện đến đây" + đuôi cảnh trước). Viết xong một cảnh → kiểm code cuốn chiếu + sửa theo
-    câu (local.check_fix) RỒI mới cập nhật "truyện đến đây" và viết cảnh sau. → ({cảnh: dòng}, "truyện đến đây" cuối)."""
+          keys: dict | None = None, pool: ThreadPoolExecutor | None = None) -> tuple[dict[int, list[str]], str]:
+    """Viết lại SONG SONG theo cảnh. Luồng chính dựng "truyện đến đây" từ bản dịch chuẩn (cảnh 1..k-1, nối tiếp, model rẻ) và gửi
+    cảnh k vào bể ngay khi có; mỗi việc trong bể = viết lại + kiểm code cuốn chiếu + sửa theo câu (local.check_fix).
+    → ({cảnh: dòng}, "truyện đến đây" sau cảnh cuối)."""
     from .local import check_fix
-    tail_n = int(acfg()["translate"].get("tail_chars", 400))
-    log(f"Bước 2 — viết lại theo cảnh: {len(scs)} cảnh")
+    nt = int(_T().get("tail_lines", 4))
+    own = pool is None
+    pool = pool or ThreadPoolExecutor(max_workers=int(_T().get("parallel_scenes", 3)))
+    log(f"Bước 2 — viết lại theo cảnh: {len(scs)} cảnh, song song tối đa {int(_T().get('parallel_scenes', 3))}")
     sofar = sofar_before(ctx, scs[0]["id"]) if scs else ""
-    out, tail, saved = {}, "", {int(x["scene"]): x for x in ctx.read("sofar.json", default=[]) or []}
-    recs = []
+    saved = {int(x["scene"]): x for x in ctx.read("sofar.json", default=[]) or []}
+
+    def job(sc, sf, tail):
+        t0 = time.time()
+        raw = rewrite_scene(ctx, loc, sents, sc, faithful.get(sc["id"], []), sf, tail)
+        lines, rec = check_fix(ctx, loc, bible or {}, sents, raw, keys or {}, f"scenefix s{sc['id']}")
+        ctx.substep(f"3c viết lại + kiểm + sửa cảnh {sc['id']}", t0)
+        return lines, rec
+    futs, prev = {}, None
+    t0 = time.time()
     for sc in scs:
-        raw = rewrite_scene(ctx, loc, sents, sc, faithful.get(sc["id"], []), sofar, tail)
-        out[sc["id"]], rec = check_fix(ctx, loc, bible or {}, sents, raw, keys or {}, f"scenefix s{sc['id']}")
-        recs.append({**rec, "scene": sc["id"]})
-        ctx.write("scene_checks.json", recs)
-        tail = (tail + "\n" + _plain(out[sc["id"]]))[-tail_n:]
-        sofar = update_sofar(ctx, sofar, sc["id"], out[sc["id"]])
+        futs[sc["id"]] = pool.submit(job, sc, sofar, tail_of(faithful.get(prev, []), nt) if prev is not None else "")
+        sofar = update_sofar(ctx, sofar, sc["id"], faithful.get(sc["id"], []))
         saved[sc["id"]] = {"scene": sc["id"], "text": sofar}
-        ctx.write("sofar.json", [saved[k] for k in sorted(saved)])
+        prev = sc["id"]
+    ctx.write("sofar.json", [saved[k] for k in sorted(saved)])
+    ctx.substep("3b truyện đến đây (từ bản dịch chuẩn)", t0, f"{len(scs)} cảnh")
+    out, recs = {}, []
+    for sc in scs:
+        out[sc["id"]], rec = futs[sc["id"]].result()
+        recs.append({**rec, "scene": sc["id"]})
+    ctx.write("scene_checks.json", recs)
+    if own:
+        pool.shutdown()
     return out, sofar
 
 
@@ -225,6 +253,40 @@ def copy_findings(lines: list[str], faithful: list[str]) -> tuple[list[dict], fl
              "fix": "kể lại bằng lời của kênh cho tai nghe, giữ đủ ý và ⟦n⟧"} for i, r, ns in hits], share
 
 
+def dialogue_findings(sents: list[dict], G: list[dict], lines: list[str]) -> tuple[list[dict], list[dict]]:
+    """(c) GIỮ THOẠI — từng cảnh: tỉ lệ thoại nguồn = câu nguồn kind "thoại" / mọi câu nguồn của cảnh; tỉ lệ thoại bản viết = câu
+    nguồn có ⟦n⟧ nằm trên một dòng THOẠI ([NAM…]/[NỮ…]) / mọi câu nguồn của cảnh. Bản viết thấp hơn nguồn quá
+    `two_step.dialogue_drop_max` (điểm %) → S2, mỗi câu thoại nguồn chỉ còn trong lời dẫn là một lỗi (gắn dòng đầu mang ⟦n⟧ đó).
+    → (lỗi, [{scene, src, rew}])."""
+    mx = float(_T().get("dialogue_drop_max", 0.10))
+    dlg: dict[int, bool] = {}
+    first: dict[int, int] = {}
+    for i, l in enumerate(lines, 1):
+        if not l.startswith(SPEECH):
+            continue
+        for n in marks_of(l):
+            dlg[n] = dlg.get(n, False) or not l.startswith("[DẪN]")
+            first.setdefault(n, i)
+    by = {s["n"]: s for s in sents}
+    F, stats = [], []
+    for sc in G:
+        src = [by[n] for n in range(sc["from"], sc["to"] + 1) if n in by]
+        if not src:
+            continue
+        r_src = sum(1 for x in src if x.get("kind") == "thoại") / len(src)
+        r_rew = sum(1 for x in src if dlg.get(x["n"])) / len(src)
+        stats.append({"scene": sc["id"], "src": round(r_src, 3), "rew": round(r_rew, 3)})
+        if r_src - r_rew <= mx:
+            continue
+        for x in src:
+            if x.get("kind") == "thoại" and not dlg.get(x["n"]) and x["n"] in first:
+                F.append({"check": "thoại_thành_kể", "severity": "S2", "line": first[x["n"]], "src_lines": [x["n"]],
+                          "msg": f"câu thoại nguồn ⟦{x['n']}⟧ bị chuyển thành lời kể (cảnh {sc['id']}: thoại nguồn {r_src:.0%}, "
+                                 f"bản viết {r_rew:.0%})",
+                          "fix": "giữ là lời thoại có người nói (tag [NAM:…]/[NỮ:…]), không gộp vào câu dẫn; giữ ⟦n⟧"})
+    return F, stats
+
+
 def group_scenes(scs: list[dict], han: dict[int, int]) -> list[list[dict]]:
     """Gom 1–3 cảnh liền nhau ~two_step.check_group_chars ký tự Hán / lượt kiểm (không cắt cảnh)."""
     lo, hi = _T().get("check_group_chars", [1600, 2200])
@@ -247,7 +309,7 @@ def group_scenes(scs: list[dict], han: dict[int, int]) -> list[list[dict]]:
 
 def check_group(ctx: Ctx, loc: dict, bible: dict, sents: list[dict], keys: dict, k: int, G: list[dict], scenes: list[dict],
                 rewritten: dict[int, list[str]], faithful: dict[int, list[str]], merged: dict, prev_text: str,
-                start: int, end: int) -> dict:
+                start: int, end: int, events: list[dict] | None = None) -> dict:
     a, b = max(G[0]["from"], start), min(G[-1]["to"], end)
     han = sum(han_count(s["zh"]) for s in sents if a <= s["n"] <= b)
     gp = {"id": k, "scenes": [sc["id"] for sc in G], "starts": [sc["id"] for sc in G if start <= sc["from"] <= end], "lines": [a, b],
@@ -266,26 +328,31 @@ def check_group(ctx: Ctx, loc: dict, bible: dict, sents: list[dict], keys: dict,
     old = ctx.read(f"checks/group_{k:02d}.json")
     if old.get("key") == ckey:          # cùng văn bản vào → dùng lại kết quả (đổi code kiểm không sinh lại văn bản; G2 kiểm lại)
         return old
+    t0 = time.time()
     c0, _ = code(lines)
     m0 = model_check(ctx, loc, sents, gp, lines, keys, f"check g{k}")
-    ev = extract_events(ctx, fl, f"events g{k}")
+    ev = events if events is not None else extract_events(ctx, fl, f"events g{k}")
     e0 = confirm_events(event_findings(ev, lines), m0)
     cp0, share0 = copy_findings(lines, fl)
-    fx = fix_lines(ctx, loc, sents, lines, c0 + m0 + e0 + cp0, keys, f"fix g{k}", recheck=nblock)
+    d0, dst0 = dialogue_findings(sents, G, lines)
+    fx = fix_lines(ctx, loc, sents, lines, c0 + m0 + e0 + cp0 + d0, keys, f"fix g{k}", recheck=nblock)
     lines2 = place_beats(fx["lines"], scenes, a, b)
     c1, stats = code(lines2)
     e1 = confirm_events(event_findings(ev, lines2), m0)
     cp1, share1 = copy_findings(lines2, fl)
+    d1, dst1 = dialogue_findings(sents, G, lines2)
     parsed = parse_lines(lines2, mg)
-    stats.update({"events": len(ev), "events_missing": len(e1), "copy_share": round(share1, 3)})
+    stats.update({"events": len(ev), "events_missing": len(e1), "copy_share": round(share1, 3), "dialogue": dst1,
+                  "dialogue_before": dst0, "dialogue_lost": len(d1)})
     log(f"  viết lại · kiểm {k} (cảnh {gp['scenes'][0]}–{gp['scenes'][-1]}): code {sum(1 for f in c0 if f['severity'] == 'chặn')} → "
         f"{sum(1 for f in c1 if f['severity'] == 'chặn')} lỗi chặn; sự kiện thiếu {len(e0)} → {len(e1)}/{len(ev)}; "
-        f"câu chép {share0:.0%} → {share1:.0%}; model {sum(1 for f in m0 if f['severity'] in ('S1', 'S2', 'S3'))} lỗi; sửa {len(fx['ids'])} câu")
+        f"câu chép {share0:.0%} → {share1:.0%}; thoại thành kể {len(d0)} → {len(d1)}; model {sum(1 for f in m0 if f['severity'] in ('S1', 'S2', 'S3'))} lỗi; sửa {len(fx['ids'])} câu")
     res = {"pass": gp, "raw": "", "lines": lines2, "merged": mg, "text": parsed["text"], "cover": parsed["cover"], "stats": stats,
-           "code_before": c0 + e0 + cp0, "code": c1, "issues": resolve(m0, fx) + e1 + cp1,
+           "code_before": c0 + e0 + cp0 + d0, "code": c1, "issues": resolve(m0, fx) + e1 + cp1 + d1,
            "fix": {k2: fx[k2] for k2 in ("applied", "ids", "reason")}, "events": ev, "key": ckey}
     ctx.p("checks").mkdir(exist_ok=True)
     ctx.write(f"checks/group_{k:02d}.json", res)
+    ctx.substep(f"3e kiểm bước 2 · nhóm {k}", t0)
     return res
 
 
@@ -301,14 +368,25 @@ def run(ctx: Ctx, end_line: int | None = None, start_line: int = 1) -> dict:
     passes = plan_passes({"scenes": scenes}, sents, end, start_line)
     scs = [sc for sc in scenes if sc["to"] >= start_line and sc["from"] <= end]
     ctx.set_passes(len(passes), scenes=len(scs))
+    t0 = time.time()
     f_res = step1(ctx, loc, bible, sents, passes, keys, scenes)
+    ctx.substep("3a bước 1 dịch chuẩn + kiểm + sửa", t0, f"{len(passes)} lượt")
     flines = [l for r in f_res for l in r["lines"]]
     merged = {int(n): v for r in f_res for n, v in (r.get("merged") or {}).items()}
     write_text(ctx.st.p("script_faithful.txt"), "\n".join(flines) + "\n")
     faithful = by_scene(flines, scs[0]["id"] if scs else 1)
-    rewritten, sofar = step2(ctx, loc, sents, scs, faithful, bible, keys)
     han = {s["n"]: han_count(s["zh"]) for s in sents}
     groups = group_scenes(scs, han)
+    with ThreadPoolExecutor(max_workers=int(_T().get("parallel_scenes", 3))) as pool:
+        t_ev = time.time()
+
+        def ev_job(k):           # trích sự kiện trên BẢN DỊCH CHUẨN, chạy cùng bể với viết lại
+            r = extract_events(ctx, [l for sc in groups[k] for l in faithful.get(sc["id"], [])], f"events g{k + 1}")
+            ctx.substep(f"3d trích sự kiện · nhóm {k + 1}", t_ev)
+            return r
+        ev_futs = [pool.submit(ev_job, k) for k in range(len(groups))]
+        rewritten, sofar = step2(ctx, loc, sents, scs, faithful, bible, keys, pool=pool)
+        events = [f.result() for f in ev_futs]
     prevs, acc = [], ""
     for G in groups:              # đuôi trước mỗi lượt kiểm (lint nối mạch: [SCENE] trước câu nói đầu…)
         prevs.append(acc)
@@ -316,5 +394,5 @@ def run(ctx: Ctx, end_line: int | None = None, start_line: int = 1) -> dict:
         acc += parse_lines(place_beats([l for sc in G for l in rewritten.get(sc["id"], [])], scenes, a, b))["text"]
     log(f"Kiểm bước 2: {len(groups)} lượt kiểm (song song)")
     res = ctx.pmap(lambda k: check_group(ctx, loc, bible, sents, keys, k + 1, groups[k], scenes, rewritten, faithful, merged,
-                                         prevs[k], start_line, end), list(range(len(groups))))
+                                         prevs[k], start_line, end, events=events[k]), list(range(len(groups))))
     return {"passes": res, "sents": sents, "loc": loc, "bible": bible, "keys": keys, "faithful": f_res, "sofar": sofar}

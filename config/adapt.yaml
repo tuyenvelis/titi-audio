@@ -36,6 +36,12 @@ clean:
   chunk_chars: 2400      # khúc nguồn gỡ băng ~2.400 ký tự / lượt (đo 02/12/2026: 8 lượt thay 17, 450 s thay ~566 s, câu tin cậy thấp 69 thay 97; lỗi dịch không tăng)
   context_lines: 6       # số câu đã dựng của khúc trước đưa kèm để nối mạch
   min_conf: 0.6          # độ tin cậy dưới mức này → cờ "cần xác nhận"
+  prefilter:              # CODE lọc trước khi gọi model (chủ kênh 02/12/2026): mốc thời gian, dòng không chữ Hán, dòng trùng dòng trước,
+                         # lời rao (dòng ngắn có cụm dưới), câu râu ria ngoài truyện (có cụm dưới là bỏ). Model chỉ bỏ thêm dòng ngoài truyện.
+    promo_max_chars: 30
+    promo: ["点赞", "关注", "投币", "收藏", "三连", "订阅", "转发", "评论区", "弹幕", "主页", "合集", "UP主", "up主", "下期", "本期"]
+    off_story: ["纯属虚构", "欢迎收听", "感谢收听", "感谢大家的收听", "我们下期再见", "下期再见", "喜欢的话记得", "记得点赞", "一键三连",
+                "家人们", "宝子们", "小伙伴们"]
 
 scenes:                  # chia cảnh bằng CODE trên câu đã làm sạch (không gọi model)
   min_han: 600           # cảnh ngắn hơn chừng này ký tự Hán thì chưa cắt ở mốc
@@ -70,6 +76,9 @@ two_step:                  # CHUYỂN THỂ HAI BƯỚC (chủ kênh 02/12/2026;
   copy_line_ratio: 0.9     # câu viết lại giống câu dịch chuẩn cùng ⟦n⟧ ≥ mức này = "gần như chép"
   copy_max_share: 0.35     # tỉ lệ câu gần như chép trong một lượt kiểm vượt mức này → lỗi (sửa theo câu các câu chép)
   copy_min_syl: 6          # câu ngắn hơn chừng này âm tiết không tính chép
+  parallel_scenes: 3       # bước 2 viết lại + kiểm + sửa theo cảnh chạy song song tối đa chừng này (giới hạn gói; trích sự kiện chung bể)
+  tail_lines: 4            # đoạn nối = chừng này câu cuối BẢN DỊCH CHUẨN cảnh trước (không chờ bản viết lại)
+  dialogue_drop_max: 0.10  # GIỮ THOẠI: tỉ lệ thoại bản viết thấp hơn nguồn quá 10 điểm % → S2, liệt kê câu thoại bị chuyển thành lời kể
   event_key_max_syl: 4     # từ khóa cứng của sự kiện: chỉ tên / số / đồ vật, tối đa chừng này âm tiết (hành động, lời thoại → kiểm model)
 
 comment:                   # LỜI BÌNH cuối mỗi tập (~1–2 phút, trước câu nhãn + câu kết cố định) — chỉ khi chạy hết truyện / hết một tập
@@ -99,4 +108,5 @@ ending:                        # cấm kết bằng khẩu hiệu (kiểm cứng
 
 report:                        # báo cáo lần duyệt 1: "cần duyệt" chỉ ghi QUYẾT ĐỊNH; chi tiết kỹ thuật → adapt/review_tech.md
   decision_kinds: [tách_tập, đổi_giới, đổi_vai, đổi_cơ_chế]
+  baseline: p002-bilibili-bv1xh15z7e56   # report.md in bảng thời gian từng bước so với truyện mốc này (đo "rút ngắn chuyển thể")
   main_chars: 3                # + tên / giới tính chưa chắc của người kể và chừng này nhân vật đầu bảng Việt hóa

@@ -113,7 +113,10 @@ class Flow(unittest.TestCase):
         self.assertEqual(r["sofar"], "Vy đến muộn, Quân nhắc.")
         self.assertEqual(json.loads(c.p("sofar.json").read_text(encoding="utf-8")), [{"scene": 1, "text": "Vy đến muộn, Quân nhắc."}])
         steps = [s.split(" ")[0] for s, _, _ in c.prompts]
-        self.assertEqual(steps, ["faithful", "fcheck", "rewrite", "sofar", "check", "events"])
+        # bước 1 trước; viết lại / truyện đến đây / trích sự kiện chạy song song (thứ tự tùy luồng); kiểm bước 2 sau cùng
+        self.assertEqual(steps[:2], ["faithful", "fcheck"])
+        self.assertEqual(sorted(steps[2:5]), ["events", "rewrite", "sofar"])
+        self.assertEqual(steps[5:], ["check"])
         rw = next(p for s, _, p in c.prompts if s.startswith("rewrite"))
         self.assertFalse(HAN.search(rw), "bước viết lại không được thấy tiếng Trung")
         self.assertIn("Tôi bước vào văn phòng lúc chín giờ sáng. ⟦1⟧", rw)
