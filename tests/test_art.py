@@ -144,13 +144,23 @@ class TestLedger(unittest.TestCase):
 
 
 class TestPlan(unittest.TestCase):
-    def test_pages_for_duration(self):
-        """Độ dài giọng quyết định SỐ TRANG ở tốc độ tự nhiên (không kéo giãn tốc độ); chỉ trần trên."""
-        ps = PL.page_seconds(A)
-        self.assertEqual(PL.pages_for_duration(ps * 0.4, A), 1)
-        self.assertEqual(PL.pages_for_duration(ps * 2, A), 2)
-        self.assertEqual(PL.pages_for_duration(ps * 5, A), 5)                     # không còn giới hạn cứng 3 trang
-        self.assertEqual(PL.pages_for_duration(ps * 100, A), int(A["pages"]["max_pages"]))
+    def test_pages_by_real_page_length(self):
+        """Số trang theo độ dài nét THẬT của từng trang đã chọn (không có trang điển hình cố định); tổng gần giọng nhất; chỉ trần."""
+        def count(duration, page_secs, cap=8):
+            secs = []
+            while PL.add_page(duration, secs, cap):
+                secs.append(page_secs[len(secs) % len(page_secs)])
+            return len(secs)
+        self.assertEqual(count(300, [600]), 1)                                     # luôn có ít nhất 1 trang
+        self.assertEqual(count(2400, [800, 800, 800, 800]), 3)
+        self.assertEqual(count(2400, [500, 700, 600, 600]), 4)                     # trang ngắn → nhiều trang hơn
+        self.assertEqual(count(1000, [600]), 2)                                     # 1000/1200 gần hơn 1000/600
+        self.assertEqual(count(10 ** 6, [600], cap=8), 8)
+        pl = PL.build_plan(page("mandala", 1), A)
+        lo, hi = A["color"]["speed_units_s"]
+        self.assertAlmostEqual(PL.plan_seconds(pl, A) / pl["total_len"],
+                               (1 + A["color"]["switch_budget"] + A["color"]["move_budget"] + A["color"]["pause_share"]
+                                + A["color"]["finish_share"]) / ((lo + hi) / 2))
 
     def test_split_windows(self):
         w = PL.split_windows(1800, 2, ad_breaks=[400, 940], scene_bounds=[880, 905])
@@ -183,7 +193,7 @@ class TestPlan(unittest.TestCase):
         ngắn khác độ dài, không chu kỳ lặp đều; seed khác → nhịp khác."""
         pg = page("mandala", 1)
         pl = PL.build_plan(pg, A)
-        T = PL.page_seconds(A) * pl["total_len"] / float(A["pages"]["typical_len_units"])   # khung vừa trang này ở tốc độ giữa
+        T = PL.plan_seconds(pl, A)                                               # khung vừa trang này ở tốc độ giữa
         ev = PL.schedule(pl, T, A, seed=7)
         v = np.array([e["v"] for e in ev if e["k"] == "draw"])
         lo, hi = A["color"]["speed_units_s"]

@@ -2,10 +2,9 @@
 # Không GPU, không ảnh AI, không vẽ tay/người. Mọi số ở đây — code đọc, không hard-code.
 
 pages:
-  # số trang = độ dài giọng ÷ thời gian tô một trang ở tốc độ tự nhiên (titi/art/plan.py: pages_for_duration); chỉ trần trên
+  # số trang: chọn trang lần lượt, cộng thời gian tô tự nhiên theo độ dài nét THẬT của từng trang tới khi gần độ dài giọng nhất
+  # (titi/art/story.py prepare, plan.plan_seconds / add_page); chỉ trần trên
   max_pages: 8
-  typical_len_units: 61000    # độ dài nét tô điển hình một trang — đo lại 02/12/2026 sau khi tô theo mảng liền (nét không còn
-                              # quét ra ngoài vùng): 9 trang 59.2k–65.8k, trung vị 61.2k (bút cũ ~87k) → giữ nguyên tốc độ bút tự nhiên
   families: all               # "all" = mọi bố cục trong registry (titi/art/registry.py), hoặc danh sách tên
   disabled: []                # tắt bớt bố cục theo tên
   weights: {}                 # nhân trọng số khi chọn, vd {mandala: 0.5}

@@ -19,16 +19,21 @@ from .ledger import Ledger, choose
 
 def prepare(story_id: str, duration: float, *, ad_breaks=(), scene_bounds=(), out_dir: Path, ledger: Ledger | None = None,
             A: dict | None = None) -> list[dict]:
-    """Số trang theo thời lượng → chia khung (ưu tiên AD_BREAK, rồi ranh giới SCENE) → chọn trang (sổ chống trùng, ghi ngay)
-    → plan.json cache ở out_dir/<k>/plan.json."""
+    """Chọn trang LẦN LƯỢT (sổ chống trùng, ghi ngay; plan.json cache ở out_dir/<k>/plan.json): mỗi trang tính thời gian tô
+    tự nhiên theo độ dài nét THẬT của nó (PL.plan_seconds), cộng dồn tới khi gần độ dài giọng nhất (PL.add_page; trần
+    pages.max_pages) → chia khung theo độ dài nét (mọi trang tô cùng tốc độ, phần lệch chia đều), ranh giới ưu tiên AD_BREAK,
+    rồi SCENE. Không dùng độ dài trang điển hình cố định (chủ kênh 02/12/2026)."""
     A = A or settings()
     ledger = ledger or Ledger(A=A)
-    n = PL.pages_for_duration(duration, A)
-    chosen = []
-    for k in range(n):                     # chọn trang trước → chia khung theo độ dài nét (mọi trang tô cùng tốc độ tự nhiên)
+    chosen, secs = [], []
+    while PL.add_page(duration, secs, int(A["pages"]["max_pages"])):
+        k = len(chosen)
         pg, e = choose(story_id, k, ledger)
         pp = Path(out_dir) / str(k) / "plan.json"
-        chosen.append((e, pp, PL.load_or_build(pg, A, pp)))
+        pl = PL.load_or_build(pg, A, pp)
+        chosen.append((e, pp, pl))
+        secs.append(PL.plan_seconds(pl, A))
+    n = len(chosen)
     wins = PL.split_windows(duration, n, ad_breaks, scene_bounds, weights=[p["total_len"] for _, _, p in chosen])
     out = []
     for k, ((a, b), (e, pp, _)) in enumerate(zip(wins, chosen)):

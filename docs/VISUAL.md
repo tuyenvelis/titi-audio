@@ -36,8 +36,7 @@ vẽ tay/người**. Video < 20 phút: 1 trang; 20–45: 2; > 45: 3 (`art.yaml �
   chia ô theo lưới khớp hướng nét (`color.cell_marker`), tô hết ô này sang ô kế; mảng hẹp / nhỏ (`narrow_marker`, `small_marker`) tô
   vài nét ngắn. Thứ tự: theo màu bút (màu diện tích lớn trước, như cũ); trong một màu đi mảng gần bút nhất. Bút ~14 px ở 1080p,
   mực cắt theo bản đồ mảng nên không lem; chỗ chồng nét đậm hơn; nét luôn nằm trên (nhân). Cuối mỗi khung trang bút nằm yên ở chỗ
-  nghỉ (≤ 0,5 s) để lật trang nối liền. Độ dài nét một trang ngắn hơn bút cũ (không quét ra ngoài vùng) → `pages.typical_len_units`
-  đo lại 61k để giữ nguyên tốc độ bút tự nhiên. Kiểm: `tests/test_art_strokes.py` (mọi đoạn trong mảng; mỗi khung chỉ thêm mực
+  nghỉ (≤ 0,5 s) để lật trang nối liền. Số trang tính theo độ dài nét thật của từng trang (mục Nhịp tô) nên đổi cách tô không phải đo lại gì. Kiểm: `tests/test_art_strokes.py` (mọi đoạn trong mảng; mỗi khung chỉ thêm mực
   trong mảng đang tô; hai vùng cùng màu ở xa → không pixel nào ở khoảng giữa; seed cố định ra y hệt). Tô xong ở ~90% khung, 10% cuối chấm sáng + đồ lại nét rồi cất bút. Đổi bút: dừng 0,5–1 s, nhấc bút, đổi
   màu thân bút. Luôn có chuyển động.
 - **Dựng** (`render.py`): numpy + OpenCV + Pillow vẽ từng khung, đẩy khung YUV 4:2:0 vào ffmpeg (libx264 veryfast, `-tune animation`,
@@ -75,6 +74,6 @@ thumbnail mẫu B (gói A/B số 2, Z-Image). Workflow API-format dùng chỗ th
 
 
 ## Nhịp tô (chủ kênh 02/12/2026)
-- Tốc độ bút nằm trong khoảng tự nhiên `art.yaml → color.speed_units_s`. Độ dài giọng quyết định **số trang**: `pages_for_duration` = thời lượng ÷ thời gian tô một trang ở tốc độ giữa khoảng, chỉ có trần `pages.max_pages`. Không kéo giãn tốc độ.
+- Tốc độ bút nằm trong khoảng tự nhiên `art.yaml → color.speed_units_s`. Độ dài giọng quyết định **số trang**, tính bằng TRANG THẬT (chủ kênh 02/12/2026 — bỏ độ dài trang "điển hình" cố định): chọn trang lần lượt, mỗi trang dựng kế hoạch tô rồi tính thời gian tô ở tốc độ giữa khoảng theo độ dài nét thật của nó (`plan.plan_seconds`, cộng đổi bút / nhấc bút / nghỉ / hoàn thiện); thêm trang khi tổng sau khi thêm gần độ dài giọng hơn (`plan.add_page`, so theo tỉ lệ), chỉ có trần `pages.max_pages`. Phần lệch còn lại chia đều cho các trang (khung tỉ lệ độ dài nét) nên tốc độ mọi trang như nhau và gần giữa khoảng tự nhiên. Không kéo giãn tốc độ.
 - Biến thiên theo seed (`plan.rhythm`): vùng to tô nhanh, chi tiết chậm; các đoạn dồn nhanh hoặc chậm với độ dài ngẫu nhiên; nghỉ ngắn có độ dài khác nhau. Không lặp theo chu kỳ đều.
 - Không đồ lại viền ở cuối tranh; chỉ còn vài chấm sáng rồi cất bút. QA vẫn chạy freezedetect.

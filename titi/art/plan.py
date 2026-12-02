@@ -7,7 +7,7 @@
   mảng, không thì nhấc bút). Hướng nét = trục dài của mảng (PCA) ± lệch nhỏ theo seed; nét chạy zigzag qua lại. Mảng lớn chia ô
   theo lưới khớp hướng nét, tô hết ô này sang ô kế; mảng nhỏ / hẹp tô 1–2 nét. Khoảng cách hàng < bề ngang nét → chồng đậm hơn.
 - Lịch (schedule) — NHỊP NHƯ NGƯỜI (chủ kênh 02/12/2026): tốc độ bút trong khoảng tự nhiên (art.yaml → color.speed_units_s);
-  độ dài giọng quyết định SỐ TRANG (pages_for_duration), không kéo giãn tốc độ. Biến thiên theo seed: vùng to nhanh, chi tiết
+  độ dài giọng quyết định SỐ TRANG (theo độ dài nét thật từng trang: plan_seconds, add_page), không kéo giãn tốc độ. Biến thiên theo seed: vùng to nhanh, chi tiết
   chậm, đoạn dồn nhanh / đoạn chậm (độ dài đoạn ngẫu nhiên), nghỉ ngắn ngẫu nhiên khác độ dài — không chu kỳ lặp đều. Không
   đồ lại viền ở cuối; còn vài chấm sáng rồi cất bút. Luôn có chuyển động (qa freezedetect).
 """
@@ -37,17 +37,25 @@ def marker_units(H: int, A: dict, W: int = 1000) -> float:
 
 
 # ---------------------------------------------------------------- số trang, chia khung
-def page_seconds(A: dict) -> float:
-    """Thời gian tô một trang ở tốc độ tự nhiên (giữa khoảng color.speed_units_s), cộng đổi bút / nhấc bút / nghỉ ngắn."""
+def plan_seconds(plan: dict, A: dict) -> float:
+    """Thời gian tô TRANG NÀY ở tốc độ tự nhiên (giữa khoảng color.speed_units_s) theo độ dài nét THẬT của nó, cộng đổi bút /
+    nhấc bút / nghỉ ngắn / phần hoàn thiện cuối trang. Không dùng độ dài trang "điển hình" cố định (chủ kênh 02/12/2026)."""
     C = A["color"]
     lo, hi = C["speed_units_s"]
-    over = 1 + float(C["switch_budget"]) + float(C["move_budget"]) + float(C.get("pause_share", 0.08))
-    return float(A["pages"]["typical_len_units"]) / ((float(lo) + float(hi)) / 2) * over
+    over = 1 + float(C["switch_budget"]) + float(C["move_budget"]) + float(C.get("pause_share", 0.08)) \
+        + float(C.get("finish_share", 0.03))
+    return float(plan["total_len"]) / ((float(lo) + float(hi)) / 2) * over
 
 
-def pages_for_duration(seconds: float, A: dict) -> int:
-    """Số trang = độ dài giọng ÷ thời gian tô một trang ở tốc độ tự nhiên (không giới hạn dưới cứng; chỉ trần pages.max_pages)."""
-    return max(1, min(int(A["pages"]["max_pages"]), int(round(float(seconds) / page_seconds(A)))))
+def add_page(duration: float, secs: list[float], max_pages: int) -> bool:
+    """Chọn trang lần lượt: đã có các trang `secs` (giây tô tự nhiên của từng trang) — thêm một trang nữa không? Thêm khi tổng
+    sau khi thêm (ước bằng trung bình các trang đã chọn) gần thời lượng giọng hơn (so theo tỉ lệ) và chưa chạm trần."""
+    if not secs:
+        return True
+    if len(secs) >= max_pages:
+        return False
+    acc, m = sum(secs), sum(secs) / len(secs)
+    return abs(math.log(duration / (acc + m))) < abs(math.log(duration / acc))
 
 
 def split_windows(duration: float, n: int, ad_breaks=(), scene_bounds=(), tol: float = 0.2, min_len: float = 30.0,
@@ -347,7 +355,7 @@ def rhythm(order: list[dict], C: dict, rng: random.Random) -> tuple[list[float],
 def schedule(plan: dict, T: float, A: dict, *, intro: float = 0.0, rest=(1250.0, 700.0), seed: int = 0) -> list[dict]:
     """Sự kiện theo thời gian (giây tương đối trong khung, đơn vị trang). Loại: idle | switch | move | draw | dot.
     Bút bắt đầu và kết thúc ở chỗ nghỉ `rest`, nhấc, màu bút kẻ (c = -1) — nên hai khung nối nhau liền mạch.
-    Tốc độ nền = vừa khung; số trang đã chọn theo tốc độ tự nhiên (pages_for_duration) nên tốc độ nằm trong color.speed_units_s
+    Tốc độ nền = vừa khung; số trang đã chọn theo tốc độ tự nhiên (plan_seconds, add_page) nên tốc độ nằm trong color.speed_units_s
     (lệch ngoài khoảng chỉ khi trang dài/ngắn bất thường)."""
     C = A["color"]
     rng = random.Random(seed)
