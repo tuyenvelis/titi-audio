@@ -121,6 +121,19 @@ class Ideas(unittest.TestCase):
         self.assertEqual(hooks.cold_hits(weak, self.IDEAS, self.OPP), {"ai": False, "chuyen_gi": False, "cu_lat": False})
         self.assertEqual(hooks.answer_key(self.IDEAS, self.OPP, True)["ai"], "tôi và người mình thầm thương")
 
+    def test_cold_whole_answer_and_opposite_once(self):
+        """Lần 5: người đọc kể ý cú lật ở ô "chuyện gì" và gọi "cô ấy" (vai đối diện đã nêu ở ý "ai") — vẫn phải đạt."""
+        opp = {"text": "người mình thầm thương", "cues": ["người mình thầm thương", "người thương", "người tôi thương"]}
+        ideas = [{"text": "ngồi tù thay người mình thầm thương", "rank": "lõi", "slot": "chuyen_gi",
+                  "cues": [["ngồi tù thay", "đi tù thay", "gánh tội thay"], ["người mình thầm thương", "người thương", "người tôi thương"]]},
+                 {"text": "cô ấy cưới cậu ấm hào môn", "rank": "lõi", "slot": "cu_lat", "cues": [["cưới cậu ấm", "lấy cậu ấm"]]},
+                 {"text": "kiếp này chỉ sống cho mình", "rank": "phụ", "slot": "khac", "cues": [["sống cho mình"]]}]
+        ans = {"ai": "tôi và người tôi thương", "chuyen_gi": "tôi đi tù thay cô ấy; cô ấy cưới cậu ấm",
+               "cu_lat": "trọng sinh, sống lại; không rõ cụ thể"}
+        self.assertEqual(hooks.cold_hits(ans, ideas, opp), {"ai": True, "chuyen_gi": True, "cu_lat": True})
+        miss = {"ai": "tôi và người tôi thương", "chuyen_gi": "tôi bị oan", "cu_lat": "cô ấy cưới cậu ấm"}   # vẫn bắt đủ cụm nhận diện
+        self.assertEqual(hooks.cold_hits(miss, ideas, opp), {"ai": True, "chuyen_gi": False, "cu_lat": True})
+
     def test_address_and_keyword_position(self):
         self.assertTrue(hooks.address_problems("Đi Tù Thay Người Thương, Nàng Lấy Cậu Ấm", ["nàng", "chàng"], "Việt Nam hiện đại"))
         self.assertEqual(hooks.address_problems("Đi Tù Thay Người Thương, Nàng Lấy Cậu Ấm", ["nàng"], "cổ trang"), [])

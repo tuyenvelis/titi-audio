@@ -125,13 +125,17 @@ def keep_problems(text: str, ideas: list[dict]) -> list[str]:
 
 
 def cold_hits(answer: dict, ideas: list[dict], opposite: dict) -> dict:
-    """Đọc lạnh do CODE chấm: ý "ai" đạt khi câu trả lời nêu đúng vai đối diện (cụm nhận diện); "chuyện gì" / "cú lật" đạt khi
-    câu trả lời chứa đủ cụm nhận diện của MỌI ý lõi thuộc ô đó. Ô không có ý lõi thì không chấm."""
+    """Đọc lạnh do CODE chấm: ý "ai" đạt khi câu trả lời nêu đúng vai đối diện (cụm nhận diện). Mỗi ý LÕI chấm trên TOÀN BỘ câu
+    trả lời "chuyện gì" + "cú lật" (người đọc chia ô thế nào cũng được), vẫn phải chứa đủ cụm nhận diện; nhóm cụm của vai đối diện
+    đã chấm ở ý "ai" thì không bắt lặp lại. Ô "chuyện gì" / "cú lật" đạt khi mọi ý lõi thuộc ô đó có; ô không có ý lõi thì không chấm."""
     out = {"ai": cue_hit(str(answer.get("ai") or ""), opposite.get("cues") or [])}
+    whole = f"{answer.get('chuyen_gi') or ''} · {answer.get('cu_lat') or ''}"
+    opp = {nfc(c).lower() for c in opposite.get("cues") or []}
     for slot in ("chuyen_gi", "cu_lat"):
         its = [i for i in ideas if i.get("rank") == "lõi" and i.get("slot") == slot]
         if its:
-            out[slot] = all(idea_in(str(answer.get(slot) or ""), i) for i in its)
+            out[slot] = all(idea_in(whole, {**i, "cues": [g for g in i.get("cues") or [] if not opp & {nfc(c).lower() for c in g}]
+                                                or i.get("cues")}) for i in its)
     return out
 
 

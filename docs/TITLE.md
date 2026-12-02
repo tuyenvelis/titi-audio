@@ -101,7 +101,9 @@ Một ứng viên bị loại nếu trượt bất kỳ điều kiện nào dư�
   không nêu nghề hay giới tính.
 - **Cách chấm từng ý:**
   - ai: đạt khi câu trả lời nêu đúng vai đối diện, tức là có cụm nhận diện của vai đó.
-  - chuyện gì, cú lật: đạt khi câu trả lời chứa đủ cụm nhận diện của **mọi** ý lõi thuộc ô đó. Trùng một chữ là không đủ.
+  - chuyện gì, cú lật: mỗi ý lõi được chấm trên **toàn bộ** câu trả lời "chuyện gì" + "cú lật", không theo từng ô, vì người đọc
+    chia ô thế nào cũng được. Ý vẫn phải có đủ cụm nhận diện; trùng một chữ là không đủ. Nhóm cụm của vai đối diện đã chấm ở ý "ai"
+    thì không bắt lặp lại, vì người đọc có thể gọi là "cô ấy". Một ô đạt khi mọi ý lõi thuộc ô đó có mặt.
   - Ô không có ý lõi thì không chấm.
 - Đúng ít nhất `title.yaml → cold.need` ý (mặc định 2) thì ứng viên đạt.
 
