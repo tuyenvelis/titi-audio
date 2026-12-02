@@ -143,6 +143,14 @@ class Sound(unittest.TestCase):
         self.assertEqual(len(sfx), sum(1 for l in SCRIPT.splitlines() if l.startswith("[SFX:")))
         self.assertTrue(sfx and all("đã bỏ" in i.message for i in sfx))
 
+    def test_laugh_sigh_cues_are_errors(self):
+        """Thẻ [cười]/[thở dài] trong lời đã bỏ (chủ kênh 02/12/2026, báo cáo giọng): lint báo lỗi, các ngoặc khác không."""
+        b = new_bible()
+        self.assertFalse(errs(SCRIPT, b, "thẻ_cảm_xúc"))
+        t = SCRIPT.replace("[DẪN] Anh xoay màn hình về phía tôi.", "[DẪN] [cười] Anh xoay màn hình về phía tôi. [Thở dài]")
+        e = errs(t, b, "thẻ_cảm_xúc")
+        self.assertEqual([i.lineno for i in e], [252])
+
     def test_ghi_chu_not_kin_term(self):
         b = new_bible()
         t = SCRIPT.replace("[DẪN] Anh xoay màn hình về phía tôi.", "[DẪN] Tài khoản ấy để lại ghi chú: tôi chịu trách nhiệm.")

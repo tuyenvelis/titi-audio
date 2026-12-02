@@ -28,23 +28,25 @@ single:
   # 0 = mọi câu đọc như dẫn; 1 = áp nguyên emotion_style. Độ lệch speed/gain_db/pause_s so với giá trị trung tính
   # (1.0 / 0 / 0) nhân hệ số này. Người vận hành chọn sau khi nghe `titi voices test` (chưa có benchmark).
   style_scale: 0.5
-  cues: true                           # giữ tín hiệu [thở dài]/[cười] của cảm xúc (VieNeu đọc bằng cùng giọng)
+  # Tín hiệu [thở dài]/[cười] TẮT (chủ kênh 02/12/2026, review/voice/BAO-CAO-GIONG.md): model sinh tiếng cười lẫn vào lời làm
+  # méo chữ đầu câu (CER 0,12–0,14 → 0–0,045 khi bỏ). Cảm xúc giữ qua tốc độ / nghỉ (pause_s) / nhấn (gain_db).
+  cues: false
   dialogue: {speed: 1.0, gain_db: 0.0, pause_s: 0.0}   # lệch thêm cho MỌI câu thoại so với dẫn (người vận hành chọn)
 
 # Cảm xúc → cách đọc.
 #   speed:    hệ số tốc độ TƯƠNG ĐỐI, nhân với `speed` chung (giữ cao độ).
 #   gain_db:  cộng vào mức chuẩn từng câu (tts.line_target_rms_db).
 #   pause_s:  (tùy chọn) lặng thêm sau câu, cộng vào khoảng nghỉ của timeline — chỗ ngắt nhịp theo cảm xúc.
-#   cue_start / cue_end: tín hiệu phi ngôn ngữ VieNeu chèn đầu/cuối câu: [thở dài], [cười], [hắng giọng].
+#   cue_start / cue_end: tín hiệu phi ngôn ngữ VieNeu chèn đầu/cuối câu — KHÔNG dùng [thở dài]/[cười] (lint báo lỗi; xem single.cues).
 #   cue_every: chỉ chèn ở 1/N câu cùng cảm xúc (chọn theo băm câu, ổn định giữa các lần chạy). 1 = mọi câu.
 emotion_style:
   bình_thường: {speed: 1.00, gain_db: 0}
   giận:        {speed: 1.05, gain_db: 1.5}
-  khóc:        {speed: 0.93, gain_db: -1.0, cue_start: "[thở dài]", cue_every: 2}
+  khóc:        {speed: 0.93, gain_db: -1.0, pause_s: 0.3}
   sợ:          {speed: 0.93, gain_db: -2.0}
-  mỉa_mai:     {speed: 0.98, gain_db: 0, cue_start: "[cười]", cue_every: 3}
+  mỉa_mai:     {speed: 0.98, gain_db: 0, pause_s: 0.15}
   thì_thầm:    {speed: 0.96, gain_db: -7.0}
-  vui:         {speed: 1.03, gain_db: 0.5, cue_end: "[cười]", cue_every: 3}
+  vui:         {speed: 1.03, gain_db: 0.5}
   lạnh_lùng:   {speed: 0.97, gain_db: -1.0}
 
 # ---------------- Clone giọng (`titi voices clone`, titi/voice_clone.py) ----------------

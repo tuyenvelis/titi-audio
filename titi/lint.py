@@ -53,6 +53,8 @@ class Report:
         return "\n".join([f"Lint: {head} · {st}", *map(str, self.issues)])
 
 
+BANNED_CUE_RE = re.compile(r"\[\s*(cười|thở dài)\s*\]", re.I)   # chủ kênh 02/12/2026: bỏ thẻ phi ngôn ngữ khi đọc
+
 def estimate_times(script: Script, spm: float, gaps: dict) -> list[float]:
     """Mốc bắt đầu (giây) của từng sự kiện, theo cùng quy tắc khoảng nghỉ mà timeline.py dùng."""
     t, out, prev_spk = 0.0, [], None
@@ -103,6 +105,8 @@ def lint(script: Script, cfg: Config, bible: dict | None = None, times: list[flo
                 rep.add("error", "nhân_vật", f"'{e.key}' không có trong bible.characters", e)
             if e.emotion not in emotions:
                 rep.add("error", "cảm_xúc", f"cảm xúc '{e.emotion}' không hợp lệ ({', '.join(sorted(emotions))})", e)
+        if e.is_speech and BANNED_CUE_RE.search(e.text or ""):
+            rep.add("error", "thẻ_cảm_xúc", "thẻ [cười]/[thở dài] đã bỏ (làm méo giọng — cảm xúc ghi ở tag thoại) — xóa thẻ", e)
     # ---- [BEAT] rỗng (không câu lời nào tới [BEAT] kế) hoặc trùng số ----
     seen_beat: dict[str, int] = {}
     for i, e in enumerate(ev):

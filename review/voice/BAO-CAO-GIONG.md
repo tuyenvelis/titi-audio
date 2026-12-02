@@ -92,3 +92,15 @@ Mỗi biến thể đọc lại một lần rồi đo bằng Whisper, đúng nh�
 3. **Đo lại phần atempo bằng tai.** Nếu nghe thấy tiếng "máy", cân nhắc thay WSOLA bằng tăng tốc ngay trong model (nếu VieNeu hỗ trợ) hoặc dùng rubberband.
 4. **Đổi cách kiểm Whisper cho câu ngắn:** câu dưới 6 tiếng chấm theo số từ sai thay vì tỉ lệ ký tự, để không đọc lại oan.
 5. **Thử kiểu số float32 và temperature thấp hơn** (ví dụ 0,6) trên cùng 10 câu, mỗi biến thể đọc nhiều lần để có thống kê.
+
+## 5. Quyết định của chủ kênh (02/12/2026), đã áp dụng
+- **Bỏ thẻ `[cười]` / `[thở dài]` khi đọc.**
+  - `voices.yaml`: đặt `single.cues: false` và xóa mọi `cue_start` / `cue_end` khỏi `emotion_style`.
+  - Cảm xúc vẫn thể hiện qua tốc độ, nghỉ và nhấn (khóc nghỉ thêm 0,3 giây, mỉa mai nghỉ thêm 0,15 giây; giữ nguyên gain_db).
+  - Lint: kịch bản còn chứa `[cười]` / `[thở dài]` thì báo lỗi `thẻ_cảm_xúc`.
+  - Prompt dịch: cấm chèn hai thẻ này vào lời.
+- **Giữ nguyên** tăng tốc ×1,1 và cách cắt câu hiện tại.
+- **Clip giọng mẫu:**
+  - Khi chủ kênh đưa file WAV mới, sẽ clone lại (`titi voices clone`) và render một đoạn kiểm tra cố định để chủ kênh nghe.
+  - Không chờ việc này: phần 2 (chạy trọn quy trình) dùng cấu hình giọng đã sửa ở trên.
+- **Chưa làm:** đề xuất 3–5 ở §4 (atempo đo bằng tai, cách kiểm Whisper cho câu ngắn, float32 / temperature).

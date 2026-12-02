@@ -44,8 +44,9 @@ Cú pháp tag: `prompts/adapt_translate.md`; parser `titi/script.py`. `[BEAT]` d
 ## 3. Giọng
 - VieNeu-TTS v3 Turbo chạy trên máy. **Một giọng** `narrator` (clone, `titi voices clone`) cho mọi tag dẫn và thoại
   (docs/VOICE.md). Clip clone thiếu/không đọc được → preset `narrator_fallback` + cảnh báo ⚠ mỗi lần chạy bước giọng.
-- Cảm xúc → cách đọc theo `voices.yaml → emotion_style`: tín hiệu `[thở dài]`/`[cười]` (thưa, ~1/2–1/3 câu), tốc độ
-  (khóc/sợ chậm ~7%, giận nhanh ~5%), độ lớn (thì thầm nhỏ hơn ~7 dB); trên một giọng độ lệch nhân `single.style_scale`.
+- Cảm xúc → cách đọc theo `voices.yaml → emotion_style`: tốc độ (khóc/sợ chậm ~7%, giận nhanh ~5%), nghỉ (`pause_s`),
+  độ lớn (thì thầm nhỏ hơn ~7 dB); trên một giọng độ lệch nhân `single.style_scale`. KHÔNG dùng thẻ `[cười]`/`[thở dài]` khi đọc
+  (chủ kênh 02/12/2026 — làm méo chữ, review/voice/BAO-CAO-GIONG.md); lint báo lỗi `thẻ_cảm_xúc` nếu kịch bản còn hai thẻ này.
 - Chỉ dùng giọng có quyền dùng; không clone giọng người nổi tiếng. Mô tả video ghi "Giọng đọc AI (VieNeu-TTS)".
 - Từ điển phát âm `config/lexicon.yaml`; số/ngày/giờ/% tự đổi ra chữ.
 - Kiểm tra từng câu bằng Whisper: sai > 12% ký tự thì đọc lại tối đa 3 lần, vẫn sai thì gắn cờ cho DUYỆT 2. *(máy)*

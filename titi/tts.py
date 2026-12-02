@@ -149,7 +149,7 @@ class VoiceMap:
         out = {"speed": (1 + (float(st.get("speed", 1.0)) - 1) * k) * float(d.get("speed", 1.0)),
                "gain_db": float(st.get("gain_db", 0.0)) * k + float(d.get("gain_db", 0.0)),
                "pause_s": max(0.0, float(st.get("pause_s", 0.0)) * k + float(d.get("pause_s", 0.0)))}
-        if S.get("cues", True):
+        if S.get("cues", False):
             out |= {x: st[x] for x in ("cue_start", "cue_end", "cue_every") if x in st}
         return out
 

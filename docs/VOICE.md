@@ -50,4 +50,4 @@ Dùng preset thay clone: đặt `narrator.voice: "preset:Tên"` (danh sách: `ti
 
 `emotion_style` (speed, gain_db, pause_s, tín hiệu `[thở dài]`/`[cười]`) vẫn áp cho tag thoại, nhưng độ lệch so với trung
 tính nhân `single.style_scale` (biến thiên nhẹ); `single.dialogue` thêm lệch chung cho mọi câu thoại; `single.cues` bật/tắt tín
-hiệu. `pause_s` = lặng thêm cuối câu. Các số này do người vận hành chọn sau khi nghe `titi voices test`.
+hiệu — đang TẮT (chủ kênh 02/12/2026: thẻ `[cười]`/`[thở dài]` làm méo chữ; review/voice/BAO-CAO-GIONG.md). `pause_s` = lặng thêm cuối câu. Các số này do người vận hành chọn sau khi nghe `titi voices test`.

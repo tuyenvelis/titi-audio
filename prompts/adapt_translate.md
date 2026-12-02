@@ -57,7 +57,7 @@ CÚ PHÁP (mỗi tag hoặc lời một dòng riêng)
 [NỮ:key|cảm_xúc @key_người_nghe] lời thoại ⟦n⟧   (ghi @người nghe khi câu có danh xưng không kèm tên)
 Người nói KHÔNG có trong bảng nhân vật (vai không tên: bố/mẹ người kể, luật sư, bảo vệ, nhân viên…): KHÔNG tự đặt key mới;
 viết bằng [DẪN] kèm lời dẫn nêu rõ ai nói, vd. [DẪN] Bố hỏi tôi: công việc có chuyện gì không con? ⟦n⟧
-[NGẮT:giây] trước cú lật (tùy chọn). KHÔNG viết [SFX], [ENV], [LOOP_*], [REHOOK], [AD_BREAK], [SHORT_*] (kênh không dùng tiếng động — chỉ giọng).
+[NGẮT:giây] trước cú lật (tùy chọn). KHÔNG viết [SFX], [ENV], [LOOP_*], [REHOOK], [AD_BREAK], [SHORT_*] (kênh không dùng tiếng động — chỉ giọng), không chèn [cười] / [thở dài] vào lời (cảm xúc ghi ở tag thoại).
 
 XUẤT: chỉ kịch bản có tag; sau dòng cuối, nếu có câu gộp vì lặp ý thì thêm một dòng "=== GỘP ===" rồi mỗi dòng "n: lý do".
 Không markdown, không giải thích khác.

@@ -62,8 +62,11 @@ class DefaultConfig(unittest.TestCase):
         self.assertAlmostEqual(st["sợ"]["speed"], 0.93, places=2)
         self.assertAlmostEqual(st["giận"]["speed"], 1.05, places=2)    # nhanh hơn ~5%
         self.assertLess(st["thì_thầm"]["gain_db"], -3)                 # thì thầm nhỏ hơn
-        self.assertIn("[thở dài]", st["khóc"].get("cue_start", "") + st["khóc"].get("cue_end", ""))
-        self.assertIn("[cười]", st["vui"].get("cue_start", "") + st["vui"].get("cue_end", ""))
+        # chủ kênh 02/12/2026: bỏ thẻ [cười]/[thở dài] khi đọc — cảm xúc qua tốc độ / nghỉ / nhấn
+        self.assertFalse(cfg.voices["single"]["cues"])
+        for e, x in st.items():
+            self.assertFalse(x.get("cue_start") or x.get("cue_end"), e)
+        self.assertGreater(st["khóc"].get("pause_s", 0), 0)
 
     def test_doctor_passes_with_catalog(self):
         cfg = C.load()
@@ -81,7 +84,7 @@ class Mapping(unittest.TestCase):
             "emotions": ["bình_thường", "giận", "khóc", "thì_thầm", "vui"],
             "narrator": {"voice": "preset:Trúc Ly"},
             "narrator_fallback": {"voice": "preset:Ngọc Huyền"},
-            "single": {"style_scale": 1.0},
+            "single": {"style_scale": 1.0, "cues": True},       # thử cơ chế; cấu hình thật tắt (voices.yaml)
             "emotion_style": {
                 "bình_thường": {"speed": 1.0, "gain_db": 0},
                 "giận": {"speed": 1.05, "gain_db": 1.5},
