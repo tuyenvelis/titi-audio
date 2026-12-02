@@ -104,7 +104,7 @@ class Compose(unittest.TestCase):
             out = Path(d) / "t.png"
             meta = TH.compose(Image.new("RGB", (600, 720), (200, 200, 200)), hook, spec, "Ti Ti Audio · Số 1", CARD, out)
             with mock.patch("titi.llm.see", side_effect=["MẸ CHỒNG ĐUỔI TÔI GIỮA ĐÊM", "MẸ CHỒNG"]),                     mock.patch("titi.thumb.red_only", return_value={"ok": True, "why": ""}):
-                r = TH.check(C.load(), out, hook, meta, T, title_hook=hook)
+                r = TH.check(C.load(), out, hook, meta, T)
             self.assertFalse(r["pass"])
             self.assertFalse(r["tests"]["doc_168x94"]["ok"])
             self.assertTrue(r["tests"]["doc_320x180"]["ok"])
@@ -133,17 +133,23 @@ if __name__ == "__main__":
     unittest.main()
 
 
-class FloorFallback(__import__("unittest").TestCase):
-    def test_below_bench_min_with_warning(self):
-        """Câu móc chỉ vừa dưới sàn benchmark một chút → hạ tối đa size_floor_frac + cảnh báo; quá nữa vẫn lỗi."""
+class EpisodeBadge(__import__("unittest").TestCase):
+    def test_episode_badge_and_no_floor_shrink(self):
+        """Huy hiệu "TẬP k" cạnh FULL; chữ không vừa cỡ sàn → lỗi (make bỏ vế ưu tiên thấp, không thu chữ)."""
+        import tempfile
+        from pathlib import Path as P_
+
+        from PIL import Image as I_
         from titi import thumb
         from titi.util import ROOT, TitiError
         font = ROOT / "titi/art/fonts/BarlowCondensed-Black.ttf"
         ph = ["KIẾP TRƯỚC", "ĐI TÙ", "THAY NGƯỜI THƯƠNG,", "NÀNG LẠI", "LẤY CẬU ẤM,", "TRỌNG SINH", "VÌ MÌNH"]
-        C = {"lines": [3, 5], "size_max": 260, "size_min": 72, "line_gap": 0.02, "balance_tol": 0.3}
+        C = {"lines": [3, 5], "size_max": 260, "size_min": 72, "line_gap": 0.02, "balance_tol": 0.3, "size_floor_frac": 0.9}
         with self.assertRaises(TitiError):
             thumb.fit_text(ph, font, 589, 416, C)
-        lay = thumb.fit_text(ph, font, 589, 416, {**C, "size_floor_frac": 0.9})
-        self.assertGreaterEqual(lay["size"], 64)
-        self.assertIn("mức sàn", lay["below_bench_min"])
-
+        hook = "MẸ CHỒNG ĐUỔI TÔI GIỮA ĐÊM"
+        spec = {"phrases": ["MẸ CHỒNG", "ĐUỔI TÔI", "GIỮA ĐÊM"], "highlights": ["MẸ CHỒNG"], "accent": "red"}
+        with tempfile.TemporaryDirectory() as d:
+            meta = thumb.compose(I_.new("RGB", (600, 720), (200, 200, 200)), hook, spec, "Ti Ti Audio · Số 0", CARD,
+                                 P_(d) / "t.png", episode=2)
+        self.assertEqual(meta["episode_badge"], "TẬP 2")

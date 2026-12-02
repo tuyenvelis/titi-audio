@@ -6,6 +6,7 @@ size: [1280, 720]
 # ---- 0. Câu móc = DỊCH TIÊU ĐỀ NGUỒN (titi/hooks.py; prompts/hook_translate.md, hook_check.md, hook_fix.md).
 hooks:
   opening_lines: 40            # số câu đầu kịch bản đưa cho model kiểm (phần mở đầu đã duyệt)
+  max_combos: 3                # kiểm trượt → thử tổ hợp vế kế tiếp (một lượt kiểm mỗi tổ hợp), tối đa chừng này tổ hợp
   source_strip:                # nhãn không phải nội dung trong tiêu đề Bilibili (regex)
     - '【[^】]*】'
     - '\[[^\]]*\]'
@@ -45,15 +46,14 @@ card:
   font: titi/art/fonts/BarlowCondensed-Black.ttf
   ui_font: titi/art/fonts/BarlowCondensed-ExtraBold.ttf
   size_max: 260                 # trần tìm cỡ chữ — thực tế chữ tự tăng tới sát giới hạn khối chữ
-  size_floor_frac: 0.9          # không vừa ở cỡ sàn benchmark → hạ tối đa 10 % (cảnh báo), quá nữa mới báo lỗi
   block_gap: 18                 # khoảng FULL → khối chữ → nhãn kênh
-  autofix: {ui_scale: 0.8, gap_scale: 0.5, margin_cut: 12}   # đọc 168×94 trượt → thu FULL/nhãn/khoảng/lề để chữ to hơn (1 vòng)
   line_gap: 0.02                # khoảng giữa dòng (theo cỡ chữ)
   balance_tol: 0.30             # độ lệch bề ngang giữa dòng dài nhất và ngắn nhất (tỉ lệ) — chọn cách ngắt đều nhất
   ink: "#141B34"                # chữ chính: xanh rất đậm
   accents: {red: "#D7192A"}      # cụm tô màu: đỏ
   badge: {text: "FULL", fill: "#D7192A", ink: "#FFFFFF", size: 58, angle: -4}
-  pill: {text: "Ti Ti Audio · Số {n}", practice_text: "Ti Ti Audio · Bài tập", fill: "#141B34", ink: "#FFFFFF", size: 34}
+  pill: {text: "Ti Ti Audio · Số {n}", fill: "#141B34", ink: "#FFFFFF", size: 34}   # bài tập: Số 0 (không ghi "Bài tập")
+  episode_badge: {text: "TẬP {k}", fill: "#141B34", ink: "#FFFFFF", gap: 14}   # nguồn chia nhiều tập: cạnh FULL
   logo: assets/brand/logo.png   # không có → đầu linh vật "vui" trong vòng tròn; không có linh vật → bỏ
   mascot_dir: assets/brand/mascot
   mascot_bg: ["#FBD9D3", "#F4A9A0"]   # nền phương án A (chuyển màu trên → dưới)

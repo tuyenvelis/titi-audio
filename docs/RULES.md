@@ -76,8 +76,8 @@ Cú pháp tag: `prompts/adapt_translate.md`; parser `titi/script.py`. `[BEAT]` d
   (docs/THUMB.md). Không sinh ảnh bằng ComfyUI (mẫu B cất ở legacy/titi_thumb_b/).
 
 ## 6. Tiêu đề, mô tả, tag
-- Tiêu đề ≤ 100 ký tự, câu móc = bản dịch Việt hóa của tiêu đề video nguồn, qua kiểm đọc là hiểu + giữ ý tiêu đề gốc (docs/THUMB.md §2); truyện trọng sinh có "Trọng Sinh" (từ khóa search intent: full, trọn bộ, đêm khuya, mẹ chồng độc ác,
-  con dâu phản công, giả nghèo, sủng vợ, gia đấu, thế gia, nghìn tỷ, báo thù, nhân quả), kết thúc bằng `| Ti Ti Audio Số N`;
+- Tiêu đề ≤ 100 ký tự = câu móc ghép bằng CODE từ các vế dịch của tiêu đề video nguồn (theo ưu tiên, giữ nguyên chữ, bỏ nguyên vế không vừa, không dấu chấm phẩy), qua kiểm đọc là hiểu + giữ ý gốc (docs/THUMB.md §2); có từ khóa thể loại của gói thể loại (từ khóa search intent: full, trọn bộ, đêm khuya, mẹ chồng độc ác,
+  con dâu phản công, giả nghèo, sủng vợ, gia đấu, thế gia, nghìn tỷ, báo thù, nhân quả), kết thúc bằng `| Ti Ti Audio Số N` (nhiều tập: `· Tập k`; bài tập: `Số 0`);
   viết hoa chữ đầu mỗi từ, không viết hoa toàn bộ. Tiêu đề = câu móc + nhãn kênh (một phương án). *(máy)*
 - N là số duy nhất trong `data/registry.json`, không bao giờ dùng lại; Shorts mang cùng số với video gốc.
 - Một nguồn chia nhiều tập (`titi remake --scope epN` ghi `state.episode`): các tập CHUNG câu móc của tập 1 (`titi hook` tập ≥ 2

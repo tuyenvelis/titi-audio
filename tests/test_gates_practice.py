@@ -47,7 +47,7 @@ class Base(unittest.TestCase):
     def story(self, practice=False):
         from titi.project import Story
         st = Story.create(self.cfg, "thử", practice=practice)
-        lab = "| Ti Ti Audio · Bài tập" if practice else LABEL.format(n=st.index)
+        lab = LABEL.format(n=0 if practice else st.index)
         st.p("seo_draft.json").write_text(json.dumps(DRAFT, ensure_ascii=False), encoding="utf-8")
         self.set_hook(st, HOOK)
         st.p("bible.json").write_text(json.dumps(BIBLE, ensure_ascii=False), encoding="utf-8")
@@ -83,7 +83,7 @@ class TestPractice(Base):
         from titi.visual import label_of
         self.assertEqual(label_of(st)["num"], "Bài tập")
         from titi.seo import title_label
-        self.assertNotIn("Số", title_label(self.cfg, st))
+        self.assertEqual(title_label(self.cfg, st), "| Ti Ti Audio Số 0")      # bài tập: định dạng thật, số giả (không "Bài tập")
 
     def test_practice_writes_nothing_real(self):
         st = self.story(practice=True)

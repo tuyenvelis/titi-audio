@@ -281,11 +281,6 @@ def fit_text(phrases: list[str], font_path, box_w: int, box_h: int, C: dict) -> 
                                     "single_word_lines_allowed": min_words == 1})
             if best:
                 return best[1]
-    floor = int(int(C.get("size_min", 60)) * float(C.get("size_floor_frac", 1.0)))
-    if floor < int(C.get("size_min", 60)):    # sàn benchmark không vừa → hạ tối đa size_floor_frac, ghi cảnh báo (bước sản phẩm phải xong)
-        lay = fit_text(phrases, font_path, box_w, box_h, {**C, "size_min": floor, "size_floor_frac": 1.0})
-        lay["below_bench_min"] = f"chữ {lay['size']} px < mức sàn benchmark {C.get('size_min')} px (câu móc dài)"
-        return lay
     raise TitiError(f"Câu móc quá dài, không vừa khối chữ ở cỡ {C.get('size_min')} px: {' '.join(phrases)}")
 
 
@@ -380,7 +375,7 @@ def _logo(C: dict, d: int):
     return out
 
 
-def compose(panel, hook: str, spec: dict, label: str, C: dict, out: Path, seed: int = 0) -> dict:
+def compose(panel, hook: str, spec: dict, label: str, C: dict, out: Path, seed: int = 0, episode: int | None = None) -> dict:
     """Ghép: giấy trái (chữ) + hình phải. Trả meta (vùng chữ, vùng hình, cỡ chữ, dòng)."""
     from PIL import Image, ImageDraw, ImageFilter
     W, H = 1280, 720
@@ -415,6 +410,20 @@ def compose(panel, hook: str, spec: dict, label: str, C: dict, out: Path, seed: 
     badge = badge.rotate(float(B.get("angle", -4)), expand=True, resample=Image.BICUBIC)
     canvas.paste(badge, (M - 6, M - 14), badge)
     badge_bottom = M - 14 + badge.height
+    ep_text = None
+    if episode:                                      # nguồn chia nhiều tập: huy hiệu "TẬP k" cạnh FULL
+        E = {**B, **(C.get("episode_badge") or {})}
+        ep_text = str(E.get("text", "TẬP {k}")).format(k=episode)
+        ef = _font(C["ui_font"], int(E.get("size", 58)))
+        et, eb = _metrics(ef)
+        ew, eh = int(ef.getlength(ep_text) + 40), int(eb - et + 22)
+        eimg = Image.new("RGBA", (ew, eh), (0, 0, 0, 0))
+        ed_ = ImageDraw.Draw(eimg)
+        ed_.rounded_rectangle((0, 0, ew - 1, eh - 1), radius=10, fill=_hex(E.get("fill", "#141B34")))
+        ed_.text((20, 11 - et), ep_text, font=ef, fill=_hex(E.get("ink", "#FFFFFF")))
+        eimg = eimg.rotate(float(E.get("angle", -4)), expand=True, resample=Image.BICUBIC)
+        canvas.paste(eimg, (M - 6 + badge.width + int(E.get("gap", 14)), M - 14), eimg)
+        badge_bottom = max(badge_bottom, M - 14 + eimg.height)
     # nhãn viên thuốc + logo
     P = C.get("pill") or {}
     pf = _font(C["ui_font"], int(P.get("size", 34)))
@@ -463,8 +472,9 @@ def compose(panel, hook: str, spec: dict, label: str, C: dict, out: Path, seed: 
         y += lay["line_h"] + lay["gap"]
     canvas.save(out)
     return {"text_box": box, "rows": rects, "image_x": x0 - amp, "size": lay["size"], "lines": lay["lines"], "imbalance": lay["imbalance"],
-            "below_bench_min": lay.get("below_bench_min"),
+
             "highlights": spec.get("highlights"), "accent": spec.get("accent"), "badge": B.get("text", "FULL"), "pill": label,
+            "episode_badge": ep_text,
             "badge_bottom": badge_bottom, "text_top": box[1]}
 
 
@@ -513,7 +523,7 @@ def red_only(cfg: Config, hook: str, highlights: list[str], K: dict) -> dict:
     return extract_json(txt) or {}
 
 
-def check(cfg: Config, png: Path, hook: str, meta: dict, T: dict, *, title_hook: str | None = None, use_llm: bool = True) -> dict:
+def check(cfg: Config, png: Path, hook: str, meta: dict, T: dict, *, use_llm: bool = True) -> dict:
     """Mọi phép kiểm của một thumbnail → {tests: {tên: {ok, ...}}, errors, warnings, pass}."""
     C = T.get("card") or {}
     K = T.get("check") or {}
@@ -528,7 +538,6 @@ def check(cfg: Config, png: Path, hook: str, meta: dict, T: dict, *, title_hook:
     test("chu_khong_de_hinh", all(r[2] <= meta["image_x"] for r in meta["rows"]), "chữ đè lên hình")
     test("full_va_nhan", bool(meta.get("badge")) and bool(meta.get("pill")), "thiếu huy hiệu FULL hoặc nhãn kênh",
          badge=meta.get("badge"), pill=meta.get("pill"))
-    test("trung_tieu_de", title_hook is None or hook == title_hook, f"câu móc thumbnail «{hook}» khác tiêu đề «{title_hook}»")
     hp = highlight_problems(hook, meta.get("highlights") or [], T)
     test("to_mau_cum_tron_nghia", not hp, "; ".join(hp), highlights=meta.get("highlights"))
     lines = meta.get("lines") or []
@@ -560,14 +569,13 @@ def check(cfg: Config, png: Path, hook: str, meta: dict, T: dict, *, title_hook:
 # ----------------------------------------------------------------------------------------------------------------------
 def label_text(st: Story, C: dict) -> str:
     P = C.get("pill") or {}
-    return P.get("practice_text", "Ti Ti Audio · Bài tập") if st.practice else P.get("text", "Ti Ti Audio · Số {n}").format(n=st.index)
+    return P.get("text", "Ti Ti Audio · Số {n}").format(n=0 if st.practice else st.index)   # bài tập: số giả, không chữ "Bài tập"
 
 
 def autofix_layout(cfg: Config, hook: str, spec: dict, C: dict, chk: dict, T: dict) -> tuple[dict, dict, list[str]]:
     """Một vòng sửa theo phép kiểm trượt (câu móc giữ nguyên):
-    - "chỉ đọc chữ đỏ" trượt → thử từng tập con nhỏ hơn của các cụm đỏ (đã kéo phủ định), giữ tập đầu tiên qua phép thử;
-      không tập nào qua → chỉ tô cụm có từ khóa thể loại / cụm đầu.
-    - đọc 168×94 trượt → dàn chặt (thu FULL, nhãn, khoảng cách, lề theo `autofix` trong config) để chữ câu móc to hơn."""
+    - "chỉ đọc chữ đỏ" trượt → thử từng tập con nhỏ hơn của các cụm đỏ (đã kéo phủ định), giữ tập đầu tiên qua phép thử.
+    (Đọc 168×94 trượt → make() bỏ vế ưu tiên thấp nhất, không thu chữ.)"""
     from itertools import combinations
     tests, fixed = chk.get("tests") or {}, []
     spec2, C2 = dict(spec), dict(C)
@@ -583,15 +591,6 @@ def autofix_layout(cfg: Config, hook: str, spec: dict, C: dict, chk: dict, T: di
                     break
             if spec2.get("highlights") != hl:
                 break
-    if any(name.startswith("doc_") and t.get("ok") is False for name, t in tests.items()):
-        A = (C.get("autofix") or {})
-        s = float(A.get("ui_scale", 0.8))
-        C2["badge"] = {**(C.get("badge") or {}), "size": int((C.get("badge") or {}).get("size", 58) * s)}
-        C2["pill"] = {**(C.get("pill") or {}), "size": int((C.get("pill") or {}).get("size", 34) * s)}
-        C2["block_gap"] = int(int(C.get("block_gap", 18)) * float(A.get("gap_scale", 0.5)))
-        C2["margin"] = max(16, int(C.get("margin", 44)) - int(A.get("margin_cut", 12)))
-        C2["line_gap"] = 0.0
-        fixed.append("dàn chặt để chữ to hơn")
     return spec2, C2, fixed
 
 
@@ -606,36 +605,62 @@ def make(cfg: Config, st: Story, *, use_llm: bool = True) -> list:
     st.require("thumb")
     T = settings(cfg)
     C = T["card"]
+    from .hooks import join_parts
     from .seo import frozen
-    title = frozen(st).get("title") or ""
-    hook = hook_of(title)
-    if not hook:
-        raise TitiError("Chưa có tiêu đề đóng băng (chạy titi hook rồi titi seo trước)")
-    for f in (C["font"], C["ui_font"]):
-        miss = font_missing(_wf(f), hook + " FULL " + label_text(st, C))
-        if miss:
-            raise TitiError(f"Font {f} thiếu glyph tiếng Việt: {''.join(miss)}")
-    spec = card_spec(cfg, st, hook, T, use_llm=use_llm)
+    P = frozen(st)
+    tt = (P.get("thumb_texts") or [{}])[0]
+    parts = sorted(tt.get("parts") or [], key=lambda p: p["order"])
+    if not parts:        # bản cũ chưa có vế: cả câu móc là một vế
+        h = tt.get("text") or hook_of(P.get("title") or "")
+        parts = [{"text": h, "priority": 1, "order": 0}] if h else []
+    if not parts:
+        raise TitiError("Chưa có câu móc đóng băng (chạy titi hook rồi titi seo trước)")
+    ep = int(st.episode.get("n") or 0) if int(st.episode.get("total") or 1) > 1 else None
     up = st.p("upload")
     up.mkdir(exist_ok=True)
-    m = _wf(C.get("mascot_dir", "assets/brand/mascot")) / f"{spec['mascot']}.png"
-    if not m.exists():
-        raise TitiError(f"Chưa có linh vật {m.name} (chạy python -m titi.brand.mascot)")
     x_img = int(1280 * float(C.get("paper_frac", 0.6))) - int(C.get("tear_amp", 14)) - 30
-    panel = panel_mascot(m, 1280 - x_img, 720, C.get("mascot_bg") or ["#FBD9D3", "#F4A9A0"])
     seed = int(sha1(st.id, "thumb", "A")[:8], 16) % 2**31
     png = up / "thumbnail.png"
-    meta = compose(panel, hook, spec, label_text(st, C), C, png, seed)
-    chk = check(cfg, png, hook, meta, T, title_hook=hook, use_llm=use_llm)
-    if not chk["pass"] and use_llm:   # kiểm trượt → sửa MỘT vòng rồi kiểm lại (không đổi câu móc)
-        spec2, C2, fixed = autofix_layout(cfg, hook, spec, C, chk, T)
-        if fixed:
-            log(f"  thumbnail: tự sửa — {'; '.join(fixed)}")
-            meta = compose(panel, hook, spec2, label_text(st, C2), C2, png, seed)
-            chk = {**check(cfg, png, hook, meta, T, title_hook=hook, use_llm=use_llm),
-                   "first_try": {k: chk[k] for k in ("tests", "errors")}, "fixed": fixed}
-    if meta.get("below_bench_min"):
-        chk["warnings"].append(meta["below_bench_min"])
+    read_key = f"doc_{'x'.join(str(v) for v in ((T.get('check') or {}).get('sizes') or [[320, 180], [168, 94]])[-1])}"
+    active, dropped = list(parts), []
+
+    def drop(why: str) -> None:
+        low = max(active, key=lambda p: p["priority"])
+        active.remove(low)
+        dropped.append({"text": low["text"], "priority": low["priority"], "why": why})
+        log(f"  thumbnail: bỏ vế ưu tiên thấp nhất «{low['text']}» ({why})")
+    while True:
+        hook = nfc(join_parts(active)).upper()
+        for f in (C["font"], C["ui_font"]):
+            miss = font_missing(_wf(f), hook + " FULL TẬP " + label_text(st, C))
+            if miss:
+                raise TitiError(f"Font {f} thiếu glyph tiếng Việt: {''.join(miss)}")
+        spec = card_spec(cfg, st, hook, T, use_llm=use_llm)
+        m = _wf(C.get("mascot_dir", "assets/brand/mascot")) / f"{spec['mascot']}.png"
+        if not m.exists():
+            raise TitiError(f"Chưa có linh vật {m.name} (chạy python -m titi.brand.mascot)")
+        panel = panel_mascot(m, 1280 - x_img, 720, C.get("mascot_bg") or ["#FBD9D3", "#F4A9A0"])
+        try:
+            meta = compose(panel, hook, spec, label_text(st, C), C, png, seed, episode=ep)
+        except TitiError as e:
+            if len(active) > 1 and "quá dài" in str(e):
+                drop("không vừa khối chữ ở cỡ sàn")
+                continue
+            raise
+        chk = check(cfg, png, hook, meta, T, use_llm=use_llm)
+        if not chk["pass"] and use_llm:   # chữ đỏ trượt → sửa MỘT vòng (không đổi chữ)
+            spec2, C2, fixed = autofix_layout(cfg, hook, spec, C, chk, T)
+            if fixed:
+                log(f"  thumbnail: tự sửa — {'; '.join(fixed)}")
+                meta = compose(panel, hook, spec2, label_text(st, C2), C2, png, seed, episode=ep)
+                chk = {**check(cfg, png, hook, meta, T, use_llm=use_llm), "first_try": {k: chk[k] for k in ("tests", "errors")},
+                       "fixed": fixed}
+        if (chk["tests"].get(read_key) or {}).get("ok") is False and len(active) > 1:
+            drop(f"đọc {read_key[4:]} chưa đúng toàn bộ")
+            continue
+        break
+    chk["parts_used"] = [p["text"] for p in active]
+    chk["parts_dropped"] = dropped
     for w in chk["errors"] + chk["warnings"]:
         log(f"  ⚠ thumbnail: {w}")
     write_json(up / "thumbnails.json", [{"file": png.name, "variant": "A", "kind": "linh vật", "hook": hook,

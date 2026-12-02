@@ -83,12 +83,16 @@ class HookStillProduced(TmpStory):
 
         def fake_llm(self_ctx, prompt, *, role, step, **kw):
             if step == "hook.translate":
-                return {"text": "Sống lại, tôi đòi lại chiếc vòng vàng", "literal": "x"}
+                d = {"parts": [{"text": "Sống Lại Đúng Đêm Ấy", "priority": 2}, {"text": "Tôi Đòi Lại Chiếc Vòng Vàng", "priority": 1}],
+                     "literal": "x"}
+                kw.get("validate", lambda _: None)(d)
+                return d
             raise TitiError("model lỗi mãi")
         with mock.patch.object(Ctx, "llm", fake_llm), mock.patch.object(hooks, "loc_brief", return_value=""), \
+                mock.patch.object(hooks, "genre_words", return_value=("", [])), \
                 mock.patch.object(hooks, "opening", return_value=""):
             out = hooks.propose(self.cfg, self.st)
-        self.assertEqual(out["chosen"], "Sống lại, tôi đòi lại chiếc vòng vàng")
+        self.assertEqual(out["chosen"], "Sống Lại Đúng Đêm Ấy, Tôi Đòi Lại Chiếc Vòng Vàng")
         self.assertIsNone(out["check"])
         self.assertEqual(hooks.chosen(self.st), out["chosen"])
         self.assertTrue(any(e["kind"] == "bỏ kiểm" for e in resilience.events()))

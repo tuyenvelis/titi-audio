@@ -307,13 +307,10 @@ def story_corpus_full(st: Story, draft: dict) -> dict:
 
 
 def title_label(cfg: Config, st: Story) -> str:
-    """Nhãn cuối tiêu đề: "| Ti Ti Audio Số N"; truyện bài tập: "| Ti Ti Audio · Bài tập" (không số). Nguồn chia nhiều tập
-    (Story.episode): thêm " · Tập k" — các tập CHUNG câu móc (titi hook), chỉ khác nhãn tập (chủ kênh 02/12/2026)."""
-    if st.practice:
-        from .project import PRACTICE_LABEL
-        out = f"| {cfg.channel.get('label', 'Ti Ti Audio')} · {PRACTICE_LABEL}"
-    else:
-        out = cfg.channel["title"]["label_format"].format(n=st.index)
+    """Nhãn cuối tiêu đề: "| Ti Ti Audio Số N"; nguồn chia nhiều tập (Story.episode) thêm " · Tập k" (các tập CHUNG câu móc).
+    Truyện bài tập: ĐÚNG định dạng thật với số giả (Số 0) — dấu bài tập chỉ ở metadata + tên thư mục, không ở tiêu đề / thumbnail
+    (chủ kênh 02/12/2026)."""
+    out = cfg.channel["title"]["label_format"].format(n=0 if st.practice else st.index)
     ep = st.episode
     if int(ep.get("total") or 1) > 1:
         out += cfg.channel["title"].get("episode_format", " · Tập {k}").format(k=int(ep["n"]))
@@ -374,8 +371,9 @@ def plan(cfg: Config, st: Story) -> dict:
     for w in desc_warn[len(V["warnings"]):]:
         log(f"  ⚠ {w}")
     tags = build_tags(cfg, n, motifs, keywords, seo_kw, label_variants=not st.practice)
-    from .thumb import hook_of   # chữ thumbnail = CÙNG câu móc của tiêu đề, IN HOA (mẫu kênh, docs/THUMB.md)
-    thumb_texts = [{"text": hook_of(title), "warnings": []}]
+    from .thumb import hook_of   # chữ thumbnail = MỌI vế của câu móc (không giới hạn 100 ký tự), IN HOA (docs/THUMB.md)
+    hk = read_json(st.p("upload", "hooks.json"), default={}) or {}
+    thumb_texts = [{"text": nfc(hk.get("thumb_text") or hook_of(title)).upper(), "parts": hk.get("parts") or [], "warnings": []}]
     from .visual import label_from_title
     new = {"title": title, "title_errors": errors, "keyword": {"primary": primary, "secondary": iq["secondary"] if iq else []},
            "description_line1": line1, "summary": summary, "thumb_texts": thumb_texts, "label": label_from_title(st, title),
@@ -439,7 +437,8 @@ def pack(cfg: Config, st: Story) -> dict:
 
     iq = P.get("iq")
     shorts = read_json(st.p("shorts", "shorts.json"), default=[])
-    md = [f"# {title}", "", f"Độ dài: {mmss(tl['duration'])} · Nhãn: {title_label(cfg, st).lstrip('| ')}", "",
+    md = [f"# {title}", "", f"Độ dài: {mmss(tl['duration'])} · Nhãn: {title_label(cfg, st).lstrip('| ')}"
+          + (" · **BÀI TẬP** (số giả Số 0, không đăng)" if st.practice else ""), "",
           "## Tiêu đề (câu móc — đóng băng ở upload/plan.json)", title]
     if iq:
         from .iq import seo_iq

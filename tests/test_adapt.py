@@ -217,13 +217,5 @@ class LoneVocative(unittest.TestCase):
             apply_fixes(lines, {3: ""}, {2, 3}, {2})
 
 
-class HookReborn(unittest.TestCase):
-    def test_reborn_story_detected(self):
-        from titi.hooks import reborn
-        self.assertTrue(reborn("前世替白月光背锅坐牢，重生这一世只为自己而活！", "{}"))
-        self.assertTrue(reborn("某标题", '{"motif": ["trọng_sinh_báo_thù"]}'))
-        self.assertFalse(reborn("婆婆赶我出门", '{"motif": ["mẹ_chồng"]}'))
-
-
 if __name__ == "__main__":
     unittest.main()
