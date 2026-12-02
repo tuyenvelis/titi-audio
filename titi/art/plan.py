@@ -47,15 +47,19 @@ def pages_for_duration(seconds: float, A: dict) -> int:
     return max(1, min(int(A["pages"]["max_pages"]), int(round(float(seconds) / page_seconds(A)))))
 
 
-def split_windows(duration: float, n: int, ad_breaks=(), scene_bounds=(), tol: float = 0.2, min_len: float = 30.0) -> list[tuple[float, float]]:
-    """Chia [0, duration] thành n khung gần bằng nhau. Ranh giới ưu tiên mốc AD_BREAK (trong ±tol × độ dài khung),
-    không có thì ranh giới SCENE gần nhất, không có nữa thì đúng điểm chia đều."""
+def split_windows(duration: float, n: int, ad_breaks=(), scene_bounds=(), tol: float = 0.2, min_len: float = 30.0,
+                  weights=None) -> list[tuple[float, float]]:
+    """Chia [0, duration] thành n khung — tỉ lệ theo `weights` (độ dài nét từng trang → mọi trang tô cùng tốc độ), không có thì
+    đều nhau. Ranh giới ưu tiên mốc AD_BREAK (trong ±tol × độ dài khung trung bình), không có thì ranh giới SCENE gần nhất,
+    không có nữa thì đúng điểm chia."""
     if n <= 1:
         return [(0.0, float(duration))]
     L = duration / n
+    w = [float(x) for x in (weights or [1.0] * n)][:n]
+    cum = np.cumsum(w) / sum(w)
     b = [0.0]
     for i in range(1, n):
-        ideal = i * L
+        ideal = float(cum[i - 1]) * duration
         pick = None
         for cands in (ad_breaks, scene_bounds):
             near = [float(x) for x in cands if abs(float(x) - ideal) <= tol * L and float(x) > b[-1] + min_len and float(x) < duration - min_len]

@@ -24,12 +24,14 @@ def prepare(story_id: str, duration: float, *, ad_breaks=(), scene_bounds=(), ou
     A = A or settings()
     ledger = ledger or Ledger(A=A)
     n = PL.pages_for_duration(duration, A)
-    wins = PL.split_windows(duration, n, ad_breaks, scene_bounds)
-    out = []
-    for k, (a, b) in enumerate(wins):
+    chosen = []
+    for k in range(n):                     # chọn trang trước → chia khung theo độ dài nét (mọi trang tô cùng tốc độ tự nhiên)
         pg, e = choose(story_id, k, ledger)
         pp = Path(out_dir) / str(k) / "plan.json"
-        PL.load_or_build(pg, A, pp)
+        chosen.append((e, pp, PL.load_or_build(pg, A, pp)))
+    wins = PL.split_windows(duration, n, ad_breaks, scene_bounds, weights=[p["total_len"] for _, _, p in chosen])
+    out = []
+    for k, ((a, b), (e, pp, _)) in enumerate(zip(wins, chosen)):
         out.append({"k": k, "a": round(a, 3), "b": round(b, 3), "plan_path": str(pp),
                     "page": {"family": e["family"], "seed": e["seed"], "aspect": e["aspect"], "palette": e["palette"]}})
     return out

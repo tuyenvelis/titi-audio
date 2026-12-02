@@ -159,6 +159,8 @@ class TestPlan(unittest.TestCase):
         self.assertEqual(w[0][1], 880)            # không có AD_BREAK gần → SCENE gần nhất
         w = PL.split_windows(1800, 3)
         self.assertEqual([round(a) for a, _ in w], [0, 600, 1200])
+        w = PL.split_windows(1800, 2, weights=[100000, 50000])         # khung tỉ lệ độ dài nét → cùng tốc độ tô
+        self.assertEqual(round(w[0][1]), 1200)
         self.assertEqual(w[-1][1], 1800)
 
     def test_schedule_timing(self):
