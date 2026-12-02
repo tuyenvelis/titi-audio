@@ -84,6 +84,14 @@ tts:
   subprocess: true            # đọc VieNeu + chấm Whisper trong tiến trình con → tiến trình chính 0 MiB VRAM sau bước giọng
   line_peak_db: -1.0          # đỉnh câu vượt mức này → hạ cả câu (không kẹp đỉnh)
 
+voice_group:                  # GOM ĐOẠN ĐỌC (chủ kênh 02/12/2026, docs/VOICE.md §Gom đoạn) — câu liền nhau cùng người nói + cùng cảm xúc,
+                              # không tag nào xen giữa ([NGẮT], đổi cảnh, [AD_BREAK], ranh giới Shorts…) đọc chung một lượt
+  max_lines: 3                # tối đa N câu / đoạn
+  max_seconds: 12             # tối đa ~N giây / đoạn (ước theo âm tiết)
+  short_syllables: 4          # câu cụt (≤ N âm tiết) luôn gom vào câu bên cạnh cùng người nói
+  short_overflow: 1.5         # câu cụt được vượt trần giây ×1,5
+  emphasis_words: [ai ngờ, nào ngờ, không ngờ, hóa ra, thì ra, đột nhiên, bỗng]   # câu mở bằng các từ này (hoặc kết "!") đọc riêng
+
 timeline:
   gaps:                       # khoảng nghỉ (giây)
     line: 0.28                # sau mỗi câu
@@ -92,6 +100,12 @@ timeline:
     ad_break: 0.8
     part: 0.6
   tail: 2.0                   # đuôi sau câu cuối
+  pause:                      # khoảng nghỉ TỰ NHIÊN giữa các lượt đọc (cộng vào gaps.line; câu trong cùng đoạn gom không cộng — nghỉ nằm trong audio)
+    end: {"?": 0.12, "!": 0.08, "…": 0.3, "...": 0.3, ",": -0.1}   # theo dấu câu cuối
+    dialogue: 0.04            # sau câu thoại
+    before_twist: 0.35        # trước câu cú lật (mở bằng voice_group.emphasis_words)
+    jitter: 0.06              # biến thiên ±N giây theo seed (cố định theo truyện + câu)
+    min: 0.12                 # nghỉ tối thiểu
 
 mix:
   sample_rate: 48000

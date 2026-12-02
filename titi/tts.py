@@ -3,6 +3,9 @@
 Mỗi câu → voice/lines/<băm>.wav (48 kHz mono, tốc độ ×voices.speed bằng atempo, cắt lặng, chuẩn mức). Băm gồm chữ đã
 chuẩn hóa (từ điển phát âm config/lexicon.yaml) + giọng + cảm xúc + tốc độ + phiên bản hậu kỳ, nên sửa một câu trong
 kịch bản chỉ đọc lại đúng câu đó. VieNeu + Whisper chạy trong tiến trình con (`_gpu_rounds`) → xong là trả VRAM.
+
+Gom đoạn (docs/VOICE.md §Gom đoạn, từ video kế tiếp): câu liền nhau cùng người nói/cảm xúc đọc một lượt
+(voice/lines/groups/<băm đoạn>.wav), Whisper kiểm cả đoạn, mốc từ cắt ra WAV từng câu; đoạn trượt → đọc lại từng câu.
 """
 from __future__ import annotations
 
@@ -273,7 +276,7 @@ class Checker:
         T = cfg.pipeline["tts"]
         self.on = bool(T.get("asr_check")) and cfg.pipeline["tts"]["engine"] != "dummy"
         self.aliases = {str(k): str(v) for k, v in (T.get("asr_aliases") or {}).items()}
-        self.fold = [tuple(x) for x in (T.get("asr_fold_initials") or [])]
+        self.fold_rules = [tuple(x) for x in (T.get("asr_fold_initials") or [])]
         self.lex = {str(k): str(v) for k, v in (cfg.lexicon or {}).items()}
         self.model = None
         if self.on:
@@ -297,7 +300,21 @@ class Checker:
         segs, _ = self.model.transcribe(A.load(wav, 16000, 1), language="vi", beam_size=3, vad_filter=False)
         # `expected` đã qua từ điển phát âm ("i meo"); Whisper hay chép lại chữ gốc ("email", "HCM") → quy đổi cùng cách
         got = normalize_for_tts(" ".join(s.text for s in segs), self.lex)
-        return cer_text(expected, got, self.aliases, self.fold)
+        return cer_text(expected, got, self.aliases, self.fold_rules)
+
+    def words(self, wav: Path) -> list[tuple[float, float, str]] | None:
+        """Mốc từng từ (giây) Whisper trên file — để tách mốc từng câu trong đoạn gom (docs/VOICE.md §Gom đoạn)."""
+        if not self.on:
+            return None
+        segs, _ = self.model.transcribe(A.load(wav, 16000, 1), language="vi", beam_size=3, vad_filter=False, word_timestamps=True)
+        return [(float(w.start), float(w.end), str(w.word)) for sg in segs for w in (sg.words or [])]
+
+    def fold(self, text: str) -> str:
+        """Dạng so khớp của một chuỗi Whisper/kịch bản (cùng cách quy đổi như cer)."""
+        return asr_fold(strip_cues(normalize_for_tts(text, self.lex)), self.aliases, self.fold_rules)
+
+    def cer_words(self, expected: str, words: list[str]) -> float:
+        return cer_text(expected, normalize_for_tts(" ".join(words), self.lex), self.aliases, self.fold_rules)
 
 
 def asr_fold(text: str, aliases: dict[str, str] | None = None, fold: list | None = None) -> str:
@@ -441,6 +458,71 @@ def _check_round(cfg: Config, jobs: list[dict], d: Path) -> list[dict]:
         free_cuda()
 
 
+def _cut_group(cfg: Config, g: dict, d: Path, chk: "Checker") -> bool:
+    """Một đoạn gom đã đọc: Whisper mốc từ → mốc cắt giữa các câu (voice_group.align_cuts + plausible) → CER từng câu trên các từ
+    của câu đó. Đạt hết → cắt file đoạn thành wav từng câu (fade 5 ms ở mép cắt), ghi cer/mode/joined vào câu. Trả False khi
+    lỗi / không tách được (đoạn lùi về đọc từng câu)."""
+    from . import voice_group as VG
+    T = cfg.pipeline["tts"]
+    wav = d / f"{g['hash']}.wav"
+    words = chk.words(wav)
+    if not words:
+        return False
+    norms = [m["norm"] for m in g["members"]]
+    cuts = VG.align_cuts(norms, words, chk.fold)
+    x = A.load(wav, A.SR, 1)
+    total = len(x) / A.SR
+    if cuts is None or not VG.plausible(cuts, total, norms):
+        g["why"] = "không tách được mốc từng câu"
+        return False
+    edges = [0.0, *cuts, total]
+    cers = []
+    for k, m in enumerate(g["members"]):
+        ws = [w for a, b, w in words if edges[k] <= (a + b) / 2 < edges[k + 1]]
+        cers.append(chk.cer_words(m["norm"], ws))
+    if max(cers) > float(T["max_cer"]):
+        g["why"] = f"CER câu {max(cers):.2f} > {T['max_cer']}"
+        return False
+    for k, m in enumerate(g["members"]):
+        seg = x[int(edges[k] * A.SR): int(edges[k + 1] * A.SR)]
+        A.save_wav(d / f"{m['hash']}.wav", A.fade(seg.astype(np.float32), 0.005 if k else 0.0,
+                                                   0.005 if k < len(g["members"]) - 1 else 0.0))
+        m.update(cer=cers[k], best=cers[k], mode="group", joined=k < len(g["members"]) - 1)
+    return True
+
+
+def _group_rounds(cfg: Config, groups: list[dict], d: Path) -> list[dict]:
+    """Pha đoạn gom: VieNeu đọc mọi đoạn một lần → Whisper kiểm + tách. Trả các câu của đoạn lỗi (lùi về đọc từng câu)."""
+    if not groups:
+        return []
+    (d / "groups").mkdir(parents=True, exist_ok=True)
+    _read_round(cfg, groups, d)
+    chk = Checker(cfg)
+    back = []
+    try:
+        for g in groups:
+            if not _cut_group(cfg, g, d, chk):
+                for m in g["members"]:
+                    m["mode"] = "group_fallback"
+                back += g["members"]
+                log(f"  ⚠ đoạn {g['gh'][:8]} ({len(g['members'])} câu): {g.get('why', 'không kiểm được')} → đọc từng câu")
+    finally:
+        chk.close()
+        free_cuda()
+    log(f"  gom đoạn: {len(groups) - len({m['group'] for m in back})}/{len(groups)} đoạn đạt")
+    return back
+
+
+def _all_rounds(cfg: Config, todo: list[dict], groups: list[dict], d: Path) -> dict:
+    """Đoạn gom trước, câu lẻ + câu của đoạn lỗi sau. → {băm câu: {cer, best, mode, joined}}."""
+    singles = list(todo) + _group_rounds(cfg, groups, d)
+    _rounds(cfg, singles, d)
+    out = {}
+    for j in [*singles, *(m for g in groups for m in g["members"])]:
+        out[j["hash"]] = {k: j[k] for k in ("cer", "best", "mode", "joined") if k in j}
+    return out
+
+
 def _rounds(cfg: Config, todo: list[dict], d: Path) -> None:
     """Đọc → kiểm Whisper → đọc lại câu lỗi (tối đa max_retakes vòng) → giữ bản tốt nhất. Ghi j['cer'] / j['best']."""
     T = cfg.pipeline["tts"]
@@ -456,16 +538,16 @@ def _rounds(cfg: Config, todo: list[dict], d: Path) -> None:
         _restore_best(d / f"{j['hash']}.wav", j)
 
 
-def _gpu_rounds(cfg: Config, todo: list[dict], d: Path) -> None:
+def _gpu_rounds(cfg: Config, todo: list[dict], d: Path, groups: list[dict] | None = None) -> dict:
     """Chạy `_rounds` trong TIẾN TRÌNH CON (tts.subprocess, mặc định bật với VieNeu): torch/VieNeu/Whisper chỉ sống
     trong tiến trình con, nên khi bước giọng xong tiến trình chính giữ 0 MiB VRAM (ComfyUI/visual dùng được trọn 6 GB).
     Đo trên RTX 2060: xem legacy/sfx/SFX.md §Giọng (bản chụp tài liệu cũ)."""
     T = cfg.pipeline["tts"]
-    if not todo:
-        return
+    groups = groups or []
+    if not todo and not groups:
+        return {}
     if T["engine"] == "dummy" or not T.get("subprocess", True):
-        _rounds(cfg, todo, d)
-        return
+        return _all_rounds(cfg, todo, groups, d)
     import pickle
     import subprocess
     import sys
@@ -474,21 +556,18 @@ def _gpu_rounds(cfg: Config, todo: list[dict], d: Path) -> None:
     from .util import ROOT
     with tempfile.TemporaryDirectory(prefix="titi_voice_") as td:
         inp, out = Path(td) / "in.pkl", Path(td) / "out.pkl"
-        inp.write_bytes(pickle.dumps({"cfg": cfg, "jobs": todo, "d": str(d)}))
+        inp.write_bytes(pickle.dumps({"cfg": cfg, "jobs": todo, "groups": groups, "d": str(d)}))
         r = subprocess.run([sys.executable, "-m", "titi.tts", "--worker", str(inp), str(out)], cwd=str(ROOT))
         if r.returncode != 0 or not out.exists():
             raise TitiError(f"Tiến trình đọc giọng lỗi (mã {r.returncode}) — xem log phía trên")
-        res = pickle.loads(out.read_bytes())
-    for j, rj in zip(todo, res):
-        j.update(rj)
+        return pickle.loads(out.read_bytes())
 
 
 def _worker(inp: Path, out: Path) -> None:
     import pickle
     job = pickle.loads(Path(inp).read_bytes())
-    todo = job["jobs"]
-    _rounds(job["cfg"], todo, Path(job["d"]))
-    Path(out).write_bytes(pickle.dumps([{k: j[k] for k in ("cer", "best") if k in j} for j in todo]))
+    res = _all_rounds(job["cfg"], job["jobs"], job.get("groups") or [], Path(job["d"]))
+    Path(out).write_bytes(pickle.dumps(res))
 
 
 
@@ -533,8 +612,12 @@ def synth(cfg: Config, st: Story, *, only_flagged: bool = False) -> dict:
     lex = story_lexicon(cfg, st)
     d = st.p("voice", "lines")
     d.mkdir(parents=True, exist_ok=True)
-    prev = {x["hash"]: x for x in read_json(st.p("voice", "lines.json"), default={"lines": []})["lines"]}
+    prev_doc = read_json(st.p("voice", "lines.json"), default={"lines": []})
+    prev = {x["hash"]: x for x in prev_doc["lines"]}
     max_syl = int(T.get("max_syllables_tts", 40))
+    # gom đoạn (docs/VOICE.md §Gom đoạn): áp cho truyện chưa có giọng; truyện đã đọc từng câu giữ nguyên (không đọc lại).
+    # Không kiểm được bằng Whisper (dummy / tắt asr_check) thì không tách được mốc → đọc từng câu.
+    grouping = (T["engine"] != "dummy" and bool(T.get("asr_check")) and not (prev_doc["lines"] and prev_doc.get("mode") != "group"))
 
     jobs = []
     for i, e in enumerate(sc.events):
@@ -553,37 +636,70 @@ def synth(cfg: Config, st: Story, *, only_flagged: bool = False) -> dict:
                  parts if len(parts) > 1 else "", POST_VERSION, T.get("stretch", "atempo"),
                  *([v.pause_s] if v.pause_s else []))   # pause_s chỉ vào băm khi khác 0 → cache cũ còn dùng được
         jobs.append({"i": i, "lineno": e.lineno, "speaker": e.speaker, "key": e.key, "emotion": e.emotion, "text": e.text,
-                     "norm": norm, "say": say, "parts": parts, "voice": v, "hash": h, "file": f"lines/{h}.wav"})
+                     "norm": norm, "say": say, "parts": parts, "voice": v, "hash": h, "file": f"lines/{h}.wav", "mode": "single"})
 
-    todo = [j for j in jobs if not (d / f"{j['hash']}.wav").exists()]
+    groups = []
+    if grouping:
+        from .voice_group import group_runs
+        by_i = {j["i"]: j for j in jobs}
+        G = cfg.pipeline.get("voice_group") or {}
+        for idx in group_runs(sc.events, G, spm=float(T.get("syllables_per_minute", 230)), max_syl=max_syl,
+                              speed=float(cfg.voices.get("speed", 1.0))):
+            if len(idx) < 2:
+                continue
+            ms = [by_i[i] for i in idx]
+            v = max(ms, key=lambda m: syllables(m["norm"]))["voice"]       # giọng của câu dài nhất (cùng người nói)
+            gh = sha1("group", GROUP_VERSION, [m["say"] for m in ms], ref_sig(v.ref), v.pitch, v.speed, v.gain_db, v.pause_s,
+                      T.get("engine"), T.get("vieneu_mode"), POST_VERSION, T.get("stretch", "atempo"))
+            for k, m in enumerate(ms):                  # sửa một câu → băm đoạn đổi → đọc lại đúng đoạn chứa câu đó
+                m.update(hash=sha1(gh, k), group=gh, mode="group", file=f"lines/{sha1(gh, k)}.wav")
+            groups.append({"hash": f"groups/{gh}", "gh": gh, "members": ms, "voice": v, "parts": [" ".join(m["say"] for m in ms)],
+                           "norm": " ".join(m["norm"] for m in ms)})
+
     if only_flagged:
-        todo = [j for j in jobs if prev.get(j["hash"], {}).get("flag")]
+        todo, gtodo = [j for j in jobs if prev.get(j["hash"], {}).get("flag")], []
+        for j in todo:
+            j["mode"] = "group_fallback" if j.get("group") else "single"
+    else:
+        gtodo = [g for g in groups if not all((d / f"{m['hash']}.wav").exists() for m in g["members"])]
+        gm = {m["hash"] for g in groups for m in g["members"]}
+        todo = [j for j in jobs if j["hash"] not in gm and not (d / f"{j['hash']}.wav").exists()]
     split_n = sum(1 for j in jobs if len(j["parts"]) > 1)
-    log(f"Giọng: {len(jobs)} câu, cần đọc {len(todo)}" + (f" · {split_n} câu dài được tách" if split_n else ""))
-    if todo and T["engine"] != "dummy":
+    log(f"Giọng: {len(jobs)} câu, cần đọc {len(todo)} câu lẻ" + (f" + {len(gtodo)} đoạn gom ({sum(len(g['members']) for g in gtodo)} câu)"
+        if grouping else " (đọc từng câu)") + (f" · {split_n} câu dài được tách" if split_n else ""))
+    if (todo or gtodo) and T["engine"] != "dummy":
         from .comfy import comfy_free
         if comfy_free(cfg):
             log("  (đã bảo ComfyUI nhả VRAM)")
     from contextlib import nullcontext
     from .util import gpu_lock
-    with (gpu_lock(cfg, "voice") if todo and T["engine"] != "dummy" else nullcontext()):
-        _gpu_rounds(cfg, todo, d)
+    with (gpu_lock(cfg, "voice") if (todo or gtodo) and T["engine"] != "dummy" else nullcontext()):
+        res = _gpu_rounds(cfg, todo, d, gtodo)
+    for j in jobs:
+        j.update(res.get(j["hash"]) or {})
 
     lines = []
     for j in jobs:
         f = d / f"{j['hash']}.wav"
-        cer = j.get("cer", prev.get(j["hash"], {}).get("cer"))
+        pv = prev.get(j["hash"], {})
+        cer = j.get("cer", pv.get("cer"))
         lines.append({k: j[k] for k in ("i", "lineno", "speaker", "key", "emotion", "text", "norm", "hash", "file")} |
                      {"say": j["say"], "parts": len(j["parts"]), "voice": j["voice"].name, "ref": j["voice"].ref, "pitch": j["voice"].pitch,
                       "speed": j["voice"].speed, "gain_db": j["voice"].gain_db, "duration": round(A.load(f).shape[0] / A.SR, 3),
-                      "cer": cer, "flag": bool(cer is not None and cer > T["max_cer"])})
+                      "cer": cer, "flag": bool(cer is not None and cer > T["max_cer"]),
+                      "mode": j.get("mode") if j["hash"] in res else pv.get("mode", j.get("mode")),
+                      "joined": bool(j.get("joined") if j["hash"] in res else pv.get("joined", False)),
+                      **({"group": j["group"]} if j.get("group") else {})})
     flagged = [l for l in lines if l["flag"]]
-    write_json(st.p("voice", "lines.json"), {"lines": lines})
-    log(f"✔ voice · {len(lines)} câu · {len(flagged)} câu nghi lỗi")
+    write_json(st.p("voice", "lines.json"), {"mode": "group" if grouping else "single", "lines": lines})
+    ng = sum(1 for l in lines if l["mode"] == "group")
+    nf = sum(1 for l in lines if l["mode"] == "group_fallback")
+    log(f"✔ voice · {len(lines)} câu · {len(flagged)} câu nghi lỗi" + (f" · {ng} câu đọc theo đoạn, {nf} câu lùi về đọc riêng" if grouping else ""))
     st.mark("voice", lines=len(lines), flagged=len(flagged))
     return {"lines": len(lines), "flagged": len(flagged)}
 
 
+GROUP_VERSION = 1  # đổi cách gom / tách đoạn → tăng số này (nằm trong băm đoạn)
 POST_VERSION = 2   # đổi cách hậu kỳ → tăng số này để mọi câu đọc lại (nằm trong băm câu)
 
 

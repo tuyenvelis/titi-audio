@@ -51,3 +51,39 @@ Dùng preset thay clone: đặt `narrator.voice: "preset:Tên"` (danh sách: `ti
 `emotion_style` (speed, gain_db, pause_s, tín hiệu `[thở dài]`/`[cười]`) vẫn áp cho tag thoại, nhưng độ lệch so với trung
 tính nhân `single.style_scale` (biến thiên nhẹ); `single.dialogue` thêm lệch chung cho mọi câu thoại; `single.cues` bật/tắt tín
 hiệu — đang TẮT (chủ kênh 02/12/2026: thẻ `[cười]`/`[thở dài]` làm méo chữ; review/voice/BAO-CAO-GIONG.md). `pause_s` = lặng thêm cuối câu. Các số này do người vận hành chọn sau khi nghe `titi voices test`.
+
+## Gom đoạn (chủ kênh 02/12/2026 — áp từ video KẾ TIẾP; p001 giữ giọng cũ, không đọc lại)
+
+Đọc từng câu rời làm giọng rời rạc, ngắt đều như máy. Từ video kế tiếp, các câu liền nhau được gom thành ĐOẠN đọc một lượt
+(`titi/voice_group.py`, ngưỡng ở `config/pipeline.yaml` → `voice_group`), rồi cắt lại thành từng câu nên timeline, mix,
+Shorts, .srt, chương không đổi (vẫn một WAV mỗi câu trong `voice/lines/`).
+
+**Luật gom** (`group_runs`)
+- Cùng một đoạn khi: liền nhau, cùng người nói (`key` hoặc tag), cùng cảm xúc, không tag nào xen giữa ([NGẮT], đổi cảnh,
+  [AD_BREAK], ranh giới Shorts… — mọi sự kiện không phải câu nói đều cắt đoạn); tối đa `max_lines` câu (3) và
+  `max_seconds` giây ước tính (12).
+- Đổi người nói / đổi cảm xúc / câu nhấn mạnh (kết bằng "!" — trừ "?!" — hoặc mở bằng `emphasis_words`: ai ngờ, hóa ra, bỗng…)
+  → đọc riêng. Câu quá dài (> giới hạn âm tiết một lượt đọc) → đọc riêng.
+- Câu cụt (≤ `short_syllables` âm tiết) luôn gom vào đoạn bên cạnh cùng người nói (ưu tiên đoạn trước), được vượt trần
+  thời lượng tới `max_seconds × short_overflow`.
+
+**Kiểm và lùi** (`titi/tts.py` → `_group_rounds`, `_cut_group`)
+1. Đọc cả đoạn → `voice/lines/groups/<băm đoạn>.wav`; Whisper (mốc từng từ) kiểm cả đoạn.
+2. Mốc cắt giữa hai câu = điểm giữa từ cuối câu trước và từ đầu câu sau (`align_cuts`, so chữ đã quy đổi như kiểm CER).
+   Không khớp được hai từ liền nhau ở ranh giới, hoặc độ dài từng câu lệch xa tỉ lệ âm tiết (`plausible`) → coi là không rõ.
+3. CER từng câu (từ Whisper rơi trong khoảng của câu) phải ≤ `tts.max_cer`. Đạt → cắt ra WAV từng câu (fade 5 ms ở mép
+   trong). Đoạn trượt hoặc cắt không rõ → **cả đoạn đó** lùi về đọc từng câu (`mode: group_fallback`, có dòng ⚠ trong log);
+   câu lẻ vẫn trượt thì xử lý như cũ (đọc lại, cảnh báo).
+4. Chỉ bật khi engine thật + `asr_check` bật (không có Whisper thì không kiểm được mốc cắt).
+
+**Nhịp ngắt tự nhiên** (`titi/timeline.py` → `pause_after`, `config/pipeline.yaml` → `timeline.pause`)
+- Câu trong cùng đoạn (`joined`) nối liền, không thêm lặng — nhịp do giọng đọc tự tạo.
+- Giữa các lượt đọc: `timeline.gaps.line` + cộng/trừ theo dấu cuối câu (`pause.end`: ? ! … ,), câu thoại (`dialogue`), trước
+  câu cú lật (`before_twist`, từ `voice_group.emphasis_words`), cộng dao động nhỏ ±`jitter` theo hạt giống cố định (băm
+  truyện + số câu) → chạy lại ra đúng như cũ; không dưới `pause.min`.
+
+**Cache theo đoạn**: băm đoạn gồm chữ mọi câu + giọng + tham số hậu kỳ (`GROUP_VERSION`); băm câu thành viên = băm(đoạn, thứ
+tự). Sửa một câu → chỉ đoạn chứa câu đó đổi băm và được đọc lại.
+
+**Truyện cũ**: `voice/lines.json` ghi `mode: group` ở đầu. Truyện đã có lines.json không mang dấu này (p001) giữ đọc từng câu
+— không đọc lại giọng đã duyệt. lines.json ghi thêm từng câu `mode` (group | group_fallback | single), `joined`, `group`.

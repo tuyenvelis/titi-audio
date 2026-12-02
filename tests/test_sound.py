@@ -121,8 +121,11 @@ class MixRules(unittest.TestCase):
         tl = __import__("json").loads(st.p("timeline.json").read_text("utf-8"))
         L = tl["lines"]
         G = self.cfg.pipeline["timeline"]["gaps"]
-        self.assertAlmostEqual(L[1]["start"] - L[0]["end"], G["line"], places=2)   # [SFX] cũ bị bỏ → không chừa nghỉ
-        self.assertAlmostEqual(L[2]["start"] - L[1]["end"], G["line"], places=2)
+        # [SFX] cũ bị bỏ → không chừa nghỉ; khoảng nghỉ tự nhiên (timeline.pause) biến thiên quanh gaps.line
+        P = self.cfg.pipeline["timeline"]["pause"]
+        for k in (1, 2):
+            gap = L[k]["start"] - L[k - 1]["end"]
+            self.assertTrue(P["min"] - 1e-6 <= gap <= G["line"] + 0.5, gap)
         self.assertLessEqual(abs(info["master"]["lufs"] - self.cfg.pipeline["mix"]["master_lufs"]), 1.0)
         self.assertLessEqual(info["master"]["true_peak"], self.cfg.pipeline["mix"]["master_tp"] + 0.3)
         m = A.load(st.p("audio", "mix.wav"), sr, 1)

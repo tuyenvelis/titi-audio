@@ -11,10 +11,33 @@ from .util import TitiError, read_json, read_text, write_json
 TIME_CARD = r"^(?:(?:một|hai|ba|bốn|năm|sáu|bảy|tám|chín|mười|mấy|vài|nửa)(?:\s+\w+)?\s+(?:năm|tháng|tuần|ngày|giờ)\s+(?:sau|trước)(?:\s+nữa)?)"
 
 
+def pause_after(text: str, *, dialogue: bool, next_text: str | None, P: dict, twist_words: list[str], rng) -> float:
+    """Khoảng nghỉ thêm sau một lượt đọc (cộng vào gaps.line): theo dấu câu cuối, câu thoại, trước câu cú lật, jitter theo seed
+    (timeline.pause, chủ kênh 02/12/2026)."""
+    t = text.rstrip()
+    add = 0.0
+    for mark, v in sorted((P.get("end") or {}).items(), key=lambda kv: -len(kv[0])):   # "..." trước "."
+        if t.endswith(mark):
+            add += float(v)
+            break
+    if dialogue:
+        add += float(P.get("dialogue", 0))
+    if next_text and any(re.match(rf"{re.escape(w)}(?!\w)", next_text.strip().lower()) for w in twist_words):
+        add += float(P.get("before_twist", 0))
+    j = float(P.get("jitter", 0))
+    return add + (rng.uniform(-j, j) if j else 0.0)
+
+
 def build(cfg: Config, st: Story) -> dict:
     sc = parse(read_text(st.p("script.txt")))
     lines = {l["i"]: l for l in read_json(st.p("voice", "lines.json"))["lines"]}
     G = cfg.pipeline["timeline"]["gaps"]
+    P = cfg.pipeline["timeline"].get("pause") or {}
+    twist = list((cfg.pipeline.get("voice_group") or {}).get("emphasis_words") or [])
+    import random
+    from .util import sha1
+    speech = [i for i, e in enumerate(sc.events) if e.is_speech]
+    nxt = {a: b for a, b in zip(speech, speech[1:])}
     scenes_cfg = cfg.scenes["scenes"]
 
     t = 0.0
@@ -44,7 +67,13 @@ def build(cfg: Config, st: Story) -> dict:
             if e.speaker == "DẪN" and re.match(TIME_CARD, e.text.strip().lower()):
                 phrase = re.match(TIME_CARD, e.text.strip().lower()).group(0)
                 out["time_cards"].append({"at": round(t, 3), "text": phrase[:1].upper() + phrase[1:]})
-            t += l["duration"] + G["line"]
+            if l.get("joined"):                    # câu trong cùng đoạn gom: nghỉ đã nằm trong audio
+                t += l["duration"]
+            else:
+                nt = sc.events[nxt[i]].text if i in nxt else None
+                rng = random.Random(int(sha1(st.id, "pause", i)[:8], 16))
+                gap = G["line"] + pause_after(e.text, dialogue=e.speaker != "DẪN", next_text=nt, P=P, twist_words=twist, rng=rng)
+                t += l["duration"] + max(float(P.get("min", 0.0)), gap)
             prev_spk = spk
         elif k == "SCENE":
             if e.value not in scenes_cfg:
