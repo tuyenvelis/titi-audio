@@ -174,3 +174,19 @@ Chữ thumbnail: "TRỌNG SINH, TÔI NGỒI TÙ THAY NGƯỜI THƯƠNG, CÔ ẤY
 Lượt gọi trong thumbnail (đọc ảnh, chữ đỏ) đi qua `claude -p` riêng nên không ghi vào sổ.
 
 Tổng lượt gọi tích lũy của truyện, chỉ để theo dõi chi phí: 005 là 76, 006 là 47.
+
+## Lần 6 (02/12/2026, 13:41–13:42): đọc lạnh chấm trên toàn bộ câu trả lời (8251247)
+
+- **Đọc lạnh:** cả 5 ứng viên giờ đạt 3/3.
+  - Câu trả lời của người đọc giống lần 5, vì lượt gọi model có cache.
+  - Kết quả đổi chỉ vì code chấm lại: mỗi ý lõi được tìm trên cả "chuyện gì" + "cú lật", và nhóm cụm vai đối diện không bắt lặp lại.
+- **Xếp hạng mù:** giữ nguyên (cache). Mười tiêu đề thắng thật vẫn đứng hạng 1–10; c5 hạng 11, c4 hạng 12, c3 hạng 13, c2 hạng 14, c1 hạng 15.
+- **Kết quả:**
+  - Tiêu đề không đổi: `Trọng Sinh, Gánh Tội Thay Người Mình Thương Để Cô Ấy Lấy Cậu Ấm | Ti Ti Audio Số 0 · Tập 1` (tập 2: `· Tập 2`).
+  - Bản A/B: ứng viên 4.
+  - Không còn cảnh báo "không ứng viên nào qua đọc lạnh".
+- **Bước làm lại:**
+  - Bản chữ đóng băng không đổi, nên SEO, hình, Shorts và thumbnail không phải dựng lại.
+  - Chỉ chạy lại QA: tập 1 0:28, tập 2 0:30, cả hai đạt.
+  - Không gọi model lần nào (tiêu đề 0,1 giây, toàn bộ lấy từ cache).
+- **Chỗ chấm còn lỏng:** ở c3, người đọc ghi "chuyện cưới cậu ấm không rõ", nhưng vẫn được tính là có cụm "cưới cậu ấm". Code so cụm, không hiểu câu phủ định.

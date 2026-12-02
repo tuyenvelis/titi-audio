@@ -115,12 +115,12 @@
         },
         "hits": {
           "ai": true,
-          "chuyen_gi": false,
-          "cu_lat": false
+          "chuyen_gi": true,
+          "cu_lat": true
         },
-        "score": 1,
+        "score": 3,
         "of": 3,
-        "ok": false
+        "ok": true
       },
       "rank_overall": 15
     },
@@ -145,12 +145,12 @@
         },
         "hits": {
           "ai": true,
-          "chuyen_gi": false,
-          "cu_lat": false
+          "chuyen_gi": true,
+          "cu_lat": true
         },
-        "score": 1,
+        "score": 3,
         "of": 3,
-        "ok": false
+        "ok": true
       },
       "rank_overall": 14
     },
@@ -175,12 +175,12 @@
         },
         "hits": {
           "ai": true,
-          "chuyen_gi": false,
-          "cu_lat": false
+          "chuyen_gi": true,
+          "cu_lat": true
         },
-        "score": 1,
+        "score": 3,
         "of": 3,
-        "ok": false
+        "ok": true
       },
       "rank_overall": 13
     },
@@ -204,12 +204,12 @@
         },
         "hits": {
           "ai": true,
-          "chuyen_gi": false,
-          "cu_lat": false
+          "chuyen_gi": true,
+          "cu_lat": true
         },
-        "score": 1,
+        "score": 3,
         "of": 3,
-        "ok": false
+        "ok": true
       },
       "rank_overall": 12
     },
@@ -233,12 +233,12 @@
         },
         "hits": {
           "ai": true,
-          "chuyen_gi": false,
-          "cu_lat": false
+          "chuyen_gi": true,
+          "cu_lat": true
         },
-        "score": 1,
+        "score": 3,
         "of": 3,
-        "ok": false
+        "ok": true
       },
       "rank_overall": 11
     }
@@ -348,10 +348,8 @@
     "Trùng Sinh, Tôi Đi Tù Thay Người Thương Rồi Cô Ta Cưới Cậu Ấm",
     "Trọng Sinh, Tôi Ngồi Tù Thay Người Thương, Cô Ấy Cưới Cậu Ấm"
   ],
-  "warnings": [
-    "không ứng viên nào qua đọc lạnh — xếp hạng trên các ứng viên qua lọc"
-  ],
-  "seconds": 64.7,
+  "warnings": [],
+  "seconds": 0.1,
   "calls": [],
   "shared_from": "005-tap1-luatmoi"
 }
