@@ -31,7 +31,8 @@ VIỆC:
    - Có MỌI ý LÕI (dùng một cụm nhận diện của mỗi nhóm, nguyên văn hoặc cách nói tự nhiên có trong danh sách cues); ý PHỤ được bỏ
      khi không đủ chỗ. Chỉ được đổi câu chữ, thứ tự vế, chỗ đặt từ khóa thể loại, theo khuôn thắng. CẤM chế câu móc mới từ tình
      tiết khác trong truyện.
-   - Có từ khóa thể loại (nguồn có thì BẮT BUỘC giữ), đặt ở {{KW_POS}}.
+   - Có ít nhất MỘT từ khóa trong danh sách "từ khóa người Việt hay gõ" ở trên (code kiểm, thiếu là loại) — chữ thể loại của
+     nguồn (genre_word, vd. "nữ cường") KHÔNG thay được từ khóa này; nguồn có chữ thể loại thì BẮT BUỘC giữ thêm, đặt ở {{KW_POS}}.
    - Cách gọi hợp bối cảnh {{ERA}}: {{ADDRESS_RULE}}
    - Từ chỉ vai: cách người Việt nói hằng ngày hoặc có trong danh sách trên; không dịch kiểu "nữ + chức danh" (nữ sếp → sếp nữ…).
    - Nói được thành lời, không kiểu điện tín; không tên nhân vật; chữ quan trọng nhất đặt đầu; dài {{LEN_LO}}–{{LEN_HI}} ký tự;

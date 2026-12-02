@@ -111,7 +111,8 @@ Một ứng viên bị loại nếu trượt bất kỳ điều kiện nào dư�
   phần đầu dài nhất còn vừa ở cỡ sàn của 10 tiêu đề thắng, chỉ tính câu bị cắt), vì chữ trên thumbnail phải là trọn câu móc.
 - **Không vừa khối chữ thumbnail** ở cỡ sàn (`thumb.fit_problem`: dựng thử trên nền trống). Lý do: p001 (12/2026) có 2 gói 75–81
   ký tự qua lọc nhưng không dựng được thumbnail.
-- Không có từ khóa thể loại của gói.
+- Không có từ khóa thể loại của gói. Chữ thể loại của nguồn (`genre_word`, vd. "nữ cường") không thay được từ khóa gói. Lượt viết
+  tự kiểm luật này (`val_write`) để model sửa ngay trong lượt (p001 12/2026: cả 5 ứng viên chỉ có "nữ cường", bị loại hết).
 - Còn chữ Hán hoặc dấu vết Trung (`vn_guard.yaml → cn_traces`, cả `block` lẫn `patterns`).
 - Có tên nhân vật.
 - Có dấu chấm phẩy.

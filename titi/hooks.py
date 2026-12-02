@@ -362,6 +362,11 @@ def _propose(cfg: Config, st: Story) -> dict:
         assert not bad, f"direction phải là một trong {dnames}: {bad}"
         miss = [x for x in dnames if x not in {c["direction"] for c in cs}]
         assert not miss, f"mỗi hướng cần ít nhất một ứng viên — thiếu {miss}"
+        if kws:                    # luật lọc §4 "từ khóa thể loại của gói" — bắt ngay trong lượt (model sửa), không đợi lọc loại cả lô
+            from .iq.title_kb import has_word
+            nokw = [i + 1 for i, c in enumerate(cs) if not any(has_word(str(c["text"]), w) for w in kws)]
+            assert not nokw, (f"ứng viên {nokw} thiếu từ khóa của gói ({', '.join(kws[:10])}) — chữ thể loại của nguồn không thay "
+                              "được từ khóa gói")
     from .adapt.common import tpl
     d = ctx.llm(tpl("title_write", CHANNEL=cfg.channel["name"], SOURCE=src, LOC=loc_brief(st),
                       OPENING=opening(st, int(W.get("opening_lines", 40))), GENRE=G.get("name", genre or "—"), KEYWORDS=", ".join(kws),

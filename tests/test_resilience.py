@@ -108,6 +108,29 @@ class HookStillProduced(TmpStory):
         self.assertEqual(hooks.chosen(self.st), out["chosen"])
         self.assertTrue(any(e["kind"] == "bỏ kiểm" for e in resilience.events()))
 
+    def test_write_validate_requires_package_keyword(self):
+        """p001 12/2026: model coi chữ thể loại của nguồn ("nữ cường") là từ khóa, bỏ từ khóa gói → lọc loại cả 5. Kiểm đầu ra
+        của lượt viết phải bắt để model sửa ngay trong lượt."""
+        from titi import hooks
+        from titi.adapt.common import Ctx
+        self.st.p("scout.json").write_text(json.dumps({"title": "大女主：授人以鱼", "owner": "x"}, ensure_ascii=False), encoding="utf-8")
+        seen = []
+
+        def fake_llm(self_ctx, prompt, *, role, step, **kw):
+            d = {"ideas": [{"text": "dạy câu cá", "rank": "lõi", "slot": "cu_lat", "cues": [["câu cá"]]}],
+                 "opposite": {"text": "x", "cues": ["x"]}, "genre_in_source": True, "genre_word": "nữ cường",
+                 "candidates": [{"text": f"Nữ Cường Thần Y Dạy Câu Cá Số {i}", "pattern": "x", "direction": dr}
+                                for i, dr in enumerate(["su_viec", "cam_xuc", "cau_hoi_dao_nguoc", "su_viec", "su_viec"])]}
+            try:
+                kw["validate"](d)
+            except AssertionError as e:
+                seen.append(str(e))
+            raise TitiError("dừng")
+        kb = {"built": "x", "genres": {}, "overall": {"hook_len": [20, 70], "winners": [], "patterns": []}}
+        with mock.patch.object(Ctx, "llm", fake_llm), mock.patch.object(hooks, "loc_brief", return_value=""),                 mock.patch("titi.iq.title_kb.load", return_value=kb),                 mock.patch("titi.iq.title_kb.for_genre", return_value={**kb["overall"], "name": "Hào môn", "keywords": ["hào môn", "chủ tịch"]}),                 mock.patch.object(hooks, "opening", return_value=""), self.assertRaises(TitiError):
+            hooks.propose(self.cfg, self.st)
+        self.assertTrue(seen and "thiếu từ khóa của gói" in seen[0] and "[1, 2, 3, 4, 5]" in seen[0], seen)
+
 
 if __name__ == "__main__":
     unittest.main()
