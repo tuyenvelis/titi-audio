@@ -1,8 +1,11 @@
 """Kế hoạch tô (plan.json, xác định theo seed) + lịch thời gian + chia khung trang theo timeline.
 
-- Thứ tự: theo MÀU BÚT (cầm một bút, tô hết các vùng màu đó rồi mới đổi), nhóm diện tích lớn trước; trong nhóm vùng lớn
-  trước, chi tiết nhỏ sau, mỗi tầng đi theo láng giềng gần nhất.
-- Mỗi vùng tô bằng các đường zigzag song song (góc ngẫu nhiên), khoảng cách hàng < bề ngang nét → chỗ chồng đậm hơn.
+- Thứ tự: theo MÀU BÚT (cầm một bút, tô hết các mảng màu đó rồi mới đổi), màu diện tích lớn trước; trong một màu đi mảng gần
+  bút nhất (láng giềng gần nhất).
+- TÔ THEO TỪNG MẢNG LIỀN (chủ kênh 02/12/2026): mặt nạ mỗi màu tách thành các mảng liền (components); mỗi mảng là lượt tô riêng,
+  đường bút KHÔNG BAO GIỜ đi qua điểm ngoài mảng (mỗi hàng chỉ tô trong đoạn nằm trong mảng; nối hàng chỉ khi đoạn nối nằm trong
+  mảng, không thì nhấc bút). Hướng nét = trục dài của mảng (PCA) ± lệch nhỏ theo seed; nét chạy zigzag qua lại. Mảng lớn chia ô
+  theo lưới khớp hướng nét, tô hết ô này sang ô kế; mảng nhỏ / hẹp tô 1–2 nét. Khoảng cách hàng < bề ngang nét → chồng đậm hơn.
 - Lịch (schedule) — NHỊP NHƯ NGƯỜI (chủ kênh 02/12/2026): tốc độ bút trong khoảng tự nhiên (art.yaml → color.speed_units_s);
   độ dài giọng quyết định SỐ TRANG (pages_for_duration), không kéo giãn tốc độ. Biến thiên theo seed: vùng to nhanh, chi tiết
   chậm, đoạn dồn nhanh / đoạn chậm (độ dài đoạn ngẫu nhiên), nghỉ ngắn ngẫu nhiên khác độ dài — không chu kỳ lặp đều. Không
@@ -19,7 +22,7 @@ import numpy as np
 
 from ..util import read_json, write_json
 
-PLAN_VERSION = 2
+PLAN_VERSION = 3          # 3: tô theo mảng liền (component), nét trong mảng
 # vùng tranh trên khổ giấy cố định ở khung 1080p ngang (scene.layout): tranh vuông / 4:5 vừa khít trong PIC_W × PIC_H
 PIC_W, PIC_H = 732, 788
 
@@ -72,81 +75,219 @@ def split_windows(duration: float, n: int, ad_breaks=(), scene_bounds=(), tol: f
 
 
 # ---------------------------------------------------------------- kế hoạch tô
-def _zigzag(mask: np.ndarray, ox: int, oy: int, ang: float, sp: float, rin: float) -> np.ndarray:
-    ys, xs = np.nonzero(mask)
-    x = xs + ox + 0.5
-    y = ys + oy + 0.5
+def components(page) -> tuple[np.ndarray, list[dict]]:
+    """Mảng liền của mặt nạ từng màu bút (4-liên thông, trên bản đồ vùng 1 px/đơn vị). → (nhãn mảng H×W, info[k] = {k, c, r, area})
+    với r = vùng chiếm nhiều nhất trong mảng (lấy màu jitter). Tất định theo trang; nhớ trên đối tượng trang."""
+    got = getattr(page, "_components", None)
+    if got is not None:
+        return got
+    from scipy import ndimage
+    f = page.filled
+    lab = np.zeros(f.shape, np.int32)
+    info: list[dict] = [{}]
+    by_c: dict[int, list[int]] = {}
+    for r in range(1, page.N + 1):
+        by_c.setdefault(int(page.color[r]), []).append(r)
+    for c in sorted(by_c):
+        n, cc = cv2.connectedComponents(np.isin(f, by_c[c]).astype(np.uint8), connectivity=4, ltype=cv2.CV_32S)
+        for j, sl in enumerate(ndimage.find_objects(cc), start=1):
+            if sl is None:
+                continue
+            sel = cc[sl] == j
+            k = len(info)
+            lab[sl][sel] = k
+            rs, cnt = np.unique(f[sl][sel], return_counts=True)
+            info.append({"k": k, "c": c, "r": int(rs[cnt.argmax()]), "area": float(sel.sum()), "bbox": sl})
+    page._components = (lab, info)
+    return page._components
+
+
+def _inside(m: np.ndarray, x, y) -> np.ndarray:
+    xi, yi = np.floor(np.asarray(x)).astype(int), np.floor(np.asarray(y)).astype(int)
+    ok = (xi >= 0) & (yi >= 0) & (xi < m.shape[1]) & (yi < m.shape[0])
+    out = np.zeros(xi.shape, bool)
+    out[ok] = m[yi[ok], xi[ok]]
+    return out
+
+
+def seg_inside(m: np.ndarray, p, q, step: float = 0.5) -> bool:
+    """Đoạn thẳng p→q (toạ độ cục bộ của mặt nạ) nằm trọn trong mặt nạ (lấy mẫu mỗi `step` đơn vị)."""
+    p, q = np.asarray(p, float), np.asarray(q, float)
+    n = max(2, int(math.ceil(float(np.hypot(*(q - p))) / step)) + 1)
+    t = np.linspace(0, 1, n)
+    return bool(_inside(m, p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t).all())
+
+
+def _runs(flags: np.ndarray) -> list[tuple[int, int]]:
+    d = np.diff(np.r_[0, flags.astype(np.int8), 0])
+    return list(zip(np.flatnonzero(d == 1), np.flatnonzero(d == -1) - 1))
+
+
+def comp_paths(m: np.ndarray, mw: float, sp: float, rng: random.Random, C: dict) -> list[np.ndarray]:
+    """Đường tô của MỘT mảng (mặt nạ cục bộ m, toạ độ cục bộ): nét dọc trục dài (PCA) ± lệch, zigzag qua lại; mỗi hàng chỉ gồm
+    các đoạn nằm trong mảng; mảng lớn chia ô theo lưới khớp hướng nét; mảng hẹp 1–2 nét. Mọi đoạn (kể cả đoạn nối hàng) nằm
+    trong mảng — đoạn nối ra ngoài thì cắt thành đường mới (nhấc bút)."""
+    if not m.any():
+        return []
+    # lập đường trên mặt nạ CO 1 px: mọi điểm cách mẫu ≤ 0,5 đơn vị vẫn nằm trong mảng gốc → cả đường (không chỉ điểm mẫu) ở trong
+    full = m
+    m = cv2.erode(np.pad(full.astype(np.uint8), 1), np.ones((3, 3), np.uint8))[1:-1, 1:-1].astype(bool)   # mép khung cũng co
+    if not m.any():                                # mảng quá mảnh: chấm một nét tại điểm sâu nhất
+        dt = cv2.distanceTransform(np.pad(full.astype(np.uint8), 1), cv2.DIST_L2, 3)[1:-1, 1:-1]
+        y, x = np.unravel_index(int(dt.argmax()), dt.shape)
+        return [np.array([[x + 0.5, y + 0.5]], float)]
+    ys, xs = np.nonzero(m)
+    X, Y = xs + 0.5, ys + 0.5
+    if len(xs) > 2 and np.ptp(X) + np.ptp(Y) > 0:
+        w, V = np.linalg.eigh(np.cov(np.vstack([X - X.mean(), Y - Y.mean()])))
+        ax = V[:, int(np.argmax(w))]
+        ang = math.atan2(ax[1], ax[0])
+    else:
+        ang = 0.0
+    ang += math.radians(rng.uniform(-1, 1) * float(C.get("stroke_jitter_deg", 12)))
     c, s = math.cos(ang), math.sin(ang)
-    u = x * c + y * s
-    v = -x * s + y * c
-    v0, v1 = v.min(), v.max()
-    nb = max(1, int(math.ceil((v1 - v0) / sp)))
-    b = np.minimum(((v - v0) / (v1 - v0 + 1e-9) * nb).astype(int), nb - 1)
-    umin = np.full(nb, np.inf)
-    umax = np.full(nb, -np.inf)
-    np.minimum.at(umin, b, u)
-    np.maximum.at(umax, b, u)
-    pts = []
-    k = 0
-    for i in range(nb):
-        if not np.isfinite(umin[i]):
-            continue
-        vc = v0 + (i + 0.5) * (v1 - v0) / nb
-        a, z = umin[i] + rin, umax[i] - rin
-        if z < a:
-            a = z = (umin[i] + umax[i]) / 2
-        seq = (a, z) if k % 2 == 0 else (z, a)
-        for uu in seq:
-            pts.append((uu * c - vc * s, uu * s + vc * c))
-        k += 1
-    return np.array(pts, float)
+    u, v = X * c + Y * s, -X * s + Y * c
+    u0, u1, v0, v1 = float(u.min()), float(u.max()), float(v.min()), float(v.max())
+    width, area = v1 - v0, float(len(xs))
+    rin = mw * 0.3
+
+    def to_xy(uu, vv):
+        return np.array([uu * c - vv * s, uu * s + vv * c])
+    narrow = width <= float(C.get("narrow_marker", 2.2)) * mw or area <= (float(C.get("small_marker", 3.0)) * mw) ** 2
+    if narrow:                                   # chi tiết nhỏ / hẹp: ít nét (hàng cách nhau gần đủ một bề ngang bút), không quét dài
+        nb = max(1, int(math.ceil((width + 2) / (0.95 * mw))))
+    else:
+        nb = max(1, int(math.ceil(width / sp)))
+    vcs = [v0 + (i + 0.5) * width / nb for i in range(nb)]
+    cu, cv = (float(x) * mw for x in (C.get("cell_marker") or [10, 6]))
+    big = not narrow and area > float(C.get("cell_area_factor", 1.5)) * cu * cv
+    n_u = max(1, int(math.ceil((u1 - u0) / cu))) if big else 1
+    n_v = max(1, int(math.ceil(width / cv))) if big else 1
+    uu = np.arange(u0 - 1.0, u1 + 1.0, 0.5)
+    rows = []                                     # (chỉ số ô v, v, [(a, b, chỉ số ô u)])
+    for vc in vcs:
+        xy = to_xy(uu, np.full_like(uu, vc))
+        segs = []
+        for i0, i1 in _runs(_inside(m, xy[0], xy[1])):
+            a_, b_ = float(uu[i0]), float(uu[i1])
+            if b_ - a_ > 2 * rin:
+                a_, b_ = a_ + rin, b_ - rin
+            else:
+                a_ = b_ = (a_ + b_) / 2
+            cuts = [u0 + j * cu for j in range(1, n_u)] if big else []
+            edges = [a_] + [x for x in cuts if a_ < x < b_] + [b_]
+            for e0, e1 in zip(edges, edges[1:]):
+                ju = min(n_u - 1, int((((e0 + e1) / 2) - u0) // cu)) if big else 0
+                segs.append((e0, e1, ju))
+        iv = min(n_v - 1, int((vc - v0) // cv)) if big else 0
+        rows.append((iv, vc, segs))
+    paths: list[np.ndarray] = []
+    pen = None
+    for iv in range(n_v):
+        for jj in (range(n_u) if iv % 2 == 0 else range(n_u - 1, -1, -1)):
+            cell = [(vc, [(a_, b_) for a_, b_, ju in segs if ju == jj]) for iv_, vc, segs in rows if iv_ == iv]
+            cell = [(vc, sg) for vc, sg in cell if sg]
+            if not cell:
+                continue
+            if (iv * n_u + jj) % 2 == 1:
+                cell = cell[::-1]                 # ô kế bên đi ngược chiều hàng → bút đi liền từ ô này sang ô kia
+            left = [list(sg) for _, sg in cell]
+            vlist = [vc for vc, _ in cell]
+            while any(left):
+                ri = next(i for i, sg in enumerate(left) if sg)
+                ref = pen if pen is not None else (left[ri][0][0], vlist[ri])
+                k = min(range(len(left[ri])), key=lambda q: min(abs(left[ri][q][0] - ref[0]), abs(left[ri][q][1] - ref[0])))
+                a_, b_ = left[ri].pop(k)
+                if abs(b_ - ref[0]) < abs(a_ - ref[0]):
+                    a_, b_ = b_, a_
+                pts = [(a_, vlist[ri]), (b_, vlist[ri])]
+                end = b_
+                while ri + 1 < len(left) and left[ri + 1]:
+                    nxt = left[ri + 1]
+                    q = min(range(len(nxt)), key=lambda q: min(abs(nxt[q][0] - end), abs(nxt[q][1] - end)))
+                    na, nb_ = nxt[q]
+                    if abs(nb_ - end) < abs(na - end):
+                        na, nb_ = nb_, na
+                    if abs(na - end) > 2.5 * sp or not seg_inside(m, to_xy(end, vlist[ri]), to_xy(na, vlist[ri + 1])):
+                        break
+                    nxt.pop(q)
+                    ri += 1
+                    pts += [(na, vlist[ri]), (nb_, vlist[ri])]
+                    end = nb_
+                pen = (end, vlist[ri])
+                P = np.array([to_xy(a__, b__) for a__, b__ in pts], float)
+                keep = [0] + [i for i in range(1, len(P)) if np.hypot(*(P[i] - P[i - 1])) > 1e-6]
+                paths += _clip(m, P[keep])
+    return paths
 
 
-def _nn(items: list[dict], start: np.ndarray) -> list[dict]:
-    out, pos, rest = [], start, list(items)
+def _clip(m: np.ndarray, P: np.ndarray, step: float = 0.5) -> list[np.ndarray]:
+    """Lưới an toàn: cắt đường ở chỗ (dù chỉ chạm góc) ra ngoài mặt nạ lập đường — phần ngoài bỏ, hai bên thành hai đường."""
+    if len(P) == 1:
+        return [P] if _inside(m, P[:, 0], P[:, 1]).all() else []
+    out, cur = [], []
+    for a, b in zip(P[:-1], P[1:]):
+        n = max(2, int(math.ceil(float(np.hypot(*(b - a))) / step)) + 1)
+        t = np.linspace(0, 1, n)[:, None]
+        q = a + (b - a) * t
+        fl = _inside(m, q[:, 0], q[:, 1])
+        for i0, i1 in _runs(fl):
+            if i0 == 0 and cur and np.allclose(cur[-1], q[0]):
+                cur.append(q[i1])
+            else:
+                if cur:
+                    out.append(np.array(cur))
+                cur = [q[i0], q[i1]]
+            if i1 != n - 1:
+                out.append(np.array(cur))
+                cur = []
+    if cur:
+        out.append(np.array(cur))
+    res = []
+    for c in out:
+        keep = [0] + [i for i in range(1, len(c)) if np.hypot(*(c[i] - c[i - 1])) > 1e-6]
+        res.append(c[keep])
+    return res
+
+
+def _nn_blocks(blocks: list[tuple], start: np.ndarray) -> list[tuple]:
+    """Láng giềng gần nhất giữa các MẢNG (mỗi mảng: (info, dãy đường cố định); được đi ngược cả dãy)."""
+    out, pos, rest = [], start, list(blocks)
     while rest:
-        j = min(range(len(rest)), key=lambda i: min(np.hypot(*(rest[i]["pts"][0] - pos)), np.hypot(*(rest[i]["pts"][-1] - pos))))
-        it = rest.pop(j)
-        if np.hypot(*(it["pts"][-1] - pos)) < np.hypot(*(it["pts"][0] - pos)):
-            it["pts"] = it["pts"][::-1]
-        out.append(it)
-        pos = it["pts"][-1]
+        def d(b):
+            return min(np.hypot(*(b[1][0][0] - pos)), np.hypot(*(b[1][-1][-1] - pos)))
+        it, ps = rest.pop(min(range(len(rest)), key=lambda i: d(rest[i])))
+        if np.hypot(*(ps[-1][-1] - pos)) < np.hypot(*(ps[0][0] - pos)):
+            ps = [q[::-1] for q in ps[::-1]]
+        out.append((it, ps))
+        pos = ps[-1][-1]
     return out
 
 
 def build_plan(page, A: dict) -> dict:
+    C = A["color"]
     rng = random.Random(page.seed * 13 + 5)
     mw = marker_units(page.H, A, page.W)
-    sp = mw * float(A["color"]["row_overlap"])
-    f = page.filled
-    by_col: dict[int, list[dict]] = {}
-    base_ang = rng.uniform(0, math.pi)
-    for r in range(1, page.N + 1):
-        sl = page.bbox[r]
-        if sl is None:
-            continue
-        m = f[sl] == r
-        ang = base_ang + rng.uniform(-0.5, 0.5) + (math.pi / 2 if rng.random() < 0.25 else 0)
-        pts = _zigzag(m, sl[1].start, sl[0].start, ang, sp, mw * 0.3)
-        if len(pts) == 0:
-            continue
-        by_col.setdefault(int(page.color[r]), []).append({"r": r, "c": int(page.color[r]), "pts": pts, "area": float(page.area[r])})
-    gorder = sorted(by_col, key=lambda c: -sum(x["area"] for x in by_col[c]))
-    order, pos = [], np.array([page.W * 0.9, page.H * 0.1])
+    sp = mw * float(C["row_overlap"])
+    lab, info = components(page)
+    by_col: dict[int, list] = {}
+    for it in info[1:]:
+        sl = it["bbox"]
+        m = lab[sl] == it["k"]
+        ps = comp_paths(m, mw, sp, rng, C)
+        ps = [p + np.array([sl[1].start, sl[0].start], float) for p in ps if len(p)]
+        if ps:
+            by_col.setdefault(it["c"], []).append((it, ps))
+    gorder = sorted(by_col, key=lambda c: -sum(it["area"] for it, _ in by_col[c]))   # giữa các màu: thứ tự như cũ
+    out_order, pos = [], np.array([page.W * 0.9, page.H * 0.1])
     for c in gorder:
-        items = by_col[c]
-        big_thr = max(2500.0, float(np.percentile([x["area"] for x in items], 60)))
-        for tier in ([x for x in items if x["area"] >= big_thr], [x for x in items if x["area"] < big_thr]):
-            seq = _nn(tier, pos)
-            if seq:
-                pos = seq[-1]["pts"][-1]
-            order += seq
-    out_order = []
-    for it in order:
-        p = it["pts"]
-        L = float(np.hypot(*np.diff(p, axis=0).T).sum()) if len(p) > 1 else 0.0
-        out_order.append({"r": it["r"], "c": it["c"], "rgb": [int(x) for x in page.rgb[it["r"]]], "len": round(L, 1),
-                          "pts": [[round(float(x), 1), round(float(y), 1)] for x, y in p]})
+        for it, ps in _nn_blocks(by_col[c], pos):
+            for p in ps:
+                L = float(np.hypot(*np.diff(p, axis=0).T).sum()) if len(p) > 1 else 0.0
+                out_order.append({"r": it["r"], "k": it["k"], "c": int(c), "rgb": [int(x) for x in page.rgb[it["r"]]],
+                                  "len": round(L, 1), "pts": [[round(float(x), 1), round(float(y), 1)] for x, y in p]})
+            pos = ps[-1][-1]
+    f = page.filled
     # hoàn thiện: chấm sáng ở điểm "sâu" nhất của vùng vừa (không đồ lại viền — chủ kênh 02/12/2026)
     cand = [r for r in range(1, page.N + 1) if page.area[r] > 900 and page.bbox[r] is not None]
     rng.shuffle(cand)
@@ -224,7 +365,8 @@ def schedule(plan: dict, T: float, A: dict, *, intro: float = 0.0, rest=(1250.0,
     dots = plan.get("dots", [])
     rest_mv = min(1.0, 0.05 * T)                          # cất bút về chỗ nghỉ
     sw_end = min(0.6, 0.02 * T)                           # đổi về bút kẻ
-    t_fin = T - rest_mv - sw_end - float(C.get("finish_share", 0.03)) * T      # phần còn lại: vài chấm sáng
+    hold = min(0.5, 0.05 * T)                             # bút nằm yên ở chỗ nghỉ trước khi hết khung → lật trang nối liền
+    t_fin = T - rest_mv - sw_end - hold - float(C.get("finish_share", 0.03)) * T      # phần còn lại: vài chấm sáng
     Tc = max(0.5, t_fin - st["t"])
     cols = [o["c"] for o in order]
     n_sw = sum(1 for i, c in enumerate(cols) if i == 0 or c != cols[i - 1])
@@ -263,7 +405,7 @@ def schedule(plan: dict, T: float, A: dict, *, intro: float = 0.0, rest=(1250.0,
             add("idle", pauses[i], p=list(pos), c=col, lift=0.35, pause=True)
     # ---- hoàn thiện: vài chấm sáng (KHÔNG đồ lại viền), cất bút
     add("switch", sw_end, p=list(pos), a=col, b=-1)
-    avail = T - st["t"] - rest_mv - 0.1
+    avail = T - st["t"] - rest_mv - hold - 0.1
     if dots and avail > 0.3:
         c = min(0.7, max(0.2, avail / len(dots)))
         nd = min(len(dots), int(avail / c))

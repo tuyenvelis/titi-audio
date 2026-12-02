@@ -4,7 +4,8 @@
 pages:
   # số trang = độ dài giọng ÷ thời gian tô một trang ở tốc độ tự nhiên (titi/art/plan.py: pages_for_duration); chỉ trần trên
   max_pages: 8
-  typical_len_units: 95000    # độ dài nét tô điển hình một trang (đo 9 trang thật 12/2026: 56.7k–135.6k, trung vị ~87k)
+  typical_len_units: 61000    # độ dài nét tô điển hình một trang — đo lại 02/12/2026 sau khi tô theo mảng liền (nét không còn
+                              # quét ra ngoài vùng): 9 trang 59.2k–65.8k, trung vị 61.2k (bút cũ ~87k) → giữ nguyên tốc độ bút tự nhiên
   families: all               # "all" = mọi bố cục trong registry (titi/art/registry.py), hoặc danh sách tên
   disabled: []                # tắt bớt bố cục theo tên
   weights: {}                 # nhân trọng số khi chọn, vd {mandala: 0.5}
@@ -28,6 +29,12 @@ color:
   jitter: {h: 0.012, s: 0.04, l: 0.04}   # ±4% HSL mỗi vùng
   marker_px_1080: 14          # bề ngang nét bút dạ ở 1080p
   row_overlap: 0.72           # khoảng cách hàng zigzag = 0.72 × bề ngang nét (chồng nhau → đậm hơn như bút dạ)
+  # tô theo từng MẢNG LIỀN (titi/art/plan.py comp_paths; chủ kênh 02/12/2026): nét dọc trục dài của mảng, zigzag trong mảng
+  stroke_jitter_deg: 12       # lệch ngẫu nhiên (theo seed) quanh trục dài của mảng, ± độ
+  cell_marker: [10, 6]        # mảng lớn chia ô: dài × rộng ô theo bề ngang nét (dọc nét × ngang nét), tô hết ô này sang ô kế
+  cell_area_factor: 1.5       # mảng rộng hơn 1,5 ô mới chia ô
+  narrow_marker: 2.2          # mảng hẹp hơn 2,2 × bề ngang nét → 1–2 nét
+  small_marker: 3.0           # mảng nhỏ hơn (3 × bề ngang nét)² → 1–2 nét
   overlap_darken: 0.38
   min_mean_luma: 168          # độ sáng trung bình (0–255, theo diện tích) của màu tô; thấp hơn → pha sáng cả trang        # độ đậm thêm ở chỗ chồng nét
   speed_units_s: [80, 200]    # tốc độ bút tự nhiên (đơn vị trang / giây; ~0,73 px 1080p mỗi đơn vị) — nhịp như người

@@ -28,9 +28,17 @@ vẽ tay/người**. Video < 20 phút: 1 trang; 20–45: 2; > 45: 3 (`art.yaml �
   trùng vân tay; dHash gần trang đã dùng (`ledger.dhash_max_dist`); cùng nhóm với 3 trang gần nhất; cùng bộ bút với trang ngay trước.
   Seed gốc = băm(id truyện, số trang) → render lại ra đúng trang cũ; ghi sổ ngay khi chọn.
 - **Kế hoạch tô** (`plan.py`, `visual/art/<k>/plan.json`): ranh giới trang ưu tiên mốc AD_BREAK gần điểm chia đều, không có thì
-  ranh giới SCENE. Thứ tự theo màu bút (nhóm lớn trước), trong nhóm vùng lớn trước, chi tiết sau, đi theo láng giềng gần nhất. Mỗi vùng
-  tô bằng zigzag song song (góc ngẫu nhiên, bút ~14 px ở 1080p), cắt theo bản đồ vùng nên màu không lem qua nét; chỗ chồng nét đậm hơn;
-  nét luôn nằm trên (nhân). Tô xong ở ~90% khung, 10% cuối chấm sáng + đồ lại nét rồi cất bút. Đổi bút: dừng 0,5–1 s, nhấc bút, đổi
+  ranh giới SCENE. **Tô theo từng MẢNG LIỀN** (chủ kênh 02/12/2026 — bút cũ quét một quỹ đạo xéo cố định trên cả vùng nên vùng
+  lõm / vùng cùng màu ở xa bị chung một đường bút): mặt nạ mỗi màu bút tách thành các mảng liền (`plan.components`), mỗi mảng là
+  lượt tô riêng, giữa hai mảng là nhấc bút. Đường bút KHÔNG BAO GIỜ đi qua điểm ngoài mảng: mỗi hàng chỉ gồm các đoạn nằm trong
+  mảng, nối hàng chỉ khi đoạn nối nằm trong mảng (lập trên mặt nạ co 1 px + lưới an toàn cắt đường — cả đường chứ không chỉ điểm
+  mẫu ở trong). Hướng nét = trục dài của mảng (PCA) ± `color.stroke_jitter_deg` theo seed, zigzag qua lại (serpentine). Mảng lớn
+  chia ô theo lưới khớp hướng nét (`color.cell_marker`), tô hết ô này sang ô kế; mảng hẹp / nhỏ (`narrow_marker`, `small_marker`) tô
+  vài nét ngắn. Thứ tự: theo màu bút (màu diện tích lớn trước, như cũ); trong một màu đi mảng gần bút nhất. Bút ~14 px ở 1080p,
+  mực cắt theo bản đồ mảng nên không lem; chỗ chồng nét đậm hơn; nét luôn nằm trên (nhân). Cuối mỗi khung trang bút nằm yên ở chỗ
+  nghỉ (≤ 0,5 s) để lật trang nối liền. Độ dài nét một trang ngắn hơn bút cũ (không quét ra ngoài vùng) → `pages.typical_len_units`
+  đo lại 61k để giữ nguyên tốc độ bút tự nhiên. Kiểm: `tests/test_art_strokes.py` (mọi đoạn trong mảng; mỗi khung chỉ thêm mực
+  trong mảng đang tô; hai vùng cùng màu ở xa → không pixel nào ở khoảng giữa; seed cố định ra y hệt). Tô xong ở ~90% khung, 10% cuối chấm sáng + đồ lại nét rồi cất bút. Đổi bút: dừng 0,5–1 s, nhấc bút, đổi
   màu thân bút. Luôn có chuyển động.
 - **Dựng** (`render.py`): numpy + OpenCV + Pillow vẽ từng khung, đẩy khung YUV 4:2:0 vào ffmpeg (libx264 veryfast, `-tune animation`,
   CRF 24; `visual.gpu_encode` → NVENC, mặc định tắt). Ghép tăng dần (canvas màu bền, chỉ cập nhật hộp bẩn); bút + chữ trôi trộn bằng

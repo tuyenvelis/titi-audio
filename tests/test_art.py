@@ -83,7 +83,7 @@ class TestPages(unittest.TestCase):
                 cv.base[:] = 0
                 cv.draw_range(i, 0, cv.cum[i][-1] + 1)
                 cv._commit()
-                r = pl["order"][i]["r"]
+                r = pl["order"][i]["k"]                    # mảng liền (component) đang tô
                 inked = cv.base > 0
                 self.assertTrue(inked.any())
                 self.assertFalse((inked & (rm != r)).any(), f"{fam}: vùng {r} lem")

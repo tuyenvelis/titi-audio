@@ -36,14 +36,15 @@ class PageCanvas:
     def __init__(self, page, plan: dict, s: float, paper_page: np.ndarray, A: dict):
         ph, pw = paper_page.shape[:2]
         self.s = s
-        self.rm = cv2.resize(page.filled, (pw, ph), interpolation=cv2.INTER_NEAREST).astype(np.int32)
+        lab, info = PL.components(page)            # mảng liền của từng màu: mực chỉ đặt trong đúng mảng đang tô
+        self.rm = cv2.resize(lab, (pw, ph), interpolation=cv2.INTER_NEAREST).astype(np.int32)
         self.la = (cv2.resize(page.alpha, (pw, ph), interpolation=cv2.INTER_AREA).astype(np.float32) / 255)[..., None]
         self.line = np.asarray(A["pages"]["line_rgb"], np.float32)
         self.hl = np.asarray(A["color"]["highlight_rgb"], np.float32)
         self.paper = paper_page.astype(np.float32)
-        self.lut = np.ones((page.N + 1, 3), np.float32)
+        self.lut = np.ones((len(info), 3), np.float32)
         for o in plan["order"]:
-            self.lut[o["r"]] = np.asarray(o["rgb"], np.float32) / 255
+            self.lut[o["k"]] = np.asarray(o["rgb"], np.float32) / 255
         self.base = np.zeros((ph, pw), np.float32)
         self.cur = np.zeros((ph, pw), np.uint8)
         self.dots = np.zeros((ph, pw), np.uint8)
@@ -90,7 +91,7 @@ class PageCanvas:
 
     def draw_range(self, i: int, s0: float, s1: float) -> None:
         """Tô đường của vùng thứ i trong plan từ độ dài s0 tới s1 (px). Mỗi đoạn zigzag là một lượt."""
-        r = self.plan["order"][i]["r"]
+        r = self.plan["order"][i]["k"]
         if r != self.active:
             self._commit()
             self.active = r
