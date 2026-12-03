@@ -37,6 +37,22 @@ def main_thumb_failed(st: Story) -> str:
     return f"Thumbnail chính = gói {hit['pack']} TRƯỢT kiểm ({'; '.join(chk.get('errors') or [])[:200]}) — {fix}"
 
 
+def thumb_sha(st: Story) -> str:
+    """Mã băm ảnh chính upload/thumbnail.png lúc chạy qa ("" nếu chưa có) — ghi vào bước qa để biết ảnh đã đổi sau đó."""
+    import hashlib
+    f = st.p("upload", "thumbnail.png")
+    return hashlib.sha1(f.read_bytes()).hexdigest() if f.exists() else ""
+
+
+def outdated(st: Story) -> str:
+    """qa đã xong nhưng ảnh chính upload/thumbnail.png đổi sau đó (chủ kênh / người vận hành chép gói khác) → lý do; không thì "".
+    Bước qa cũ chưa ghi mã băm → không xét (chủ kênh 03/12/2026 sau p004)."""
+    old = (st.state["steps"].get("qa") or {}).get("thumb_sha")
+    if not st.done("qa") or old is None or old == thumb_sha(st):
+        return ""
+    return "ảnh chính upload/thumbnail.png đã đổi sau lần qa trước"
+
+
 def run_qa(cfg: Config, st: Story) -> dict:
     st.require("qa")
     tl = read_json(st.p("timeline.json"))
@@ -144,7 +160,7 @@ def run_qa(cfg: Config, st: Story) -> dict:
                       "practice_warn": (cs["verdict"] or {}).get("practice_warn") or []}
     write_json(st.p("qa_final.json"), res)
     write_text(st.p("REVIEW.md"), _review_md(cfg, st, tl, flagged, res, meta))
-    st.mark("qa", pass_=res["pass"])
+    st.mark("qa", pass_=res["pass"], thumb_sha=thumb_sha(st))
     if res["pass"] and not st.practice:     # gói bằng chứng quy trình (ngoài git) — không chặn luồng
         try:
             from .proof import build as build_proof

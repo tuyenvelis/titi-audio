@@ -201,3 +201,22 @@ class MainThumbQA(unittest.TestCase):
             self.assertEqual(main_thumb_failed(st), "")
             (d / "upload" / "thumbnail.png").write_bytes(b"tay")       # chủ kênh tự thay ảnh ngoài gói → không xét
             self.assertEqual(main_thumb_failed(st), "")
+
+    def test_qa_outdated_when_main_thumb_replaced(self):
+        """titi run chạy lại qa khi ảnh chính đổi sau lần qa trước; qa cũ chưa ghi mã băm → không xét."""
+        from titi.qa import outdated, thumb_sha
+        with tempfile.TemporaryDirectory() as t:
+            d = Path(t)
+            (d / "upload").mkdir()
+            (d / "upload" / "thumbnail.png").write_bytes(b"A")
+            St = type("St", (), {"p": lambda self, *a: d.joinpath(*a),
+                                 "done": lambda self, s: (self.state["steps"].get(s) or {}).get("status") == "done"})
+            st = St()
+            st.state = {"steps": {"qa": {"status": "done"}}}
+            self.assertEqual(outdated(st), "")                           # qa cũ không có mã băm
+            st.state["steps"]["qa"]["thumb_sha"] = thumb_sha(st)
+            self.assertEqual(outdated(st), "")
+            (d / "upload" / "thumbnail.png").write_bytes(b"B")           # chép gói khác vào ảnh chính
+            self.assertIn("đã đổi", outdated(st))
+            st.state["steps"]["qa"]["status"] = "stale"
+            self.assertEqual(outdated(st), "")

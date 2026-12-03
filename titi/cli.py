@@ -338,6 +338,14 @@ def cmd_run(cfg, a):
             return False
         log(f"✔ {s} · {time.time() - t0:.0f}s")
         return True
+    from .qa import outdated as qa_outdated
+    why = qa_outdated(_story(cfg, a.id))
+    if why:                                   # qa cũ không còn đúng ảnh đang đăng → chạy lại (duyệt 2 theo qa mới)
+        st = _story(cfg, a.id)
+        for s in ("qa", "gate2"):
+            if st.done(s):
+                st.mark(s, "stale", reason=why)
+        log(f"  ℹ qa chạy lại: {why}")
     for s in AUTO:
         attempt(s)
     retry = [s for s in AUTO if not _story(cfg, a.id).done(s)]
