@@ -37,7 +37,7 @@ LLM đề xuất, code quyết; pass/fail do cổng G0/G1/G2 (`adapt/verdict.jso
 | Re-hook ≤ 3 phút; một mức năng lượng ≤ 4 phút; thoại 40–60%; câu dẫn ≤ 35 âm tiết, thoại ≤ 25 | lint (cảnh báo) |
 | Không [ENV], không [SFX] (chỉ giọng; chủ kênh 12/2026) | lint (lỗi chặn) |
 | Lần ĐẦU nhân vật được nhắc tên hoặc lên tiếng: lời dẫn ở câu đó/câu trước nói tên + vai (`role_short`); người kể tự giới thiệu | lint (lỗi chặn `giới_thiệu`) |
-| Cây gia phả (bảng Việt hóa → `bible.family`): code tính quan hệ + danh xưng (`titi/kinship.py`, `config/kinship.yaml`); cây đúng (một bố một mẹ, không vòng, họ khai sinh, tuổi bố mẹ ≥ con + 16…); danh xưng đúng bảng; câu có danh xưng không kèm tên ghi `@người_nghe` | G0 + lint (lỗi chặn) |
+| Cây gia phả (bảng Việt hóa → `bible.family`): code tính quan hệ + danh xưng (`titi/kinship.py`, `config/kinship.yaml`); cây đúng (một bố một mẹ, không vòng, họ khai sinh, tuổi bố mẹ ≥ con + 16…); mẹ kế / cha dượng (vợ/chồng của bố/mẹ, không phải ruột) là họ hàng: con riêng gọi "dì" / "dượng", xưng "con" (chủ kênh 03/12/2026, `step_parents`); danh xưng đúng bảng; câu có danh xưng không kèm tên ghi `@người_nghe` | G0 + lint (lỗi chặn) |
 | Xưng hô ngoài gia đình: mỗi cặp có thoại MỘT cách (bảng Việt hóa → `family.ties` + `a_goi_b/a_xung`), theo tuổi + quan hệ | lint (lỗi chặn `xưng_hô`) |
 | Câu nhắc tên kênh 1 lần giữa video (sau phút 8, gần AD_BREAK đầu, ≤ 5 s) — code chèn | lint |
 | AD_BREAK ở ranh giới cảnh, cách nhau ≥ 6 phút — code chèn | lint |

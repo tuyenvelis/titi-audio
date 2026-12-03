@@ -12,6 +12,10 @@ regions:
     thim: thím
     in_law_parents: thông gia
 
+# Cha mẹ kế (chủ kênh 03/12/2026): vợ/chồng của bố/mẹ mà KHÔNG phải mẹ/bố ruột. Con riêng gọi mẹ kế là "dì", cha dượng là
+# "dượng", xưng "con"; mẹ kế / cha dượng gọi lại "con", xưng "dì" / "dượng".
+step_parents: {mother: dì, father: dượng}
+
 # Thứ trong nhà (theo thứ tự sinh của anh chị em ruột, cả trai lẫn gái; con cả là Hai). "Út" = con nhỏ nhất.
 order_names: [Hai, Ba, Tư, Năm, Sáu, Bảy, Tám, Chín, Mười]
 youngest: Út

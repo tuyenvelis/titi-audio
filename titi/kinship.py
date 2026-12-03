@@ -439,6 +439,15 @@ class Family:
         if y in self.spouses.get(x, ()):
             return Rel("chồng" if self.male(y) else "vợ", "anh" if self.male(y) else "em",
                        "em" if self.male(y) else "anh", "", 0)
+        step = T.get("step_parents") or {"mother": "dì", "father": "dượng"}
+        for P in self.parents(x):               # mẹ kế / cha dượng: vợ/chồng của bố/mẹ, không phải bố/mẹ ruột
+            if y in self.spouses.get(P, ()) and y not in self.parents(x):
+                w = step["father"] if self.male(y) else step["mother"]
+                return Rel("cha dượng" if self.male(y) else "mẹ kế", w, "con", "", 1)
+        for sp in self.spouses.get(x, ()):      # con riêng của vợ/chồng
+            if sp in self.parents(y) and x not in self.parents(y):
+                return Rel(f"con riêng của {'vợ' if self.male(x) else 'chồng'}", "con",
+                           step["father"] if self.male(x) else step["mother"], "", -1)
         for s in self.spouses.get(x, ()):
             side = "nhà chồng" if self.male(s) else "nhà vợ"
             suffix = "chồng" if self.male(s) else "vợ"

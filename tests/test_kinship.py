@@ -89,6 +89,31 @@ class Relations(unittest.TestCase):
         self.assertEqual(f("Mai", "bà_Sen")[0], "sui gia")
         self.assertIsNone(self.f.relation("Vy", "Vy_10tuoi"))                    # biến thể = cùng người
 
+    def test_step_parents(self):
+        """Mẹ kế gọi "dì", cha dượng gọi "dượng", xưng "con" (chủ kênh 03/12/2026); người kể không cần khai ties với mẹ kế."""
+        fam = {"vung": "bac", "goi_bo_me": "bố/mẹ", "goc_nhin": "ngôi thứ nhất:Hà",
+               "persons": [{"key": "ông_Tùng", "ho_ten": "Nguyễn Quang Tùng", "gioi": "nam", "tuoi": 60},
+                           {"key": "bà_Hạnh", "ho_ten": "Trần Thị Hạnh", "gioi": "nữ", "tuoi": 58},
+                           {"key": "Trí", "ho_ten": "Nguyễn Hoàng Trí", "gioi": "nam", "tuoi": 32},
+                           {"key": "Hà", "ho_ten": "Nguyễn Thùy Hà", "gioi": "nữ", "tuoi": 27},
+                           {"key": "Lan", "ho_ten": "Lê Thị Lan", "gioi": "nữ", "tuoi": 50},
+                           {"key": "ông_Phúc", "ho_ten": "Phạm Văn Phúc", "gioi": "nam", "tuoi": 55},
+                           {"key": "Bảo", "ho_ten": "Lê Gia Bảo", "gioi": "nam", "tuoi": 20}],
+               "parents": [{"con": "Hà", "bo": "ông_Tùng", "me": None}, {"con": "Trí", "bo": "ông_Tùng", "me": "bà_Hạnh"},
+                           {"con": "Bảo", "bo": None, "me": "Lan"}],
+               "marriages": [{"chong": "ông_Tùng", "vo": "bà_Hạnh"}, {"chong": "ông_Phúc", "vo": "Lan"}], "ties": []}
+        f = Family.from_bible(bible(fam))
+        r = f.relation("Hà", "bà_Hạnh")
+        self.assertEqual((r.label, r.address, r.self_term), ("mẹ kế", "dì", "con"))
+        r = f.relation("bà_Hạnh", "Hà")
+        self.assertEqual((r.address, r.self_term), ("con", "dì"))
+        r = f.relation("Bảo", "ông_Phúc")
+        self.assertEqual((r.label, r.address, r.self_term), ("cha dượng", "dượng", "con"))
+        self.assertEqual(f.relation("ông_Phúc", "Bảo").self_term, "dượng")
+        self.assertEqual(f.relation("Trí", "bà_Hạnh").address, "mẹ")                # con ruột vẫn gọi mẹ
+        self.assertEqual(f.relation("Hà", "Trí").address, "anh")
+        self.assertEqual(f.check_ties(["Hà", "bà_Hạnh", "Trí", "ông_Tùng"]), [])
+
     def test_bac_region(self):
         fam = copy.deepcopy(FAMILY)
         fam["vung"], fam["goi_bo_me"] = "bac", ""
