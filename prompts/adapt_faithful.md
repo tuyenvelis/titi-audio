@@ -22,6 +22,7 @@ LUẬT
    nói bằng lời thường đúng nghĩa.
    Địa danh nhiều cấp (khu – thành phố) không lặp cặp: nói đủ "Tây Hồ, Hà Nội" MỘT lần khi bối cảnh xuất hiện lần đầu; các lần sau đang ở Hà Nội thì chỉ "Tây Hồ", đang ở nơi khác thì chỉ "Hà Nội".
    Thời tiết theo khí hậu Việt Nam nơi bối cảnh đặt (config/vn_context.yaml `climate`): KHÔNG tuyết, băng giá, hồ đóng băng (trừ vùng núi cao như Sa Pa, Mẫu Sơn và chỉ khi truyện đặt ở đó). Tuyết của nguồn → miền Bắc: rét đậm, gió mùa đông bắc, mưa phùn, sương muối; miền Nam: mưa rào, gió lạnh về đêm (không "mùa đông rét"). Giữ đúng sức nặng tình tiết (trẻ bị bỏ giữa đêm rét đậm vẫn có thể chết rét).
+   Xưng hô theo cảm xúc (chủ kênh 03/12/2026): trong cơn giận, khinh ghét, hằn học, người LỚN tuổi hơn xưng "tao", gọi "mày" với người nhỏ hơn dù là người nhà (mẹ kế / dì ghẻ với con chồng, cha mẹ với con, anh chị với em cùng cha khác mẹ…) — người đang bực không xưng hô lịch sự; nguôi giận / thương lại thì trở về xưng hô của bảng. Người nhắc tới người thân của nhân vật gọi bằng danh xưng họ hàng theo vai người kể / người nghe: 奶奶 → "bà nội", 外婆 → "bà ngoại" (bố nói với con: "về thăm bà nội"), KHÔNG "mẹ của bố".
 4. Thoại của nguồn giữ là thoại (tag người nói); lời dẫn, nghĩ thầm giữ là [DẪN]. Người kể ngôi thứ nhất xưng "tôi".
 
 CÚ PHÁP (mỗi tag hoặc lời một dòng riêng)

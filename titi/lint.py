@@ -406,6 +406,11 @@ def kin_check(rep: Report, script: Script, bible: dict, cfg: Config) -> None:
                         f"dạng [{e.speaker}:{e.key}|{e.emotion} @key]", e)
                 continue
             r = fam.relation(x, e.listener)
+            lk = fam.key(e.listener)
+            vocative = not prev or re.search(r"[.!?…,:;]\s*$", text[:m.start()]) or w.lower() == "ơi"
+            if not vocative and any(y != lk and (q := fam.relation(lk, y)) and addr_ok(q, term) for y in fam.persons):
+                continue          # nhắc người thứ ba theo vai người nghe: bố nói với con "về thăm bà nội" (bà nội của người nghe);
+                                  # lời gọi (đầu câu / sau dấu câu / "… ơi") vẫn phải đúng quan hệ người nói – người nghe
             if r and not addr_ok(r, term) and (r.self_term or "").lower() != base(term):
                 rep.add("error", "danh_xưng", f"{x} gọi {fam.key(e.listener)} là \"{r.address}\" ({fam.key(e.listener)} là {r.label} "
                         f"của {x}), xưng \"{r.self_term}\" — câu dùng \"{term}\"", e)

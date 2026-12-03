@@ -203,6 +203,24 @@ class ScriptTerms(unittest.TestCase):
         ])
         self.assertEqual([str(i) for i in kin_errors(body)], [])
 
+    def test_third_person_by_listener_role(self):
+        """Bố nói với con "về thăm bà nội" = bà nội của người nghe (gọi thay theo vai con) → hợp lệ; lời gọi vẫn phải đúng quan hệ.
+        Người lớn đang giận xưng "tao", gọi "mày" với người nhỏ trong nhà → không bị chặn (chủ kênh 03/12/2026)."""
+        fam = {"vung": "bac", "goi_bo_me": "bố/mẹ", "goc_nhin": "ngôi thứ nhất:Hà",
+               "persons": [{"key": "bà_nội", "ho_ten": "bà nội", "gioi": "nữ", "tuoi": 82, "ho_khai_sinh": "Lê"},
+                           {"key": "ông_Tùng", "ho_ten": "Nguyễn Quang Tùng", "gioi": "nam", "tuoi": 60},
+                           {"key": "bà_Hạnh", "ho_ten": "Trần Thị Hạnh", "gioi": "nữ", "tuoi": 58},
+                           {"key": "Hà", "ho_ten": "Nguyễn Thùy Hà", "gioi": "nữ", "tuoi": 27}],
+               "parents": [{"con": "ông_Tùng", "bo": None, "me": "bà_nội"}, {"con": "Hà", "bo": "ông_Tùng", "me": None}],
+               "marriages": [{"chong": "ông_Tùng", "vo": "bà_Hạnh"}], "ties": []}
+        b = {"family": fam, "characters": []}
+        ok = "\n".join(["[NAM:ông_Tùng|bình_thường @Hà] Hà à, bố đưa con về quê thăm bà nội nhé.",
+                        "[DẪN] Bố đưa tôi về tận nhà bà nội ở quê.",
+                        "[NỮ:bà_Hạnh|giận @Hà] Tao nói cho mày biết, còn để người ta bắt nạt thì tao đánh mày trước.",
+                        "[NAM:ông_Tùng|giận @Hà] Tao mới là bố đẻ của mày!"])
+        self.assertEqual([str(i) for i in kin_errors(ok, b)], [])
+        self.assertTrue(kin_errors("[NAM:ông_Tùng|bình_thường @Hà] Bà nội ơi, con về rồi.", b))   # lời gọi sai người nghe
+
     def test_first_person_narration(self):
         fam = copy.deepcopy(FAMILY)
         fam["goc_nhin"] = "ngôi thứ nhất:Vy"

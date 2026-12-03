@@ -52,6 +52,8 @@ YÊU CẦU
    dùng tên). appearance = 6–15 từ TIẾNG ANH: tuổi, vóc dáng, trang phục chính (Việt Nam hiện đại). birth_order = thứ tự sinh
    giữa anh chị em ruột theo nguồn (1 = lớn nhất; song sinh: ai ra trước / "anh", "chị" là 1); không có anh chị em ruột thì 0.
 2. family: chỉ quan hệ huyết thống/hôn nhân thật trong nguồn (parents, marriages). Người ngoài gia đình KHÔNG đưa vào đây.
+   Người thân có mặt hoặc được nhắc (kể cả không tên, nguồn chỉ gọi 奶奶 / 外公…) cũng vào family để kịch bản gọi đúng "bà nội",
+   "ông ngoại".
 3. ties: mọi cặp có thoại không phải họ hàng (và người kể với mọi nhân vật được nhắc). Có thể đề xuất một cách xưng duy nhất cho
    từng chiều ("a_goi_b", "a_xung", "b_goi_a", "b_xung") — code chỉ nhận nếu đúng luật tuổi/quan hệ.
 4. companies / places: chọn kind / city trong tập đóng. Địa danh Trung Quốc → khu vực Việt Nam hợp vai trò trong truyện.
