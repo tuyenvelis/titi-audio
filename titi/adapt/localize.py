@@ -148,12 +148,17 @@ def money_map(smap: dict) -> tuple[list[dict], list[str]]:
         r["what"].append(m.get("what"))
         r["kinds"].append(m.get("kind"))
         r["lines"].append(m.get("line"))
+    floor = int(M.get("min_vnd") or 0)       # khoản nhỏ: không dưới mức sàn (tiền thật người Việt đưa nhau)
     rows = []
     for c in sorted(vals):
         v = nice_round(c * k, sig)
-        rows.append({**vals[c], "vnd": v, "words": money_words(v)})
+        rows.append({**vals[c], "vnd": max(v, floor), "words": money_words(max(v, floor)), "floor": v < floor})
     problems = []
-    for a, b in combinations(rows, 2):   # tương quan: tỉ số Việt / tỉ số nguồn
+    lifted = [r for r in rows if r.pop("floor")]
+    if len(lifted) > 1:
+        problems.append("các khoản nhỏ " + ", ".join(f"{r['cny']} tệ" for r in lifted) + f" cùng nâng lên mức sàn {money_words(floor)}"
+                        " — chọn lại số cho khác nhau theo bối cảnh")
+    for a, b in combinations([r for r in rows if r not in lifted], 2):   # tương quan: tỉ số Việt / tỉ số nguồn
         ra, rb = a["vnd"] / b["vnd"], a["cny"] / b["cny"]
         if abs(ra / rb - 1) > tol:
             for r in (a, b):        # làm tròn tinh hơn cho cặp lệch

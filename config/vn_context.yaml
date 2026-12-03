@@ -440,6 +440,9 @@ cities:
 money:
   # Quy đổi theo SỨC MUA (lương VN / lương TQ tương đương), KHÔNG dùng tỷ giá.
   factor_vnd_per_cny: 1250
+  # Khoản NHỎ (tiền tiêu vặt, tiền công, quà vặt, tiền lẻ): hệ số theo lương làm ra số vô lý ở Việt Nam (1 tệ → 1.200 đồng không mua
+  # được gì). Số Việt không dưới mức sàn này — tờ tiền người Việt thật sự đưa nhau cho một khoản đáng kể (chủ kênh 03/12/2026).
+  min_vnd: 10000
   # TIỀN THỜI CỔ (truyện cổ trang chuyển sang hiện đại): một lạng (两) bạc / vàng đổi ra tệ theo sức mua rồi ra ĐỒNG như mọi khoản
   # khác — một đơn vị tiền cho cả truyện (chủ kênh 02/12/2026). Thước đo quy ước của kênh, không phải giá lịch sử: một lạng bạc ≈
   # tiền chi tiêu một tháng của nhà khá giả trong truyện; vàng gấp mười bạc. Một đĩnh (锭) = ingot_taels lạng.

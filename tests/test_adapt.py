@@ -42,6 +42,19 @@ class Money(unittest.TestCase):
                 self.assertAlmostEqual((v[a] / v[b]) / (a / b), 1, delta=0.12)
         self.assertTrue(all(r["words"] and "triệu" in r["words"] or "tỷ" in r["words"] for r in rows))
 
+    def test_small_amounts_have_vn_floor(self):
+        """1 tệ tiền công không thành 1.200 đồng: khoản nhỏ không dưới mức sàn min_vnd (10.000) — chủ kênh 03/12/2026."""
+        rows, probs = money_map({"money": [{"cny": 1, "zh": "一块钱", "what": "tiền công", "kind": "công", "line": 3},
+                                           {"cny": 9000, "zh": "9000", "what": "lương", "kind": "lương", "line": 8}]})
+        v = {r["cny"]: r for r in rows}
+        self.assertEqual(v[1]["vnd"], 10000)
+        self.assertEqual(v[1]["words"], "mười nghìn")
+        self.assertEqual(v[9000]["vnd"], 11_000_000)
+        self.assertFalse(probs)
+        _, probs = money_map({"money": [{"cny": 1, "zh": "1块", "what": "a", "kind": "a", "line": 1},
+                                        {"cny": 5, "zh": "5块", "what": "b", "kind": "b", "line": 2}]})
+        self.assertTrue(any("mức sàn" in x for x in probs))
+
     def test_nice_round(self):
         self.assertEqual(nice_round(825_000_000, 2), 820_000_000)
         self.assertEqual(nice_round(6_250_000_000, 2), 6_200_000_000)

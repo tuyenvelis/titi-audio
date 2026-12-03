@@ -35,7 +35,7 @@ nơi chốn `scenes.markers`); cảnh quá `max_han` cắt ở câu dẫn kế t
 ### 2. Bảng Việt hóa
 Một lượt opus đọc toàn văn đã làm sạch + danh sách cảnh. Tên người / công ty CODE bốc (`config/names.yaml`); tiền: code dò ứng
 viên (`common.money_candidates`), model xác nhận khoản nào là tiền + là gì, code giữ khoản có chữ nguyên văn đúng câu và số khớp
-(`zh_amount`), rồi quy đổi theo sức mua (`config/vn_context.yaml`). Xưng hô: model khai quan hệ trên tập đóng, code chọn một cách.
+(`zh_amount`), rồi quy đổi theo sức mua (`config/vn_context.yaml`); khoản nhỏ nâng lên mức sàn `money.min_vnd` (10.000 đồng), nhiều khoản cùng chạm sàn → "cần duyệt". Xưng hô: model khai quan hệ trên tập đóng, code chọn một cách.
 Gói thể loại: `titi.style.genres.pick(motifs)` → `localization.genre` (đưa nguyên văn `config/genres/<gói>.md` vào prompt dịch).
 "Cần duyệt" KHÔNG dừng: liệt kê ở đầu `adapt/report.md` để chủ kênh xem ở lần duyệt 1.
 Tiền thời cổ (两 bạc / vàng, 锭 nén): code dò thêm (`common.ancient_amounts`), quy ra nhân dân tệ theo
