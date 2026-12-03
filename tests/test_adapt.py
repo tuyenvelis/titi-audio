@@ -36,24 +36,19 @@ class Money(unittest.TestCase):
         rows, probs = money_map(smap)
         self.assertFalse(probs)
         v = {r["cny"]: r["vnd"] for r in rows}
-        self.assertLess(v[660000], 660000 * 3000)                 # không theo tỷ giá (~3.600 đ/tệ)
+        self.assertEqual(v[660000], 3_300_000_000)               # 1 tệ = 5.000 đồng
         for a in v:
             for b in v:
                 self.assertAlmostEqual((v[a] / v[b]) / (a / b), 1, delta=0.12)
         self.assertTrue(all(r["words"] and "triệu" in r["words"] or "tỷ" in r["words"] for r in rows))
 
-    def test_small_amounts_have_vn_floor(self):
-        """1 tệ tiền công không thành 1.200 đồng: khoản nhỏ không dưới mức sàn min_vnd (10.000) — chủ kênh 03/12/2026."""
-        rows, probs = money_map({"money": [{"cny": 1, "zh": "一块钱", "what": "tiền công", "kind": "công", "line": 3},
-                                           {"cny": 9000, "zh": "9000", "what": "lương", "kind": "lương", "line": 8}]})
+    def test_channel_rate_5000(self):
+        """Quy ước kênh: 1 tệ = 5.000 đồng cho mọi khoản (chủ kênh 03/12/2026)."""
+        rows, _ = money_map({"money": [{"cny": 1, "zh": "一块钱", "what": "tiền công", "kind": "công", "line": 3},
+                                       {"cny": 9000, "zh": "9000", "what": "lương", "kind": "lương", "line": 8}]})
         v = {r["cny"]: r for r in rows}
-        self.assertEqual(v[1]["vnd"], 10000)
-        self.assertEqual(v[1]["words"], "mười nghìn")
-        self.assertEqual(v[9000]["vnd"], 11_000_000)
-        self.assertFalse(probs)
-        _, probs = money_map({"money": [{"cny": 1, "zh": "1块", "what": "a", "kind": "a", "line": 1},
-                                        {"cny": 5, "zh": "5块", "what": "b", "kind": "b", "line": 2}]})
-        self.assertTrue(any("mức sàn" in x for x in probs))
+        self.assertEqual((v[1]["vnd"], v[1]["words"]), (5000, "năm nghìn"))
+        self.assertEqual(v[9000]["vnd"], 45_000_000)
 
     def test_nice_round(self):
         self.assertEqual(nice_round(825_000_000, 2), 820_000_000)

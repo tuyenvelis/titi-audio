@@ -135,7 +135,7 @@ def money_map(smap: dict) -> tuple[list[dict], list[str]]:
     """smap: {"money": [{line, zh, cny, what, kind}]} (bảng Việt hóa đã xác nhận; code kiểm chữ nguyên văn)."""
     """Mỗi con số nguồn → một con số Việt cố định = làm tròn(cny × hệ số sức mua). Kiểm tương quan mọi cặp sau làm tròn."""
     M = vn_context().get("money") or {}
-    k = float(M.get("factor_vnd_per_cny") or 1250)
+    k = float(M.get("factor_vnd_per_cny") or 5000)
     L = acfg()["localize"]
     sig, tol = int(L.get("money_round_sig", 2)), float(L.get("money_ratio_tol", 0.12))
     vals: dict[int, dict] = {}
@@ -148,17 +148,12 @@ def money_map(smap: dict) -> tuple[list[dict], list[str]]:
         r["what"].append(m.get("what"))
         r["kinds"].append(m.get("kind"))
         r["lines"].append(m.get("line"))
-    floor = int(M.get("min_vnd") or 0)       # khoản nhỏ: không dưới mức sàn (tiền thật người Việt đưa nhau)
     rows = []
     for c in sorted(vals):
         v = nice_round(c * k, sig)
-        rows.append({**vals[c], "vnd": max(v, floor), "words": money_words(max(v, floor)), "floor": v < floor})
+        rows.append({**vals[c], "vnd": v, "words": money_words(v)})
     problems = []
-    lifted = [r for r in rows if r.pop("floor")]
-    if len(lifted) > 1:
-        problems.append("các khoản nhỏ " + ", ".join(f"{r['cny']} tệ" for r in lifted) + f" cùng nâng lên mức sàn {money_words(floor)}"
-                        " — chọn lại số cho khác nhau theo bối cảnh")
-    for a, b in combinations([r for r in rows if r not in lifted], 2):   # tương quan: tỉ số Việt / tỉ số nguồn
+    for a, b in combinations(rows, 2):   # tương quan: tỉ số Việt / tỉ số nguồn
         ra, rb = a["vnd"] / b["vnd"], a["cny"] / b["cny"]
         if abs(ra / rb - 1) > tol:
             for r in (a, b):        # làm tròn tinh hơn cho cặp lệch
@@ -481,7 +476,7 @@ def build(ctx: Ctx, al: dict, smap: dict, sents: list[dict], d: dict, pairs: Cou
            "narrator": {"gender": (narr or {}).get("gender") or al["narrator"].get("gender") or "nữ", "key": (narr or {}).get("key", "")},
            "pov": "ngôi thứ nhất" if narr else "ngôi thứ ba",
            "persons": P, "family": fam, "address": address, "companies": companies, "places": places, "mechanisms": mechs,
-           "money_factor": float((vn_context().get("money") or {}).get("factor_vnd_per_cny") or 1250), "money": money,
+           "money_factor": float((vn_context().get("money") or {}).get("factor_vnd_per_cny") or 5000), "money": money,
            "orgs": orgs, "terms": terms, "lexicon": lex, "scene_codes": {str(k): v for k, v in sorted(scene_codes.items())},
            "estimate": est, "episodes": eps, "needs_review": review}
     return loc
@@ -542,7 +537,7 @@ def add_ancient_money(ctx: Ctx, loc: dict) -> list[str]:
     loc["money"], probs = money_map({"money": flat})
     for x in probs:
         loc.setdefault("needs_review", []).append({"kind": "tiền", "msg": x, "src_lines": []})
-    return [f"câu {c['line']} {c['zh']} → {money_words(nice_round(c['cny'] * loc.get('money_factor', 1250), 2))}" for c in new]
+    return [f"câu {c['line']} {c['zh']} → {money_words(nice_round(c['cny'] * loc.get('money_factor', 5000), 2))}" for c in new]
 
 
 def apply_decisions(ctx: Ctx, loc: dict) -> dict:

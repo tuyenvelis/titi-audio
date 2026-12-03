@@ -438,23 +438,17 @@ cities:
   - {name: "Lào Cai (Sa Pa)", tags: [miền_núi, du_lịch, lạnh]}
 
 money:
-  # Quy đổi theo SỨC MUA (lương VN / lương TQ tương đương), KHÔNG dùng tỷ giá.
-  factor_vnd_per_cny: 1250
-  # Khoản NHỎ (tiền tiêu vặt, tiền công, quà vặt, tiền lẻ): hệ số theo lương làm ra số vô lý ở Việt Nam (1 tệ → 1.200 đồng không mua
-  # được gì). Số Việt không dưới mức sàn này — tờ tiền người Việt thật sự đưa nhau cho một khoản đáng kể (chủ kênh 03/12/2026).
-  min_vnd: 10000
+  # QUY ƯỚC CỦA KÊNH (chủ kênh 03/12/2026): 1 tệ = 5.000 đồng, MỘT hệ số cho mọi khoản (tiền công, tiêu vặt, lương, nhà, nợ),
+  # chốt trong bảng tiền ở G0 trước khi chuyển thể. Hệ số theo lương cũ (1.250) làm khoản nhỏ vô lý (1 tệ → 1.200 đồng).
+  factor_vnd_per_cny: 5000
   # TIỀN THỜI CỔ (truyện cổ trang chuyển sang hiện đại): một lạng (两) bạc / vàng đổi ra tệ theo sức mua rồi ra ĐỒNG như mọi khoản
   # khác — một đơn vị tiền cho cả truyện (chủ kênh 02/12/2026). Thước đo quy ước của kênh, không phải giá lịch sử: một lạng bạc ≈
   # tiền chi tiêu một tháng của nhà khá giả trong truyện; vàng gấp mười bạc. Một đĩnh (锭) = ingot_taels lạng.
   ancient_cny_per_tael: {bạc: 1000, vàng: 10000}
   ingot_taels: 50
   basis: >-
-    Trung Quốc (NBS, 2024): lương bình quân năm khu vực đô thị phi tư nhân 124.110 tệ (~10.340 tệ/tháng),
-    khu vực tư nhân 69.476 tệ (~5.790 tệ/tháng); nhân viên văn phòng thành phố lớn trong truyện đô thị lấy ~9.000 tệ/tháng.
-    Việt Nam: lương nhân viên văn phòng trung bình Hà Nội 11,5 triệu, TP.HCM 11,6 triệu/tháng (JobsGO, khoảng phổ biến 8–15 triệu);
-    thu nhập bình quân lao động thành thị 2025 là 10,1 triệu/tháng, cả nước 8,4 triệu/tháng (Cục Thống kê).
-    11,5 triệu / 9.000 tệ ≈ 1.280; kiểm chéo 10,1 triệu / ~8.000 tệ (trung bình hai khu vực TQ) ≈ 1.260 → làm tròn 1.250 đồng/tệ.
-    Truyện TQ cũ (2010s) ghi lương thấp hơn hiện nay; vẫn dùng hệ số này rồi làm tròn cho tự nhiên (vd 月薪8000 → '10 triệu').
+    Quy ước chủ kênh 03/12/2026: 1 tệ = 5.000 đồng (gần sức mua đời thường: món nhỏ 1 tệ ở Trung Quốc ≈ vài nghìn đồng ở Việt Nam).
+    Hệ số cũ 1.250 tính theo lương văn phòng (11,5 triệu / 9.000 tệ) bị bỏ vì làm khoản nhỏ quá ít.
   sources:
     - "https://www.stats.gov.cn/sj/zxfb/202505/t20250516_1959826.html"
     - "https://lsvn.vn/thu-nhap-binh-quan-cua-nguoi-lao-dong-nam-2025-dat-8-4-trieu-dong-thang-a167972.html"
