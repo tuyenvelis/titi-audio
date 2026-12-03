@@ -44,6 +44,8 @@ LUẬT
 4. Bằng chứng, giấy tờ, số liệu nói bằng lời thường người nghe hiểu ngay, không đọc như văn bản hành chính.
 5. Số viết bằng CHỮ. Không chữ Hán, không chi tiết Trung Quốc. Từ Hán-Việt phổ thông và từ khóa thể loại (trọng sinh, thiên kim,
    hào môn, tổng tài, trà xanh, tiểu tam, vả mặt…) được dùng; nghĩa tương đương thì ưu tiên từ thuần Việt nghe tự nhiên hơn.
+   Thời tiết đúng khí hậu Việt Nam nơi bối cảnh đặt: không tuyết / băng giá (trừ vùng núi cao như Sa Pa khi truyện đặt ở đó) — dùng
+   rét đậm, gió mùa đông bắc, mưa phùn (Bắc) hoặc mưa rào, gió lạnh (Nam).
 6. GIỮ THOẠI: câu nào bản dịch chuẩn là lời thoại ([NAM…]/[NỮ…]) thì bản viết lại vẫn là lời thoại có người nói (tag người nói),
    được nói lại cho tự nhiên, cùng ý, cùng mức nghĩa — KHÔNG chuyển thành lời kể ("Bà ấy bảo rằng…"), KHÔNG gộp nhiều câu thoại
    thành một câu dẫn. Code đo tỉ lệ thoại từng cảnh so với nguồn; tụt quá mức là lỗi. Nghĩ thầm giữ trong lời dẫn. Lời gọi tên viết

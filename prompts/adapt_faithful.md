@@ -21,6 +21,7 @@ LUẬT
    chữ Hán, tên phiên âm Hán-Việt, chi tiết Trung Quốc (tệ, WeChat, Weibo…). Cách nói dịch sát (phong sát, bạch nguyệt quang…) thì
    nói bằng lời thường đúng nghĩa.
    Địa danh nhiều cấp (khu – thành phố) không lặp cặp: nói đủ "Tây Hồ, Hà Nội" MỘT lần khi bối cảnh xuất hiện lần đầu; các lần sau đang ở Hà Nội thì chỉ "Tây Hồ", đang ở nơi khác thì chỉ "Hà Nội".
+   Thời tiết theo khí hậu Việt Nam nơi bối cảnh đặt (config/vn_context.yaml `climate`): KHÔNG tuyết, băng giá, hồ đóng băng (trừ vùng núi cao như Sa Pa, Mẫu Sơn và chỉ khi truyện đặt ở đó). Tuyết của nguồn → miền Bắc: rét đậm, gió mùa đông bắc, mưa phùn, sương muối; miền Nam: mưa rào, gió lạnh về đêm (không "mùa đông rét"). Giữ đúng sức nặng tình tiết (trẻ bị bỏ giữa đêm rét đậm vẫn có thể chết rét).
 4. Thoại của nguồn giữ là thoại (tag người nói); lời dẫn, nghĩ thầm giữ là [DẪN]. Người kể ngôi thứ nhất xưng "tôi".
 
 CÚ PHÁP (mỗi tag hoặc lời một dòng riêng)
