@@ -138,7 +138,8 @@ Cú pháp tag: `prompts/adapt_translate.md`; parser `titi/script.py`. `[BEAT]` d
 - Hình: 9:16, tranh tô màu như video dài. KHÔNG phụ đề, KHÔNG chữ móc. MỖI Short có TRANG TÔ RIÊNG (chọn qua sổ chống trùng, không
   dùng chung giữa các Short, không lấy trang của video dài), số trang theo thời lượng đúng luật video dài.
 - **Bìa Short** (chủ kênh 03/12/2026): mỗi Short một ảnh bìa 9:16 CÙNG MẪU thumbnail video dài (giấy kẻ ô + mép xé + linh vật, nhãn
-  "Ti Ti Audio · Số N", huy hiệu "PHẦN k"), chữ = tiêu đề của chính Short đó (in hoa, cụm đỏ, ngắt dòng theo luật thumbnail, ưu tiên
+  "Ti Ti Audio · Số N"; KHÔNG nhãn "PHẦN k" — mỗi Short là một video độc lập, người xem muốn nghe ngọn ngành phải tự tìm
+  video dài), chữ = tiêu đề của chính Short đó (in hoa, cụm đỏ, ngắt dòng theo luật thumbnail, ưu tiên
   ranh giới mệnh đề). Bìa đè lên `shorts.cover_frames` (5) khung ĐẦU của Short — không chèn thêm, không lệch tiếng; từ khung 6 giữ
   nguyên hình. Mục đích: TikTok / YouTube Shorts lấy khung đầu làm ảnh bìa → bìa phải đặc sắc, gây tò mò, kích thích bấm.
 - **Kết ngang, không kêu gọi**; metadata.md nhắc gắn "Video liên quan" trỏ về video dài + bình luận ghim.

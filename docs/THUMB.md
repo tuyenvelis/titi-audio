@@ -27,7 +27,7 @@ linh vật: `titi/brand/mascot.py` (xuất `assets/brand/mascot/*.png`, không c
 ## 3. Chữ trên thumbnail
 - IN HOA, Barlow Condensed Black (OFL); code kiểm đủ glyph tiếng Việt có dấu (fontTools), không rơi về font thay thế.
 - Ngắt dòng chỉ ở ranh giới cụm nghĩa (LLM cắt cụm, code kiểm không cắt đôi cụm trong `compounds`); một cụm không vắt qua dấu câu;
-  ưu tiên xuống dòng ở ranh giới mệnh đề (sau dấu phẩy…), chấp nhận co chữ tới `clause_shrink` 85% để có (chủ kênh 03/12/2026);
+  ưu tiên xuống dòng ở ranh giới mệnh đề (sau dấu phẩy…), chấp nhận co chữ tới `clause_shrink` 75% để có (chủ kênh 03/12/2026);
   không dòng một chữ; các dòng dài gần bằng nhau; chữ tự tăng tới sát giới hạn khối; khối chữ sát dưới "FULL".
 
 ### 3a. Tự co giãn cho vừa TRỌN câu móc (chủ kênh 02/12/2026 — không đụng tiêu đề)
@@ -47,7 +47,7 @@ Không nấc nào báo lỗi chặn quy trình; câu 100 ký tự vẫn ra thumb
   Code kéo từ phủ định/mức độ đứng trước vào cụm (`modifiers`) và chặn nếu còn tách; model chấm riêng làm phép thử "chỉ đọc chữ đỏ".
 
 ## 3b. Bìa Short 9:16 (`thumb.short_cover`, `config/thumb.yaml → short_cover`; chủ kênh 03/12/2026)
-Cùng mẫu: giấy kẻ ô phía trên (huy hiệu "PHẦN k", câu móc = tiêu đề Short in hoa căn giữa, nhãn viên thuốc + logo), mép xé ngang,
+Cùng mẫu: giấy kẻ ô phía trên (KHÔNG nhãn "PHẦN k" — mỗi Short một video độc lập; câu móc = tiêu đề Short in hoa căn giữa, nhãn viên thuốc + logo), mép xé ngang,
 linh vật phía dưới (biểu cảm theo câu, cùng lượt LLM `prompts/thumb.md`). Tự co giãn như 3a (mép xé 56% → 66% chiều cao). `titi shorts`
 đè bìa lên `shorts.cover_frames` (5) khung đầu mỗi Short (`shorts.stamp_cover`), ghi `shorts/cover_k.png` + `shorts.json → cover`.
 

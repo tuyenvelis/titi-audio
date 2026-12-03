@@ -255,7 +255,7 @@ def fit_try(units: list[str], font_path, box_w: int, box_h: int, C: dict, *, siz
             min_words: int) -> dict | None:
     """Cỡ chữ lớn nhất trong `sizes` (lớn → nhỏ) mà câu vừa khối với số dòng trong `lines`, chỉ ngắt ở ranh giới `units`
     (cụm nghĩa, hoặc từng chữ ở nấc cuối); cùng cỡ thì chọn cách ngắt đều nhất, ưu tiên xuống dòng ở ranh giới mệnh đề (sau dấu
-    câu) — chấp nhận co chữ tới `clause_shrink` (85%) cỡ lớn nhất để có. Không vừa → None."""
+    câu) — chấp nhận co chữ tới `clause_shrink` (75%) cỡ lớn nhất để có. Không vừa → None."""
     hi_s, lo_s = sizes
     lo, hi = lines
     wc = [len(u.split()) for u in units]
@@ -290,7 +290,7 @@ def fit_try(units: list[str], font_path, box_w: int, box_h: int, C: dict, *, siz
                 found = best
             elif -best[0][1] > -found[0][1] and not best[0][0]:
                 return best[1]                       # nhỏ chữ chút để xuống dòng đúng ranh giới mệnh đề
-            if -found[0][1] >= want or size <= found[1]["size"] * float(C.get("clause_shrink", 0.85)):
+            if -found[0][1] >= want or size <= found[1]["size"] * float(C.get("clause_shrink", 0.75)):
                 return found[1]
     return found[1] if found else None
 
@@ -440,7 +440,7 @@ def _logo(C: dict, d: int):
 
 
 def _badge_img(text: str, f, fill: str, ink: str, angle: float):
-    """Huy hiệu chữ trắng trên nền màu bo góc, xoay nhẹ (FULL / TẬP k / PHẦN k)."""
+    """Huy hiệu chữ trắng trên nền màu bo góc, xoay nhẹ (FULL / TẬP k)."""
     from PIL import Image, ImageDraw
     t, b = _metrics(f)
     w, h = int(f.getlength(text) + 40), int(b - t + 22)
@@ -801,24 +801,20 @@ def make(cfg: Config, st: Story, *, use_llm: bool = True) -> list:
 # ----------------------------------------------------------------------------------------------------------------------
 # 5. bìa Short 9:16 (chủ kênh 03/12/2026): cùng mẫu thumbnail video dài, chữ = tiêu đề của chính Short đó
 # ----------------------------------------------------------------------------------------------------------------------
-def compose_cover(panel, hook: str, spec: dict, label: str, badge_text: str, C: dict, out: Path, seed: int = 0) -> dict:
-    """Bìa dọc: giấy kẻ ô phía trên (huy hiệu PHẦN k, câu móc in hoa căn giữa, nhãn viên thuốc), mép dưới xé; linh vật phía dưới.
-    C = card + short_cover (config/thumb.yaml). panel(w, h) → ảnh linh vật."""
+def compose_cover(panel, hook: str, spec: dict, label: str, C: dict, out: Path, seed: int = 0) -> dict:
+    """Bìa dọc: giấy kẻ ô phía trên (câu móc in hoa căn giữa, nhãn viên thuốc), mép dưới xé; linh vật phía dưới. KHÔNG huy hiệu
+    "PHẦN k" — mỗi Short là một video độc lập (chủ kênh 03/12/2026). C = card + short_cover (config/thumb.yaml)."""
     from PIL import Image, ImageDraw, ImageFilter
     W, H = (int(x) for x in C.get("size") or (1080, 1920))
     amp = int(C.get("tear_amp", 14))
     M = int(C.get("margin", 64))
-    B = C.get("badge") or {}
-    badge = _badge_img(badge_text, _font(C["ui_font"], int(B.get("size", 58))), B.get("fill", "#D7192A"), B.get("ink", "#FFFFFF"),
-                       float(B.get("angle", -4)))
-    badge_bottom = M - 14 + badge.height
     P = C.get("pill") or {}
     pt, pb = _metrics(_font(C["ui_font"], int(P.get("size", 34))))
     ph = int(pb - pt + 20)
     logo = _logo(C, ph + 14)
     lh_pill = max(ph, logo.height if logo else 0)
     gap = int(C.get("block_gap", 18))
-    lay = plan_layout(spec["phrases"], C, lambda fr: (W - 2 * M, int(H * fr) - amp - M - lh_pill - gap - (badge_bottom + gap)))
+    lay = plan_layout(spec["phrases"], C, lambda fr: (W - 2 * M, int(H * fr) - amp - 2 * M - lh_pill - gap))
     y0 = int(H * lay["frac"])
     canvas = Image.new("RGB", (W, H), (0, 0, 0))
     py0 = y0 - amp - 30
@@ -831,31 +827,28 @@ def compose_cover(panel, hook: str, spec: dict, label: str, badge_text: str, C: 
     ImageDraw.Draw(shadow).polygon([(x + 3, y + 7) for x, y in poly], fill=140)
     canvas.paste((20, 14, 10), (0, 0), shadow.filter(ImageFilter.GaussianBlur(9)))
     canvas.paste(paper(W, H, C.get("paper", "#F6EFDF"), C.get("grid"), int(C.get("grid_step", 34)), seed), (0, 0), mask)
-    canvas.paste(badge, (M - 6, M - 14), badge)
     d = ImageDraw.Draw(canvas)
     total_h = len(lay["lines"]) * lay["line_h"] + (len(lay["lines"]) - 1) * lay["gap"]
-    top, bottom = badge_bottom + gap, y0 - amp - M
-    ytop = top + max(0, (bottom - top) - (total_h + gap + lh_pill)) // 2      # khối chữ + nhãn căn giữa phần giấy dưới huy hiệu
+    top, bottom = M, y0 - amp - M
+    ytop = top + max(0, (bottom - top) - (total_h + gap + lh_pill)) // 2      # khối chữ + nhãn căn giữa phần giấy
     rects = _draw_hook(d, hook, spec, lay, (M, ytop, W - M, ytop + total_h), C)
     _pill(d, canvas, label, C, W // 2, ytop + total_h + gap + (lh_pill - ph) // 2)
     out.parent.mkdir(parents=True, exist_ok=True)
     canvas.save(out)
     return {"size": lay["size"], "lines": lay["lines"], "rows": rects, "paper_frac": lay["frac"], "fit_stage": lay["stage"],
             "read_floor": lay["read_floor"], "below_read_floor": lay["below_read_floor"], "highlights": spec.get("highlights"),
-            "badge": badge_text, "pill": label, "mascot": spec.get("mascot")}
+            "pill": label, "mascot": spec.get("mascot")}
 
 
 def short_cover(cfg: Config, st: Story, k: int, title: str, out: Path, *, use_llm: bool = True) -> dict:
     """Bìa Short k: chữ = tiêu đề của chính Short (in hoa như thumbnail), phân tích cụm / chữ đỏ / biểu cảm linh vật bằng đúng
-    lượt LLM của thumbnail (prompts/thumb.md, cache cạnh ảnh); nhãn "Ti Ti Audio · Số N", huy hiệu "PHẦN k"."""
+    lượt LLM của thumbnail (prompts/thumb.md, cache cạnh ảnh); nhãn "Ti Ti Audio · Số N"; không nhãn "PHẦN k"."""
     T = settings(cfg)
     V = dict(T.get("short_cover") or {})
-    C = {**T["card"], **V, "badge": {**(T["card"].get("badge") or {}), **(V.get("badge") or {})},
-         "pill": {**(T["card"].get("pill") or {}), **(V.get("pill") or {})}}
+    C = {**T["card"], **V, "pill": {**(T["card"].get("pill") or {}), **(V.get("pill") or {})}}
     hook = nfc(title).upper()
-    badge = str(C["badge"].get("text", "PHẦN {k}")).format(k=k)
     for f in (C["font"], C["ui_font"]):
-        miss = font_missing(_wf(f), hook + " " + badge + " " + label_text(st, C))
+        miss = font_missing(_wf(f), hook + " " + label_text(st, C))
         if miss:
             raise TitiError(f"Font {f} thiếu glyph tiếng Việt: {''.join(miss)}")
     spec = card_spec(cfg, st, hook, T, use_llm=use_llm, cache=out.with_suffix(".spec.json"))
@@ -864,4 +857,4 @@ def short_cover(cfg: Config, st: Story, k: int, title: str, out: Path, *, use_ll
         raise TitiError(f"Chưa có linh vật {m.name} (chạy python -m titi.brand.mascot)")
     colors = C.get("mascot_bg") or ["#FBD9D3", "#F4A9A0"]
     seed = int(sha1(st.id, "short_cover", k)[:8], 16) % 2**31
-    return compose_cover(lambda w, h: panel_mascot(m, w, h, colors), hook, spec, label_text(st, C), badge, C, out, seed)
+    return compose_cover(lambda w, h: panel_mascot(m, w, h, colors), hook, spec, label_text(st, C), C, out, seed)
