@@ -57,7 +57,8 @@ cn_traces:
   # bảng Việt hóa là bối cảnh hiện đại (titi/adapt/viet.py modern_traces).
   modern_block: [cổng thành, lạng bạc, lạng vàng, lượng bạc, lượng vàng, nén bạc, nén vàng, đĩnh bạc, đĩnh vàng, thỏi bạc,
                  tướng phủ, phủ thừa tướng, phủ tướng quân, phủ đệ, vương phủ, hầu phủ, quý phủ, đại nhân, tướng gia, thừa tướng,
-                 tể tướng, hoàng thượng, bệ hạ, triều đình, quan phủ, nha môn, kinh thành, tiểu nhân xin, tại hạ, cô nương, công tử]
+                 tể tướng, hoàng thượng, bệ hạ, triều đình, quan phủ, nha môn, kinh thành, tiểu nhân xin, tại hạ, cô nương, công tử,
+                 mưu phản, phản loạn, rượu độc, nửa nén hương]   # 4 cụm cuối: chủ kênh 03/12/2026 sau p004
   patterns: ['(?<!\w)[A-ZĐ][a-zà-ỹđ]+ tổng(?!\w)', '(?<!\w)[A-ZĐ][a-zà-ỹđ]+ gia(?= (đã|có|là|không|cũng|vốn)\b)', '(?<!\w)tập đoàn [A-ZĐ][a-zà-ỹđ]+ thị(?!\w)']
 
 # HỌ (titi/adapt/viet.py): họ code nhận ra = names.yaml (surnames.common + banned_hanviet_calque_surnames) + danh sách dưới — họ Hán

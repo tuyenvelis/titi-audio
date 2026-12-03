@@ -98,6 +98,11 @@ class MoneyAndModern(unittest.TestCase):
         self.assertEqual([x["line"] for x in f], [1])
         self.assertEqual(viet.modern_traces(L("[DẪN] Xe dừng trước cổng thành."), {**FAM, "era": "cổ_trang"}), [])
 
+    def test_modern_story_rebellion_phrases(self):
+        f = viet.modern_traces(L("[DẪN] Phe bà Hai mưu phản.", "[DẪN] Chưa hết nửa nén hương, hắn đã ngã.", "[DẪN] Ông ta bị ép uống rượu độc.",
+                                 "[DẪN] Tôi thắp một nén hương cho mẹ.", "[DẪN] Nhóm cổ đông phản đối kịch liệt."), FAM)
+        self.assertEqual([x["line"] for x in f], [1, 2, 3])
+
 
 class _Ctx(FakeCtx):
     """Trả lời giả theo bước; giá trị là hàm thì gọi với prompt."""

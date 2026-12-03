@@ -60,7 +60,7 @@ nguyên câu — `near_dups(src_same=…)`).
 Ba kiểm Việt hóa (`titi/adapt/viet.py`, mức chặn; chạy ở G0 trên bảng, ở mỗi cảnh/lượt và ở G2): (1) họ nhà thống nhất — "nhà họ X",
 "bà X", "ông X" với X là họ không thuộc gia đình đó; (2) một đơn vị tiền — "lượng / lạng / nén / đĩnh / thỏi" bạc vàng
 (`vn_guard.yaml → money_units.old_units`) trong truyện dùng đồng; (3) truyện hiện đại (`era` không phải cổ trang) cấm cụm thời cổ
-(`vn_guard.yaml → cn_traces.modern_block`: cổng thành, đại nhân, tướng gia, phủ…).
+(`vn_guard.yaml → cn_traces.modern_block`: cổng thành, đại nhân, tướng gia, phủ…, mưu phản, phản loạn, rượu độc, nửa nén hương).
 
 ### 4c. Kiểm cuốn chiếu theo cảnh (chủ kênh 02/12/2026)
 Ngay sau mỗi cảnh (hai bước) / mỗi lượt (cách cũ) — TRƯỚC khi cập nhật "truyện đến đây" và trước cảnh sau — CODE kiểm phần vừa viết

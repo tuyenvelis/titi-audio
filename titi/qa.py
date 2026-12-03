@@ -18,6 +18,25 @@ def freezes(video, min_s: float = 30.0) -> list[tuple[float, float]]:
     return list(zip(s, e + [None] * (len(s) - len(e))))
 
 
+def main_thumb_failed(st: Story) -> str:
+    """Ảnh chính upload/thumbnail.png trùng (từng byte) một gói A/B TRƯỢT kiểm (upload/thumbnails.json) → lỗi chặn, nêu gói đạt để thay
+    (chủ kênh 03/12/2026 sau p004: ảnh chính = gói 1 trượt kiểm đọc chữ đỏ mà QA không chặn). Ảnh chính tự thay ngoài gói → không xét."""
+    up = st.p("upload")
+    main = up / "thumbnail.png"
+    packs = read_json(up / "thumbnails.json", default=[]) or []
+    if not main.exists() or not packs:
+        return ""
+    body = main.read_bytes()
+    hit = next((p for p in packs if (up / p["file"]).exists() and (up / p["file"]).read_bytes() == body), None)
+    chk = (hit or {}).get("check") or {}
+    if not hit or chk.get("pass", True):
+        return ""
+    ok = [p for p in packs if (p.get("check") or {}).get("pass")]
+    fix = (f"thay bằng gói đạt: chép upload/{ok[0]['file']} → upload/thumbnail.png" if ok
+           else "không gói nào đạt — sửa chữ thumbnail rồi chạy lại `titi thumb`")
+    return f"Thumbnail chính = gói {hit['pack']} TRƯỢT kiểm ({'; '.join(chk.get('errors') or [])[:200]}) — {fix}"
+
+
 def run_qa(cfg: Config, st: Story) -> dict:
     st.require("qa")
     tl = read_json(st.p("timeline.json"))
@@ -107,6 +126,9 @@ def run_qa(cfg: Config, st: Story) -> dict:
                 warn(w)
     else:
         err("Chưa có gói SEO (titi seo)")
+    x = main_thumb_failed(st)
+    if x:
+        err(x)
     plan = read_json(st.p("upload", "plan.json"), default={}) or {}
     if plan and meta and plan.get("title") != meta.get("title"):
         err("metadata.json khác bản chữ đóng băng (upload/plan.json) — chạy lại `titi seo`")

@@ -482,8 +482,9 @@ def build(ctx: Ctx, al: dict, smap: dict, sents: list[dict], d: dict, pairs: Cou
     return loc
 
 
-# Cặp gọi nhau hợp lệ (X gọi Y, Y gọi X) — xưng hô ngoài gia đình phải ĐỐI XỨNG (anh↔em, chú↔cháu…).
-PAIR_OK = {("anh", "em"), ("em", "anh"), ("chị", "em"), ("em", "chị"), ("chú", "cháu"), ("cháu", "chú"), ("bác", "cháu"),
+# Cặp gọi nhau hợp lệ (X gọi Y, Y gọi X) — xưng hô ngoài gia đình phải ĐỐI XỨNG (anh↔em, chú↔cháu…). "bà/ông – cô": người lớn
+# tuổi và cô gái trẻ ở thế đối đầu / xã giao (chủ kênh 03/12/2026 sau p004, thay vì ép "bà/ông – cháu" nghe hiền).
+PAIR_OK = {("bà", "cô"), ("cô", "bà"), ("ông", "cô"), ("cô", "ông"), ("anh", "em"), ("em", "anh"), ("chị", "em"), ("em", "chị"), ("chú", "cháu"), ("cháu", "chú"), ("bác", "cháu"),
            ("cháu", "bác"), ("cô", "cháu"), ("cháu", "cô"), ("ông", "cháu"), ("cháu", "ông"), ("bà", "cháu"), ("cháu", "bà"),
            ("cô", "em"), ("em", "cô"), ("anh", "anh"), ("chị", "chị"), ("anh", "chị"), ("chị", "anh"), ("anh", "cô"), ("cô", "anh"),
            ("ông", "ông"), ("bà", "bà"), ("ông", "bà"), ("bà", "ông"), ("anh", "cậu"), ("cậu", "anh"), ("em", "em")}

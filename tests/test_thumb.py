@@ -174,3 +174,30 @@ class EpisodeBadge(__import__("unittest").TestCase):
             meta = thumb.compose(I_.new("RGB", (600, 720), (200, 200, 200)), hook, spec, "Ti Ti Audio · Số 0", CARD,
                                  P_(d) / "t.png", episode=2)
         self.assertEqual(meta["episode_badge"], "TẬP 2")
+
+
+class MainThumbQA(unittest.TestCase):
+    """QA chặn khi ảnh chính upload/thumbnail.png là gói A/B trượt kiểm (chủ kênh 03/12/2026 sau p004)."""
+
+    def _story(self, d: Path):
+        return type("St", (), {"p": lambda self, *a: d.joinpath(*a)})()
+
+    def test_main_is_failed_pack_blocks(self):
+        from titi.qa import main_thumb_failed
+        with tempfile.TemporaryDirectory() as t:
+            d = Path(t)
+            for n, body in ((1, b"A"), (2, b"B")):
+                (d / "upload" / "ab" / f"goi_{n}").mkdir(parents=True)
+                (d / "upload" / "ab" / f"goi_{n}" / "thumbnail.png").write_bytes(body)
+            packs = [{"pack": 1, "file": "ab/goi_1/thumbnail.png", "check": {"pass": False, "errors": ["chi_doc_chu_do: sai chủ thể"]}},
+                     {"pack": 2, "file": "ab/goi_2/thumbnail.png", "check": {"pass": True, "errors": []}}]
+            (d / "upload" / "thumbnails.json").write_text(json.dumps(packs), encoding="utf-8")
+            st = self._story(d)
+            (d / "upload" / "thumbnail.png").write_bytes(b"A")
+            msg = main_thumb_failed(st)
+            self.assertIn("gói 1", msg)
+            self.assertIn("ab/goi_2/thumbnail.png", msg)
+            (d / "upload" / "thumbnail.png").write_bytes(b"B")
+            self.assertEqual(main_thumb_failed(st), "")
+            (d / "upload" / "thumbnail.png").write_bytes(b"tay")       # chủ kênh tự thay ảnh ngoài gói → không xét
+            self.assertEqual(main_thumb_failed(st), "")

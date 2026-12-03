@@ -55,6 +55,8 @@ linh vật phía dưới (biểu cảm theo câu, cùng lượt LLM `prompts/thu
 `font_glyph` · `chu_khong_de_hinh` · `full_va_nhan` · `to_mau_cum_tron_nghia` ·
 `khong_dong_mot_chu` · `doc_320x180` + `doc_168x94` (claude -p đọc ảnh thu nhỏ, phải đúng TOÀN BỘ câu móc, có dấu) · `chi_doc_chu_do`.
 Trượt → tự sửa MỘT vòng (bớt cụm đỏ / dàn chặt cho chữ to hơn) rồi kiểm lại; còn trượt thì cảnh báo.
+`titi qa`: ảnh chính `upload/thumbnail.png` trùng một gói còn TRƯỢT kiểm → **lỗi chặn**, nêu gói đạt để chép đè (chủ kênh
+03/12/2026 sau p004: ảnh chính = gói 1 trượt `chi_doc_chu_do` mà QA không chặn). Ảnh chính tự thay ngoài các gói thì không xét.
 
 ## 5. Lệnh
 `titi hook N` · `titi seo N` · `titi thumb N [--no-llm]` ·

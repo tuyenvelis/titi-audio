@@ -145,6 +145,12 @@ class Address(unittest.TestCase):
                {"a": "ông_Hải", "b": "Quân", "a_goi_b": "cháu", "a_xung": "tôi"}]
         self.assertTrue(address_problems(bad))
 
+    def test_elder_vs_young_woman_ba_co_is_symmetric(self):
+        from titi.adapt.localize import address_problems
+        ok = [{"a": "Thúy", "b": "Huyền", "a_goi_b": "cô", "a_xung": "tôi"}, {"a": "Huyền", "b": "Thúy", "a_goi_b": "bà", "a_xung": "tôi"},
+              {"a": "Chính", "b": "Huyền", "a_goi_b": "cô", "a_xung": "tôi"}, {"a": "Huyền", "b": "Chính", "a_goi_b": "ông", "a_xung": "tôi"}]
+        self.assertEqual(address_problems(ok), [])
+
 
 class Passes(unittest.TestCase):
     def test_plan_covers_lines_and_marks_scene_starts(self):
