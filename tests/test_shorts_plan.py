@@ -156,5 +156,29 @@ class Pages(unittest.TestCase):
             shutil.rmtree(tmp, ignore_errors=True)
 
 
+class Cover(unittest.TestCase):
+    def test_cover_only_first_frames(self):
+        """Bìa đè đúng `frames` khung đầu, từ khung kế giữ nguyên hình (chủ kênh 03/12/2026)."""
+        import subprocess
+        import numpy as np
+        from PIL import Image
+        from titi import shorts as SH
+        from titi.art.conf import settings
+        tmp = Path(tempfile.mkdtemp())
+        try:
+            subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "color=c=blue:s=108x192:r=15:d=1", "-c:v", "libx264",
+                            "-pix_fmt", "yuv420p", str(tmp / "in.mp4")], check=True)
+            Image.new("RGB", (1080, 1920), (255, 0, 0)).save(tmp / "c.png")
+            SH.stamp_cover(tmp / "in.mp4", tmp / "c.png", tmp / "out.mp4", frames=5, A=settings())
+            raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(tmp / "out.mp4"), "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
+                                 capture_output=True, check=True).stdout
+            fr = np.frombuffer(raw, np.uint8).reshape(-1, 192, 108, 3).astype(int)
+            red = [bool(f[..., 0].mean() > 150 and f[..., 2].mean() < 100) for f in fr]
+            self.assertEqual(red[:7], [True] * 5 + [False] * 2)
+            self.assertEqual(len(fr), 15)                          # không chèn thêm khung, không lệch tiếng
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+
 if __name__ == "__main__":
     unittest.main()

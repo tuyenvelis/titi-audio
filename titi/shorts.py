@@ -7,6 +7,7 @@
   giữa các Short, không lấy trang của video dài), số trang theo thời lượng đúng luật video dài (`art.story.prepare`); nhãn sổ hiện
   TRỌN tên truyện (viết thường kiểu câu, xuống dòng theo luật thumbnail) + chữ trôi chống reup.
 - KHÔNG phụ đề, KHÔNG chữ móc. Kết ngang, không kêu gọi.
+- Bìa: 5 khung đầu = ảnh bìa 9:16 cùng mẫu thumbnail, chữ = tiêu đề Short (`thumb.short_cover`, chủ kênh 03/12/2026).
 """
 from __future__ import annotations
 
@@ -105,6 +106,16 @@ def short_pages(cfg: Config, st: Story, k: int, dur: float, A: dict) -> list[dic
     return ART.prepare(f"{st.id}|short{k}", dur, out_dir=st.p("shorts", "art", str(k)), A=A, ledger=ledger)
 
 
+def stamp_cover(video: Path, cover: Path, out: Path, *, frames: int, A: dict) -> Path:
+    """Bìa Short đè lên `frames` khung ĐẦU (không chèn thêm, không lệch tiếng); từ khung frames+1 giữ nguyên hình đã dựng.
+    TikTok / YouTube Shorts lấy khung đầu làm ảnh bìa (chủ kênh 03/12/2026)."""
+    from .art.render import _encoder_args
+    ffmpeg("-i", str(video), "-i", str(cover), "-filter_complex",
+           f"[1:v][0:v]scale2ref[c][v];[v][c]overlay=0:0:enable='lt(n,{int(frames)})'[o]", "-map", "[o]",
+           *_encoder_args(A, 4), "-movflags", "+faststart", str(out))
+    return out
+
+
 def cut(cfg: Config, st: Story, *, plan_only: bool = False) -> list[dict]:
     st.require("shorts")
     from .shorts_plan import ensure_plan
@@ -115,7 +126,7 @@ def cut(cfg: Config, st: Story, *, plan_only: bool = False) -> list[dict]:
     fmt = cfg.channel.get("short_title_format", "{hook} | Ti Ti Audio {n}")
     d = st.p("shorts")
     d.mkdir(exist_ok=True)
-    for f in list(d.glob("short_*.mp4")) + list(d.glob("short_*.art.json")) + list(d.glob("short_*.wav")):
+    for f in list(d.glob("short_*.mp4")) + list(d.glob("short_*.art.json")) + list(d.glob("short_*.wav")) + list(d.glob("cover_*.*")):
         f.unlink()                                                # Short cũ không lẫn với bản mới
     from .art.conf import settings
     from .art.render import render_pages
@@ -128,6 +139,10 @@ def cut(cfg: Config, st: Story, *, plan_only: bool = False) -> list[dict]:
     label = short_label(cfg, st)
     h = int(sha1("desk", st.id), 16)
     par = int(Vc.get("parallel_renders") or A["render"].get("parallel", 4))
+    from .thumb import short_cover
+    nframes = int((cfg.pipeline.get("shorts") or {}).get("cover_frames", 5))
+    for f in d.glob("cover_*.png"):
+        f.unlink()
     out, used = [], set()
     for sh in P["shorts"]:
         k = sh["k"]
@@ -143,12 +158,19 @@ def cut(cfg: Config, st: Story, *, plan_only: bool = False) -> list[dict]:
         vid = d / f"short_{k}.video.mp4"
         render_pages(wins, vid, fmt="doc", fps=fps, overlay=ov, desk=(h + k) % len(A["render"]["desks"]), seed=(h + k) % 100000,
                      parallel=par, A=A, label=label)
-        f = mux(vid, wav, d / f"short_{k}.mp4", start=0.0, dur=dur, abr=audio_bitrate(cfg))
+        cover = d / f"cover_{k}.png"
+        cmeta = short_cover(cfg, st, k, sh["title"].strip() or st.state.get("title", ""), cover)
+        stamped = d / f"short_{k}.cover.mp4"
+        stamp_cover(vid, cover, stamped, frames=nframes, A=A)
+        f = mux(stamped, wav, d / f"short_{k}.mp4", start=0.0, dur=dur, abr=audio_bitrate(cfg))
         vid.unlink(missing_ok=True)
+        stamped.unlink(missing_ok=True)
         title = fmt.replace("Số {n}", "{num}").replace("{n}", "{num}").format(   # bài tập: "Bài tập", không "Số N"
             hook=sh["title"].strip() or st.state.get("title", ""), num=st.num_text)
         out.append({"k": k, "file": f.name, "duration": round(dur, 1), "speed": sh["speed"], "title": title, "ids": sh["ids"],
-                    "pages": [f"{w['page']['family']}#{w['page']['seed']}" for w in wins]})
+                    "pages": [f"{w['page']['family']}#{w['page']['seed']}" for w in wins],
+                    "cover": {"file": cover.name, "frames": nframes, "lines": cmeta["lines"], "size": cmeta["size"],
+                              "mascot": cmeta["mascot"], "below_read_floor": cmeta["below_read_floor"]}})
         log(f"  ✔ {f.name} · dòng {sh['ids'][0]}–{sh['ids'][-1]} · {dur:.0f}s · ×{float(sh['speed']):.2f} · {len(wins)} trang · {title}")
     write_json(d / "shorts.json", out)
     _update_metadata_md(st, out)

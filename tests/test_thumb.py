@@ -115,6 +115,30 @@ class Compose(unittest.TestCase):
         self.assertTrue(all(len(x.split()) >= 2 for x in lay["lines"]), lay["lines"])
 
 
+class ShortCover(unittest.TestCase):
+    """Bìa Short 9:16 cùng mẫu thumbnail (chủ kênh 03/12/2026): giấy trên – linh vật dưới, PHẦN k, chữ = tiêu đề Short; xuống dòng ở
+    ranh giới mệnh đề (sau dấu phẩy) dù phải co chữ chút."""
+    def test_clause_break_preferred(self):
+        lay = TH.fit_try(["BÀ NỘI ĐUỔI,", "BỐ", "MUỐN BỎ CON"], CARD["font"], 952, 900, CARD, sizes=(230, 60), lines=(2, 5), min_words=2)
+        self.assertEqual(lay["lines"], ["BÀ NỘI ĐUỔI,", "BỐ MUỐN BỎ CON"])
+
+    def test_vertical_cover(self):
+        V = {**CARD, **T["short_cover"], "badge": {**CARD["badge"], **T["short_cover"]["badge"]},
+             "pill": {**CARD["pill"], **T["short_cover"]["pill"]}}
+        hook = "BÀ NỘI ĐUỔI, BỐ MUỐN BỎ CON"
+        spec = {"phrases": ["BÀ NỘI ĐUỔI,", "BỐ", "MUỐN BỎ CON"], "highlights": ["BỎ CON"], "accent": "red"}
+        with tempfile.TemporaryDirectory() as d:
+            out = Path(d) / "c.png"
+            meta = TH.compose_cover(lambda w, h: Image.new("RGB", (w, h), (30, 90, 160)), hook, spec, "Ti Ti Audio · Số 7",
+                                    "PHẦN 2", V, out, seed=3)
+            im = Image.open(out)
+            self.assertEqual(im.size, (1080, 1920))
+            self.assertEqual(im.getpixel((540, 1880)), (30, 90, 160))          # phía dưới là hình
+            self.assertTrue(all(r[3] < 1920 * meta["paper_frac"] for r in meta["rows"]))   # chữ nằm trên mép xé
+            self.assertEqual(meta["lines"], ["BÀ NỘI ĐUỔI,", "BỐ MUỐN BỎ CON"])
+            self.assertEqual(meta["badge"], "PHẦN 2")
+
+
 class Spec(unittest.TestCase):
     def test_llm_failure_falls_back(self):
         st = mock.MagicMock()

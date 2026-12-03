@@ -141,6 +141,7 @@ shorts:                       # chọn SAU giọng (titi/shorts_plan.py, docs/RU
   max_speed: 1.3              # quá trần thì tăng tốc đều cả Short (atempo, giữ cao độ) tối đa
   title_max: 30               # tiêu đề Short ≤ chừng này ký tự
   violent: [giết, chết, chém, đâm]   # cấm trong tiêu đề Short
+  cover_frames: 5             # bìa Short (titi.thumb.short_cover, cùng mẫu thumbnail) đè lên chừng này khung đầu — nền tảng lấy khung đầu làm bìa (chủ kênh 03/12/2026)
   tail_lines: 12              # câu nhắc kênh trong chừng này dòng cuối = câu kết cố định (Short dừng trước); ở giữa = bỏ qua câu đó
 
 adapt:

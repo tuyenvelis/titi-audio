@@ -65,6 +65,22 @@ card:
   mascot_bg_alt: ["#D6E9FB", "#8FB8E8"]   # gói A/B số 3: linh vật biểu cảm khác, nền xanh (khác gói 1)
   alt_mascots: [soc, gian, khoc, dac_thang, so, nghi, vui, tim]   # gói 3 / dự phòng gói 2: biểu cảm đầu tiên chưa dùng ở gói trước
 
+# ---- Bìa Short 9:16 (chủ kênh 03/12/2026, titi.thumb.short_cover): cùng mẫu thumbnail video dài, chữ = tiêu đề của chính Short,
+#      giấy trên / linh vật dưới; chèn vào `shorts.cover_frames` khung đầu Short (TikTok / YouTube Shorts lấy khung đầu làm bìa).
+#      Ghi đè các khóa của card.
+short_cover:
+  size: [1080, 1920]
+  margin: 64
+  paper_frac: 0.56              # mép xé ở 56% chiều cao, nới tới 66% khi câu dài
+  paper_frac_max: 0.66
+  paper_frac_step: 0.02
+  fit_lines: [2, 5]
+  fit_lines_max: 7
+  size_max: 230                 # khung dọc rộng 1080: chữ không tràn mép
+  block_gap: 28
+  badge: {text: "PHẦN {k}", size: 76}
+  pill: {size: 46}
+
 # ---- 3. Kiểm tự động (upload/thumbnails.json → check.tests): glyph, chữ không đè hình, FULL + nhãn, câu móc = tiêu đề, tô cụm trọn
 #         nghĩa, không dòng một chữ, claude -p đọc đúng toàn bộ ở 320×180 và 168×94, "chỉ đọc chữ đỏ". Không tự đổi câu móc.
 check:

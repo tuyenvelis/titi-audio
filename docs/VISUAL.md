@@ -59,7 +59,8 @@ vẽ tay/người**. Video < 20 phút: 1 trang; 20–45: 2; > 45: 3 (`art.yaml �
   câu đúng thứ tự kịch bản, nghỉ + tốc độ theo plan (atempo ≤ ×1,3), master cùng độ lớn video dài. Hình cùng bộ dựng, khung 9:16;
   MỖI Short trang tô RIÊNG chọn qua sổ chống trùng (`shorts.short_pages` → `art.story.prepare`, số trang theo thời lượng như video
   dài; plan ở `shorts/art/<k>/`); nhãn sổ hiện trọn tên truyện (viết thường kiểu câu, xuống dòng theo luật thumbnail — docs/RULES.md
-  §7 "Tiêu đề / nhãn trên Short") + chữ trôi; không thẻ, KHÔNG phụ đề, KHÔNG chữ móc.
+  §7 "Tiêu đề / nhãn trên Short") + chữ trôi; không thẻ, KHÔNG phụ đề, KHÔNG chữ móc. 5 khung đầu = bìa Short cùng mẫu thumbnail
+  (docs/THUMB.md §3b) để nền tảng lấy làm ảnh bìa.
 - **qa** (không trình duyệt): vùng thẻ/chữ trôi theo thời gian lấy từ `visual/art.json` / `shorts/short_*.art.json`
   (`titi.art.text.overlay_boxes`, gồm cả dải nhãn sổ): chữ trôi không chồng thẻ / nhãn sổ, trong vùng an toàn; độ dài hình = mix.wav; freezedetect; nhãn đúng tiêu đề.
 - Xem thử: `titi art gallery` (lưới trang: nét + bản tô xong), `titi art preview [--family X] [--seed N] [--pages 2]` → `.cache/art_preview/`.
