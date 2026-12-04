@@ -72,11 +72,12 @@ cổ trang cấm đồ / thể chế hiện đại (`modern_only`: tập đoàn,
 (`ancient_only` + `ancient_patterns` + `cn_traces.modern_block`: chuôi kiếm, hạ ba thành, cổng thành, đại nhân…). Danh sách vá mưu phản / phản loạn / rượu độc / nửa nén hương đã bỏ (chủ kênh 03/12/2026);
 danh sách dấu vết Trung giữ làm lưới an toàn.
 
-### 4c. Kiểm cuốn chiếu theo cảnh (chủ kênh 02/12/2026)
-Ngay sau mỗi cảnh (hai bước) / mỗi lượt (cách cũ) — TRƯỚC khi cập nhật "truyện đến đây" và trước cảnh sau — CODE kiểm phần vừa viết
-(`local.findings`: dấu vết Trung, tên ngoài bảng, tiền ngoài bảng, câu quá dài + ba kiểm Việt hóa). Lỗi → sửa đúng các câu đó MỘT
-lần (`local.check_fix` → `fix_lines`, câu sửa làm phát sinh lỗi chặn thì giữ câu cũ), kiểm lại; lỗi còn lại ghi báo cáo, chạy tiếp.
-Cảnh sau chỉ thấy bản đã sửa (đuôi + "truyện đến đây"). Ghi `adapt/scene_checks.json`. G2 vẫn kiểm lại toàn bộ làm lưới an toàn.
+### 4c. Kiểm cuốn chiếu theo cảnh (chủ kênh 02/12/2026; hai bước đổi 04/12/2026)
+Cách cũ (một bước): ngay sau mỗi lượt — TRƯỚC lượt sau — CODE kiểm phần vừa viết (`local.findings`: dấu vết Trung, tên / tiền ngoài
+bảng, câu quá dài + ba kiểm Việt hóa), lỗi → sửa đúng các câu đó MỘT lần (`local.check_fix`), lượt sau chỉ thấy bản đã sửa.
+Hai bước (chủ kênh 04/12/2026): các cảnh viết SONG SONG từ bản dịch chuẩn nên cảnh sau không đọc bản viết lại của cảnh trước → mỗi
+cảnh chỉ KIỂM (`local.scan`, ghi `adapt/scene_checks.json`), không sửa riêng; lỗi code (kể cả câu quá dài) sửa MỘT lần theo câu ở lượt
+kiểm nhóm (mục 4 của Hai bước) cùng lỗi model. G2 vẫn kiểm lại toàn bộ làm lưới an toàn.
 (b) MỘT lượt sonnet (`prompts/adapt_check.md`): thiếu_ý / sai_ý / thêm_ý / sai_người_nói / không_rõ_ai_nói / lệch_bảng /
 lệch_thời_đại (đồ, thể chế lệch thời đại cả hai chiều + hành động phi lý với thời đại; luôn S1 — không thêm lượt gọi), theo id câu,
 S1/S2/S3. Code nhận id trong phạm vi + loại trong tập đóng + trích đúng nguyên văn câu đó; sai → S4 (không tính).
@@ -108,16 +109,18 @@ Tắt: `config/adapt.yaml → two_step.enabled: false`.
 | # | Bước | Model (`models.*`) | File |
 |---|---|---|---|
 | 1 | DỊCH CHUẨN theo lượt 1–3 cảnh (`prompts/adapt_faithful.md`): đủ từng câu nguồn, đúng nghĩa + mức nghĩa, đúng người nói, áp bảng, giữ ⟦n⟧. Viết song song | `faithful` (sonnet — rẻ hơn model viết) | `stories/<id>/script_faithful.txt` (KHÔNG đọc thành audio), `adapt/faithful/` |
-| 1k | Kiểm như mục 4 (code: phủ 100% câu nguồn, chữ Hán, tên, tiền đúng bảng…; MỘT lượt model: sai nghĩa / sai người nói…) → sửa theo câu, một vòng | `check` + `faithful` | trong `adapt/faithful/` |
-| 2 | VIẾT LẠI THEO CẢNH, SONG SONG tối đa `two_step.parallel_scenes` (3, giới hạn gói) (`prompts/adapt_rewrite.md`): vào = bản dịch chuẩn của cảnh (không tiếng Trung), bảng Việt hóa bỏ chữ Hán, "truyện đến đây", đoạn nối = `two_step.tail_lines` câu cuối BẢN DỊCH CHUẨN cảnh trước (không chờ cảnh trước viết xong); mỗi việc = viết lại + kiểm cuốn chiếu + sửa theo câu; GIỮ THOẠI: câu nguồn là thoại thì vẫn là thoại có người nói, không chuyển thành lời kể, không gộp nhiều câu thoại thành một câu dẫn; viết bằng lời kể của kênh cho tai nghe một giọng; giữ đủ sự kiện, nhân quả, bằng chứng, nhân vật, con số; không thêm sự kiện; giữ ⟦n⟧ | `rewrite` (opus) | `script.txt` (sau mục 6–7) |
-| 3 | NGỮ CẢNH XA: "truyện đến đây" của cảnh k ~150–250 chữ dựng từ BẢN DỊCH CHUẨN cảnh 1..k-1 ngay sau bước 1 (`prompts/adapt_sofar.md`, nối tiếp, chạy ở luồng chính và gửi cảnh vào bể ngay khi có; tập 2 nối tiếp bản của tập 1). Trích sự kiện (4a) cũng chạy ngay trên bản dịch chuẩn, cùng bể | `sofar` (haiku) | `adapt/sofar.json` |
-| 4 | KIỂM BƯỚC 2, mỗi lượt kiểm 1–3 cảnh nguyên (`two_step.check_group_chars`), song song: (a) model rẻ trích sự kiện từ bản dịch chuẩn (`prompts/adapt_events.md`: việc, số câu nguồn, 0–3 từ khóa cứng chép nguyên văn, mỗi cái gắn loại tên / số / đồ vật) — CODE chỉ giữ từ khóa loại tên / số / đồ vật, ≤ `two_step.event_key_max_syl` âm tiết, có thật trong bản dịch chuẩn (cụm hành động / lời thoại không làm từ khóa — bản viết lại dùng chữ khác; việc đó do số câu nguồn + lượt kiểm model theo nghĩa; chủ kênh 02/12/2026 sau p002) rồi so: không dòng nào mang số câu nguồn của sự kiện hoặc thiếu từ khóa = `thiếu_sự_kiện` — mức **chặn** CHỈ khi lượt kiểm model cũng báo
+| 1 | Cùng lượt dịch trả kèm DANH SÁCH SỰ KIỆN (sau dòng `=== SỰ KIỆN ===`, JSON như `prompts/adapt_events.md`) — không còn lượt trích riêng; lượt nào thiếu / hỏng phần này thì gọi `adapt_events` riêng cho lượt đó (chủ kênh 04/12/2026) | `faithful` (dự phòng `events`) | `adapt/faithful/` |
+| 1k | Kiểm CODE như mục 4 (phủ 100% câu nguồn, chữ Hán, tên, tiền đúng bảng…) → sửa theo câu, một vòng. KHÔNG còn lượt kiểm bằng model ở bước 1 (chủ kênh 04/12/2026): lượt kiểm nhóm (mục 4 dưới) so KỊCH BẢN CUỐI với nguồn, bắt cả lỗi nghĩa lọt từ bản dịch chuẩn | `faithful` (sửa) | trong `adapt/faithful/` |
+| 2 | VIẾT LẠI THEO CẢNH, SONG SONG tối đa `two_step.parallel_scenes` (3, giới hạn gói) (`prompts/adapt_rewrite.md`): vào = bản dịch chuẩn của cảnh (không tiếng Trung), bảng Việt hóa bỏ chữ Hán, "truyện đến đây", đoạn nối = `two_step.tail_lines` câu cuối BẢN DỊCH CHUẨN cảnh trước (không chờ cảnh trước viết xong); mỗi việc = viết lại + kiểm code cảnh (không sửa riêng, §4c); GIỮ THOẠI: câu nguồn là thoại thì vẫn là thoại có người nói, không chuyển thành lời kể, không gộp nhiều câu thoại thành một câu dẫn; viết bằng lời kể của kênh cho tai nghe một giọng; giữ đủ sự kiện, nhân quả, bằng chứng, nhân vật, con số; không thêm sự kiện; giữ ⟦n⟧ | `rewrite` (opus) | `script.txt` (sau mục 6–7) |
+| 3 | NGỮ CẢNH XA: MỘT lượt cho cả truyện (`prompts/adapt_sofar.md`, chủ kênh 04/12/2026): model tóm tắt điều xảy ra trong TỪNG cảnh của BẢN DỊCH CHUẨN (`two_step.sofar_scene_words` chữ / cảnh); CODE cộng dồn → "truyện đến đây" của cảnh k = tóm tắt cảnh 1..k-1 (tập 2 nối tiếp bản của tập 1). Xong lượt này mọi cảnh vào bể viết lại cùng lúc | `sofar` (haiku) | `adapt/sofar.json` |
+| 4 | KIỂM BƯỚC 2, mỗi lượt kiểm 1–3 cảnh nguyên (`two_step.check_group_chars`), song song: (a) sự kiện do lượt dịch chuẩn trả kèm (mục 1; dự phòng `prompts/adapt_events.md`: việc, số câu nguồn, 0–3 từ khóa cứng chép nguyên văn, mỗi cái gắn loại tên / số / đồ vật) — CODE chỉ giữ từ khóa loại tên / số / đồ vật, ≤ `two_step.event_key_max_syl` âm tiết, có thật trong bản dịch chuẩn (cụm hành động / lời thoại không làm từ khóa — bản viết lại dùng chữ khác; việc đó do số câu nguồn + lượt kiểm model theo nghĩa; chủ kênh 02/12/2026 sau p002) rồi so: không dòng nào mang số câu nguồn của sự kiện hoặc thiếu từ khóa = `thiếu_sự_kiện` — mức **chặn** CHỈ khi lượt kiểm model cũng báo
 thiếu ý ở cùng câu nguồn / cùng dòng (`twostep.confirm_events`), không thì S2 (cảnh báo; chủ kênh 02/12/2026: thiếu từ khóa một mình
 không chặn); (b) câu viết lại giống ≥ `copy_line_ratio` câu dịch chuẩn cùng ⟦n⟧ = gần như chép; tỉ lệ > `copy_max_share` → mỗi câu chép là lỗi `chép_bản_dịch` (S2); (c) GIỮ THOẠI (`twostep.dialogue_findings`): từng cảnh, tỉ lệ thoại nguồn = câu nguồn kind thoại / mọi câu nguồn; tỉ lệ bản viết = câu nguồn có ⟦n⟧ trên một dòng [NAM…]/[NỮ…] / mọi câu nguồn; thấp hơn nguồn quá `two_step.dialogue_drop_max` (10 điểm %) → `thoại_thành_kể` S2 cho từng câu thoại nguồn chỉ còn trong lời dẫn; (d) các kiểm cũ (code mục 4a + MỘT lượt model so với nguồn). Tất cả sửa theo câu trong CÙNG một vòng (mục 5); lỗi còn lại: chặn → cổng, S2 → cảnh báo | `events` (haiku), `check`, `write` | `adapt/report.md` §Hai bước |
 
-Trần lượt gọi: `budget.adapt` = base + per_pass × lượt dịch chuẩn + per_scene × cảnh viết lại. Ước tính mỗi lượt (1–3 cảnh):
-bước 1 ≈ 3 lượt gọi; mỗi cảnh ≈ 2 (viết lại + truyện đến đây); mỗi lượt kiểm bước 2 ≈ 3 (sự kiện + kiểm + sửa). So với cách cũ
-(≈ 3 lượt gọi / lượt dịch) tăng khoảng 2–3 lần. Thời gian đồng hồ từng bước + bước con (1a lọc code, 1b thực thể, 1c làm sạch,
+Trần lượt gọi: `budget.adapt` = base + per_pass × lượt dịch chuẩn + per_scene × cảnh viết lại. Ước tính (chủ kênh 04/12/2026, gộp
+lượt): bước 1 ≈ 1–2 lượt gọi / lượt dịch (dịch + kèm sự kiện; sửa chỉ khi có lỗi code); "truyện đến đây" 1 lượt cả truyện; mỗi
+cảnh 1 (viết lại); mỗi lượt kiểm bước 2 ≈ 2 (kiểm + sửa). p004 trước khi gộp: 286 lượt / ~187 phút; bỏ ~36 lượt truyện đến đây,
+~35 lượt sửa cuốn chiếu, ~39 lượt kiểm + sửa bản dịch chuẩn, ~20 lượt trích sự kiện (ước còn ~160 lượt). Thời gian đồng hồ từng bước + bước con (1a lọc code, 1b thực thể, 1c làm sạch,
 3a bước 1, 3b truyện đến đây, 3c viết lại từng cảnh, 3d trích sự kiện, 3e kiểm bước 2 từng nhóm…) ghi `adapt/steps.jsonl`
 (`Ctx.substep`); `adapt/report.md` in bảng so với truyện mốc `report.baseline` (p002).
 

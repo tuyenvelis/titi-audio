@@ -65,6 +65,14 @@ class Checks(unittest.TestCase):
         finally:
             shutil.rmtree(ctx.dir.parent, ignore_errors=True)
 
+    def test_split_events(self):
+        body, ev = TS.split_events(FAITHFUL + '=== SỰ KIỆN ===\n```json\n{"events": [{"what": "a", "src": [1]}]}\n```\n')
+        self.assertEqual((body, ev), (FAITHFUL, [{"what": "a", "src": [1]}]))
+        self.assertEqual(TS.split_events(FAITHFUL), (FAITHFUL, None))                 # thiếu phần sự kiện → lượt trích dự phòng
+        self.assertIsNone(TS.split_events(FAITHFUL + "=== SỰ KIỆN ===\nhỏng")[1])
+        self.assertEqual([e["what"] for e in TS.events_for([{"what": "a", "src": [1]}, {"what": "b", "src": [9]}, {"what": "c"}], 1, 3)],
+                         ["a", "c"])
+
     def test_group_scenes_whole_scenes(self):
         scs = [{"id": i, "from": i * 10 + 1, "to": i * 10 + 10} for i in range(5)]
         han = {n: 50 for n in range(1, 61)}                       # 500 Hán / cảnh
@@ -85,9 +93,9 @@ class Flow(unittest.TestCase):
         shutil.rmtree(self.tmp, ignore_errors=True)
 
     def ctx(self):
-        c = FakeCtx({"faithful": FAITHFUL, "fcheck": {"issues": []}, "rewrite": REWRITE, "sofar": "Vy đến muộn, Quân nhắc.",
-                     "check": {"issues": []}, "events": {"events": [{"what": "đến lúc chín giờ", "src": [1], "keys": ["chín giờ"]}]}},
-                    self.tmp)
+        ev = '\n=== SỰ KIỆN ===\n{"events": [{"what": "đến lúc chín giờ", "src": [1], "keys": [{"k": "chín giờ", "kind": "so"}]}]}\n'
+        c = FakeCtx({"faithful": FAITHFUL + ev, "rewrite": REWRITE, "sofar": {"scenes": [{"scene": 1, "text": "Vy đến muộn, Quân nhắc."}]},
+                     "check": {"issues": []}}, self.tmp)
         c.write("localization.json", LOC)
         return c
 
@@ -110,13 +118,13 @@ class Flow(unittest.TestCase):
         self.assertEqual(lines[0], "[BEAT:1]")
         self.assertIn("Chín giờ sáng", lines[2])
         self.assertFalse([f for f in r["passes"][0]["code"] + r["passes"][0]["issues"] if f["severity"] == "chặn"])
-        self.assertEqual(r["sofar"], "Vy đến muộn, Quân nhắc.")
-        self.assertEqual(json.loads(c.p("sofar.json").read_text(encoding="utf-8")), [{"scene": 1, "text": "Vy đến muộn, Quân nhắc."}])
+        self.assertEqual(r["sofar"], "Cảnh 1: Vy đến muộn, Quân nhắc.")
+        self.assertEqual(json.loads(c.p("sofar.json").read_text(encoding="utf-8")), [{"scene": 1, "text": "Cảnh 1: Vy đến muộn, Quân nhắc."}])
         steps = [s.split(" ")[0] for s, _, _ in c.prompts]
-        # bước 1 trước; viết lại / truyện đến đây / trích sự kiện chạy song song (thứ tự tùy luồng); kiểm bước 2 sau cùng
-        self.assertEqual(steps[:2], ["faithful", "fcheck"])
-        self.assertEqual(sorted(steps[2:5]), ["events", "rewrite", "sofar"])
-        self.assertEqual(steps[5:], ["check"])
+        # gộp lượt (chủ kênh 04/12/2026): dịch chuẩn trả kèm sự kiện, bước 1 không kiểm model, truyện đến đây MỘT lượt, cảnh không sửa riêng
+        self.assertEqual(steps, ["faithful", "sofar", "rewrite", "check"])
+        self.assertEqual(r["passes"][0]["events"], [{"what": "đến lúc chín giờ", "src": [1], "keys": ["chín giờ"]}])
+        self.assertNotIn("SỰ KIỆN", c.st.p("script_faithful.txt").read_text(encoding="utf-8"))
         rw = next(p for s, _, p in c.prompts if s.startswith("rewrite"))
         self.assertFalse(HAN.search(rw), "bước viết lại không được thấy tiếng Trung")
         self.assertIn("Tôi bước vào văn phòng lúc chín giờ sáng. ⟦1⟧", rw)

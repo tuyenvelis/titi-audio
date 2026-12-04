@@ -130,30 +130,31 @@ class _Ctx(FakeCtx):
 
 
 class Rolling(unittest.TestCase):
-    """Cảnh viết "nhà họ Ngụy" khi gia đình họ Lê → bắt + sửa NGAY trong cảnh đó; cảnh sau không mang lỗi (đuôi / truyện đến đây)."""
+    """Cảnh viết "nhà họ Ngụy" khi gia đình họ Lê → code bắt ngay trong cảnh (ghi scene_checks.json), KHÔNG sửa riêng ở cảnh: các cảnh
+    viết song song từ bản dịch chuẩn, lỗi sửa một lần ở lượt kiểm nhóm (chủ kênh 04/12/2026); cảnh sau không thấy bản viết lại lỗi."""
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp())
 
     def tearDown(self):
         shutil.rmtree(self.tmp, ignore_errors=True)
 
-    def test_fix_in_scene_before_next(self):
+    def test_scene_scanned_not_fixed(self):
         bad = "[SCENE:office_open]\n[DẪN] Tôi bước vào nhà họ Ngụy lúc chín giờ. ⟦1⟧\n[DẪN] Ông Chính ngẩng lên. ⟦2⟧\n"
         good2 = "[DẪN] Anh Nam đứng chờ ở cửa. ⟦3⟧\n"
         def rewrite(p):                       # cảnh chạy song song: trả theo số cảnh trong prompt, không theo thứ tự gọi
             return bad if "CẢNH 1 " in p else good2
-        c = _Ctx({"rewrite": rewrite, "scenefix": {"lines": {"2": "[DẪN] Tôi bước vào nhà họ Lê lúc chín giờ. ⟦1⟧"}},
-                  "sofar": lambda p: "Thảo đến nhà họ Lê." if "Ngụy" not in p else "Thảo đến nhà họ Ngụy."}, self.tmp)
+        c = _Ctx({"rewrite": rewrite, "sofar": {"scenes": [{"scene": 1, "text": "Thảo đến nhà họ Lê."}, {"scene": 2, "text": "Nam chờ."}]}},
+                 self.tmp)
         scs = [{"id": 1, "from": 1, "to": 2}, {"id": 2, "from": 3, "to": 3}]
         out, sofar = TS.step2(c, FAM, SENTS, scs, {1: [], 2: []}, bible(), {})
-        self.assertIn("[DẪN] Tôi bước vào nhà họ Lê lúc chín giờ. ⟦1⟧", out[1])
-        self.assertFalse(any("Ngụy" in l for l in out[1]))
+        self.assertTrue(any("Ngụy" in l for l in out[1]))               # chưa sửa ở bước cảnh
+        self.assertNotIn("scenefix", [s.split(" ")[0] for s, _, _ in c.prompts])
         rw2 = [p for s, _, p in c.prompts if s == "rewrite s2"][0]
-        self.assertNotIn("Ngụy", rw2)                                   # cảnh sau không thấy lỗi qua đuôi / truyện đến đây
-        self.assertEqual(sofar, "Thảo đến nhà họ Lê.")
+        self.assertNotIn("Ngụy", rw2)                                   # cảnh sau không thấy bản viết lại lỗi
+        self.assertEqual(sofar, "Cảnh 1: Thảo đến nhà họ Lê.\nCảnh 2: Nam chờ.")
         rec = json.loads(c.p("scene_checks.json").read_text(encoding="utf-8"))
         self.assertEqual(rec[0]["scene"], 1)
-        self.assertGreater(rec[0]["before"], rec[0]["after"])
+        self.assertGreater(rec[0]["before"], 0)
 
 
 class ParallelAndDialogue(unittest.TestCase):
@@ -166,8 +167,9 @@ class ParallelAndDialogue(unittest.TestCase):
 
     def test_sofar_and_tail_from_faithful(self):
         f1 = ["[DẪN] Thảo về nhà họ Lê. ⟦1⟧", "[NỮ:Thảo|bình_thường] Con về rồi. ⟦2⟧"]
-        c = _Ctx({"rewrite": lambda p: "[DẪN] x ⟦3⟧\n", "scenefix": {"lines": {}},
-                  "sofar": lambda p: "TÓM:" + ("Con về rồi" in p and "có" or "không")}, self.tmp)
+        c = _Ctx({"rewrite": lambda p: "[DẪN] x ⟦3⟧\n",
+                  "sofar": lambda p: {"scenes": [{"scene": 1, "text": "TÓM:" + ("Con về rồi" in p and "có" or "không")},
+                                                 {"scene": 2, "text": "-"}]}}, self.tmp)
         scs = [{"id": 1, "from": 1, "to": 2}, {"id": 2, "from": 3, "to": 3}]
         TS.step2(c, FAM, SENTS, scs, {1: f1, 2: ["[DẪN] Anh Nam chờ. ⟦3⟧"]}, bible(), {})
         rw2 = [p for st, _, p in c.prompts if st == "rewrite s2"][0]

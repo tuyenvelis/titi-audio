@@ -471,8 +471,9 @@ def write_pass(ctx: Ctx, loc: dict, sents: list[dict], p: dict, keys: dict, prev
 
 
 def check_and_fix(ctx: Ctx, loc: dict, bible: dict, sents: list[dict], p: dict, keys: dict, raw: str, prev_text: str,
-                  scenes: list[dict] | None = None, tag: str = "", fix_role: str = "write") -> dict:
-    """tag: tiền tố tên bước (hai bước: "f" = bước 1 dịch chuẩn); fix_role: vai model của lượt sửa theo câu."""
+                  scenes: list[dict] | None = None, tag: str = "", fix_role: str = "write", model: bool = True) -> dict:
+    """tag: tiền tố tên bước (hai bước: "f" = bước 1 dịch chuẩn); fix_role: vai model của lượt sửa theo câu; model=False: chỉ kiểm
+    code (bước 1 hai bước — lỗi nghĩa do lượt kiểm nhóm ở bước 2 bắt trên kịch bản cuối)."""
     lines, merged = split_raw(raw)
     if scenes:
         lines = place_beats(lines, scenes, p["lines"][0], p["lines"][1])
@@ -483,7 +484,7 @@ def check_and_fix(ctx: Ctx, loc: dict, bible: dict, sents: list[dict], p: dict, 
     def nblock(ls):
         return [f for f in code(ls)[0] if f["severity"] == "chặn"]
     c0, _ = code(lines)
-    m0 = model_check(ctx, loc, sents, p, lines, keys, f"{tag}check p{p['id']}")
+    m0 = model_check(ctx, loc, sents, p, lines, keys, f"{tag}check p{p['id']}") if model else []
     fx = fix_lines(ctx, loc, sents, lines, c0 + m0, keys, f"{tag}fix p{p['id']}", recheck=nblock, role=fix_role)
     lines2 = place_beats(fx["lines"], scenes, p["lines"][0], p["lines"][1]) if scenes else fx["lines"]   # bản sửa không được đổi [BEAT]
     c1, stats = code(lines2)

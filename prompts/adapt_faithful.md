@@ -39,4 +39,10 @@ Người nói KHÔNG có trong bảng nhân vật: KHÔNG tự đặt key mới;
 KHÔNG viết [SFX], [ENV], [NGẮT], [NL], [AD_BREAK], [SHORT_*].
 
 XUẤT: chỉ bản dịch có tag; sau dòng cuối, nếu có câu gộp vì lặp ý thì thêm một dòng "=== GỘP ===" rồi mỗi dòng "n: lý do".
+SAU CÙNG (bắt buộc) một dòng "=== SỰ KIỆN ===" rồi MỘT JSON danh sách sự kiện của đoạn vừa dịch:
+{"events": [{"what": "...", "src": [12, 13], "keys": [{"k": "...", "kind": "vat"}]}]}
+Sự kiện = một việc xảy ra / một lời nói làm đổi tình thế / một bằng chứng, con số, thông tin mới mà người nghe cần để hiểu nhân quả;
+không tách vụn từng câu thoại xã giao, không gộp hai việc khác nhau. "what": 1 câu ngắn. "src": số câu nguồn của các dòng kể sự kiện
+đó. "keys": 0–3 TỪ KHÓA CỨNG phải còn trong mọi bản kể lại — tên riêng ("ten"), con số viết bằng chữ như bản dịch ("so"), đồ vật /
+bằng chứng cụ thể ("vat"); chép NGUYÊN VĂN từ bản dịch, tối đa 4 chữ; KHÔNG lấy hành động, cảm xúc, lời thoại làm từ khóa.
 Không markdown, không giải thích khác.

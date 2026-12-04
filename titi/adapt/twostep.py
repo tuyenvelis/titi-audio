@@ -52,10 +52,33 @@ def faithful_pass(ctx: Ctx, loc: dict, sents: list[dict], p: dict, keys: dict) -
     return ctx.llm(prompt, role="faithful", step=f"faithful p{p['id']}")
 
 
-def step1(ctx: Ctx, loc: dict, bible: dict, sents: list[dict], passes: list[dict], keys: dict, scenes: list[dict]) -> list[dict]:
-    """→ kết quả từng lượt (dạng check_and_fix). Viết song song (không cần đuôi lượt trước), kiểm + sửa song song."""
+EV_SEP = "=== SỰ KIỆN ==="
+
+
+def split_events(raw: str) -> tuple[str, list | None]:
+    """Lượt dịch chuẩn trả kèm danh sách sự kiện ở cuối (sau dòng "=== SỰ KIỆN ===", một JSON {"events": [...]}) — gộp lượt trích sự
+    kiện riêng vào lượt dịch (chủ kênh 04/12/2026, bớt lượt gọi). → (bản dịch, sự kiện thô | None nếu thiếu / hỏng)."""
+    body, sep, tail = nfc(raw).partition(EV_SEP)
+    if not sep:
+        return raw, None
+    t = re.sub(r"^```(?:json)?|```$", "", tail.strip(), flags=re.M).strip()
+    try:
+        ev = json.loads(t[t.index("{"): t.rindex("}") + 1]).get("events")
+    except (ValueError, AttributeError):
+        ev = None
+    return body.rstrip() + "\n", ev if isinstance(ev, list) else None
+
+
+def step1(ctx: Ctx, loc: dict, bible: dict, sents: list[dict], passes: list[dict], keys: dict,
+          scenes: list[dict]) -> tuple[list[dict], list[list]]:
+    """→ (kết quả từng lượt dạng check_and_fix, sự kiện thô từng lượt). Viết song song (không cần đuôi lượt trước); kiểm CODE + sửa
+    theo câu song song — bước 1 không còn lượt kiểm bằng model (chủ kênh 04/12/2026: lượt kiểm nhóm cảnh ở bước 2 so kịch bản cuối
+    với nguồn, bắt cả lỗi nghĩa lọt từ bản dịch chuẩn)."""
     log(f"Bước 1 — dịch chuẩn: {len(passes)} lượt")
-    raws = ctx.pmap(lambda p: faithful_pass(ctx, loc, sents, p, keys), passes)
+    split = [split_events(r) for r in ctx.pmap(lambda p: faithful_pass(ctx, loc, sents, p, keys), passes)]
+    raws = [b for b, _ in split]
+    pev = ctx.pmap(lambda k: split[k][1] if split[k][1] is not None else
+                   events_llm(ctx, split_raw(raws[k])[0], f"events p{passes[k]['id']}"), list(range(len(passes))))
     prevs, acc = [], ""
     for raw in raws:
         prevs.append(acc)
@@ -69,11 +92,11 @@ def step1(ctx: Ctx, loc: dict, bible: dict, sents: list[dict], passes: list[dict
         old = ctx.read(f"faithful/pass_{p['id']:02d}.json")
         if old.get("key") == key:
             return old
-        r = check_and_fix(ctx, loc, bible, sents, p, keys, raw, prevs[k], scenes, tag="f", fix_role="faithful")
+        r = check_and_fix(ctx, loc, bible, sents, p, keys, raw, prevs[k], scenes, tag="f", fix_role="faithful", model=False)
         r["key"] = key
         ctx.write(f"faithful/pass_{p['id']:02d}.json", r)
         return r
-    return ctx.pmap(one, list(range(len(passes))))
+    return ctx.pmap(one, list(range(len(passes)))), pev
 
 
 def by_scene(lines: list[str], first: int) -> dict[int, list[str]]:
@@ -111,10 +134,27 @@ def rewrite_scene(ctx: Ctx, loc: dict, sents: list[dict], sc: dict, faithful: li
     return [l for l in lines if not l.startswith("[BEAT:")]
 
 
-def update_sofar(ctx: Ctx, sofar: str, sid: int, lines: list[str]) -> str:
-    lo, hi = _T().get("sofar_words", [150, 250])
-    return ctx.llm(tpl("adapt_sofar", SOFAR=sofar or "(chưa có — đây là cảnh đầu)", SCENE=_plain(lines), WORDS=f"{lo}–{hi}"),
-                   role="sofar", step=f"sofar s{sid}").strip()
+def sofar_all(ctx: Ctx, scs: list[dict], faithful: dict[int, list[str]], before: str = "") -> dict[int, str]:
+    """"Truyện đến đây" cho MỌI cảnh bằng MỘT lượt model rẻ (chủ kênh 04/12/2026, thay một lượt mỗi cảnh): model tóm tắt điều xảy ra
+    trong từng cảnh của bản dịch chuẩn; CODE cộng dồn → {cảnh: tóm tắt các cảnh TRƯỚC nó} (cảnh đầu = `before`, từ lần chạy trước)."""
+    if not scs:
+        return {}
+    lo, hi = _T().get("sofar_scene_words", [30, 60])
+    ids = [sc["id"] for sc in scs]
+    body = "\n\n".join(f"CẢNH {i}:\n{_plain(faithful.get(i, []))}" for i in ids)
+
+    def val(d):
+        got = {int(x.get("scene")) for x in d.get("scenes") or [] if str(x.get("scene", "")).isdigit()}
+        assert set(ids) <= got, f"thiếu tóm tắt cảnh {sorted(set(ids) - got)[:5]}"
+    d = ctx.llm(tpl("adapt_sofar", SOFAR=before or "(đầu truyện)", SCENES=body, WORDS=f"{lo}–{hi}"),
+                role="sofar", step="sofar", as_json=True, validate=val)
+    each = {int(x["scene"]): nfc(str(x.get("text") or "")).strip() for x in d["scenes"] if str(x.get("scene", "")).isdigit()}
+    out, acc = {}, before.strip()
+    for i in ids:
+        out[i] = acc
+        acc = (acc + "\n" if acc else "") + f"Cảnh {i}: {each.get(i, '')}"
+    out[-1] = acc            # sau cảnh cuối
+    return out
 
 
 def tail_of(lines: list[str], n: int) -> str:
@@ -124,10 +164,11 @@ def tail_of(lines: list[str], n: int) -> str:
 
 def step2(ctx: Ctx, loc: dict, sents: list[dict], scs: list[dict], faithful: dict[int, list[str]], bible: dict | None = None,
           keys: dict | None = None, pool: ThreadPoolExecutor | None = None) -> tuple[dict[int, list[str]], str]:
-    """Viết lại SONG SONG theo cảnh. Luồng chính dựng "truyện đến đây" từ bản dịch chuẩn (cảnh 1..k-1, nối tiếp, model rẻ) và gửi
-    cảnh k vào bể ngay khi có; mỗi việc trong bể = viết lại + kiểm code cuốn chiếu + sửa theo câu (local.check_fix).
-    → ({cảnh: dòng}, "truyện đến đây" sau cảnh cuối)."""
-    from .local import check_fix
+    """Viết lại SONG SONG theo cảnh. "Truyện đến đây" của mọi cảnh dựng trước bằng MỘT lượt (sofar_all, từ bản dịch chuẩn); mỗi việc
+    trong bể = viết lại + kiểm code cục bộ (local.scan, ghi báo cáo). Không sửa ở đây: các cảnh viết song song từ bản dịch chuẩn nên
+    cảnh sau không đọc bản viết lại của cảnh trước — lỗi code được sửa theo câu MỘT lần ở lượt kiểm nhóm (check_group) cùng lỗi model
+    (chủ kênh 04/12/2026, bớt lượt gọi). → ({cảnh: dòng}, "truyện đến đây" sau cảnh cuối)."""
+    from .local import scan
     nt = int(_T().get("tail_lines", 4))
     own = pool is None
     pool = pool or ThreadPoolExecutor(max_workers=int(_T().get("parallel_scenes", 3)))
@@ -138,18 +179,20 @@ def step2(ctx: Ctx, loc: dict, sents: list[dict], scs: list[dict], faithful: dic
     def job(sc, sf, tail):
         t0 = time.time()
         raw = rewrite_scene(ctx, loc, sents, sc, faithful.get(sc["id"], []), sf, tail)
-        lines, rec = check_fix(ctx, loc, bible or {}, sents, raw, keys or {}, f"scenefix s{sc['id']}")
-        ctx.substep(f"3c viết lại + kiểm + sửa cảnh {sc['id']}", t0)
-        return lines, rec
-    futs, prev = {}, None
+        rec = scan(ctx, loc, bible or {}, raw, f"scene s{sc['id']}")
+        ctx.substep(f"3c viết lại + kiểm cảnh {sc['id']}", t0)
+        return raw, rec
     t0 = time.time()
-    for sc in scs:
-        futs[sc["id"]] = pool.submit(job, sc, sofar, tail_of(faithful.get(prev, []), nt) if prev is not None else "")
-        sofar = update_sofar(ctx, sofar, sc["id"], faithful.get(sc["id"], []))
-        saved[sc["id"]] = {"scene": sc["id"], "text": sofar}
-        prev = sc["id"]
+    sf = sofar_all(ctx, scs, faithful, sofar)
+    ctx.substep("3b truyện đến đây (từ bản dịch chuẩn, một lượt)", t0, f"{len(scs)} cảnh")
+    for k, sc in enumerate(scs):
+        saved[sc["id"]] = {"scene": sc["id"], "text": sf[scs[k + 1]["id"]] if k + 1 < len(scs) else sf[-1]}
     ctx.write("sofar.json", [saved[k] for k in sorted(saved)])
-    ctx.substep("3b truyện đến đây (từ bản dịch chuẩn)", t0, f"{len(scs)} cảnh")
+    futs, prev = {}, None
+    for sc in scs:
+        futs[sc["id"]] = pool.submit(job, sc, sf[sc["id"]], tail_of(faithful.get(prev, []), nt) if prev is not None else "")
+        prev = sc["id"]
+    sofar = sf[-1]
     out, recs = {}, []
     for sc in scs:
         out[sc["id"]], rec = futs[sc["id"]].result()
@@ -165,8 +208,32 @@ def _fold(s: str) -> str:
     return re.sub(r"\s+", " ", re.sub(r"[^\w\s]", " ", nfc(s).lower())).strip()
 
 
+def events_llm(ctx: Ctx, faithful: list[str], step: str) -> list:
+    """Lượt model rẻ trích sự kiện thô (dự phòng khi lượt dịch chuẩn không trả phần sự kiện)."""
+    def val(d):
+        assert isinstance(d.get("events"), list), "thiếu events"
+    return ctx.llm(tpl("adapt_events", FAITHFUL="\n".join(faithful)), role="events", step=step, as_json=True, validate=val)["events"]
+
+
 def extract_events(ctx: Ctx, faithful: list[str], step: str) -> list[dict]:
-    """Model rẻ trích sự kiện từ bản dịch chuẩn; CODE giữ số câu có thật + từ khóa CỨNG: loại tên riêng / con số / đồ vật
+    return clean_events(events_llm(ctx, faithful, step), faithful)
+
+
+def events_for(raw: list, a: int, b: int) -> list:
+    """Sự kiện thô (mọi lượt dịch chuẩn) thuộc khoảng câu nguồn a–b: có số câu trong khoảng, hoặc không số câu (code lọc theo từ khóa)."""
+    out = []
+    for e in raw or []:
+        if not isinstance(e, dict):
+            continue
+        src = [int(n) for n in (e.get("src") or []) if str(n).isdigit()]
+        if src and not any(a <= n <= b for n in src):
+            continue
+        out.append(e)
+    return out
+
+
+def clean_events(raw: list, faithful: list[str]) -> list[dict]:
+    """Sự kiện thô (model) → CODE giữ số câu có thật + từ khóa CỨNG: loại tên riêng / con số / đồ vật
     (`kind`), ngắn (≤ two_step.event_key_max_syl âm tiết), có nguyên văn trong bản dịch chuẩn. Cụm hành động / lời thoại
     ("đã thua cược", "Em đã giết hắn rồi") không làm từ khóa — bản viết lại được kể bằng chữ khác; đủ việc hay không do số câu
     nguồn (code) + lượt kiểm model theo nghĩa (chủ kênh 02/12/2026, sau p002)."""
@@ -178,14 +245,12 @@ def extract_events(ctx: Ctx, faithful: list[str], step: str) -> list[dict]:
         if not t or (isinstance(k, dict) and str(k.get("kind") or "") not in kinds) or syllables(t) > mx:
             return ""
         return t if _fold(t) in ftext else ""
-
-    def val(d):
-        assert isinstance(d.get("events"), list), "thiếu events"
-    d = ctx.llm(tpl("adapt_events", FAITHFUL="\n".join(faithful)), role="events", step=step, as_json=True, validate=val)
     ftext = _fold(_plain(faithful))
     have = {n for l in faithful for n in marks_of(l)}
     out = []
-    for e in d.get("events") or []:
+    for e in raw or []:
+        if not isinstance(e, dict):
+            continue
         src = [int(n) for n in e.get("src") or [] if str(n).isdigit() and int(n) in have]
         keys = [t for t in (hard(k) for k in e.get("keys") or []) if t]
         if src or keys:
@@ -329,7 +394,9 @@ def check_group(ctx: Ctx, loc: dict, bible: dict, sents: list[dict], keys: dict,
     if old.get("key") == ckey:          # cùng văn bản vào → dùng lại kết quả (đổi code kiểm không sinh lại văn bản; G2 kiểm lại)
         return old
     t0 = time.time()
+    from .local import long_lines
     c0, _ = code(lines)
+    c0 += long_lines(ctx, bible, lines)          # câu quá dài: trước sửa ở bước cuốn chiếu, nay sửa chung lượt nhóm
     m0 = model_check(ctx, loc, sents, gp, lines, keys, f"check g{k}")
     ev = events if events is not None else extract_events(ctx, fl, f"events g{k}")
     e0 = confirm_events(event_findings(ev, lines), m0)
@@ -369,7 +436,7 @@ def run(ctx: Ctx, end_line: int | None = None, start_line: int = 1) -> dict:
     scs = [sc for sc in scenes if sc["to"] >= start_line and sc["from"] <= end]
     ctx.set_passes(len(passes), scenes=len(scs))
     t0 = time.time()
-    f_res = step1(ctx, loc, bible, sents, passes, keys, scenes)
+    f_res, pev = step1(ctx, loc, bible, sents, passes, keys, scenes)
     ctx.substep("3a bước 1 dịch chuẩn + kiểm + sửa", t0, f"{len(passes)} lượt")
     flines = [l for r in f_res for l in r["lines"]]
     merged = {int(n): v for r in f_res for n, v in (r.get("merged") or {}).items()}
@@ -377,16 +444,10 @@ def run(ctx: Ctx, end_line: int | None = None, start_line: int = 1) -> dict:
     faithful = by_scene(flines, scs[0]["id"] if scs else 1)
     han = {s["n"]: han_count(s["zh"]) for s in sents}
     groups = group_scenes(scs, han)
-    with ThreadPoolExecutor(max_workers=int(_T().get("parallel_scenes", 3))) as pool:
-        t_ev = time.time()
-
-        def ev_job(k):           # trích sự kiện trên BẢN DỊCH CHUẨN, chạy cùng bể với viết lại
-            r = extract_events(ctx, [l for sc in groups[k] for l in faithful.get(sc["id"], [])], f"events g{k + 1}")
-            ctx.substep(f"3d trích sự kiện · nhóm {k + 1}", t_ev)
-            return r
-        ev_futs = [pool.submit(ev_job, k) for k in range(len(groups))]
-        rewritten, sofar = step2(ctx, loc, sents, scs, faithful, bible, keys, pool=pool)
-        events = [f.result() for f in ev_futs]
+    allev = [e for ev in pev for e in ev or []]
+    events = [clean_events(events_for(allev, G[0]["from"], G[-1]["to"]), [l for sc in G for l in faithful.get(sc["id"], [])])
+              for G in groups]          # sự kiện trích ngay trong lượt dịch chuẩn (không còn lượt trích riêng theo nhóm)
+    rewritten, sofar = step2(ctx, loc, sents, scs, faithful, bible, keys)
     prevs, acc = [], ""
     for G in groups:              # đuôi trước mỗi lượt kiểm (lint nối mạch: [SCENE] trước câu nói đầu…)
         prevs.append(acc)

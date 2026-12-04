@@ -14,15 +14,24 @@ from .translate import MARK, fix_lines
 from .viet import script_issues
 
 
+def long_lines(ctx: Ctx, bible: dict, lines: list[str]) -> list[dict]:
+    """Câu quá dài (lint câu_dài) → S3 kèm cách sửa (id = số dòng, 1-based)."""
+    text = "\n".join(MARK.sub("", l).rstrip() for l in lines) + "\n"
+    return [{**f, "severity": "S3", "fix": "tách thành hai câu ngắn, giữ đủ ý và người nói"}
+            for f in hard.lint_issues(ctx.cfg, text, bible, {"câu_dài"})]
+
+
 def findings(ctx: Ctx, loc: dict, bible: dict, lines: list[str]) -> list[dict]:
     """Lỗi code cục bộ của một cảnh (id = số dòng trong cảnh, 1-based)."""
     sp = [(i, l) for i, l in enumerate(lines, 1) if l.startswith(SPEECH)]
     F = hard.han_traces(sp) + hard.cn_traces(sp) + hard.strange_names(sp, loc) + hard.digits(sp) + hard.money_in_table(sp, loc)
-    F += script_issues(sp, loc)
-    text = "\n".join(MARK.sub("", l).rstrip() for l in lines) + "\n"
-    for f in hard.lint_issues(ctx.cfg, text, bible, {"câu_dài"}):
-        F.append({**f, "severity": "S3", "fix": "tách thành hai câu ngắn, giữ đủ ý và người nói"})   # độ dài câu: sửa luôn ở cảnh
-    return F
+    return F + script_issues(sp, loc) + long_lines(ctx, bible, lines)
+
+
+def scan(ctx: Ctx, loc: dict, bible: dict, lines: list[str], step: str) -> dict:
+    """Hai bước: kiểm code một cảnh, KHÔNG sửa (lỗi sửa chung ở lượt kiểm nhóm) → bản ghi báo cáo adapt/scene_checks.json."""
+    F = _sev(findings(ctx, loc, bible, lines))
+    return {"step": step, "before": len(F), "after": len(F), "fixed": [], "left": [f"{f['check']}: {f['msg']}" for f in F][:40]}
 
 
 def _sev(F: list[dict]) -> list[dict]:

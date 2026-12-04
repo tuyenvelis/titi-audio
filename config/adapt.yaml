@@ -14,8 +14,8 @@ models:
   # HAI BƯỚC (chủ kênh 02/12/2026, docs/ADAPT.md §Hai bước): dịch chuẩn bằng model rẻ hơn model viết, viết lại theo cảnh bằng opus
   faithful: sonnet       # bước 1: dịch chuẩn (script_faithful.txt) + sửa theo câu của bước 1
   rewrite: opus          # bước 2: viết lại theo cảnh bằng lời kể của kênh (script.txt)
-  sofar: haiku           # sau mỗi cảnh: cập nhật "truyện đến đây"
-  events: haiku          # kiểm bước 2 (a): trích danh sách sự kiện từ bản dịch chuẩn
+  sofar: haiku           # MỘT lượt: tóm tắt từng cảnh của bản dịch chuẩn → "truyện đến đây" (code cộng dồn)
+  events: haiku          # DỰ PHÒNG: lượt dịch chuẩn không trả phần SỰ KIỆN thì trích riêng cho lượt đó
   comment: opus          # lời bình cuối tập
   comment_check: haiku   # lời bình: kiểm "dán được cho truyện khác không"
   shorts: opus           # chọn Short sau giọng (titi/shorts_plan.py)
@@ -81,7 +81,7 @@ translate:
 two_step:                  # CHUYỂN THỂ HAI BƯỚC (chủ kênh 02/12/2026; áp từ truyện kế tiếp — truyện đã có adapt/passes/ của cách cũ
                            # giữ cách cũ, không làm lại)
   enabled: true
-  sofar_words: [150, 250]  # "truyện đến đây": số chữ
+  sofar_scene_words: [30, 60]   # "truyện đến đây": MỘT lượt tóm tắt mọi cảnh, mỗi cảnh chừng này chữ; code cộng dồn các cảnh trước (04/12/2026)
   check_group_chars: [1600, 2200]   # kiểm bước 2 gom 1–3 cảnh liền nhau ~chừng này ký tự Hán / lượt kiểm (cảnh không bị cắt)
   copy_line_ratio: 0.9     # câu viết lại giống câu dịch chuẩn cùng ⟦n⟧ ≥ mức này = "gần như chép"
   copy_max_share: 0.35     # tỉ lệ câu gần như chép trong một lượt kiểm vượt mức này → lỗi (sửa theo câu các câu chép)
