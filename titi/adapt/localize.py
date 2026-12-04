@@ -16,7 +16,7 @@ from ..kinship import TIE_KINDS, Family, _age_terms, _norm_kind
 from ..textnorm import read_int
 from ..util import ROOT, TitiError, log, nfc, read_json, read_yaml, seeded, write_json
 from .clean import load_clean
-from .common import Ctx, acfg, han_count, names_cfg, nice_round, tpl, vn_context
+from .common import Ctx, acfg, han_count, names_cfg, nice_round, tpl, vn_context, zh_amount
 
 YEAR = 2026
 SPM_DEFAULT = 230
@@ -152,8 +152,9 @@ def money_map(smap: dict, era: str = "hiện_đại") -> tuple[list[dict], list[
     if era == "cổ_trang":            # cổ trang: giữ đơn vị cổ — lạng bạc (vàng nếu nguồn là vàng), số theo sức mua của bảng tiền thời cổ
         rate = (M.get("ancient_cny_per_tael") or {"bạc": 1000, "vàng": 10000})
         for c in sorted(vals):
-            metal = "vàng" if "vàng" in vals[c]["kinds"] else "bạc"
-            n = max(1, int(nice_round(c / float(rate.get(metal, 1000)), sig)))
+            metal = "vàng" if "vàng" in vals[c]["kinds"] or any("金" in (z or "") for z in vals[c]["zh"]) else "bạc"
+            src = [a for a in (zh_amount(z) for z in vals[c]["zh"] if z) if a]      # nguồn cổ đã tính bằng lạng → giữ đúng số nguồn
+            n = src[0] if src else max(1, int(nice_round(c / float(rate.get(metal, 1000)), sig)))
             rows.append({**vals[c], "vnd": 0, "taels": n, "words": f"{read_int(n)} lạng {metal}"})
         for r in rows:
             r["zh"] = list(dict.fromkeys(x for x in r["zh"] if x))

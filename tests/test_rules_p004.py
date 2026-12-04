@@ -110,6 +110,8 @@ class EraCase(unittest.TestCase):
         rows, _ = money_map({"money": [{"line": 5, "zh": "白银1200两", "cny": 1_200_000, "what": "tiền thưởng", "kind": "bạc"}]},
                             "cổ_trang")
         self.assertEqual(rows[0]["words"], "một nghìn hai trăm lạng bạc")
+        rows, _ = money_map({"money": [{"line": 7, "zh": "120", "cny": 120, "what": "giá nhà (120 lạng bạc)", "kind": ""}]}, "cổ_trang")
+        self.assertEqual(rows[0]["words"], "một trăm hai mươi lạng bạc")     # model ghi cny = số lạng nguồn → vẫn đúng số nguồn
 
     def test_model_check_era_issue_always_s1(self):
         class Ctx:
