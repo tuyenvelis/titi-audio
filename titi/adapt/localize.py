@@ -17,6 +17,7 @@ from ..textnorm import read_int
 from ..util import ROOT, TitiError, log, nfc, read_json, read_yaml, seeded, write_json
 from .clean import load_clean
 from .common import Ctx, acfg, han_count, names_cfg, nice_round, tpl, vn_context, zh_amount
+from .era import is_ancient
 
 YEAR = 2026
 SPM_DEFAULT = 230
@@ -211,7 +212,6 @@ def find_terms(sents: list[dict]) -> list[dict]:
 def run_localize(ctx: Ctx) -> dict:
     from .clean import load_scenes
     from .common import money_candidates
-    from .era import is_ancient
     al = ctx.read("aliases.json")
     sents = load_clean(ctx)
     if not (al and sents):
