@@ -202,7 +202,7 @@ class SynthGroups(unittest.TestCase):
         import shutil
         shutil.rmtree(self.tmp, ignore_errors=True)
 
-    def fake(self, cfg, todo, d, groups=None):
+    def fake(self, cfg, todo, d, groups=None, lex=None):
         self.calls.append(([j["hash"] for j in todo], [g["gh"] for g in groups or []]))
         out = {}
         for j in todo:

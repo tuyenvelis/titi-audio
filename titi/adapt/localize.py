@@ -131,7 +131,7 @@ def money_words(v: int) -> str:
     return read_int(int(v)) + " đồng" if v < 1000 else read_int(int(v))
 
 
-def money_map(smap: dict) -> tuple[list[dict], list[str]]:
+def money_map(smap: dict, era: str = "hiện_đại") -> tuple[list[dict], list[str]]:
     """smap: {"money": [{line, zh, cny, what, kind}]} (bảng Việt hóa đã xác nhận; code kiểm chữ nguyên văn)."""
     """Mỗi con số nguồn → một con số Việt cố định = làm tròn(cny × hệ số sức mua). Kiểm tương quan mọi cặp sau làm tròn."""
     M = vn_context().get("money") or {}
@@ -149,6 +149,17 @@ def money_map(smap: dict) -> tuple[list[dict], list[str]]:
         r["kinds"].append(m.get("kind"))
         r["lines"].append(m.get("line"))
     rows = []
+    if era == "cổ_trang":            # cổ trang: giữ đơn vị cổ — lạng bạc (vàng nếu nguồn là vàng), số theo sức mua của bảng tiền thời cổ
+        rate = (M.get("ancient_cny_per_tael") or {"bạc": 1000, "vàng": 10000})
+        for c in sorted(vals):
+            metal = "vàng" if "vàng" in vals[c]["kinds"] else "bạc"
+            n = max(1, int(nice_round(c / float(rate.get(metal, 1000)), sig)))
+            rows.append({**vals[c], "vnd": 0, "taels": n, "words": f"{read_int(n)} lạng {metal}"})
+        for r in rows:
+            r["zh"] = list(dict.fromkeys(x for x in r["zh"] if x))
+            r["what"] = list(dict.fromkeys(x for x in r["what"] if x))
+            r["kinds"] = list(dict.fromkeys(x for x in r["kinds"] if x))
+        return rows, []
     for c in sorted(vals):
         v = nice_round(c * k, sig)
         rows.append({**vals[c], "vnd": v, "words": money_words(v)})
@@ -228,7 +239,10 @@ def run_localize(ctx: Ctx) -> dict:
     money_rows = "\n".join(f"{m['line']} · {m['zh']} · {m['cny']}" for m in money_candidates(sents)) or "(không có)"
     mech_rows = "\n".join(f"{m['key']} · {', '.join(m['terms'])} · {m['lines'][:12]}" for m in mech) or "(không có)"
     vn_mech = "\n".join(f"{k}: {v.get('vn')}" for k, v in (V.get("mechanisms") or {}).items())
-    cities = [c["name"] for c in V.get("cities") or []]
+    from .era import ANCIENT, era_block, run_era, settings as era_settings
+    E = run_era(ctx, sents, al)              # chọn thời đại TRƯỚC Việt hóa (chủ kênh 03/12/2026 sau p004)
+    ancient = E["era"] == ANCIENT
+    cities = list(era_settings().get("ancient_places") or []) if ancient else [c["name"] for c in V.get("cities") or []]
     kinds = list(names_cfg()["companies"]["kind_by_role"])
     codes = list(S["scenes"])
     person_ids = {p["id"] for p in persons}
@@ -259,10 +273,23 @@ def run_localize(ctx: Ctx) -> dict:
     log("G0 · bảng Việt hóa (một lượt model mạnh)")
     d = ctx.llm(tpl("adapt_localize", ENTITIES=ent_rows, NARRATOR=f"{nid} ({ents[nid]['canon']}, {al['narrator']['gender']})",
                     PAIRS=pair_rows or "(không có)", SCENES=sc_rows, SOURCE=src_rows, MONEY_FOUND=money_rows, MECH_FOUND=mech_rows, VN_MECH=vn_mech,
-                    COMPANY_KINDS=", ".join(kinds), CITIES=" | ".join(cities), SCENE_CODES=", ".join(codes)),
+                    COMPANY_KINDS=", ".join(kinds), CITIES=" | ".join(cities), SCENE_CODES=", ".join(codes),
+                    ERA_TARGET="cổ trang Việt Nam" if ancient else "Việt Nam hiện đại", ERA_BLOCK=era_block(E),
+                    ERA_RULES=("Truyện CỔ TRANG: role_vn là chức danh cổ (nhà vua, hoàng tử, quan, tướng quân, quân lính, phu nhân…); "
+                               "thể chế / luật / thủ tục cổ đi vào mechanisms với key \"new\" + new_mechanism mô tả cách làm thời cổ "
+                               "Việt (không luật hiện đại); terms nói bằng từ cổ trang Việt; loanwords: []; tiền giữ đơn vị cổ (code "
+                               "đổi ra lạng bạc / lạng vàng)." if ancient else
+                               "Truyện HIỆN ĐẠI: đạo cụ cổ của nguồn đổi đúng theo bảng đạo cụ ở trên; không giữ đạo cụ cổ trong vỏ hiện đại."),
+                    ERA_LOOK="trang phục cổ truyền Việt Nam chung chung: ao giao linh, ao tu than, khan van, non la; không hanfu / Trung Quốc"
+                    if ancient else "Việt Nam hiện đại",
+                    ERA_PLACES="Truyện CỔ TRANG: companies = [] (không công ty / tập đoàn — tổ chức của nguồn nói bằng thuật ngữ cổ trong terms); "
+                    "city chọn trong tập đóng nơi chốn cổ trang ở trên, không thành phố hiện đại." if ancient else ""),
                 role="localize", step="G0.localize", as_json=True, validate=val)
     smap = {"scenes": scenes, "acts": [], "money": source_money(d.get("money") or [], by_n)}
-    loc = build(ctx, al, smap, sents, d, pairs, mech, terms0)
+    if ancient:
+        d["companies"] = []                  # cổ trang: không công ty / tập đoàn
+    loc = build(ctx, al, smap, sents, d, pairs, mech, terms0, era=E["era"])
+    loc.update(era=E["era"], era_reason=E["reason"], viet_hoa=E.get("viet_hoa"), source_era=E.get("source_era", ""), props=E["props"])
     try:
         from .genre import pick
         g = pick(loc.get("motifs") or [])
@@ -291,7 +318,8 @@ def source_money(rows: list[dict], by_n: dict) -> list[dict]:
     return out
 
 
-def build(ctx: Ctx, al: dict, smap: dict, sents: list[dict], d: dict, pairs: Counter, mech: list, terms0: list) -> dict:
+def build(ctx: Ctx, al: dict, smap: dict, sents: list[dict], d: dict, pairs: Counter, mech: list, terms0: list,
+          era: str = "hiện_đại") -> dict:
     ents = {e["id"]: e for e in al["entities"]}
     nid = al["narrator"]["entity"]
     region = d.get("region") or "nam"
@@ -397,13 +425,18 @@ def build(ctx: Ctx, al: dict, smap: dict, sents: list[dict], d: dict, pairs: Cou
                               "vn": company_name(c["kind"], crng, taken_c)})
     term_src = " ".join(str(t.get("src") or "") for t in (d.get("terms") or []) + terms0)
     for e in al["entities"]:
-        if e["type"] == "công_ty" and e["id"] not in {c["entity"] for c in companies}:
+        if e["type"] == "công_ty" and era == "cổ_trang":
+            review.append({"kind": "thời_đại", "msg": f"cổ trang: '{e['canon']}' không thành công ty — nói bằng thuật ngữ cổ (terms)",
+                           "src_lines": []})
+        elif e["type"] == "công_ty" and e["id"] not in {c["entity"] for c in companies}:
             companies.append({"entity": e["id"], "src": e["canon"], "variants": e["variants"], "kind": "công_ty",
                               "vn": company_name("công_ty", crng, taken_c)})
             review.append({"kind": "cần_xác_nhận", "msg": f"công ty {e['canon']} chưa được xếp loại — mặc định 'công_ty'", "src_lines": []})
         elif e["type"] == "tổ_chức" and not any(v in term_src for v in e["variants"]):
             review.append({"kind": "cần_xác_nhận", "msg": f"tổ chức/phòng ban {e['canon']} chưa có cách nói Việt trong terms", "src_lines": []})
-    cities = {c["name"] for c in vn_context().get("cities") or []}
+    from .era import settings as era_settings
+    cities = (set(era_settings().get("ancient_places") or []) if era == "cổ_trang" else
+              {c["name"] for c in vn_context().get("cities") or []})
     places = []
     for p in d.get("places") or []:
         e = ents.get(str(p.get("entity")))
@@ -436,7 +469,7 @@ def build(ctx: Ctx, al: dict, smap: dict, sents: list[dict], d: dict, pairs: Cou
             review.append({"kind": "cần_xác_nhận", "msg": f"nguồn có thuật ngữ {', '.join(m['terms'])} ({m['key']}) mà bảng Việt hóa không xử lý",
                            "src_lines": m["lines"][:20]})
 
-    money, mprobs = money_map(smap)
+    money, mprobs = money_map(smap, era)
     for x in mprobs:
         review.append({"kind": "tiền", "msg": x, "src_lines": []})
     terms = terms0 + [t for t in d.get("terms") or [] if t.get("src") not in {x["src"] for x in terms0}]
@@ -446,7 +479,8 @@ def build(ctx: Ctx, al: dict, smap: dict, sents: list[dict], d: dict, pairs: Cou
             t_ = next((t for t in terms if any(v and v in str(t.get("src") or "") for v in e["variants"])), None)
             if t_:
                 orgs.append({"entity": e["id"], "src": e["canon"], "variants": e["variants"], "vn": t_["vn"]})
-    lex = {nfc(str(w.get("word"))).strip(): nfc(str(w.get("reading"))).strip() for w in d.get("loanwords") or [] if w.get("word") and w.get("reading")}
+    from ..textnorm import lexicon_key       # khóa trùng chữ Việt ("ai") → chỉ dạng HOA toàn bộ ("AI"), khớp đúng hoa thường
+    lex = {lexicon_key(w.get("word")): nfc(str(w.get("reading"))).strip() for w in d.get("loanwords") or [] if w.get("word") and w.get("reading")}
     scene_codes = {int(x["scene"]): x["code"] for x in d.get("scene_codes") or [] if str(x.get("scene", "")).isdigit() or isinstance(x.get("scene"), int)}
     for s in smap["scenes"]:
         scene_codes.setdefault(s["id"], "office_open")
@@ -477,6 +511,7 @@ def build(ctx: Ctx, al: dict, smap: dict, sents: list[dict], d: dict, pairs: Cou
            "pov": "ngôi thứ nhất" if narr else "ngôi thứ ba",
            "persons": P, "family": fam, "address": address, "companies": companies, "places": places, "mechanisms": mechs,
            "money_factor": float((vn_context().get("money") or {}).get("factor_vnd_per_cny") or 5000), "money": money,
+           "money_units": ["lạng"] if era == "cổ_trang" else ["đồng"],
            "orgs": orgs, "terms": terms, "lexicon": lex, "scene_codes": {str(k): v for k, v in sorted(scene_codes.items())},
            "estimate": est, "episodes": eps, "needs_review": review}
     return loc
@@ -528,16 +563,19 @@ def add_ancient_money(ctx: Ctx, loc: dict) -> list[str]:
     have_lines = {int(n) for m in loc.get("money") or [] for n in m.get("lines") or []}
     new = [c for c in money_candidates(load_clean(ctx)) if c.get("ancient") and c["line"] not in have_lines
            and (c["line"], c["zh"]) not in have]
-    loc.setdefault("money_units", ["đồng"])
+    ancient = loc.get("era") == "cổ_trang"
+    loc.setdefault("money_units", ["lạng"] if ancient else ["đồng"])
     if not new:
         return []
     flat = [{"line": n, "zh": (m.get("zh") or [""])[min(i, len(m.get("zh") or [""]) - 1)], "cny": m["cny"],
              "what": (m.get("what") or [""])[0], "kind": (m.get("kinds") or [""])[0]}
             for m in loc.get("money") or [] for i, n in enumerate(m.get("lines") or [])]
     flat += [{"line": c["line"], "zh": c["zh"], "cny": c["cny"], "what": f"tiền {c['ancient']} thời cổ", "kind": c["ancient"]} for c in new]
-    loc["money"], probs = money_map({"money": flat})
+    loc["money"], probs = money_map({"money": flat}, loc.get("era") or "hiện_đại")
     for x in probs:
         loc.setdefault("needs_review", []).append({"kind": "tiền", "msg": x, "src_lines": []})
+    if ancient:
+        return [f"câu {c['line']} {c['zh']} → giữ đơn vị cổ (bảng tiền lạng)" for c in new]
     return [f"câu {c['line']} {c['zh']} → {money_words(nice_round(c['cny'] * loc.get('money_factor', 5000), 2))}" for c in new]
 
 
@@ -603,13 +641,28 @@ def episodes(smap: dict, est: dict) -> list[dict]:
     return out
 
 
+def era_md(loc: dict) -> list[str]:
+    """Mục THỜI ĐẠI của bảng Việt hóa (chủ kênh 03/12/2026 sau p004): thời đại code chọn + lý do + bảng đạo cụ → tương đương."""
+    if not loc.get("props"):
+        return []
+    era = loc.get("era") or "hiện_đại"
+    L = ["## Thời đại", "", f"- **{'CỔ TRANG VIỆT' if era == 'cổ_trang' else 'HIỆN ĐẠI VIỆT NAM'}** — {loc.get('era_reason', '')}",
+         f"- Nguồn: {loc.get('source_era') or '?'} · điểm Việt hóa bước tìm nguồn: {loc.get('viet_hoa') if loc.get('viet_hoa') is not None else '(không có)'}",
+         "", "| Loại | Đạo cụ nguồn | Then chốt | Tương đương hiện đại VN | Cổ trang Việt | Dùng | Lý do |",
+         "|---|---|---|---|---|---|---|"]
+    for x in loc["props"]:
+        L.append(f"| {x.get('kind')} | {x.get('src')} | {'có' if x.get('then_chot') else ''} | {x.get('hien_dai')} | {x.get('co_trang')} | "
+                 f"{x.get('vn') or '(bỏ)'} | {x.get('ly_do', '')} |")
+    return L + [""]
+
+
 def bible_view(loc: dict) -> dict:
     """bible.json dạng cũ (cho tts/thumb/lint): characters + family. Không có beats/parts (remake mới không dùng)."""
     chars = [{"key": p["key"], "name": p["name"], "age": p["age"], "gender": p["gender"], "role": p["role_vn"],
               "role_short": p["role_short"], "appearance": p["appearance"],
               "archetype": ""} for p in loc["persons"]]
     return {"source": "adapt", "logline": loc.get("logline", ""), "motif_tags": loc.get("motifs", []), "characters": chars,
-            "family": loc["family"]}
+            "family": loc["family"], "era": loc.get("era") or "hiện_đại"}
 
 
 def record_used_names(loc: dict) -> None:
@@ -624,7 +677,7 @@ def table_md(loc: dict) -> str:
     """Bảng Việt hóa đọc được (cho báo cáo / chủ kênh)."""
     L = [f"# Bảng Việt hóa\n", f"- Vùng: {loc['region']} · thành phố: {loc['setting_city']} · ngôi kể: {loc['pov']} · "
          f"giọng dẫn: {loc['narrator']['gender']}", f"- Ước độ dài: {loc['estimate']['minutes']} phút "
-         f"({loc['estimate']['han']} ký tự Hán → ~{loc['estimate']['syllables']} âm tiết)", "", "## Nhân vật", "",
+         f"({loc['estimate']['han']} ký tự Hán → ~{loc['estimate']['syllables']} âm tiết)", "", *era_md(loc), "## Nhân vật", "",
          "| Gốc | Việt | key | giới | tuổi | vai |", "|---|---|---|---|---|---|"]
     for p in loc["persons"]:
         g = p["gender"] + ("" if p["gender"] == p["gender_src"] or p["gender_src"] == "?" else f" (gốc {p['gender_src']})")

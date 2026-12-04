@@ -119,6 +119,10 @@ def hard_problems(text: str, *, title_len: int, max_chars: int, names_ok: list[s
     if bad:
         out.append(f"tên không đúng tên đã Việt hóa: {', '.join(bad)}")
     out += address_problems(text, era, address)                                     # d
+    from .adapt.viet import era_hits                                                # d: đúng thời đại đã chọn
+    hits = era_hits(text, "cổ_trang" if "cổ" in nfc(era).lower() else "hiện_đại")
+    if hits:
+        out.append(f"lệch thời đại ({'cổ trang' if 'cổ' in nfc(era).lower() else 'hiện đại'}): {', '.join(hits[:3])}")
     return out
 
 
@@ -306,7 +310,8 @@ def _propose(cfg: Config, st: Story) -> dict:
     log(f"  tiêu đề nguồn: {src}")
     W, R, A = T.get("write") or {}, T.get("rank") or {}, T.get("address") or {}
     n = int(W.get("candidates", 3))
-    era = str(locj.get("era") or "Việt Nam hiện đại")
+    from .adapt.era import era_text
+    era = era_text(locj)          # "Việt Nam hiện đại" | "cổ trang Việt Nam …" (bảng Việt hóa → era, chủ kênh 03/12/2026)
     names_ok = _names(locj)
     roles = list(dict.fromkeys([*(R.get("familiar_roles") or []), *list(kb.get("role_terms") or {})]))
     best_pos = KB.best_keyword_position(kb)

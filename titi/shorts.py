@@ -72,7 +72,9 @@ def layout(sh: dict, durs: dict[int, float]) -> tuple[list[dict], float]:
 
 def build_audio(cfg: Config, st: Story, sh: dict, files: dict[int, str], out: Path) -> tuple[list[dict], float]:
     from . import audio as A
-    segs = {i: A.load(st.p("voice", files[i])) for i in set(sh["order"])}
+    T = cfg.pipeline["tts"]
+    lv = (float(T.get("line_target_rms_db", -20)), float(T.get("line_peak_db", -1.0)))
+    segs = {i: A.level_line(A.load(st.p("voice", files[i])), *lv)[0] for i in set(sh["order"])}   # mọi câu cùng mức như video dài
     durs = {i: len(a) / A.SR for i, a in segs.items()}
     seq, total = layout(sh, durs)
     buf = np.zeros(int(round(total * A.SR)) + 1, np.float32)

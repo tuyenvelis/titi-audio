@@ -29,25 +29,26 @@ single:
   # (1.0 / 0 / 0) nhân hệ số này. Người vận hành chọn sau khi nghe `titi voices test` (chưa có benchmark).
   style_scale: 0.5
   # Tín hiệu [thở dài]/[cười] TẮT (chủ kênh 02/12/2026, review/voice/BAO-CAO-GIONG.md): model sinh tiếng cười lẫn vào lời làm
-  # méo chữ đầu câu (CER 0,12–0,14 → 0–0,045 khi bỏ). Cảm xúc giữ qua tốc độ / nghỉ (pause_s) / nhấn (gain_db).
+  # méo chữ đầu câu (CER 0,12–0,14 → 0–0,045 khi bỏ). Cảm xúc CHỈ qua tốc độ và khoảng nghỉ (pause_s) — không qua âm lượng.
   cues: false
-  dialogue: {speed: 1.0, gain_db: 0.0, pause_s: 0.0}   # lệch thêm cho MỌI câu thoại so với dẫn (người vận hành chọn)
+  dialogue: {speed: 1.0, gain_db: 0.0, pause_s: 0.0}   # lệch thêm cho MỌI câu thoại so với dẫn (gain_db luôn 0)
 
 # Cảm xúc → cách đọc.
 #   speed:    hệ số tốc độ TƯƠNG ĐỐI, nhân với `speed` chung (giữ cao độ).
-#   gain_db:  cộng vào mức chuẩn từng câu (tts.line_target_rms_db).
+#   gain_db:  LUÔN 0 (chủ kênh 03/12/2026 sau p004: câu thì thầm / sợ tụt âm lượng nghe không rõ). Mọi câu cùng mức
+#             tts.line_target_rms_db — bước trộn và Shorts chuẩn lại từng câu về mức này, nên số khác 0 ở đây cũng không có tác dụng.
 #   pause_s:  (tùy chọn) lặng thêm sau câu, cộng vào khoảng nghỉ của timeline — chỗ ngắt nhịp theo cảm xúc.
 #   cue_start / cue_end: tín hiệu phi ngôn ngữ VieNeu chèn đầu/cuối câu — KHÔNG dùng [thở dài]/[cười] (lint báo lỗi; xem single.cues).
 #   cue_every: chỉ chèn ở 1/N câu cùng cảm xúc (chọn theo băm câu, ổn định giữa các lần chạy). 1 = mọi câu.
 emotion_style:
   bình_thường: {speed: 1.00, gain_db: 0}
-  giận:        {speed: 1.05, gain_db: 1.5}
-  khóc:        {speed: 0.93, gain_db: -1.0, pause_s: 0.3}
-  sợ:          {speed: 0.93, gain_db: -2.0}
+  giận:        {speed: 1.05, gain_db: 0}
+  khóc:        {speed: 0.93, gain_db: 0, pause_s: 0.3}
+  sợ:          {speed: 0.93, gain_db: 0}
   mỉa_mai:     {speed: 0.98, gain_db: 0, pause_s: 0.15}
-  thì_thầm:    {speed: 0.96, gain_db: -7.0}
-  vui:         {speed: 1.03, gain_db: 0.5}
-  lạnh_lùng:   {speed: 0.97, gain_db: -1.0}
+  thì_thầm:    {speed: 0.96, gain_db: 0}
+  vui:         {speed: 1.03, gain_db: 0}
+  lạnh_lùng:   {speed: 0.97, gain_db: 0}
 
 # ---------------- Clone giọng (`titi voices clone`, titi/voice_clone.py) ----------------
 clone:

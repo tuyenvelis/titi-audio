@@ -68,7 +68,8 @@ tts:
   infer_kwargs: {}            # tham số thêm cho Vieneu.infer (temperature, ...)
   syllables_per_minute: 230   # ĐO LẠI bằng `titi tts calibrate` rồi sửa số này
   trim_db: -45                # cắt lặng đầu/cuối mỗi câu
-  line_target_rms_db: -20     # chuẩn mức từng câu trước khi trộn
+  line_target_rms_db: -20     # MỌI câu cùng mức này (chuẩn lại lúc trộn video dài + Shorts; không theo cảm xúc — chủ kênh 03/12/2026)
+  line_level_tol_db: 2        # qa: câu lệch quá ±N dB so với mức chuẩn → cảnh báo kèm số câu
   asr_check: true
   asr_model: large-v3
   asr_device: cuda           # cpu = Whisper int8 trên CPU (dự phòng khi GPU 6 GB chật); Whisper chỉ nạp sau khi VieNeu rời GPU

@@ -371,7 +371,8 @@ def content_facts(ctx: Ctx, loc: dict, text: str) -> dict:
             break
         if l.startswith(("[DẪN]", "[NAM", "[NỮ")):
             opening.append(re.sub(r"^\[[^\]]*\]\s*", "", l))
-    facts = {"logline": loc.get("logline", ""), "characters": chars, "relations": rels, "motifs": loc.get("motifs", []),
+    from .era import era_text
+    facts = {"era": era_text(loc), "logline": loc.get("logline", ""), "characters": chars, "relations": rels, "motifs": loc.get("motifs", []),
              "genre": (loc.get("genre") or {}).get("genre"), "places": places,
              "companies": [c["vn"] for c in loc["companies"] if c["vn"].lower() in low], "money": money,
              "peak_moment": {"scene": 0, "why": " ".join(opening)[:400]}, "episodes": loc.get("episodes", []),

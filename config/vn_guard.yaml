@@ -57,8 +57,9 @@ cn_traces:
   # bảng Việt hóa là bối cảnh hiện đại (titi/adapt/viet.py modern_traces).
   modern_block: [cổng thành, lạng bạc, lạng vàng, lượng bạc, lượng vàng, nén bạc, nén vàng, đĩnh bạc, đĩnh vàng, thỏi bạc,
                  tướng phủ, phủ thừa tướng, phủ tướng quân, phủ đệ, vương phủ, hầu phủ, quý phủ, đại nhân, tướng gia, thừa tướng,
-                 tể tướng, hoàng thượng, bệ hạ, triều đình, quan phủ, nha môn, kinh thành, tiểu nhân xin, tại hạ, cô nương, công tử,
-                 mưu phản, phản loạn, rượu độc, nửa nén hương]   # 4 cụm cuối: chủ kênh 03/12/2026 sau p004
+                 tể tướng, hoàng thượng, bệ hạ, triều đình, quan phủ, nha môn, kinh thành, tiểu nhân xin, tại hạ, cô nương, công tử]
+  # (mưu phản / phản loạn / rượu độc / nửa nén hương vá riêng sau p004 đã gỡ 03/12/2026: luật THỜI ĐẠI dưới đây + lượt kiểm model
+  #  theo cảnh `lệch_thời_đại` bao được.)
   patterns: ['(?<!\w)[A-ZĐ][a-zà-ỹđ]+ tổng(?!\w)', '(?<!\w)[A-ZĐ][a-zà-ỹđ]+ gia(?= (đã|có|là|không|cũng|vốn)\b)', '(?<!\w)tập đoàn [A-ZĐ][a-zà-ỹđ]+ thị(?!\w)']
 
 # HỌ (titi/adapt/viet.py): họ code nhận ra = names.yaml (surnames.common + banned_hanviet_calque_surnames) + danh sách dưới — họ Hán
@@ -78,6 +79,24 @@ family_names:
 # → lỗi chặn; "N cây / chỉ vàng" chỉ được khi bảng Việt hóa chốt vàng (money_units).
 money_units:
   old_units: [lạng, lượng, nén, đĩnh, thỏi]
+
+# THỜI ĐẠI NHẤT QUÁN (chủ kênh 03/12/2026 sau p004; docs/ADAPT.md §Thời đại) — lưới an toàn bằng code, lỗi chặn CẢ HAI CHIỀU theo
+# loc.era (titi/adapt/viet.py era_traces; tiêu đề / thumbnail: titi/hooks.py). Chỉ cụm CHẮC CHẮN thuộc một thời đại (bỏ từ hai
+# nghĩa: "kiếm" = tìm kiếm, "thành" = thành phố / thành công, "quân" = quân đội hiện đại). Hành động / động cơ không hợp thời đại
+# do lượt kiểm model theo cảnh bắt (loại `lệch_thời_đại`, prompts/adapt_check.md).
+era_markers:
+  # truyện HIỆN ĐẠI không được có
+  ancient_only: [chuôi kiếm, thanh kiếm, lưỡi kiếm, rút kiếm, tuốt kiếm, vung kiếm, đeo kiếm, mũi giáo, ngọn giáo, cung tên, áo giáp,
+                 mặc giáp, khôi giáp, giáp trụ, ngựa chiến, chiến mã, phi ngựa, đại quân, vạn quân, quân trấn, công thành, phá thành,
+                 thành trì, thánh chỉ, chiếu chỉ, hoàng đế, quý phi, hoàng hậu, thái hậu, thái giám, cung nữ, cấm vệ, ngự lâm quân,
+                 xử trảm, lăng trì, lưu đày, chém đầu]
+  ancient_patterns:
+    - '(?<!\w)(?:hạ|chiếm|đánh chiếm|công phá|vây)\s+(?:(?:một|hai|ba|bốn|năm|sáu|bảy|tám|chín|mười|mấy|liền|liên tiếp)\s+)*(?:tòa\s+)?thành(?!\s*(?:phố|viên|tích|công|thật|lập|ra|người|tựu|quả|kiến|hình|niên|ý|tâm|thạo|thục|đạt|danh|văn|phần|bại|thử|ngữ|khẩn|kính|thân|hôn)(?!\w))(?!\w)'
+    - '(?<!\w)(?:trăm|nghìn|ngàn|vạn)\s+quân(?!\s*(?:sự|đội|nhân|y|khu|hàm|phục|dụng|lính\s+cứu)(?!\w))(?!\w)'
+  # truyện CỔ TRANG không được có
+  modern_only: [tập đoàn, chủ tịch, tổng giám đốc, phó giám đốc, giám đốc, công ty, công an, cảnh sát, điện thoại, tin nhắn, máy tính,
+                ô tô, xe hơi, xe máy, taxi, máy bay, sân bay, bệnh viện, ngân hàng, chung cư, văn phòng, email, internet, camera,
+                hào môn, tổng tài, triệu đồng, tỷ đồng, nghìn đồng, hà nội, tây hồ, sa pa, sài gòn, hồ chí minh, đà nẵng, hải phòng]
 
 # Từ viết hoa giữa câu được phép (không phải tên lạ): thương hiệu/ứng dụng/địa danh chung người Việt hay nói.
 capital_ok: [Ti Ti Audio, Việt Nam, Hà Nội, Sài Gòn, TP.HCM, Hồ Chí Minh, Đà Nẵng, Hải Phòng, Cần Thơ, Tết, Trung thu, Nguyên đán,

@@ -5,6 +5,7 @@ Kịch bản đã yêu cầu viết số bằng chữ, nhưng bước này vẫn
 from __future__ import annotations
 
 import re
+import unicodedata
 
 from .util import nfc
 
@@ -115,15 +116,105 @@ def numbers_to_words(text: str) -> str:
     return text
 
 
+# ---------------- âm tiết tiếng Việt hợp lệ (nhận ra từ ngoại lai; chặn từ điển phát âm đổi chữ Việt) ----------------
+_ONSETS = ["ngh", "ng", "nh", "ch", "gh", "gi", "kh", "ph", "qu", "th", "tr", "b", "c", "d", "đ", "g", "h", "k", "l", "m", "n",
+           "p", "r", "s", "t", "v", "x", ""]
+_CODAS = ["ch", "ng", "nh", "c", "m", "n", "p", "t", "i", "y", "o", "u", ""]
+_VOWELS = set("aăâeêioôơuưy")
+
+
+def _strip_tone(s: str) -> str:
+    out = []
+    for ch in unicodedata.normalize("NFD", s.lower()):
+        if unicodedata.combining(ch) and ch not in ("̆", "̂", "̛"):   # giữ dấu mũ/trăng/móc, bỏ dấu thanh
+            continue
+        out.append(ch)
+    return unicodedata.normalize("NFC", "".join(out))
+
+
+def is_vn_syllable(w: str) -> bool:
+    s = _strip_tone(w)
+    if not s or not s.isalpha():
+        return False
+    if any(c in s for c in "fjwz"):
+        return False
+    for on in _ONSETS:
+        if not s.startswith(on):
+            continue
+        rest = s[len(on):]
+        for co in _CODAS:
+            if co and not rest.endswith(co):
+                continue
+            nuc = rest[: len(rest) - len(co)] if co else rest
+            if 1 <= len(nuc) <= 3 and all(c in _VOWELS for c in nuc):
+                return True
+    return False
+
+
+_WORDS = re.compile(r"[^\W\d_]+")
+
+
+def is_vn_word(s: str) -> bool:
+    """Mọi chữ trong `s` đều là âm tiết tiếng Việt ("ai", "anh em")."""
+    ws = _WORDS.findall(nfc(s))
+    return bool(ws) and all(is_vn_syllable(w) for w in ws)
+
+
+def is_caps_key(k: str) -> bool:
+    """Mục từ điển viết HOA toàn bộ (viết tắt: AI, OK, CEO, TP.HCM…): ≥ 2 chữ cái, chữ nào cũng hoa."""
+    letters = [c for c in str(k) if c.isalpha()]
+    return len(letters) >= 2 and all(c.isupper() for c in letters)
+
+
+def lexicon_key(k: str) -> str:
+    """Khóa từ điển phát âm do bảng Việt hóa (G0) sinh: dạng thường trùng chữ Việt ("ai", "Anh") → chỉ được dạng viết HOA toàn bộ
+    ("AI"), khớp đúng hoa thường. Chủ kênh 03/12/2026 sau p004 ("AI: ây ai" làm 36 câu "ai" đọc thành "ây ai")."""
+    k = nfc(str(k)).strip()
+    return k.upper() if is_vn_word(k) and not is_caps_key(k) else k
+
+
+def _shouting(text: str) -> bool:
+    letters = [c for c in text if c.isalpha()]
+    return bool(letters) and sum(c.isupper() for c in letters) / len(letters) > 0.8
+
+
 def apply_lexicon(text: str, lexicon: dict[str, str]) -> str:
-    """Thay theo từ điển phát âm (khớp cả từ, không phân biệt hoa thường). Mục dài thay trước, một lượt duy nhất
-    (chữ đã thay không bị mục khác thay tiếp)."""
+    """Thay theo từ điển phát âm, khớp cả từ, mục dài thay trước, một lượt duy nhất (chữ đã thay không bị mục khác thay tiếp).
+    - Mục viết HOA toàn bộ (viết tắt: AI, OK, CEO…) chỉ khớp ĐÚNG hoa thường ("AI" ≠ "ai", "Ai").
+    - Mục còn lại khớp không phân biệt hoa thường, nhưng KHÔNG BAO GIỜ thay một chữ là âm tiết tiếng Việt (ai, anh, em…).
+    - Câu viết hoa toàn bộ (chữ hét): không thay chữ có dạng thường là âm tiết Việt ("AI CŨNG BIẾT" giữ nguyên).
+    Chủ kênh 03/12/2026 sau p004."""
     if not lexicon:
         return text
-    keys = sorted((k for k in lexicon if str(k).strip()), key=len, reverse=True)
-    low = {k.lower(): lexicon[k] for k in reversed(keys)}
+    keys = sorted((str(k) for k in lexicon if str(k).strip()), key=len, reverse=True)
+    exact = {k: str(lexicon[k]) for k in keys if is_caps_key(k)}
+    loose = {k.lower(): str(lexicon[k]) for k in reversed(keys) if not is_caps_key(k)}
+    shout = _shouting(text)
     pat = re.compile(r"(?<!\w)(?:" + "|".join(re.escape(k) for k in keys) + r")(?!\w)", re.IGNORECASE)
-    return pat.sub(lambda m: str(low.get(m[0].lower(), m[0])), text)
+
+    def rep(m: re.Match) -> str:
+        s = m[0]
+        if s in exact:
+            return s if shout and is_vn_word(s) else exact[s]
+        v = loose.get(s.lower())
+        return s if v is None or is_vn_word(s) else v
+    return pat.sub(rep, text)
+
+
+def changed_vn_words(text: str, norm: str) -> list[str]:
+    """Chữ tiếng Việt (âm tiết Việt, không viết HOA toàn bộ) của `text` bị đổi / mất / chèn thêm chữ đứng trước trong chữ gửi VieNeu
+    `norm` — dấu hiệu từ điển phát âm đổi nhầm chữ Việt ("ai cũng" → "ây ai cũng"). Số, viết tắt, từ ngoại lai được phép đổi."""
+    import difflib
+    a = re.findall(r"\w+", nfc(text))
+    b = [w.lower() for w in re.findall(r"\w+", nfc(norm))]
+    vn = lambda w: is_vn_syllable(w) and not is_caps_key(w)   # noqa: E731
+    out = []
+    for op, i1, i2, _, _ in difflib.SequenceMatcher(None, [w.lower() for w in a], b, autojunk=False).get_opcodes():
+        if op in ("replace", "delete"):
+            out += [w for w in a[i1:i2] if vn(w)]
+        elif op == "insert" and i1 < len(a) and vn(a[i1]):     # chữ chèn ngay trước một chữ Việt: "ai" → "ây ai"
+            out.append(a[i1])
+    return out
 
 
 # Tên chữ cái kiểu đọc viết tắt tiếng Việt ("HCM" → hát xê em, "TV" → tê vê).

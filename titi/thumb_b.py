@@ -41,7 +41,13 @@ def scene_spec(cfg: Config, st: Story, hook: str, *, use_llm: bool = True) -> di
     brief = json.dumps({"logline": facts.get("logline"), "places": facts.get("places"), "relations": facts.get("relations")},
                        ensure_ascii=False)[:3000]
     tpl = (ROOT / "prompts" / "thumb_scene.md").read_text(encoding="utf-8")
-    prompt = tpl.replace("{{HOOK}}", hook).replace("{{FACTS}}", brief).replace("{{PEOPLE}}", people)
+    from .adapt.era import era_text, is_ancient
+    loc = read_json(st.p("adapt", "localization.json"), default={}) or {}
+    rule = ("Bối cảnh cổ trang Việt Nam chung chung (làng quê, phủ quan, cung điện kiểu Việt), trang phục cổ truyền Việt; không chi "
+            "tiết Trung Quốc, không chi tiết hiện đại." if is_ancient(loc) else
+            "Bối cảnh Việt Nam hiện đại (văn phòng, nhà phố, quán cà phê…), không chi tiết Trung Quốc / cổ trang.")
+    prompt = (tpl.replace("{{HOOK}}", hook).replace("{{FACTS}}", brief).replace("{{PEOPLE}}", people)
+              .replace("{{ERA}}", era_text(loc)).replace("{{ERA_RULE}}", rule))
     cache = st.p("upload", "ab", "scene_spec.json")
     key = sha1(prompt)[:12]
     old = read_json(cache, default={}) or {}
@@ -66,7 +72,12 @@ def build_prompt(st: Story, spec: dict, B: dict) -> str:
     chars = {c.get("key"): c for c in b.get("characters", []) if isinstance(c, dict)}
     who = "; ".join(f"({_person(chars[k], B)})" for k in spec.get("people") or [] if k in chars) or B.get("people_en", "")
     scene = _strip(spec["scene_en"], B.get("strip_en") or []).rstrip(".")
-    return B["scene"].format(scene=scene, people=who) + " " + B.get("people_en", "")
+    E = (B.get("ancient") or {}) if b.get("era") == "cổ_trang" else {}         # cổ trang: neo bối cảnh + trang phục cổ Việt
+    setting = E.get("setting") or B.get("setting", "Present-day Vietnam, Vietnamese people, Vietnamese setting.")
+    people_en = E.get("people_en") or B.get("people_en", "")
+    if E and who == B.get("people_en", ""):
+        who = people_en
+    return B["scene"].format(scene=scene, people=who, setting=setting) + " " + people_en
 
 
 def generate(cfg: Config, prompt: str, out: Path, seed: int, B: dict) -> str:

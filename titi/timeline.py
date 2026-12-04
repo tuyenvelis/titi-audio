@@ -62,7 +62,7 @@ def build(cfg: Config, st: Story) -> dict:
             spk = e.key or e.speaker
             if prev_spk is not None and spk != prev_spk:
                 t += G["speaker_change"]
-            out["lines"].append({"i": i, "start": round(t, 3), "end": round(t + l["duration"], 3), "speaker": e.speaker, "key": e.key,
+            out["lines"].append({"i": i, "lineno": e.lineno, "start": round(t, 3), "end": round(t + l["duration"], 3), "speaker": e.speaker, "key": e.key,
                                  "emotion": e.emotion, "text": e.text, "file": l["file"], "flag": l.get("flag", False)})
             if e.speaker == "DẪN" and re.match(TIME_CARD, e.text.strip().lower()):
                 phrase = re.match(TIME_CARD, e.text.strip().lower()).group(0)

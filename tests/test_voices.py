@@ -61,8 +61,11 @@ class DefaultConfig(unittest.TestCase):
         self.assertAlmostEqual(st["khóc"]["speed"], 0.93, places=2)    # chậm hơn ~7%
         self.assertAlmostEqual(st["sợ"]["speed"], 0.93, places=2)
         self.assertAlmostEqual(st["giận"]["speed"], 1.05, places=2)    # nhanh hơn ~5%
-        self.assertLess(st["thì_thầm"]["gain_db"], -3)                 # thì thầm nhỏ hơn
-        # chủ kênh 02/12/2026: bỏ thẻ [cười]/[thở dài] khi đọc — cảm xúc qua tốc độ / nghỉ / nhấn
+        # chủ kênh 03/12/2026 sau p004: âm lượng KHÔNG theo cảm xúc — gain_db = 0 mọi cảm xúc và câu thoại
+        for e, x in st.items():
+            self.assertEqual(float(x.get("gain_db", 0)), 0.0, e)
+        self.assertEqual(float(cfg.voices["single"]["dialogue"].get("gain_db", 0)), 0.0)
+        # chủ kênh 02/12/2026: bỏ thẻ [cười]/[thở dài] khi đọc — cảm xúc qua tốc độ / nghỉ
         self.assertFalse(cfg.voices["single"]["cues"])
         for e, x in st.items():
             self.assertFalse(x.get("cue_start") or x.get("cue_end"), e)

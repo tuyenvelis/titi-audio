@@ -48,6 +48,11 @@ LUẬT
    rét đậm, gió mùa đông bắc, mưa phùn (Bắc) hoặc mưa rào, gió lạnh (Nam).
    Đang giận / khinh ghét: người lớn hơn xưng "tao", gọi "mày" với người nhỏ hơn kể cả người nhà; người thân gọi bằng danh xưng
    họ hàng ("bà nội", không "mẹ của bố").
+   THỜI ĐẠI theo mục THỜI ĐẠI của bảng (chủ kênh 03/12/2026): mọi đạo cụ cốt truyện (vũ khí, phương tiện, thể chế – quyền lực,
+   luật – trừng phạt, tiền, nghề, đi lại – liên lạc, tình huống then chốt) chỉ dùng đúng TƯƠNG ĐƯƠNG trong bảng; truyện hiện đại
+   không còn đạo cụ cổ (kiếm, giáp, ngựa chiến, quân, thành trì, thánh chỉ…), truyện cổ trang không có chi tiết hiện đại (tập đoàn,
+   chủ tịch, công an, điện thoại, xe, địa danh hiện đại). Hành động, động cơ phải hợp lý với thời đại đó.
+   Đại từ "ai" (người nào) luôn viết thường; chỉ viết "AI" khi nói trí tuệ nhân tạo.
 6. GIỮ THOẠI: câu nào bản dịch chuẩn là lời thoại ([NAM…]/[NỮ…]) thì bản viết lại vẫn là lời thoại có người nói (tag người nói),
    được nói lại cho tự nhiên, cùng ý, cùng mức nghĩa — KHÔNG chuyển thành lời kể ("Bà ấy bảo rằng…"), KHÔNG gộp nhiều câu thoại
    thành một câu dẫn. Code đo tỉ lệ thoại từng cảnh so với nguồn; tụt quá mức là lỗi. Nghĩ thầm giữ trong lời dẫn. Lời gọi tên viết

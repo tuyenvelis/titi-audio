@@ -30,7 +30,9 @@ LLM đề xuất, code quyết; pass/fail do cổng G0/G1/G2 (`adapt/verdict.jso
 | "Kiếp trước" chỉ ở cảnh mà nguồn nói chuyện kiếp trước; người lên tiếng phải có mặt/nói trong cảnh nguồn; không biết bí mật trước mốc biết trong nguồn; không thời gian nhập nhằng ("đêm này"), không khoảng thời gian mâu thuẫn | G2 cứng (`mốc_thời_gian`, `có_mặt`, `biết_sớm`, `thời_gian`) |
 | Nhân quả, động cơ, thủ tục VN, dấu vết TQ, nghe hiểu, vòng lặp, giọng AI — mỗi loại một lượt kiểm chỉ đọc | G2 mềm (S1/S2 chặn) |
 | Sửa: chỉ cảnh có lỗi, tối đa 3 vòng; 2 vòng S1/S2 không giảm → dừng "lỗi nằm ở bảng Việt hóa". Agent viết không tự kết luận "đã soát đạt" | G2 |
-| Kiểm cuốn chiếu (02/12/2026): sau mỗi cảnh code kiểm (dấu vết Trung, tên / tiền ngoài bảng, câu dài, 3 kiểm Việt hóa), sửa câu lỗi một lần ngay trong cảnh đó rồi mới viết cảnh sau. Ba kiểm Việt hóa: họ nhà thống nhất ("nhà họ X" đúng họ gia đình), một đơn vị tiền (không "lượng bạc" khi dùng đồng), truyện hiện đại không cụm thời cổ (cổng thành, đại nhân, phủ…; thêm mưu phản, phản loạn, rượu độc, nửa nén hương — chủ kênh 03/12/2026) | G0 (bảng) + từng cảnh + G2 (chặn) |
+| Kiểm cuốn chiếu (02/12/2026): sau mỗi cảnh code kiểm (dấu vết Trung, tên / tiền ngoài bảng, câu dài, 3 kiểm Việt hóa), sửa câu lỗi một lần ngay trong cảnh đó rồi mới viết cảnh sau. Ba kiểm Việt hóa: họ nhà thống nhất ("nhà họ X" đúng họ gia đình), một đơn vị tiền (không "lượng bạc" khi dùng đồng), đúng thời đại (`vn_guard.yaml → era_markers`, hai chiều: cổ trang không đồ / thể chế hiện đại, hiện đại không đồ / thể chế cổ; chủ kênh 03/12/2026 bỏ danh sách vá mưu phản / rượu độc / nửa nén hương, giữ danh sách dấu vết Trung làm lưới an toàn) | G0 (bảng) + từng cảnh + G2 (chặn) |
+| Thời đại (chủ kênh 03/12/2026): G0 chọn thời đại TRƯỚC khi Việt hóa theo bảng đạo cụ (loại, tương đương hiện đại Việt hoặc "không có"). Đạo cụ then chốt "không có" → giữ cổ trang; còn lại → hiện đại, truyện theo đúng tương đương. Cổ trang = cổ trang Việt chung chung: không triều đại / địa danh / thể chế Trung, không đồ hiện đại, tiền theo lạng. Discover `viet_hoa` ≤ 2 → nghiêng cổ trang trừ khi bảng chứng minh chuyển được. Bảng đạo cụ thuộc bảng Việt hóa; dịch / viết lại chỉ dùng tương đương trong bảng; tiêu đề, SEO, thumbnail, từ khóa theo thời đại | G0 (`titi/adapt/era.py`) |
+| Kiểm thời đại nằm trong lượt kiểm model mỗi cảnh (không thêm lượt gọi): loại `lệch_thời_đại` (đồ / thể chế lệch thời đại cả hai chiều + hành động phi lý với thời đại) luôn S1 chặn, sửa đúng câu | từng cảnh + G2 (chặn) |
 | Trượt G2 = sửa tại chỗ đúng câu lỗi trên `script.txt`, ≤ 2 vòng; KHÔNG sinh lại truyện vì trượt cổng. Truyện thật còn lỗi → dừng, gửi danh sách (dòng, câu, lý do); bài tập → "đạt có cảnh báo (practice)", lỗi vào REVIEW.md, chạy tiếp tới video. Cache theo model + prompt + dữ liệu vào, không theo mã code | G2 |
 | Hook: không chào hỏi, không intro kênh trong 40 giây đầu | lint |
 | Tối đa 2 vòng lặp mở cùng lúc (không tính L0); vòng đóng trong ~5 phút; L0 mở ở đoạn mở đầu, đóng ở cuối | lint |
@@ -49,10 +51,10 @@ Cú pháp tag: `prompts/adapt_translate.md`; parser `titi/script.py`. `[BEAT]` d
 - VieNeu-TTS v3 Turbo chạy trên máy. **Một giọng** `narrator` (clone, `titi voices clone`) cho mọi tag dẫn và thoại
   (docs/VOICE.md). Clip clone thiếu/không đọc được → preset `narrator_fallback` + cảnh báo ⚠ mỗi lần chạy bước giọng.
 - Cảm xúc → cách đọc theo `voices.yaml → emotion_style`: tốc độ (khóc/sợ chậm ~7%, giận nhanh ~5%), nghỉ (`pause_s`),
-  độ lớn (thì thầm nhỏ hơn ~7 dB); trên một giọng độ lệch nhân `single.style_scale`. KHÔNG dùng thẻ `[cười]`/`[thở dài]` khi đọc
+  KHÔNG đổi độ lớn (chủ kênh 03/12/2026: mọi `gain_db` = 0; mọi câu chuẩn về `tts.line_target_rms_db` khi trộn); trên một giọng độ lệch nhân `single.style_scale`. KHÔNG dùng thẻ `[cười]`/`[thở dài]` khi đọc
   (chủ kênh 02/12/2026 — làm méo chữ, review/voice/BAO-CAO-GIONG.md); lint báo lỗi `thẻ_cảm_xúc` nếu kịch bản còn hai thẻ này.
 - Chỉ dùng giọng có quyền dùng; không clone giọng người nổi tiếng. Mô tả video ghi "Giọng đọc AI (VieNeu-TTS)".
-- Từ điển phát âm `config/lexicon.yaml`; số/ngày/giờ/% tự đổi ra chữ.
+- Từ điển phát âm `config/lexicon.yaml`; số/ngày/giờ/% tự đổi ra chữ. Mục VIẾT HOA (AI, CEO…) chỉ khớp đúng hoa thường; không bao giờ thay một chữ thường / viết hoa đầu mà dạng thường là âm tiết Việt (đại từ "ai" ≠ "AI"); mục G0 sinh trùng âm tiết Việt chỉ nhận dạng VIẾT HOA. Câu nào bản đọc đổi một chữ Việt so với câu gốc → lỗi chặn TRƯỚC khi đọc giọng; CER so Whisper với câu GỐC (chủ kênh 03/12/2026).
 - Kiểm tra từng câu bằng Whisper: sai > 12% ký tự thì đọc lại tối đa 3 lần, vẫn sai thì gắn cờ cho DUYỆT 2. *(máy)*
 
 - **Câu kết cố định cuối MỌI tập** (`channel.yaml → closing`): code chèn ngay sau câu nhãn cuối, giọng narrator; không để model viết,
@@ -61,6 +63,7 @@ Cú pháp tag: `prompts/adapt_translate.md`; parser `titi/script.py`. `[BEAT]` d
 ## 4. Âm thanh
 - **Chỉ giọng: không nhạc nền, không âm nền (ENV), không SFX** (chủ kênh 12/2026; thư viện SFX cất ở `legacy/sfx/`).
 - Giọng: tốc độ chung ×1,10 (`voices.yaml → speed`), không đổi cao độ.
+- Âm lượng mọi câu như nhau, không theo cảm xúc: khi trộn (cả Shorts) mỗi câu chuẩn RMS về `tts.line_target_rms_db`; qa cảnh báo (kèm số câu) câu lệch quá ±`tts.line_level_tol_db` (2 dB) (chủ kênh 03/12/2026). *(máy: mix + qa)*
 - Master −14 LUFS, đỉnh ≤ −1 dBTP; không có khoảng lặng ≥ 3 s ngoài ý muốn. *(máy: qa)*
 
 ## 5. Hình

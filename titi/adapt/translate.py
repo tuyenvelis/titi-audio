@@ -25,7 +25,9 @@ from .linefix import LineFixError, apply_fixes
 MARK = re.compile(r"\s*⟦([0-9,\-–\s]+)⟧\s*$")
 LINT_RULES = {"cú_pháp", "mã_cảnh", "mã_env", "mã_sfx", "nhân_vật", "cảm_xúc", "gia_phả", "xưng_hô", "danh_xưng",
               "gọi_tên_lẻ"}
-CHECK_TYPES = {"thiếu_ý", "sai_ý", "thêm_ý", "sai_người_nói", "không_rõ_ai_nói", "lệch_bảng", "sai_giới", "lệch_mức_độ", "hán_việt_khó"}
+CHECK_TYPES = {"thiếu_ý", "sai_ý", "thêm_ý", "sai_người_nói", "không_rõ_ai_nói", "lệch_bảng", "sai_giới", "lệch_mức_độ", "hán_việt_khó",
+               "lệch_thời_đại"}
+ALWAYS_S1 = {"lệch_thời_đại"}      # lệch thời đại (cả hai chiều) = lỗi chặn S1, sửa theo câu (chủ kênh 03/12/2026 sau p004)
 
 
 def code_sha() -> str:
@@ -155,7 +157,8 @@ def loc_for_pass(loc: dict, sents: list[dict], p: dict, vi_only: bool = False) -
     ids = {s.get("speaker") for s in seg} | {s.get("listener") for s in seg}
     rel = [pe for pe in loc["persons"] if pe["entity"] in ids or pe["narrator"] or any(v in zh for v in pe["variants"])]
     keys = {pe["key"] for pe in rel}
-    L = ["NHÂN VẬT (key · họ tên · tên gọi · giới · tuổi · vai · tên gốc):"]
+    from .era import era_block
+    L = [era_block(loc, vi_only=vi_only), "NHÂN VẬT (key · họ tên · tên gọi · giới · tuổi · vai · tên gốc):"]
     for pe in rel:
         L.append(f"- {pe['key']} · {pe['name']} · {pe['given']} · {pe['gender']} · {pe['age']} · {pe['role_vn']} ({pe['role_short']})"
                  + ("" if vi_only else f" · {'/'.join(pe['variants'][:4])}") + (" · NGƯỜI KỂ (tôi)" if pe["narrator"] else ""))
@@ -197,7 +200,9 @@ def loc_brief(loc: dict) -> str:
     other = "; ".join(f"{'/'.join(x['variants'][:2])} → {x['vn']}" for x in loc["companies"] + loc.get("orgs", []) + loc["places"])
     addr = "; ".join(f"{r['a']} gọi {r['b']} \"{r['a_goi_b']}\", xưng \"{r['a_xung']}\"" for r in loc["address"])
     money = "; ".join(f"{'/'.join(m['zh'][:1])} → {m['words']}" for m in loc["money"])
-    return f"Nhân vật: {names}.\nCông ty/địa danh: {other or '(không)'}.\nXưng hô: {addr}.\nTiền: {money or '(không)'}."
+    from .era import era_block
+    return (f"{era_block(loc)}\nNhân vật: {names}.\nCông ty/địa danh: {other or '(không)'}.\nXưng hô: {addr}.\n"
+            f"Tiền: {money or '(không)'}.")
 
 
 def source_rows(sents: list[dict], a: int, b: int, keys: dict) -> str:
@@ -355,6 +360,8 @@ def model_check(ctx: Ctx, loc: dict, sents: list[dict], p: dict, lines: list[str
             lid = 0
         typ = str(i.get("type") or "")
         sev = i.get("severity") if i.get("severity") in ("S1", "S2", "S3") else "S3"
+        if typ in ALWAYS_S1:
+            sev = "S1"
         q = str(i.get("quote") or "")
         note = ""
         if not 1 <= lid <= n or typ not in CHECK_TYPES:

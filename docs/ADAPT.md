@@ -33,6 +33,14 @@ Cảnh: CODE cắt trước câu có ranh giới model trả (khi cảnh đã đ
 nơi chốn `scenes.markers`); cảnh quá `max_han` cắt ở câu dẫn kế tiếp. Không còn bản đồ nguồn (sự kiện, mồ côi, mâu thuẫn, bí mật).
 
 ### 2. Bảng Việt hóa
+**Thời đại (chủ kênh 03/12/2026 — chọn TRƯỚC khi Việt hóa, `titi/adapt/era.py`, `prompts/adapt_era.md`).** Một lượt model đọc toàn văn,
+lập bảng đạo cụ (loại trong `adapt.yaml → era.kinds`; mỗi món: chữ nguồn, then chốt hay không, tương đương hiện đại Việt hoặc "không có",
+cách gọi cổ trang Việt). CODE chọn (`era.decide`): đạo cụ then chốt "không có" tương đương → `cổ_trang`; còn lại → `hiện_đại`.
+Discover `viet_hoa` ≤ `era.low_viet_hoa` (2) → nghiêng cổ trang, trừ khi mọi đạo cụ đều có tương đương (bảng chứng minh chuyển được).
+Ghi `localization.era`, `era_why`, `props` (cột `vn` = cách gọi theo thời đại đã chọn); bảng `localization.md` có mục Thời đại.
+Cổ trang = cổ trang Việt chung chung: không triều đại / địa danh / thể chế Trung (địa danh lấy `era.ancient_places`), không công ty,
+không đồ hiện đại; tiền theo lạng (`money_units: [lạng]`). Prompt dịch / viết lại / sửa câu nhận khối THỜI ĐẠI (`era_block`) và chỉ
+dùng tương đương trong bảng; tiêu đề (`hooks.hard_problems`), SEO (`seo.failures`), chữ / cảnh thumbnail (`thumb_scene.md`) theo thời đại.
 Một lượt opus đọc toàn văn đã làm sạch + danh sách cảnh. Tên người / công ty CODE bốc (`config/names.yaml`); tiền: code dò ứng
 viên (`common.money_candidates`), model xác nhận khoản nào là tiền + là gì, code giữ khoản có chữ nguyên văn đúng câu và số khớp
 (`zh_amount`), rồi quy đổi theo quy ước kênh 1 tệ = 5.000 đồng (`config/vn_context.yaml`). Xưng hô: model khai quan hệ trên tập đóng, code chọn một cách.
@@ -59,15 +67,18 @@ Tỉ lệ âm tiết/Hán ngoài `ratio_warn` = S3 (cảnh báo). Câu trùng đ
 nguyên câu — `near_dups(src_same=…)`).
 Ba kiểm Việt hóa (`titi/adapt/viet.py`, mức chặn; chạy ở G0 trên bảng, ở mỗi cảnh/lượt và ở G2): (1) họ nhà thống nhất — "nhà họ X",
 "bà X", "ông X" với X là họ không thuộc gia đình đó; (2) một đơn vị tiền — "lượng / lạng / nén / đĩnh / thỏi" bạc vàng
-(`vn_guard.yaml → money_units.old_units`) trong truyện dùng đồng; (3) truyện hiện đại (`era` không phải cổ trang) cấm cụm thời cổ
-(`vn_guard.yaml → cn_traces.modern_block`: cổng thành, đại nhân, tướng gia, phủ…, mưu phản, phản loạn, rượu độc, nửa nén hương).
+(`vn_guard.yaml → money_units.old_units`) trong truyện dùng đồng; (3) đúng thời đại, hai chiều (`viet.era_traces`, `vn_guard.yaml → era_markers`):
+cổ trang cấm đồ / thể chế hiện đại (`modern_only`: tập đoàn, điện thoại…), hiện đại cấm đồ / thể chế / hành động cổ
+(`ancient_only` + `ancient_patterns` + `cn_traces.modern_block`: chuôi kiếm, hạ ba thành, cổng thành, đại nhân…). Danh sách vá mưu phản / phản loạn / rượu độc / nửa nén hương đã bỏ (chủ kênh 03/12/2026);
+danh sách dấu vết Trung giữ làm lưới an toàn.
 
 ### 4c. Kiểm cuốn chiếu theo cảnh (chủ kênh 02/12/2026)
 Ngay sau mỗi cảnh (hai bước) / mỗi lượt (cách cũ) — TRƯỚC khi cập nhật "truyện đến đây" và trước cảnh sau — CODE kiểm phần vừa viết
 (`local.findings`: dấu vết Trung, tên ngoài bảng, tiền ngoài bảng, câu quá dài + ba kiểm Việt hóa). Lỗi → sửa đúng các câu đó MỘT
 lần (`local.check_fix` → `fix_lines`, câu sửa làm phát sinh lỗi chặn thì giữ câu cũ), kiểm lại; lỗi còn lại ghi báo cáo, chạy tiếp.
 Cảnh sau chỉ thấy bản đã sửa (đuôi + "truyện đến đây"). Ghi `adapt/scene_checks.json`. G2 vẫn kiểm lại toàn bộ làm lưới an toàn.
-(b) MỘT lượt sonnet (`prompts/adapt_check.md`): thiếu_ý / sai_ý / thêm_ý / sai_người_nói / không_rõ_ai_nói / lệch_bảng, theo id câu,
+(b) MỘT lượt sonnet (`prompts/adapt_check.md`): thiếu_ý / sai_ý / thêm_ý / sai_người_nói / không_rõ_ai_nói / lệch_bảng /
+lệch_thời_đại (đồ, thể chế lệch thời đại cả hai chiều + hành động phi lý với thời đại; luôn S1 — không thêm lượt gọi), theo id câu,
 S1/S2/S3. Code nhận id trong phạm vi + loại trong tập đóng + trích đúng nguyên văn câu đó; sai → S4 (không tính).
 
 ### 5. Sửa theo câu (`prompts/adapt_fixline.md`, `linefix.apply_fixes`)

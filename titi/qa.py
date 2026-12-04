@@ -37,6 +37,17 @@ def main_thumb_failed(st: Story) -> str:
     return f"Thumbnail chính = gói {hit['pack']} TRƯỢT kiểm ({'; '.join(chk.get('errors') or [])[:200]}) — {fix}"
 
 
+def line_level_warning(mixinfo: dict) -> str:
+    """Câu giọng lệch quá ±tts.line_level_tol_db so với mức chuẩn (bước trộn đo, audio/mix.json → line_level) → cảnh báo kèm số câu.
+    Bản trộn cũ chưa đo → "" (chủ kênh 03/12/2026 sau p004)."""
+    L = mixinfo.get("line_level") or {}
+    off = L.get("off") or []
+    if not off:
+        return ""
+    ids = ", ".join(str(o.get("lineno")) for o in off[:12]) + ("…" if len(off) > 12 else "")
+    return (f"{len(off)} câu giọng lệch quá ±{L.get('tol_db')} dB so với mức chuẩn {L.get('target_db')} dB (dòng {ids})")
+
+
 def thumb_sha(st: Story) -> str:
     """Mã băm ảnh chính upload/thumbnail.png lúc chạy qa ("" nếu chưa có) — ghi vào bước qa để biết ảnh đã đổi sau đó."""
     import hashlib
@@ -120,6 +131,9 @@ def run_qa(cfg: Config, st: Story) -> dict:
         warn(f"{len(flagged)} câu giọng nghi đọc sai (CER > {cfg.pipeline['tts']['max_cer']})")
 
     mixinfo = read_json(st.p("audio", "mix.json"))
+    x = line_level_warning(mixinfo)
+    if x:
+        warn(x)
     tp = (mixinfo.get("master") or {}).get("true_peak")
     tp_cap = float(M.get("master_tp", -1.5))
     if tp is not None and tp > tp_cap + 0.5:

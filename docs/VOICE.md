@@ -48,9 +48,22 @@ Dùng preset thay clone: đặt `narrator.voice: "preset:Tên"` (danh sách: `ti
 
 ## Cảm xúc trên một giọng
 
-`emotion_style` (speed, gain_db, pause_s, tín hiệu `[thở dài]`/`[cười]`) vẫn áp cho tag thoại, nhưng độ lệch so với trung
+`emotion_style` (speed, gain_db = 0, pause_s, tín hiệu `[thở dài]`/`[cười]`) vẫn áp cho tag thoại, nhưng độ lệch so với trung
 tính nhân `single.style_scale` (biến thiên nhẹ); `single.dialogue` thêm lệch chung cho mọi câu thoại; `single.cues` bật/tắt tín
 hiệu — đang TẮT (chủ kênh 02/12/2026: thẻ `[cười]`/`[thở dài]` làm méo chữ; review/voice/BAO-CAO-GIONG.md). `pause_s` = lặng thêm cuối câu. Các số này do người vận hành chọn sau khi nghe `titi voices test`.
+
+**Âm lượng đều (chủ kênh 03/12/2026).** Cảm xúc KHÔNG đổi độ lớn: mọi `gain_db` trong `voices.yaml` (kể cả `single.dialogue`) = 0.
+Lưới chắc chắn ở bước trộn: `mix.render` (và `shorts.build_audio`) chuẩn từng câu về `tts.line_target_rms_db` (`audio.level_line`,
+RMS phần có tiếng, đỉnh ≤ `peak_db`) — câu đọc lẻ, câu cắt từ đoạn gom, câu thì thầm đều ra cùng mức; master chỉ còn gain tĩnh +
+limiter chung. `mix.json → line_level` ghi mức đích, dung sai `tts.line_level_tol_db` (2 dB) và các câu lệch; qa cảnh báo kèm số câu.
+
+## Từ điển phát âm — khớp đúng hoa thường (chủ kênh 03/12/2026)
+
+`textnorm.apply_lexicon`: mục VIẾT HOA (`AI`, `CEO`, `TP.HCM`) chỉ khớp đúng chữ viết hoa; mục thường khớp mọi hoa thường nhưng KHÔNG
+bao giờ thay một chữ mà dạng thường là âm tiết tiếng Việt ("ai", "anh"…). Câu hét viết hoa toàn bộ: mục viết hoa trùng âm tiết Việt
+không áp. Mục từ G0 (`localization.loanwords`) trùng âm tiết Việt chỉ nhận dạng VIẾT HOA (`textnorm.lexicon_key`).
+Trước khi đọc, bước giọng so `text` với `norm` từng câu (`textnorm.changed_vn_words`): có chữ Việt bị đổi → lỗi chặn, không đọc câu nào.
+CER (Whisper) so với câu GỐC (`text`, quy đổi lại bằng từ điển của truyện) chứ không so với `norm`.
 
 ## Gom đoạn (chủ kênh 02/12/2026 — áp từ video KẾ TIẾP; p001 giữ giọng cũ, không đọc lại)
 

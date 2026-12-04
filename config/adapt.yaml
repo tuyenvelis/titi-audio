@@ -51,6 +51,16 @@ scenes:                  # chia cảnh bằng CODE trên câu đã làm sạch (
             "三天后", "一周后", "一个月", "半个月", "不到半", "一年后", "下班", "回到家", "到了公司", "会议室", "会客室",
             "办公室", "周年庆", "重生后", "周末", "过了"]
 
+era:                       # CHỌN THỜI ĐẠI ở G0, TRƯỚC Việt hóa (chủ kênh 03/12/2026 sau p004, docs/ADAPT.md §Thời đại). Một lượt model
+                           # (localize) lập bảng đạo cụ + tương đương hiện đại; CODE quyết thời đại theo luật dưới đây (titi/adapt/era.py).
+  kinds: [vũ_khí, phương_tiện, thể_chế, luật_phạt, tiền, nghề, quan_niệm, đi_lại_liên_lạc, tình_huống]
+  # Đạo cụ THEN CHỐT "không có" tương đương hiện đại Việt Nam hợp lý → GIỮ CỔ TRANG; còn lại → hiện đại.
+  # Điểm Việt hóa ở bước tìm nguồn (discover gate.viet_hoa) ≤ low_viet_hoa → nghiêng giữ cổ trang: đạo cụ NÀO (kể cả không then
+  # chốt) "không có" tương đương cũng giữ cổ trang — chỉ chuyển hiện đại khi bảng chứng minh mọi đạo cụ đều có tương đương.
+  low_viet_hoa: 2
+  # Cổ trang = cổ trang Việt chung chung (không tên triều đại / địa danh / thể chế Trung Quốc): tập đóng nơi chốn thay thành phố.
+  ancient_places: [kinh thành, hoàng cung, phủ quan, dinh thự quan lại, biên ải phía bắc, doanh trại, thị trấn ven sông, làng quê,
+                   núi rừng, bến đò, chợ phiên, chùa làng]
 localize:
   max_minutes: 75          # vượt → đề xuất tách tập tại ranh giới cảnh (cần duyệt)
   est_syllables_per_han: 1.25   # ước độ dài bản Việt từ nguồn (âm tiết / ký tự Hán)

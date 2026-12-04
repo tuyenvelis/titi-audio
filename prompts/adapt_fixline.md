@@ -14,6 +14,8 @@ LUẬT
 - Lời gọi tên đứng một mình (lỗi gọi_tên_lẻ): trả ID đó là chuỗi rỗng "" và viết câu ID được giao ngay sau thành MỘT dòng
   gồm lời gọi + câu đó (gộp số trong ⟦⟧ của cả hai). Chỉ trường hợp này được trả rỗng.
 - Số viết bằng chữ. Tên, tiền, xưng hô đúng bảng.
+- Đúng THỜI ĐẠI của bảng: chỉ dùng tương đương đạo cụ trong bảng (không đạo cụ cổ trong truyện hiện đại, không chi tiết hiện
+  đại trong truyện cổ trang). Đại từ "ai" viết thường.
 - Gợi ý sửa (→) chỉ là hướng nghĩa: viết bằng tiếng Việt tự nhiên, không phiên âm cách nói dịch sát (phong sát, bạch nguyệt quang…) dù gợi ý có chữ đó;
   giữ đúng mức nghĩa nguồn (không làm dịu).
 

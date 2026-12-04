@@ -34,11 +34,16 @@ LOẠI LỖI (tập đóng):
   KHÔNG báo từ Hán-Việt phổ thông người Việt nói hằng ngày (gia đình, công ty, hợp đồng, trách nhiệm…) và từ khóa thể loại
   (trọng sinh, thiên kim, hào môn, tổng tài, chủ tịch, trà xanh, tiểu tam, vả mặt, xuyên không, gia tộc, thiếu gia, tiểu thư…).
   Mức S3 (S2 nếu người nghe khó hiểu câu đó).
+- lệch_thời_đại: chi tiết LỆCH THỜI ĐẠI của BẢNG (mục THỜI ĐẠI), cả hai chiều — truyện hiện đại mà còn đạo cụ / cách làm cổ (kiếm,
+  chuôi kiếm, giáp, ngựa chiến, quân, đại quân, công thành / hạ thành, thánh chỉ, xử trảm…), hoặc truyện cổ trang mà có chi tiết
+  hiện đại (tập đoàn, chủ tịch, công an, điện thoại, xe, địa danh hiện đại); và hành động / động cơ KHÔNG hợp lý với thời đại đó
+  (vd tập đoàn hiện đại đem quân diệt đối thủ trong hẻm núi, vệ sĩ mặc giáp). Kể cả khi bản Việt dùng đúng chữ trong bảng mà tình
+  tiết vẫn không thể xảy ra ở thời đại đó. "fix" nêu cách nói / tình tiết đúng thời đại theo bảng đạo cụ. Luôn S1.
 MỨC: S1 = làm hỏng mạch hoặc logic truyện (người nghe hiểu sai chuyện); S2 = sai / thiếu một mắt xích, con số, người nói;
 S3 = chi tiết nhỏ không ảnh hưởng mạch.
 
 XUẤT DUY NHẤT MỘT JSON:
-{"issues": [{"id": 12, "type": "thiếu_ý|sai_ý|thêm_ý|sai_người_nói|không_rõ_ai_nói|lệch_bảng|sai_giới|lệch_mức_độ|hán_việt_khó", "severity": "S1|S2|S3",
+{"issues": [{"id": 12, "type": "thiếu_ý|sai_ý|thêm_ý|sai_người_nói|không_rõ_ai_nói|lệch_bảng|sai_giới|lệch_mức_độ|hán_việt_khó|lệch_thời_đại", "severity": "S1|S2|S3",
              "src_lines": [n], "quote": "trích NGUYÊN VĂN dòng id (bỏ trống nếu thiếu_ý)", "problem": "1 câu", "fix": "1 câu: phải sửa thế nào"}]}
 "fix" viết bằng tiếng Việt như câu sẽ đọc: KHÔNG phiên âm Hán-Việt cách nói dịch sát từ nguồn (phong sát, bạch nguyệt quang…);
 từ Hán-Việt phổ thông và từ khóa thể loại thì được.

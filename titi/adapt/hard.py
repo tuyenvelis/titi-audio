@@ -6,45 +6,13 @@ Mỗi phát hiện: {"check", "severity": "chặn|S1..S4", "msg", "line" (số d
 from __future__ import annotations
 
 import re
-import unicodedata
 from functools import lru_cache
 
 from ..util import ROOT, nfc, read_yaml
 from .common import HAN
 
-# ---------------- âm tiết tiếng Việt hợp lệ (để nhận ra từ ngoại lai) ----------------
-_ONSETS = ["ngh", "ng", "nh", "ch", "gh", "gi", "kh", "ph", "qu", "th", "tr", "b", "c", "d", "đ", "g", "h", "k", "l", "m", "n",
-           "p", "r", "s", "t", "v", "x", ""]
-_CODAS = ["ch", "ng", "nh", "c", "m", "n", "p", "t", "i", "y", "o", "u", ""]
-_VOWELS = set("aăâeêioôơuưy")
-
-
-def _strip_tone(s: str) -> str:
-    out = []
-    for ch in unicodedata.normalize("NFD", s.lower()):
-        if unicodedata.combining(ch) and ch not in ("̆", "̂", "̛"):   # giữ dấu mũ/trăng/móc, bỏ dấu thanh
-            continue
-        out.append(ch)
-    return unicodedata.normalize("NFC", "".join(out))
-
-
-def is_vn_syllable(w: str) -> bool:
-    s = _strip_tone(w)
-    if not s or not s.isalpha():
-        return False
-    if any(c in s for c in "fjwz"):
-        return False
-    for on in _ONSETS:
-        if not s.startswith(on):
-            continue
-        rest = s[len(on):]
-        for co in _CODAS:
-            if co and not rest.endswith(co):
-                continue
-            nuc = rest[: len(rest) - len(co)] if co else rest
-            if 1 <= len(nuc) <= 3 and all(c in _VOWELS for c in nuc):
-                return True
-    return False
+# âm tiết tiếng Việt hợp lệ (để nhận ra từ ngoại lai): titi/textnorm.py (dùng chung với từ điển phát âm)
+from ..textnorm import is_vn_syllable  # noqa: E402,F401
 
 
 _LATIN_TOKEN = re.compile(r"[A-Za-zÀ-ỹĐđ]+")
@@ -189,6 +157,8 @@ def digits(lines: list[tuple[int, str]]) -> list[dict]:
 
 
 def money_in_table(lines: list[tuple[int, str]], loc: dict) -> list[dict]:
+    if str(loc.get("era") or "") == "cổ_trang":
+        return []      # cổ trang: bảng tiền theo lạng (không theo đồng); tiền đồng lọt vào do luật thời đại bắt (viet.era_traces)
     from ..money import find_amounts
     allowed = {int(m["vnd"]) for m in loc.get("money") or []}
     for t in loc.get("money_extra") or []:

@@ -21,7 +21,7 @@ from . import audio as A
 from .config import Config
 from .project import Story
 from .script import Event, parse
-from .textnorm import normalize_for_tts, plain, syllables
+from .textnorm import changed_vn_words, lexicon_key, normalize_for_tts, plain, syllables
 from .util import TitiError, cuda_dlls, log, read_json, read_text, sha1, whisper_model, write_json
 
 
@@ -272,12 +272,12 @@ def make_engine(cfg: Config):
 
 # ---------------- ASR kiểm tra ----------------
 class Checker:
-    def __init__(self, cfg: Config):
+    def __init__(self, cfg: Config, lex: dict[str, str] | None = None):
         T = cfg.pipeline["tts"]
         self.on = bool(T.get("asr_check")) and cfg.pipeline["tts"]["engine"] != "dummy"
         self.aliases = {str(k): str(v) for k, v in (T.get("asr_aliases") or {}).items()}
         self.fold_rules = [tuple(x) for x in (T.get("asr_fold_initials") or [])]
-        self.lex = {str(k): str(v) for k, v in (cfg.lexicon or {}).items()}
+        self.lex = dict(lex) if lex is not None else {str(k): str(v) for k, v in (cfg.lexicon or {}).items()}
         self.model = None
         if self.on:
             try:
@@ -294,13 +294,15 @@ class Checker:
     def close(self) -> None:
         self.model = None
 
-    def cer(self, wav: Path, expected: str) -> float | None:
+    def cer(self, wav: Path, text: str) -> float | None:
+        """CER so bản Whisper với CHỮ GỐC kịch bản `text` (không với norm đã lưu): cả hai chuẩn hóa tại đây bằng cùng từ điển phát âm
+        (đã chặn đổi chữ Việt) — chữ do từ điển đổi nhầm ("ai" → "ây ai") thì Whisper nghe "ây ai" lệch chữ gốc "ai" → bị bắt.
+        Whisper hay chép lại chữ gốc ("email", "HCM") → quy đổi cùng cách. Chủ kênh 03/12/2026 sau p004."""
         if not self.on:
             return None
         segs, _ = self.model.transcribe(A.load(wav, 16000, 1), language="vi", beam_size=3, vad_filter=False)
-        # `expected` đã qua từ điển phát âm ("i meo"); Whisper hay chép lại chữ gốc ("email", "HCM") → quy đổi cùng cách
         got = normalize_for_tts(" ".join(s.text for s in segs), self.lex)
-        return cer_text(expected, got, self.aliases, self.fold_rules)
+        return cer_text(normalize_for_tts(text, self.lex), got, self.aliases, self.fold_rules)
 
     def words(self, wav: Path) -> list[tuple[float, float, str]] | None:
         """Mốc từng từ (giây) Whisper trên file — để tách mốc từng câu trong đoạn gom (docs/VOICE.md §Gom đoạn)."""
@@ -313,8 +315,9 @@ class Checker:
         """Dạng so khớp của một chuỗi Whisper/kịch bản (cùng cách quy đổi như cer)."""
         return asr_fold(strip_cues(normalize_for_tts(text, self.lex)), self.aliases, self.fold_rules)
 
-    def cer_words(self, expected: str, words: list[str]) -> float:
-        return cer_text(expected, normalize_for_tts(" ".join(words), self.lex), self.aliases, self.fold_rules)
+    def cer_words(self, text: str, words: list[str]) -> float:
+        """Như cer: so với chữ GỐC `text` của câu."""
+        return cer_text(normalize_for_tts(text, self.lex), normalize_for_tts(" ".join(words), self.lex), self.aliases, self.fold_rules)
 
 
 def asr_fold(text: str, aliases: dict[str, str] | None = None, fold: list | None = None) -> str:
@@ -435,15 +438,15 @@ def _read_round(cfg: Config, jobs: list[dict], d: Path) -> None:
         free_cuda()
 
 
-def _check_round(cfg: Config, jobs: list[dict], d: Path) -> list[dict]:
+def _check_round(cfg: Config, jobs: list[dict], d: Path, lex: dict | None = None) -> list[dict]:
     """Pha 2: Whisper kiểm từng câu (VieNeu đã rời GPU). Giữ bản tốt nhất; trả các câu còn vượt max_cer."""
     T = cfg.pipeline["tts"]
-    chk = Checker(cfg)
+    chk = Checker(cfg, lex)
     try:
         retry = []
         for j in jobs:
             out = d / f"{j['hash']}.wav"
-            c = chk.cer(out, j["norm"])
+            c = chk.cer(out, j.get("text") or j["norm"])
             if c is None:
                 continue
             if j.get("best") is None or c < j["best"]:
@@ -479,7 +482,7 @@ def _cut_group(cfg: Config, g: dict, d: Path, chk: "Checker") -> bool:
     cers = []
     for k, m in enumerate(g["members"]):
         ws = [w for a, b, w in words if edges[k] <= (a + b) / 2 < edges[k + 1]]
-        cers.append(chk.cer_words(m["norm"], ws))
+        cers.append(chk.cer_words(m.get("text") or m["norm"], ws))
     if max(cers) > float(T["max_cer"]):
         g["why"] = f"CER câu {max(cers):.2f} > {T['max_cer']}"
         return False
@@ -491,13 +494,13 @@ def _cut_group(cfg: Config, g: dict, d: Path, chk: "Checker") -> bool:
     return True
 
 
-def _group_rounds(cfg: Config, groups: list[dict], d: Path) -> list[dict]:
+def _group_rounds(cfg: Config, groups: list[dict], d: Path, lex: dict | None = None) -> list[dict]:
     """Pha đoạn gom: VieNeu đọc mọi đoạn một lần → Whisper kiểm + tách. Trả các câu của đoạn lỗi (lùi về đọc từng câu)."""
     if not groups:
         return []
     (d / "groups").mkdir(parents=True, exist_ok=True)
     _read_round(cfg, groups, d)
-    chk = Checker(cfg)
+    chk = Checker(cfg, lex)
     back = []
     try:
         for g in groups:
@@ -513,17 +516,17 @@ def _group_rounds(cfg: Config, groups: list[dict], d: Path) -> list[dict]:
     return back
 
 
-def _all_rounds(cfg: Config, todo: list[dict], groups: list[dict], d: Path) -> dict:
+def _all_rounds(cfg: Config, todo: list[dict], groups: list[dict], d: Path, lex: dict | None = None) -> dict:
     """Đoạn gom trước, câu lẻ + câu của đoạn lỗi sau. → {băm câu: {cer, best, mode, joined}}."""
-    singles = list(todo) + _group_rounds(cfg, groups, d)
-    _rounds(cfg, singles, d)
+    singles = list(todo) + _group_rounds(cfg, groups, d, lex)
+    _rounds(cfg, singles, d, lex)
     out = {}
     for j in [*singles, *(m for g in groups for m in g["members"])]:
         out[j["hash"]] = {k: j[k] for k in ("cer", "best", "mode", "joined") if k in j}
     return out
 
 
-def _rounds(cfg: Config, todo: list[dict], d: Path) -> None:
+def _rounds(cfg: Config, todo: list[dict], d: Path, lex: dict | None = None) -> None:
     """Đọc → kiểm Whisper → đọc lại câu lỗi (tối đa max_retakes vòng) → giữ bản tốt nhất. Ghi j['cer'] / j['best']."""
     T = cfg.pipeline["tts"]
     pending = todo
@@ -533,12 +536,12 @@ def _rounds(cfg: Config, todo: list[dict], d: Path) -> None:
         if rnd:
             log(f"  đọc lại {len(pending)} câu nghi lỗi (vòng {rnd + 1})")
         _read_round(cfg, pending, d)
-        pending = _check_round(cfg, pending, d)
+        pending = _check_round(cfg, pending, d, lex)
     for j in todo:
         _restore_best(d / f"{j['hash']}.wav", j)
 
 
-def _gpu_rounds(cfg: Config, todo: list[dict], d: Path, groups: list[dict] | None = None) -> dict:
+def _gpu_rounds(cfg: Config, todo: list[dict], d: Path, groups: list[dict] | None = None, lex: dict | None = None) -> dict:
     """Chạy `_rounds` trong TIẾN TRÌNH CON (tts.subprocess, mặc định bật với VieNeu): torch/VieNeu/Whisper chỉ sống
     trong tiến trình con, nên khi bước giọng xong tiến trình chính giữ 0 MiB VRAM (ComfyUI/visual dùng được trọn 6 GB).
     Đo trên RTX 2060: xem legacy/sfx/SFX.md §Giọng (bản chụp tài liệu cũ)."""
@@ -547,7 +550,7 @@ def _gpu_rounds(cfg: Config, todo: list[dict], d: Path, groups: list[dict] | Non
     if not todo and not groups:
         return {}
     if T["engine"] == "dummy" or not T.get("subprocess", True):
-        return _all_rounds(cfg, todo, groups, d)
+        return _all_rounds(cfg, todo, groups, d, lex)
     import pickle
     import subprocess
     import sys
@@ -556,7 +559,7 @@ def _gpu_rounds(cfg: Config, todo: list[dict], d: Path, groups: list[dict] | Non
     from .util import ROOT
     with tempfile.TemporaryDirectory(prefix="titi_voice_") as td:
         inp, out = Path(td) / "in.pkl", Path(td) / "out.pkl"
-        inp.write_bytes(pickle.dumps({"cfg": cfg, "jobs": todo, "groups": groups, "d": str(d)}))
+        inp.write_bytes(pickle.dumps({"cfg": cfg, "jobs": todo, "groups": groups, "d": str(d), "lex": lex}))
         r = subprocess.run([sys.executable, "-m", "titi.tts", "--worker", str(inp), str(out)], cwd=str(ROOT))
         if r.returncode != 0 or not out.exists():
             raise TitiError(f"Tiến trình đọc giọng lỗi (mã {r.returncode}) — xem log phía trên")
@@ -566,7 +569,7 @@ def _gpu_rounds(cfg: Config, todo: list[dict], d: Path, groups: list[dict] | Non
 def _worker(inp: Path, out: Path) -> None:
     import pickle
     job = pickle.loads(Path(inp).read_bytes())
-    res = _all_rounds(job["cfg"], job["jobs"], job.get("groups") or [], Path(job["d"]))
+    res = _all_rounds(job["cfg"], job["jobs"], job.get("groups") or [], Path(job["d"]), job.get("lex"))
     Path(out).write_bytes(pickle.dumps(res))
 
 
@@ -597,7 +600,7 @@ def story_lexicon(cfg: Config, st: Story) -> dict[str, str]:
         lex.update({str(k): str(v) for k, v in (data.get("lexicon", data) or {}).items() if isinstance(v, (str, int, float))})
     loc = read_json(st.p("adapt", "localization.json"), default={}) or {}
     if isinstance(loc, dict) and isinstance(loc.get("lexicon"), dict):
-        lex.update({str(k): str(v) for k, v in loc["lexicon"].items() if str(v).strip()})
+        lex.update({lexicon_key(k): str(v) for k, v in loc["lexicon"].items() if str(v).strip()})   # "ai" → chỉ "AI"
     return lex
 
 
@@ -638,6 +641,13 @@ def synth(cfg: Config, st: Story, *, only_flagged: bool = False) -> dict:
         jobs.append({"i": i, "lineno": e.lineno, "speaker": e.speaker, "key": e.key, "emotion": e.emotion, "text": e.text,
                      "norm": norm, "say": say, "parts": parts, "voice": v, "hash": h, "file": f"lines/{h}.wav", "mode": "single"})
 
+    bad = [(j["lineno"], w) for j in jobs for w in changed_vn_words(j["text"], j["norm"])]
+    if bad:     # từ điển phát âm đổi nhầm chữ Việt ("ai" → "ây ai") — chặn TRƯỚC khi đọc (chủ kênh 03/12/2026 sau p004)
+        rows = sorted({n for n, _ in bad})
+        raise TitiError(f"Từ điển phát âm đổi chữ tiếng Việt ở {len(rows)} câu (dòng {', '.join(map(str, rows[:15]))}"
+                        f"{'…' if len(rows) > 15 else ''}: {', '.join(sorted({w for _, w in bad})[:8])}) — sửa mục phát âm "
+                        "(config/lexicon.yaml, adapt/localization.json → lexicon) rồi chạy lại")
+
     groups = []
     if grouping:
         from .voice_group import group_runs
@@ -674,7 +684,7 @@ def synth(cfg: Config, st: Story, *, only_flagged: bool = False) -> dict:
     from contextlib import nullcontext
     from .util import gpu_lock
     with (gpu_lock(cfg, "voice") if (todo or gtodo) and T["engine"] != "dummy" else nullcontext()):
-        res = _gpu_rounds(cfg, todo, d, gtodo)
+        res = _gpu_rounds(cfg, todo, d, gtodo, lex)
     for j in jobs:
         j.update(res.get(j["hash"]) or {})
 

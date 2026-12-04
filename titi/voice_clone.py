@@ -360,10 +360,10 @@ def voice_test(cfg: Config, name: str = "narrator", out_dir: Path | None = None)
             del eng
             free_cuda()
         t_read = time.time() - t0
-        chk = Checker(cfg)
+        chk = Checker(cfg, lex)
         try:
             for r in rows:
-                r["cer"] = chk.cer(Path(r["file"]), r["norm"])
+                r["cer"] = chk.cer(Path(r["file"]), r["text"])
         finally:
             chk.close()
             free_cuda()

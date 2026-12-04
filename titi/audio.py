@@ -56,6 +56,20 @@ def rms_active(a: np.ndarray, floor_db: float = -45) -> float:
     return float(np.sqrt(np.mean(act**2))) if len(act) else float(r.mean())
 
 
+def level_line(a: np.ndarray, target_db: float, peak_db: float) -> tuple[np.ndarray, float]:
+    """Một câu giọng → đúng mức chuẩn `target_db` (RMS trên khung có tiếng), đỉnh vượt `peak_db` thì hạ cả câu (không kẹp đỉnh).
+    → (câu đã chuẩn, mức thật dB). Mọi câu ra cùng mức, KHÔNG theo cảm xúc (chủ kênh 03/12/2026 sau p004: câu thì thầm / sợ
+    tụt nghe không rõ)."""
+    r = rms_active(a)
+    if r <= 1e-6:
+        return a, db(r)
+    y = a * (gain(target_db) / r)
+    pk = float(np.abs(y).max(initial=0.0))
+    if pk > gain(peak_db):
+        y = y * (gain(peak_db) / pk)
+    return y.astype(np.float32), round(db(rms_active(y)), 2)
+
+
 def trim(a: np.ndarray, thresh_db: float = -45, pad_s: float = 0.03, sr: int = SR) -> np.ndarray:
     m = np.abs(a if a.ndim == 1 else a.mean(axis=1))
     idx = np.where(m > gain(thresh_db))[0]

@@ -51,9 +51,17 @@ def render(cfg: Config, st: Story) -> dict:
     n_total = int(total * SR) + 1
     clips: list[Clip] = []
 
-    # ---- giọng ----
+    # ---- giọng: MỌI câu cùng mức tts.line_target_rms_db (chủ kênh 03/12/2026 sau p004) — chuẩn lại lúc trộn nên file giọng cũ
+    # (đã nhân gain_db cảm xúc, câu tách từ đoạn gom) cũng ra đều, không phải đọc lại ----
+    T = cfg.pipeline["tts"]
+    target, ceil = float(T.get("line_target_rms_db", -20)), float(T.get("line_peak_db", -1.0))
+    tol = float(T.get("line_level_tol_db", 2.0))
+    off = []
     for l in tl["lines"]:
-        clips.append(Clip(l["start"], _load_stereo(str(st.p("voice", l["file"])))))
+        y, lv = A.level_line(_load_stereo(str(st.p("voice", l["file"]))), target, ceil)
+        clips.append(Clip(l["start"], y))
+        if abs(lv - target) > tol:
+            off.append({"lineno": l.get("lineno"), "db": lv})
 
     # ---- trộn theo khúc ----
     raw = st.p("audio", "mix.f32")
@@ -84,10 +92,12 @@ def render(cfg: Config, st: Story) -> dict:
     limited = _limited_pct(raw, meas["gain_db"], float(M["master_tp"]))
     raw.unlink(missing_ok=True)
     info = {"duration": total, "pre_peak_db": round(A.db(peak), 2), "input_lufs": meas["input_i"],
-            "master": {**meas, "limited_pct": limited}}
+            "master": {**meas, "limited_pct": limited},
+            "line_level": {"target_db": target, "tol_db": tol, "lines": len(tl["lines"]), "off": off}}
     write_json(st.p("audio", "mix.json"), info)
     log(f"✔ audio/mix.wav · {total / 60:.1f} phút · chỉ giọng · "
-        f"{meas['lufs']} LUFS, đỉnh thật {meas['true_peak']} dBTP, bộ giới hạn chạm {limited}% mẫu")
+        f"{meas['lufs']} LUFS, đỉnh thật {meas['true_peak']} dBTP, bộ giới hạn chạm {limited}% mẫu · "
+        f"mức câu {target:g} dB, lệch > ±{tol:g} dB: {len(off)} câu")
     st.mark("audio", duration=total)
     return info
 

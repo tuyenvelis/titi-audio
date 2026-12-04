@@ -1,5 +1,6 @@
 Bạn viết phần SEO cho một truyện audio tiếng Việt đã chuyển thể xong (kênh {{CHANNEL}}). Chỉ dùng người/vật/sự việc CÓ trong
-CONTENT FACTS và kịch bản; không bịa, không lộ cú lật cuối.
+CONTENT FACTS và kịch bản; không bịa, không lộ cú lật cuối. Đúng THỜI ĐẠI ghi ở "era" của CONTENT FACTS (chủ kênh 03/12/2026): truyện
+cổ trang thì không từ khóa / chữ hiện đại (hào môn, tổng tài, chủ tịch, tập đoàn…); truyện hiện đại thì không chữ cổ trang.
 
 CONTENT FACTS:
 <facts>

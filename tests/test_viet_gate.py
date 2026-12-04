@@ -98,10 +98,24 @@ class MoneyAndModern(unittest.TestCase):
         self.assertEqual([x["line"] for x in f], [1])
         self.assertEqual(viet.modern_traces(L("[DẪN] Xe dừng trước cổng thành."), {**FAM, "era": "cổ_trang"}), [])
 
-    def test_modern_story_rebellion_phrases(self):
-        f = viet.modern_traces(L("[DẪN] Phe bà Hai mưu phản.", "[DẪN] Chưa hết nửa nén hương, hắn đã ngã.", "[DẪN] Ông ta bị ép uống rượu độc.",
-                                 "[DẪN] Tôi thắp một nén hương cho mẹ.", "[DẪN] Nhóm cổ đông phản đối kịch liệt."), FAM)
+    def test_era_both_directions(self):
+        """Luật thời đại (chủ kênh 03/12/2026 sau p004): hiện đại có đạo cụ cổ → lỗi; cổ trang có chi tiết hiện đại → lỗi."""
+        f = viet.modern_traces(L("[DẪN] Giám đốc an ninh đặt tay lên chuôi kiếm.", "[DẪN] Chỉ trong một tháng, tôi hạ ba thành.",
+                                 "[DẪN] Hai trăm nghìn quân trấn phía bắc.", "[DẪN] Cô ấy là thành viên mới.",
+                                 "[DẪN] Tôi tìm kiếm khắp thành phố.", "[DẪN] Anh ấy hạ thành công đối thủ."), FAM)
         self.assertEqual([x["line"] for x in f], [1, 2, 3])
+        self.assertTrue(all(x["check"] == "thời_đại" and x["severity"] == "chặn" for x in f))
+        old = {**FAM, "era": "cổ_trang"}
+        f = viet.modern_traces(L("[DẪN] Tập đoàn của hắn lớn nhất kinh thành.", "[DẪN] Hắn rút kiếm, thúc ngựa ra trận.",
+                                 "[DẪN] Ta thưởng ngươi một trăm lạng bạc."), old)
+        self.assertEqual([x["line"] for x in f], [1])
+        self.assertEqual(viet.money_unit_issues(L("[DẪN] Ta thưởng ngươi một trăm lạng bạc."), old), [])   # cổ trang: lạng bạc đúng
+
+    def test_patch_phrases_removed(self):
+        """Các cụm vá riêng sau p004 (mưu phản, rượu độc, nửa nén hương) đã gỡ khỏi danh sách code — lượt kiểm model theo cảnh
+        (lệch_thời_đại) bắt."""
+        f = viet.modern_traces(L("[DẪN] Phe bà Hai mưu phản.", "[DẪN] Ông ta bị ép uống rượu độc."), FAM)
+        self.assertEqual(f, [])
 
 
 class _Ctx(FakeCtx):

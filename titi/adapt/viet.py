@@ -93,6 +93,8 @@ def house_issues(lines: list[tuple[int, str]], loc: dict) -> list[dict]:
 
 
 def _money_res(loc: dict) -> list[tuple[re.Pattern, str]]:
+    if str((loc or {}).get("era") or "") == "cổ_trang":
+        return []          # cổ trang: đơn vị cổ (lạng bạc…) là đúng; tiền đồng hiện đại do luật thời đại bắt (era_markers.modern_only)
     U = _guard().get("money_units") or {}
     old = "|".join(map(re.escape, U.get("old_units") or ["lạng", "lượng", "nén", "đĩnh", "thỏi"]))
     R = [(re.compile(rf"(?<!\w)({old})\s+(bạc|vàng)(?!\w)"), "đơn vị tiền thời cổ"),
@@ -122,17 +124,45 @@ def money_unit_issues(lines: list[tuple[int, str]], loc: dict) -> list[dict]:
 
 
 def modern_traces(lines: list[tuple[int, str]], loc: dict) -> list[dict]:
-    if not is_modern(loc):
-        return []
-    words = [nfc(x).lower() for x in (_guard().get("cn_traces") or {}).get("modern_block") or []]
+    """Lưới dấu vết Trung / thời cổ (vn_guard.yaml → cn_traces.modern_block) trong truyện hiện đại + luật thời đại (era_traces)."""
+    out = []
+    if is_modern(loc):
+        words = [nfc(x).lower() for x in (_guard().get("cn_traces") or {}).get("modern_block") or []]
+        for n, l in lines:
+            t = _speech(l)
+            low = nfc(t).lower()
+            w = next((w for w in words if re.search(rf"(?<!\w){re.escape(w)}(?!\w)", low)), None)
+            if w:
+                out.append({"check": "dấu_vết_TQ", "severity": "chặn", "msg": f"cụm thời cổ / Trung trong truyện hiện đại '{w}'",
+                            "line": n, "quote": t[:80], "fix": f"bỏ '{w}', nói bằng sự vật Việt Nam hiện đại cùng vai trò"})
+    return out + era_traces(lines, loc)
+
+
+def era_hits(text: str, era: str) -> list[str]:
+    """Cụm LỆCH THỜI ĐẠI trong một đoạn chữ (vn_guard.yaml → era_markers): truyện hiện đại có cụm chỉ thời cổ, truyện cổ trang có
+    cụm chỉ hiện đại. Chủ kênh 03/12/2026 sau p004."""
+    M = _guard().get("era_markers") or {}
+    low = nfc(str(text)).lower()
+    if era == "cổ_trang":
+        words, pats = M.get("modern_only") or [], []
+    else:
+        words, pats = M.get("ancient_only") or [], M.get("ancient_patterns") or []
+    hits = [w for w in words if re.search(rf"(?<!\w){re.escape(nfc(w).lower())}(?!\w)", low)]
+    hits += [m.group(0) for p in pats for m in [re.search(p, low)] if m]
+    return hits
+
+
+def era_traces(lines: list[tuple[int, str]], loc: dict) -> list[dict]:
+    era = str((loc or {}).get("era") or "hiện_đại")
+    other = "hiện đại" if era == "cổ_trang" else "thời cổ"
     out = []
     for n, l in lines:
         t = _speech(l)
-        low = nfc(t).lower()
-        w = next((w for w in words if re.search(rf"(?<!\w){re.escape(w)}(?!\w)", low)), None)
-        if w:
-            out.append({"check": "dấu_vết_TQ", "severity": "chặn", "msg": f"cụm thời cổ / Trung trong truyện hiện đại '{w}'", "line": n,
-                        "quote": t[:80], "fix": f"bỏ '{w}', nói bằng sự vật Việt Nam hiện đại cùng vai trò"})
+        hits = era_hits(t, era)
+        if hits:
+            out.append({"check": "thời_đại", "severity": "chặn", "line": n, "quote": t[:80],
+                        "msg": f"lệch thời đại: chi tiết {other} trong truyện {era.replace('_', ' ')} '{hits[0]}'",
+                        "fix": f"bỏ '{hits[0]}', kể bằng tương đương đúng thời đại trong bảng đạo cụ (mục THỜI ĐẠI)"})
     return out
 
 

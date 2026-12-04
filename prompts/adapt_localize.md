@@ -1,5 +1,9 @@
-Bạn lập BẢNG VIỆT HÓA cho một truyện tiếng Trung sẽ được dịch chuyển thể thành truyện audio Việt Nam hiện đại. Bảng này quyết
+Bạn lập BẢNG VIỆT HÓA cho một truyện tiếng Trung sẽ được dịch chuyển thể thành truyện audio {{ERA_TARGET}}. Bảng này quyết
 MỘT LẦN cho cả truyện; mọi bước sau chỉ tra bảng.
+
+THỜI ĐẠI ĐÃ CHỌN (code quyết từ bảng đạo cụ, KHÔNG đổi; mọi mục dưới đây theo đúng thời đại này):
+{{ERA_BLOCK}}
+{{ERA_RULES}}
 
 NGUYÊN TẮC: chỉ đổi thứ người Việt nghe thấy lạ hoặc sai luật Việt Nam; còn lại GIỮ. Mặc định GIỮ giới tính, vai trò, quan hệ,
 đồ vật, thứ tự sự kiện và cơ chế bằng chứng. TÊN NGƯỜI và TÊN CÔNG TY do code bốc — bạn KHÔNG đặt tên. Tiền do code quy đổi.
@@ -49,7 +53,7 @@ YÊU CẦU
 1. persons: MỌI thực thể loại người (kể cả người chỉ được nhắc). age = tuổi ở hiện tại của truyện (số). gender giữ như nguồn; chỉ
    đổi khi bắt buộc — khi đó ghi "gender_reason" và liệt kê hệ quả. role_vn = vai bằng tiếng Việt Việt Nam (vd "giám đốc chi
    nhánh", "trợ lý tổng giám đốc"); role_short = 1–4 chữ nói được thành lời ("sếp của tôi", "bạn trai của chị Vy" KHÔNG — không
-   dùng tên). appearance = 6–15 từ TIẾNG ANH: tuổi, vóc dáng, trang phục chính (Việt Nam hiện đại). birth_order = thứ tự sinh
+   dùng tên). appearance = 6–15 từ TIẾNG ANH: tuổi, vóc dáng, trang phục chính ({{ERA_LOOK}}). birth_order = thứ tự sinh
    giữa anh chị em ruột theo nguồn (1 = lớn nhất; song sinh: ai ra trước / "anh", "chị" là 1); không có anh chị em ruột thì 0.
 2. family: chỉ quan hệ huyết thống/hôn nhân thật trong nguồn (parents, marriages). Người ngoài gia đình KHÔNG đưa vào đây.
    Người thân có mặt hoặc được nhắc (kể cả không tên, nguồn chỉ gọi 奶奶 / 外公…) cũng vào family để kịch bản gọi đúng "bà nội",
@@ -57,6 +61,7 @@ YÊU CẦU
 3. ties: mọi cặp có thoại không phải họ hàng (và người kể với mọi nhân vật được nhắc). Có thể đề xuất một cách xưng duy nhất cho
    từng chiều ("a_goi_b", "a_xung", "b_goi_a", "b_xung") — code chỉ nhận nếu đúng luật tuổi/quan hệ.
 4. companies / places: chọn kind / city trong tập đóng. Địa danh Trung Quốc → khu vực Việt Nam hợp vai trò trong truyện.
+   {{ERA_PLACES}}
 5. mechanisms: mọi thể chế/luật/thủ tục mà truyện DÙNG (hợp đồng, cam kết, ngồi tù, kiện, phong tỏa, bồi thường, nợ…). key = khóa
    có sẵn; nguồn có cơ chế không tương đương ở Việt Nam thì key "new" + "new_mechanism": cơ chế Việt ĐẦY ĐỦ (ai làm, thủ tục,
    hậu quả) + "lines": MỌI câu nguồn bị ảnh hưởng. "how": truyện dùng cơ chế này thế nào bằng thủ tục Việt Nam đúng luật.

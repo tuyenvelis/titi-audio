@@ -195,8 +195,15 @@ def verify_text(cfg: Config, st: Story, items: dict[str, str], *, roles: list[st
             tpl("seo_check", ITEMS=rows, PEOPLE=people, SCRIPT=script, TITLE=title or "(không có)",
                 ROLES=", ".join(roles) or "(không có)"), role="check", step=step, as_json=True, validate=val))
 
+    from .adapt.viet import era_hits
+    era = str(loc.get("era") or "hiện_đại")
+
     def failures(its, v):
         bad = {k: w for k, w in code_problems(cfg, its, roles=roles, primary=primary).items()}
+        for k, t in its.items():          # chữ đăng theo đúng thời đại đã chọn (chủ kênh 03/12/2026 sau p004)
+            hits = era_hits(t, era)
+            if hits:
+                bad[k] = (bad[k] + "; " if k in bad else "") + f"lệch thời đại ({era.replace('_', ' ')}): {', '.join(hits[:3])}"
         swaps = {}
         for x in (v or {}).get("items") or []:
             k = str(x.get("id"))

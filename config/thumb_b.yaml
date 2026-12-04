@@ -13,11 +13,16 @@ size: [768, 960]                # tranh dọc, cắt phủ vào nửa phải thu
 scene: >-
   Digital illustration, hand-painted Korean webtoon style, clean line art, soft cel shading, warm cinematic light, clearly a
   drawing and NOT a photograph, original characters not resembling any real person or celebrity. {scene}. {people}.
-  Present-day Vietnam, Vietnamese people, Vietnamese setting. Vertical composition, the main character's face large, close and
+  {setting} Vertical composition, the main character's face large, close and
   clearly emotional (readable at thumbnail size), or a clear face-to-face confrontation with both faces visible. Characters do
   not touch each other: no hand holding, no grabbing wrists, no pulling or pushing.
   Absolutely no text, no letters, no numbers, no signs, no screens, no printed paper.
 people_en: "Vietnamese people, Southeast Asian facial features, modern Vietnamese fashion"
+setting: "Present-day Vietnam, Vietnamese people, Vietnamese setting."
+# Truyện CỔ TRANG (bảng Việt hóa era = cổ_trang, chủ kênh 03/12/2026): cổ trang Việt chung chung, không Trung Quốc.
+ancient:
+  setting: "Pre-modern Vietnam (generic, no specific dynasty), Vietnamese people, Vietnamese village, mandarin residence or royal court setting, not Chinese."
+  people_en: "Vietnamese people, Southeast Asian facial features, traditional pre-modern Vietnamese clothing (ao giao linh, ao tu than, khan van)"
 negative: [text, letters, words, writing, caption, banner, sign, signage, signature, watermark, logo, chinese characters, hanzi,
            kanji, calligraphy, couplets, red lanterns, chinese architecture, pagoda, temple, hanfu, qipao, cheongsam, kimono,
            ancient china, japanese, pale skin, ghostly, horror, scars, wounds, blood, bruise, deformed, extra fingers, deformed hands,
