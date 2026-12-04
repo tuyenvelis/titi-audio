@@ -320,10 +320,11 @@ def code_checks(ctx: Ctx, loc: dict, bible: dict, p: dict, parsed: dict, prev_te
     fail += hard.digits(speech) + hard.money_in_table(speech, loc)
     from .viet import script_issues
     fail += script_issues(speech, loc)          # họ thống nhất, đơn vị tiền, cụm thời cổ trong truyện hiện đại
-    have = hard.money_values(text)
+    have, low = hard.money_values(text), nfc(text).lower()
     for m in loc["money"]:
         src = [int(x or 0) for x in m.get("lines") or []]
-        if int(m["vnd"]) not in have and any(a <= x <= b for x in src):
+        said = int(m["vnd"]) in have if int(m.get("vnd") or 0) else nfc(str(m.get("words") or "")).lower() in low   # cổ trang: lạng bạc
+        if not said and any(a <= x <= b for x in src):
             n = min(x for x in src if a <= x <= b)
             fail.append({"check": "tiền", "severity": "chặn", "msg": f"nguồn câu {n} có số tiền mà bản Việt không nói: {m['words']}",
                          "line": anchor.get(n, 0), "src_lines": [n]})

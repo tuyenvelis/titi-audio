@@ -80,6 +80,17 @@ class CodeChecks(unittest.TestCase):
                "[NAM:Quân|lạnh_lùng] Cô đến muộn rồi. ⟦3⟧\n")
         self.assertFalse([f for f in self.run_code(raw) if f["severity"] == "chặn"])
 
+    def test_ancient_money_said_in_taels(self):
+        """Cổ trang (vnd = 0, tiền theo lạng): khoản đã nói bằng chữ trong bảng thì không báo thiếu (p004 báo nhầm 3 khoản)."""
+        loc = {**LOC, "era": "cổ_trang", "money_units": ["lạng"],
+               "money": [{"cny": 120, "vnd": 0, "taels": 120, "words": "một trăm hai mươi lạng bạc", "lines": [2], "zh": ["120"]}]}
+        said = ("[BEAT:1]\n[SCENE:office_open]\n[DẪN] Tôi bước vào nhà. ⟦1⟧\n[DẪN] Tôi bỏ ra một trăm hai mươi lạng bạc mua nhà. ⟦2⟧\n"
+                "[DẪN] Cả nhà mừng lắm. ⟦3⟧\n")
+        miss = said.replace("một trăm hai mươi lạng bạc", "ít bạc")
+        run = lambda raw: [f for f in TR.code_checks(self.ctx, loc, bible(), P, TR.parse_marked(raw))[0] if f["check"] == "tiền"]  # noqa: E731
+        self.assertEqual(run(said), [])
+        self.assertEqual(len(run(miss)), 1)
+
     def test_missing_line_anchored_to_id(self):
         raw = "[BEAT:1]\n[SCENE:office_open]\n[DẪN] Tôi bước vào văn phòng. ⟦1⟧\n[NAM:Quân|lạnh_lùng] Cô đến muộn rồi. ⟦3⟧\n"
         miss = [f for f in self.run_code(raw) if f["check"] == "phủ_dòng" and f["severity"] == "chặn"]
