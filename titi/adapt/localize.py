@@ -524,7 +524,8 @@ def build(ctx: Ctx, al: dict, smap: dict, sents: list[dict], d: dict, pairs: Cou
 PAIR_OK = {("bà", "cô"), ("cô", "bà"), ("ông", "cô"), ("cô", "ông"), ("anh", "em"), ("em", "anh"), ("chị", "em"), ("em", "chị"), ("chú", "cháu"), ("cháu", "chú"), ("bác", "cháu"),
            ("cháu", "bác"), ("cô", "cháu"), ("cháu", "cô"), ("ông", "cháu"), ("cháu", "ông"), ("bà", "cháu"), ("cháu", "bà"),
            ("cô", "em"), ("em", "cô"), ("anh", "anh"), ("chị", "chị"), ("anh", "chị"), ("chị", "anh"), ("anh", "cô"), ("cô", "anh"),
-           ("ông", "ông"), ("bà", "bà"), ("ông", "bà"), ("bà", "ông"), ("anh", "cậu"), ("cậu", "anh"), ("em", "em")}
+           ("ông", "ông"), ("bà", "bà"), ("ông", "bà"), ("bà", "ông"), ("anh", "cậu"), ("cậu", "anh"), ("em", "em"),
+           ("cậu", "cháu"), ("cháu", "cậu")}      # cậu ruột (anh / em trai của mẹ, cả cậu của vợ) — p005
 
 
 def _age_first(F, x: str, y: str, calls: list[str]) -> list[str]:

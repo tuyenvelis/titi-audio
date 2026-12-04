@@ -113,6 +113,11 @@ class EraCase(unittest.TestCase):
         rows, _ = money_map({"money": [{"line": 7, "zh": "120", "cny": 120, "what": "giá nhà (120 lạng bạc)", "kind": ""}]}, "cổ_trang")
         self.assertEqual(rows[0]["words"], "một trăm hai mươi lạng bạc")     # model ghi cny = số lạng nguồn → vẫn đúng số nguồn
 
+    def test_uncle_pair_valid(self):
+        from titi.adapt.localize import address_problems         # cậu ruột / cậu của vợ ↔ cháu (p005)
+        self.assertEqual(address_problems([{"a": "Q", "b": "T", "a_goi_b": "cậu", "a_xung": "cháu"},
+                                           {"a": "T", "b": "Q", "a_goi_b": "cháu", "a_xung": "cậu"}]), [])
+
     def test_model_check_era_issue_always_s1(self):
         class Ctx:
             def llm(self, *a, **k):
