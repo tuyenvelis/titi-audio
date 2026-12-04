@@ -211,6 +211,7 @@ def find_terms(sents: list[dict]) -> list[dict]:
 def run_localize(ctx: Ctx) -> dict:
     from .clean import load_scenes
     from .common import money_candidates
+    from .era import is_ancient
     al = ctx.read("aliases.json")
     sents = load_clean(ctx)
     if not (al and sents):
@@ -564,7 +565,7 @@ def add_ancient_money(ctx: Ctx, loc: dict) -> list[str]:
     have_lines = {int(n) for m in loc.get("money") or [] for n in m.get("lines") or []}
     new = [c for c in money_candidates(load_clean(ctx)) if c.get("ancient") and c["line"] not in have_lines
            and (c["line"], c["zh"]) not in have]
-    ancient = loc.get("era") == "cổ_trang"
+    ancient = is_ancient(loc)
     loc.setdefault("money_units", ["lạng"] if ancient else ["đồng"])
     if not new:
         return []

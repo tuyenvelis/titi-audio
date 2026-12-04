@@ -19,10 +19,13 @@ scene: >-
   Absolutely no text, no letters, no numbers, no signs, no screens, no printed paper.
 people_en: "Vietnamese people, Southeast Asian facial features, modern Vietnamese fashion"
 setting: "Present-day Vietnam, Vietnamese people, Vietnamese setting."
+# luật bối cảnh cho lượt model chọn cảnh thumbnail (prompts/thumb_scene.md → {{ERA_RULE}})
+era_rule: "Bối cảnh Việt Nam hiện đại (văn phòng, nhà phố, quán cà phê…), không chi tiết Trung Quốc / cổ trang."
 # Truyện CỔ TRANG (bảng Việt hóa era = cổ_trang, chủ kênh 03/12/2026): cổ trang Việt chung chung, không Trung Quốc.
 ancient:
   setting: "Pre-modern Vietnam (generic, no specific dynasty), Vietnamese people, Vietnamese village, mandarin residence or royal court setting, not Chinese."
   people_en: "Vietnamese people, Southeast Asian facial features, traditional pre-modern Vietnamese clothing (ao giao linh, ao tu than, khan van)"
+  era_rule: "Bối cảnh cổ trang Việt Nam chung chung (làng quê, phủ quan, cung điện kiểu Việt), trang phục cổ truyền Việt; không chi tiết Trung Quốc, không chi tiết hiện đại."
 negative: [text, letters, words, writing, caption, banner, sign, signage, signature, watermark, logo, chinese characters, hanzi,
            kanji, calligraphy, couplets, red lanterns, chinese architecture, pagoda, temple, hanfu, qipao, cheongsam, kimono,
            ancient china, japanese, pale skin, ghostly, horror, scars, wounds, blood, bruise, deformed, extra fingers, deformed hands,

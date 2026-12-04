@@ -120,9 +120,10 @@ def hard_problems(text: str, *, title_len: int, max_chars: int, names_ok: list[s
         out.append(f"tên không đúng tên đã Việt hóa: {', '.join(bad)}")
     out += address_problems(text, era, address)                                     # d
     from .adapt.viet import era_hits                                                # d: đúng thời đại đã chọn
-    hits = era_hits(text, "cổ_trang" if "cổ" in nfc(era).lower() else "hiện_đại")
+    code = "cổ_trang" if "cổ" in nfc(era).lower() else "hiện_đại"                  # era = era_text(): chuỗi cổ trang có chữ "cổ"
+    hits = era_hits(text, code)
     if hits:
-        out.append(f"lệch thời đại ({'cổ trang' if 'cổ' in nfc(era).lower() else 'hiện đại'}): {', '.join(hits[:3])}")
+        out.append(f"lệch thời đại ({code.replace('_', ' ')}): {', '.join(hits[:3])}")
     return out
 
 

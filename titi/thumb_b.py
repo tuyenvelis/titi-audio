@@ -43,9 +43,8 @@ def scene_spec(cfg: Config, st: Story, hook: str, *, use_llm: bool = True) -> di
     tpl = (ROOT / "prompts" / "thumb_scene.md").read_text(encoding="utf-8")
     from .adapt.era import era_text, is_ancient
     loc = read_json(st.p("adapt", "localization.json"), default={}) or {}
-    rule = ("Bối cảnh cổ trang Việt Nam chung chung (làng quê, phủ quan, cung điện kiểu Việt), trang phục cổ truyền Việt; không chi "
-            "tiết Trung Quốc, không chi tiết hiện đại." if is_ancient(loc) else
-            "Bối cảnh Việt Nam hiện đại (văn phòng, nhà phố, quán cà phê…), không chi tiết Trung Quốc / cổ trang.")
+    B = settings()
+    rule = str(((B.get("ancient") or {}) if is_ancient(loc) else B).get("era_rule") or "")       # config/thumb_b.yaml → era_rule
     prompt = (tpl.replace("{{HOOK}}", hook).replace("{{FACTS}}", brief).replace("{{PEOPLE}}", people)
               .replace("{{ERA}}", era_text(loc)).replace("{{ERA_RULE}}", rule))
     cache = st.p("upload", "ab", "scene_spec.json")
@@ -72,7 +71,8 @@ def build_prompt(st: Story, spec: dict, B: dict) -> str:
     chars = {c.get("key"): c for c in b.get("characters", []) if isinstance(c, dict)}
     who = "; ".join(f"({_person(chars[k], B)})" for k in spec.get("people") or [] if k in chars) or B.get("people_en", "")
     scene = _strip(spec["scene_en"], B.get("strip_en") or []).rstrip(".")
-    E = (B.get("ancient") or {}) if b.get("era") == "cổ_trang" else {}         # cổ trang: neo bối cảnh + trang phục cổ Việt
+    from .adapt.era import is_ancient
+    E = (B.get("ancient") or {}) if is_ancient(b) else {}         # cổ trang: neo bối cảnh + trang phục cổ Việt
     setting = E.get("setting") or B.get("setting", "Present-day Vietnam, Vietnamese people, Vietnamese setting.")
     people_en = E.get("people_en") or B.get("people_en", "")
     if E and who == B.get("people_en", ""):

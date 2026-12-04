@@ -157,7 +157,8 @@ def digits(lines: list[tuple[int, str]]) -> list[dict]:
 
 
 def money_in_table(lines: list[tuple[int, str]], loc: dict) -> list[dict]:
-    if str(loc.get("era") or "") == "cổ_trang":
+    from .era import is_ancient
+    if is_ancient(loc):
         return []      # cổ trang: bảng tiền theo lạng (không theo đồng); tiền đồng lọt vào do luật thời đại bắt (viet.era_traces)
     from ..money import find_amounts
     allowed = {int(m["vnd"]) for m in loc.get("money") or []}
