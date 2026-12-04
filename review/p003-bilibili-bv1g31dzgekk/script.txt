@@ -1,0 +1,811 @@
+[BEAT:1]
+[SCENE:apartment_small]
+[NL:TRẦM]
+[DẪN] Tôi là con của người thứ ba.
+[DẪN] Năm năm đầu đời, tôi chưa từng biết mặt bố mình.
+[DẪN] Năm tôi vừa lên năm, mẹ tôi mất trong một vụ tai nạn xe. Rồi một người đàn ông trung niên đến đón tôi về nhà.
+[DẪN] Ông cúi xuống nhìn tôi và bảo, ông là bố tôi.
+[NL:TĂNG]
+[DẪN] Nhưng chân tôi vừa bước qua cửa, vợ ông đã đòi tống tôi ra ngoài. Hoặc đuổi tôi đi, hoặc ly hôn.
+[DẪN] Bố cuống hết cả lên.
+[DẪN] Một bên là đứa con gái vừa mới nhận về, một bên là người vợ đã chung sống bao năm.
+[DẪN] Ngày đầu tiên tôi đặt chân vào nhà, cả căn nhà đã nổ tung.
+[NL:CAO]
+[DẪN] Vợ bố lồng lên như người phát điên. Thứ gì đập được là bà đập, rồi bà lao vào cào nát mặt bố.
+[DẪN] Những vệt máu đỏ hằn lên má ông, nhìn mà sởn gai ốc.
+[NỮ:bà_Hạnh|giận @ông_Tùng] Nguyễn Quang Tùng!
+[NỮ:bà_Hạnh|mỉa_mai @ông_Tùng] Anh giỏi lắm.
+[NỮ:bà_Hạnh|giận @ông_Tùng] Con gái anh ở ngoài đã lớn tướng thế kia rồi, giờ anh còn dắt nó về tận nhà.
+[NỮ:bà_Hạnh|giận @ông_Tùng] Anh định làm cái gì hả?
+[NỮ:bà_Hạnh|mỉa_mai @ông_Tùng] Ai cũng khen anh hiền lành đứng đắn. Hóa ra đúng thật, anh làm chuyện lớn mà chẳng ai hay.
+[NỮ:bà_Hạnh|giận @ông_Tùng] Lén lút cặp bồ, đẻ cả con rơi con vãi bên ngoài.
+[NỮ:bà_Hạnh|mỉa_mai @ông_Tùng] Anh đúng là có bản lĩnh quá cơ!
+[NL:VỪA]
+[DẪN] Bố gục đầu xuống, không hé răng nửa lời.
+[DẪN] Ông cứ đứng yên cho bà chửi, cho bà đấm đá. Đánh một hồi, chửi một hồi, cuối cùng bà cũng thấm mệt.
+[DẪN] Bà quay sang liếc tôi đang đứng nép ở cửa. Trong mắt bà là sự ghê tởm, không thèm giấu.
+[NỮ:bà_Hạnh|giận @Hà] Cái đồ con hoang, sao mày không bị xe tông chết theo mẹ mày luôn cho xong!
+[NL:TRẦM]
+[DẪN] Tôi không dám ho he, chỉ cúi gằm mặt, nước mắt cứ thế lặng lẽ rơi.
+[DẪN] Phải, tôi cũng muốn đi theo mẹ lắm.
+[DẪN] Nhưng đúng khoảnh khắc chiếc xe lao tới, mẹ đã ôm chặt lấy tôi, che kín bằng cả thân mình. Tôi không trầy một vết, còn mẹ thì không qua khỏi.
+[DẪN] Trước lúc đi, mẹ còn gắng nói với tôi mấy lời.
+[DẪN] Mẹ bảo, Hà à, con phải sống thật tốt nhé, mẹ mãi mãi yêu con.
+[DẪN] Mẹ chưa nói dứt câu thì mắt đã khép lại.
+[DẪN] Mấy người đi đường tốt bụng đưa tôi vào bệnh viện. Còn mẹ, người ta đưa thẳng đến nhà tang lễ.
+[NL:TĂNG]
+[DẪN] Đến lúc ấy, bố dường như cũng không nhịn nổi nữa, rốt cuộc ông lên tiếng cãi lại.
+[NAM:ông_Tùng|giận @bà_Hạnh] Hạnh, em quá đáng vừa thôi!
+[NAM:ông_Tùng|giận @bà_Hạnh] Mẹ con bé chết rồi, anh không đón về thì chẳng lẽ đem nó vào trung tâm bảo trợ xã hội à?
+[DẪN] Bà Hạnh đáp ngay, giọng rít lên.
+[NỮ:bà_Hạnh|giận @ông_Tùng] Vào trung tâm bảo trợ cũng được, quăng về cho mẹ anh cũng được.
+[NỮ:bà_Hạnh|giận @ông_Tùng] Miễn là đừng để em nhìn thấy nó. Không thì em ly hôn với anh.
+[DẪN] Buông xong câu ấy, bà hầm hầm bỏ vào phòng.
+[DẪN] Rầm một tiếng, cánh cửa đóng sập lại.
+[NL:TRẦM]
+[DẪN] Phòng khách chỉ còn lại tôi với bố.
+[DẪN] Hai bố con chẳng thân thiết gì, không khí ngột ngạt đến khó thở.
+[DẪN] Bố ngồi xuống ghế bành, châm một điếu thuốc. Rít vài hơi cho bình tĩnh lại, ông mới quay sang tôi.
+[NAM:ông_Tùng|bình_thường @Hà] Hà à, hay bố đưa con về quê thăm bà nội nhé.
+[NAM:ông_Tùng|bình_thường @Hà] Con xinh xắn thế này, biết đâu bà lại thương con lắm.
+[NỮ:Hà|bình_thường @ông_Tùng] Vâng, được ạ.
+[DẪN] Tôi gật đầu, không nói thêm câu nào.
+[DẪN] Đi hay ở, đi về đâu, tôi chẳng được chọn, cũng chẳng có quyền gì để quyết.
+[DẪN] Tôi như một hạt bồ công anh, gió thổi đến đâu thì rơi xuống đó, rồi bén rễ ở đó.
+[BEAT:2]
+[SCENE:countryside]
+[NL:VỪA]
+[DẪN] Hôm ấy bố lái xe thêm ba tiếng nữa, đưa tôi về tận nhà bà nội ở quê, cách thành phố hai trăm cây số.
+[DẪN] Tôi vào nhà còn chưa ngồi ấm chỗ thì bà đã biết tôi là đứa con gái bố có với người đàn bà bên ngoài.
+[DẪN] Bà vốn trọng nam khinh nữ, nên lập tức nổi giận, túm tay lôi tôi ra cửa rồi xô mạnh một cái.
+[DẪN] Bà khỏe lắm, tôi ngã sõng soài xuống đất.
+[DẪN] Sỏi dưới sân cứa rách da tay, rát buốt.
+[NL:CAO]
+[DẪN] Bà đứng chống nạnh trước cửa nhà họ Nguyễn mà quát: Cái đồ con gái của nợ như mày mà cũng đòi tao nuôi à?
+[DẪN] Bà quát tiếp: Cút! Cút đi cho khuất mắt tao, càng xa càng tốt!
+[DẪN] Rồi bà gằn từng tiếng: Dòng họ nhà này không có cháu gái!
+[DẪN] Quát xong, bà quăng luôn cái va li của tôi ra sân.
+[DẪN] Nó bay thẳng tới, đập trúng người tôi.
+[DẪN] Trong va li chẳng có bao nhiêu đồ, nhưng vẫn nặng lắm.
+[DẪN] Bị nó nện vào, tôi thấy như ruột gan trong người vỡ vụn ra hết.
+[DẪN] Đau. Đau đến mức không thốt được thành tiếng.
+[NL:TRẦM]
+[DẪN] Chỉ trong một ngày, mẹ tôi mất, vợ của bố ghét bỏ tôi, giờ đến bà nội cũng đánh đuổi tôi ra khỏi cửa.
+[DẪN] Tôi không chịu nổi nữa, nước mắt rơi xuống từng giọt to.
+[DẪN] Tại sao ai cũng ghét tôi?
+[DẪN] Tôi đã làm gì sai cơ chứ?
+[DẪN] Hồi còn ở với mẹ trong khu nhà trọ trên thành phố, lũ trẻ hàng xóm cũng chửi tôi, ném đá vào tôi, ném cả rau thối vào người tôi.
+[DẪN] Nhưng hồi đó tôi có mẹ thương, nên tôi chẳng thấy sao cả.
+[DẪN] Bây giờ mẹ không còn, tôi giống như một quả bóng rách ai cũng chê, bị người ta đá qua đá lại.
+[DẪN] Mẹ ơi, con nhớ mẹ lắm, mẹ về đón con đi mẹ ơi.
+[DẪN] Tôi gào lên như thế, nhưng chỉ gào trong lòng.
+[DẪN] Nước mắt cứ chảy, chảy mãi không ngừng.
+[DẪN] Bà vẫn chưa buông tha, bà quát: Cút ra chỗ khác mà khóc, đừng có khóc làm bẩn đất nhà họ Nguyễn này!
+[DẪN] Bà vừa chửi vừa lẩm bẩm, rồi đóng sầm cửa lại.
+[DẪN] Bố kéo tôi đứng dậy, phủi qua lớp bụi trên quần áo, chẳng buồn nhìn vết xước trên tay tôi, rồi lôi tôi lên xe.
+[DẪN] Ngồi trên xe, bố im lặng, châm liền ba điếu thuốc.
+[DẪN] Mãi lâu sau, bố mới quay sang hỏi tôi.
+[NAM:ông_Tùng|bình_thường @Hà] Hà à, con có muốn vào trung tâm bảo trợ xã hội không?
+[DẪN] Hình như sợ tôi lắc đầu, bố nói thêm luôn.
+[NAM:ông_Tùng|bình_thường @Hà] Thật ra ở đó cũng tốt lắm, có nhiều bạn chơi với con, lại có các cô chăm sóc con nữa.
+[DẪN] Nghe đến đấy, có một sợi dây trong lòng tôi đứt phựt.
+[DẪN] Tôi cúi đầu, lấy tay quệt nước mắt trên má.
+[NỮ:Hà|lạnh_lùng @ông_Tùng] Bố muốn đưa con đi thì cứ đưa, không cần hỏi con đâu.
+[DẪN] Nói xong, tôi úp mặt vào đầu gối.
+[DẪN] Mẹ tôi lớn lên ở trung tâm bảo trợ xã hội, ai ngờ rồi tôi cũng phải vào đó, y như mẹ.
+[NL:VỪA]
+[DẪN] Đường về bố phóng rất nhanh, chỉ mất hai tiếng rưỡi.
+[DẪN] Lúc xe đỗ trước nhà bố, trời đã nhá nhem tối.
+[DẪN] Chẳng biết là bố không biết chăm con nít, hay vốn dĩ chẳng để tâm. Đến chính tôi cũng không nhận ra, suốt một ngày lặn lội, tôi chưa ăn một hạt cơm, chưa uống một ngụm nước.
+[DẪN] Vợ của bố vừa thấy hai bố con bước vào, mặt đã sầm lại.
+[DẪN] Nhưng tôi chẳng để ý đến sắc mặt ấy, vì mắt tôi đã dính chặt vào mâm cơm đầy đủ mặn canh trên bàn, bốn món mặn với một bát canh.
+[DẪN] Mùi thức ăn thơm lừng, cái bụng đói cả ngày của tôi réo lên chẳng biết ngượng.
+[DẪN] Tôi nuốt nước bọt đánh ực một cái.
+[DẪN] Bên bàn có một cậu bé chừng mười tuổi đang ngồi.
+[DẪN] Tôi đoán đây là anh trai cùng cha khác mẹ của mình.
+[DẪN] Cậu bé vừa nhìn thấy tôi, mặt đã hiện rõ vẻ khinh bỉ, chắc cũng biết tôi là ai rồi.
+[DẪN] Bố có vẻ lúng túng, đẩy nhẹ tôi lên phía trước.
+[NAM:ông_Tùng|bình_thường @Hà] Hà à, đây là anh con đấy, chào anh đi con.
+[DẪN] Tôi chưa kịp mở miệng, cậu bé đã ngoảnh mặt đi, giọng đầy ghét bỏ.
+[NAM:Trí|lạnh_lùng @Hà] Đừng có gọi bậy, tao là con một, làm gì có em gái nào.
+[DẪN] Không khí trong nhà gượng gạo đến cùng cực.
+[DẪN] Tôi đứng đó, gọi cũng dở mà không gọi cũng dở, đành đứng ngây ra, không dám cựa quậy.
+[DẪN] Bố thở dài một tiếng.
+[NAM:ông_Tùng|bình_thường] Thôi, cứ ăn cơm đã rồi tính.
+[DẪN] Bố kéo ghế ra, bế tôi đặt ngồi lên.
+[DẪN] Rồi bố đón lấy ánh mắt như muốn giết người của vợ, hạ giọng nói.
+[NAM:ông_Tùng|thì_thầm @bà_Hạnh] Ăn xong anh đưa nó đi ngay, chỉ bữa này thôi em.
+[DẪN] Bố nói rất khẽ, tưởng tôi không nghe được, nhưng tôi nghe hết, nghe rõ từng chữ.
+[DẪN] Vợ của bố không nói gì nữa, vào bếp lấy cho tôi một bộ bát đũa, đặt mạnh xuống trước mặt tôi.
+[DẪN] Cả bàn không ai nói một câu, không khí lạ lắm, lạ đến khó tả.
+[DẪN] Đến lúc này bố mới như sực nhớ ra tôi nhịn đói cả ngày, như lương tâm trỗi dậy, bố gắp cho tôi thật nhiều, chất bát tôi cao thành một ngọn núi nhỏ.
+[NAM:ông_Tùng|bình_thường @Hà] Ăn đi con, ăn nhiều vào.
+[DẪN] Tôi hiểu bố muốn nói gì, ăn xong bữa này là tôi bị đưa đi, đây là bữa cuối cùng.
+[DẪN] Mới nhận bố được đúng một ngày đã sắp bị tống vào trung tâm bảo trợ xã hội, nghĩ mà chua chát.
+[DẪN] Nhưng lúc ấy tôi chẳng còn hơi sức đâu mà buồn, vì đói quá rồi.
+[DẪN] Cơm canh ngon lắm, tôi ăn ngấu nghiến, và từng miếng to, nhồi đầy hai bên má, phồng căng lên.
+[DẪN] Anh trai khịt mũi cười khẩy, nhìn tôi bằng ánh mắt ghét bỏ chẳng thèm giấu.
+[NAM:Trí|mỉa_mai @Hà] Đồ quỷ đói, bộ mày chưa được ăn cơm bao giờ à?
+[DẪN] Tôi không đáp, chỉ lặng lẽ khóc, vừa ăn vừa khóc.
+[DẪN] Cơm với thức ăn lẫn cả nước mắt, đưa vào miệng mằn mặn, chát chát.
+[DẪN] Chẳng hiểu sao, khóe mắt tôi chợt thấy ánh nhìn của vợ bố dành cho tôi hình như đã khác đi một chút.
+[DẪN] Rồi vợ của bố lên tiếng.
+[NỮ:bà_Hạnh|bình_thường @Hà] Ăn chậm thôi con, có ai giành với con đâu.
+[DẪN] Đó là câu đầu tiên dì nói với tôi mà không mỉa mai, không chửi mắng.
+[DẪN] Một bữa cơm qua đi, cái bụng lép kẹp của tôi đã tròn căng.
+[DẪN] Ăn xong, tôi định dọn bát đũa mang ra bồn rửa bát để cảm ơn, nhưng có một bàn tay chặn tôi lại.
+[NỮ:bà_Hạnh|bình_thường @Hà] Con còn chưa cao tới bồn rửa, rửa bát cái gì? Đừng có làm vỡ hết của dì đấy.
+[DẪN] Dì cầm lấy bát đũa trong tay tôi, đi thẳng vào bếp.
+[NL:TRẦM]
+[DẪN] Bố không nói gì, chào vợ một câu, rồi một tay kéo va li, một tay dắt tôi ra khỏi nhà.
+[DẪN] Dọc đường bố nói rất nhiều, như thể càng nói nhiều thì nỗi áy náy trong lòng càng vơi đi.
+[NAM:ông_Tùng|khóc @Hà] Hà à, bố có lỗi với con, bố xin lỗi, bố có lỗi với cả mẹ con, tất cả là tại bố.
+[NAM:ông_Tùng|khóc @Hà] Nhưng nếu không đưa con đi, nhà bố sẽ tan nát mất.
+[NAM:ông_Tùng|khóc @Hà] Hà à, con đâu nỡ nhìn bố vợ chồng mỗi người một ngả, con cái chia lìa, phải không con?
+[NAM:ông_Tùng|bình_thường @Hà] Sau này bố sẽ đến trung tâm thăm con thường xuyên, mang cho con thật nhiều đồ ăn ngon, đồ chơi đẹp.
+[NAM:ông_Tùng|bình_thường @Hà] Con đừng hận bố, nhé con?
+[DẪN] Bố cứ nói một mình như thế, chẳng cần biết tôi có đáp hay không.
+[DẪN] Tôi không đáp, mắt nhìn trống rỗng như một con búp bê vải không còn sự sống.
+[DẪN] Cổng trung tâm bảo trợ xã hội có camera, bố sợ bị quay lại, nên định thả tôi ở công viên gần đó.
+[NAM:ông_Tùng|bình_thường @Hà] Hà à, lát nữa bố đưa con vào công viên rồi bố đi.
+[NAM:ông_Tùng|bình_thường @Hà] Nếu có ai thấy con rồi báo công an, con cứ nói là con không có bố mẹ, nhớ chưa?
+[NAM:ông_Tùng|bình_thường @Hà] Phải nói vậy công an mới đưa con vào trung tâm được, chứ để công an biết con còn bố là không vào được đâu.
+[DẪN] Nhìn bố cuống lên chỉ sợ không vứt được tôi đi, tim tôi đau như có kim đâm.
+[DẪN] Mới nhận nhau có một ngày thôi, vậy mà nghe bố nói thế, tôi vẫn muốn òa lên khóc.
+[DẪN] Nhưng tôi biết, có khóc cũng chẳng để làm gì.
+[DẪN] Tôi chỉ chưa biết rằng đêm ấy, thứ đang chờ tôi ngoài kia còn lạnh hơn cả những lời bố vừa nói.
+[AD_BREAK]
+[DẪN] Bạn đang nghe Ti Ti Audio.
+[BEAT:3]
+[SCENE:street_night_rain]
+[NL:TRẦM]
+[DẪN] Đêm ấy là giữa mùa đông, rét đậm lạ thường, gió mùa đông bắc thổi từng cơn buốt da, mà đúng lúc ấy trời lại lất phất mưa phùn.
+[DẪN] Bố đưa tôi tới công viên, đảo mắt nhìn quanh, thấy không có người, cũng không có camera.
+[DẪN] Ông dặn tôi thêm mấy câu, đặt cái va li xuống chân tôi, rồi quay lưng đi.
+[DẪN] Cứ một bước ông lại ngoái đầu một lần, rồi bóng ông khuất hẳn, tôi không còn nhìn thấy nữa.
+[DẪN] Còn lại mình tôi giữa công viên vắng, hàm răng va vào nhau lập cập.
+[DẪN] Lúc ấy tôi nhớ mẹ đến quặn lòng, nhớ vòng tay mẹ, nhớ cái chăn ấm hai mẹ con vẫn đắp chung.
+[DẪN] Nhưng những thứ ấy, tôi biết, không bao giờ quay về nữa.
+[DẪN] Đêm càng khuya, mưa phùn càng dày, cả công viên chẳng có lấy một bóng người.
+[DẪN] Bố tính sẵn cả rồi, người đi đường sẽ thấy tôi, sẽ báo công an, công an sẽ đưa tôi tới trung tâm bảo trợ xã hội.
+[DẪN] Vậy mà chẳng có chuyện nào xảy ra cả.
+[DẪN] Tôi lần tới một cái chòi nghỉ chân, ngồi xuống, co tròn người lại.
+[DẪN] Gió vẫn rít từng cơn, cái lạnh ngấm tận vào xương, người tôi cứ run bần bật không dừng được.
+[DẪN] Chẳng biết bao lâu trôi qua, cơn buồn ngủ cuối cùng cũng đè được cái lạnh.
+[DẪN] Mơ mơ màng màng, tôi thấy mẹ tới đón tôi.
+[DẪN] Tôi kêu lên với mẹ.
+[NỮ:Hà|khóc] Mẹ ơi, con lạnh quá!
+[DẪN] Tôi giơ hai tay ra đòi bế.
+[DẪN] Người mẹ trước mặt không nói gì, chỉ thở dài một hơi thật nặng, rồi bế tôi lên, ôm vào lòng.
+[DẪN] Môi tôi bất giác cong lên, cười mãi không thôi.
+[DẪN] Mẹ cuối cùng cũng đến đón mình rồi sao?
+[DẪN] Hay chuyện mẹ mất chỉ là một cơn ác mộng, mở mắt ra là lại được sống như ngày xưa?
+[DẪN] Nhưng tôi buồn ngủ quá, còn chưa kịp nói với mẹ được mấy câu thì đã thiếp đi.
+[SCENE:apartment_small]
+[NL:VỪA]
+[DẪN] Lúc mở mắt ra lần nữa, tôi cứ ngỡ mình đang nằm trong căn phòng thuê của hai mẹ con.
+[DẪN] Nhưng trước mắt tôi là một căn phòng lạ hoắc.
+[DẪN] Đây là chỗ nào?
+[DẪN] Tôi còn chưa kịp nghĩ thì cánh cửa đã bật mở.
+[DẪN] Nhìn rõ người bước vào, tôi há hốc miệng.
+[NGẮT:1]
+[DẪN] Tôi lắp bắp hỏi.
+[NỮ:Hà|sợ @bà_Hạnh] Dì? Sao lại là dì?
+[DẪN] Người đứng ở cửa chính là vợ của bố, dì Hạnh.
+[DẪN] Thấy tôi đã tỉnh, mặt dì vẫn chẳng có chút biểu cảm nào.
+[DẪN] Dì lạnh nhạt lên tiếng.
+[NỮ:bà_Hạnh|lạnh_lùng @Hà] Không có dì thì giờ này con đã cứng đờ ngoài đó rồi.
+[NỮ:bà_Hạnh|lạnh_lùng @Hà] Tối qua dì bám theo hai bố con suốt dọc đường.
+[NỮ:bà_Hạnh|lạnh_lùng @Hà] Dì cứ tưởng bố con sẽ đưa con ra nhà nghỉ ở tạm, ai ngờ ông ta định vứt con đi thật.
+[DẪN] Giọng dì bỗng gắt lên.
+[NỮ:bà_Hạnh|giận @Hà] Vứt thì thôi đi, đằng này lại vứt ở cái công viên không một bóng người.
+[NỮ:bà_Hạnh|giận @Hà] Cái đồ thất đức ấy, đến con ruột mình mà cũng nỡ bỏ rơi.
+[DẪN] Dì liếc tôi một cái, rồi nói tiếp.
+[NỮ:bà_Hạnh|lạnh_lùng @Hà] Con cũng ngốc thật, không biết đường mà kêu cứu à?
+[NỮ:bà_Hạnh|lạnh_lùng @Hà] Nếu dì không thấy lương tâm cắn rứt, thì con chết cóng từ lâu rồi.
+[DẪN] Mắt tôi chao đảo, như cả thế giới vừa rung lên một cái.
+[DẪN] Hóa ra người tôi thấy đêm qua không phải mẹ, mà là dì. Chính dì đã bế tôi về.
+[DẪN] Bao nhiêu lời dồn lên ngực, tôi muốn nói nhiều lắm, vậy mà mở miệng ra chỉ còn đúng một câu.
+[NỮ:Hà|bình_thường @bà_Hạnh] Dì, con cảm ơn dì.
+[DẪN] Dì xua tay.
+[NỮ:bà_Hạnh|lạnh_lùng @Hà] Cảm ơn cái gì?
+[NỮ:bà_Hạnh|lạnh_lùng @Hà] Dù gì bỏ rơi trẻ con cũng là phạm luật.
+[DẪN] Ngừng một chút, dì lại nói.
+[NỮ:bà_Hạnh|lạnh_lùng @Hà] Dì nói trước cho con rõ, con chỉ được ở đây đến năm mười tám tuổi.
+[NỮ:bà_Hạnh|lạnh_lùng @Hà] Đủ tuổi rồi thì dọn ra khỏi cái nhà này.
+[NỮ:bà_Hạnh|lạnh_lùng @Hà] Nghe rõ chưa?
+[DẪN] Tôi gật đầu.
+[NỮ:Hà|bình_thường @bà_Hạnh] Dạ, con biết rồi.
+[NỮ:Hà|bình_thường @bà_Hạnh] Thật ra dì không cần dặn đâu ạ. Con hứa, khi nào con tự lo được cho mình, con sẽ tự dọn ra.
+[DẪN] Thế là tôi ở lại nhà bố.
+[BEAT:4]
+[SCENE:apartment_small]
+[NL:VỪA]
+[DẪN] Từ hôm ấy, để dì thấy giữ tôi lại là không sai, tôi ôm gần hết việc trong nhà.
+[DẪN] Cơm xong là tôi giành dọn bát. Bồn rửa cao hơn đầu, tôi bê cái ghế đứng lên, lóng ngóng kỳ cọ từng cái một.
+[DẪN] Rửa bát chưa đủ, tôi nhận luôn cả việc quét dọn lau chùi.
+[DẪN] Người tôi còn thấp hơn cán chổi, lần nào quét hết nhà cũng mất bao nhiêu thời gian, mướt cả mồ hôi.
+[DẪN] Vậy mà tôi không thấy mệt. Ngược lại, tôi thấy lòng yên hẳn.
+[DẪN] Vì như thế, tôi không phải đứa ăn không ở nhờ.
+[DẪN] Mỗi lần tôi làm xong một việc, dì lại rút ra năm nghìn đồng, bảo là tiền công.
+[DẪN] Tôi lắc đầu, không cầm.
+[DẪN] Dì đưa mấy bận, tôi đều từ chối, thế là dì thôi hẳn.
+[DẪN] Rồi dì bật cười, nhìn tôi.
+[NỮ:bà_Hạnh|vui @Hà] Ai ngờ cái gốc xấu thế mà lại nhú ra được cái mầm tốt!
+[DẪN] Từ đó dì không đưa tiền nữa, nhưng cách dì đối với tôi thì khác đi từng chút.
+[DẪN] Khuôn mặt lạnh như băng ngày nào cứ thế tan dần, rồi một hôm, dì cười với tôi.
+[NL:TRẦM]
+[DẪN] Có điều, tôi không ngờ chính nụ cười ấy lại thổi bùng cơn ghen trong lòng anh Trí.
+[DẪN] Cứ lúc nào người lớn vắng nhà, anh lại bày trò vặt chơi xấu tôi, chỉ mong tôi cuốn gói khỏi cái nhà này.
+[DẪN] Tôi không để bụng, cũng chẳng mách bố hay dì câu nào.
+[DẪN] Nhưng tôi càng lặng thinh, anh lại càng tức điên.
+[DẪN] Một tối, lau nhà xong, tôi về phòng định ngủ. Vừa lật chăn lên, tôi thấy mấy con chuột chết nằm ngổn ngang giữa giường, máu me bê bết.
+[DẪN] Con nào cũng chết một kiểu, nhìn mà rợn cả người.
+[NL:CAO]
+[DẪN] Tôi thét lên một tiếng, cả nhà giật bắn mình.
+[DẪN] Dì lê bước sang, mắt còn díp lại vì buồn ngủ.
+[NỮ:bà_Hạnh|bình_thường @Hà] Sao thế?
+[NỮ:bà_Hạnh|giận @Hà] Tao vừa chợp mắt, mày la hét gì mà ầm cả lên thế?
+[DẪN] Tôi chỉ tay lên giường, giọng run bần bật.
+[NỮ:Hà|sợ @bà_Hạnh] Dì ơi, chuột... chuột chết, máu đầy ra kia!
+[DẪN] Dì nhìn theo tay tôi. Thấy đống chuột chết trên giường, mặt dì sầm lại ngay.
+[DẪN] Hôm ấy bố đi công tác. Dì hiểu ra ngay ai làm.
+[DẪN] Không nói một lời, dì quay ngoắt sang phòng anh Trí, giơ chân đạp một phát, cánh cửa bật tung.
+[DẪN] Rồi tiếng dì quát vang cả nhà.
+[NỮ:bà_Hạnh|giận @Trí] Nguyễn Hoàng Trí! Mày giỏi lắm, nhân lúc bố đi vắng mà giở cái trò hèn hạ lén lút này ra.
+[NỮ:bà_Hạnh|giận @Trí] Hôm nay tao không đánh chết mày thì thôi!
+[DẪN] Ngay sau đó là tiếng bốp, bốp, bốp, tiếng bàn tay đập xuống da thịt.
+[DẪN] Anh Trí gào ầm lên như con lợn bị chọc tiết. Lát sau, dì túm cổ áo lôi anh ra, quẳng xuống ngay trước cửa phòng tôi.
+[NỮ:bà_Hạnh|giận @Trí] Trí, nói thật cho tao biết, chuột chết trong phòng Hà là sao, có phải mày bỏ vào không?
+[NAM:Trí|giận @bà_Hạnh] Không phải con!
+[DẪN] Trí hất mặt đi chỗ khác, nhất định không thèm nhìn thẳng vào tôi lấy một lần.
+[NGẮT:1]
+[DẪN] Bốp! Tôi không ngờ dì lại vung tay tát thẳng vào mặt anh.
+[NỮ:bà_Hạnh|giận @Trí] Ngày thường tao dạy mày thế nào hả? Sai thì phải nhận, bị đánh thì phải đứng cho thẳng lưng.
+[NỮ:bà_Hạnh|giận @Trí] Thế mà mày còn dám chối là không phải con à?
+[NỮ:bà_Hạnh|giận @Trí] Xin lỗi em đi! Chuyện này mày sai, mày gây sự trước!
+[DẪN] Trí không tin nổi mẹ ruột lại đánh mình, ôm má đứng sững một lúc lâu mới định thần lại.
+[DẪN] Đến lúc ấy, mắt anh đã đỏ hoe, trừng trừng nhìn dì.
+[NAM:Trí|giận @bà_Hạnh] Mẹ! Mẹ lại vì cái đứa con hoang này mà đánh con trai ruột của mẹ à?
+[NAM:Trí|giận @bà_Hạnh] Mẹ quên rồi sao, con mới là con đẻ của mẹ!
+[NAM:Trí|giận @bà_Hạnh] Nó chỉ là đứa con hoang, mẹ còn nâng như nâng trứng à?
+[NAM:Trí|giận @bà_Hạnh] Con chưa nhét chuột sống vào chăn nó là còn nương tay lắm rồi.
+[NAM:Trí|giận @bà_Hạnh] Giờ mẹ còn bắt con xin lỗi?
+[NAM:Trí|giận @bà_Hạnh] Mắc gì con phải xin lỗi cái đứa mai này sẽ tranh gia sản với con?
+[NAM:Trí|giận @bà_Hạnh] Nó là cái giống hèn hạ đẻ ra từ chuyện chẳng dám để ai biết, nó không đáng để con xin lỗi!
+[DẪN] Nói dứt câu, anh đùng đùng bỏ ra ngoài, đóng sầm cửa lại.
+[DẪN] Dì không cản, cứ để anh đi.
+[NL:TRẦM]
+[DẪN] Căn nhà bỗng lặng đi, nặng nề và gượng gạo.
+[DẪN] Tôi bấm chặt mấy đầu ngón tay, khẽ khàng lên tiếng.
+[NỮ:Hà|thì_thầm @bà_Hạnh] Dì ơi, ngoài trời lạnh lắm, hay để con mang áo khoác ra cho anh nhé?
+[DẪN] Dì nghe vậy thì sững lại, nhìn tôi một cái đầy ngạc nhiên.
+[NỮ:bà_Hạnh|giận @Hà] Bị bắt nạt đến thế mà còn lo mang áo cho nó, đầu óc mày có vấn đề à?
+[NỮ:bà_Hạnh|giận @Hà] Tao nói cho mày biết, từ nay dù là ai cũng vậy. Mày còn để người ta bắt nạt mà không dám đánh trả, thì tao là người đánh mày trước tiên!
+[DẪN] Nói xong, chắc dì thấy mình nặng lời, giọng dì dịu xuống.
+[NỮ:bà_Hạnh|bình_thường @Hà] Yên tâm, nó không chết cóng được đâu. Bạn học nó ở ngay tầng trên. Tối nay tám chín phần là nó ngủ lại bên đó, con đừng lo linh tinh.
+[NỮ:Hà|bình_thường @bà_Hạnh] Dạ, vậy con đi ngủ đây ạ.
+[DẪN] Tôi vừa quay về phòng thì dì gọi giật lại.
+[NỮ:bà_Hạnh|bình_thường @Hà] Phòng con tối nay ngủ sao được, sang phòng dì đi.
+[NỮ:bà_Hạnh|bình_thường @Hà] Bố con đi vắng, tối nay con ngủ với dì.
+[DẪN] Chẳng hiểu sao, nghe câu ấy, trong lòng tôi trào lên một thứ cảm giác không gọi được thành tên.
+[DẪN] Từ ngày mẹ mất, tôi chưa từng ngủ cùng ai. Vậy mà bây giờ, dì lại gọi tôi sang nằm với dì.
+[DẪN] Tôi tự hỏi, có phải mình lại có người thương rồi không?
+[DẪN] Và tự dưng, tôi thấy mong.
+[DẪN] Đêm ấy, nằm bên dì, ngửi mùi xà phòng thoang thoảng trên người dì, tôi ngủ một giấc thật sâu, thật yên.
+[DẪN] Sau vụ chuột chết, anh Trí không chơi xấu tôi nữa, nhưng từ đó anh coi tôi như không khí.
+[DẪN] Kể từ hôm ấy, anh không nói với tôi thêm một câu nào.
+[DẪN] Tôi không làm nổi chuyện cứ đem mặt nóng đi áp mông lạnh, mà cũng chẳng dám mở lời làm lành.
+[DẪN] Trong căn nhà này, tôi vốn là kẻ đứng bên lề. Làm một cái bóng trong suốt, hóa ra cũng không tệ lắm.
+[DẪN] Tôi cứ ngỡ làm cái bóng thì sẽ được yên thân, cho đến ngày một gương mặt cũ từ xóm trọ năm nào bước vào lớp tôi.
+[AD_BREAK]
+[BEAT:5]
+[SCENE:street_day]
+[NL:VỪA]
+[DẪN] Nửa năm sau, tôi tròn sáu tuổi.
+[DẪN] Bố làm thủ tục cho tôi vào học, cùng trường với anh trai.
+[DẪN] Anh học lớp năm, tôi học lớp một, nhưng chưa một lần nào anh đi học hay về nhà cùng tôi.
+[DẪN] Ở trường có chạm mặt, anh cũng không chào tôi lấy một tiếng.
+[DẪN] Cả trường chẳng ai biết chúng tôi là anh em cùng cha khác mẹ.
+[DẪN] Tôi cứ nghĩ mấy năm tiểu học rồi sẽ trôi qua yên ổn, êm ả cho đến ngày ra trường.
+[DẪN] Cho đến khi lớp tôi có một bạn mới chuyển đến.
+[NL:TRẦM]
+[DẪN] Bạn mới ấy là Nhân, thằng bé hàng xóm ngày trước từng cầm đầu bắt nạt tôi.
+[DẪN] Hồi tôi với mẹ còn ở xóm trọ, nó kéo cả lũ trẻ quanh đó vây tôi, chửi tôi là con của người thứ ba.
+[DẪN] Thấy tôi cũng học trường này, nó khựng lại một thoáng, rồi nhếch mép cười, một nụ cười rất gian.
+[DẪN] Y như tôi sợ, chẳng bao lâu sau cả lớp bắt đầu đồn tôi là con của người thứ ba, là đứa con hoang không rõ bố là ai.
+[DẪN] Cậu bạn cùng bàn vốn thân với tôi cũng vì thế mà tránh mặt tôi.
+[DẪN] Sau lưng tôi bắt đầu có tiếng cười cợt, mỉa mai.
+[DẪN] Tôi đi đến đâu, hình như cũng có người chụm đầu thì thầm về tôi.
+[DẪN] Tôi bắt đầu sợ đến trường, nhưng không dám xin nghỉ.
+[DẪN] Càng không dám hé nửa lời với dì.
+[DẪN] Đi học trở thành một cực hình.
+[DẪN] Mỗi ngày, điều duy nhất tôi mong là tiếng chuông tan học.
+[NL:TĂNG]
+[DẪN] Hôm ấy, chuông vừa reo, tôi vồ lấy cặp sách chạy ra.
+[DẪN] Vừa ra khỏi cổng trường được một quãng, tôi đã thấy Nhân đứng chờ sẵn đằng kia, nhìn tôi cười nham hiểm.
+[DẪN] Tôi cúi gằm mặt, định đi thật nhanh qua.
+[DẪN] Nhưng vừa ngang qua nó, cặp sách trên lưng tôi đã bị nó túm chặt.
+[DẪN] Nó kéo giật lại, giọng đầy giễu cợt.
+[NAM:Nhân|mỉa_mai @Hà] Này cô kia, chạy đi đâu mà vội thế?
+[DẪN] Tôi quát lên.
+[NỮ:Hà|giận @Nhân] Buông tôi ra!
+[DẪN] Tôi gồng người giật lại, nhưng nó khỏe hơn, tay nó níu chặt cặp sách của tôi không chịu nhả.
+[DẪN] Nhân cười khẩy.
+[NAM:Nhân|mỉa_mai @Hà] Ồ, to mồm gớm nhỉ!
+[NAM:Nhân|mỉa_mai @Hà] Tôi đang thắc mắc sao ở Hà Đông, Hà Nội chẳng thấy mặt cô đâu, hóa ra dọn đến tận đây.
+[NAM:Nhân|mỉa_mai @Hà] Chậc chậc, hay là bà mẹ đi làm người thứ ba của cô kiếm được bố cho cô rồi?
+[NAM:Nhân|mỉa_mai @Hà] Không thì lấy đâu ra mà cô học được cái trường này?
+[DẪN] Nó cố tình nói thật to, như chỉ sợ người ta không nghe thấy.
+[DẪN] Đúng giờ tan học, học sinh lũ lượt kéo ra cổng.
+[DẪN] Nhiều đứa nghe thấy, có đứa nhìn tôi bằng ánh mắt khác hẳn, có đứa còn bắt đầu chỉ trỏ.
+[DẪN] Những ánh mắt ấy cắm vào tim tôi như những mũi dao nhọn.
+[DẪN] Tôi nhìn thẳng vào mắt Nhân, gằn từng chữ.
+[NỮ:Hà|giận @Nhân] Anh im miệng cho tôi!
+[DẪN] Nó càng được thể.
+[NAM:Nhân|mỉa_mai @Hà] Ái chà, sợ rồi đấy à?
+[NAM:Nhân|mỉa_mai @Hà] Mẹ cô mặt dày đi làm người thứ ba được, thì cô còn sợ gì người ta nói?
+[DẪN] Rồi nó quay ra đám đông, hét toáng lên.
+[NAM:Nhân|giận] Mọi người ra mà xem này!
+[NAM:Nhân|giận] Mẹ con này là người thứ ba đấy, tránh xa nó ra!
+[NAM:Nhân|giận] Đừng có chơi với nó!
+[NAM:Nhân|giận] Không thì cẩn thận mẹ nó quyến rũ bố các cậu đấy!
+[NL:CAO]
+[DẪN] Nghe những lời sỉ nhục tận cùng ấy, cái ý muốn trốn chạy trong tôi bỗng hóa thành cơn giận sôi lên.
+[DẪN] Tôi nhớ lại một câu dì từng nói với tôi.
+[NỮ:bà_Hạnh|lạnh_lùng @Hà] Lần sau con còn bị bắt nạt mà không dám đánh lại, thì dì đánh con trước.
+[DẪN] Giữa bị dì đánh và tự tay đánh người khác, tôi chỉ chọn được cái sau.
+[DẪN] Nghĩ là làm, tôi quăng cặp sách xuống, siết chặt nắm tay, vung thẳng vào mặt nó.
+[DẪN] Đó là lần đầu tiên trong đời tôi đánh nhau.
+[DẪN] Nhưng trong đầu tôi lúc ấy chỉ muốn nó chết đi, nên tôi không hề nương tay.
+[DẪN] Nắm đấm tuy bé, tôi dồn vào đó hết sức mình.
+[DẪN] Nhân loạng choạng lùi lại, không ngờ cái đứa lúc nào cũng nhút nhát yếu ớt như tôi lại dám ra tay.
+[DẪN] Nó điên lên, lao vào vật lộn với tôi.
+[DẪN] Nó khỏe hơn, lại hơn tôi một tuổi.
+[DẪN] Chẳng mấy chốc tôi đuối sức, bị nó đè xuống đất mà đánh.
+[DẪN] Nó nện từng cú từng cú xuống người tôi, mồm vẫn không ngớt chửi.
+[NAM:Nhân|giận @Hà] Mẹ kiếp, cô dám đánh tôi à, xem tôi có đánh chết cô không!
+[DẪN] Cái thằng ranh con ấy vừa chửi vừa nhổ nước bọt vào tôi, chửi cả mẹ tôi, chửi lên tận mười tám đời tổ tông.
+[DẪN] Hai đứa đánh nhau ầm ĩ, người kéo đến vây xem mỗi lúc một đông.
+[DẪN] Có đứa reo hò, có đứa hô cố lên, ai cũng xem cho vui, chẳng một ai bước ra can.
+[NGẮT:1]
+[DẪN] Đúng lúc tôi thấy lòng nguội lạnh với tất cả mọi người trong ngôi trường này, một bóng dáng quen thuộc lọt vào mắt tôi. Là Trí.
+[DẪN] Cái người ở trường hay ở nhà đều coi tôi như vô hình, vậy mà lúc này lại đang lách qua đám đông chen vào.
+[DẪN] Tôi tưởng Trí đến để xem tôi bẽ mặt. Dù sao Trí cũng ghét tôi đến thế, giờ có người đánh tôi, hẳn là Trí phải hả hê lắm.
+[DẪN] Nhưng cả tôi lẫn Nhân đều sững sờ khi anh túm cổ Nhân nhấc bổng khỏi người tôi, rồi tống một cú đấm thẳng vào mặt nó.
+[DẪN] Nhân chưa kịp hiểu chuyện gì đã lĩnh trọn cú ấy.
+[DẪN] Nhìn rõ người đánh mình là học sinh lớp trên, nó đứng khựng một thoáng.
+[DẪN] Giây sau, nó gào toáng lên.
+[NAM:Nhân|giận] Anh ơi, có người đánh em, anh ra đây mau!
+[DẪN] Gần như ngay tức thì, một người to cao rẽ đám đông bước vào.
+[DẪN] Dáng vẻ rất hùng hổ.
+[DẪN] Có anh trai đến, Nhân vênh mặt lên hét.
+[NAM:Nhân|giận] Anh, chính thằng khốn này đánh em, anh đánh nó thật đau vào cho em!
+[DẪN] Anh trai Nhân không nói một lời, chỉ cởi áo khoác ra, xoay xoay cổ tay mấy cái.
+[DẪN] Rồi thừa lúc Trí sơ hở, hắn tung luôn một cú đấm.
+[DẪN] Hắn vừa đánh vừa quát Trí, mẹ kiếp, dám bắt nạt em tao, mày coi tao như không có mặt ở đây à?
+[DẪN] Trí trúng một đấm, nhưng lập tức đánh trả.
+[DẪN] Thế là hai người lao vào nhau.
+[NL:CAO]
+[DẪN] Bên này, Nhân thấy tôi chẳng còn ai bênh, lại đè tôi xuống đất mà đánh tiếp.
+[DẪN] Tôi bị đánh đến không còn sức mà chống.
+[DẪN] Bỗng tay tôi quờ trúng một nửa viên gạch vỡ, tôi liền vớ lấy.
+[DẪN] Tôi nắm chặt viên gạch, nện thật mạnh vào đầu Nhân.
+[DẪN] Khoảnh khắc ấy, trong đầu tôi chỉ có một ý nghĩ, là muốn nó chết đi.
+[DẪN] Nhân không kịp đỡ, trán toác một đường, máu chảy ròng ròng.
+[DẪN] Bàn tay đang đánh tôi lập tức rụt lại.
+[DẪN] Tôi chớp lấy thời cơ vùng dậy vung nắm đấm, thế trận lật ngược.
+[DẪN] Lần này đến lượt tôi ngồi đè lên người Nhân mà đánh.
+[DẪN] Tôi đấm như liều mạng, từng cú từng cú vào đầu, vào người nó.
+[DẪN] Bao nhiêu năm bị nó bắt nạt, bị nó chà đạp, hôm nay cuối cùng tôi cũng trả lại được.
+[NL:TRẦM]
+[DẪN] Chẳng biết bao lâu sau, cuối cùng cũng có thầy cô chạy tới, tách bốn đứa chúng tôi ra.
+[DẪN] Đến lúc ấy tôi mới thấy Nhân bị tôi đánh vỡ đầu, máu chảy, khóe miệng cũng rỉ máu.
+[DẪN] Còn bên Trí, hai người kia cũng chẳng ai khá hơn ai, riêng anh trai Nhân thì người ngợm gần như chẳng còn chỗ nào lành lặn.
+[BEAT:6]
+[SCENE:office_meeting]
+[NL:VỪA]
+[DẪN] Chẳng mấy hôm sau, nhà trường gọi bố mẹ cả hai đứa lên làm việc.
+[DẪN] Bố tôi đang đi công tác, nên người đến là dì Hạnh.
+[DẪN] Vừa thấy tôi với Trí mặt mũi bầm dập, dì tức quá, xắn ngay tay áo lên như sắp lao vào liều mạng.
+[DẪN] Thế nhưng liếc sang phía bên kia, dì lại lặng lẽ kéo tay áo xuống.
+[DẪN] Bởi vì Nhân và anh trai nó còn thê thảm hơn chúng tôi nhiều.
+[DẪN] Nhân bị tôi đánh gãy mất một cái răng cửa. Trán với má nó chi chít vết thương, chỗ xanh, chỗ tím, chỗ đỏ tía.
+[DẪN] Dì hỏi cho rõ đầu đuôi xong thì chẳng những không giận, mà còn vỗ tay bôm bốp.
+[NỮ:bà_Hạnh|mỉa_mai] Hay lắm. Tôi cứ tưởng chuyện gì to tát, hóa ra có đứa ăn nói bậy bạ nên bị đánh.
+[DẪN] Nói rồi, dì quay sang nhìn tôi, ánh mắt đầy vẻ hài lòng.
+[NỮ:bà_Hạnh|vui @Hà] Cuối cùng con cũng bỏ được cái bộ dạng nuốt ấm ức rồi đấy. Tối nay dì thêm cho con cái đùi gà.
+[DẪN] Mẹ của Nhân nghe đến đấy thì tức nghẹn, suýt không thở nổi, chỉ thẳng tay vào mặt dì mà chửi ầm lên.
+[DẪN] Bà ta quát lên với dì tôi rằng: Bà lại là ai nữa đây?
+[DẪN] Bà ta gào tiếp: Con trai tôi đánh đứa con của người thứ ba thì can hệ gì đến bà?
+[DẪN] Rồi bà ta chỉ sang Trí mà hỏi: Còn con trai bà, nó lấy quyền gì mà đánh thằng lớn nhà tôi?
+[DẪN] Dì tôi hiên ngang bước lên một bước, đứng chắn ngay trước mặt tôi.
+[NỮ:bà_Hạnh|giận] Sáng nay bà ngủ dậy không đánh răng à, sao cái miệng thối thế?
+[NỮ:bà_Hạnh|giận] Con của người thứ ba cái gì? Đã nuôi trong nhà tôi thì là con nhà tôi.
+[NỮ:bà_Hạnh|giận] Mà nói cho rõ, là thằng con bà chửi người ta trước.
+[NỮ:bà_Hạnh|giận] Chỉ riêng chuyện đó thôi nó đã đáng ăn đòn rồi. Đúng là cha mẹ không ra gì thì con cái cũng hư theo.
+[NỮ:bà_Hạnh|giận] Đừng nói con trai tôi muốn đánh bà. Con trai à, đến mẹ đây cũng muốn đánh bà ta lắm rồi!
+[DẪN] Dì tôi người cao to, khỏe mạnh, khí thế thì khỏi phải bàn.
+[DẪN] Mẹ của Nhân thì gầy gò, lại thấp bé.
+[DẪN] Nghe dì nói thế, bà ta tức run cả tay, cứ "bà, bà, bà" mãi không thành câu, rồi ngất lịm tại chỗ.
+[DẪN] Một trận ầm ĩ khép lại, phần thắng thuộc về phía chúng tôi.
+[DẪN] Chỉ có điều, cuối cùng nhà tôi vẫn phải bồi thường cho bên kia một ít tiền.
+[NL:TRẦM]
+[DẪN] Mãi sau này tôi mới biết, hồi Nhân còn bé, bố nó đã bỏ vợ bỏ con, đi theo nhân tình.
+[DẪN] Mẹ nó một mình nuôi hai đứa con. Hai anh em nó nghe mãi từ nhỏ, nên căm người thứ ba đến tận xương tủy.
+[DẪN] Mà mẹ con tôi ngày trước lại ở ngay gần nhà bà ấy.
+[DẪN] Từ lúc mang bầu, sinh con rồi nuôi con, mẹ tôi lúc nào cũng chỉ có một mình.
+[DẪN] Bà ấy sinh nghi về thân phận của mẹ tôi, và cái ác ý bắt đầu từ đó.
+[DẪN] Đánh một trận cho chừa, đỡ trăm lần bị bắt nạt, câu ấy quả thật chẳng sai.
+[DẪN] Từ đó, ở trường Nhân không dám hỗn hào với tôi nữa. Nhưng cái nhìn nó dành cho tôi, ngoài thù hận ra thì vẫn chỉ là thù hận.
+[DẪN] Tôi cũng mặc kệ. Miễn là không đụng đến an toàn của tôi, nó muốn hận thế nào thì cứ việc hận.
+[DẪN] Nút thắt trong lòng đã gỡ, đến trường không còn là cơn ác mộng nữa, tôi lại dồn hết tâm trí vào việc học.
+[DẪN] Còn tôi với Trí thì vẫn cách xa như cũ. Ở nhà anh không nói với tôi câu nào, ở trường gặp tôi thì vẫn coi như không khí.
+[DẪN] Thật lòng tôi rất muốn hỏi anh, hôm đó sao anh lại ra tay giúp tôi? Chẳng phải anh ghét tôi nhất hay sao?
+[DẪN] Nhưng nhìn cái vẻ lạnh như băng, như dán sẵn chữ người lạ chớ lại gần của anh, tôi lại thôi.
+[DẪN] Có lẽ trong lòng anh, tôi vẫn là đứa sau này sẽ tranh gia sản với anh.
+[DẪN] Tôi rất muốn nói với anh một điều.
+[DẪN] Lớn lên rồi, tôi sẽ rời khỏi cái nhà này, sẽ không giành của anh bất cứ thứ gì.
+[DẪN] Nhưng tôi còn chưa kịp nói ra, thì chính cái nhà này đã bắt đầu rạn vỡ từ bên trong.
+[AD_BREAK]
+[BEAT:7]
+[NL:VỪA]
+[DẪN] Sáu năm trôi qua. Tôi đỗ vào trường trung học tốt nhất thành phố với điểm số rất cao, bước vào những năm cấp hai.
+[DẪN] Lúc ấy anh Trí đã lên cấp ba, ở nội trú, mỗi tuần chỉ về nhà một lần. Hai anh em mỗi lúc một ít gặp nhau.
+[DẪN] Mỗi lần gặp lại, tôi lại thấy anh cao thêm một chút.
+[DẪN] Còn ở nhà, anh vẫn chẳng nói với tôi câu nào.
+[DẪN] Bố thì bận hơn trước nhiều, những buổi đi tiếp khách cũng kéo dài hơn.
+[DẪN] Nhưng cuộc sống thì ngày một khấm khá hơn. Bố từ trưởng phòng được lên làm phó giám đốc công ty.
+[DẪN] Nhà tôi rời căn hộ chung cư, dọn sang một căn biệt thự nhỏ, xe đi lại cũng đổi thành xe Mẹc.
+[DẪN] Hàng xóm cũ ai cũng ghen tị với dì, bảo dì lấy được một người chồng giỏi giang.
+[DẪN] Dọn về biệt thự, dì bắt đầu chăm chút cho mình.
+[DẪN] Nhưng dưỡng da hay trang điểm kỹ đến đâu cũng không giấu được nếp nhăn nơi khóe mắt và vẻ mỏi mệt dưới bọng mắt.
+[DẪN] Bố thì ngược lại, càng ngày càng phong độ, ra đường là ra dáng một người thành đạt.
+[DẪN] Đứng cạnh dì, bố trông trẻ hơn hẳn.
+[DẪN] Rồi cả giọng bố nói với dì cũng khác đi, cứ cộc lốc, sốt ruột.
+[DẪN] Tôi lờ mờ thấy sắp có chuyện. Nhưng có những việc, một đứa trẻ như tôi đâu thể xen vào.
+[DẪN] Điều duy nhất tôi làm được là học cho thật giỏi. Đỗ trường cấp ba trọng điểm, rồi đỗ đại học trọng điểm, kiếm một công việc tốt, đủ sức tự nuôi lấy mình.
+[DẪN] Nhưng chuyện ập đến còn nhanh hơn tôi nghĩ. Đó là một buổi chiều, hai năm sau.
+[SCENE:villa_living]
+[NL:CAO]
+[DẪN] Hôm ấy tôi đi học về, vừa mở cửa đã thấy trong nhà tan hoang.
+[DẪN] Khắp căn biệt thự, cái gì đập được là dì đập sạch, y như cảnh năm nào ngày tôi mới bước chân vào nhà này.
+[DẪN] Dì ngồi bệt dưới sàn, vừa khóc gào vừa chửi bố.
+[NỮ:bà_Hạnh|giận @ông_Tùng] Đúng là chó không chừa được thói ăn cứt!
+[DẪN] Anh Trí ngồi trên chiếc ghế nệm ở phòng khách, mặt sa sầm, không hé môi.
+[DẪN] Bố đứng giữa phòng, mặt hằn rõ vẻ chán ngán, sốt ruột.
+[DẪN] Chờ dì chửi đến mệt, bố mới lên tiếng.
+[NAM:ông_Tùng|bình_thường @bà_Hạnh] Anh biết anh có lỗi với em. Nhưng anh với Huyền yêu nhau thật lòng, anh không thể phụ cô ấy.
+[NAM:ông_Tùng|bình_thường @bà_Hạnh] Thế này đi, căn nhà này anh để lại cho em, em buông tha cho bọn anh, được không?
+[DẪN] Đến giây phút ấy tôi mới hiểu, cái linh cảm chẳng lành bấy lâu nay đã thành thật.
+[DẪN] Bố lại ngoại tình.
+[DẪN] Lần này là với một nhân viên dưới quyền bố.
+[DẪN] Dì gào lên như phát điên, giọng dứt khoát đến lạnh người.
+[NỮ:bà_Hạnh|giận @ông_Tùng] Đồ khốn nạn! Anh muốn ly hôn với tôi thì được.
+[NỮ:bà_Hạnh|giận @ông_Tùng] Nhưng một đồng cũng đừng hòng mang theo, muốn ly thì ra đi tay trắng cho tôi!
+[DẪN] Bố lạnh tanh đáp lại.
+[NAM:ông_Tùng|lạnh_lùng @bà_Hạnh] Huyền có thai rồi. Anh không thể không lo cho mẹ con cô ấy.
+[NAM:ông_Tùng|giận @bà_Hạnh] Hạnh, anh khuyên em biết điều thì dừng lại, đừng được voi đòi tiên.
+[NAM:ông_Tùng|giận @bà_Hạnh] Không thì cứ ra tòa, anh sẽ làm cho em không lấy nổi một đồng nào!
+[NL:TRẦM]
+[DẪN] Bố ném lại câu nói cay nghiệt rồi bỏ đi, chẳng buồn liếc tới tôi với anh Trí đang đứng ngay đó.
+[DẪN] Bố thật sự đã khác rồi.
+[DẪN] Năm xưa đưa tôi về nhà, bố còn cúi đầu xin dì tha thứ. Giờ ngoại tình mà còn dám quay lại dọa nạt vợ.
+[DẪN] Có lẽ mấy năm thăng chức, lên lương đã cho bố quá nhiều tự tin.
+[DẪN] Tôi cúi gằm mặt, không dám nhìn vào mắt dì.
+[DẪN] Với bố, tôi vốn là con của người thứ ba, là đứa bố đã rộng lòng nhận về nuôi.
+[DẪN] Giờ bố lại ngoại tình, tôi biết đi đâu về đâu đây?
+[BEAT:8]
+[SCENE:villa_bedroom]
+[NL:TRẦM]
+[DẪN] Vào phòng, tôi cúi xuống, lôi từ gầm giường ra một cái thùng giấy bám bụi dày cộp.
+[DẪN] Trong đó là đồ đạc của mẹ, người ta gom lại sau khi mẹ mất năm ấy.
+[DẪN] Hồi bé tôi chưa biết chữ, có mở ra cũng chẳng đọc được gì.
+[DẪN] Lớn lên biết chữ rồi, tôi lại sợ, sợ nhìn đồ mà nhớ người, nên chưa lần nào dám mở.
+[DẪN] Nhưng lúc này, tôi muốn biết, muốn đến cháy lòng, mẹ tôi rốt cuộc là người thế nào.
+[DẪN] Vì sao mẹ lại chen vào nhà người ta? Vì sao mẹ lại sinh ra tôi?
+[DẪN] Tôi phủi lớp bụi, rồi lấy ra từng thứ một.
+[DẪN] Đầu tiên là ảnh của tôi, lúc còn đỏ hỏn, rồi lúc lẫm chẫm biết đi.
+[DẪN] Có cả những tấm hai mẹ con chụp chung. Mẹ bế tôi trên tay, cười tươi rói, trẻ trung như con gái mới lớn.
+[DẪN] Ảnh nhiều lắm, tấm nào cũng chỉ có mẹ với tôi. Không một tấm nào có bố.
+[DẪN] Ngoài xấp ảnh ra, trong thùng còn mấy quyển sổ ghi chép dày cộp.
+[DẪN] Một quyển mẹ ghi tiền chợ, tiền điện, từng khoản thu khoản chi.
+[DẪN] Một quyển ghi chuyện công việc.
+[DẪN] Và nằm tận đáy thùng, là một cuốn nhật ký dày.
+[NL:VỪA]
+[DẪN] Tôi lật ra. Trang nào cũng kín chữ, toàn chuyện lặt vặt hồi mẹ mới đi làm.
+[DẪN] Rồi đến chuyện mẹ gặp bố, chuyện hai người yêu nhau.
+[DẪN] Tôi đọc một mạch đến trang cuối, và đến lúc ấy tôi mới biết, mẹ tôi đã bị lừa.
+[DẪN] Hồi đó mẹ vừa ra trường đi làm. Một hôm đang đi ngoài đường thì bị tụt đường huyết, ngã gục bên vệ đường.
+[DẪN] Bố đi ngang, đưa mẹ vào viện, và hai người quen nhau từ đấy.
+[DẪN] Người đàn ông trong nhật ký của mẹ vui tính, dí dỏm, chu đáo, dịu dàng, lo cho mẹ từng chút một.
+[DẪN] Mẹ tin đây là người có thể nương tựa cả đời.
+[DẪN] Mẹ đã mấy lần ngỏ ý muốn về ra mắt gia đình bố. Lần nào bố cũng tìm cớ để lảng đi.
+[DẪN] Cho đến khi mẹ có thai tôi. Mẹ định báo tin vui cho bố, thì lại tình cờ nhìn thấy bố đang ngồi ăn cơm ngoài quán, vui vẻ bên một gia đình ba người.
+[DẪN] Đến lúc ấy mẹ mới vỡ lẽ, mình đã bị biến thành người thứ ba.
+[DẪN] Bố đã giấu chuyện có vợ có con, để qua lại với mẹ.
+[DẪN] Mẹ không khóc, cũng không làm ầm lên. Mẹ chỉ lặng lẽ về gom đồ, dọn đi ngay trong đêm, chặn số, chặn hết Zalo Facebook của bố.
+[DẪN] Nhưng có tôi trong bụng, mẹ day dứt, mẹ chần chừ.
+[DẪN] Có lẽ vì cả đời chưa từng được hưởng tình thân, lại thêm cái tình của người làm mẹ níu lại, mẹ đã giữ tôi.
+[DẪN] Mẹ một thân một mình dọn đến chỗ không ai quen biết, sinh tôi ra, rồi một mình nuôi tôi khôn lớn.
+[DẪN] Nếu không có vụ tai nạn năm đó, có lẽ cả đời bố cũng chẳng biết ngoài kia mình còn một đứa con gái.
+[NGẮT:1]
+[NL:TĂNG]
+[DẪN] Tôi siết chặt cuốn nhật ký, đầu ngón tay bấm đến trắng bệch.
+[DẪN] Giây phút này, cuối cùng tôi cũng có thể trả lại sự trong sạch cho mẹ.
+[DẪN] Mẹ tôi không phải người thứ ba nào hết. Mẹ chỉ là một cô gái đáng thương, bị người ta lừa dối.
+[BEAT:9]
+[SCENE:law_office]
+[NL:VỪA]
+[DẪN] Bố với dì rốt cuộc cũng vỡ hẳn, bố bỏ nhà đi biền biệt, lâu lắm chẳng thấy về.
+[DẪN] Bố buông lời, đã không chia tay êm thấm được thì đừng hòng dì cầm được thứ gì, kể cả căn biệt thự đang ở.
+[DẪN] Muốn người đàn bà bên ngoài sớm được bước chân vào nhà, bố vội vàng nộp đơn ly hôn đơn phương lên tòa án nhân dân.
+[DẪN] Hôm tòa mở phiên xử, tôi xin nghỉ học để đi cùng dì.
+[DẪN] Anh Trí cũng xin nghỉ, chỉ là cả quãng đường anh không nói nhiều.
+[DẪN] Hai anh em tôi, một người bên trái, một người bên phải, đi sát cạnh dì.
+[DẪN] Dì căng thẳng lắm.
+[DẪN] Bàn tay dì đang nắm tay tôi cứ chốc chốc lại siết mạnh, hết lần này tới lần khác, chắc chính dì cũng không biết.
+[DẪN] Vậy mà ngoài mặt, dì vẫn gắng tỏ ra cứng cỏi.
+[DẪN] Dì quay sang, giọng nhỏ nhẹ.
+[NỮ:bà_Hạnh|bình_thường @Hà] Hà này, nếu dì với bố con ly hôn thật, con muốn ở với ai?
+[DẪN] Dì hỏi khẽ thôi, nhưng tôi vẫn nghe được trong giọng dì cái run rẩy, cái thấp thỏm không giấu nổi.
+[DẪN] Tôi mỉm cười với dì, đáp thật nhẹ.
+[NỮ:Hà|vui @bà_Hạnh] Con ở với dì chứ còn ai nữa!
+[DẪN] Tôi vừa nói xong, mắt dì đã đỏ hoe, tay dì cứ vuốt tóc tôi mãi không thôi.
+[NỮ:bà_Hạnh|khóc @Hà] Con ngoan của dì, dì biết mà, dì biết con ngoan lắm mà.
+[NỮ:bà_Hạnh|khóc @Hà] Có câu này của con là đủ rồi, con cứ yên tâm.
+[NỮ:bà_Hạnh|khóc @Hà] Dù phải ra đi tay trắng, dì cũng nhất định giành được quyền nuôi con.
+[DẪN] Dì cứ đinh ninh bố sẽ tranh quyền nuôi tôi, nào ngờ trong đơn của bố chẳng hề có tên tôi.
+[DẪN] Bố bày ra một loạt chứng cứ có lợi cho mình, đòi nhà, xe, tiền tiết kiệm, tất cả đều về tay bố, để dì ra đi tay trắng.
+[DẪN] Lý lẽ của bố là chừng ấy tiền đều do một tay bố làm ra, còn dì từ ngày cưới tới giờ chưa kiếm nổi một đồng.
+[DẪN] Dì giận tới run người, đứng ngay giữa tòa mắng bố là đồ bạc tình bạc nghĩa.
+[DẪN] Nhưng chuyện dì từ ngày cưới tới giờ chưa kiếm ra một đồng nào là thật.
+[DẪN] Lại thêm luật sư của bố quá sắc sảo, nên trong chốc lát, thế trận nghiêng hẳn về phía bố.
+[NGẮT:1]
+[DẪN] Đúng lúc dì tưởng mình thua chắc rồi, tôi lặng lẽ lấy ra những di vật mà mẹ ruột tôi để lại.
+[DẪN] Trong đó chính là bằng chứng bố ngoại tình.
+[DẪN] Đứng trước tòa với tư cách người làm chứng, tôi kể rõ mình là ai, kể chuyện năm xưa bố bỏ tôi lại giữa công viên, và chính dì là người đã bế tôi về.
+[NỮ:Hà|bình_thường] Nếu không có mẹ kế tôi, có lẽ tôi đã chết rét từ cái mùa đông năm tôi lên năm tuổi rồi.
+[NỮ:Hà|lạnh_lùng] Bố tôi ngoại tình hết lần này đến lần khác, không chung thủy với gia đình, lại còn gây hại cho con cái.
+[NỮ:Hà|lạnh_lùng] Người như vậy, lấy tư cách gì mà đòi hưởng hết?
+[NỮ:Hà|giận] Còn mẹ kế tôi biết rõ tôi là đứa con bố có khi ngoại tình, vẫn bế tôi về nuôi.
+[NỮ:Hà|giận] Giờ chỉ vì bà không đi làm ra tiền, bao công sức của bà phải đổ sông đổ biển hết sao?
+[DẪN] Nghe tôi nói xong, cả phòng xử sững sờ, rồi người này người kia lần lượt lên tiếng trách bố vô tình.
+[DẪN] Thế trận lật ngược ngay tức khắc, từ chỗ bố chiếm thượng phong, giờ phần lợi đã nghiêng về dì.
+[DẪN] Bố trợn trừng mắt, giận đến mất kiểm soát, quát thẳng vào tôi.
+[NAM:ông_Tùng|giận @Hà] Hà, mày điên rồi phải không?
+[NAM:ông_Tùng|giận @Hà] Tao mới là bố đẻ của mày, mày với tao mới cùng một dòng máu!
+[NAM:ông_Tùng|giận @Hà] Thế mà mày lại đi bênh bà ấy, không bênh tao!
+[DẪN] Tôi không thèm đáp lời bố, quay sang tiếp tục trình bày với thẩm phán.
+[NỮ:Hà|bình_thường] Thưa tòa, bao nhiêu năm nay mẹ kế tôi đã hy sinh cho cái nhà này những gì, xin cho tôi được kể rõ.
+[DẪN] Dì không ngờ tôi lại đứng hẳn về phía mình, nghe tôi kể từng chuyện một, mắt dì đỏ hoe.
+[DẪN] Cuối cùng, thẩm phán tuyên căn biệt thự thuộc về dì, chiếc xe thuộc về bố, còn phần tài sản còn lại thì dì được sáu mươi phần trăm, bố được bốn mươi phần trăm.
+[DẪN] Nghe phán quyết, dì vừa mừng vừa không tin nổi, vì dì vốn đã chuẩn bị tinh thần cho điều tệ nhất.
+[DẪN] Còn bố thì ngồi đó, mặt tức đến tím bầm, mắt găm thẳng về phía tôi.
+[DẪN] Tôi biết, bố sẽ không để chuyện này dừng lại ở cửa phòng xử.
+[AD_BREAK]
+[BEAT:10]
+[DẪN] Vừa bước ra khỏi cổng tòa, bố đã đuổi theo sau lưng, nghiến răng ken két.
+[NAM:ông_Tùng|giận @Hà] Đồ vô ơn! Tao biết ngay mày là cái loại chỉ biết bênh người ngoài. Ngày đó đáng lẽ đừng đón mày về.
+[NAM:ông_Tùng|giận @Hà] Từ giờ, Nguyễn Quang Tùng này coi như chưa từng đẻ ra đứa con gái là mày. Sau này đừng hòng moi được của tao một đồng nào.
+[DẪN] Tôi bật ra một tiếng cười lạnh.
+[NỮ:Hà|lạnh_lùng @ông_Tùng] Người sinh ra con chưa bao giờ là bố, mà là mẹ ruột của con. Bố chỉ là loại chuyên lừa con gái nhà người ta đẻ con cho mình. Bố không có tư cách làm cha.
+[DẪN] Nghe đến đó, bố tức quá, lao lên định đánh tôi, nhưng anh Trí đã bước ra chặn ngay trước mặt.
+[DẪN] Anh Trí giờ cao một mét tám lăm, sừng sững như bức tường, bố chẳng phải đối thủ của anh.
+[NAM:Trí|lạnh_lùng @ông_Tùng] Động vào em ấy một ngón tay thôi, tôi cho không bước nổi ra khỏi cái cổng này.
+[DẪN] Anh Trí giờ đến một tiếng bố cũng không gọi nữa, ánh mắt anh dữ dằn, nhìn thôi đã thấy ớn.
+[DẪN] Bố quay sang dì, gằn từng chữ.
+[NAM:ông_Tùng|giận @bà_Hạnh] Được, được lắm, Hạnh! Em dạy con giỏi thật đấy, đứa nào đứa nấy đều quay lưng coi anh như kẻ thù. Hay lắm!
+[DẪN] Bố vừa chửi vừa lầm bầm bỏ đi. Đi được một quãng không xa, bố dắt một người phụ nữ bụng bầu to vượt lên xe.
+[DẪN] Dì thì đã nguôi giận từ lâu, chỉ buông một câu chửi đôi chó má ấy, rồi dẫn hai anh em tôi về.
+[SCENE:family_feast]
+[NL:TRẦM]
+[DẪN] Có bản án trong tay, ba người chúng tôi ăn mừng một bữa ra trò. Dì vốn chẳng bao giờ đụng đến rượu, hôm ấy cũng hiếm hoi uống mấy ly.
+[DẪN] Ngà ngà say, dì nắm lấy tay tôi, nói mãi, nói mãi không dứt.
+[DẪN] Dì kể, cái đêm tôi sắp bị đem đi, dì nhìn thấy tôi vừa khóc vừa cố nhét từng miếng cơm thật to vào miệng, tự nhiên thấy thương.
+[DẪN] Hồi nhỏ dì cũng từng sống nhờ nhà người ta, bữa nào cũng ăn dè dặt y như thế, chẳng dám gắp nhiều thức ăn.
+[DẪN] Nhưng tôi là con của ai, dì biết rõ, nên dì không thể giữ tôi lại.
+[DẪN] Lòng giằng co hai đầu như thế, dì lặng lẽ bám theo bố. Dì muốn xem bố có bỏ tôi thật không, cũng muốn xem tôi có khóc lóc ăn vạ, nài nỉ đủ kiểu để được ở lại không.
+[DẪN] Ai ngờ bố tôi bỏ thật, còn tôi thì chẳng hề mở miệng xin ở lại lấy một câu.
+[DẪN] Đêm ấy gió bấc rít từng cơn, mưa phùn lạnh buốt, dì thấy tôi bé xíu co ro trong cái đình hóng mát, y như một con mèo hoang, dì không cầm lòng được nữa.
+[NỮ:bà_Hạnh|khóc @Hà] Lúc đó mà dì nhẫn tâm quay đi, sáng hôm sau con chết cóng rồi.
+[NỮ:bà_Hạnh|khóc @Hà] Dì đứng giằng co lâu lắm, nhìn con lâu lắm, rốt cuộc vẫn không qua được lương tâm, vẫn phải bước tới.
+[NỮ:bà_Hạnh|khóc @Hà] Con đang mơ màng, đưa tay về phía dì, gọi một tiếng mẹ ơi. Thế là dì không giữ nổi tay mình nữa.
+[NỮ:bà_Hạnh|khóc @Hà] Lúc ấy dì đã quyết rồi. Coi con là mèo con cũng được, chó con cũng được, cứ nuôi đã rồi tính. Cùng lắm đợi con trưởng thành thì cho con đi. Dì thật sự không nhìn nổi một đứa trẻ sống sờ sờ bị chết rét.
+[DẪN] Tôi ngồi im nghe, mắt cay xè như có cát bay vào.
+[DẪN] Dì cứ thế lải nhải mãi, đến cuối thì gục xuống bàn thiếp đi.
+[DẪN] Tôi với anh Trí đành dìu dì vào phòng nằm.
+[DẪN] Lúc bước ra, anh Trí, người xưa nay vốn trầm lặng ít lời, bỗng lên tiếng.
+[NAM:Trí|bình_thường @Hà] Hồi trước anh coi em là đối thủ giành gia sản. Nghĩ lại, anh thấy mình vừa nực cười vừa đáng thương. Hóa ra anh hận nhầm người. Người đáng hận là ông ta, không phải em.
+[NAM:Trí|bình_thường @Hà] Hà, anh nợ em một lời xin lỗi. Anh xin lỗi.
+[DẪN] Lời xin lỗi đến bất ngờ quá, tôi luống cuống, chẳng biết phải làm sao.
+[DẪN] Bao năm quen với cái lạnh nhạt, thờ ơ của anh, giờ tự dưng anh xin lỗi, tôi thật không biết nên nói gì.
+[DẪN] Anh Trí nhìn tôi, giọng thành khẩn.
+[NAM:Trí|bình_thường @Hà] Hà có nhận lời xin lỗi của anh không?
+[DẪN] Tôi gật đầu, mỉm cười.
+[NỮ:Hà|vui @Trí] Em nhận.
+[BEAT:11]
+[SCENE:villa_living]
+[NL:VỪA]
+[DẪN] Những ngày sau đó yên ả lắm, hôm nào dì cũng nấu một món khác nhau rồi ngồi chờ tôi về ăn cơm.
+[DẪN] Anh Trí cũng về nhà ngày một thường xuyên hơn.
+[DẪN] Tôi cứ ngỡ ba người chúng tôi sẽ sống bình yên như thế mãi, ai ngờ bố lại xuất hiện.
+[DẪN] Chẳng ai trong nhà nghĩ ông sẽ quay lại bất thình lình như vậy.
+[DẪN] Mới nửa năm không gặp mà ông gầy rộc hẳn đi, râu ria lởm chởm, quần áo bốc mùi khó chịu, chẳng còn chút phong độ nào của ngày trước.
+[DẪN] Vừa bước qua cửa, bố đã quỳ sụp xuống trước mặt dì.
+[NAM:ông_Tùng|khóc @bà_Hạnh] Em ơi, anh sai rồi, em tha cho anh lần này được không em?
+[DẪN] Nghe ông vừa kể lể vừa hậm hực, chúng tôi mới vỡ lẽ. Hóa ra đứa bé mà cô vợ mới cưới về sinh ra chẳng phải con ông, ông bỗng dưng thành người nuôi con hộ kẻ khác.
+[DẪN] Điên tiết, ông đánh cô ta một trận thừa sống thiếu chết.
+[DẪN] Rốt cuộc, cô ta bế con đi, cuỗm theo sạch sành sanh số tiền tiết kiệm của ông.
+[DẪN] Công ty cũng cho ông thôi việc vì chuyện tác phong.
+[DẪN] Giờ thì bố tôi trắng tay thật sự.
+[DẪN] Quay đi quay lại chẳng còn ai chìa tay ra đỡ.
+[DẪN] Đến nước này ông mới thấm ra rằng vợ cả vẫn là người tốt nhất, thế là cuống cuồng chạy về xin tha.
+[DẪN] Dì ngửa mặt lên trần nhà, bật cười thành tiếng.
+[NỮ:bà_Hạnh|giận @ông_Tùng] Quả báo đấy anh ạ!
+[NỮ:bà_Hạnh|giận @ông_Tùng] Đây đúng là quả báo của anh!
+[NỮ:bà_Hạnh|giận @ông_Tùng] Ai bảo anh ra ngoài lăng nhăng!
+[NỮ:bà_Hạnh|giận @ông_Tùng] Ngoại tình hết lần này tới lần khác, đáng đời lắm!
+[NỮ:bà_Hạnh|giận @ông_Tùng] Giờ anh còn định bắt em tiếp tục đổ vỏ, đứng ra gánh hết cho anh nữa à?
+[NỮ:bà_Hạnh|giận @ông_Tùng] Đừng hòng!
+[NỮ:bà_Hạnh|giận @ông_Tùng] Cút! Anh cút ra khỏi nhà này cho em!
+[DẪN] Xin dì không xong, bố quay sang tôi, mắt đầy vẻ cầu khẩn.
+[NAM:ông_Tùng|khóc @Hà] Con ơi, bố biết lỗi rồi con!
+[NAM:ông_Tùng|khóc @Hà] Năm xưa mà bố không đón con về, giờ này con còn chẳng biết trôi dạt nơi nào.
+[NAM:ông_Tùng|khóc @Hà] Nể tình bố nuôi con ngần ấy năm, con nói giúp bố với Hạnh một tiếng, cho bố về nhà đi con.
+[NAM:ông_Tùng|khóc @Hà] Những gì bố nợ các con, sau này nhất định bố sẽ bù đắp.
+[DẪN] Tôi bật ra một tiếng cười nhạt.
+[NỮ:Hà|lạnh_lùng @ông_Tùng] Bố biết lỗi rồi cơ à!
+[NỮ:Hà|lạnh_lùng @ông_Tùng] Năm đó chính bố là người định đem con gửi vào trung tâm bảo trợ xã hội đấy, may mà còn có dì Hạnh!
+[NỮ:Hà|lạnh_lùng @ông_Tùng] Người thật sự đón con về, nuôi con khôn lớn là dì Hạnh, chứ không phải bố.
+[DẪN] Tôi nói những lời ấy thật điềm tĩnh, và ánh mắt bố đổi từ van lơn sang giận dữ.
+[DẪN] Ông bật dậy, chỉ thẳng vào mặt tôi mà chửi.
+[NAM:ông_Tùng|giận @Hà] Nhưng tiền tiêu là tiền của tao!
+[NAM:ông_Tùng|giận @Hà] Tao không kiếm tiền thì các người lấy đâu ra mà sống sung sướng yên ổn?
+[NAM:ông_Tùng|giận @Hà] Tao chỉ mắc cái lỗi mà đàn ông thiên hạ ai chẳng mắc!
+[NAM:ông_Tùng|giận @Hà] Sao, sao không tha cho bố được một lần thôi?
+[DẪN] Bố đỏ mặt tía tai, cãi cố cho bằng được.
+[DẪN] Thấy chúng tôi vẫn trơ ra không chút lay chuyển, ông nổi khùng, định xông vào đánh.
+[NGẮT:1]
+[DẪN] Đúng lúc ấy.
+[DẪN] Anh Trí từ trong bếp bước ra, tay cầm một con dao phay.
+[NAM:Trí|lạnh_lùng @ông_Tùng] Con hỏi bố đúng một câu thôi, bố có đi không?
+[DẪN] Giọng anh Trí lạnh như băng, khiến bố đang hùng hổ bỗng khựng lại, rồi ông gằn giọng hỏi.
+[NAM:ông_Tùng|giận @Trí] Thằng nghịch tử, mày định chém cả bố mày à?
+[NAM:Trí|lạnh_lùng @ông_Tùng] Bố ra khỏi nhà này ngay bây giờ. Sau này bố còn dám đặt chân vào đây nửa bước, thì đừng trách con dao phay của con không nể nang ai.
+[NAM:ông_Tùng|giận @Trí] Được, giỏi lắm, đứa này rồi đến đứa kia, đứa nào cũng không nhận tao nữa chứ gì?
+[NAM:ông_Tùng|giận @Trí] Tao đi ngay đây!
+[DẪN] Bố buông lại một câu cay độc rồi lếch thếch bỏ đi.
+[NL:TRẦM]
+[DẪN] Bố vừa khuất bóng, dì liền gọi người tới thay ổ khóa cửa.
+[DẪN] Vậy mà lòng tôi vẫn chưa yên.
+[DẪN] Nhỡ một hôm nào đó ông canh lúc tôi với anh Trí đi học, mò đến quấy dì ở nhà một mình thì biết làm sao?
+[DẪN] Tôi đem nỗi lo ấy nói với dì.
+[NỮ:Hà|bình_thường @bà_Hạnh] Dì ơi, hay mình bán nhà đi dì.
+[NỮ:Hà|bình_thường @bà_Hạnh] Cẩn thận vẫn hơn dì ạ, chỉ sợ nhỡ đâu có chuyện thì khổ.
+[DẪN] Tôi cứ tưởng dì sẽ gạt đi, ai ngờ dì vui vẻ gật đầu ngay.
+[DẪN] Căn biệt thự bán được rất nhanh, dì lấy số tiền ấy mua hai căn hộ chung cư.
+[DẪN] Tôi còn chưa hiểu vì sao lại là hai căn, cho đến ngày nhận bàn giao nhà.
+[AD_BREAK]
+[BEAT:12]
+[SCENE:apartment_small]
+[NL:VỪA]
+[DẪN] Hôm nhận bàn giao nhà, dì cầm một cuốn sổ hồng với chùm chìa khóa, đặt gọn vào tay tôi.
+[NỮ:bà_Hạnh|bình_thường @Hà] Hà à, sổ hồng với chìa khóa này là của con đấy.
+[NỮ:bà_Hạnh|bình_thường @Hà] Hai anh em, mỗi đứa một căn.
+[NỮ:bà_Hạnh|bình_thường @Hà] Con gái thì càng phải có cái nhà của riêng mình.
+[NỮ:bà_Hạnh|bình_thường @Hà] Mai kia về nhà chồng, có lỡ chịu ấm ức thì con vẫn còn chỗ mà về.
+[DẪN] Câu ấy rơi xuống, trong lòng tôi như có một tia chớp nổ tung.
+[DẪN] Hồi đó tôi mới học cấp ba thôi.
+[DẪN] Vậy mà dì đã lo cho tôi tận chừng ấy năm về sau!
+[DẪN] Mắt tôi đỏ hoe, tôi gật đầu thật mạnh, đón lấy cuốn sổ và chùm chìa khóa, rồi ôm chầm lấy dì mà khóc rất lâu.
+[NL:TRẦM]
+[DẪN] Chuyện của bố, mãi sau này tôi mới nghe người ta kể lại.
+[DẪN] Bị đuổi đi chưa được ba tháng, một đêm khuya, ông lén mò về căn biệt thự cũ.
+[DẪN] Ông đâu biết nhà đã sang tay người khác. Tra chìa không vừa, ông thản nhiên gọi luôn thợ phá khóa tới, cứ như mình là chủ nhà.
+[DẪN] Khóa mở trơn tru, ông nghênh ngang bước vào, định lục tìm sổ hồng cho thợ xem để chứng minh.
+[DẪN] Ai ngờ tiếng động làm chủ nhà mới đang ngủ say giật mình choàng dậy.
+[DẪN] Hai bên đứng đó, trố mắt nhìn nhau.
+[DẪN] Chủ nhà mới đứng sững mất mấy giây, rồi rút máy gọi công an.
+[DẪN] Chẳng bao lâu sau, bố tôi bị đưa về trụ sở công an phường.
+[DẪN] Có điều ông không lấy trộm thứ gì, nên chỉ bị tạm giữ vài ngày.
+[DẪN] Được thả ra, nghe đâu ông đi khắp nơi dò hỏi xem mẹ con tôi chuyển về đâu.
+[DẪN] Nhưng tôi đã tính trước sẽ có ngày này, nên địa chỉ nhà mới, tôi tuyệt nhiên không hé với ai.
+[NGẮT:1]
+[DẪN] Rất lâu sau đó, tên bố tôi xuất hiện trên báo mạng, ở mục pháp luật.
+[DẪN] Thì ra tìm chúng tôi không được, ông quay sang tìm người vợ mới cưới, người đã cắm sừng ông, bắt ông làm bố hờ cho con kẻ khác.
+[DẪN] Cuối cùng ông cũng tìm ra cô ta. Hai người cãi nhau, và ông đâm cô ta ba nhát.
+[DẪN] Ông lại vào đồn công an thêm một lần nữa.
+[DẪN] Chỉ khác là lần này chẳng còn chuyện tạm giữ vài hôm, mà là tội cố ý gây thương tích.
+[DẪN] Phía người phụ nữ kia lại không chịu bãi nại, thế là bố tôi lĩnh mười mấy năm tù.
+[DẪN] Nghe tin, dì sợ đến mức mãi chưa hoàn hồn.
+[NỮ:bà_Hạnh|sợ @Hà] Cũng may mình bán nhà sớm, chứ không thì chẳng biết ông ấy còn làm ra chuyện gì nữa.
+[NỮ:bà_Hạnh|sợ @Hà] Ăn ở với nhau mấy chục năm trời, vậy mà dì không hề biết ông ấy là người như thế.
+[DẪN] Tôi cũng sững cả người.
+[DẪN] Ngày trước, lúc sự nghiệp còn đang lên, bố lúc nào cũng quần áo chỉnh tề, giày da bóng loáng, nhìn thế nào cũng không ra ông sẽ có ngày như vậy.
+[DẪN] Nhưng con người ta rồi cũng sẽ đổi khác.
+[DẪN] Khi đã trắng tay rồi, người ta chẳng còn biết sợ là gì.
+[DẪN] Vả lại, phụ vợ thì của cải cũng chẳng giữ nổi, giờ ông chỉ đang nhận lấy quả báo của mình mà thôi.
+[NL:TĂNG]
+[DẪN] Suốt ba năm cấp ba, tôi học hành chăm chỉ hơn bao giờ hết, rồi đỗ vào một trường đại học top đầu cả nước.
+[DẪN] Hôm cầm giấy báo trúng tuyển, dì xúc động đến bật khóc.
+[DẪN] Cũng dạo ấy, anh Trí có bạn gái, là bạn học đại học của anh, một chị hiền lành, dịu dàng.
+[DẪN] Chị ấy quý tôi lắm, mà tôi thì đương nhiên cũng quý chị ấy.
+[DẪN] Chẳng bao lâu sau hai người cưới nhau, và tôi chính thức lên chức em chồng.
+[BEAT:13]
+[SCENE:party_wedding]
+[NL:VỪA]
+[DẪN] Thêm mấy năm nữa trôi qua, tôi ra trường và vào làm ở một công ty công nghệ lớn.
+[DẪN] Công việc làm giờ hành chính, chế độ đầy đủ, không phải lo gì.
+[DẪN] Cũng ở chỗ làm, tôi quen người yêu.
+[DẪN] Nhà anh ấy khá giả hơn nhà tôi, mà bản thân anh ấy cũng giỏi hơn người.
+[DẪN] Chính vì thế tôi lại sợ. Sợ anh ấy để bụng chuyện tôi là con của người thứ ba, lại có một ông bố ruột đang ngồi tù.
+[DẪN] Nghĩ mãi, tôi vẫn quyết định nói thẳng nỗi lo ấy ra.
+[DẪN] Ai ngờ anh ấy chẳng những không để bụng, mà còn thương tôi hơn trước. Anh ấy nói.
+[DẪN] Anh ấy bảo, con người đâu chọn được nơi mình sinh ra, em đi lên được từ hoàn cảnh như thế, bước nào cũng chọn đúng, vậy là đã giỏi lắm rồi.
+[DẪN] Rồi anh nói thêm, một người cố gắng như em, anh không thể nhìn bằng con mắt thành kiến được.
+[DẪN] Chỉ một câu ấy thôi, tôi biết chắc mình đã chọn đúng người.
+[NL:TĂNG]
+[DẪN] Hôm đám cưới, tôi mời dì lên ngồi đúng hàng ghế dành cho cha mẹ.
+[DẪN] Đến lúc dâng trà, cổ họng tôi nghẹn lại, tôi run run gọi dì một tiếng.
+[NỮ:Hà|khóc @bà_Hạnh] Mẹ ơi, bao nhiêu năm qua mẹ vất vả vì con rồi.
+[NỮ:Hà|khóc @bà_Hạnh] Mẹ uống chén trà này của con nhé.
+[DẪN] Mắt dì rưng rưng, hai tay dì đón lấy chén trà, run lên vì xúc động.
+[NỮ:bà_Hạnh|vui @Hà] Ừ, tốt, tốt lắm! Trần Thị Hạnh này giờ có đủ cả con trai lẫn con gái rồi!
+[DẪN] Anh Trí với chị dâu cũng đỏ hoe mắt, đưa cho tôi một bao lì xì thật dày.
+[DẪN] Anh Trí nói.
+[NAM:Trí|bình_thường @Hà] Sau này thằng nhóc đó mà dám bắt nạt em, em cứ về nhà nói, có anh đứng ra chống lưng cho em.
+[DẪN] Tôi đỏ mắt, gật đầu lia lịa.
+[NỮ:Hà|khóc @Trí] Em biết rồi, anh.
+[NL:TRẦM]
+[DẪN] Cưới xong, cuộc sống của tôi êm đềm, hạnh phúc.
+[DẪN] Chỉ là mỗi lần nhớ đến mẹ ruột, lòng tôi vẫn nhói lên.
+[DẪN] Cuối tuần ấy, biết tôi định đi viếng mộ mẹ, dì ngẫm nghĩ mấy giây rồi lên tiếng.
+[NỮ:bà_Hạnh|bình_thường @Hà] Để mẹ đi cùng con nhé.
+[DẪN] Tôi không từ chối.
+[DẪN] Với tôi, mẹ ruột là mẹ, dì cũng là mẹ. Cả hai đều là người thật lòng thương tôi.
+[DẪN] Tấm ảnh trên bia mộ, mẹ tôi vẫn trẻ, vẫn đẹp như thế. Mẹ mất khi còn rất trẻ, giờ tôi đã lớn hơn cả mẹ rồi.
+[DẪN] Xung quanh lặng lẽ, trang nghiêm.
+[DẪN] Dì cúi xuống nhổ sạch đám cỏ dại trước bia, đặt lên đó một bó cúc trắng.
+[NỮ:bà_Hạnh|bình_thường] Em ơi, ngày trước là chị hiểu lầm em.
+[NỮ:bà_Hạnh|bình_thường] Nếu không có con Hà kể lại, chị cũng chẳng biết em bị thằng khốn đó lừa.
+[NỮ:bà_Hạnh|giận] Em với chị, hai đứa đều mù mắt cả.
+[NỮ:bà_Hạnh|bình_thường] Nhưng chuyện đó không phải lỗi của em.
+[NỮ:bà_Hạnh|giận] Có trách thì trách cái thằng khốn họ Nguyễn kia.
+[NỮ:bà_Hạnh|bình_thường] Giờ hắn ngồi tù rồi, em cứ yên lòng nhé.
+[NỮ:bà_Hạnh|bình_thường] Con Hà của em, chị vẫn luôn thay em chăm nom tử tế.
+[NỮ:bà_Hạnh|vui] Con bé giỏi lắm em ạ, học hành chăm chỉ, đỗ trường tốt, tìm được việc tốt.
+[NỮ:bà_Hạnh|vui] Giờ nó còn lấy được người chồng tốt, hơn cái thằng Tùng kia gấp mấy trăm lần.
+[NỮ:bà_Hạnh|khóc] Cảm ơn em, cảm ơn em đã sinh ra một đứa con gái ngoan như thế.
+[DẪN] Dì cứ thế thủ thỉ mãi, câu nào cũng là bảo mẹ tôi cứ yên tâm.
+[DẪN] Nghĩa trang tĩnh lặng, vài cơn gió nhẹ lướt qua, như có bàn tay ai dịu dàng vuốt má chúng tôi.
+[DẪN] Có phải mẹ đang trả lời không?
+[DẪN] Tôi tin là vậy.
+[DẪN] Ở nơi ấy, chắc mẹ nhớ tôi lắm, giờ thấy tôi sống tốt, hẳn mẹ cũng yên lòng rồi.
+[DẪN] Lúc mới chào đời, tôi có mẹ thương, tôi đã hạnh phúc. Về sau, tôi có dì thương, tôi cũng hạnh phúc như thế.
+[NGẮT:1.0]
+[DẪN] Kể đến đây, tôi muốn ngồi lại với các bạn thêm một chút.
+[DẪN] Hôm đám cưới, tôi dâng trà và gọi dì Hạnh một tiếng mẹ.
+[DẪN] Tôi gọi tiếng ấy muộn mấy chục năm.
+[DẪN] Vậy mà dì không trách, chỉ run tay đón chén trà rồi nói: Trần Thị Hạnh này giờ có đủ cả con trai lẫn con gái rồi.
+[DẪN] Các bạn để ý xem, dì xưng cả họ tên mình.
+[DẪN] Như thể dì muốn cả đời mình ghi nhận khoảnh khắc ấy.
+[DẪN] Nhưng điều tôi nghĩ nhiều nhất lại là buổi chiều ở nghĩa trang.
+[DẪN] Dì không đứng nhìn từ xa.
+[DẪN] Dì cúi xuống nhổ từng nhánh cỏ dại trước bia mộ, rồi đặt bó cúc trắng.
+[DẪN] Dì gọi mẹ tôi là em, xưng chị.
+[DẪN] Người đàn bà từng bị chồng phản bội lại đi xin lỗi chính người phụ nữ mà bao năm mình tưởng là kẻ cướp chồng.
+[DẪN] Dì nói: em với chị, hai đứa đều mù mắt cả.
+[DẪN] Dì không đổ hết lỗi cho mẹ tôi, cũng không giữ hết đau cho riêng mình.
+[DẪN] Dì nhận phần mình, để hai người cùng được nhẹ lòng.
+[DẪN] Tôi biết, nói được câu ấy khó hơn nhiều so với giữ mãi một mối hận.
+[DẪN] Mẹ tôi mất năm hai mươi lăm tuổi.
+[DẪN] Giờ tôi đã lớn hơn cả mẹ.
+[DẪN] Đứng trước tấm ảnh còn trẻ ấy, tôi mới hiểu mẹ đã phải bỏ lại tôi khi chính mẹ chưa kịp sống cho hết tuổi xuân.
+[DẪN] Còn anh Trí với bao lì xì dày và câu hứa chống lưng, anh không cần phải thương đứa em cùng cha khác mẹ như thế.
+[DẪN] Nhưng anh đã chọn thương.
+[DẪN] Tôi có hai người mẹ, một người sinh ra tôi, một người nuôi tôi lớn.
+[DẪN] Hai người chưa từng ngồi chung một mái nhà, vậy mà cuối cùng lại cùng mong cho tôi một điều giống nhau.
+[DẪN] Còn các bạn, nếu là dì Hạnh, các bạn có đủ lòng để cúi xuống nhổ cỏ trước mộ người ấy không?
+[DẪN] Đây là Ti Ti Audio, bài tập luyện chuyển thể.
+[DẪN] Cảm ơn bạn đã lắng nghe câu chuyện đến đây. Câu chuyện hoàn toàn hư cấu; toàn bộ nhân vật, tình tiết và tổ chức trong truyện đều do tác giả tưởng tượng, không nhằm ám chỉ hay xúc phạm bất kỳ cá nhân hay tổ chức nào.

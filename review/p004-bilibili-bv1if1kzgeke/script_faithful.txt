@@ -1,0 +1,1136 @@
+[BEAT:1]
+[SCENE:countryside]
+[DẪN] Bà Hai phe phẩy chiếc quạt tròn, cười tươi cất lời. ⟦1⟧
+[NỮ:Thúy|mỉa_mai @Huyền] Cháu từng cứu Đức Minh một mạng, xuất thân thấp kém, có đe dọa gì cũng không sao, làm vợ cả của Đức Minh thì cũng được. ⟦2⟧
+[DẪN] Bàn tiệc bỗng chốc lặng đi. ⟦3⟧
+[DẪN] Đức Minh mím chặt môi, không nói một lời. ⟦4⟧
+[DẪN] Tôi vừa định nhấc chân. ⟦5⟧
+[DẪN] Giữa không trung bay qua một dòng chữ. ⟦6⟧
+[DẪN] Dòng chữ lơ lửng giữa không trung viết: "Đừng nhận, đó là ván chết chắc. Nhận làm vợ Đức Minh, đợi đến khi Đức Minh lên nắm quyền, người đầu tiên bị đầu độc chết chính là cô." ⟦7⟧
+[DẪN] Một dòng chữ khác lơ lửng giữa không trung viết: "Không nhận còn thảm hơn, từ chối ý của bà Hai thì vừa ra khỏi cổng là bị ám sát." ⟦8⟧
+[DẪN] Tôi nghĩ thầm: Thế nào cũng chết! ⟦9⟧
+[DẪN] Tôi thu chân lại, nhìn chằm chằm khung lựa chọn màu vàng trước mặt, hiếm khi dừng tay. ⟦10⟧
+[DẪN] Từ nhỏ tôi đã nhìn thấy những thứ người khác không thấy: những dòng chữ trong suốt bay lơ lửng giữa không trung, và những khung vuông phát sáng màu vàng. ⟦11⟧
+[DẪN] Họ gọi tôi là nữ chính, gọi cái thế đạo này là game, gọi những khung vuông là lựa chọn. ⟦12⟧
+[DẪN] Tôi không biết hết các từ trong đó, chỉ biết họ có thể biết trước chuyện chưa xảy ra. ⟦13⟧
+[SCENE:countryside]
+[DẪN] Năm mười lăm tuổi, vào tháng Chạp, tôi theo bố ruột lên núi nhặt củi. ⟦14⟧
+[DẪN] Trời rét căm căm. ⟦15⟧
+[DẪN] Tôi đói đến đau cả dạ dày. ⟦16⟧
+[DẪN] Mắt tôi dán chặt vào cái bọc buộc ở hông bố ruột. ⟦17⟧
+[DẪN] Trong đó có hai cái bánh tam giác mạch. ⟦18⟧
+[DẪN] Nhưng tôi biết ông tuyệt đối sẽ không chia cho tôi. ⟦19⟧
+[DẪN] Đi giữa chừng tới ngã ba lưng chừng núi, trước mắt tôi lần đầu tiên nhảy ra hai khung vàng. ⟦20⟧
+[DẪN] Đi sang trái, đi sang phải. ⟦21⟧
+[DẪN] Chữ giữa không trung cũng theo đó hiện ra. ⟦22⟧
+[DẪN] Chữ giữa không trung viết: "Trong rừng bên trái có gấu, bên phải an toàn." ⟦23⟧
+[DẪN] Chữ giữa không trung viết: "Hai bên này là nhánh rẽ lớn nhỉ?" ⟦24⟧
+[DẪN] Chữ giữa không trung viết: "Các chị em, mau lưu game đi!" ⟦25⟧
+[DẪN] Tôi không hiểu thế nào là nhánh rẽ, cũng không hiểu lưu game là gì, chỉ hiểu được là bên trái có gấu. ⟦26⟧
+[DẪN] Tôi không do dự, giơ tay chọn bên trái. ⟦27⟧
+[DẪN] Tôi quay sang cười với bố ruột, chỉ vào khu rừng rậm bên trái, hạ giọng xuống. ⟦28⟧
+[NỮ:Huyền|thì_thầm @Việt] Bố, vừa nãy có một con thỏ xám béo chui vào bụi cây rồi, nó chạy lờ đờ, chân sau hình như bị què, vừa đủ cho bố con mình cải thiện bữa ăn. ⟦29⟧
+[DẪN] Bố ruột tôi vừa nghe có thịt, đôi mắt đục ngầu bỗng sáng lên. ⟦30⟧
+[NAM:Việt|mỉa_mai @Huyền] Được, đồ con gái ăn hại như mày có đôi mắt tinh, ăn gạo nhà tao cũng không uổng. ⟦31⟧
+[DẪN] Ông tháo cây cung săn bằng gỗ cứng tổ truyền trên lưng xuống. ⟦32⟧
+[DẪN] Ông xách con dao chặt củi, chui thẳng vào khu rừng phủ tuyết. ⟦32⟧
+[DẪN] Tôi chậm rì rì kéo bó củi đi chừng hai trăm năm mươi mét, rồi dựa vào sau thân cây thông già và dừng chân. ⟦33⟧
+[DẪN] Gió rít u u trên nền đất lạnh phủ sương muối. ⟦34⟧
+[DẪN] Chưa đến nửa chén trà, sâu trong rừng nổ ra một tiếng nặng nề, ngay sau đó là tiếng bố ruột tôi gào lên thảm thiết. ⟦35⟧
+[DẪN] Tiếng gào ấy lúc đầu làm sương muối trên ngọn cây rơi lả tả, về sau dần đổi giọng, chỉ còn tiếng rên đứt quãng. ⟦36⟧
+[DẪN] Chờ thêm một lát, trong rừng hoàn toàn không còn tiếng động. ⟦37⟧
+[DẪN] Lúc đó tôi mới vứt củi xuống, lăn hai vòng trên nền sương muối, cọ khắp đầu khắp mặt, dính đầy cành khô, máu bẩn, rồi loạng choạng chạy xuống núi vừa chạy vừa khóc. ⟦38⟧
+[NỮ:Huyền|khóc] Cứu với, gấu tha bố con đi rồi! ⟦39⟧
+[DẪN] Các bác các chú trong làng đến chiều tối mới tụ tập lên núi, gấu đã ăn no bỏ đi từ lâu. ⟦40⟧
+[DẪN] Trên nền sương muối chỉ còn lại vài mảnh vải rách và cây cung săn tổ truyền. ⟦41⟧
+[DẪN] Các bác các chú mang cung về, lắc đầu thở dài. ⟦42⟧
+[DẪN] Mẹ tôi ngồi bệt trên giường, vỗ đùi, khóc đến không thở nổi. ⟦43⟧
+[DẪN] Tôi cầm lấy cây cung, nhấc thử, vui vẻ hỏi mẹ tối nay bữa cơm của bố có phải thuộc về tôi ăn không. ⟦44⟧
+[DẪN] Mẹ chỉ mải khóc, hoàn toàn không để ý đến tôi, tôi coi như mẹ ngầm đồng ý. ⟦45⟧
+[DẪN] Tôi chui vào bếp, lấy bánh tam giác mạch của bố ruột, lại từ sâu trong tủ bát sờ ra quả trứng gà sống úp dưới đáy bát, gõ một lỗ nhỏ ở mép bếp, ngửa đầu hút sạch lòng trứng, ăn kèm bánh tam giác mạch cứng ngắc, ăn sạch không còn gì. ⟦46⟧
+[DẪN] Gian ngoài khóc thành một mảnh, mẹ tôi ôm hai đứa em song sinh một trai một gái bốn tuổi lau nước mắt. ⟦47⟧
+[DẪN] Tôi mặc kệ tất cả, bưng một cây đèn dầu, ngồi xổm bên mép giường, lấy giẻ rách chấm nhựa thông lau cung thật kỹ, tìm ra sợi dây gân bò dự phòng, từng chút một lắp lại. ⟦48⟧
+[DẪN] Những dòng chữ giữa không trung đã nổ tung từ lâu. ⟦49⟧
+[DẪN] Chữ giữa không trung viết: "Cứu với, nữ chính này phản xã hội rồi!" ⟦50⟧
+[DẪN] Chữ giữa không trung viết: "Bố ruột chết rồi mà còn ăn ngon lành thế, cú vừa rồi chắc chắn là cố ý, ác quá." ⟦51⟧
+[DẪN] Chữ giữa không trung viết: "Đừng vội chửi, đi hết cốt truyện đầu sẽ biết, bố Huyền đã nói từ trước, bà Châu chắc vài hôm nữa sẽ bán Huyền lên du thuyền ăn chơi ở Quận Một, TP.HCM." ⟦52⟧
+[DẪN] Chữ giữa không trung viết: "Huyền mà đến TP.HCM thì chẳng phải đi được tuyến kỹ nữ nổi tiếng ở TP.HCM sao?" ⟦53⟧
+[DẪN] Chữ giữa không trung viết: "Tôi muốn chơi cái đó." ⟦54⟧
+[DẪN] Chữ giữa không trung viết: "Bạn ở trên tỉnh lại đi!" ⟦55⟧
+[DẪN] Chữ giữa không trung viết: "Con gái nhà lành, ai thích đi bán nụ cười chứ?" ⟦56⟧
+[DẪN] Chữ giữa không trung viết: "Nhưng nam chính tuyến TP.HCM đẹp trai biết bao, tôi muốn làm hoa khôi, không muốn ở cái xó núi nghèo này đi săn." ⟦57⟧
+[DẪN] Bàn tay đang vừa ngân nga hát dân ca vừa lau cung của tôi bỗng khựng lại. ⟦58⟧
+[DẪN] Tôi nghĩ thầm: Hóa ra trong đám chữ thần tiên trên trời này cũng lẫn những kẻ điên đầu óc có vấn đề. ⟦59⟧
+[BEAT:2]
+[DẪN] Chưa được mấy hôm, bà buôn người tìm đến tận nhà đòi người. ⟦60⟧
+[DẪN] Mẹ tôi sợ hãi kéo hai đứa em nấp sau cánh cửa. ⟦61⟧
+[DẪN] Tôi đẩy mở nửa cánh cửa sổ gỗ, lắp tên, giương cung, mũi tên sượt qua ống quần bà ta, cắm phập xuống nền đất cứng cách chân bà ta ba tấc, đuôi tên buộc chặt khoản tiền bán thân ấy. ⟦62⟧
+[DẪN] Bà buôn người ngẩng đầu thấy tôi giương mũi tên thứ hai, sợ đến mặt trắng bệch như tờ giấy, bà ta nhổ mũi tên lên, nhét tiền vào người, lăn bò chạy khỏi làng, không bao giờ dám đến nữa. ⟦63⟧
+[DẪN] Từ đó tôi một mình đeo cung lên núi, có chữ và lựa chọn chỉ đường, chỗ nào có con mồi, tìm một lần trúng một lần. ⟦64⟧
+[DẪN] Đến ngày lễ cúng bảy ngày của bố ruột, tôi kéo về nguyên một con hươu sao. ⟦65⟧
+[DẪN] Mẹ tôi nhìn thịt hươu, ngừng khóc mà bật cười. ⟦66⟧
+[DẪN] Tối hôm đó trong sân nhóm lửa nướng hươu, mời hàng xóm láng giềng. ⟦67⟧
+[DẪN] Mẹ tôi bưng bát nước thịt, cười sảng khoái hơn cả lúc bố ruột còn sống. ⟦68⟧
+[DẪN] Mấy năm sau đó, nhà càng sống càng dư dả. ⟦69⟧
+[DẪN] Hai đứa em lớn đến tám tuổi, tôi cũng mười chín. ⟦70⟧
+[DẪN] Tôi cho chúng đến lớp học của thầy đồ ở đầu làng để học chữ. ⟦71⟧
+[DẪN] Cặp song sinh một trai một gái sinh ra thật may mắn. ⟦72⟧
+[DẪN] Tôi chỉ nộp một phần học phí, ngày lẻ em trai đi, ngày chẵn em gái giả làm con trai đi. ⟦73⟧
+[DẪN] Thầy già mắt kém, chưa từng nhìn ra sơ hở. ⟦74⟧
+[DẪN] Tôi nhìn những tấm da hươu phơi khô, trong lòng khá mãn nguyện. ⟦75⟧
+[DẪN] Chữ giữa không trung thì ngày nào cũng lo lắng. ⟦76⟧
+[DẪN] Chữ giữa không trung viết: "File này hỏng rồi, suốt ngày đi săn, võ lực tăng một điểm, nhan sắc giảm hai điểm, hình vẽ nhân vật thì to con thô kệch." ⟦77⟧
+[DẪN] Chữ giữa không trung viết: "Ghen tị quá, bạn cùng phòng tôi chọn bên phải, giờ đang ở du thuyền ăn chơi ở TP.HCM, nhảy múa cùng ông trùm đẹp mã yêu mị đây!" ⟦78⟧
+[DẪN] Chữ giữa không trung viết: "Cố chịu một chút, nam chính sắp xuất hiện rồi." ⟦79⟧
+[DẪN] Tôi vác con lợn rừng vào sân, không để tâm. ⟦80⟧
+[DẪN] Tôi nghĩ thầm: Có thịt ăn, có tiền để dành, mặc kệ cái gì mà nam chính. ⟦81⟧
+[DẪN] Lại mấy năm nữa trôi qua, tôi hai mươi ba tuổi. ⟦82⟧
+[DẪN] Giữa mùa đông rét đậm, tôi vào núi kiểm tra bẫy, trong một hõm đất phủ sương muối, tôi đá phải một người đàn ông tuấn tú toàn thân đầy máu. ⟦83⟧
+[DẪN] Chữ giữa không trung hiện kín một mảng. ⟦84⟧
+[DẪN] Chữ giữa không trung viết: "Đến rồi đến rồi, Đức Minh cuối cùng cũng xuất hiện, bị bà Hai ám toán, lưu lạc đến đây, sau này sẽ phản sát để lên nắm quyền, người được định sẵn sẽ nắm quyền!" ⟦85⟧
+[DẪN] Khung vàng nhảy ra: Cõng anh ta về nhà. ⟦86⟧
+[DẪN] Tôi thở dài, chấp nhận số phận, vác người đi về nhà. ⟦87⟧
+[DẪN] Nhẹ tênh, còn chưa nặng bằng con lợn đực hôm qua tôi bắn được. ⟦88⟧
+[DẪN] Tôi vén lớp áo đẫm máu định lau rửa, từ hông anh ta tuột ra một miếng ngọc bội trắng như mỡ dê. ⟦89⟧
+[DẪN] Nước ngọc cực đẹp, dưới ánh đèn dầu ánh lên màu sáng mịn. ⟦90⟧
+[DẪN] Mắt tôi thẳng đuột. ⟦91⟧
+[DẪN] Tôi nghĩ thầm: Thứ này ít nhất cũng đủ xây hai gian nhà gạch xanh lợp ngói. ⟦92⟧
+[DẪN] Chữ giữa không trung, chuông báo động vang lên dồn dập. ⟦93⟧
+[DẪN] Chữ giữa không trung viết: "Khoan đã, ánh mắt nữ chính không đúng, không lẽ định mưu tài hại mạng, ngàn vạn lần đừng mà!" ⟦94⟧
+[DẪN] Chữ giữa không trung viết: "Đây là nam chính, giết rồi game sẽ treo cứng!" ⟦95⟧
+[DẪN] Tôi không để ý, ra gian ngoài, từ đống củi xách lên một con dao chặt củi nặng trịch, từng bước đi chậm rãi trở lại bên giường, từ trên cao nhìn xuống, chằm chằm nhìn Đức Minh đang hôn mê. ⟦96⟧
+[DẪN] Giữa không trung lập tức loạn cả lên. ⟦97⟧
+[DẪN] Chữ giữa không trung viết: "Cứu với!" ⟦98⟧
+[DẪN] Chữ giữa không trung viết: "Tôi mua là truyện cổ trang ngọt sủng, không phải cô phù thủy nhỏ kiêm đồ tể trong rừng!" ⟦99⟧
+[DẪN] Chữ giữa không trung viết: "Buông chồng tôi ra, đừng chém anh ấy!" ⟦100⟧
+[DẪN] Tôi cúi người hạ dao, nghe một tiếng "phập". ⟦101⟧
+[DẪN] Chỉ cắt đứt sợi dây tơ buộc ngọc bội, rồi nhét miếng ngọc trắng ấm hổi vào trong áo. ⟦102⟧
+[DẪN] Giữa không trung lặng đi, hai giây sau khắp nơi reo hò vang trời. ⟦103⟧
+[DẪN] Chữ giữa không trung viết: "Hú hồn, hóa ra chỉ là ăn trộm thôi!" ⟦104⟧
+[DẪN] Chữ giữa không trung viết: "Trộm hay, trộm giỏi, chỉ cần không giết người thì lấy của anh ta mười miếng cũng được." ⟦105⟧
+[DẪN] Tôi mời thầy thuốc băng bó, đổ thuốc, Đức Minh dần dần tỉnh lại. ⟦106⟧
+[DẪN] Chữ giữa không trung nổi lên những bong bóng màu hồng. ⟦107⟧
+[DẪN] Chữ giữa không trung viết: "Chờ xem cảnh kinh điển, yêu từ cái nhìn đầu tiên!" ⟦108⟧
+[DẪN] Tôi bưng bát thuốc ngồi bên giường, anh ta cũng đang âm thầm quan sát tôi. ⟦109⟧
+[DẪN] Tôi nghĩ thầm: Trời sinh thần lực, kéo nổi cây cung cứng nặng đến mức người thường không kéo nổi, đầu óc cũng không thua kém, là cáo già của làng; đã được gọi là nam chính, ngang hàng với tôi, hẳn cũng là nhân vật khá lợi hại. ⟦110⟧
+[DẪN] Người nằm trên giường lông mi dài khẽ run, mở mắt, trước tiên quét qua căn nhà đất dột gió, ánh mắt dừng trên mặt tôi, mày nhíu lại thành nút. ⟦111⟧
+[NAM:Đức_Minh|lạnh_lùng @Huyền] Dì là ai? ⟦112⟧
+[NAM:Đức_Minh|giận @Huyền] Dì dám tự ý chạm vào người con! ⟦113⟧
+[DẪN] Tôi bưng bát thuốc còn chưa kịp mở miệng, anh ta lại ghét bỏ, quay mặt đi. ⟦114⟧
+[NAM:Đức_Minh|lạnh_lùng @Huyền] Nể việc dì cứu con có công, sau này tự khắc có thưởng. ⟦115⟧
+[NAM:Đức_Minh|mỉa_mai @Huyền] Chỉ là với bộ dạng xấu xí thế này của dì, đừng mơ lấy ơn cứu mạng mà đòi đền đáp, con tuyệt đối không thể cưới dì làm vợ. ⟦116⟧
+[DẪN] Tôi từ từ kéo khóe miệng, lộ ra một hàm răng trắng, cúi đầu nhìn các lựa chọn màu vàng. ⟦117⟧
+[DẪN] Tôi muốn tìm một lựa chọn giết anh ta bằng một nhát dao, nhưng trên màn sáng chỉ có hai dòng chữ. ⟦118⟧
+[DẪN] Dòng thứ nhất: Hạ mình cúi đầu, "Tôi không dám mơ tưởng, cứu anh vốn không mong báo đáp, tự thấy mình thấp kém." ⟦119⟧
+[DẪN] Dòng thứ hai: Che mặt khóc chạy ra ngoài. ⟦120⟧
+[DẪN] Hàm răng sau của tôi nghiến kèn kẹt. ⟦121⟧
+[DẪN] Tôi nghĩ thầm: Cái khung rách này sao chuyên chọn toàn những lời hèn nhát, cho tôi chọn! ⟦122⟧
+[DẪN] Đức Minh ăn chực uống chực ở nhà tôi, ở suốt phần lớn mùa đông, tiền thuốc tôi trả, củi tôi chặt, thú rừng tôi săn, anh ta một xu cũng không bỏ ra, mà bày vẻ còn to hơn cả quan huyện. ⟦123⟧
+[DẪN] Chê bát thô cứa miệng, chê thỏ rừng tanh. ⟦124⟧
+[DẪN] Có một hôm nửa đêm tôi thật sự không chịu nổi nữa, xách dao chặt củi đứng trước giường anh ta, nhờ ánh trăng nhắm vào cái cổ trắng nõn của anh ta. ⟦125⟧
+[DẪN] Nhưng cánh tay vừa nhấc lên, cả người đã bị một sức mạnh vô hình giữ cứng, như bị rót nước chì, không nhúc nhích được, dù cố sức thế nào, dao vẫn không hạ xuống nổi. ⟦126⟧
+[BEAT:3]
+[SCENE:family_feast]
+[DẪN] Thoắt cái đã sang xuân, một đội vệ sĩ mặc giáp tìm vào làng, ngoài sân quỳ đen nghịt một đám người. ⟦127⟧
+[DẪN] Đức Minh thay bộ áo mới tinh, ngồi cao trên lưng ngựa, nhìn xuống tôi, khóe miệng treo một nụ cười kẻ bề trên. ⟦128⟧
+[DẪN] Hắn lên tiếng, giọng lại dịu đi đôi chút. ⟦129⟧
+[NAM:Đức_Minh|bình_thường @Huyền] Thật ra nhìn kỹ thì mày mắt cũng coi như thanh tú. Tôi đã thấy từ lâu, ngọc bội của tôi bị giấu sát trong vạt áo, ủ rũ mãi không thôi. ⟦130⟧
+[NAM:Đức_Minh|bình_thường @Huyền] Đã dành cho tôi tình sâu như biển thế, tôi cũng không nỡ phụ. Thu xếp đi, theo tôi về thành phố làm người hầu cận bên cạnh. ⟦131⟧
+[DẪN] Máu tôi dồn thẳng lên đầu, giận đến đỏ bừng cả mặt, run khắp người, năm ngón tay siết chặt cán dao rựa. ⟦132⟧
+[DẪN] Đức Minh thấy vậy bật cười khẽ, đáy mắt đầy vẻ đắc ý. ⟦133⟧
+[NAM:Đức_Minh|mỉa_mai @Huyền] Nhìn mừng đến nỗi nói chẳng nên lời! ⟦134⟧
+[DẪN] Các khung lựa chọn lại hiện ra, một lực vô hình ghì chặt sống lưng tôi. ⟦135⟧
+[NỮ:Huyền|giận @Đức_Minh] Tạ ơn anh, ơn trên ban! ⟦136⟧
+[DẪN] Tôi e thẹn gật đầu, khẽ đáp vâng. ⟦137⟧
+[DẪN] Đến sức cắn lưỡi tôi cũng bị ghì mất, chỉ đành cứng cổ, nặn ra mấy tiếng nghiến răng qua kẽ răng. ⟦138⟧
+[DẪN] Cuối cùng tôi cũng hiểu sức nặng của hai chữ nam chính. Vị thế của hắn đè lên cả cái khung lựa chọn xưa nay vẫn nghe lời tôi, giờ quay lại ép tôi cúi đầu, ép tôi phục tùng. ⟦139⟧
+[DẪN] Tôi nuốt cơn giận này xuống, theo đoàn về thành phố, bị nhét vào nhà Đức Minh, trong một căn phòng hẻo lánh… ⟦140⟧
+[DẪN] Các cô người tình của anh ta nghe nói người đàn bà hắn mang về từ quê ai cũng mới quen, rủ nhau kéo đến dò xét. ⟦141⟧
+[DẪN] Thấy gương mặt phơi nắng đen nhẻm của tôi, lại liếc qua cánh tay quanh năm kéo cung cứng, luyện đến to hơn cả bắp chân Đức Minh, các mỹ nhân thở phào một hơi, cười chân thành lạ lùng. ⟦142⟧
+[DẪN] Lúc đi, họ nhét cho tôi túi thơm, trâm vàng, bánh trái, còn cả khăn lụa đề thơ, hào phóng gấp mười lần chủ nhân của họ. ⟦143⟧
+[DẪN] Người đi hết, tôi mới nhận ra: từ trước đến giờ, ở chỗ Đức Minh tôi chỉ có lỗ chứ chưa từng lãi. ⟦144⟧
+[DẪN] Cần tiền, củi gạo thú rừng của tôi đổ hết vào cái động không đáy của hắn, hắn không đưa lại nửa xu. ⟦145⟧
+[DẪN] Món đáng tiền duy nhất là miếng ngọc bội trắng, cũng là tôi nửa đêm tự cắt trộm về. ⟦146⟧
+[DẪN] Những dòng chữ lơ lửng giữa không cũng đang lo rầu. ⟦147⟧
+[DẪN] Chữ hiện lên: Tin tốt, độ thiện cảm của nam chính là chín mươi sáu. Tin xấu, điểm tối đa là một nghìn. ⟦148⟧
+[DẪN] Chữ hiện lên: Cứ chạy cốt truyện thế này, độ thiện cảm chẳng nhúc nhích. ⟦149⟧
+[DẪN] Chữ hiện lên: Cũng đừng trách hết nam chính, tuyến của chúng ta điểm nhan sắc về không từ lâu rồi. ⟦150⟧
+[DẪN] Tôi cười khẩy một tiếng. ⟦151⟧
+[DẪN] Từ khi Đức Minh xuất hiện, đến mấy dòng chữ này cũng phản bội theo, chỉ chê tôi xấu, chẳng chửi lấy một câu cái thằng vô ơn họ Hoàng kia. ⟦152⟧
+[DẪN] Về thành phố nửa tháng thì gặp một bữa tiệc gia đình nhà chủ tịch, Đức Minh đưa tôi đi theo hầu. ⟦153⟧
+[DẪN] Tôi tính bụng bữa tiệc xa hoa nhà chủ tịch này phải ăn cho thỏa, ít nhất cũng gỡ lại tiền ăn. ⟦154⟧
+[DẪN] Tôi vừa núp phía sau gắp được hai miếng đồ nguội thì bà Hai ngồi ghế trên bỗng đặt chén rượu xuống, cười tươi như hoa, định đoạt chuyện hôn nhân cho tôi và Đức Minh. ⟦155⟧
+[DẪN] Những dòng chữ lơ lửng giữa không nổ tung như pháo ngày Tết. ⟦156⟧
+[DẪN] Chữ hiện lên: Được định hôn rồi! ⟦157⟧
+[DẪN] Chữ hiện lên: Khổ tận cam lai rồi! ⟦158⟧
+[DẪN] Chữ hiện lên: Đây là đi theo kiểu cưới trước yêu sau sao? ⟦159⟧
+[DẪN] Chữ hiện lên: Tuyến tình cảm vợ của cậu Ba cuối cùng cũng nhúc nhích! ⟦160⟧
+[DẪN] Tiếng reo hò chưa kịp yên thì một loạt chữ khác ào ào xông vào, phủ kín tầm mắt. ⟦161⟧
+[DẪN] Chữ hiện lên: Tôi là người chơi lại rồi quay về đây. ⟦162⟧
+[DẪN] Chữ hiện lên: Đây là ải chết. ⟦163⟧
+[DẪN] Chữ hiện lên: Nhận làm vợ Đức Minh, dù theo nhân vật nào, sau này Đức Minh lên nắm quyền thì người đầu tiên bị đầu độc chính là cô. Không nhận cũng không sống nổi. ⟦164⟧
+[DẪN] Chữ hiện lên: Bà Hai mượn cô để làm nhục Đức Minh. Cô làm anh ta mất mặt, tối nay ra khỏi cổng là chết trong vụ ám sát. ⟦165⟧
+[DẪN] Chữ hiện lên: Tôi thử năm lần, cả hai lựa chọn đều là đường chết, kẹt cứng hoàn toàn rồi. ⟦166⟧
+[DẪN] Tôi giữ vững đôi đũa, dừng tay. ⟦167⟧
+[DẪN] Bà Hai khẽ nhướng mày, kéo dài giọng hỏi lại một lần nữa. ⟦168⟧
+[NỮ:Thúy|mỉa_mai @Huyền] Sao thế, con bé nhà quê chưa thấy việc đời, sợ đến ngây ra rồi à? ⟦169⟧
+[DẪN] Người phụ nữ quản việc đứng bên cạnh bà Hai lập tức sầm mặt quát. ⟦170⟧
+[DẪN] Người phụ nữ quản việc ấy quát: "Bà Hai đang hỏi đấy, còn không mau quỳ xuống tạ ơn!" ⟦171⟧
+[DẪN] Tôi quay sang nhìn Đức Minh. ⟦172⟧
+[DẪN] Hắn cúi đầu nhìn chằm chằm chén rượu, các đốt ngón tay bóp đến trắng bệch, sắc mặt âm u như sắp nhỏ ra nước, nhưng vẫn nhất quyết không nói một lời. ⟦173⟧
+[DẪN] Nhạc trong sảnh tiệc đã ngừng từ lâu, mắt dán vào chén rượu, cả sảnh lặng như cái chảo sắt đặt trên than hồng, bề ngoài không một tiếng động, bên dưới đã nóng rực. ⟦174⟧
+[DẪN] Khung bên trái: quỳ lạy tạ ơn, nhận cuộc hôn nhân. ⟦175⟧
+[DẪN] Khung bên phải: hoảng sợ từ chối, tự nhận thân phận thấp hèn, không dám với cao. ⟦176⟧
+[DẪN] Nhận là chết chậm, từ chối là chết ngay. ⟦177⟧
+[DẪN] Thay vì sau này chết nhục nhã trong tay Đức Minh, chi bằng giờ dốc hết sức lực mà liều một phen xông ra. ⟦178⟧
+[DẪN] Mắt tôi sắc lại, đang định chọn từ chối, đầu ngón tay sắp chạm mà chưa chạm. ⟦179⟧
+[DẪN] Giữa hai khung vàng bỗng cứng rắn chen ra một vệt sáng mờ. ⟦180⟧
+[DẪN] Sống hơn hai mươi năm, đây là lần đầu tôi thấy khung lựa chọn thứ ba, bên trong sạch trơn, không một chữ. ⟦181⟧
+[DẪN] Sự gông cùm vô hình trên vai tôi tan biến trong chớp mắt, tay chân nhẹ bẫng như vừa gỡ xuống một trăm cân cát. ⟦182⟧
+[DẪN] Tôi chộp lấy con dao bạc cắt thịt trên bàn, lặng lẽ nhích nửa bước về phía bên cạnh Đức Minh. ⟦183⟧
+[DẪN] Tay chân đã nghe lời mình, trong lòng tôi sướng rân. ⟦184⟧
+[DẪN] Chỉ cần đâm tới ba tấc là xuyên thủng cổ họng thằng vô ơn này. ⟦185⟧
+[DẪN] Nhưng ngước mắt quét quanh sảnh, thấy những vệ sĩ mặc giáp cầm vũ khí, tay đặt trên chuôi dao, tôi lập tức bình tĩnh lại. ⟦186⟧
+[DẪN] Giết con trai chủ tịch ở đây, tôi chưa bước nổi qua cửa đã bị băm thành thịt nát, không đáng. ⟦187⟧
+[DẪN] Tôi lặng lẽ đặt dao bạc về chỗ cũ, chỉnh lại vạt váy vải thô, sải bước ra giữa sảnh quỳ xuống. ⟦188⟧
+[NỮ:Huyền|bình_thường @Thúy] Thưa bà, tôi không thể lấy anh Đức Minh, vì tôi đã có người trong lòng từ lâu rồi. ⟦189⟧
+[DẪN] Giữa không trung hiện lên một hàng dấu hỏi. ⟦190⟧
+[DẪN] Chữ hiện lên: Cái gì vậy, cô lấy đâu ra người trong lòng? ⟦191⟧
+[DẪN] Chữ hiện lên: Từ hôn thì chẳng phải vẫn đắc tội cả bà Hai lẫn Đức Minh sao, khác gì chọn cái thứ hai? ⟦192⟧
+[DẪN] Sau lưng truyền đến một ánh mắt như rắn độc. ⟦193⟧
+[DẪN] Đức Minh nhục nhã muốn chết. ⟦194⟧
+[DẪN] Bị một người đàn bà quê mùa mà hắn khinh thường từ hôn ngay trước mặt mọi người, còn khiến hắn mất mặt hơn là bị ép cưới cô ta làm vợ chính. ⟦195⟧
+[DẪN] Bà Hai ngồi ghế trên lại cười nở hoa, che miệng cười khanh khách. ⟦196⟧
+[NỮ:Thúy|vui @Đức_Minh] Cháu nghe thấy chưa? Người ta thà giữ lấy gã nông dân trong làng, còn chẳng thèm cái chỗ làm vợ của cháu đâu! ⟦197⟧
+[DẪN] Bà vẫy tay gọi tôi, cười hiền từ như đang nhìn một đứa trẻ ngoan. ⟦198⟧
+[NỮ:Thúy|vui @Huyền] Đừng sợ, cháu cứ nói người trong lòng là ai. Dù là anh học trò nghèo hay đứa ăn mày đầu phố, hôm nay tôi làm chủ, thành toàn cho hai đứa. ⟦199⟧
+[DẪN] Đúng câu này tôi đang chờ. ⟦200⟧
+[DẪN] Tôi ngẩng mặt, mắt sáng rực, hỏi dồn. ⟦201⟧
+[NỮ:Huyền|bình_thường @Thúy] Lời vàng ý ngọc, bà thật sự làm chủ thành toàn cho tôi được chứ? ⟦202⟧
+[DẪN] Bà Hai đang hứng chí, nói chắc nịch. ⟦203⟧
+[NỮ:Thúy|vui @Huyền] Đương nhiên rồi, tôi nói là giữ lời, tuyệt đối không đổi ý. ⟦204⟧
+[DẪN] Tôi làm ra vẻ mừng rỡ, cúi rạp xuống dập đầu một cái thật mạnh, vang thành tiếng. ⟦205⟧
+[NỮ:Huyền|vui @Thúy] Tạ ơn bà đại ân đại đức! ⟦206⟧
+[DẪN] Rồi tôi ngẩng đầu lên, nói rành rọt. ⟦207⟧
+[NỮ:Huyền|bình_thường @Thúy] Người trong lòng của tôi chính là ông chủ tịch. Mong bà thành toàn, cho tôi vào nhà hầu hạ ông chủ tịch. ⟦208⟧
+[DẪN] Cả sảnh tiệc im phăng phắc, đến tiếng chim cũng không có. ⟦209⟧
+[DẪN] Nụ cười trên mặt bà Hai cứng đờ giữa chừng. ⟦210⟧
+[DẪN] Đức Minh ngẩng phắt đầu nhìn sang, như đang nhìn một kẻ điên. ⟦211⟧
+[DẪN] Một lúc lâu bà Hai mới tìm lại được giọng, hỏi bằng giọng điệu lạ lùng. ⟦212⟧
+[NỮ:Thúy|bình_thường @Huyền] Cháu ngưỡng mộ ông chủ tịch ư? ⟦213⟧
+[NỮ:Thúy|bình_thường @Huyền] Trước đây cháu đã từng gặp ông chủ tịch chưa? ⟦214⟧
+[DẪN] Tôi quỳ thẳng tắp, vẻ mặt thành kính đến mức chính tôi cũng suýt tin. ⟦215⟧
+[NỮ:Huyền|bình_thường @Thúy] Tôi tuy sống ở quê, nhưng từ nhỏ đã nghe uy danh của ông chủ tịch mà lớn lên. ⟦216⟧
+[NỮ:Huyền|bình_thường @Thúy] Năm xưa ông chủ tịch đích thân dẫn quân đi dẹp yên Lào Cai (Sa Pa), đó là khí phách bậc hào kiệt cái thế đến nhường nào! ⟦217⟧
+[NỮ:Huyền|bình_thường @Thúy] Trong lòng tôi, ông chủ tịch chính là người đàn ông anh dũng nhất thiên hạ. ⟦218⟧
+[NỮ:Huyền|vui @Thúy] Hôm nay được gặp mặt ông, trong lòng tôi vui mừng khôn xiết. ⟦219⟧
+[NỮ:Huyền|bình_thường @Thúy] Tôi nguyện hầu hạ ông suốt đời, bên cạnh tuyệt không hai lòng. ⟦220⟧
+[DẪN] Lời vừa dứt, ông chủ tịch già ngồi nghiêng ở phía trên kia, năm kia đi đánh Lào Cai bị thương, hai chân liệt, giờ gầy guộc như cây gai phơi khô, mí mắt cụp xuống, ánh mắt trống rỗng. ⟦221⟧
+[DẪN] Nghe lời ấy, bàn tay gầy guộc của ông vỗ lên tay vịn, cổ họng bật ra tiếng cười khàn đục. ⟦222⟧
+[NAM:ông_Bình|vui] Tốt, tốt, tốt! ⟦223⟧
+[DẪN] Ông liền một hơi nói ba tiếng "tốt". ⟦224⟧
+[DẪN] Bà Hai há miệng định ngăn, nhưng thấy ông hiếm khi phấn chấn, vui vẻ như vậy, rốt cuộc lại do dự. ⟦225⟧
+[DẪN] Tôi phục trên nền gạch xanh, thầm nghĩ. ⟦226⟧
+[DẪN] Ông chủ tịch già quả nhiên đã lú lẫn rồi. ⟦227⟧
+[DẪN] Trong hàng khách, một người mặc áo đen, còn trẻ, bước ra, chính là anh chánh văn phòng hội đồng quản trị. ⟦228⟧
+[DẪN] Giọng anh nhẹ nhàng, trong trẻo. ⟦229⟧
+[NAM:Khánh|bình_thường @ông_Bình] Chúc mừng chú! ⟦230⟧
+[NAM:Khánh|bình_thường @ông_Bình] Chú đã chuẩn cho cháu, vậy cháu xin soạn văn bản ngay. ⟦231⟧
+[DẪN] Khánh nhanh nhẹn dịch ba tiếng "tốt" mơ hồ kia thành lời lẽ kín kẽ, không một sơ hở. ⟦232⟧
+[DẪN] Văn bản phong tôi làm mỹ nhân, mười ngày sau vào nhà, lại thưởng sáu tỷ làm tiền riêng. ⟦233⟧
+[DẪN] Tối hôm đó, sáu tỷ được mang ngay ngắn vào căn phòng hẻo lánh của tôi, tôi sờ những xấp tiền dày cộm, lạnh ngắt. ⟦234⟧
+[DẪN] Mắt tôi nóng lên, suýt rơi nước mắt. ⟦235⟧
+[DẪN] Sáu tỷ đủ cho cả nhà sống thoải mái cả đời rồi. ⟦236⟧
+[DẪN] Đức Minh thì một xu cũng không chịu nhả, vẫn là đàn ông lớn tuổi mới biết thương người. ⟦237⟧
+[BEAT:4]
+[SCENE:apartment_small]
+[DẪN] Tôi đợi ở Ba Đình, Hà Nội ba ngày, thấy bà Hai không cho người đến ám sát, bèn đón mẹ và hai em lên. ⟦238⟧
+[DẪN] Tôi bỏ ra một phần mười của sáu tỷ để mua một căn nhà nhỏ có sân, tường gạch xanh. ⟦239⟧
+[DẪN] Tối hôm đó, cả nhà bốn người ngồi quanh ngọn đèn trò chuyện. ⟦240⟧
+[DẪN] Thằng em trai mười ba tuổi nhìn tôi từ đầu đến chân, tôi bật cười khẩy. ⟦241⟧
+[NAM:Hải_Đăng|mỉa_mai @Huyền] Chị, chủ tịch phong cho chị làm "mỹ nhân", với cái thân hình này của chị, ông ấy có phải mắt mờ rồi không? ⟦242⟧
+[DẪN] Em gái lén véo cậu ta, rồi lườm cậu ta một cái. ⟦243⟧
+[NỮ:Hoài_An|giận @Hải_Đăng] Bớt nói bậy đi! ⟦244⟧
+[NAM:Hải_Đăng|mỉa_mai @Huyền] "Mỹ nhân" là chức gì chứ, nghe như chức rửa ngựa cho cậu cả, chẳng lẽ chị đi cọ ngựa thật? ⟦245⟧
+[NỮ:Hoài_An|bình_thường @Hải_Đăng] Chị vào nhà chủ tịch là cơ hội lớn! ⟦246⟧
+[DẪN] Em gái quay sang nhìn tôi, ánh mắt trầm ổn. ⟦247⟧
+[NỮ:Hoài_An|bình_thường @Huyền] Chị, chị đi săn trong núi nhiều năm, hiểu rõ nhất chuyện nhẫn nại, nhịn được. Ở bên cạnh chủ tịch, chị ắt làm nên chuyện lớn. ⟦248⟧
+[DẪN] Trong lòng tôi khẽ động, giơ tay đấm cho thằng em hay nói bậy khóc luôn. ⟦249⟧
+[DẪN] Ngay trước mặt hai đứa, tôi chia một nửa số tiền vốn định để đóng học phí cho em trai, đẩy sang cho em gái. ⟦250⟧
+[NỮ:Huyền|bình_thường @Hoài_An] Từ nay không cần thay phiên nhau đi học nữa. Em mặc đồ nam, tự tìm trường tốt nhất ở Ba Đình mà học. ⟦251⟧
+[DẪN] Em trai lau nước mắt, vội kêu lên. ⟦252⟧
+[NAM:Hải_Đăng|khóc @Huyền] Dựa vào đâu chia cho nó? Em mới là con trai trong nhà! ⟦253⟧
+[DẪN] Tôi dừng tay, nghiêng mặt lạnh lùng nhìn chằm chằm vào nó. ⟦254⟧
+[DẪN] Trong nhà chợt im bặt. ⟦255⟧
+[DẪN] Tôi không biểu cảm, lại gạt thêm một nửa từ chỗ tiền của nó, đẩy sang cho em gái. ⟦256⟧
+[NỮ:Huyền|lạnh_lùng @Hải_Đăng] Còn cãi nữa thì chỗ còn lại cũng cho nó hết. ⟦257⟧
+[DẪN] Em trai nghẹn họng, rụt cổ không dám hé răng. ⟦258⟧
+[DẪN] Thời gian thoắt cái trôi qua, xe đón dừng ở đầu ngõ. ⟦259⟧
+[DẪN] Mẹ khóc nức nở, em trai hờn dỗi trốn sau cánh cửa, chỉ có em gái vững vàng tiễn tôi ra tận bên xe. ⟦260⟧
+[NỮ:Hoài_An|bình_thường @Huyền] Chị, ở nhà có em, em sẽ ngầm trông chừng cái đồ ngốc đó. Chị ở bên trong cứ yên tâm mà làm. ⟦261⟧
+[NỮ:Hoài_An|bình_thường @Huyền] Chỉ cần chị tốt thì cả nhà mới tốt. ⟦262⟧
+[DẪN] Tôi mừng rỡ gật đầu, nắm tay em, lén nhét một tấm thẻ đồng vào lòng bàn tay em. ⟦263⟧
+[NỮ:Huyền|thì_thầm @Hoài_An] Tấm thẻ này cho phép tiến cử một người trong họ vào học viện hàng đầu, bằng suất học miễn phí. ⟦264⟧
+[NỮ:Huyền|thì_thầm @Hoài_An] Nếu em không dám đi thì cho em trai đi. ⟦265⟧
+[DẪN] Ngón tay em gái siết lại, nhanh chóng giấu vào tay áo, khóe môi hơi cong. ⟦266⟧
+[NỮ:Hoài_An|bình_thường @Huyền] Chị yên tâm, chuyện tốt thế này sao để lợi cho nó được. ⟦267⟧
+[DẪN] Tôi vừa định lên xe thì em lại kéo vạt áo tôi, nghiêm túc dặn dò. ⟦268⟧
+[NỮ:Hoài_An|bình_thường @Huyền] Còn một chuyện nữa. ⟦269⟧
+[NỮ:Hoài_An|bình_thường @Huyền] Sau này nếu phải hầu hạ qua đêm, chị nhịn cái tính hay đánh người, đừng động tay. Có đánh chủ tịch cũng đừng quá mạnh, giữ lại chút thể diện cho ông ấy. ⟦270⟧
+[DẪN] Tôi tức cười, nhấc chân đạp nhẹ em một cái. ⟦271⟧
+[NỮ:Huyền|bình_thường @Hoài_An] Cút về học bài đi! ⟦272⟧
+[DẪN] Rèm xe buông xuống, xe chạy vào nơi sâu thẳm của dinh thự. ⟦273⟧
+[SCENE:villa_bedroom]
+[DẪN] Vào dinh chưa đầy ba ngày, đừng nói là làm việc, tôi còn chưa sờ tới được một cái chân của ông chủ tịch già. ⟦274⟧
+[DẪN] Bà Hai kiếm cớ bảo tôi đi lại ồn ào, làm hoảng sợ đàn cá koi trong hồ của chủ tịch, nhẹ tênh một câu đã hạ danh phận của tôi. ⟦275⟧
+[DẪN] Người hạng chót vốn đã là bậc cuối cùng, không thể hạ thêm được nữa. ⟦276⟧
+[DẪN] Bà Hai cười dịu dàng. ⟦277⟧
+[NỮ:Thúy|bình_thường @Huyền] Nếu đã vậy thì bãi luôn danh phận đi. ⟦278⟧
+[NỮ:Thúy|bình_thường @Huyền] Cháu đã ngưỡng mộ chủ tịch như thế, thì đến bên cạnh ông ấy làm người pha trà hầu hạ, tôi nghĩ cháu cũng bằng lòng. ⟦279⟧
+[DẪN] Một khung vàng hiện ra, ghi: ngoan ngoãn nhận lời. ⟦280⟧
+[DẪN] Tôi cụp mắt, ngoan ngoãn dập đầu, nhận lệnh làm người pha trà. ⟦281⟧
+[DẪN] Ngày tháng lại thanh nhàn đến bất ngờ, ông chủ tịch già chỉ uống thuốc sắc, ăn viên thuốc, hoàn toàn không đụng đến trà. ⟦282⟧
+[DẪN] Thỉnh thoảng có người gây sự, nhưng suy cho cùng ở trước mặt chủ tịch không ai dám giết người. ⟦283⟧
+[DẪN] Nhìn chằm chằm cái bệ kê chân tối mờ, tôi đứng ở góc, mắt cụp mi rủ, đứng một mạch mười hai tiếng. ⟦284⟧
+[DẪN] Đứng lâu, trong khóe mắt cái bóng gầy guộc vàng rực ấy càng nhìn càng giống con hổ lớn tôi từng gặp trong núi năm xưa. ⟦285⟧
+[DẪN] Hồi đó để chờ sơ hở, tôi nằm trong hốc đất phủ sương muối, chịu đói chịu rét, phục hai ngày, cuối cùng săn được con hổ. ⟦286⟧
+[BEAT:5]
+[DẪN] Ba tháng trôi qua, bà Hai và anh Tư thường đến chăm bệnh. ⟦287⟧
+[DẪN] Anh Ba thỉnh thoảng mới lộ mặt. ⟦288⟧
+[DẪN] Tháng đầu anh ta còn cười lạnh, khoe khoang rằng không quá ba tháng là xong chuyện. ⟦289⟧
+[DẪN] Tôi là cái bệ kê chân, một cái tủ gỗ. ⟦290⟧
+[DẪN] Ban ngày ông chủ tịch già bị đút thuốc, nước thuốc đổ ướt đầm vạt áo, khóe miệng chảy dãi. ⟦291⟧
+[DẪN] Khó mà tưởng tượng, ông từng là vị chủ tịch gây dựng sự nghiệp trên lưng ngựa, mấy năm trước chinh chiến phương bắc, mang trọng kiếm bên hông. ⟦292⟧
+[DẪN] Nhưng mỗi lần trực một mình vào đêm khuya, tôi luôn thấy gáy lạnh toát. ⟦293⟧
+[DẪN] Như thể dưới lớp mí mắt kia giấu một ánh nhìn lạnh lẽo đang dò xét. ⟦294⟧
+[DẪN] Đêm này, ông chủ tịch già uống viên thuốc rồi nôn ra máu, trông như sắp không qua khỏi. ⟦295⟧
+[DẪN] Người kế vị chưa được lập, trong dinh đại loạn. ⟦296⟧
+[DẪN] Khánh, chánh văn phòng hội đồng quản trị, người miền Nam, bị gọi đến ngay trong đêm, quỳ rạp bên giường. ⟦297⟧
+[DẪN] Bà Hai bặm môi, sốt ruột đến mức giọng the thé. ⟦298⟧
+[NỮ:Thúy|bình_thường @Khánh] Em Khánh, chủ tịch đã nói gì? ⟦299⟧
+[DẪN] Khánh nhã nhặn ôn hòa, không vội không chậm chắp tay. ⟦300⟧
+[NAM:Khánh|bình_thường @Thúy] Chị, chủ tịch nói ông ấy đã chuẩn bị từ sớm, ở một chỗ nào đó trong dinh có giấu mật chiếu truyền ngôi. ⟦301⟧
+[DẪN] Lời còn chưa dứt. ⟦302⟧
+[DẪN] Anh Ba và anh Tư nhìn nhau một cái, hai người lập tức mỗi người dẫn người của mình chạy vội ra ngoài. ⟦303⟧
+[DẪN] Phòng ngủ, chớp mắt đã vắng đi quá nửa. ⟦304⟧
+[DẪN] Khánh lại ghé sát, nghe một lúc, thẳng người dậy, giọng vẫn ôn hòa, nhưng lời nói ra khiến cả phòng xôn xao. ⟦305⟧
+[NAM:Khánh|bình_thường @Thúy] Chủ tịch có lệnh: ngày tận số sắp đến, tất cả những người phụ nữ của ông ấy đang có mặt trong phòng lúc này đều phải chết theo ông ấy. ⟦306⟧
+[DẪN] Bà Hai mặt trắng bệch, gào lên the thé. ⟦307⟧
+[NỮ:Thúy|giận @Khánh] Nói bậy! ⟦308⟧
+[NỮ:Thúy|giận @Khánh] Chủ tịch xưa nay nhân đức, từ khi lập ra tập đoàn đến giờ chưa từng có lệ bắt người đi theo! ⟦309⟧
+[DẪN] Ông Chính, giám đốc an ninh, tay đặt lên chuôi kiếm bước lên, giọng lạnh cứng như sắt. ⟦310⟧
+[NAM:ông_Chính|lạnh_lùng @Thúy] Chủ tịch đã có khẩu lệnh, tôi chỉ làm theo lệnh. ⟦311⟧
+[NAM:ông_Chính|lạnh_lùng @Thúy] Mời cô dừng bước. ⟦312⟧
+[DẪN] Bà Hai trừng mắt một cái, rốt cuộc không dám đánh cược, nhìn thanh kiếm trong tay ông Chính, phẩy tay áo bước nhanh bỏ đi. ⟦313⟧
+[DẪN] Chớp mắt, trong phòng chỉ còn lại ông chủ tịch già, Khánh, ông Chính và tôi. ⟦314⟧
+[DẪN] Tôi chợt hiểu ra tất cả, đặt khay trà xuống, hai đầu gối quỳ xuống sàn, quỳ lê một mạch đến bên chân giường của chủ tịch. ⟦315⟧
+[DẪN] Ông Chính cụp mắt nhìn tôi, giọng đều đều không gợn sóng. ⟦316⟧
+[NAM:ông_Chính|lạnh_lùng @Huyền] Cháu ở lại là cam tâm tình nguyện đi theo chủ tịch sao? ⟦317⟧
+[DẪN] Tôi ngẩng đầu, thành thật đáp. ⟦318⟧
+[NỮ:Huyền|bình_thường @ông_Chính] Tôi không muốn. ⟦319⟧
+[DẪN] Không khí trong phòng đột nhiên căng lại. ⟦320⟧
+[DẪN] Tôi lập tức dập thêm một cái đầu nữa, giọng vẫn vững vàng. ⟦321⟧
+[NỮ:Huyền|bình_thường @ông_Chính] Nhưng chủ tịch sức khỏe dồi dào, thịnh vượng lâu dài, sao đến lượt tôi phải đi theo ông ấy? ⟦322⟧
+[DẪN] Ba ánh mắt âm trầm như thú dữ cùng lúc khóa chặt lấy sống lưng tôi. ⟦323⟧
+[DẪN] Lưng tôi lạnh toát, không dám thở mạnh, lập tức phục xuống dập đầu một lần nữa. ⟦324⟧
+[NỮ:Huyền|sợ @ông_Bình] Tôi ngu dốt, không biết chủ tịch có mưu sâu tính xa gì, cũng không dám đoán ý của ông. ⟦325⟧
+[NỮ:Huyền|sợ @ông_Bình] Tôi chỉ biết cái mạng hèn này là chủ tịch ban cho. Từ nay chủ tịch chỉ đâu, tôi xông tới đó, gan óc lầy đất cũng không tiếc. ⟦326⟧
+[DẪN] Trên đầu tôi lặng đi suốt mười nhịp thở. ⟦327⟧
+[DẪN] Khánh là người cười khẽ trước. ⟦328⟧
+[NAM:Khánh|vui @ông_Bình] Chú, chú xem, cháu đã nói cô bé này chắc chắn không tầm thường mà. ⟦329⟧
+[NAM:Khánh|vui @ông_Bình] Hôm đó trước đại sảnh, cô bé bỏ vị trí vợ của cậu Ba, xin vào làm việc trong dinh, vừa có tham vọng lại vừa sáng suốt. ⟦330⟧
+[DẪN] Phía trên giường vọng xuống một giọng già nua nhưng không hề yếu ớt. ⟦331⟧
+[NAM:ông_Bình|bình_thường @Khánh] Đúng là một người thông minh. ⟦332⟧
+[DẪN] Tôi phục trên sàn, sống lưng ướt đẫm mồ hôi. ⟦333⟧
+[DẪN] Ông chủ tịch già giả bệnh này cần tôi làm việc. Tôi nhìn ra ông có ý giữ người lại, nhưng tuyệt đối không dung cho tôi quá tinh khôn mà đi đào sâu nội tình chuyện ông giả điên giả ngốc. ⟦334⟧
+[DẪN] Tôi hạ thấp trán, giọng mang vẻ thật thà của người nhà quê. ⟦335⟧
+[NỮ:Huyền|bình_thường @ông_Bình] Tôi từ nhỏ sống trong núi, nhờ đi săn mà kiếm ăn, quy tắc trong rừng thì cũng hiểu được vài phần. ⟦336⟧
+[NỮ:Huyền|bình_thường @ông_Bình] Tôi từng thấy bầy cáo hoang quây quanh con hổ lớn, bầy sói làm kinh động con gấu đen. ⟦337⟧
+[NỮ:Huyền|bình_thường @ông_Bình] Tôi không hiểu mấy chuyện quanh co ở nơi quyền lực. ⟦338⟧
+[DẪN] Cố ý tỏ ra yếu thế, để cho lũ súc sinh hoang kia tự chui vào bẫy. ⟦339⟧
+[DẪN] Trên giường, im lặng một lúc, đôi mắt già ấy sáng rực như có ánh vàng, không chút đục. ⟦340⟧
+[NAM:ông_Bình|bình_thường @Huyền] Đứng dậy nói đi. ⟦341⟧
+[DẪN] Khánh bước lên, cười tươi, đỡ tôi dậy. ⟦342⟧
+[DẪN] Ông chủ tịch già nhìn tôi từ trên xuống dưới một lúc. ⟦343⟧
+[NAM:ông_Bình|bình_thường @Huyền] Trong tay tôi có một việc cửu tử nhất sinh, em có dám nhận không? ⟦344⟧
+[NAM:ông_Bình|bình_thường @Huyền] Làm xong, vị trí vợ chủ tịch tôi hứa cho em. ⟦345⟧
+[DẪN] Tôi lộ vẻ mừng rỡ điên cuồng, không hề che giấu. ⟦346⟧
+[NỮ:Huyền|vui @ông_Bình] Chỉ cần chủ tịch sai tôi lên núi dao, xuống biển lửa, tôi cũng không từ nan. ⟦347⟧
+[DẪN] Ông chủ tịch già nhếch môi cười nhẹ. ⟦348⟧
+[NAM:ông_Bình|bình_thường @Huyền] Quả là cô gái dám một mình đeo cung chui vào núi sâu, gan dạ dĩ nhiên hơn người. ⟦349⟧
+[DẪN] Ông bỗng đổi giọng, ánh mắt như kim đâm vào tận đáy mắt tôi. ⟦350⟧
+[NAM:ông_Bình|lạnh_lùng @Huyền] Vừa rồi em ví tôi là chúa sơn lâm, vua của loài hổ. Vậy theo lời em thì bản thân em là một thợ săn sao? ⟦351⟧
+[DẪN] Tim tôi chùng xuống, gáy lạnh toát. ⟦352⟧
+[DẪN] Lỡ lời rồi! ⟦353⟧
+[DẪN] Mặt tôi tái đi, đầu gối mềm nhũn, định quỳ xuống xin tội lần nữa. ⟦354⟧
+[DẪN] Ông chủ tịch già lại giơ tay ra hiệu cho Khánh đỡ lấy tôi, rồi tự mình cười ha hả. ⟦355⟧
+[NAM:ông_Bình|vui @Huyền] Nhìn kìa, dọa em sợ thế này, tôi chỉ tiện miệng đùa hai câu thôi. ⟦356⟧
+[NAM:ông_Bình|vui @Huyền] Sau này đã là vợ chồng, cần gì phải dè dặt so đo như vậy? ⟦357⟧
+[DẪN] Tôi gượng gạo nặn ra nụ cười hoảng sợ, nhưng trong lòng còn lạnh hơn lúc nãy ba phần. ⟦358⟧
+[DẪN] Ông chủ tịch già không nói thêm, một tay vỗ vào ô ngăn bí mật ở tay vịn giường. ⟦359⟧
+[DẪN] Ông Chính bước lên lấy ra bộ áo lụa tím của thái giám, thẻ vàng bạc để ra khỏi dinh, sơ đồ bố phòng của đội an ninh và nửa tấm giấy ủy quyền có con dấu bằng đồng. ⟦360⟧
+[DẪN] Trước khi tôi rời dinh, ông Chính hạ thấp giọng, dặn dò lộ trình. ⟦361⟧
+[NAM:ông_Chính|thì_thầm @Huyền] Khắp Ba Đình đều là tai mắt của cậu Tư. Cháu làm việc này thì đi thẳng đến Sa Pa, Lào Cai, cầm giấy ủy quyền có con dấu này mời ông Phong. ⟦362⟧
+[NAM:ông_Chính|thì_thầm @Huyền] Trong dinh, để tôi cùng Khánh xoay xở. ⟦363⟧
+[DẪN] Ông dừng bước nhìn tôi, lời nói đầy ẩn ý. ⟦364⟧
+[NAM:ông_Chính|thì_thầm @Huyền] Nếu giữa đường rơi vào tay bọn phản loạn... ⟦365⟧
+[DẪN] Tôi dứt khoát nói tiếp. ⟦366⟧
+[NỮ:Huyền|lạnh_lùng @ông_Chính] Trước hết đốt hủy giấy ủy quyền có con dấu, rồi cắn lưỡi tự tận, tuyệt đối không để lại người sống. ⟦367⟧
+[DẪN] Trên gương mặt lạnh cứng của ông Chính thoáng qua một nét tán thưởng. ⟦368⟧
+[NAM:ông_Chính|bình_thường @Huyền] Ở điểm bí mật phía tây thành đã chuẩn bị sẵn xe ngựa và ba cận vệ hộ tống. ⟦369⟧
+[DẪN] Tôi từ chối xe ngựa. ⟦370⟧
+[DẪN] Chỉ chọn một con ngựa chiến màu nâu đen, một cây cung quý, ba ống tên lông vũ và một con dao găm sắc. ⟦371⟧
+[DẪN] Nhân lúc đêm tối phi ngựa lên phía bắc, gặp quân truy đuổi. ⟦372⟧
+[DẪN] Ba cận vệ lần lượt tử trận, tôi mình đầy thương tích, trốn vào một căn nhà gỗ rách, nhổ tên, đắp thuốc. ⟦373⟧
+[DẪN] Khung vàng nhảy ra. ⟦374⟧
+[DẪN] Khung bên trái: tiếp tục đi lên phía bắc, tìm ông Phong. ⟦375⟧
+[DẪN] Khung bên phải: nhân lúc loạn thoát thân, ở ẩn trong núi sâu. ⟦376⟧
+[DẪN] Những dòng chữ bay lơ lửng reo hò lên. ⟦377⟧
+[DẪN] Đám dòng chữ đồng loạt viết: Cuối cùng cũng có đường đi an ổn rồi, tuy không có đàn ông, nhưng ít nhất còn sống, chán ngấy cái cốt truyện động một tí là chết người rồi! ⟦378⟧
+[DẪN] Đám dòng chữ đồng loạt viết tiếp: Tôi chọn ở ẩn, tạm biệt! ⟦379⟧
+[DẪN] Những dòng chữ lơ lửng giữa không trung biến mất hàng loạt, chỉ còn lại lác đác vài dòng. ⟦380⟧
+[DẪN] Tôi nhìn đôi tay đầy máu tươi, bật cười khẩy. ⟦381⟧
+[DẪN] Khó khăn lắm mới chạm tới rìa quyền lực, bắt tôi rút về khe núi mà nằm mơ à? ⟦382⟧
+[DẪN] Tôi nghiến răng trở mình, lên ngựa tiếp tục lao về phía bắc. ⟦383⟧
+[BEAT:6]
+[SCENE:office_meeting]
+[DẪN] Mười ngày sau, ống tên bắn cạn, máu chưa khô. ⟦384⟧
+[DẪN] Tôi thay lại bộ áo lụa tím của trợ lý mật từ trước, phi ngựa đến ngay dưới chân thị trấn Sa Pa, Lào Cai, giơ cao giấy ủy quyền có con dấu, quát lớn. ⟦385⟧
+[NỮ:Huyền|lạnh_lùng] Chủ tịch có lệnh, mật sứ đã đến! Ông Phong mau ra đón! ⟦386⟧
+[DẪN] Vào đến doanh trại lớn, ông Phong tỏ ra hết sức khách sáo, nhưng đáy mắt đầy nghi kỵ. ⟦387⟧
+[DẪN] Ngày trước ông Bình giết sạch anh em, ông Phong tự xin ra trấn giữ Lào Cai hơn mười năm để giữ mạng, hai trăm nghìn quân trấn giữ phía bắc ngoài thành thuộc quyền ông Bình. ⟦388⟧
+[DẪN] Ông ấy không có thực quyền, toàn dựa vào giấy ủy quyền có con dấu để điều quân. ⟦389⟧
+[DẪN] Giờ ông Bình lại phải cầu ông ấy cứu mạng, thật mỉa mai. ⟦390⟧
+[DẪN] Đêm xuống, ngoài lều thoáng qua một bóng dáng thướt tha. ⟦391⟧
+[DẪN] Một cô hầu gái nói với tôi: "Em vâng lệnh ông Phong đến hầu trợ lý tắm rửa." ⟦392⟧
+[DẪN] Tôi cười lạnh. ⟦393⟧
+[DẪN] Tôi nghĩ thầm: Đây là đến kiểm tra thân thể, thăm dò. ⟦394⟧
+[DẪN] Tôi lập tức bóp giọng the thé của người hầu cận mà làm ầm lên. ⟦395⟧
+[NỮ:Huyền|giận] Ra ngoài mau! ⟦396⟧
+[NỮ:Huyền|giận] Thân thể tôi có khiếm khuyết, kỵ nhất người ngoài nhìn thấy, mau hạ rèm xuống! ⟦397⟧
+[DẪN] Cô hầu gái lúng túng lui đi. ⟦398⟧
+[DẪN] Tôi thổi tắt ngọn nến sáng, mượn ánh đèn dầu lần lấy ra tấm vải gai, phác theo bản vẽ vài nét, rồi trải tấm vải quấn ngực lên bàn. ⟦399⟧
+[DẪN] Tôi dùng thanh than, từng nét từng nét, chép lại thật nhanh, thổi khô rồi quấn lại vào ngực. ⟦400⟧
+[DẪN] Hôm sau, ông Phong cùng các cố vấn bàn định xuất quân xuống phía nam, họp ở lều lớn. ⟦401⟧
+[DẪN] Họ lúc nào cũng mời tôi ngồi ghế chủ tọa cho có vẻ, chỉ coi tôi là pho tượng đất để lấy danh nghĩa chính nghĩa cho việc xuất quân, nửa câu cũng không hỏi ý kiến. ⟦402⟧
+[DẪN] Họp xong, tôi lại gần sa bàn, khiêm tốn hỏi phó giám đốc Mạnh. ⟦403⟧
+[NỮ:Huyền|bình_thường @Mạnh] Trên bản đồ của anh Mạnh, dải núi Sa Pa rộng rãi bằng phẳng, nhưng dọc đường tôi thấy địa hình hiểm trở, sao có vẻ không khớp? ⟦404⟧
+[DẪN] Phó giám đốc Mạnh hừ lạnh qua mũi. ⟦405⟧
+[NAM:Mạnh|lạnh_lùng @Huyền] Đánh trận là việc thô, không phiền cô bận tâm. ⟦406⟧
+[DẪN] Tôi cười tươi xin cáo từ, không tranh cãi, tự đi dạo quanh doanh trại. ⟦407⟧
+[DẪN] Chẳng mấy chốc tôi tìm được một tổ trưởng bảo vệ xuất thân nghèo hèn, tên Đạt. ⟦408⟧
+[DẪN] Tôi nhét cho anh ta hai khoản tiền lẻ, mượn một người thông thuộc đường, sau bữa ăn thì dẫn em đồng môn của tôi ra ngoài hít thở không khí. ⟦409⟧
+[DẪN] Anh ta đồng ý ngay. ⟦410⟧
+[DẪN] Hôm sau, người bảo vệ trẻ đi cùng, vừa ngẩng đầu lên lại chính là Bách, người ở cạnh làng tôi tại Nghệ An. ⟦411⟧
+[DẪN] Cậu ấy vừa há miệng, tôi liếc một cái lạnh lùng, Bách giật mình rùng mình một cái, nhanh trí đổi giọng. ⟦412⟧
+[NAM:Bách|sợ @Huyền] Em xin chào trợ lý Huyền. ⟦413⟧
+[SCENE:countryside]
+[DẪN] Cách doanh trại hơn mười dặm, cậu ấy mới dám nói nhỏ chuyện gần đây. ⟦414⟧
+[DẪN] Hai năm trước, cậu ấy theo họ hàng đi buôn, gặp cướp mất sạch vốn, rồi nhập ngũ ở Lào Cai làm lính trinh sát. ⟦415⟧
+[DẪN] Cậu ấy biết chừng mực, nửa chữ cũng không hỏi vì sao tôi lại thành ra thân nửa trợ lý thế này, chỉ đỏ mặt hỏi thăm mẹ tôi và Yến Nhi. ⟦416⟧
+[DẪN] Tôi tuy rời làng đã hơn nửa năm, vẫn ôn tồn trấn an. ⟦417⟧
+[NỮ:Huyền|bình_thường @Bách] Yến Nhi khỏe lắm, chị nghe thím nói, cô ấy cứ chờ em tích tiền rồi về xin cưới. ⟦418⟧
+[DẪN] Bách toét miệng cười ngô nghê, rồi dẫn tôi đi thẳng tới dải núi Sa Pa. ⟦419⟧
+[DẪN] Xem tận nơi mới thấy bản đồ sai sót đến mức vô lý. ⟦420⟧
+[DẪN] Làm gì có chuyện rộng rãi, đường lớn. ⟦421⟧
+[DẪN] Rõ ràng chỉ là một lối đi duy nhất kẹp giữa hai vách đá dựng đứng, giữa trưa mặt trời cũng chỉ chiếu xuống được một vệt. ⟦422⟧
+[DẪN] Tối hôm đó, ở lều lớn, tôi lên tiếng lần đầu tiên. ⟦423⟧
+[NỮ:Huyền|bình_thường] Anh trai của bà Hai đang trấn ở phía nam, chắc chắn sẽ phục kích ở dải núi Sa Pa. ⟦424⟧
+[NỮ:Huyền|bình_thường] Chi bằng đêm nay phái tinh binh trèo lên đỉnh vách, ngược lại quét sạch quân phục kích của họ. ⟦425⟧
+[DẪN] Phó giám đốc Mạnh đập bàn cười lạnh. ⟦426⟧
+[NAM:Mạnh|mỉa_mai @Huyền] Cô ngồi trong lều ấm động mồm thì nhẹ nhàng thật. ⟦427⟧
+[NAM:Mạnh|giận @Huyền] Vách đá đó toàn là anh em, cô định bắt họ lấy mạng ra lấp à? ⟦428⟧
+[DẪN] Tôi không nói nhiều, đi vòng quanh lều, gọi tên tổ trưởng bảo vệ Đạt. ⟦429⟧
+[NỮ:Huyền|lạnh_lùng @Đạt] Đêm nay em đích thân dẫn đội đánh úp, anh có dám đi cùng em không? ⟦430⟧
+[DẪN] Mắt Đạt sáng lên, anh sải bước chắp tay. ⟦431⟧
+[NAM:Đạt|bình_thường @Huyền] Anh xin theo em vào chỗ hiểm. ⟦432⟧
+[DẪN] Ông Phong ngoài miệng khách sáo từ chối, nói. ⟦433⟧
+[NAM:ông_Phong|bình_thường @Huyền] Cháu là người được chủ tịch phái đến, thân thể ngàn vàng, sao có thể mạo hiểm? ⟦434⟧
+[DẪN] Nhưng đáy mắt ông ta lộ ra vẻ hài lòng không giấu nổi. ⟦435⟧
+[DẪN] Nếu tôi chết, vừa hay đóng đinh phe bà Hai vào tội danh mưu phản. ⟦436⟧
+[BEAT:7]
+[DẪN] Đêm đến, tôi dẫn Đạt và Bách mang dầu hỏa và cung tên mò lên đỉnh vách. ⟦437⟧
+[DẪN] Nấp chưa đầy hai tiếng, bên dưới vọng lên tiếng bước chân lẹt xẹt và ba tiếng chim cu gáy làm ám hiệu. ⟦438⟧
+[DẪN] Tôi nhân bóng tối trườn sát đất ra, bịt miệng, khóa họng. ⟦439⟧
+[DẪN] Dùng bản lĩnh săn sói năm xưa mà hạ gục, không tốn đến nửa nén hương, tôi quét sạch toàn bộ lính gác ngầm của địch mò lên. ⟦440⟧
+[DẪN] Hừng sáng, hai bên giáp trận, Tuấn, cháu bà Hai, giả thua để dụ quân tiên phong của ông Phong vào núi. ⟦441⟧
+[DẪN] Thấy quân đuổi theo đã vào hết trong bẫy, tướng địch bất ngờ giật cương quay ngựa lại, giơ cao cờ lệnh, hô ra tay. ⟦442⟧
+[DẪN] Phía trên thung lũng vang lên một tiếng cười lạnh, đá lăn và hũ dầu hỏa đang cháy đổ ào xuống. ⟦443⟧
+[DẪN] Trận địa quân địch đại loạn. ⟦444⟧
+[DẪN] Tướng địch hung hãn đánh ngựa định chạy, tôi giương cung hết cỡ, một mũi tên xuyên thủng cổ con ngựa của hắn. ⟦445⟧
+[DẪN] Đạt dẫn quân lao xuống dốc, bắt sống hắn. ⟦446⟧
+[DẪN] Mang theo con tin bị trói, chúng tôi liên tiếp hạ ba thành. ⟦447⟧
+[DẪN] Quét sạch tuyến phía bắc của bà Hai, tiệc mừng công được mở ngoài thị trấn thứ bảy. ⟦448⟧
+[DẪN] Phó giám đốc Mạnh xin lỗi. ⟦449⟧
+[DẪN] Ông Phong khen tôi gân cốt cường tráng. ⟦450⟧
+[DẪN] Trong lòng tôi tỉnh táo, biết võ đao thương của mình còn kém xa, đang lén theo Bách luyện giáo dài. ⟦451⟧
+[DẪN] Lúc đó tôi hào phóng nhường hết công đầu cho Đạt, ông Phong cười lớn, ngay tại chỗ thăng chức liên tiếp cho anh ta. ⟦452⟧
+[DẪN] Đạt được thăng làm giám đốc an ninh, xúc động bưng rượu quỳ tạ. ⟦453⟧
+[DẪN] Tôi đẩy bát rượu của anh ta ra. ⟦454⟧
+[NỮ:Huyền|bình_thường @Đạt] Tạ em làm gì, mau đi tạ ông Phong đã coi trọng anh. ⟦455⟧
+[DẪN] Rượu qua ba tuần, tôi viện cớ có bệnh kín, một mình chui vào khu rừng tối sau doanh trại để đi vệ sinh. ⟦456⟧
+[DẪN] Vừa vòng qua bụi cây, tôi lại thấy cố vấn của ông Phong đang bí mật gặp hai người ngoại tộc mắt xanh râu đỏ, là người của tập đoàn nước ngoài đối thủ, kẻ thù sống còn ở Lào Cai. ⟦457⟧
+[DẪN] Tôi lập tức hạ thấp người, nằm sấp trong bụi cỏ, đợi ba người tản đi mới không động sắc trở lại bữa tiệc. ⟦458⟧
+[DẪN] Sau tiệc, đèn tắt, tôi chờ chừng một tiếng, hắt nửa bình rượu mạnh lên vạt áo, lảo đảo xách đèn xông bừa vào lều lớn của ông Phong. ⟦459⟧
+[DẪN] Lính thân cận ngăn chết sống. ⟦460⟧
+[DẪN] Lính thân cận nói với tôi: "Ông Phong đã nghỉ rồi, trong lều có khách quý." ⟦461⟧
+[DẪN] Tôi giả bộ say khướt. ⟦462⟧
+[NỮ:Huyền|sợ] Tôi để quên chiếc khăn tay màu xanh do chủ tịch ban trong lều rồi, mất là rơi đầu đấy! ⟦463⟧
+[DẪN] Thấy lính thân cận không nhường nửa bước, tôi bỗng nheo mắt. ⟦464⟧
+[DẪN] Tôi bóp giọng the thé của người hầu cận, cười cợt lả lơi. ⟦465⟧
+[NỮ:Huyền|mỉa_mai] Tôi mà không hiểu sao? ⟦466⟧
+[NỮ:Huyền|mỉa_mai] Trong lều giấu mỹ nhân kiều diễm, vui vẻ lắm nhỉ. ⟦467⟧
+[NỮ:Huyền|mỉa_mai] Tôi hầu hạ giường chiếu trước mặt chủ tịch, cảnh này thấy nhiều rồi. ⟦468⟧
+[NỮ:Huyền|mỉa_mai] Có cần tôi vào giúp ông Phong đẩy một cái từ phía sau không? ⟦469⟧
+[DẪN] Lính thân cận tức đến xanh mặt. ⟦470⟧
+[DẪN] Rèm lều bị giật tung. ⟦471⟧
+[DẪN] Ông Phong mặt xanh mét, mắng giận dữ. ⟦472⟧
+[NAM:ông_Phong|giận @Huyền] Láo xược! Đồ bị thiến, cút về đi! ⟦473⟧
+[DẪN] Một chiếc khăn tay màu xanh đập vào mặt tôi. ⟦474⟧
+[DẪN] Tôi cười hì hì giả ngốc lùi lại, nhưng qua khe mắt thì nhìn rõ mồn một. ⟦475⟧
+[DẪN] Ông Phong toàn thân áo giáp chỉnh tề, bao cổ tay cũng chưa tháo. ⟦476⟧
+[DẪN] Trong lều đâu phải nữ quyến, rõ ràng là mật sứ của tập đoàn nước ngoài đối thủ. ⟦477⟧
+[BEAT:8]
+[SCENE:office_ceo]
+[DẪN] Từ hôm sau, ngoài lều của tôi có thêm tai mắt theo dõi, tôi giả vờ không biết. ⟦478⟧
+[DẪN] Đại quân đi theo ba ngày, bước vào khu phòng thủ của thuộc hạ cũ của cậu Ba ở vùng ven thủ đô. ⟦479⟧
+[DẪN] Mỗi đêm tôi chui vào chăn, lôi mảnh vải quấn ngực ra, chép lại bản vẽ, đối chiếu với địa hình ban ngày mà suy đi tính lại, càng nhìn càng lạnh sống lưng. ⟦480⟧
+[DẪN] Ông Bình vốn đa nghi. ⟦481⟧
+[DẪN] Ông ấy mượn tay ông Phong dẹp phe cánh của cậu Ba, nhưng tuyệt đối không dung cho hai trăm nghìn quân áp sát chân thành. ⟦482⟧
+[DẪN] Bản đồ bố phòng vùng ven thủ đô chắc chắn nửa thật nửa giả. ⟦483⟧
+[DẪN] Càng gần thủ đô, càng giấu một thế chết để chôn sống ông Phong. ⟦484⟧
+[DẪN] Tôi cắn cây bút than, trên mảnh vải quấn ngực, cạnh một thị trấn địa thế trũng thấp, vẽ đậm một vòng tròn. ⟦485⟧
+[DẪN] Đêm hôm sau, Đạt mò mẫm chui vào lều tôi, mồ hôi đầm đìa. ⟦486⟧
+[NAM:Đạt|sợ @Huyền] Em chạy mau! ⟦487⟧
+[NAM:Đạt|sợ @Huyền] Người tham mưu đã kiểm ra tờ giấy ủy quyền có con dấu đó là giả! ⟦488⟧
+[DẪN] Tim tôi thót lại, vừa đứng dậy thì hơn chục thân binh đã xông vào từ ngoài lều. ⟦489⟧
+[DẪN] Đạt nhanh chóng chui trốn ra phía sau lều. ⟦490⟧
+[DẪN] Tôi bị lôi thô bạo vào lều lớn đèn đuốc sáng trưng. ⟦491⟧
+[DẪN] Ông Phong nắm tờ giấy ủy quyền có con dấu, giận dữ đạp đổ bàn chủ soái. ⟦492⟧
+[NAM:ông_Phong|giận] Ông anh độc ác của tôi, lại dùng giấy ủy quyền giả lừa tôi khởi binh! ⟦493⟧
+[NAM:ông_Phong|giận] Tin này mà lan ra, quân khối miền Bắc nhất định nổi loạn, quân tiếp viện của tập đoàn nước ngoài đối thủ lại chưa tới, tôi sắp thành kẻ phản nghịch của thiên hạ! ⟦494⟧
+[DẪN] Tôi phục dưới đất, trong chớp mắt đã nhìn thấu mưu độc nối liền nhau của ông Bình. ⟦495⟧
+[DẪN] Dùng giấy ủy quyền giả, dụ ông Phong dọn sạch chướng ngại, rồi điều quân miền Bắc từ bốn phía vây giết. ⟦496⟧
+[DẪN] Mà tôi vốn chỉ là quân cờ bỏ đi để lấp hố. ⟦497⟧
+[DẪN] Khóe mắt tôi thấy ở chân lều có một gã đàn ông của tập đoàn nước ngoài đối thủ đứng đó, đến cái mũ ấm cũng lười đội. ⟦498⟧
+[DẪN] Lòng tôi chìm xuống đáy. ⟦499⟧
+[DẪN] Ngay cả người của họ cũng không tránh mặt tôi, đêm nay tôi chắc chắn phải chết rồi. ⟦500⟧
+[DẪN] Những dòng chữ trong suốt thưa thớt hiện ra. ⟦501⟧
+[DẪN] Những dòng chữ trong suốt than thở: lại đụng phải thế chắc chắn chết rồi. ⟦502⟧
+[DẪN] Khung bên trái: phủ nhận giấy ủy quyền có con dấu là giả. Khung bên phải: mắng ông Phong thông đồng với địch, mưu phản. ⟦503⟧
+[DẪN] Chọn cái nào? ⟦504⟧
+[DẪN] Chỉ là chết nhanh hay chết chậm mà thôi. ⟦505⟧
+[DẪN] Tôi nhìn chằm chằm màn sáng, lưng thẳng, tay đặt lên đầu gối, không nhúc nhích. ⟦506⟧
+[DẪN] Tôi không chọn, cơn giận của ông Phong bốc lên đỉnh đầu, ông quát lớn. ⟦507⟧
+[NAM:ông_Phong|giận] Lôi ra ngoài chém đầu tế cờ! ⟦508⟧
+[DẪN] Thân binh tiến lên, kẹp chặt hai vai tôi như kìm sắt. ⟦509⟧
+[DẪN] Trong khoảnh khắc cuối cùng bị nhấc bổng khỏi mặt đất, giữa hai hốc mắt, một vệt sáng mờ xé toạc ra. ⟦510⟧
+[DẪN] Lựa chọn thứ ba, trống trơn, vững vàng dừng ngay trước mắt. ⟦511⟧
+[DẪN] Tôi giật mạnh thoát khỏi thân binh, hai đầu gối đập xuống đất, liều mạng dập đầu. ⟦512⟧
+[DẪN] Ba tiếng đục vang lên, trán lập tức rách toạc, máu me bê bết cả mặt. ⟦513⟧
+[NỮ:Huyền|khóc @ông_Phong] Ông tha mạng! ⟦514⟧
+[NỮ:Huyền|khóc @ông_Phong] Tôi xin nhận tội, tôi khai hết! ⟦515⟧
+[DẪN] Ông Phong khựng bước, nheo một mắt, hừ lạnh. ⟦516⟧
+[NAM:ông_Phong|lạnh_lùng @Huyền] Khai cái gì? ⟦517⟧
+[DẪN] Tôi nước mắt nước mũi giàn giụa, nói rất nhanh. ⟦518⟧
+[NỮ:Huyền|khóc @ông_Phong] Tờ giấy ủy quyền có con dấu đó đúng là giả. ⟦519⟧
+[NỮ:Huyền|khóc @ông_Phong] Không chỉ giấy ủy quyền là giả, ngay cả bản đồ bố phòng vùng ven thủ đô cũng nửa thật nửa giả. ⟦520⟧
+[NỮ:Huyền|khóc @ông_Phong] Phía trước, ở Đông Anh, Hà Nội, đội an ninh tinh nhuệ của tập đoàn đã mai phục từ lâu, chỉ chờ ông đâm đầu vào! ⟦521⟧
+[DẪN] Sắc mặt ông Phong đại biến, ông túm lấy cổ áo tôi. ⟦522⟧
+[NAM:ông_Phong|giận @Huyền] Cháu đã là tử sĩ do anh tôi phái tới, vì sao lại đi tố giác? ⟦523⟧
+[DẪN] Tôi ngẩng khuôn mặt đầy máu lên, ánh mắt đầy vẻ nịnh nọt. ⟦524⟧
+[NỮ:Huyền|khóc @ông_Phong] Tôi tuy hèn mọn, nhưng cũng có mắt. ⟦525⟧
+[NỮ:Huyền|khóc @ông_Phong] Người ngồi trong thành kia đã bệnh nặng hết thuốc chữa, bị chính con ruột ép đến mức ngay cả phòng nghỉ cũng không ra nổi, sắp tàn lụi như mặt trời xế bóng rồi. ⟦526⟧
+[NỮ:Huyền|khóc @ông_Phong] Ông nắm đại quân trong tay mới là chủ nhân thực sự của ngôi cao. ⟦527⟧
+[NỮ:Huyền|khóc @ông_Phong] Tôi tham sống sợ chết, không muốn chôn theo một lão già sắp chết. ⟦528⟧
+[DẪN] Lời nịnh này gãi trúng chỗ ngứa tự phụ nhất của ông Phong, trong mắt ông thoáng hiện vẻ dao động, nhưng ông vẫn cười lạnh. ⟦529⟧
+[NAM:ông_Phong|lạnh_lùng @Huyền] Chỉ dựa vào cái miệng, dựa vào đâu mà tin cháu? ⟦530⟧
+[DẪN] Tôi vội kêu lên. ⟦531⟧
+[NỮ:Huyền|sợ @ông_Phong] Không chỉ riêng tôi muốn theo ông, ông Chính, giám đốc an ninh ở Ba Đình, cũng đã sớm nhìn ra đại thế đã mất. ⟦532⟧
+[NỮ:Huyền|sợ @ông_Phong] Trước khi tôi rời khỏi đó, ông ấy lén nhét cho tôi một bản bố phòng thật, giấu ngay dưới tấm vải trắng trong chăn ở lều của tôi. ⟦533⟧
+[NỮ:Huyền|sợ @ông_Phong] Ông cho người đi lục là biết. ⟦534⟧
+[DẪN] Ông Phong sai người lục ra mảnh vải quấn ngực vẽ đầy nét bút than, có khoanh một vòng lớn ở Đông Anh. ⟦535⟧
+[DẪN] Mấy lão tướng am hiểu quân vụ vây lại, đối chiếu với tài liệu chính thức và đoạn đường đã đi, xem đi xem lại hồi lâu, rồi ai nấy đều biến sắc. ⟦536⟧
+[DẪN] Một lão tướng chắp tay, nói giọng trầm. ⟦537⟧
+[DẪN] Lão tướng nói với ông Phong: bản đồ này tuy nguệch ngoạc, nhưng mấy cửa ải hiểm yếu và các điểm phục kích đường thủy đều được đánh dấu rất chính xác. ⟦538⟧
+[DẪN] Lão tướng nói tiếp: nhất là Đông Anh này, địa thế trũng thấp, dễ vào khó ra, rất có thể giấu quân phục kích của cấm vệ. ⟦539⟧
+[DẪN] Tôi quỳ dưới đất, lòng bàn tay toàn mồ hôi lạnh, ngoài mặt càng tỏ ra cung kính. ⟦540⟧
+[NỮ:Huyền|sợ @ông_Phong] Những nét bút thô sơ tôi vẽ vội lúc đó, còn nhiều đường mòn, trạm gác ngầm, chỉ mình tôi nhớ rõ. ⟦541⟧
+[NỮ:Huyền|khóc @ông_Phong] Xin ông chừa cho tôi cái mạng chó này, tôi xin đích thân dẫn đường cho đại quân trước trận. ⟦542⟧
+[DẪN] Ông Phong nhìn tôi rất lâu, cuối cùng hừ lạnh, buông tay. ⟦543⟧
+[NAM:ông_Phong|lạnh_lùng @Huyền] Tạm giữ cái mạng chó của cháu. ⟦544⟧
+[NAM:ông_Phong|lạnh_lùng @Huyền] Nếu Đông Anh thật sự có mai phục, tôi ghi cho cháu một công lớn. Dám đùa giỡn tôi thì tôi băm cháu ra cho chó ăn. ⟦545⟧
+[BEAT:9]
+[DẪN] Hôm sau tiến sát Đông Anh, kỵ binh dò đường vòng ra phía sau thăm dò, quả nhiên đụng phải năm nghìn quân phục kích của cấm vệ, đánh úp, thắng lớn. ⟦546⟧
+[DẪN] Tôi đã cược thắng. ⟦547⟧
+[DẪN] Ông Phong không dám coi thường nữa, nhưng cũng đề phòng sâu hơn. ⟦548⟧
+[DẪN] Ông dỡ lều của tôi, xích tôi bằng xiềng sắt, nhốt trong lều lớn của ông, ban đêm tôi nằm trên tấm ván gỗ dưới chân giường chủ soái, mỗi ngày Bách đến đúng giờ đưa cơm. ⟦549⟧
+[DẪN] Người ngoài thấy tôi thảm hại, trong lòng tôi lại mở cờ, chuyện mỗi ngày đều nghe rõ mồn một, mắt dán chặt vào sa bàn lớn trên bàn chủ soái. ⟦550⟧
+[DẪN] Tôi nhanh chóng nắm được lối làm của ông Bình: bản đồ giả xóa phẳng các bẫy, dụ địch vào sâu. Kết hợp địa hình ban ngày và dòng nước mà suy ngược lại, chỗ nào nhìn bằng phẳng nhất, tám phần là có mai phục. ⟦551⟧
+[DẪN] Thỉnh thoảng suy sai hai chỗ thì tôi đổ cho tình thế thay đổi hoặc nhớ lẫn. ⟦552⟧
+[DẪN] Ông Phong cũng dần tự tin, dựa vào nửa đoán nửa suy, tôi giúp ông Phong liên tiếp phá năm thị trấn ngoại thành, kéo quân tới sát ngoài Ba Đình. ⟦553⟧
+[SCENE:street_day]
+[DẪN] Mười dặm quanh Ba Đình, cổng phía tây đóng chặt. ⟦554⟧
+[DẪN] Ông Phong sai thân binh tháo xiềng sắt ở tay chân tôi, để tôi tiện dẫn đường trước trận. ⟦555⟧
+[DẪN] Ông vỗ vai tôi. ⟦556⟧
+[NAM:ông_Phong|lạnh_lùng @Huyền] Đi gọi người nội ứng của cháu, ông Chính, mở cổng cho tôi. ⟦557⟧
+[DẪN] Tôi chỉnh lại tay áo, sải bước tới dưới chân thành. ⟦558⟧
+[DẪN] Tôi hô lớn. ⟦559⟧
+[NỮ:Huyền|bình_thường @ông_Chính] Ông Chính, sức khỏe của ông chủ tịch có yên ổn không? ⟦560⟧
+[DẪN] Trên cao, phía trên cổng chính tòa nhà, ló ra gương mặt cứng lạnh, phẳng đơ của ông Chính. ⟦561⟧
+[NAM:ông_Chính|lạnh_lùng @Huyền] Nhờ ông chủ tịch phù hộ, vẫn yên ổn. ⟦562⟧
+[DẪN] Tôi hô tiếp. ⟦563⟧
+[NỮ:Huyền|bình_thường @ông_Chính] Nếu đã vậy, sao còn chưa mở cổng chính? ⟦564⟧
+[DẪN] Ông Chính nhìn tôi chằm chằm, vẻ mặt kỳ quặc vô cùng, rõ ràng như đang nhìn một kẻ ngu, không hiểu nổi sao tôi lại dẫn quân phản loạn vào cái túi bẫy của ông Bình. ⟦565⟧
+[DẪN] Một lúc sau, ông hừ lạnh, ra lệnh mở cổng chính. ⟦566⟧
+[DẪN] Cổng chính mở toang, ông Phong mừng rỡ, rồi chợt giật mình. ⟦567⟧
+[DẪN] Tôi vội lùi về bên xe ngựa, lên tiếng. ⟦568⟧
+[NỮ:Huyền|sợ @ông_Phong] Ông cẩn thận, có gì không ổn! ⟦569⟧
+[NỮ:Huyền|sợ @ông_Phong] Sao ông không thấy ánh mắt lạ của ông Chính? ⟦570⟧
+[NỮ:Huyền|sợ @ông_Phong] Rõ ràng là chuyện đã bại lộ, ông ấy định trở mặt gài bẫy! ⟦571⟧
+[NỮ:Huyền|sợ @ông_Phong] Trong thành chắc chắn có mai phục! ⟦572⟧
+[DẪN] Mạnh, phó tướng thân tín đứng bên cạnh, cũng nhíu mày hùa theo. ⟦573⟧
+[NAM:Mạnh|bình_thường @ông_Phong] Chú, cháu vừa rồi cũng thấy vẻ mặt ông Chính kỳ lạ, không giống thật lòng quy thuận. ⟦574⟧
+[DẪN] Ánh sáng trong mắt ông Phong bừng lên. ⟦575⟧
+[NAM:ông_Phong|lạnh_lùng] Truyền lệnh, toàn quân dừng trận, cảnh giới, thong thả vào thành. ⟦576⟧
+[DẪN] Vừa vào tới vòng thành chắn cổng, tên bắn như mưa bốn phía, quân phục kích của cấm vệ nổi lên. ⟦577⟧
+[DẪN] May có phòng bị từ trước, trận khiên chặn được đợt đánh úp, ngược lại đẩy lùi cấm vệ. ⟦578⟧
+[DẪN] Ông Chính khổ chiến, lùi tới giữa phố, quát hỏi. ⟦579⟧
+[NAM:ông_Chính|giận @ông_Phong] Kẻ phản nghịch kia, sao anh biết trong thành có phục binh? ⟦580⟧
+[DẪN] Ông Phong đang hăng máu giết người, ngửa mặt cười lớn, chế giễu. ⟦581⟧
+[NAM:ông_Phong|mỉa_mai @ông_Chính] Anh diễn cũng giống thật đấy. Theo kế của anh, bản đồ thật đã được đưa ra từ sớm. ⟦582⟧
+[NAM:ông_Phong|mỉa_mai @ông_Chính] Tôi lẽ nào lại không nhận tấm tình ấy, cảm ơn anh. ⟦583⟧
+[DẪN] Ông Chính sững sờ, sắc mặt sắp đổi. ⟦584⟧
+[DẪN] Tôi nấp sau ngựa ông Phong, với lấy một cây cung cứng, giương căng mũi tên lông sắt có nhựa thông, tên xé gió, xuyên thủng tim ông Chính. ⟦585⟧
+[DẪN] Ông ngã thẳng cẳng vào vũng máu, chủ tướng cấm vệ tử trận, lập tức đại loạn, quân phản loạn tràn vào nội thành như thủy triều. ⟦586⟧
+[DẪN] Những dòng chữ trong suốt giữa không trung hoàn toàn phát điên. ⟦587⟧
+[DẪN] Những dòng chữ trong suốt: Trời đất ơi! ⟦588⟧
+[DẪN] Những dòng chữ trong suốt: Vậy mà cũng được? ⟦589⟧
+[DẪN] Những dòng chữ trong suốt: Lật kèo tuyệt địa! ⟦590⟧
+[DẪN] Những dòng chữ trong suốt: Tôi đã bảo em Ba không phải nam chính thật mà. ⟦591⟧
+[DẪN] Những dòng chữ trong suốt: Nam chính cuối cùng lại là ông chú Phong. ⟦592⟧
+[DẪN] Những dòng chữ trong suốt: Kiểu kiêu hùng hơn tuổi phối với nữ chính tàn độc. ⟦593⟧
+[DẪN] Những dòng chữ trong suốt: Tôi mê cặp này rồi! ⟦594⟧
+[DẪN] Ông Phong ghìm ngựa cười lớn, cười sảng khoái đắc ý, toàn thân buông lỏng. ⟦595⟧
+[DẪN] Tôi rút thanh kiếm dài tiện tay lấy được, vòng ra sau ngựa ông, đạp lên bàn đạp, mượn lực nhảy lên, ánh lạnh quét qua cổ, tiếng cười đứt phắt. ⟦596⟧
+[DẪN] Tôi cúi xuống xách búi tóc còn nhỏ máu, giơ cao quá đầu, hét lớn. ⟦597⟧
+[NỮ:Huyền|giận] Tên giặc đã chết, kẻ nào hàng thì không giết! ⟦598⟧
+[DẪN] Cả phố chấn động, những dòng chữ giữa không trung đồng loạt bật ra kín cả màn hình toàn dấu chấm hỏi. ⟦599⟧
+[DẪN] Gần như cùng lúc, trong các ngõ sâu bốn phía Ba Đình, trống trận vang trời, vô số cấm vệ giáp đen tràn ra như thủy triều, chớp mắt vây kín đám phản quân không người chỉ huy. ⟦600⟧
+[DẪN] Thân binh của ông Phong mắt đỏ ngầu xông tới, tôi nhất quyết xách chiếc đầu, vung kiếm đỡ, chẳng mấy chốc trên người đã bị đâm ra mấy lỗ máu. ⟦601⟧
+[DẪN] Tầm nhìn nhòe đi, phía trước sáng rực lên, đám đông rẽ ra, một chiếc kiệu được vây kín từng lớp khiêng tới. ⟦602⟧
+[DẪN] Tôi cắn rách đầu lưỡi, gượng nốt hơi thở cuối cùng, hướng về phía chiếc kiệu, quỳ xuống vũng máu. ⟦603⟧
+[DẪN] Tôi giơ cao cái đầu đẫm máu, nhếch ra một nụ cười thảm đạm. ⟦604⟧
+[NỮ:Huyền|thì_thầm @ông_Bình] Anh ơi, em may mắn không phụ lời giao phó. ⟦605⟧
+[DẪN] Dứt lời, trước mắt tôi tối sầm, tay vẫn xách đầu ông Phong, ngã xuống ngay giữa đám đông. ⟦606⟧
+[BEAT:10]
+[SCENE:hospital]
+[DẪN] Khi cơn đau khắp người kéo ý thức tôi trở lại… ⟦607⟧
+[DẪN] Dưới thân đã là một chỗ mềm mại. ⟦608⟧
+[DẪN] Ngay sau đó, những dòng chữ lơ lửng giữa không trung đã náo nhiệt hơn cả chợ rau. ⟦609⟧
+[DẪN] Một dòng chữ lơ lửng hiện lên: "Đầu óc tôi đơ máy rồi." ⟦610⟧
+[DẪN] Một dòng chữ lơ lửng hiện lên: "Rốt cuộc nữ chính trung thành với ai?" ⟦611⟧
+[DẪN] Một dòng chữ lơ lửng hiện lên: "Giúp ông Phong phá năm trận, bắn chết giám đốc an ninh, quay đầu lại chém luôn ông Phong." ⟦612⟧
+[DẪN] Một dòng chữ lơ lửng hiện lên: "Sao lại phải giết giám đốc an ninh?" ⟦613⟧
+[DẪN] Một dòng chữ lơ lửng hiện lên: "Đừng bận tâm nữa." ⟦614⟧
+[DẪN] Một dòng chữ lơ lửng hiện lên: "Ít nhất ông Phong chết không oan." ⟦615⟧
+[DẪN] Một dòng chữ lơ lửng hiện lên: "Cái đầu vẫn còn nằm trong tay nữ chính đấy!" ⟦616⟧
+[DẪN] Tôi nhếch khóe môi khô nứt, vừa định cười thì vết thương ở ngực giật lên, đau đến mức tôi hít một hơi lạnh. ⟦617⟧
+[DẪN] Chưa đầy một giờ sau, ông chủ tịch ngồi xe lăn đích thân đến. ⟦618⟧
+[DẪN] Ông hòa nhã, đọc bản quyết định khen thưởng hậu hĩnh đã soạn sẵn, khen tôi trung dũng vô song, một mình chém giặc. ⟦619⟧
+[DẪN] Tôi gắng gượng thân bệnh, cúi rạp xuống gối, tạ ơn. ⟦620⟧
+[DẪN] Nụ cười của ông chủ tịch hơi thu lại, giọng điệu khẽ chuyển hướng. ⟦621⟧
+[NAM:ông_Bình|bình_thường @Huyền] Có điều anh còn một việc chưa rõ. Lúc hỗn chiến ở cổng lớn, em có thấy ai đã một mũi tên bắn chết giám đốc an ninh không? ⟦622⟧
+[DẪN] Tim tôi hẫng đi một nhịp, tôi đáp thản nhiên. ⟦623⟧
+[NỮ:Huyền|bình_thường @ông_Bình] Thưa anh, là em. ⟦624⟧
+[NAM:ông_Bình|lạnh_lùng @Huyền] Sao em lại giết ông ấy? ⟦625⟧
+[DẪN] Mặt tôi đầy vẻ phẫn nộ. ⟦626⟧
+[NỮ:Huyền|giận @ông_Bình] Lúc ở trong trại của bọn phản loạn, ban đêm em nghe tên cầm đầu bàn tán, chính giám đốc an ninh đã bí mật đưa bản kế hoạch bố phòng thật ra, mưu hại anh. ⟦627⟧
+[NỮ:Huyền|giận @ông_Bình] Mấy chỗ phục kích đều hụt, lâm vào thế nguy. Em vốn đã hận kẻ này thấu xương, nhất thời phẫn nộ nên bắn lén một mũi tên. ⟦628⟧
+[DẪN] Phòng bệnh lặng đi. ⟦629⟧
+[DẪN] Đôi mắt già đục ngầu của ông chủ tịch nhìn chằm chằm vào tôi, như một con thú già nằm phục trong bóng tối, im lặng không gợn sóng, không đọc ra chút hơi người nào, suốt chừng nửa chén trà. ⟦630⟧
+[DẪN] Trên gương mặt gầy guộc của ông chợt thoáng một nụ cười nhạt. ⟦631⟧
+[NAM:ông_Bình|mỉa_mai @Huyền] Hèn gì thằng em trai quý hóa của anh, lúc chết còn hô to trước mọi người là phải cảm ơn giám đốc an ninh. ⟦632⟧
+[DẪN] Tảng đá lớn trong lòng tôi rơi xuống, tôi khẽ dạ một tiếng. ⟦633⟧
+[DẪN] Ông chủ tịch nhìn tôi thật sâu một cái, không nói thêm gì, quay xe rời đi. ⟦634⟧
+[DẪN] Mãi đến khi tiếng bước chân hoàn toàn biến mất, tôi mới buông bàn tay đang nắm chặt góc chăn, mồ hôi lạnh sau lưng đã thấm ướt cả áo trong. ⟦635⟧
+[DẪN] Những dòng chữ lơ lửng giữa không trung đồng loạt hoàn hồn. ⟦636⟧
+[DẪN] Một dòng chữ lơ lửng hiện lên: "Đừng làm phiền, tất cả đừng làm phiền!" ⟦637⟧
+[DẪN] Một dòng chữ lơ lửng hiện lên: "Ông Phong nhiều lần tránh được bẫy, ông chủ tịch đa nghi chắc chắn nghi có người tiết lộ bí mật. Nồi đen này nữ chính không thể gánh, thì chỉ có thể để giám đốc an ninh đã chết, không ai đối chứng được, gánh." ⟦638⟧
+[DẪN] Một dòng chữ lơ lửng hiện lên: "Giăng bẫy trước, để ông Phong hô lên 'cảm ơn giám đốc an ninh', rồi một mũi tên diệt khẩu, ông chủ tịch muốn không tin cũng khó." ⟦639⟧
+[DẪN] Một dòng chữ lơ lửng hiện lên: "Khoan đã, tôi còn một chuyện chưa nghĩ thông: sao nữ chính biết trước trong các con hẻm còn giấu quân phục kích?" ⟦640⟧
+[SCENE:villa_living]
+[DẪN] Mười ngày sau, vết thương ngoài của tôi vừa đóng vảy, tôi đã nhịn đau khoác lên chiếc lễ phục nặng nề, đội mũ phượng, dự buổi lễ trọng thể, đứng dưới bậc thềm đỏ cao giọng đọc văn bản sắc phong. Người chủ trì bản văn vẫn là chánh văn phòng Khánh. ⟦641⟧
+[DẪN] Nhân lúc ông chủ tịch vừa dẹp xong cuộc phản loạn, tâm trạng rất tốt, tôi xin một ân huệ: cho Đạt và Bách được đình chỉ điều tra, ra khỏi trại tạm giam. ⟦642⟧
+[DẪN] Đạt vào biệt thự ở Tây Hồ, Hà Nội để trình diện. Vừa ngẩng đầu, Đạt thấy người ngồi ngay ngắn trên ghế chủ vị, vợ chủ tịch mới, hóa ra là cậu trợ lý nhỏ ngày nào miệng đầy lời tục tằn. Đạt kinh ngạc đến mức cằm suýt rớt xuống nền gạch, mãi không khép miệng lại được. ⟦643⟧
+[DẪN] Tôi cười trấn an vài câu, tiện tay tiến cử anh vào bộ phận an ninh của tập đoàn, làm một chức đội trưởng nhỏ. ⟦644⟧
+[DẪN] Đạt nhặt lại được cái mạng, lại được chức cao lộc hậu, xúc động dập đầu như giã tỏi, thề từ nay mạng này bán hết cho tôi. ⟦645⟧
+[DẪN] Tiễn Đạt đi, trong phòng khách chỉ còn lại Bách. ⟦646⟧
+[DẪN] Cậu mắt đỏ hoe nhìn tôi, nhìn bờ vai quấn đầy băng trắng, hạ thấp giọng, đầy xót xa. ⟦647⟧
+[NAM:Bách|thì_thầm @Huyền] Chị ơi, hồi đó sao chị không nhân lúc hỗn loạn mà chạy trốn? Cớ gì chịu nhiều nhát dao như thế, làm mình nửa sống nửa chết? ⟦648⟧
+[DẪN] Cậu lại cảnh giác liếc ra cửa, khẽ nói thêm một câu. ⟦649⟧
+[NAM:Bách|thì_thầm @Huyền] Hôm qua vừa ra khỏi trại tạm giam, ông chủ tịch đã gọi riêng em đến tra hỏi. Hỏi... hỏi em hồi đưa cơm cho chị ở trại bọn phản loạn, dạo đó hai chị em mình có phải ngầm truyền tin cho nhau không? ⟦650⟧
+[NAM:Bách|thì_thầm @Huyền] May mà em nghe lời chị dặn trước đó, cắn chặt không nhả, chỉ nói là được phân công đưa cơm, không nói thêm một câu nào. ⟦651⟧
+[DẪN] Tôi cầm tách trà ấm nhấp một ngụm, cười nhạt nói. ⟦652⟧
+[NỮ:Huyền|bình_thường @Bách] Đừng sợ, em làm rất tốt. ⟦653⟧
+[DẪN] Còn vì sao tôi không chạy, tôi nhìn Bách, từ từ nói ra lý do. ⟦654⟧
+[NỮ:Huyền|bình_thường @Bách] Mỗi ngày em ra vào vùng ngoại ô, dò đường cho đại quân, lúc quay về đưa cơm cho chị, chị bảo em để ý đếm các bếp lò ở vùng ngoại vi Ba Đình, độ sâu nông của dấu móng ngựa, phân người và ngựa mới thải, còn cả cỏ khô với dây thừng thừa vứt bên đường. ⟦655⟧
+[NỮ:Huyền|bình_thường @Bách] Chỉ dựa vào những thứ đó, chị đã tính rõ. Binh lực ông chủ tịch để lại ở Ba Đình hoàn toàn không phải mấy nghìn người bề ngoài, mà là tinh nhuệ ẩn trong bóng tối, gấp mấy lần. Ông Phong chắc chắn thua. ⟦656⟧
+[NỮ:Huyền|bình_thường @Bách] Nếu chị đi theo quân phản loạn cùng chạy, sớm muộn cũng chỉ có đường chết. ⟦657⟧
+[NỮ:Huyền|bình_thường @Bách] Chỉ có ngả về phía bên có thế thắng lớn hơn, tự tay chém đầu ông Phong dâng lên ông chủ tịch, dùng công đầu to lớn không ai che lấp được ấy mà đè xuống lòng nghi ngờ của ông ấy, chị mới sống được. ⟦658⟧
+[DẪN] Bách nghe mà há hốc mồm, hồi lâu mới thật lòng thán phục. ⟦659⟧
+[NAM:Bách|bình_thường @Huyền] Chị ơi, cái đầu của chị thật không giống người thường. ⟦660⟧
+[BEAT:11]
+[DẪN] Vết thương lành gần hết, tôi truyền lời gọi mẹ và các em vào biệt thự thăm tôi. ⟦661⟧
+[DẪN] Hai đứa em đến. Em gái mười ba tuổi mặc một bộ áo xanh nam đã giặt bạc màu, đội mũ ngọc, y hệt một chàng trai tuấn tú. ⟦662⟧
+[DẪN] Em trai đi quanh tôi hai vòng, chậc chậc trêu. ⟦663⟧
+[NAM:Hải_Đăng|vui @Huyền] Chị dưỡng thương trong này, ủ trắng ra chút, trông còn thuận mắt hơn trước. ⟦664⟧
+[DẪN] Tôi liếc nó một cái, giơ tay làm bộ vung lên. ⟦665⟧
+[NỮ:Huyền|vui @Hải_Đăng] Ngứa tay rồi, có muốn chị giúp em giãn gân cốt không? ⟦666⟧
+[DẪN] Em trai rụt cổ trốn ra sau lưng mẹ, cả phòng cười rộ. ⟦667⟧
+[DẪN] Cười đùa xong, tôi cho người giúp việc lui ra, nét mặt nghiêm lại. ⟦668⟧
+[NỮ:Huyền|bình_thường] Gần đây anh ấy có lộ ra ý nghĩ đến cái chết, định ghi cậu Út còn nhỏ vào dưới danh nghĩa của tôi để nuôi dưỡng. ⟦669⟧
+[NỮ:Huyền|bình_thường] Tôi là người thân bên nhà vợ, anh ấy xưa nay vốn kiêng kỵ họ hàng bên vợ can dự vào việc điều hành. ⟦670⟧
+[NỮ:Huyền|bình_thường] Các em vào tập đoàn làm việc thì đừng cầu chức cao, chọn một vị trí nhàn hạ dưới cấp năm, từ từ mà chờ. ⟦671⟧
+[DẪN] Em trai vừa nghe phải chọn chức vụ. ⟦672⟧
+[NAM:Hải_Đăng|vui @Huyền] Vậy em vào Ban Đối ngoại. Nghe nói anh Khánh trước kia vừa được thăng làm phó tổng giám đốc, Ban Đối ngoại đang thiếu người, lại gần chủ tịch, oai lắm. ⟦673⟧
+[DẪN] Tôi không cản nó, quay sang nhìn em gái vẫn im lặng uống trà từ nãy. ⟦674⟧
+[NỮ:Huyền|bình_thường @Hoài_An] Còn em? ⟦675⟧
+[DẪN] Em gái đặt chén trà xuống, ánh mắt trầm tĩnh. ⟦676⟧
+[NỮ:Hoài_An|bình_thường @Huyền] Em vào Khối Tài chính. ⟦677⟧
+[DẪN] Em trai cười khẩy. ⟦678⟧
+[NAM:Hải_Đăng|mỉa_mai @Hoài_An] Ban Tài chính suốt ngày giao thiệp với lương thảo và tiền thuế, sổ sách chất thành núi, vừa khổ vừa mệt, chỉ có đồ ngốc mới đến. ⟦679⟧
+[DẪN] Em gái lười chẳng thèm để ý nó, chỉ nhìn tôi. ⟦680⟧
+[DẪN] Tôi hài lòng, gật đầu dặn nó. ⟦681⟧
+[NỮ:Huyền|bình_thường @Hoài_An] Ban Tài chính nắm cả thiên hạ. Hộ tịch, ruộng đất, thuế và kho lương mới là chỗ thực quyền then chốt. ⟦682⟧
+[NỮ:Huyền|bình_thường @Hoài_An] Có điều nhớ cho kỹ, văn bản chính thức phần nhiều làm giả, tuyệt đối đừng chỉ tin những con số ghi trên giấy. ⟦683⟧
+[NỮ:Huyền|bình_thường @Hoài_An] Vào Ban Tài chính, trước hết em đi lật sổ tập hợp ruộng đất của quê nhà mình ở Nghệ An, lấy con số trên giấy so với khoản đầu tiên mà chúng ta từng tận mắt thấy, tự nhiên sẽ hiểu cách phân biệt thật giả. ⟦684⟧
+[DẪN] Mắt em gái sáng lên, nghiêm trang đứng dậy, chắp tay vái. ⟦685⟧
+[NỮ:Hoài_An|bình_thường @Huyền] Em nhớ rồi. ⟦686⟧
+[DẪN] Mấy hôm sau, Minh Khôi, cậu bé mười một tuổi, đến biệt thự ở Tây Hồ để ra mắt mẹ mới. ⟦687⟧
+[DẪN] Cậu tròn đầu tròn mặt, nhưng lại giống hệt một con chuột nhỏ. ⟦688⟧
+[NAM:Minh_Khôi|bình_thường @Huyền] Mẹ ơi, con đã thuộc bài rồi, không biết mẹ muốn kiểm tra bài nào ạ? ⟦689⟧
+[DẪN] Vết thương ngứa, tôi lười nhác nằm nghiêng trên ghế dài, ngáp. ⟦690⟧
+[NỮ:Huyền|bình_thường @Minh_Khôi] Mẹ một chữ bẻ đôi cũng không biết, kiểm tra cái gì? ⟦691⟧
+[NỮ:Huyền|bình_thường @Minh_Khôi] Con đứng đó đọc thuộc một đoạn sách sử cho mẹ nghe đi. ⟦692⟧
+[DẪN] Minh Khôi ngoan ngoãn hắng giọng đọc thuộc, giọng đơn điệu trầm dần xuống. ⟦693⟧
+[DẪN] Chưa đầy bảy phút, tôi đã lật người ngủ ngon lành, phát ra tiếng ngáy khẽ đều đều. ⟦694⟧
+[DẪN] Minh Khôi hoàn toàn ngơ ngác. ⟦695⟧
+[DẪN] Chiều hôm sau, tôi buồn ngủ, còn đặc biệt sai người giúp việc gọi cậu tiếp tục đến đọc bài ru ngủ. ⟦696⟧
+[DẪN] Chưa đầy nửa tháng, cả nhà ai cũng biết vợ chủ tịch mới thô kệch, không biết chữ. ⟦697⟧
+[DẪN] Đầu xuân năm sau, tôi dưỡng khỏe thân thể, bắt đầu lo việc điều hành. ⟦698⟧
+[DẪN] Minh Khôi như thường lệ đến đọc sách binh pháp. ⟦699⟧
+[NAM:Minh_Khôi|bình_thường] Việc binh là đại sự của quốc gia, là nơi sống chết, là con đường còn mất. ⟦700⟧
+[DẪN] Ông chủ tịch vừa hay ghé qua, cười hiền bảo dừng, hỏi con bằng giọng kiểm tra người kế nghiệp. ⟦701⟧
+[NAM:ông_Bình|bình_thường @Minh_Khôi] Hành quân đánh trận, điều quan trọng nhất là gì? ⟦702⟧
+[DẪN] Gương mặt nhỏ của cậu Út đỏ bừng, ấp úng đọc ra mấy câu sáo của thầy dạy. ⟦703⟧
+[NAM:Minh_Khôi|sợ @ông_Bình] Dựa vào lính tinh nhuệ, tướng dũng mãnh, quân kỷ nghiêm minh. ⟦704⟧
+[DẪN] Tôi đứng bên cạnh suýt nín cười không nổi, nhưng ông chủ tịch vuốt bộ râu hoa râm, cười đặc biệt hài lòng. ⟦705⟧
+[BEAT:12]
+[SCENE:office_ceo]
+[DẪN] Người nhà tôi lại vào tập đoàn, con vẹt lông xanh trên giá kêu choé lên. ⟦706⟧
+[DẪN] Con vẹt the thé kêu: "Nói năng cẩn thận! Nói năng cẩn thận! Nói năng cẩn thận!" ⟦707⟧
+[DẪN] Tôi xua tay. ⟦708⟧
+[NỮ:Huyền|bình_thường] Sợ gì, trong này toàn người nhà mình, bảo vệ bên ngoài đều do anh Đạt quản, chị đã bày sẵn thế cục kín. ⟦709⟧
+[DẪN] Tôi cười lạnh. ⟦710⟧
+[NỮ:Huyền|lạnh_lùng] Ông già tinh ranh cả đời, lại nuôi ra một thằng nhóc ngu độn. Còn Minh Khôi, chuyện cầm quân đánh trận, binh thư cậu ấy hiểu cũng chỉ biết sơ sơ. ⟦711⟧
+[DẪN] Tôi hạ giọng nói. ⟦712⟧
+[NỮ:Huyền|thì_thầm] Thật sự ra thương trường, điều quan trọng chỉ có ba thứ: tiền, thời cơ, lòng người. ⟦713⟧
+[DẪN] Em trai tôi không hiểu. ⟦714⟧
+[NAM:Hải_Đăng|bình_thường @Huyền] Chủ tịch tinh khôn như vậy, nghe lời ngu ngốc sao lại còn vui? ⟦715⟧
+[DẪN] Tôi nhàn nhạt nói. ⟦716⟧
+[NỮ:Huyền|bình_thường @Hải_Đăng] Năm nay chủ tịch bảy mươi tư tuổi rồi. ⟦717⟧
+[NỮ:Huyền|bình_thường @Hải_Đăng] Lúc trẻ thích đứa trẻ thông minh giống mình, già đến mức không nhúc nhích nổi thì chỉ thiên vị đứa ngốc nghếch, đứa trẻ ngu ngơ không đe dọa được mình. ⟦718⟧
+[DẪN] Em gái tôi phì cười, vỗ vào đầu em trai tôi. ⟦719⟧
+[NỮ:Hoài_An|mỉa_mai @Hải_Đăng] Anh cũng là loại ngốc nghếch ấy, hèn gì mẹ thương anh nhất. ⟦720⟧
+[DẪN] Em trai tôi nhảy dựng lên, quay đầu hỏi. ⟦721⟧
+[NAM:Hải_Đăng|bình_thường @Huyền] Chị, sao chị không tự sinh một đứa con cho chủ tịch? ⟦722⟧
+[DẪN] Em gái tôi bồi thêm một nhát độc miệng. ⟦723⟧
+[NỮ:Hoài_An|mỉa_mai @Hải_Đăng] Anh có não không đấy? ⟦724⟧
+[NỮ:Hoài_An|mỉa_mai @Hải_Đăng] Chủ tịch bảy mươi tư tuổi rồi, có sinh ra, anh đoán xem ông ấy có tin đó là con mình không? ⟦725⟧
+[DẪN] Cười đùa xong, em trai tôi hiếm hoi nghiêm túc nhắc nhở. ⟦726⟧
+[NAM:Hải_Đăng|bình_thường @Huyền] Nhưng Minh Khôi không thân với chị, sau này vị trí vợ chủ tịch có vững không? ⟦727⟧
+[DẪN] Tay đang bóc quýt của tôi khựng lại, nụ cười tắt hẳn. ⟦728⟧
+[NỮ:Huyền|lạnh_lùng @Hải_Đăng] Đâu chỉ là sau này, gần đây chiều gió trong tập đoàn đã đổi rồi. ⟦729⟧
+[DẪN] Chưa đầy nửa tháng, ông chủ tịch gọi tôi vào phòng làm việc mài mực. Sau mấy năm điều dưỡng, ông đã có thể đỡ bàn mà gắng gượng đứng được. ⟦730⟧
+[DẪN] Tôi cúi mắt mài mực, ông nhàn nhã nói chuyện về các danh y ở Quận Một, TP.HCM, nhưng câu chuyện bỗng ngoặt về năm xưa. ⟦731⟧
+[NAM:ông_Bình|bình_thường @Huyền] Em có biết anh bị thương trong đợt xuất quân phía Bắc, trở về tập đoàn thì từ lúc nào bắt đầu giả điên, giả bệnh không? ⟦732⟧
+[NỮ:Huyền|bình_thường @ông_Bình] Em... không biết. ⟦733⟧
+[DẪN] Ông chủ tịch quay đầu lại, trên gương mặt già nua hiện lên một nét cười lạnh. ⟦734⟧
+[NAM:ông_Bình|lạnh_lùng @Huyền] Từ khoảnh khắc anh tỉnh lại, bà Hai, các con trai, anh không nói với ai cả, cứ thế giả bệnh luôn. ⟦735⟧
+[DẪN] Lòng tôi chấn động, buột miệng hỏi. ⟦736⟧
+[NỮ:Huyền|sợ @ông_Bình] Anh, lúc đó có phải anh đã phát hiện ra manh mối gì không? ⟦737⟧
+[DẪN] Ông chủ tịch lặng lẽ nhìn tôi, nói từng chữ một. ⟦738⟧
+[NAM:ông_Bình|lạnh_lùng @Huyền] Anh chẳng phát hiện ra gì cả. ⟦739⟧
+[DẪN] Chỉ một câu đơn giản, như một thùng nước đá dội từ đầu xuống chân. ⟦740⟧
+[DẪN] Không cần bất kỳ bằng chứng nào, từ khoảnh khắc ngã xuống, họ hàng, con ruột, tất cả đều thành kẻ có thể ra tay giết ông. ⟦741⟧
+[DẪN] Sống lưng tôi lạnh toát. ⟦742⟧
+[DẪN] Ông chủ tịch lại cầm bút viết hai bản quyết định, đóng dấu, gấp lại, đưa cho tôi. ⟦743⟧
+[NAM:ông_Bình|bình_thường @Huyền] Phiền em đích thân mang đi, đưa cho Khánh soạn văn bản nhé. ⟦744⟧
+[DẪN] Ánh mắt đục ngầu của ông nửa cười nửa không, khóa chặt lấy tôi. ⟦745⟧
+[NAM:ông_Bình|bình_thường @Huyền] Em xem chữ anh viết thế nào? ⟦746⟧
+[DẪN] Tôi nhận tờ giấy, cúi xuống liếc qua, lập tức nở nụ cười chất phác lấy lòng. ⟦747⟧
+[NỮ:Huyền|vui @ông_Bình] Em không biết chữ, chỉ thấy nét bút của anh rồng bay phượng múa, đẹp lắm ạ. ⟦748⟧
+[DẪN] Ông chủ tịch hài lòng, phẩy tay cho tôi lui ra. ⟦749⟧
+[DẪN] Từ phòng làm việc của chủ tịch đến phòng trực của anh chánh văn phòng chỉ là một trăm bước đường lát đá xanh. ⟦750⟧
+[DẪN] Tôi cầm hai bản quyết định, bước đi rất vững. ⟦751⟧
+[DẪN] Đi được nửa đường, ông Hòa, trợ lý thân cận của chủ tịch, thở hổn hển đuổi theo. ⟦752⟧
+[DẪN] Ông Hòa rút đi một tờ, nói chủ tịch muốn sửa câu chữ. ⟦753⟧
+[DẪN] Tôi bình thản gật đầu. ⟦754⟧
+[DẪN] Bình thản đưa, trả, bình thản cầm tờ còn lại đưa tận tay Khánh. ⟦755⟧
+[DẪN] Bình thản đi về Tây Hồ, Hà Nội, cho đến khi cho người làm lui hết, tự tay cài chốt cửa từ bên trong. ⟦756⟧
+[DẪN] Hai chân tôi mềm nhũn, che mặt ngồi sụp xuống bậc kê chân, run lẩy bẩy toàn thân. ⟦757⟧
+[DẪN] Thật ra tôi đã nhận ra phần lớn mặt chữ từ lâu rồi. ⟦758⟧
+[DẪN] Mười mấy năm nay, giữa không trung trôi qua hàng nghìn hàng vạn dòng chữ, đối chiếu với lời mọi người nói, dù ngốc đến đâu cũng đã nhận ra bảy tám phần. ⟦759⟧
+[DẪN] Hai bản quyết định vừa cầm trong tay, tôi nhìn rõ mồn một. ⟦760⟧
+[DẪN] Một tờ lập Minh Khôi làm người kế nhiệm, tờ kia ban chết cho vợ chủ tịch. ⟦761⟧
+[DẪN] Huyền may mắn qua được ải này. ⟦762⟧
+[DẪN] Tôi vẫn ngồi đứng không yên. ⟦763⟧
+[DẪN] Ông chủ tịch giữa đường cho đuổi theo lấy lại tờ ban chết, ắt hẳn đã điều tra rõ tôi xuất thân quê mùa, chưa từng học chữ. Nhưng ông tuyệt đối không yên tâm, không để lại một người thân bên vợ tinh minh giỏi giang. ⟦764⟧
+[DẪN] Tối hôm đó tôi nhờ anh Đạt chuyển lời cho em gái, chỉ có một câu ngắn. ⟦765⟧
+[NỮ:Huyền|thì_thầm @Hoài_An] Chị thiếu tiền. ⟦766⟧
+[DẪN] Em gái tôi lanh lợi, sáng hôm sau đã rầm rộ niêm phong sáu tỷ tiền công quỹ của khối tài chính rồi đưa vào trong tập đoàn. ⟦767⟧
+[DẪN] Chưa đến trưa, Ban kiểm soát tập đoàn đã có đủ nhân chứng vật chứng, nhận đơn tố cáo em ấy tham ô. Ông chủ tịch nổi giận, cách chức, buộc đình chỉ công tác ở nhà kiểm điểm. ⟦768⟧
+[DẪN] Tin truyền đến, tôi thở phào một hơi dài, mạng sống cả nhà đã giữ được. ⟦769⟧
+[DẪN] Thầy thuốc dân gian chưa kịp chữa, ông chủ tịch đã thật sự nguy kịch. ⟦770⟧
+[DẪN] Tôi không rời nửa bước, túc trực bên giường bệnh, bưng trà dâng thuốc, giành được tiếng vợ chủ tịch hiền đức. ⟦771⟧
+[DẪN] Chỉ riêng Khánh, người đã được thăng làm tổng giám đốc, nhân lúc nắm điều hành, đứng ngoài tấm rèm, cười khẽ như con cáo. ⟦772⟧
+[NAM:Khánh|mỉa_mai @Huyền] Chị túc trực không rời nửa bước, chẳng lẽ sợ dưới chiếc ghế chủ tịch lại lẻn ra một nhân viên quèn, rời khỏi tập đoàn, đi tìm ông lớn nào đang nắm lực lượng trong tay sao? ⟦773⟧
+[DẪN] Lòng tôi giật thót, lạnh lùng liếc anh ta một cái. ⟦774⟧
+[NỮ:Huyền|lạnh_lùng @Khánh] Anh nói năng cẩn thận. Tôi chỉ làm tròn bổn phận vợ chồng. ⟦775⟧
+[DẪN] Trong lòng tôi ngầm nén tức. ⟦776⟧
+[DẪN] Anh ta sắp bốn mươi tuổi, vậy mà vẫn có dáng vẻ phong lưu, bảnh bao của dân Quận Một, da dẻ mịn màng như vỏ quýt xanh, làm đôi bàn tay chai sần của tôi càng thêm thô kệch. ⟦777⟧
+[DẪN] Thật ra anh ta đã chạm đúng điểm yếu chết người của tôi. ⟦778⟧
+[DẪN] Như con rắn độc có thể cắn người bất cứ lúc nào, tôi chỉ cần rời đi nửa bước, nhắm mắt lại là toàn ác mộng. ⟦779⟧
+[DẪN] Gắng gượng bảy ngày bảy đêm, cho đến khi tận mắt thấy ông chủ tịch hoàn toàn tắt thở nhắm mắt, trái tim treo lơ lửng bao năm của tôi mới rơi về chỗ cũ. ⟦780⟧
+[DẪN] Minh Khôi lên làm chủ tịch, tôn tôi làm mẹ chủ tịch, tôi trút được gánh nặng. ⟦781⟧
+[BEAT:13]
+[DẪN] Tôi ở Tây Hồ nhàn hạ hưởng phúc hai tháng. ⟦782⟧
+[DẪN] Em gái tôi, được chủ tịch mới khởi dụng lại làm giám đốc tài chính, nhíu chặt mày vào thăm hỏi, kể từng việc: nạn lũ trên sông lớn, trận hạn hán lớn cần dẹp yên, dân lưu tán ven biển, hội đồng quản trị đã loạn thành một mớ. ⟦783⟧
+[DẪN] Tôi khuấy bát chè hạt sen, cười lắc đầu. ⟦784⟧
+[NỮ:Huyền|bình_thường @Hoài_An] Đừng vội, chưa phải lúc. ⟦785⟧
+[DẪN] Một năm sau, thời cơ đã chín. ⟦786⟧
+[DẪN] Tập đoàn nước ngoài đối thủ ồ ạt xâm nhập địa bàn. ⟦787⟧
+[DẪN] Chủ tịch mới chỉ bừa mấy vị tướng trung thành nổi danh ra trận, ai ngờ thua liền ba trận. ⟦788⟧
+[DẪN] Chủ tịch mới xấu hổ hóa giận, ra lệnh giết các tướng bại trận. ⟦789⟧
+[DẪN] Tôi bước ra khỏi Tây Hồ, ngay giữa buổi họp chặn tay đao phủ lại, bảo vệ các tướng, một lần thu trọn lòng quân. ⟦790⟧
+[DẪN] Tôi theo lệ từ chối ba lần, mọi việc thuận lý thành chương. ⟦791⟧
+[DẪN] Ngày đầu tiên dự họp, tôi ra tay xử nặng trước, cho đuổi việc và trừng trị ngay hai trưởng phòng ăn chặn tiền lương khối Lào Cai (Sa Pa), không chuyển hồ sơ cho ai xét lại. Tôi lệnh cho em gái đích thân áp tải lương thảo, từ doanh trại phía trước thông thẳng ra tiền tuyến, ổn định hậu cần. ⟦792⟧
+[DẪN] Liền sau đó, mấy vị tướng già xưa nay chỉ giỏi thủy chiến phương Nam, bị chủ tịch mới phái nhầm lên Lào Cai, tôi điều hết về TP.HCM trấn giữ. ⟦793⟧
+[DẪN] Sau đó chọn tướng, tôi phá lệ đề bạt Bách làm giám đốc khối miền Bắc, ban cho thanh kiếm tượng trưng cho quyền của chủ tịch, cho phép người cầm quân ở ngoài có thể không nhận một số mệnh lệnh của chủ tịch. ⟦794⟧
+[DẪN] Lại cử người đón vợ cậu ấy là Yến Nhi về Ba Đình, chăm sóc chu đáo. ⟦795⟧
+[DẪN] Quân lệnh vừa ban, sĩ khí tiền tuyến dâng cao. ⟦796⟧
+[DẪN] Nửa tháng sau, tin thắng lớn khẩn cấp tám trăm dặm gửi về. ⟦797⟧
+[DẪN] Mũi tiên phong của tập đoàn nước ngoài đối thủ bị Bách dụ vào hẻm núi, tiêu diệt toàn bộ. ⟦798⟧
+[DẪN] Chưa đầy hai tháng, ba thành đá đều đã thu hồi. ⟦799⟧
+[DẪN] Tập đoàn nước ngoài đối thủ bỏ chạy về thảo nguyên. ⟦800⟧
+[DẪN] Họp sáng tan, ánh mắt Minh Khôi ngày càng nghi kỵ. ⟦801⟧
+[DẪN] Có lẽ cậu ấy đang nghi ngờ, mấy trận thua liên tiếp trước kia toàn là vở kịch diễn cho cậu ấy xem. ⟦802⟧
+[DẪN] Tôi mặc kệ cậu ấy. ⟦803⟧
+[DẪN] Lúc ấy tôi mới ba mươi hai tuổi. ⟦804⟧
+[SCENE:villa_bedroom]
+[DẪN] Cuối thu, tôi bỗng đổ bệnh nặng không báo trước, người lúc nóng lúc lạnh, đầu óc mê man, bác sĩ khám không ra chút bất thường nào trong mạch. ⟦805⟧
+[DẪN] Trong lúc hôn mê tôi nói sảng liên tục, toàn những tình ý về TP.HCM, thậm chí như ma xui quỷ khiến, còn thân mật gọi ra mấy tiếng Khánh. ⟦806⟧
+[DẪN] Lời này truyền tới khối điều hành, Khánh ngay trong đêm đóng cửa, báo ốm không ra. ⟦807⟧
+[DẪN] Đúng lúc tôi sốt đến mức hồn sắp lìa khỏi xác, những dòng chữ trong suốt lâu rồi không thấy ào ào hiện đầy giữa không trung, lần này hiếm hoi đồng loạt đứng về phía tôi. ⟦808⟧
+[DẪN] Những dòng chữ trong suốt nói: "Đừng khám bác sĩ nữa, đây không phải bệnh, là bùa ngải!" ⟦809⟧
+[DẪN] Những dòng chữ trong suốt nói: "Mau chọn đi, lục soát toàn bộ, trọng điểm là góc đông nam phòng nghỉ của chủ tịch nhỏ!" ⟦810⟧
+[DẪN] Tôi khó nhọc mở đôi mi nặng trĩu, không khí trong phòng căng như dây cung kéo hết cỡ. ⟦811⟧
+[DẪN] Trước giường, Minh Khôi lấy tay áo giả vờ lau nước mắt. ⟦812⟧
+[DẪN] Cậu ấy dặn dò. ⟦813⟧
+[NAM:Minh_Khôi|bình_thường] Mẹ, mẹ sắp không qua khỏi rồi. ⟦814⟧
+[DẪN] Em trai tôi đứng yên không nhúc nhích, lén dùng khóe mắt liếc sang em gái tôi, người đã làm phó tổng giám đốc. ⟦815⟧
+[DẪN] Mặt em gái tôi lạnh như băng, không thèm liếc thẳng một cái. ⟦816⟧
+[DẪN] Chủ tịch mới chỉ hơi nâng cằm về phía cửa, giám đốc an ninh Đạt lập tức tay đặt lên chuôi đao bước vào phòng. ⟦817⟧
+[DẪN] Bảo vệ mặc giáp dọn sạch những người không phận sự, chỉ giữ lại tâm phúc và các trọng thần. ⟦818⟧
+[DẪN] Em gái tôi nhàn nhạt nói. ⟦819⟧
+[NỮ:Hoài_An|lạnh_lùng @Minh_Khôi] Cháu không phải bận tâm, giám đốc sáu khối đều là học trò của mẹ cháu. ⟦820⟧
+[NỮ:Hoài_An|lạnh_lùng @Minh_Khôi] Mẹ cháu còn chưa tắt thở, cháu nóng vội quá rồi. ⟦821⟧
+[DẪN] Minh Khôi bị ép đến đường cùng, xé toạc lớp ngụy trang, chỉ vào em gái tôi cười điên dại. ⟦822⟧
+[NAM:Minh_Khôi|giận @Hoài_An] Nhà họ Lê các người gan to thật! ⟦823⟧
+[NAM:Minh_Khôi|giận @Hoài_An] Nhưng các người dám giết tôi không? ⟦824⟧
+[NAM:Minh_Khôi|giận @Hoài_An] Mẹ dưới gối không có con, các nhánh phụ của dòng họ chủ tịch từ lâu đã bị bố giết sạch, thiên hạ này vẫn mang họ Hoàng. ⟦825⟧
+[NAM:Minh_Khôi|giận @Hoài_An] Nhà họ Lê các người mà dám giết chủ tịch cướp ngôi, danh không chính, lời không thuận, ngày mai các thế lực trấn giữ khắp nơi sẽ giương cờ trừ gian thần bên cạnh chủ tịch mà kéo vào Ba Đình! ⟦826⟧
+[DẪN] Em gái tôi hơi nhíu mày, nhất thời bị câu nói này chặn họng, lặng đi. ⟦827⟧
+[DẪN] Đúng khoảnh khắc cả phòng chết lặng, tôi cắn nát đầu lưỡi, dựa vào hơi sức cuối cùng, nhấn mạnh vào lựa chọn màu vàng hiện ra trước mắt. ⟦828⟧
+[NỮ:Huyền|lạnh_lùng] Khoan đã! ⟦829⟧
+[DẪN] Tôi khàn giọng thốt ra hai chữ, mọi người trong phòng đồng loạt chấn động. ⟦830⟧
+[DẪN] Tôi vịn mép giường, gắng gượng chống người dậy, lạnh lùng chỉ vào Minh Khôi đang run rẩy. ⟦831⟧
+[NỮ:Huyền|lạnh_lùng] Truyền ý chỉ của tôi. ⟦832⟧
+[NỮ:Huyền|lạnh_lùng] Lệnh các vị trọng thần theo giám đốc Đạt lục soát, trước hết đến góc đông nam phòng nghỉ của chủ tịch xem thử. ⟦833⟧
+[DẪN] Một tiếng sau, bảo vệ áp giải ra từ căn phòng nhỏ ở góc đông nam một cô gái trẻ ăn mặc kiểu dị tộc, mắt xanh biếc như mắt mèo, cùng một con rối gỗ ghi ngày giờ sinh của tôi. ⟦834⟧
+[DẪN] Sau khi đốt hủy bàn cúng, hơi lạnh âm u đè trên ngực tôi quét sạch, nửa ngày sau tôi đã xuống giường đi được. ⟦835⟧
+[DẪN] Chủ tịch dùng bùa ngải hại mẹ, trong ngoài tập đoàn phẫn nộ, Minh Khôi đầu tóc xõa tung, quỳ xin thoái vị. ⟦836⟧
+[DẪN] Tôi vịn cánh cửa khóc đứt ruột đứt gan, nhất quyết không cho phép, rồi quay người, lệnh anh Đạt nhốt Minh Khôi vào một căn phòng biệt lập, canh giữ nghiêm ngặt. ⟦837⟧
+[BEAT:14]
+[SCENE:office_meeting]
+[DẪN] Mấy tháng sau, sức khỏe tôi hoàn toàn bình phục. ⟦838⟧
+[DẪN] Tờ biểu nhường ngôi được dâng lên, các quan quỳ xuống khuyên tôi lên ngôi. ⟦839⟧
+[DẪN] Tôi lau khô khóe mắt, vui vẻ nhận lời. ⟦840⟧
+[DẪN] Người chủ trì nghi lễ vẫn là Khánh. Lúc tôi được phong mỹ nhân là anh ta, lúc phong hậu là anh ta, đến lúc tôi lên ngôi cũng vẫn là anh ta. ⟦841⟧
+[DẪN] Đại lễ xong, Khánh ở lại điện phục mệnh, cảm khái, hành lễ rồi nói bóng nói gió để thăm dò. ⟦842⟧
+[NAM:Khánh|bình_thường @Huyền] Nghe nói lúc chị ốm, mấy lần chị gọi anh là "chuôi kiếm". Không biết anh có chỗ nào thất trách? ⟦843⟧
+[DẪN] Tôi khoác long bào, đội mũ có rèm ngọc, nhìn qua chuỗi châu ngọc mà cười nhạt. ⟦844⟧
+[NỮ:Huyền|bình_thường @Khánh] Lúc ốm tôi nằm mơ một giấc, mơ thấy mình là một cô gái ở Quận Một, TP.HCM, người chồng trong mơ lại trùng tên với anh. ⟦845⟧
+[DẪN] Giữa tiếng ngọc khẽ lay, tôi lạnh lùng đánh giá anh ta. ⟦846⟧
+[DẪN] Hôm bắt cô gái làm bùa ngải, chỉ riêng anh ta viện cớ ốm không có mặt. ⟦847⟧
+[DẪN] Chỉ cần anh ta lộ ra một chút nghi ngờ, tôi tuyệt đối không nương tay. ⟦848⟧
+[DẪN] Khánh đúng là cáo già, lập tức cúi đầu thật sâu, vẻ mặt cung kính. ⟦849⟧
+[NAM:Khánh|bình_thường @Huyền] Anh không chút tì vết mà được vào giấc mơ thiêng của chị, quả là vinh hạnh của anh. ⟦850⟧
+[DẪN] Chỉ có điều, giữa mái tóc, chiếc cổ trắng và hai đầu tai lặng lẽ ửng đỏ. ⟦851⟧
+[DẪN] Đêm đó, tôi mặc kệ em gái can ngăn, một mình xách đèn đi vào phòng giam lạnh lẽo. ⟦852⟧
+[DẪN] Sau song sắt, cô gái làm bùa ngải ấy chẳng những không quỳ mà còn sáp lại gần, đôi mắt xanh biếc như mắt mèo, không chút sợ hãi. ⟦853⟧
+[NỮ:Trang|bình_thường @Huyền] Em là công chúa của một nước nơi xứ xa. ⟦854⟧
+[NỮ:Trang|bình_thường @Huyền] Em sinh ra đã nhìn thấy dòng sông ngầm của số phận người phàm. Riêng sau lưng chị, dòng ngầm tràn đầy, mênh mông, vô số nhánh. ⟦855⟧
+[NỮ:Trang|bình_thường @Huyền] Em thấy vậy liền nổi lòng hứng thú, muốn giúp chị đổi số mệnh, tiếc là thất bại. ⟦856⟧
+[DẪN] Ánh mắt cô ta lúc ấy chắc chắn vô cùng. ⟦857⟧
+[NỮ:Trang|bình_thường @Huyền] Nhưng em đã thấy, chị tuyệt đối sẽ không giết em. ⟦858⟧
+[DẪN] Trước mắt tôi quả nhiên hiện ra hai khung vàng: khung bên trái là xử tử cô gái làm bùa ngải, khung bên phải là thả cô ta đi. ⟦859⟧
+[DẪN] Tôi không giết, cũng không thả. ⟦860⟧
+[DẪN] Tôi sai người khiêng ghế gỗ tới, ngồi dạng chân oai vệ ngoài song sắt. ⟦861⟧
+[DẪN] Tôi nhìn chằm chằm vào khoảng không trước mặt, chỉ một lát, rồi hai tiếng đồng hồ, trời sáng rồi lại tối. ⟦862⟧
+[DẪN] Tôi, ba mươi hai tuổi, cứ thế ngồi cứng đờ trong hầm giam kiểu Hàn, trọn một ngày một đêm. ⟦863⟧
+[DẪN] Đêm khuya hôm sau, khi vẻ đắc ý trên mặt cô gái làm bùa ngải hoàn toàn hóa thành kinh ngạc, giữa hai khung vàng lần thứ ba xé ra một khoảng trắng chói mắt. ⟦864⟧
+[DẪN] Tôi đứng dậy, qua song sắt, truyền cho cô ta một mệnh lệnh bí mật không ai biết. ⟦865⟧
+[DẪN] Ba năm sau, tôi ba mươi lăm tuổi, cục diện trong tập đoàn vững như bàn thạch. ⟦866⟧
+[DẪN] Em gái vào cung đánh cờ, giật mình thấy tôi nôn khan, có thai, quân cờ trong tay rơi vãi đầy đất. ⟦867⟧
+[DẪN] Tôi nghiêm túc bịa chuyện. ⟦868⟧
+[NỮ:Huyền|bình_thường @Hoài_An] Hôm trước chị nhớ đến chồng đã mất, cảm mộng mà có thai. ⟦869⟧
+[DẪN] Tôi cho bộ phận đối ngoại công khai loan tin, thế là cả trong tập đoàn lẫn ngoài xã hội đều nổ tung. ⟦870⟧
+[DẪN] Các cậu học trò Quận Một thức đêm viết bài chửi nặng "gà mái gáy sáng", mưu đồ dùng đứa con huyết thống không rõ để cướp giang sơn. ⟦871⟧
+[DẪN] Tôi rộng lượng mở tiệc, triệu tập những người trấn giữ các thành lũy cùng mấy chục tướng lĩnh, binh sĩ vào cung bàn việc. ⟦872⟧
+[DẪN] Trên tiệc, mọi người hùng hồn trình bày, nước bọt bắn tung tóe. ⟦873⟧
+[DẪN] Tôi nghe đến mệt, ánh mắt lướt qua mọi người, dừng lại trên người Khánh đang lặng lẽ cúi đầu đứng đầu hàng. Tôi nhếch khóe môi. ⟦874⟧
+[DẪN] Tôi đổi sang giọng thân mật dịu dàng, khẽ gọi. ⟦875⟧
+[NỮ:Huyền|vui @Khánh] Anh Khánh, anh cũng nói giúp tôi một câu đi chứ! ⟦876⟧
+[DẪN] Cả điện lặng ngắt. Khánh cứng đờ người, gốc tai ửng đỏ, rồi máu mặt rút sạch, kinh hãi không nói nên lời. ⟦877⟧
+[DẪN] Đám học trò Quận Một đồng loạt quay đầu nhìn anh ta, há hốc miệng, như thể trời sập. ⟦878⟧
+[DẪN] Tôi nhìn những sắc mặt đặc sắc của họ, ngửa đầu cười lớn. ⟦879⟧
+[NỮ:Huyền|vui] Hừ, sợ đến thế cơ à! Tôi đùa với các người thôi! ⟦880⟧
+[DẪN] Tiếng cười đột ngột tắt, mặt tôi lạnh như sương giá, tiện tay vung ra phía ngoài điện. ⟦881⟧
+[NỮ:Huyền|lạnh_lùng] Giết hết đi! ⟦882⟧
+[DẪN] Đội an ninh tập đoàn xông vào đại điện, tiếng thét thảm vang lên bốn phía, trên nền gạch vàng chớp mắt lăn đầy những cái đầu đẫm máu. ⟦883⟧
+[DẪN] Khi lưỡi dao kề lên cổ Khánh, tôi giơ tay tha cho anh ta. ⟦884⟧
+[DẪN] Anh ta run bần bật, hồn vía lạc mất, đứng dậy, giẫm lên vệt máu chưa nguội của bạn cũ, thầy bạn, từng bước loạng choạng bước ra khỏi cung rồi trở về. ⟦885⟧
+[BEAT:15]
+[DẪN] Ốm nặng nửa tháng mới khỏi, anh ta lập tức dâng thư xin từ chức, ủ rũ về quê. ⟦886⟧
+[DẪN] Trong điện, mùi máu tanh phải ba ngày mới tan hết. ⟦887⟧
+[DẪN] Em gái ngồi dùng bữa tối cùng tôi. ⟦888⟧
+[DẪN] Em gái dè dặt thăm dò tôi. ⟦889⟧
+[NỮ:Hoài_An|bình_thường @Huyền] Nếu trong lòng chị vẫn còn nhớ đến anh Khánh, ngày mai em sẽ lặng lẽ tìm vài chàng trai Quận Một có mắt mày giống anh ấy, đưa vào cung cho chị. ⟦890⟧
+[DẪN] Tôi đặt đũa ngọc xuống, bật cười lắc đầu. ⟦891⟧
+[NỮ:Huyền|bình_thường @Hoài_An] Em tưởng chị tha cho anh ta là vì thích anh ta sao? ⟦892⟧
+[DẪN] Em gái sững người. ⟦893⟧
+[DẪN] Tôi bưng chén trà, nhìn những lá trà nổi chìm. ⟦894⟧
+[DẪN] Tôi nhớ lại giấc mơ cũ dài dằng dặc trong trận ốm nặng năm ba mươi hai tuổi. ⟦895⟧
+[DẪN] Đó vốn không phải giấc mơ bình thường, mà là một đường thẳng song song khác do cô gái làm bùa ngải cưỡng ép nhồi vào đầu tôi. ⟦896⟧
+[DẪN] Trong mơ, tôi bị bố ruột bán xuống Quận Một, sa vào thuyền hoa ở Bình Thạnh. Tôi liều chết cứu từ dòng sông lạnh buốt lên một chàng trai xuất thân gia đình danh giá, say rượu lỡ chân, tên là Khánh. ⟦897⟧
+[DẪN] Khánh nhớ ơn cứu mạng nên chuộc thân cho tôi, nhưng không chịu nhận tôi làm em gái nuôi để tôi được tự do. ⟦898⟧
+[DẪN] Trái lại anh ta còn cao cao tại thượng, nạp tôi làm một thiếp thất hèn mọn. ⟦899⟧
+[DẪN] Đưa về rồi, ngày nào anh ta cũng chê tôi xuất thân thô lậu, không thông thi thư, lạnh nhạt bỏ mặc tôi hơn mười năm. ⟦900⟧
+[DẪN] Cho đến khi em Ba lên ngôi, nhà Khánh mắc tội, bị tịch biên gia sản, đày đi Cà Mau. ⟦901⟧
+[DẪN] Những người vợ đẹp thiếp xinh ngày xưa giỏi cầm kỳ thi họa đều tan tác như chim muông. Riêng tôi, kẻ bị ghét bỏ nửa đời, vẫn không rời không bỏ. ⟦902⟧
+[DẪN] Đến lúc đó, người đàn ông cao quý ấy mới xúc động, chịu nể mặt, nâng tôi lên làm vợ chính. ⟦903⟧
+[DẪN] Tôi khẽ thổi lớp bọt trà, mặt không biểu cảm. ⟦904⟧
+[NỮ:Huyền|lạnh_lùng @Hoài_An] Năm đó anh ta chuộc thân cho cô bé ấy, giúp cô bé khỏi phải chịu cảnh thuyền hoa, cơm áo không lo. ⟦905⟧
+[NỮ:Huyền|lạnh_lùng @Hoài_An] Ơn này, chị trả cho anh ta. ⟦906⟧
+[NỮ:Huyền|lạnh_lùng @Hoài_An] Chị bảo đảm cả họ nhà Khánh giàu sang trăm năm không lo, không ai dám động đến. ⟦907⟧
+[NỮ:Huyền|lạnh_lùng @Hoài_An] Nhưng anh ta đã thích bắt người khác sống dựa vào hơi thở của mình, nơm nớp lo sợ, thì chị cũng tặng anh ta một món quà lớn. ⟦908⟧
+[NỮ:Huyền|lạnh_lùng @Hoài_An] Giờ cả thiên hạ sĩ tộc đều tưởng anh ta là nam sủng của chị, là kẻ nịnh bợ vô liêm sỉ, bán đứng đồng tộc để đổi lấy vinh hoa. ⟦909⟧
+[NỮ:Huyền|lạnh_lùng @Hoài_An] Quãng đời còn lại, mỗi ngày anh ta đều phải run rẩy, đoán ý chị, sợ một ngày nào đó mất lòng chị là tai họa ập xuống đầu, mãi mãi thấp thỏm được mất, không được yên. ⟦910⟧
+[NỮ:Huyền|lạnh_lùng @Hoài_An] Giống hệt cô bé ngốc trong giấc mơ ấy. ⟦911⟧
+[SCENE:hospital]
+[DẪN] Mười tháng mang thai, dưa chín cuống rụng, tôi thuận lợi sinh một bé gái khỏe mạnh. ⟦912⟧
+[DẪN] Mùi máu trong phòng sinh còn chưa tan hết. ⟦913⟧
+[DẪN] Em trai xoa tay, ánh mắt lảng tránh nhìn vào tã lót, dò hỏi. ⟦914⟧
+[NAM:Hải_Đăng|bình_thường @Huyền] Chị, đứa bé này sinh ra định mang họ Lê hay họ Hoàng? ⟦915⟧
+[NAM:Hải_Đăng|bình_thường @Huyền] Nếu mang họ Hoàng thì phiền to đấy. ⟦916⟧
+[DẪN] Tôi dựa vào gối mềm, chưa kịp đáp. ⟦917⟧
+[DẪN] Em gái đã sắc mặt nặng nề, bước nhanh vào điện. ⟦918⟧
+[NỮ:Hoài_An|sợ @Huyền] Chị, ngoài kia có chuyện rồi! ⟦919⟧
+[NỮ:Hoài_An|sợ @Huyền] Họ đòi công chúa nhất định phải về họ Hoàng, nếu không họ sẽ đập đầu chết ngay dưới bậc thềm. ⟦920⟧
+[DẪN] Sắc mặt tôi biến đổi đột ngột, chộp lấy bát thuốc bên tay, đập mạnh xuống đất. ⟦921⟧
+[DẪN] Mảnh sứ văng tung tóe. ⟦922⟧
+[NỮ:Huyền|giận @Hoài_An] Cái đám già cứng đầu này, thấy chị vừa sinh xong, người còn yếu nên bắt nạt chắc! ⟦923⟧
+[DẪN] Tôi nổi giận hồi lâu. ⟦924⟧
+[DẪN] Cuối cùng tôi thở dài như bị ép đến bất đắc dĩ, nhượng bộ. ⟦925⟧
+[NỮ:Huyền|bình_thường @Hoài_An] Thôi vậy, cục diện trong tập đoàn vừa mới yên, không chịu nổi xáo động. ⟦926⟧
+[NỮ:Huyền|bình_thường @Hoài_An] Truyền chỉ đi, cứ theo ý họ, công chúa mang họ Hoàng. ⟦927⟧
+[DẪN] Tôi lạnh lùng nhìn cậu em trai sắc mặt khó coi. ⟦928⟧
+[NỮ:Huyền|lạnh_lùng @Hải_Đăng] Em dẫn giám đốc an ninh Đạt đi tuyên đọc chỉ dụ, nói với họ rằng chị không phải sợ, mà là không nỡ để con dao trong tay chém quằn lưỡi. ⟦929⟧
+[DẪN] Đáy mắt em trai thoáng qua vẻ âm trầm oán hận, em khom người nhận lệnh rồi đi. ⟦930⟧
+[DẪN] Đợi bóng lưng em khuất hẳn, vẻ cáu kỉnh trên mặt tôi thu sạch trong chớp mắt. ⟦931⟧
+[DẪN] Tôi nhận khăn nóng lau tay. ⟦932⟧
+[DẪN] Tôi quay sang nhìn em gái, giọng bình thản. ⟦933⟧
+[NỮ:Huyền|bình_thường @Hoài_An] Điều tra rõ chưa? ⟦934⟧
+[DẪN] Em gái khẽ bẩm báo. ⟦935⟧
+[NỮ:Hoài_An|bình_thường @Huyền] Em điều tra rõ mồn một rồi. ⟦936⟧
+[NỮ:Hoài_An|bình_thường @Huyền] Anh Đăng giấu riêng hơn mười nghìn dân binh ở trang trại ngoại ô, mấy nghìn cây cung cứng, còn có giáp sắt tự đúc, tất cả đều ghi vào sổ sách của bộ phận lễ nghi. ⟦937⟧
+[DẪN] Tôi dựa lại vào ghế, khẽ thở dài, lộ ra sự mệt mỏi thật lòng. ⟦938⟧
+[NỮ:Huyền|bình_thường @Hoài_An] Rốt cuộc vẫn đi đến bước anh em tàn sát lẫn nhau. ⟦939⟧
+[DẪN] Em gái bình thản phân tích. ⟦940⟧
+[NỮ:Hoài_An|bình_thường @Huyền] Chị, đừng trách anh Đăng xưa nay vẫn coi mình là người đàn ông duy nhất của nhà họ Lê. ⟦941⟧
+[NỮ:Hoài_An|bình_thường @Huyền] Năm xưa khi chị lên ngôi, mấy đứa cháu bên nhà mẹ đẻ của bà ấy, đừng suốt ngày mơ giấc mộng nhân định giá lên. ⟦942⟧
+[NỮ:Hoài_An|bình_thường @Huyền] Anh Đăng thấy chị sinh con gái lại mang họ Hoàng, e là cho rằng giang sơn này đáng lẽ phải thuộc về anh ấy. ⟦943⟧
+[DẪN] Tôi nghiêng đầu, nhìn cô em gái thông minh hơn mình gấp mười lần, khẽ hỏi như dặn dò. ⟦944⟧
+[NỮ:Huyền|bình_thường @Hoài_An] Còn em thì sao? Nói một câu thật lòng đi, giang sơn này nên mang họ Lê hay họ Hoàng? ⟦945⟧
+[DẪN] Em gái đón lấy ánh mắt tôi, thần sắc thản nhiên, chậm rãi nói ra một câu. ⟦946⟧
+[NỮ:Hoài_An|bình_thường @Huyền] Em cho rằng ngôi vị này không mang họ Lê cũng không mang họ Hoàng, nó chỉ thuộc về một mình chị. ⟦947⟧
+[DẪN] Tôi nhìn em chăm chú rất lâu, khóe môi cuối cùng cũng nở một nét thật lòng. ⟦948⟧
+[BEAT:16]
+[SCENE:villa_night]
+[DẪN] Ngày em trai tôi ra tay còn sớm hơn tôi dự tính ba ngày. ⟦949⟧
+[DẪN] Đêm ấy gió lớn, trời tối không trăng. ⟦950⟧
+[DẪN] Cậu ta giả mạo quyết định bí mật, lừa mở cổng nhà hai mươi ba cổ đông lâu năm rồi cho người xông vào, không chừa một ai, giết đến máu chảy thành sông. ⟦951⟧
+[DẪN] Ngay sau đó, cậu ta nội ứng ngoại hợp với giám đốc an ninh Đạt vừa đột ngột phản bội, dẫn theo mấy nghìn kẻ làm loạn tràn vào khu phòng ngủ của biệt thự. ⟦952⟧
+[DẪN] Ánh đuốc nhuộm đỏ khung cửa sổ. ⟦953⟧
+[DẪN] Em trai tôi xách thanh kiếm dài còn nhỏ máu, thở dốc, gào lên. ⟦954⟧
+[NAM:Hải_Đăng|giận] Chị, cái lũ già đó em giết sạch thay chị rồi! ⟦955⟧
+[NAM:Hải_Đăng|giận] Sức chị yếu, chị sớm ra quyết định, nhường ghế chủ tịch cho em đi! ⟦956⟧
+[DẪN] Tôi khoác áo choàng, ngồi vững trên sập, mắt không chớp một cái, ánh nhìn vượt qua cậu ta, rơi lên người Đạt. ⟦957⟧
+[NỮ:Huyền|lạnh_lùng @Đạt] Anh Đạt, em tự thấy chưa bạc đãi anh. ⟦958⟧
+[NỮ:Huyền|lạnh_lùng @Đạt] Năm xưa em vớt anh ra khỏi trại tạm giam, một đường nâng anh lên chức giám đốc an ninh. ⟦959⟧
+[DẪN] Đạt cứng cổ, nghiến răng. ⟦960⟧
+[NAM:Đạt|giận @Huyền] Em lòng dạ độc ác, xong việc là giết kẻ có công! ⟦961⟧
+[NAM:Đạt|giận @Huyền] Anh biết quá nhiều, sớm muộn gì cũng chung kết cục với ông Chính! ⟦962⟧
+[DẪN] Tôi khẽ khịt mũi cười một tiếng, giọng lạnh nhạt như chuyện phiếm, chuyện trong nhà. ⟦963⟧
+[NỮ:Huyền|mỉa_mai @Đạt] Đừng lấy mấy lời đường hoàng nhảm nhí đó ra lừa em. Anh làm phản, chẳng qua vì trong lòng ghen tị mà thôi. ⟦964⟧
+[NỮ:Huyền|mỉa_mai @Đạt] Năm xưa trong đoàn tiến lên phía Bắc, Bách chẳng qua chỉ là một nhân viên khảo sát nhỏ chạy việc vặt dưới tay anh. ⟦965⟧
+[NỮ:Huyền|mỉa_mai @Đạt] Bây giờ cậu ấy đã là giám đốc khối miền Bắc, nắm quyền cao nhất một vùng, đứng đầu lực lượng trấn giữ phía Bắc, chức vị cao hơn anh trọn hai bậc. ⟦966⟧
+[NỮ:Huyền|lạnh_lùng @Đạt] Trong lòng anh không phục, đúng không? ⟦967⟧
+[DẪN] Sắc mặt Đạt đột nhiên trắng bệch, bàn tay cầm dao run nhẹ, ánh mắt lập tức hoảng loạn, né tránh. ⟦968⟧
+[DẪN] Tôi thu ánh nhìn về, bình tĩnh nhìn em trai. ⟦969⟧
+[NỮ:Huyền|giận @Hải_Đăng] Đồ ngu! ⟦970⟧
+[NỮ:Huyền|lạnh_lùng @Hải_Đăng] Quyền lực là từng tầng từng tầng nâng lên, mỗi tầng đều dựa vào lòng người. Vậy mà em quên mất cũng có người đang nhìn chằm chằm vào vị trí giám đốc an ninh của Đạt. ⟦971⟧
+[DẪN] Lời chưa dứt, tôi ngước mắt nhìn ra sau lưng Đạt, nơi bốn vệ sĩ thân cận cầm kiếm đang đứng sát, rồi đọc bốn cái tên. ⟦972⟧
+[NỮ:Huyền|lạnh_lùng] Hải, Duy, Trí, Trung! ⟦973⟧
+[DẪN] Chữ cuối cùng vừa thốt ra, ánh lạnh bùng lên. ⟦974⟧
+[DẪN] Đạt thậm chí chưa kịp quay đầu, vệ sĩ Hải ở phía sau bên trái đã trở tay một nhát dao, gọn gàng chém đầu anh ta. ⟦975⟧
+[DẪN] Máu bắn đầy mặt em trai tôi. ⟦976⟧
+[DẪN] Duy, Trí, Trung đồng loạt xoay lưỡi dao lạnh toát, mũi kiếm kề vững trên cổ em trai tôi. ⟦977⟧
+[DẪN] Bên ngoài, tiếng hò hét chém giết nhanh chóng lắng xuống. ⟦978⟧
+[DẪN] Phó giám đốc an ninh mới nhậm chức, toàn thân đẫm máu, bước nhanh vào quỳ xuống báo cáo. ⟦979⟧
+[DẪN] Phó giám đốc an ninh mới nhậm chức thưa với tôi: "Thưa chủ tịch, hơn mười nghìn kẻ làm loạn ngoài khu biệt thự đã vào hết bên trong và nộp vũ khí." ⟦980⟧
+[DẪN] Phó giám đốc an ninh nói tiếp: "Chỉ là thuộc hạ đến cứu viện chậm một bước, không ngăn được bọn phản loạn." ⟦981⟧
+[DẪN] Nghe vậy, tôi mặt đầy bi thống và phẫn nộ, ôm chặt ngực, người lảo đảo dữ dội, suýt ngất ngay tại chỗ. ⟦982⟧
+[NỮ:Huyền|khóc] Đau đến xé lòng tôi! ⟦983⟧
+[NỮ:Huyền|khóc] Các vị cổ đông trung nghĩa lại gặp họa này, thật có lỗi với tổ tiên! ⟦984⟧
+[DẪN] Đêm trước ngày thi hành án, mẹ tôi tuổi đã cao, quỳ ngoài phòng làm việc của tôi, gào khóc xin tha. ⟦985⟧
+[NỮ:Lương|khóc @Huyền] Huyền ơi, đó là em ruột của con mà! ⟦986⟧
+[NỮ:Lương|khóc @Huyền] Trước kia đến đôi giày vải con cũng không nỡ mua, ăn tằn ăn tiện nuôi nó ăn học, sao làm chủ tịch rồi lòng dạ lại cứng đến thế! ⟦987⟧
+[DẪN] Tôi cúi mắt nhìn bà cụ đang khóc gào dưới đất, nét mặt không gợn sóng. ⟦988⟧
+[NỮ:Huyền|lạnh_lùng @Lương] Mẹ nhầm một chuyện rồi. ⟦989⟧
+[NỮ:Huyền|lạnh_lùng @Lương] Trong cái nhà này, con chưa bao giờ là chị cả của mọi người. ⟦990⟧
+[DẪN] Tiếng khóc nghẹn lại. Giọng tôi rất khẽ, nhưng cứng lạnh như sắt. ⟦991⟧
+[NỮ:Huyền|lạnh_lùng @Lương] Mùa đông năm mười lăm tuổi, chính tay con đã đưa chồng mẹ vào miệng gấu. ⟦992⟧
+[NỮ:Huyền|lạnh_lùng @Lương] Con giết chồng mẹ, thì con đền cho mẹ một người chồng. ⟦993⟧
+[NỮ:Huyền|lạnh_lùng @Lương] Giết bố ruột của các em, thì con đền cho các em một người cha nghiêm khắc. ⟦994⟧
+[NỮ:Huyền|lạnh_lùng @Lương] Bao năm nay con nuôi mọi người, gánh vác cái nhà này, thì con chính là chủ tuyệt đối của cái nhà này, là vua. ⟦995⟧
+[NỮ:Huyền|lạnh_lùng @Lương] Vua muốn bề tôi chết, bề tôi không thể không chết. ⟦996⟧
+[DẪN] Mẹ tôi run bần bật, nhũn người xuống đất, không nói thêm được lời nào. ⟦997⟧
+[BEAT:17]
+[DẪN] Sau đó, tôi tự tay bưng chén rượu độc, bước vào trại giam. ⟦998⟧
+[DẪN] Em trai tôi ngược lại đã bình tĩnh, quỳ trên đống rơm dập đầu sám hối. ⟦999⟧
+[NAM:Hải_Đăng|khóc @Huyền] Chị, là em bị mỡ lợn che mờ tim, em chết cũng không đáng tiếc, chỉ xin chị đừng trả cơ nghiệp tập đoàn lại cho nhà họ Hoàng. ⟦1000⟧
+[DẪN] Tôi rót đầy rượu độc, đẩy tới, giọng nhạt nhẽo. ⟦1001⟧
+[NỮ:Huyền|bình_thường @Hải_Đăng] Không cần em bận tâm. Sáng nay chị đã ra quyết định đổi họ của con gái lớn sang họ Lê. ⟦1002⟧
+[DẪN] Em trai tôi ngẩng phắt đầu lên. ⟦1003⟧
+[NAM:Hải_Đăng|sợ @Huyền] Mấy cổ đông lâu năm đó làm sao chịu không phản đối? ⟦1004⟧
+[NỮ:Huyền|lạnh_lùng @Hải_Đăng] Ba người phản đối dữ nhất, đêm qua chẳng phải em giết sạch rồi sao? ⟦1005⟧
+[NỮ:Huyền|lạnh_lùng @Hải_Đăng] Số còn lại cũng sớm sợ vỡ mật, đến một tiếng rắm cũng không dám đánh. ⟦1006⟧
+[NỮ:Huyền|lạnh_lùng @Hải_Đăng] Chị thay họ báo thù, giết kẻ phản loạn, còn được tiếng nhân từ lưu truyền muôn đời. ⟦1007⟧
+[DẪN] Em trai tôi đứng đờ người một lúc lâu, cuối cùng cậu ta hoàn toàn hiểu ra, mình chẳng qua chỉ là con dao chị gái mượn để dọn đường cho con gái. ⟦1008⟧
+[DẪN] Tôi cụp mắt nhìn cậu ta, bình thản nói thêm một câu. ⟦1009⟧
+[NỮ:Huyền|bình_thường @Hải_Đăng] Tội không liên lụy đến con nhỏ. ⟦1010⟧
+[NỮ:Huyền|bình_thường @Hải_Đăng] Mấy đứa con của em, chị sẽ giữ lại cho chúng một mạng, nuôi nấng tử tế ở biệt thự cũ bỏ không, với tư cách con cháu của gia tộc. ⟦1011⟧
+[DẪN] Em trai tôi không đáp. ⟦1012⟧
+[DẪN] Bỗng nhiên cậu ta vừa khóc vừa cười, cười đến nước mắt giàn giụa. ⟦1013⟧
+[DẪN] Cậu ta vươn tay chộp lấy chén rượu độc, ngửa đầu uống cạn. ⟦1014⟧
+[DẪN] Tôi nhìn cậu ta ngã xuống đống rơm, tắt thở. ⟦1015⟧
+[DẪN] Tôi đặt bình rượu xuống, quay người rời đi. ⟦1016⟧
+[DẪN] Bước ra khỏi trại giam, gió đêm se lạnh, trong lòng tôi lại dấy lên mấy phần lạnh lẽo và buồn thương. ⟦1017⟧
+[DẪN] Bên cạnh tôi chỉ có những dòng chữ trong suốt lác đác lơ lửng giữa không trung. ⟦1018⟧
+[DẪN] Những dòng chữ ấy hiện lên: "Nữ chủ tịch lại không diệt cỏ tận gốc?" ⟦1019⟧
+[DẪN] Những dòng chữ ấy hiện lên: "Hình tượng sụp đổ rồi à?" ⟦1020⟧
+[DẪN] Những dòng chữ ấy hiện lên: "Giữ lại con cháu của đứa em phản loạn nuôi lớn, không sợ lớn lên chúng báo thù, tranh đoạt quyền lực sao?" ⟦1021⟧
+[DẪN] Tôi nhìn bầu trời đêm đen kịt một cái, không đáp lại họ. ⟦1022⟧
+[SCENE:office_ceo]
+[DẪN] Sau đó tôi lại sinh thêm một trai một gái. Năm tôi bốn mươi lăm tuổi, con gái lớn tròn mười tuổi, được chọn làm người thừa kế tập đoàn. ⟦1023⟧
+[DẪN] Đứa trẻ này thông minh, khỏe mạnh, chỉ riêng tính tình thì hiền lành, mềm lòng, ngây thơ, hay cười. ⟦1024⟧
+[DẪN] Hôm ấy trời rét đậm, mưa phùn lất phất. Con bé chạy vào phòng làm việc, kéo tay áo tôi, van nài. ⟦1025⟧
+[NỮ:Minh_Châu|bình_thường @Huyền] Mẹ ơi, ở biệt thự cũ bỏ không, mấy đứa con gái của cậu bị nhốt trông tội nghiệp lắm, hay là mẹ đón về đây cho con có bạn cùng học đi. ⟦1026⟧
+[DẪN] Tôi tức đến suýt méo mũi, nén lửa giận, hỏi thử con bé: năm xưa mẹ vì sao giữ lại hậu duệ của kẻ phản loạn. ⟦1027⟧
+[DẪN] Con bé nghĩ cũng không nghĩ, đáp ngay. ⟦1028⟧
+[NỮ:Minh_Châu|vui @Huyền] Vì mẹ là người lãnh đạo nhân từ mà! ⟦1029⟧
+[DẪN] Hóa ra danh tiếng nhân từ lừa được cả con gái ruột. ⟦1030⟧
+[DẪN] Tôi trợn mắt quát. ⟦1031⟧
+[NỮ:Huyền|giận @Minh_Châu] Nhảm nhí! Đoán lại! ⟦1032⟧
+[DẪN] Con bé rụt cổ, dè dặt nói. ⟦1033⟧
+[NỮ:Minh_Châu|sợ @Huyền] Hay là mẹ giữ lại để dụ tàn dư của thế lực cũ ra? ⟦1034⟧
+[DẪN] Tôi tức đến gần ngất, đưa tay chọc vào trán con bé. ⟦1035⟧
+[NỮ:Huyền|giận @Minh_Châu] Đồ ngốc, tàn dư của thế lực cũ đã bị giết sạch từ lâu rồi. ⟦1036⟧
+[NỮ:Huyền|lạnh_lùng @Minh_Châu] Mẹ giữ lại mấy đứa trẻ ở biệt thự cũ bỏ không là để đề phòng dì con, người quyền thế trùm khắp tập đoàn. ⟦1037⟧
+[DẪN] Giọng tôi lạnh và nghiêm. ⟦1038⟧
+[NỮ:Huyền|lạnh_lùng @Minh_Châu] Dì của con năm nay mới ba mươi tư tuổi, kém mẹ mười một tuổi. ⟦1039⟧
+[NỮ:Huyền|lạnh_lùng @Minh_Châu] Từ nhỏ dì đã tinh khôn, bây giờ giữ chức phó tổng giám đốc, người dưới trướng có khắp thiên hạ. ⟦1040⟧
+[NỮ:Huyền|lạnh_lùng @Minh_Châu] Sau này mẹ đi rồi, con còn trẻ, còn dì thì đang độ sung sức. ⟦1041⟧
+[NỮ:Huyền|lạnh_lùng @Minh_Châu] Nếu một ngày con không khống chế nổi tình thế, thì mấy đứa trẻ mang dòng máu họ Lê ở biệt thự cũ bỏ không kia chính là quân cờ dự phòng để con dùng kìm chế dì. ⟦1042⟧
+[DẪN] Phòng làm việc yên ắng đến mức nghe rõ cả tiếng kim rơi. ⟦1043⟧
+[DẪN] Nét mặt con bé nghiêm túc chưa từng có, nhìn thẳng vào tôi mà hỏi. ⟦1044⟧
+[NỮ:Minh_Châu|bình_thường @Huyền] Mẹ, sao mẹ biết sau này dì nhất định sẽ mưu phản? Con không hiểu. ⟦1045⟧
+[DẪN] Tôi cụp mắt lật tập tờ trình, thản nhiên nói qua loa. ⟦1046⟧
+[NỮ:Huyền|bình_thường @Minh_Châu] Mẹ không biết. ⟦1047⟧
+[DẪN] Con bé rõ ràng sững người, không nhịn được hỏi dồn. ⟦1048⟧
+[NỮ:Minh_Châu|bình_thường @Huyền] Vậy mẹ có phát hiện ra manh mối nào không? ⟦1049⟧
+[DẪN] Ngón tay đang lật tờ trình của tôi chợt dừng lại. Trong thoáng hoảng hốt, ánh sáng bóng tối như chảy ngược, tôi tưởng mình quay về hơn mười năm trước, khi người vợ trẻ của chủ tịch run rẩy lo sợ. ⟦1050⟧
+[DẪN] Tôi chậm rãi ngẩng đầu, đối diện đôi mắt trong veo của con gái ruột, rồi như ông Bình năm xưa, bình tĩnh lắc đầu. ⟦1051⟧
+[NỮ:Huyền|lạnh_lùng @Minh_Châu] Mẹ chẳng phát hiện ra gì cả. ⟦1052⟧
+[DẪN] Con gái lớn đứng trước bàn làm việc, chìm vào suy nghĩ thật lâu. Sâu trong đôi mắt giống tôi như đúc ấy, lần đầu tiên hiện lên một nét gần như sợ hãi. ⟦1053⟧
+[BEAT:18]
+[SCENE:hospital]
+[DẪN] Chớp mắt, tôi đã sống đến bảy mươi tuổi, tâm lực không còn đủ. Đúng năm này, vừa chuyển giao ghế chủ tịch xong thì tôi dầu cạn đèn tàn, bệnh nguy kịch. ⟦1054⟧
+[DẪN] Các bác sĩ quỳ đầy dưới sàn, bó tay. ⟦1055⟧
+[DẪN] Nhưng tôi trừng trừng nhìn lên trần, những hoa văn chạm trổ như hóa thành bụi. Một hơi thở treo nơi cổ họng, tôi nhất quyết không chịu nuốt xuống. ⟦1056⟧
+[DẪN] Minh Châu, con gái tôi, nay là chủ tịch mới, một người con rất hiếu thảo. Con khóc không thành tiếng, túm lấy bác sĩ hỏi cho ra nguyên do. ⟦1057⟧
+[DẪN] Vị bác sĩ già thở dài. ⟦1058⟧
+[DẪN] Vị bác sĩ già nói với Minh Châu: "Cụ chủ tịch tiền nhiệm vẫn còn vướng bận trong lòng, không chịu buông tay đó!" ⟦1059⟧
+[DẪN] Ngoài cửa phòng bệnh bỗng vang lên tiếng chân gấp gáp. Một bóng người mảnh mai xông vào. ⟦1060⟧
+[DẪN] Đó là Trang, dung nhan chẳng hề già đi, đôi mắt xanh biếc như mắt mèo. Minh Châu chặn bảo vệ lại, để cô lao đến bên giường bệnh. ⟦1060⟧
+[DẪN] Trang đầm đìa mồ hôi, đôi mắt xanh ngấn lệ, giọng run dữ dội. ⟦1061⟧
+[NỮ:Trang|khóc @Huyền] Chị, việc chị dặn em ba mươi tám năm trước, em làm được rồi. ⟦1062⟧
+[DẪN] Đang hấp hối, tôi nhả mạnh một hơi đục, rồi gắng gượng chống hai tay ngồi thẳng dậy, run giọng hỏi. ⟦1063⟧
+[NỮ:Huyền|bình_thường] Thật không? ⟦1064⟧
+[DẪN] Các bác sĩ lén lắc đầu, đó là hồi quang phản chiếu. ⟦1065⟧
+[DẪN] Khoảng không im lặng bao năm bỗng có hàng nghìn hàng vạn dòng chữ trong suốt phủ kín trời đất. ⟦1066⟧
+[DẪN] Các dòng chữ trong suốt đồng loạt hiện lên: "Trời đất ơi, hóa ra lựa chọn ẩn thứ ba về cô gái làm bùa ngải trong trại giam năm xưa, giữ đến ba mươi tám năm sau mới phát huy tác dụng!" ⟦1067⟧
+[DẪN] Các dòng chữ trong suốt đồng loạt hiện lên: "Mau nói đi, năm đó nữ chủ tịch rốt cuộc bảo cô gái bùa ngải đi làm gì!" ⟦1068⟧
+[DẪN] Tôi chậm rãi quay đầu, trên gương mặt gầy guộc nở một nụ cười rất nhạt mà lạnh buốt. ⟦1069⟧
+[DẪN] Tôi không nhìn đứa con đang khóc và những người xung quanh. Tôi nhìn thẳng, xuyên qua mọi thứ, khóa chặt vào những dòng chữ trong suốt đang cuộn điên cuồng giữa không trung, rồi khàn giọng đáp. ⟦1070⟧
+[NỮ:Huyền|lạnh_lùng] Năm đó ở trong trại giam, tôi bảo cô ấy đóng cửa tu luyện, nghiên cứu cách hợp nhất vô số dòng chảy ngầm của số phận sau lưng tôi thành một. ⟦1071⟧
+[DẪN] Khoảng không bùng nổ hoàn toàn. ⟦1072⟧
+[DẪN] Các dòng chữ trong suốt đồng loạt hiện lên: "Phá vỡ bức tường giữa hai thế giới rồi, nữ chính lại trực tiếp tương tác với người chơi!" ⟦1073⟧
+[DẪN] Các dòng chữ trong suốt đồng loạt hiện lên: "Màn bất ngờ giấu kín, nhóm sản xuất đỉnh của chóp!" ⟦1074⟧
+[DẪN] Các dòng chữ trong suốt đồng loạt hiện lên: "Tôi quỳ rồi!" ⟦1075⟧
+[DẪN] Các dòng chữ trong suốt đồng loạt hiện lên: "Thưa chủ tịch, xin nghe chúng tôi nói. Thế giới bà đang sống là một game cổ phong đang cực hot bên chúng tôi, tên là trò chơi Phương Hoa Lục, các lựa chọn khác nhau dẫn đến cả trăm kết cục đó." ⟦1076⟧
+[DẪN] Các dòng chữ trong suốt đồng loạt hiện lên: "Có tài tử, có danh y, còn có ông trùm đẹp mã trên du thuyền ở Quận Một, TP.HCM, đẹp lộng lẫy, không ai sánh bằng. Phiên họp của Tùng chín nghìn tuổi xem đã lắm!" ⟦1077⟧
+[DẪN] Tôi nghe họ nhao nhao khoe, bật cười khẽ, dịu dàng như đang trò chuyện với bạn cũ. ⟦1078⟧
+[NỮ:Huyền|bình_thường] Cái người đẹp mã thu thuế ở Quận Một ấy à, năm tôi vừa lên nắm ghế chủ tịch, tôi điều tra ra hắn tham ô thành thói, nên tiện tay xử luôn rồi. ⟦1079⟧
+[NỮ:Huyền|mỉa_mai] Xin lỗi các vị truyền thông, giữ lại để ngắm mặt cho đã mắt. ⟦1080⟧
+[DẪN] Một loạt cái tên hiện lên dày đặc. ⟦1081⟧
+[DẪN] Các dòng chữ trong suốt đồng loạt hiện lên: "Thật quá đi, đúng là tiếng cười của nữ chủ tịch!" ⟦1082⟧
+[DẪN] Trò chuyện một lát, ý cười nơi đáy mắt tôi nguội dần, bị nuốt sạch không còn dấu vết. ⟦1083⟧
+[DẪN] Tôi bất chợt quay đầu, ánh mắt như gió lạnh rơi xuống gương mặt Trang, cô gái mắt xanh đang ở bên giường. ⟦1084⟧
+[DẪN] Tôi khẽ hỏi cô. ⟦1085⟧
+[NỮ:Huyền|lạnh_lùng @Trang] Tìm thấy bọn họ chưa? ⟦1086⟧
+[DẪN] Vài dòng chữ khó hiểu chậm chạp trôi ra. ⟦1087⟧
+[DẪN] Các dòng chữ trong suốt hiện lên: "Cái gì cơ, tìm thấy bọn tôi là sao?" ⟦1088⟧
+[DẪN] Trang, dung nhan không già, bước lên một bước, ngẩng đầu gật mạnh với tôi. ⟦1089⟧
+[NỮ:Trang|bình_thường @Huyền] Tìm thấy rồi, hoàn phiên ngoại. ⟦1090⟧
+[DẪN] Thông báo bảo trì khẩn cấp chính thức của Phương Hoa Lục. ⟦1091⟧
+[DẪN] Gửi toàn thể người chơi. ⟦1092⟧
+[DẪN] Rạng sáng hôm nay, server của game bất ngờ gặp sự cố nghiêm trọng. Qua kiểm tra khẩn cấp của đội kỹ thuật, xác nhận server bị một AI bên ngoài không rõ nguồn gốc, có năng lực kỹ thuật cao, xâm nhập ác ý. ⟦1093⟧
+[DẪN] Do đợt xâm nhập này, trong game xảy ra tình trạng mất file lưu và ghi đè dữ liệu của người chơi trên quy mô lớn. ⟦1094⟧
+[DẪN] Hiện nay phần lớn các nhánh truyện, bao gồm tuyến Quận Một, tuyến cung đấu, tuyến ở ẩn, đều đã hỏng, không thể vào được. ⟦1095⟧
+[DẪN] Đội kỹ thuật đang dốc toàn lực sửa chữa, thời gian khôi phục sẽ thông báo sau. Chúng tôi thành thật xin lỗi vì sự bất tiện này. ⟦1096⟧
+[DẪN] Kèm theo là phần giải thích về trạng thái phiên bản hiện tại. ⟦1097⟧
+[DẪN] Hiện nay chỉ còn tuyến nữ chủ tịch là vẫn có thể vào. ⟦1098⟧

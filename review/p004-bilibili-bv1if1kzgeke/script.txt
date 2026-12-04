@@ -1,0 +1,1445 @@
+[BEAT:1]
+[SCENE:countryside]
+[NL:VỪA]
+[DẪN] Bà Hai phe phẩy quạt tròn, cười thật tươi, quay sang tôi.
+[NỮ:Thúy|mỉa_mai @Huyền] Cháu từng cứu Đức Minh một mạng, gốc gác lại thấp, chẳng uy hiếp được ai.
+[NỮ:Thúy|mỉa_mai @Huyền] Cho cháu làm vợ cả của Đức Minh cũng được thôi.
+[DẪN] Cả bàn tiệc bỗng im phăng phắc.
+[DẪN] Đức Minh mím chặt môi, không hé một lời.
+[DẪN] Tôi vừa định bước lên thì giữa khoảng không trước mặt, một dòng chữ bay vụt qua.
+[DẪN] Dòng chữ ấy viết: “Đừng nhận, nhận là chết chắc! Làm vợ Đức Minh, chờ đến ngày Đức Minh lên nắm quyền, người đầu tiên bị đầu độc chết chính là cô đấy.”
+[DẪN] Ngay sau đó lại trôi qua một dòng khác: “Không nhận còn thảm hơn, cãi ý bà Hai thì vừa bước ra khỏi cổng là bị ám sát ngay.”
+[DẪN] Tôi nghĩ bụng, đằng nào cũng chết!
+[DẪN] Tôi rụt chân về, nhìn trân trân hai khung lựa chọn màu vàng trước mắt, lần hiếm hoi tôi chưa vội chọn.
+[DẪN] Từ bé, tôi đã thấy những thứ người khác không thấy.
+[DẪN] Đó là những dòng chữ trong veo trôi lơ lửng giữa trời, và những khung vuông phát ánh vàng.
+[DẪN] Họ gọi tôi là nữ chính, gọi cái thế gian này là game, gọi mấy khung vuông kia là lựa chọn.
+[DẪN] Nhiều chữ tôi chẳng hiểu, chỉ biết một điều, họ đoán trước được những chuyện chưa xảy ra.
+[SCENE:countryside]
+[NL:TRẦM]
+[DẪN] Năm tôi mười lăm tuổi, đúng tháng Chạp, tôi theo bố lên núi nhặt củi.
+[DẪN] Trời rét đậm, gió mùa đông bắc cắt vào da thịt.
+[DẪN] Bụng tôi đói đến quặn thắt.
+[DẪN] Mắt tôi cứ dán vào cái bọc buộc bên hông bố, trong đó có hai cái bánh tam giác mạch.
+[DẪN] Nhưng tôi biết, có chết bố cũng không chia cho tôi miếng nào.
+[DẪN] Đi được nửa đường, tới chỗ ngã ba lưng chừng núi, lần đầu tiên khung vàng bật ra trước mắt tôi vì một chuyện sống chết, mà lại những hai khung một lúc.
+[DẪN] Một khung là rẽ trái, một khung là rẽ phải.
+[DẪN] Những dòng chữ giữa trời cũng hiện ra theo.
+[DẪN] Một dòng viết: “Rừng bên trái có gấu, bên phải mới an toàn.”
+[DẪN] Một dòng hỏi: “Chỗ này là nhánh rẽ lớn phải không nhỉ?”
+[DẪN] Lại một dòng giục: “Các chị em ơi, mau lưu game đi!”
+[DẪN] Nhánh rẽ là gì, lưu game là gì, tôi chẳng hiểu, tôi chỉ hiểu đúng một câu, bên trái có gấu.
+[DẪN] Tôi không chần chừ, giơ tay chọn bên trái.
+[DẪN] Rồi tôi quay sang bố, cười, chỉ tay vào cánh rừng rậm phía trái, hạ giọng thật nhỏ.
+[NỮ:Huyền|thì_thầm @Việt] Bố ơi, vừa nãy có con thỏ xám béo lắm chui vào bụi rồi.
+[NỮ:Huyền|thì_thầm @Việt] Nó chạy lừ đừ, chân sau như bị què, đủ cho bố con mình một bữa ngon đấy.
+[DẪN] Nghe có thịt, đôi mắt đục ngầu của bố bỗng sáng rực lên.
+[NAM:Việt|mỉa_mai @Huyền] Được, cái đồ con gái ăn hại như mày được cái mắt tinh, cũng không uổng gạo nhà tao nuôi.
+[DẪN] Bố tháo cây cung săn bằng gỗ cứng của tổ tiên để lại trên lưng xuống, xách con dao chặt củi, chui thẳng vào cánh rừng phủ trắng sương muối.
+[DẪN] Tôi kéo bó củi, đi chậm rì rì chừng hai trăm năm mươi mét, rồi nép vào sau thân cây thông già, đứng lại.
+[DẪN] Gió rít u u trên mặt đất lạnh buốt đóng sương muối.
+[NL:TĂNG]
+[DẪN] Chưa được bao lâu, sâu trong rừng vang lên một tiếng động nặng trịch, rồi tiếng bố tôi gào lên thảm thiết.
+[DẪN] Ban đầu tiếng gào làm sương muối trên ngọn cây rụng lả tả, rồi giọng cứ lạc dần đi, chỉ còn những tiếng rên đứt quãng.
+[DẪN] Đợi thêm một lúc nữa, trong rừng lặng ngắt, không còn chút tiếng động nào.
+[DẪN] Lúc ấy tôi mới quăng bó củi xuống, lăn hai vòng trên nền sương muối.
+[DẪN] Đầu tóc mặt mũi dính đầy cành khô, máu bẩn, tôi vừa chạy loạng choạng xuống núi vừa khóc.
+[NỮ:Huyền|khóc] Cứu với, gấu tha bố tôi đi mất rồi!
+[NL:TRẦM]
+[DẪN] Đến chiều tối, các bác các chú trong làng mới tụ lại lên núi, lúc ấy con gấu đã ăn no bỏ đi từ lâu.
+[DẪN] Trên nền sương muối chỉ còn mấy mảnh vải rách với cây cung săn của tổ tiên.
+[DẪN] Các bác các chú mang cây cung về, ai cũng lắc đầu thở dài.
+[DẪN] Mẹ tôi ngồi bệt trên giường, vỗ đùi khóc đến không thở nổi.
+[DẪN] Tôi cầm cây cung lên, nhấc thử cho biết sức nặng, rồi hớn hở hỏi mẹ, bữa cơm tối nay phần của bố có phải để tôi ăn không.
+[DẪN] Mẹ chỉ mải khóc, chẳng buồn để ý đến tôi, tôi coi như mẹ đã gật đầu.
+[DẪN] Tôi chui vào bếp, lấy mấy cái bánh tam giác mạch mẹ để phần bố.
+[DẪN] Rồi tôi thò tay sâu vào tủ bát, mò ra quả trứng gà sống úp dưới đáy bát.
+[DẪN] Tôi gõ một lỗ nhỏ vào mép bếp, ngửa cổ hút sạch lòng trứng, ăn kèm bánh cứng queo đến không còn một mẩu.
+[DẪN] Gian ngoài tiếng khóc dậy lên một mảng, mẹ tôi ôm hai đứa em sinh đôi bốn tuổi, một trai một gái, vừa ôm vừa lau nước mắt.
+[DẪN] Tôi mặc kệ hết, bưng cây đèn dầu ra ngồi xổm bên mép giường.
+[DẪN] Tôi lấy giẻ rách chấm nhựa thông lau cung thật kỹ, rồi tìm sợi dây gân bò dự phòng, lắp lại từng chút một.
+[DẪN] Lúc ấy, những dòng chữ giữa trời đã nhao nhao cả lên từ lâu.
+[DẪN] Có dòng kêu: “Cứu với, nữ chính này phản xã hội rồi!”
+[DẪN] Có dòng chửi: “Bố ruột chết mà còn ăn ngon lành thế kia, cú vừa nãy chắc chắn là cố tình, ác thật!”
+[DẪN] Lại có dòng can: “Khoan chửi đã, đi hết đoạn mở đầu là biết, bố Huyền đã nói trước rồi.”
+[DẪN] Vài hôm nữa bà Châu sẽ đến bán Huyền lên du thuyền ăn chơi ở Quận Một, thành phố Hồ Chí Minh.
+[DẪN] Một dòng khác hỏi: “Huyền mà vào được thành phố Hồ Chí Minh thì chẳng phải đi được tuyến kỹ nữ nổi tiếng trong đó sao?”
+[DẪN] Một dòng reo lên: “Tôi muốn chơi tuyến đó!”
+[DẪN] Lập tức có dòng mắng: “Bạn ở trên tỉnh lại đi!”
+[DẪN] Rồi dòng khác tiếp lời: “Con gái nhà lành, ai mà thích đi bán nụ cười chứ?”
+[DẪN] Dòng kia vẫn cãi: “Nhưng nam chính tuyến thành phố Hồ Chí Minh đẹp trai biết bao nhiêu, tôi muốn làm hoa khôi, chứ không muốn ở cái xó núi nghèo này đi săn.”
+[NGẮT:1]
+[DẪN] Bàn tay đang lau cung, miệng đang ngân nga câu dân ca của tôi bỗng khựng lại.
+[DẪN] Tôi nghĩ bụng, hóa ra trong đám chữ thần tiên trên trời này cũng lẫn mấy kẻ đầu óc có vấn đề.
+[BEAT:2]
+[SCENE:countryside]
+[NL:VỪA]
+[DẪN] Chưa được mấy hôm, bà buôn người đã tìm tới tận nhà đòi người.
+[DẪN] Mẹ tôi sợ run, kéo hai đứa em nấp sau cánh cửa.
+[DẪN] Tôi đẩy hé nửa cánh cửa sổ gỗ, lắp tên, giương cung.
+[DẪN] Mũi tên sượt qua ống quần bà ta, cắm phập xuống nền đất cứng, cách chân bà ta đúng ba tấc. Đuôi tên buộc chặt món tiền bà ta đưa để mua tôi.
+[DẪN] Bà ta ngẩng lên, thấy tôi đã giương sẵn mũi tên thứ hai, mặt trắng bệch như tờ giấy.
+[DẪN] Bà ta nhổ mũi tên, nhét vội tiền vào người, rồi lăn bò chạy khỏi làng, từ đó không bao giờ dám bén mảng tới nữa.
+[NL:VỪA]
+[DẪN] Từ bữa ấy, tôi một mình đeo cung lên núi.
+[DẪN] Có chữ giữa không trung và khung lựa chọn chỉ đường, con mồi nấp ở đâu, tôi tìm một lần trúng một lần.
+[DẪN] Đúng ngày lễ cúng bảy ngày của bố, tôi kéo về nguyên một con hươu sao.
+[DẪN] Mẹ tôi nhìn đống thịt hươu, đang khóc bỗng bật cười.
+[DẪN] Tối đó, giữa sân nhóm lửa nướng hươu, mời cả hàng xóm láng giềng sang ăn.
+[DẪN] Mẹ tôi bưng bát nước thịt, cười sảng khoái, còn vui hơn cả hồi bố còn sống.
+[DẪN] Mấy năm sau, nhà tôi càng ngày càng dư dả.
+[DẪN] Hai đứa em lên tám, tôi cũng đã mười chín.
+[DẪN] Tôi cho chúng tới lớp thầy đồ ở đầu làng học chữ.
+[DẪN] Cặp song sinh một trai một gái này sinh ra đúng là có phúc.
+[DẪN] Tôi chỉ đóng một suất học phí, ngày lẻ thằng em trai đi, ngày chẵn con em gái cải trang thành con trai đi thay.
+[DẪN] Thầy già mắt kém, chưa lần nào nhận ra.
+[DẪN] Nhìn mấy tấm da hươu phơi khô ngoài hiên, trong lòng tôi thấy khá mãn nguyện.
+[DẪN] Còn đám chữ giữa không trung thì ngày nào cũng sốt ruột.
+[DẪN] Một dòng viết: “File này hỏng rồi, suốt ngày đi săn, võ lực tăng một điểm, nhan sắc tụt hai điểm, hình nhân vật thì to con thô kệch.”
+[DẪN] Dòng khác than: “Ghen tị quá, bạn cùng phòng tôi chọn bên phải, giờ đang trên du thuyền ăn chơi ở thành phố Hồ Chí Minh, nhảy với ông trùm đẹp mã lẳng lơ kìa!”
+[DẪN] Lại có dòng an ủi: “Cố chịu thêm chút nữa, nam chính sắp ra rồi.”
+[DẪN] Tôi vác con lợn rừng vào sân, chẳng buồn để ý.
+[DẪN] Tôi nghĩ bụng: có thịt ăn, có tiền để dành, nam chính nam phụ gì kệ nó.
+[NL:TRẦM]
+[DẪN] Lại thêm mấy năm trôi qua, tôi hai mươi ba tuổi.
+[DẪN] Giữa mùa đông rét đậm, tôi vào núi thăm bẫy.
+[DẪN] Trong một hõm đất phủ sương muối trắng xóa, chân tôi đá phải một người đàn ông mặt mũi tuấn tú, máu me đầy người.
+[DẪN] Chữ giữa không trung hiện lên kín cả một mảng.
+[DẪN] Dòng chữ reo lên: “Đến rồi đến rồi, Đức Minh cuối cùng cũng xuất hiện!”
+[DẪN] Bị bà Hai ám hại, trôi dạt tới đây, sau này anh ta sẽ quay về phản đòn, lên nắm quyền, đúng là người trời định sẵn!
+[DẪN] Khung vàng nhảy ra một dòng: Cõng anh ta về nhà.
+[DẪN] Tôi thở hắt ra, đành chịu, vác người lên vai đi về.
+[DẪN] Nhẹ tênh, còn chẳng nặng bằng con lợn đực hôm qua tôi bắn được.
+[DẪN] Tôi vén lớp áo đẫm máu định lau rửa, thì từ hông anh ta tuột ra một miếng ngọc bội trắng như mỡ dê.
+[DẪN] Nước ngọc cực đẹp, dưới ánh đèn dầu cứ ánh lên mịn màng.
+[DẪN] Mắt tôi nhìn trân trân không rời.
+[DẪN] Tôi tính nhẩm: thứ này ít nhất cũng đủ dựng hai gian nhà gạch xanh lợp ngói.
+[NL:TĂNG]
+[DẪN] Giữa không trung, chuông báo động kêu dồn dập.
+[DẪN] Một dòng hốt hoảng: “Khoan đã, ánh mắt nữ chính sai sai, không lẽ định giết người cướp của, ngàn vạn lần đừng mà!”
+[DẪN] Dòng khác gào lên: “Đây là nam chính đấy, giết rồi game treo cứng luôn!”
+[DẪN] Tôi mặc kệ, ra gian ngoài, từ đống củi xách lên một con dao chặt củi nặng trịch.
+[DẪN] Tôi từng bước chậm rãi quay lại bên giường, đứng từ trên cao, nhìn chằm chằm Đức Minh đang mê man.
+[DẪN] Giữa không trung lập tức loạn cả lên.
+[DẪN] Có dòng kêu: “Cứu với!”
+[DẪN] Có dòng than: “Tôi mua truyện cổ trang ngọt ngào, chứ đâu phải truyện cô phù thủy nhỏ kiêm đồ tể trong rừng!”
+[DẪN] Lại có dòng hét: “Buông chồng tôi ra, đừng chém anh ấy!”
+[NGẮT:1]
+[DẪN] Tôi cúi người, nhắm vào miếng ngọc bội trắng bên hông anh ta mà hạ dao, nghe một tiếng phập.
+[DẪN] Chỉ là cắt đứt sợi dây tơ buộc miếng ngọc, rồi nhét miếng ngọc trắng còn ấm hổi vào trong áo mình.
+[DẪN] Giữa không trung lặng đi, hai giây sau thì reo hò vang trời.
+[DẪN] Một dòng viết: “Hú hồn, hóa ra chỉ là ăn trộm!”
+[DẪN] Dòng khác hùa theo: “Trộm hay lắm, trộm giỏi lắm, miễn không giết người thì lấy của anh ta mười miếng cũng được!”
+[NL:VỪA]
+[DẪN] Tôi mời thầy thuốc về băng bó, đổ thuốc, Đức Minh dần dần tỉnh lại.
+[DẪN] Giữa không trung nổi lên toàn bong bóng màu hồng.
+[DẪN] Chúng háo hức: “Chờ xem cảnh kinh điển, yêu từ cái nhìn đầu tiên!”
+[DẪN] Tôi bưng bát thuốc ngồi cạnh giường, còn anh ta cũng đang lặng lẽ quan sát tôi.
+[DẪN] Tôi nghĩ bụng: tôi trời sinh sức khỏe, kéo nổi cây cung cứng mà người thường không kéo được, đầu óc cũng chẳng kém ai, là cáo già của cả làng.
+[DẪN] Người này đã được gọi là nam chính, ngang hàng với tôi, hẳn cũng phải là nhân vật đáng gờm.
+[DẪN] Hàng mi dài của người trên giường khẽ run rồi mở ra.
+[DẪN] Anh ta đảo mắt nhìn căn nhà đất gió lùa trước, rồi mới dừng lại trên mặt tôi, mày nhíu thành một nút.
+[DẪN] Đức Minh lạnh giọng hỏi.
+[NAM:Đức_Minh|lạnh_lùng @Huyền] Ai đây?
+[DẪN] Chưa đợi tôi đáp, anh ta đã gắt lên.
+[NAM:Đức_Minh|giận @Huyền] Ai cho phép tự tiện đụng vào người tôi!
+[DẪN] Tôi bưng bát thuốc còn chưa kịp mở miệng, anh ta đã ghét bỏ quay mặt đi.
+[DẪN] Rồi Đức Minh nói, giọng như ban ơn.
+[NAM:Đức_Minh|lạnh_lùng @Huyền] Nể công cứu tôi, sau này tự khắc sẽ có thưởng.
+[DẪN] Anh ta liếc tôi một cái, khóe miệng nhếch lên.
+[NAM:Đức_Minh|mỉa_mai @Huyền] Có điều với bộ dạng xấu xí thế này, đừng mơ lấy ơn cứu mạng ra đòi đền đáp.
+[NAM:Đức_Minh|mỉa_mai @Huyền] Tôi tuyệt đối không thể rước người như thế về làm vợ.
+[NL:TRẦM]
+[DẪN] Tôi từ từ kéo khóe miệng, nhe một hàm răng trắng, rồi cúi xuống nhìn khung lựa chọn màu vàng.
+[DẪN] Tôi muốn tìm một lựa chọn cho anh ta một nhát dao, nhưng trên màn sáng chỉ có hai dòng.
+[DẪN] Dòng thứ nhất: Cúi đầu hạ mình mà nói, tôi không dám mơ tưởng, cứu anh vốn chẳng mong báo đáp, tự biết thân phận thấp hèn.
+[DẪN] Dòng thứ hai: Ôm mặt khóc chạy ra ngoài.
+[DẪN] Tôi nghiến răng hàm kèn kẹt.
+[DẪN] Tôi nghĩ: cái khung rách này sao toàn nhè mấy câu hèn nhát mà bắt tôi chọn!
+[NL:VỪA]
+[DẪN] Đức Minh ăn nhờ ở đậu nhà tôi gần hết mùa đông.
+[DẪN] Tiền thuốc tôi trả, củi tôi chặt, thú rừng tôi săn, anh ta không bỏ ra một xu, vậy mà cái vẻ bề trên còn to hơn cả quan huyện.
+[DẪN] Chê bát sành thô cứa miệng, chê thịt thỏ rừng tanh.
+[NL:TĂNG]
+[DẪN] Có một đêm, tôi thật sự hết chịu nổi, xách dao chặt củi đứng trước giường anh ta.
+[DẪN] Nhờ ánh trăng, tôi nhắm đúng cái cổ trắng nõn ấy.
+[NGẮT:1]
+[DẪN] Nhưng cánh tay vừa nhấc lên, cả người tôi đã bị một sức mạnh vô hình giữ cứng, nặng như bị rót chì vào.
+[DẪN] Tôi không nhúc nhích nổi, gồng đến mấy, lưỡi dao vẫn không sao hạ xuống được.
+[DẪN] Lúc ấy tôi chưa biết, thứ sức mạnh đang ghì tay tôi lại rồi sẽ còn ép tôi làm những chuyện nhục hơn thế nhiều.
+[AD_BREAK]
+[DẪN] Bạn đang nghe Ti Ti Audio.
+[BEAT:3]
+[SCENE:family_feast]
+[NL:VỪA]
+[DẪN] Vèo một cái đã sang xuân. Một đội vệ sĩ mặc giáp lần tìm vào làng, ngoài sân nhà tôi người quỳ đen kịt.
+[DẪN] Đức Minh khoác bộ áo mới tinh, ngồi chễm chệ trên lưng ngựa, nhìn xuống tôi, khóe miệng treo một nụ cười của kẻ bề trên.
+[DẪN] Anh ta cất tiếng, giọng lại dịu đi đôi chút.
+[NAM:Đức_Minh|bình_thường @Huyền] Nhìn kỹ ra thì mày mắt Huyền cũng gọi là thanh tú.
+[NAM:Đức_Minh|bình_thường @Huyền] Tôi để ý lâu rồi, ngọc bội của tôi được Huyền giấu sát trong vạt áo, ngày nào cũng ủ ê.
+[NAM:Đức_Minh|bình_thường @Huyền] Đã dành cho tôi tình sâu như biển thế, tôi cũng chẳng nỡ phụ.
+[NAM:Đức_Minh|bình_thường @Huyền] Thu xếp đi, theo tôi về thành phố làm người hầu bên cạnh tôi.
+[DẪN] Máu tôi dồn ngược lên đầu. Mặt đỏ bừng, người run bần bật, năm ngón tay siết chặt cán dao rựa.
+[DẪN] Đức Minh thấy thế thì bật cười khẽ, đáy mắt đầy đắc ý.
+[NAM:Đức_Minh|mỉa_mai @Huyền] Xem kìa, mừng quá nói chẳng nên lời rồi!
+[DẪN] Mấy khung lựa chọn lại hiện ra. Một lực vô hình ghì chặt lấy sống lưng tôi.
+[DẪN] Miệng tôi tự mở ra.
+[NỮ:Huyền|giận @Đức_Minh] Tạ ơn anh, đúng là ơn trên ban xuống!
+[DẪN] Rồi tôi e thẹn gật đầu, khẽ đáp một tiếng vâng.
+[DẪN] Đến sức cắn lưỡi cũng bị ghì mất. Tôi chỉ còn biết cứng cổ, nặn ra từng tiếng qua kẽ răng nghiến chặt.
+[DẪN] Tới lúc ấy tôi mới hiểu hai chữ nam chính nặng đến mức nào.
+[DẪN] Vị thế của anh ta đè lên cái khung lựa chọn xưa nay vẫn nghe lời tôi, giờ quay ngược lại ép tôi cúi đầu, ép tôi phục tùng.
+[DẪN] Tôi nuốt cục tức xuống, theo đoàn người về thành phố, rồi bị nhét vào một căn phòng hẻo lánh trong nhà Đức Minh.
+[DẪN] Mấy cô người tình của anh ta nghe đồn anh ta mang từ quê về một người đàn bà mới quen, liền rủ nhau kéo sang dò xét.
+[DẪN] Họ nhìn gương mặt cháy nắng đen nhẻm của tôi, lại liếc sang cánh tay quanh năm kéo cung cứng, to hơn cả bắp chân Đức Minh.
+[DẪN] Thế là các người đẹp thở phào một hơi, cười với tôi chân thành đến lạ.
+[DẪN] Lúc ra về, họ dúi cho tôi túi thơm, trâm vàng, bánh trái, cả khăn lụa có đề thơ. Hào phóng gấp mười lần ông chủ của họ.
+[DẪN] Người đi hết rồi, tôi mới ngộ ra một điều. Từ đầu đến giờ, dính vào Đức Minh, tôi chỉ có lỗ chứ chưa lãi đồng nào.
+[DẪN] Nói đến tiền thì củi, gạo, thú rừng của tôi đổ hết vào cái hố không đáy là anh ta, vậy mà anh ta chẳng trả lại nửa xu.
+[DẪN] Món đáng tiền duy nhất là miếng ngọc bội trắng, mà cái đó cũng là tôi nửa đêm tự cắt trộm về.
+[DẪN] Mấy dòng chữ lơ lửng giữa không trung cũng đang rầu rĩ.
+[DẪN] Một dòng chữ hiện lên: “Tin tốt, độ thiện cảm của nam chính đã lên chín mươi sáu. Tin xấu, điểm tối đa là một nghìn.”
+[DẪN] Dòng khác chen vào: “Cứ chạy cốt truyện kiểu này thì thiện cảm chẳng nhúc nhích nổi đâu.”
+[DẪN] Lại một dòng nữa: “Cũng đừng trách hết nam chính, tuyến của mình điểm nhan sắc về không từ lâu rồi.”
+[DẪN] Tôi cười khẩy một tiếng.
+[DẪN] Từ hồi Đức Minh xuất hiện, đến mấy dòng chữ này cũng trở cờ theo. Chỉ biết chê tôi xấu, chẳng chửi lấy một câu cái thằng vô ơn họ Hoàng kia.
+[DẪN] Về thành phố được nửa tháng thì nhà chủ tịch mở tiệc gia đình, Đức Minh dắt tôi theo hầu.
+[DẪN] Tôi tính bụng, tiệc nhà chủ tịch xa hoa thế này thì phải ăn cho đã, ít ra cũng gỡ lại được tiền cơm.
+[DẪN] Tôi vừa núp phía sau gắp được hai miếng đồ nguội, thì bà Hai ngồi ghế trên bỗng đặt chén rượu xuống.
+[DẪN] Bà cười tươi như hoa, rồi định luôn chuyện cưới xin cho tôi với Đức Minh.
+[DẪN] Mấy dòng chữ giữa không trung nổ tung như pháo Tết.
+[DẪN] Một dòng chữ reo lên: “Được định hôn rồi!”
+[DẪN] Dòng khác tiếp lời: “Khổ tận cam lai rồi!”
+[DẪN] Lại có dòng hỏi: “Đây là đi theo kiểu cưới trước yêu sau à?”
+[DẪN] Dòng nữa reo lên: “Tuyến tình cảm làm vợ cậu Ba cuối cùng cũng nhúc nhích rồi!”
+[DẪN] Tiếng reo chưa kịp lắng, một loạt chữ khác đã ào ào xông vào, phủ kín cả tầm mắt tôi.
+[NL:TRẦM]
+[DẪN] Một dòng chữ hiện lên: “Tin tôi đi, tôi là người chơi lại từ đầu rồi quay về đây.”
+[DẪN] Dòng tiếp theo: “Chỗ này là ải chết.”
+[DẪN] Rồi một dòng nữa: “Nhận làm vợ Đức Minh thì đi theo kiểu nhân vật nào cũng vậy thôi.”
+[DẪN] Sau này Đức Minh nắm quyền, người đầu tiên bị đầu độc chính là cô. Mà không nhận cũng chẳng sống nổi.
+[DẪN] Lại có dòng: “Bà Hai mượn tay cô để làm nhục Đức Minh. Cô mà làm anh ta mất mặt, tối nay vừa ra khỏi cổng là chết trong một vụ ám sát.”
+[DẪN] Và dòng cuối: “Tôi thử năm lần rồi, cả hai lựa chọn đều là đường chết, kẹt cứng hoàn toàn.”
+[DẪN] Tôi giữ chặt đôi đũa, dừng tay lại.
+[DẪN] Bà Hai khẽ nhướng mày, kéo dài giọng hỏi lại lần nữa.
+[NỮ:Thúy|mỉa_mai @Huyền] Sao thế, con bé nhà quê chưa thấy việc đời, sợ đến ngây người ra rồi à?
+[DẪN] Người đàn bà quản việc đứng cạnh bà Hai lập tức sầm mặt, quát tôi.
+[DẪN] Bà ta gằn giọng: “Bà Hai đang hỏi đấy, còn không mau quỳ xuống tạ ơn!”
+[DẪN] Tôi quay sang nhìn Đức Minh.
+[DẪN] Anh ta cúi gằm nhìn chén rượu, các đốt ngón tay bóp đến trắng bệch, mặt u ám như sắp đổ mưa, nhưng nhất quyết không hé một lời.
+[DẪN] Nhạc trong sảnh đã tắt từ lâu. Ai nấy dán mắt vào chén rượu của mình.
+[DẪN] Cả sảnh tiệc như cái chảo gang đặt trên than hồng, bề mặt im phăng phắc, bên dưới đã nóng rực.
+[DẪN] Khung bên trái ghi: quỳ lạy tạ ơn, nhận mối hôn sự.
+[DẪN] Khung bên phải ghi: hoảng sợ từ chối, tự nhận phận hèn, không dám trèo cao.
+[DẪN] Nhận thì chết chậm. Từ chối thì chết ngay.
+[DẪN] Đằng nào cũng chết, thà bây giờ dốc hết sức liều một phen, còn hơn sau này chết nhục trong tay Đức Minh.
+[DẪN] Mắt tôi sắc lại. Tôi đưa tay định chọn từ chối, đầu ngón tay chỉ còn cách khung một chút xíu.
+[NGẮT:1]
+[NL:TĂNG]
+[DẪN] Đúng lúc ấy, giữa hai khung vàng bỗng có một vệt sáng mờ cứng rắn chen ra.
+[DẪN] Sống hơn hai mươi năm, đây là lần đầu tiên tôi thấy khung lựa chọn thứ ba. Bên trong trắng trơn, không một chữ.
+[DẪN] Cái gông vô hình trên vai tôi tan biến trong chớp mắt. Tay chân nhẹ bẫng, như vừa trút xuống cả trăm cân cát.
+[DẪN] Tôi chộp lấy con dao bạc cắt thịt trên bàn, lặng lẽ nhích nửa bước về phía Đức Minh.
+[DẪN] Tay chân lại nghe lời mình rồi, trong bụng tôi sướng rân.
+[DẪN] Chỉ cần đâm tới ba tấc nữa thôi là xuyên thủng cổ họng thằng vô ơn này.
+[DẪN] Nhưng tôi ngước mắt nhìn quanh sảnh. Vệ sĩ mặc giáp đứng khắp nơi, tay ai cũng đặt sẵn trên chuôi dao. Tôi lập tức tỉnh lại.
+[DẪN] Giết con trai chủ tịch ngay tại đây, chưa ra tới cửa tôi đã bị băm nát. Không đáng.
+[DẪN] Tôi khẽ đặt con dao bạc về chỗ cũ, sửa lại vạt váy vải thô, rồi sải bước ra giữa sảnh, quỳ xuống.
+[NỮ:Huyền|bình_thường @Thúy] Thưa bà, tôi không lấy anh Đức Minh được, vì trong lòng tôi đã có người từ lâu rồi.
+[DẪN] Giữa không trung hiện lên một hàng dấu hỏi.
+[DẪN] Một dòng chữ hiện lên: “Cái gì vậy, cô lấy đâu ra người trong lòng?”
+[DẪN] Dòng khác hỏi: “Từ hôn thì vẫn đắc tội cả bà Hai lẫn Đức Minh còn gì, khác gì chọn khung thứ hai?”
+[DẪN] Sau lưng tôi, một ánh mắt như rắn độc phóng tới.
+[DẪN] Đức Minh nhục đến muốn chết.
+[DẪN] Bị một người đàn bà quê mùa mà mình khinh rẻ từ hôn ngay trước mặt bao người, còn mất mặt hơn cả bị ép cưới cô ta làm vợ chính.
+[DẪN] Bà Hai ngồi ghế trên thì lại cười nở hoa, che miệng cười khanh khách, rồi quay sang Đức Minh.
+[NỮ:Thúy|vui @Đức_Minh] Cháu nghe thấy chưa? Người ta thà giữ lấy gã nông dân trong làng, chứ cái chỗ làm vợ cháu người ta chẳng thèm đâu!
+[DẪN] Rồi bà vẫy tay gọi tôi, cười hiền như đang nhìn một đứa trẻ ngoan.
+[NỮ:Thúy|vui @Huyền] Đừng sợ, cháu cứ nói người trong lòng là ai.
+[NỮ:Thúy|vui @Huyền] Dù là anh học trò nghèo hay kẻ xin ăn ngoài đầu phố, hôm nay tôi cũng đứng ra làm chủ, cho cháu với người ấy thành đôi.
+[DẪN] Tôi chờ đúng câu này.
+[DẪN] Tôi ngẩng mặt lên, mắt sáng rực, hỏi dồn.
+[NỮ:Huyền|bình_thường @Thúy] Bà nói thật chứ ạ? Bà thật sự đứng ra làm chủ cho tôi được chứ?
+[DẪN] Bà Hai đang lúc hứng chí, đáp chắc nịch.
+[NỮ:Thúy|vui @Huyền] Đương nhiên rồi. Tôi đã nói là giữ lời, tuyệt đối không đổi ý.
+[DẪN] Tôi làm ra vẻ mừng rỡ, cúi rạp xuống dập đầu một cái thật mạnh, nghe cộp một tiếng.
+[NỮ:Huyền|vui @Thúy] Tạ ơn bà, ơn này tôi ghi lòng tạc dạ!
+[DẪN] Rồi tôi ngẩng đầu, nói rành rọt từng chữ.
+[NGẮT:1]
+[NỮ:Huyền|bình_thường @Thúy] Người trong lòng tôi chính là ông chủ tịch. Xin bà làm chủ, cho tôi về nhà hầu hạ ông chủ tịch.
+[NL:CAO]
+[DẪN] Cả sảnh tiệc im phăng phắc, đến tiếng chim cũng không có.
+[DẪN] Nụ cười trên mặt bà Hai đông cứng giữa chừng.
+[DẪN] Đức Minh ngẩng phắt lên nhìn tôi, như nhìn một con điên.
+[DẪN] Hồi lâu bà Hai mới tìm lại được giọng mình, hỏi bằng một giọng là lạ.
+[NỮ:Thúy|bình_thường @Huyền] Cháu ngưỡng mộ ông chủ tịch à?
+[NỮ:Thúy|bình_thường @Huyền] Trước giờ cháu đã từng gặp ông chủ tịch lần nào chưa?
+[DẪN] Tôi quỳ thẳng lưng, vẻ mặt thành kính đến mức chính tôi cũng suýt tin.
+[NỮ:Huyền|bình_thường @Thúy] Thưa bà, tôi tuy sống ở quê, nhưng từ nhỏ đã lớn lên cùng tiếng tăm của ông chủ tịch, người từng dẹp yên cả vùng Lào Cai.
+[NỮ:Huyền|bình_thường @Thúy] Năm xưa ông chủ tịch đích thân dẫn quân đi dẹp yên Lào Cai.
+[NỮ:Huyền|bình_thường @Thúy] Khí phách ấy, đúng là bậc hào kiệt hiếm có trên đời!
+[NỮ:Huyền|bình_thường @Thúy] Trong lòng tôi, ông chủ tịch là người đàn ông anh dũng nhất thiên hạ.
+[NỮ:Huyền|vui @Thúy] Hôm nay được tận mắt thấy ông, tôi mừng không sao kể xiết.
+[NỮ:Huyền|bình_thường @Thúy] Tôi nguyện hầu hạ ông suốt đời, ở bên ông tuyệt không hai lòng.
+[DẪN] Ở phía trên, ông chủ tịch già ngồi nghiêng một bên.
+[DẪN] Năm kia đi đánh Lào Cai, ông bị thương, liệt cả hai chân. Giờ ông gầy guộc như cành gai phơi khô, mí mắt sụp xuống, ánh mắt trống rỗng.
+[DẪN] Nghe tôi nói xong, bàn tay khẳng khiu của ông vỗ lên tay vịn, cổ họng bật ra tiếng cười khàn đục.
+[NAM:ông_Bình|vui] Tốt, tốt, tốt!
+[DẪN] Ông nói liền một hơi ba tiếng tốt.
+[DẪN] Bà Hai há miệng định cản, nhưng thấy ông hiếm khi phấn chấn vui vẻ đến thế, rốt cuộc lại ngập ngừng.
+[DẪN] Tôi phủ phục trên nền gạch xanh, thầm nghĩ trong bụng.
+[DẪN] Ông chủ tịch già quả nhiên lú lẫn thật rồi.
+[DẪN] Trong hàng khách, một người đàn ông trẻ mặc áo đen bước ra. Đó là anh chánh văn phòng hội đồng quản trị.
+[DẪN] Giọng anh nhẹ nhàng, trong trẻo.
+[NAM:Khánh|bình_thường @ông_Bình] Cháu chúc mừng chú!
+[NAM:Khánh|bình_thường @ông_Bình] Chú đã đồng ý rồi, vậy cháu xin soạn văn bản ngay ạ.
+[DẪN] Thế là Khánh nhanh nhẹn biến ba tiếng tốt mơ hồ kia thành câu chữ kín kẽ, không hở một kẽ nào.
+[DẪN] Văn bản phong tôi làm mỹ nhân, mười ngày sau về nhà ông chủ tịch, lại thưởng thêm sáu tỷ làm tiền riêng.
+[NL:VỪA]
+[DẪN] Ngay tối hôm đó, sáu tỷ được khiêng vào tận căn phòng hẻo lánh của tôi, xếp ngay ngắn. Tôi sờ lên từng xấp tiền dày cộm, lạnh ngắt.
+[DẪN] Mắt tôi nóng lên, suýt nữa rơi nước mắt.
+[DẪN] Sáu tỷ, đủ cho cả nhà tôi sống sung túc cả đời.
+[DẪN] Đức Minh thì một xu cũng không chịu nhả. Đúng là đàn ông có tuổi mới biết thương người.
+[DẪN] Chỉ là bà Hai hôm ấy cười cứng đờ trên ghế trên, đâu phải người dễ nuốt trôi cục tức này.
+[AD_BREAK]
+[BEAT:4]
+[SCENE:apartment_small]
+[NL:VỪA]
+[DẪN] Tôi chờ ở Ba Đình, Hà Nội ròng rã ba ngày, không thấy bà Hai sai ai tới lấy mạng mình, lúc ấy mới dám đón mẹ với hai đứa em lên.
+[DẪN] Tôi trích ra một phần mười trong sáu tỷ, mua một căn nhà nhỏ tường gạch xanh, có cái sân con trước cửa.
+[DẪN] Tối đó, bốn mẹ con ngồi quây quanh ngọn đèn mà chuyện trò.
+[DẪN] Thằng em trai mười ba tuổi cứ ngắm tôi từ đầu xuống chân, tôi cười khẩy một tiếng.
+[DẪN] Nó nhếch mép hỏi luôn.
+[NAM:Hải_Đăng|mỉa_mai @Huyền] Chị, chủ tịch phong chị làm mỹ nhân thật à?
+[NAM:Hải_Đăng|mỉa_mai @Huyền] Cái thân hình này của chị mà cũng mỹ nhân, ông ấy mắt mờ rồi chắc?
+[DẪN] Em gái lén véo nó một cái, lườm cho một phát.
+[NỮ:Hoài_An|giận @Hải_Đăng] Anh bớt nói bậy đi!
+[DẪN] Hải Đăng vẫn chưa chịu thôi.
+[NAM:Hải_Đăng|mỉa_mai @Huyền] Mà mỹ nhân là chức gì chứ, nghe y như chức rửa ngựa cho cậu cả.
+[NAM:Hải_Đăng|mỉa_mai @Huyền] Chẳng lẽ chị vào đó cọ ngựa thật hả chị?
+[DẪN] Hoài An gắt lại với anh trai.
+[NỮ:Hoài_An|bình_thường @Hải_Đăng] Chị vào nhà chủ tịch là cơ hội lớn đấy anh ạ!
+[DẪN] Rồi con bé quay sang tôi, ánh mắt điềm tĩnh lạ thường.
+[NỮ:Hoài_An|bình_thường @Huyền] Chị, chị đi săn trong núi bao nhiêu năm, chuyện nhẫn nại không ai hiểu bằng chị.
+[NỮ:Hoài_An|bình_thường @Huyền] Chị nhịn được, nên ở cạnh chủ tịch, nhất định chị sẽ làm nên chuyện lớn.
+[DẪN] Lòng tôi khẽ lay động, tiện tay cho thằng em lắm mồm một đấm, nó khóc ré lên.
+[DẪN] Ngay trước mặt hai đứa, tôi chia đôi khoản tiền vốn định đóng học cho thằng em, đẩy một nửa sang phía em gái.
+[NỮ:Huyền|bình_thường @Hoài_An] Từ giờ hai đứa khỏi phải thay phiên nhau đi học nữa.
+[NỮ:Huyền|bình_thường @Hoài_An] Em cứ mặc đồ con trai, tự tìm trường tốt nhất Ba Đình mà vào.
+[DẪN] Thằng em vừa quệt nước mắt vừa vội vàng kêu lên.
+[NAM:Hải_Đăng|khóc @Huyền] Sao lại chia cho nó hả chị? Em mới là con trai trong nhà cơ mà!
+[DẪN] Tôi dừng tay, nghiêng mặt, lạnh lùng nhìn xoáy vào nó.
+[DẪN] Cả căn nhà bỗng lặng ngắt.
+[DẪN] Mặt tôi không đổi sắc, lại gạt thêm một nửa từ phần tiền của nó, đẩy nốt sang cho em gái.
+[NỮ:Huyền|lạnh_lùng @Hải_Đăng] Em còn cãi nữa thì chỗ còn lại chị cũng cho nó nốt.
+[DẪN] Hải Đăng nghẹn họng, rụt cổ lại, không dám ho he thêm câu nào.
+[NL:TRẦM]
+[DẪN] Mấy ngày trôi qua thoắt cái, xe đón đã đỗ ở đầu ngõ.
+[DẪN] Mẹ khóc nấc lên, thằng em dỗi, trốn biệt sau cánh cửa, chỉ có em gái là vững vàng tiễn tôi ra tận cạnh xe.
+[NỮ:Hoài_An|bình_thường @Huyền] Chị, ở nhà đã có em, em sẽ ngầm để mắt tới cái đồ ngốc kia.
+[NỮ:Hoài_An|bình_thường @Huyền] Chị ở trong đó cứ yên tâm mà làm việc của chị.
+[NỮ:Hoài_An|bình_thường @Huyền] Chị có tốt thì cả nhà mình mới tốt được.
+[DẪN] Tôi mừng ra mặt, gật đầu, nắm lấy tay con bé, lén nhét vào lòng bàn tay nó một tấm thẻ đồng.
+[NỮ:Huyền|thì_thầm @Hoài_An] Tấm thẻ này được tiến cử một người trong nhà vào học viện hàng đầu, học không mất tiền.
+[NỮ:Huyền|thì_thầm @Hoài_An] Em mà không dám đi thì nhường cho thằng em.
+[DẪN] Ngón tay Hoài An siết chặt, giấu ngay tấm thẻ vào tay áo, khóe môi hơi cong lên.
+[NỮ:Hoài_An|bình_thường @Huyền] Chị yên tâm, chuyện tốt thế này em đời nào để phần cho anh ấy.
+[DẪN] Tôi vừa toan bước lên xe thì con bé lại níu vạt áo tôi, nghiêm giọng dặn.
+[NỮ:Hoài_An|bình_thường @Huyền] Còn chuyện này nữa chị.
+[NỮ:Hoài_An|bình_thường @Huyền] Sau này nếu phải hầu qua đêm, chị nhớ nhịn cái tật hay đánh người, đừng có động tay.
+[NỮ:Hoài_An|bình_thường @Huyền] Lỡ có đánh chủ tịch thì cũng đừng mạnh quá, giữ cho ông ấy chút thể diện.
+[DẪN] Tôi bật cười, giơ chân đạp nhẹ con bé một cái.
+[NỮ:Huyền|bình_thường @Hoài_An] Cút về học bài đi!
+[DẪN] Cửa xe đóng lại, chiếc xe lăn bánh, đi mãi vào chốn sâu thẳm của dinh thự.
+[SCENE:villa_bedroom]
+[NL:VỪA]
+[DẪN] Vào dinh chưa được ba ngày, đừng nói gì đến làm việc, đến cái chân của ông chủ tịch già tôi còn chưa chạm được tới.
+[DẪN] Bà Hai bới ra cái cớ tôi đi lại ồn ào, làm giật mình đàn cá koi trong hồ của chủ tịch, nhẹ bẫng một câu đã đòi hạ danh phận tôi.
+[DẪN] Có điều, tôi vốn đã ở hạng chót, chẳng còn bậc nào thấp hơn để mà hạ.
+[DẪN] Bà Hai cười, giọng dịu như nước.
+[NỮ:Thúy|bình_thường @Huyền] Đã vậy thì bỏ hẳn danh phận đi cho xong.
+[NỮ:Thúy|bình_thường @Huyền] Cháu đã ngưỡng mộ chủ tịch đến thế thì sang hầu bên cạnh ông ấy, làm người pha trà.
+[NỮ:Thúy|bình_thường @Huyền] Tôi nghĩ chắc cháu cũng bằng lòng.
+[DẪN] Một khung chữ vàng hiện lên trước mắt tôi: ngoan ngoãn nhận lời.
+[DẪN] Tôi cụp mắt, ngoan ngoãn cúi rạp đầu, nhận lệnh làm người pha trà.
+[DẪN] Ai ngờ ngày tháng lại nhàn đến thế, ông chủ tịch già chỉ uống thuốc sắc với nuốt thuốc viên, tuyệt nhiên không đụng tới trà.
+[DẪN] Thỉnh thoảng cũng có kẻ kiếm chuyện, nhưng ngay trước mặt chủ tịch thì chẳng ai dám ra tay giết người.
+[NL:TRẦM]
+[DẪN] Tôi đứng nép ở góc phòng, mắt rủ xuống, nhìn trân trân cái bệ kê chân tối mờ, đứng một mạch mười hai tiếng đồng hồ.
+[DẪN] Đứng lâu, cái bóng gầy gò rực vàng nơi khóe mắt tôi càng nhìn càng giống con hổ lớn tôi từng gặp trong núi năm nào.
+[DẪN] Hồi ấy, để đợi nó sơ hở, tôi nằm phục trong hốc đất phủ sương muối, đói rét suốt hai ngày, cuối cùng mới hạ được nó.
+[BEAT:5]
+[SCENE:villa_bedroom]
+[NL:TRẦM]
+[DẪN] Ba tháng cứ thế trôi qua. Bà Hai với anh Long, con trai thứ tư của chủ tịch, năng lui tới chăm bệnh.
+[DẪN] Còn anh Đức Minh, con trai thứ ba, thì lâu lâu mới ghé mặt một lần.
+[DẪN] Tháng đầu, cậu ta còn cười nhạt, khoe khắp nơi rằng chẳng quá ba tháng là mọi chuyện xong xuôi.
+[DẪN] Còn tôi, tôi là cái bệ kê chân, là cái tủ gỗ đứng im trong góc.
+[DẪN] Ban ngày, người ta đút thuốc cho ông chủ tịch già. Nước thuốc trào ra ướt đẫm vạt áo, nước dãi rỉ nơi khóe miệng.
+[DẪN] Nhìn cảnh ấy, khó ai nghĩ được đây từng là người gây dựng cơ nghiệp trên lưng ngựa, mấy năm trước còn đeo thanh kiếm nặng bên hông mà xông pha phương bắc.
+[DẪN] Vậy mà đêm nào phải trực một mình, tôi cũng thấy gáy mình lạnh buốt.
+[DẪN] Cứ như dưới hai mí mắt khép hờ kia có một ánh nhìn lạnh tanh đang lặng lẽ soi xét.
+[NL:TĂNG]
+[DẪN] Rồi một đêm, ông chủ tịch uống viên thuốc xong thì nôn ra máu, trông như không qua khỏi.
+[DẪN] Người kế nhiệm còn chưa được định, cả dinh rối như canh hẹ.
+[DẪN] Khánh, chánh văn phòng hội đồng quản trị, người miền Nam, bị gọi tới ngay trong đêm, quỳ sát bên giường.
+[DẪN] Bà Hai mím chặt môi, nóng ruột tới mức giọng rít lên.
+[NỮ:Thúy|bình_thường @Khánh] Em Khánh, chủ tịch nói gì rồi?
+[DẪN] Khánh vẫn nhỏ nhẹ, thong thả chắp tay.
+[NAM:Khánh|bình_thường @Thúy] Thưa chị, chủ tịch bảo ông đã chuẩn bị từ lâu rồi, chuyện truyền ghế ông đã định sẵn bằng giấy trắng mực đen.
+[NAM:Khánh|bình_thường @Thúy] Ở đâu đó trong dinh này có cất một văn bản bí mật chỉ định người nối ghế.
+[DẪN] Khánh còn chưa nói hết câu.
+[DẪN] Anh Đức Minh với anh Long đưa mắt nhìn nhau một cái, rồi mỗi người lập tức kéo theo người của mình, chạy ào ra khỏi phòng.
+[DẪN] Chỉ trong chớp mắt, phòng ngủ đã vơi đi quá nửa.
+[DẪN] Khánh lại cúi xuống sát gối, nghe một lúc rồi đứng thẳng lên. Giọng anh vẫn êm, nhưng câu anh nói ra làm cả phòng nhốn nháo.
+[NAM:Khánh|bình_thường @Thúy] Chủ tịch có lệnh. Ngày cuối của ông đã tới gần.
+[NAM:Khánh|bình_thường @Thúy] Tất cả những người đàn bà của ông đang có mặt trong phòng này đều phải chết theo ông.
+[DẪN] Bà Hai mặt cắt không còn hột máu, gào lên.
+[NỮ:Thúy|giận @Khánh] Nói láo!
+[NỮ:Thúy|giận @Khánh] Chủ tịch xưa nay nhân hậu, từ ngày dựng tập đoàn tới giờ chưa từng có cái lệ bắt người đi theo!
+[DẪN] Ông Chính, giám đốc an ninh, đặt tay lên chuôi kiếm, bước tới một bước, giọng cứng như sắt nguội.
+[NAM:ông_Chính|lạnh_lùng @Thúy] Chủ tịch đã có lời, tôi chỉ làm theo.
+[NAM:ông_Chính|lạnh_lùng @Thúy] Mời cô đứng lại.
+[DẪN] Bà Hai trừng mắt nhìn ông, nhưng rốt cuộc không dám liều. Liếc thanh kiếm trong tay ông Chính, bà phẩy tay áo, bước vội ra ngoài.
+[NL:VỪA]
+[DẪN] Thoắt cái, trong phòng chỉ còn ông chủ tịch già, Khánh, ông Chính, và tôi.
+[DẪN] Tới lúc ấy tôi mới vỡ lẽ ra mọi chuyện. Tôi đặt khay trà xuống, hai gối quỳ sụp xuống sàn, lết một mạch tới sát chân giường chủ tịch.
+[DẪN] Ông Chính cúi mắt nhìn tôi, giọng phẳng lặng như mặt nước.
+[NAM:ông_Chính|lạnh_lùng @Huyền] Cháu ở lại, là cam lòng chết theo chủ tịch à?
+[DẪN] Tôi ngẩng lên, nói thật.
+[NỮ:Huyền|bình_thường @ông_Chính] Tôi không muốn.
+[DẪN] Cả căn phòng bỗng căng như dây đàn.
+[DẪN] Tôi dập đầu thêm một cái, giọng vẫn không run.
+[NỮ:Huyền|bình_thường @ông_Chính] Nhưng chủ tịch còn khỏe mạnh, còn sống lâu trăm tuổi, cớ gì đến lượt tôi phải đi theo ông?
+[NGẮT:1]
+[DẪN] Ba ánh mắt tối sầm như ba con thú dữ cùng lúc ghim chặt vào sống lưng tôi.
+[DẪN] Lưng tôi lạnh toát, tôi nín cả thở, vội rạp người dập đầu thêm lần nữa.
+[NỮ:Huyền|sợ @ông_Bình] Tôi đần độn, chẳng biết chủ tịch tính xa tính sâu đến đâu, cũng không dám đoán lòng ông.
+[NỮ:Huyền|sợ @ông_Bình] Tôi chỉ biết cái mạng mọn này là chủ tịch cho.
+[NỮ:Huyền|sợ @ông_Bình] Từ nay chủ tịch chỉ đâu, tôi lao tới đó, có nát xương tan thịt cũng không tiếc.
+[DẪN] Phía trên đầu tôi lặng ngắt, lâu bằng mười hơi thở.
+[DẪN] Rồi Khánh bật cười khẽ trước tiên.
+[NAM:Khánh|vui @ông_Bình] Chú thấy chưa, cháu đã bảo cô bé này không phải hạng tầm thường mà.
+[NAM:Khánh|vui @ông_Bình] Hôm ở đại sảnh, cô ấy gạt bỏ chỗ làm vợ cậu Ba, xin vào dinh làm việc.
+[NAM:Khánh|vui @ông_Bình] Vừa có chí lớn, lại vừa tỉnh táo.
+[DẪN] Từ trên giường vọng xuống một giọng già, nhưng chẳng yếu chút nào.
+[NAM:ông_Bình|bình_thường @Khánh] Đúng là đứa biết điều.
+[DẪN] Tôi nằm rạp trên sàn, mồ hôi thấm ướt cả lưng áo.
+[DẪN] Ông già giả bệnh này cần tôi làm việc cho ông.
+[DẪN] Tôi thấy rõ ông muốn giữ tôi lại, nhưng ông sẽ không tha nếu tôi khôn quá, mò sâu vào chuyện ông giả điên giả dại.
+[DẪN] Tôi cúi trán thấp hơn, giọng quê mùa, thật thà.
+[NỮ:Huyền|bình_thường @ông_Bình] Tôi lớn lên trong núi, sống nhờ săn bắn, luật lệ trong rừng thì cũng hiểu được đôi chút.
+[NỮ:Huyền|bình_thường @ông_Bình] Tôi từng thấy bầy cáo hoang vây quanh con hổ lớn, thấy bầy sói làm động con gấu đen.
+[NỮ:Huyền|bình_thường @ông_Bình] Còn mấy chuyện quanh co chốn quyền thế, tôi không hiểu đâu.
+[DẪN] Con hổ cố tình làm ra vẻ yếu, để lũ thú hoang kia tự mò vào bẫy.
+[DẪN] Trên giường im một lúc. Đôi mắt già kia sáng quắc như ánh vàng, chẳng có lấy một chút đục mờ.
+[NAM:ông_Bình|bình_thường @Huyền] Đứng lên mà nói.
+[DẪN] Khánh bước tới, cười tươi, đỡ tôi dậy.
+[DẪN] Ông chủ tịch già nhìn tôi một lượt từ đầu tới chân.
+[NAM:ông_Bình|bình_thường @Huyền] Tôi có một việc, mười phần chết chín. Em có dám nhận không?
+[NAM:ông_Bình|bình_thường @Huyền] Làm xong, tôi hứa cho em ngồi ghế vợ chủ tịch.
+[DẪN] Tôi để mặt mình lộ rõ vẻ mừng như điên, chẳng thèm giấu.
+[NỮ:Huyền|vui @ông_Bình] Chủ tịch sai tôi lên núi dao, xuống biển lửa, tôi cũng không từ.
+[DẪN] Ông chủ tịch già nhếch môi cười nhạt.
+[NAM:ông_Bình|bình_thường @Huyền] Đúng là đứa con gái dám một mình đeo cung vào rừng sâu, gan lớn hơn người.
+[DẪN] Rồi bất chợt ông đổi giọng, ánh mắt như mũi kim đâm thẳng vào đáy mắt tôi.
+[NAM:ông_Bình|lạnh_lùng @Huyền] Ban nãy em ví tôi là chúa sơn lâm, là vua loài hổ. Vậy theo em nói, em là thợ săn hả?
+[NGẮT:1]
+[DẪN] Tim tôi thắt lại, gáy lạnh buốt.
+[DẪN] Lỡ miệng rồi!
+[DẪN] Mặt tôi tái mét, hai đầu gối nhũn ra, đã toan quỳ xuống xin tội lần nữa.
+[DẪN] Nhưng ông chủ tịch giơ tay ra hiệu cho Khánh đỡ lấy tôi, rồi tự mình cười vang.
+[NAM:ông_Bình|vui @Huyền] Coi kìa, sợ tới mức này, tôi chỉ buột miệng đùa hai câu thôi mà.
+[NAM:ông_Bình|vui @Huyền] Sau này là vợ chồng rồi, việc gì phải dè dặt đắn đo vậy?
+[DẪN] Tôi cố rặn ra một nụ cười run rẩy, nhưng trong bụng còn lạnh hơn lúc nãy mấy phần.
+[DẪN] Ông chủ tịch không nói thêm, chỉ đưa một bàn tay vỗ mạnh lên thành giường, bật mở một ngăn bí mật, nơi cất sẵn mọi thứ để tôi ra khỏi dinh.
+[DẪN] Ông Chính bước lên, lấy ra một bộ áo lụa tím của người hầu cận và tấm thẻ vàng bạc để ra khỏi dinh.
+[DẪN] Kèm theo đó là sơ đồ bố trí canh gác của đội an ninh, và nửa tờ giấy ủy quyền có con dấu đồng.
+[NL:VỪA]
+[DẪN] Trước lúc tôi rời dinh, ông Chính hạ giọng, dặn đường đi.
+[NAM:ông_Chính|thì_thầm @Huyền] Khắp Ba Đình toàn tai mắt của cậu Tư.
+[NAM:ông_Chính|thì_thầm @Huyền] Cháu đi việc này thì đi thẳng lên Sa Pa, Lào Cai, cầm tờ giấy ủy quyền có con dấu này mời ông Phong.
+[NAM:ông_Chính|thì_thầm @Huyền] Còn trong dinh, cứ để tôi với Khánh lo.
+[DẪN] Ông khựng lại, nhìn tôi, câu nói bỏ lửng đầy ý tứ.
+[NAM:ông_Chính|thì_thầm @Huyền] Nếu dọc đường lỡ rơi vào tay bọn phản...
+[DẪN] Tôi nói nốt, không chần chừ.
+[NỮ:Huyền|lạnh_lùng @ông_Chính] Thì đốt tờ giấy ủy quyền có con dấu trước, rồi cắn lưỡi mà chết, nhất định không để chúng bắt sống.
+[DẪN] Trên khuôn mặt cứng đờ của ông Chính thoáng hiện vẻ ưng ý.
+[NAM:ông_Chính|bình_thường @Huyền] Ở chỗ hẹn bí mật phía tây thành, đã có sẵn xe ngựa và ba cận vệ đi cùng cháu.
+[DẪN] Tôi không lấy xe ngựa.
+[DẪN] Tôi chỉ chọn một con ngựa chiến màu nâu sẫm, một cây cung tốt, ba ống tên lông vũ và một con dao găm bén.
+[NL:CAO]
+[DẪN] Nhân đêm tối, tôi phi ngựa lên phía bắc, chưa đi được bao xa đã đụng ngay toán người đuổi theo.
+[DẪN] Ba cận vệ lần lượt ngã xuống. Tôi người đầy vết thương, chui vào một căn nhà gỗ xiêu vẹo, tự nhổ tên, tự đắp thuốc.
+[DẪN] Đúng lúc ấy, khung vàng lại hiện ra.
+[DẪN] Bên trái là: đi tiếp lên phía bắc, tìm ông Phong.
+[DẪN] Bên phải là: nhân lúc rối ren mà trốn đi, ẩn vào núi sâu.
+[DẪN] Mấy dòng chữ bay lơ lửng reo ầm lên.
+[DẪN] Chúng nhao nhao viết: Cuối cùng cũng có đường sống yên ổn!
+[DẪN] Không có đàn ông thì thôi, ít ra còn giữ được mạng, ngán cái kiểu cốt truyện hở chút là chết người lắm rồi!
+[DẪN] Rồi lại đồng loạt viết tiếp: Tôi chọn ở ẩn, chào nhé!
+[DẪN] Những dòng chữ giữa không trung biến mất từng mảng, chỉ còn sót lại lác đác vài dòng.
+[NL:TRẦM]
+[DẪN] Tôi nhìn đôi tay đỏ lòm máu, bật cười khẩy.
+[DẪN] Vất vả lắm mới chạm được tới mép quyền lực, giờ bảo tôi quay về khe núi nằm mơ ư?
+[DẪN] Tôi nghiến răng lật người dậy, trèo lên lưng ngựa, tiếp tục phóng về phía bắc.
+[BEAT:6]
+[SCENE:office_meeting]
+[NL:VỪA]
+[DẪN] Mười ngày sau, ống tên của tôi đã bắn cạn, vết máu trên người vẫn chưa kịp khô.
+[DẪN] Tôi đã thay lại từ trước bộ áo lụa tím của trợ lý mật.
+[DẪN] Rồi tôi phi ngựa thẳng tới chân thị trấn Sa Pa, Lào Cai, giơ cao tấm giấy ủy quyền có con dấu, quát lớn.
+[NL:CAO]
+[NỮ:Huyền|lạnh_lùng] Chủ tịch có lệnh, mật sứ đã tới! Ông Phong mau ra mà đón!
+[NL:VỪA]
+[DẪN] Vào tới doanh trại lớn, ông Phong niềm nở hết mức, nhưng ánh mắt ông ta thì đầy nghi ngờ.
+[DẪN] Năm xưa ông Bình giết sạch anh em ruột. Ông Phong phải tự xin lên giữ Lào Cai suốt hơn mười năm mới giữ được cái mạng.
+[DẪN] Hai trăm nghìn quân trấn phía bắc ngoài thành vẫn thuộc quyền ông Bình.
+[DẪN] Ông Phong chẳng có chút thực quyền nào, muốn điều quân đều phải dựa vào giấy ủy quyền có con dấu.
+[DẪN] Vậy mà giờ ông Bình lại phải cầu chính người em ấy cứu mạng. Nghĩ cũng thấy mỉa mai.
+[NL:TRẦM]
+[DẪN] Đêm xuống, ngoài lều tôi thoáng thấy một bóng người thướt tha.
+[DẪN] Đó là một cô hầu gái. Cô ta nói được ông Phong sai tới hầu trợ lý tắm rửa.
+[DẪN] Tôi cười lạnh.
+[DẪN] Tôi biết thừa, đây là tới xem thân thể tôi, thăm dò xem tôi thật hay giả.
+[DẪN] Tôi lập tức bóp giọng cho the thé như kẻ hầu cận trong nhà quyền quý, làm ầm lên.
+[NL:CAO]
+[NỮ:Huyền|giận] Ra ngoài ngay!
+[NỮ:Huyền|giận] Thân thể tôi có khiếm khuyết, kỵ nhất bị người ngoài nhìn thấy. Hạ rèm xuống mau!
+[NL:VỪA]
+[DẪN] Cô hầu gái luống cuống lui ra.
+[DẪN] Tôi thổi tắt ngọn nến, chỉ để lại ánh đèn dầu mờ mờ. Tôi lấy ra tấm vải gai, phác lại vài nét theo bản vẽ, rồi trải tấm vải quấn ngực lên bàn.
+[DẪN] Tay tôi cầm thanh than, chép từng nét thật nhanh. Xong thì thổi cho khô, quấn lại vào ngực như cũ.
+[DẪN] Sáng hôm sau, ông Phong cùng đám cố vấn họp ở lều lớn, bàn chuyện kéo quân xuống phía nam.
+[DẪN] Lần nào họ cũng mời tôi ngồi ghế chủ tọa cho phải phép.
+[DẪN] Thật ra họ chỉ coi tôi như pho tượng đất để mượn danh chính nghĩa xuất quân, nửa câu cũng chẳng hỏi ý tôi.
+[DẪN] Họp xong, tôi lại gần sa bàn, nhỏ nhẹ hỏi phó giám đốc Mạnh.
+[NỮ:Huyền|bình_thường @Mạnh] Anh Mạnh, trên bản đồ của anh, dải núi Sa Pa rộng rãi bằng phẳng lắm.
+[NỮ:Huyền|bình_thường @Mạnh] Nhưng dọc đường tôi thấy địa thế hiểm trở vô cùng, hình như không khớp thì phải?
+[DẪN] Mạnh hừ lạnh một tiếng qua mũi.
+[NAM:Mạnh|lạnh_lùng @Huyền] Đánh trận là việc thô, không dám phiền cô bận tâm.
+[DẪN] Tôi chỉ cười tươi xin phép lui, không cãi nửa lời, rồi tự đi dạo quanh doanh trại.
+[DẪN] Chẳng bao lâu, tôi tìm được một tổ trưởng bảo vệ xuất thân nghèo khó, tên là Đạt.
+[DẪN] Tôi dúi cho anh ta hai khoản tiền lẻ, nhờ mượn một người thạo đường, sau bữa ăn dẫn tôi ra ngoài hít thở chút không khí.
+[DẪN] Anh ta gật đầu ngay.
+[DẪN] Hôm sau, người bảo vệ trẻ được cử đi cùng vừa ngẩng mặt lên, tôi sững người. Là Bách, cậu em ở ngay cạnh làng tôi dưới Nghệ An.
+[DẪN] Bách vừa há miệng định gọi, tôi đã liếc một cái lạnh tanh. Cậu ấy giật mình rùng mình, nhanh trí đổi giọng.
+[NAM:Bách|sợ @Huyền] Em xin chào trợ lý Huyền.
+[SCENE:countryside]
+[NL:TRẦM]
+[DẪN] Đi cách doanh trại hơn mười dặm, Bách mới dám kể nhỏ chuyện của mình.
+[DẪN] Hai năm trước, cậu ấy theo họ hàng đi buôn, dọc đường gặp cướp, mất sạch vốn liếng, đành nhập ngũ ở Lào Cai làm lính trinh sát.
+[DẪN] Bách là người biết chừng mực.
+[DẪN] Cậu ấy không hỏi nửa chữ vì sao tôi thành cái thân trợ lý nửa vời này, chỉ đỏ mặt hỏi thăm mẹ tôi với Yến Nhi.
+[DẪN] Tôi rời làng đã hơn nửa năm, nhưng vẫn ôn tồn trấn an cậu ấy.
+[NỮ:Huyền|bình_thường @Bách] Yến Nhi khỏe lắm em. Chị nghe thím kể, con bé vẫn chờ em dành dụm đủ tiền rồi về hỏi cưới đấy.
+[DẪN] Bách toét miệng cười ngô nghê, rồi dẫn tôi đi một mạch tới dải núi Sa Pa.
+[DẪN] Tận mắt nhìn rồi tôi mới biết, tấm bản đồ kia sai đến mức vô lý.
+[DẪN] Làm gì có chuyện rộng rãi, đường lớn.
+[DẪN] Chỉ có đúng một lối nhỏ kẹp giữa hai vách đá dựng đứng, giữa trưa nắng cũng chỉ lọt xuống được một vệt.
+[SCENE:office_meeting]
+[NL:VỪA]
+[DẪN] Tối hôm ấy, trong lều lớn, lần đầu tiên tôi lên tiếng.
+[NỮ:Huyền|bình_thường] Anh trai của bà Hai đang trấn giữ phía nam, chắc chắn sẽ cho quân phục ở dải núi Sa Pa.
+[NỮ:Huyền|bình_thường] Chi bằng đêm nay phái quân tinh nhuệ trèo lên đỉnh vách, quét ngược lại toán phục binh của họ.
+[DẪN] Phó giám đốc Mạnh đập bàn, cười lạnh.
+[NAM:Mạnh|mỉa_mai @Huyền] Cô ngồi trong lều ấm mà động mồm thì nhẹ nhàng quá nhỉ.
+[NAM:Mạnh|giận @Huyền] Vách đá ấy toàn anh em tôi phải trèo, cô định bắt họ lấy mạng ra mà lấp à?
+[DẪN] Tôi không đôi co, đi một vòng quanh lều rồi gọi tên tổ trưởng bảo vệ Đạt.
+[NỮ:Huyền|lạnh_lùng @Đạt] Anh Đạt, đêm nay em đích thân dẫn đội đánh úp. Anh có dám đi cùng em không?
+[DẪN] Mắt Đạt sáng rực, anh sải bước ra, chắp tay.
+[NAM:Đạt|bình_thường @Huyền] Anh xin theo em vào chỗ hiểm.
+[DẪN] Ông Phong ngoài miệng vẫn khách sáo can ngăn.
+[NAM:ông_Phong|bình_thường @Huyền] Cháu là người chủ tịch phái tới, thân thể ngàn vàng, sao lại liều mình như thế được?
+[NL:TRẦM]
+[DẪN] Nhưng trong đáy mắt ông ta, vẻ hài lòng cứ lộ ra, giấu thế nào cũng không nổi.
+[NGẮT:1]
+[DẪN] Bởi nếu tôi chết, ông ta vừa hay có cớ đóng đinh phe bà Hai vào tội âm mưu chiếm đoạt tập đoàn.
+[DẪN] Mà đêm nay, trên đỉnh vách đá kia, tôi hoàn toàn có thể chết thật.
+[AD_BREAK]
+[BEAT:7]
+[SCENE:countryside]
+[NL:TRẦM]
+[DẪN] Đêm xuống, tôi dẫn Đạt và Bách mang theo dầu hỏa với cung tên, lặng lẽ mò lên đỉnh vách.
+[DẪN] Nằm phục chưa được hai tiếng, dưới chân vách đã vọng lên tiếng bước chân lẹt xẹt, rồi ba tiếng chim cu gáy làm ám hiệu.
+[DẪN] Tôi nương theo bóng tối, trườn sát mặt đất mà ra, một tay bịt miệng, một tay khóa họng.
+[DẪN] Cái nghề săn sói năm xưa giờ lại có chỗ dùng. Chưa đầy mười phút, đám lính gác ngầm của địch mò lên đã bị tôi hạ sạch, không sót một tên.
+[NL:TĂNG]
+[DẪN] Trời hửng sáng, hai bên giáp trận. Tuấn, cháu bà Hai, giả vờ thua chạy, dụ quân tiên phong của ông Phong đuổi vào trong núi.
+[DẪN] Đợi quân đuổi theo lọt hết vào bẫy, hắn bỗng giật cương quay ngựa, giơ cao cờ lệnh, hô lớn ra tay.
+[DẪN] Đúng lúc ấy, trên đỉnh thung lũng vang lên một tiếng cười lạnh. Đá lăn ầm ầm, những hũ dầu hỏa cháy rực đổ ào xuống.
+[DẪN] Trận địa bên địch lập tức rối như canh hẹ.
+[DẪN] Tuấn quất ngựa toan bỏ chạy. Tôi kéo cung căng hết cỡ, buông tay, một mũi tên xuyên thủng cổ con ngựa của hắn.
+[DẪN] Đạt dẫn quân ào xuống dốc, bắt sống hắn tại chỗ.
+[NL:VỪA]
+[DẪN] Giải theo con tin bị trói chặt, chúng tôi liền một mạch hạ ba thành.
+[DẪN] Tuyến phía bắc của bà Hai bị quét sạch, tiệc mừng công được mở ngay ngoài thị trấn thứ ba vừa chiếm được.
+[DẪN] Phó giám đốc Mạnh đến xin lỗi tôi.
+[DẪN] Ông Phong thì khen tôi gân cốt cứng cáp.
+[DẪN] Nhưng trong bụng tôi tỉnh như sáo. Tôi biết đường đao mũi giáo của mình còn non lắm, mấy hôm nay vẫn lén theo Bách tập giáo dài.
+[DẪN] Nên tôi hào phóng nhường hết công đầu cho Đạt. Ông Phong cười vang, ngay tại bàn tiệc thăng cho anh ta liền mấy bậc.
+[DẪN] Đạt được lên làm giám đốc an ninh, cảm động đến mức bưng rượu quỳ xuống tạ ơn tôi.
+[DẪN] Tôi gạt bát rượu của anh ta sang một bên.
+[NỮ:Huyền|bình_thường @Đạt] Anh tạ em làm gì, mau sang tạ ông Phong, người đã coi trọng anh kìa.
+[NL:TRẦM]
+[DẪN] Rượu qua ba tuần, tôi viện cớ mắc bệnh kín, một mình lẩn vào khu rừng tối sau doanh trại để đi giải.
+[DẪN] Vừa vòng qua bụi cây, tôi khựng lại: cố vấn của ông Phong đang lén gặp hai người ngoại quốc mắt xanh râu đỏ.
+[DẪN] Đó là người của tập đoàn nước ngoài đối thủ, kẻ thù sống còn ở đất Lào Cai này.
+[DẪN] Tôi lập tức hạ thấp người, nằm sấp trong bụi cỏ. Đợi cả ba tản đi hết, tôi mới thản nhiên quay lại bàn tiệc như chưa có gì.
+[DẪN] Tiệc tàn, đèn tắt. Tôi chờ thêm chừng một tiếng, hắt nửa bình rượu mạnh lên vạt áo, rồi xách đèn lảo đảo xông thẳng vào lều lớn của ông Phong.
+[DẪN] Lính thân cận chặn cửa, sống chết không cho vào.
+[DẪN] Hắn nói với tôi rằng ông Phong đã nghỉ, trong lều đang có khách quý.
+[DẪN] Tôi giả bộ say mềm, lè nhè nói.
+[NỮ:Huyền|sợ] Tôi để quên chiếc khăn tay xanh chủ tịch ban trong lều rồi, mất nó là tôi rơi đầu đấy!
+[DẪN] Thấy hắn vẫn không lùi nửa bước, tôi bỗng nheo mắt lại.
+[DẪN] Tôi bóp giọng the thé của kẻ hầu cận, cười cợt lả lơi.
+[NỮ:Huyền|mỉa_mai] Tưởng tôi không hiểu chắc?
+[NỮ:Huyền|mỉa_mai] Trong lều giấu người đẹp, đang vui vẻ lắm phải không.
+[NỮ:Huyền|mỉa_mai] Tôi hầu hạ chuyện giường chiếu bên cạnh chủ tịch, cảnh này thấy nhiều rồi.
+[NỮ:Huyền|mỉa_mai] Có cần tôi vào đẩy giúp ông Phong một cái từ đằng sau không?
+[DẪN] Tên lính tức đến xanh cả mặt.
+[NGẮT:1]
+[DẪN] Rèm lều bị giật tung.
+[DẪN] Ông Phong đứng đó, mặt xanh mét, quát lên.
+[NAM:ông_Phong|giận @Huyền] Láo xược! Đồ bị thiến, cút về ngay!
+[DẪN] Một chiếc khăn tay màu xanh bay thẳng vào mặt tôi.
+[DẪN] Tôi cười hì hì, giả ngốc lùi lại. Nhưng qua khe mắt, tôi đã nhìn rõ mồn một.
+[DẪN] Tôi thấy ông Phong vẫn mặc nguyên bộ áo giáp chỉnh tề, đến bao cổ tay cũng chưa tháo.
+[DẪN] Trong lều làm gì có người đẹp nào. Kẻ ngồi đó rõ ràng là mật sứ của tập đoàn nước ngoài đối thủ.
+[BEAT:8]
+[SCENE:office_ceo]
+[NL:TRẦM]
+[DẪN] Sáng hôm sau, quanh lều tôi bỗng nhiều thêm mấy cặp mắt rình rập. Tôi làm như chẳng hay biết gì.
+[DẪN] Ba ngày theo đại quân, chúng tôi tiến vào vùng ven thủ đô, nơi thuộc hạ cũ của cậu Ba đóng giữ.
+[DẪN] Đêm nào tôi cũng chui vào chăn, lôi mảnh vải quấn ngực ra chép lại bản vẽ.
+[DẪN] Tôi đem từng nét đối chiếu với địa hình ban ngày, suy đi tính lại, càng nhìn sống lưng càng lạnh toát.
+[DẪN] Ông Bình xưa nay vốn đa nghi.
+[DẪN] Ông ấy mượn tay ông Phong dọn sạch phe cánh của mấy người con trai, nhưng đời nào chịu để hai trăm nghìn quân kéo sát tận cửa thủ đô.
+[DẪN] Bản đồ bố phòng vùng ven thủ đô này, chắc chắn có nửa thật nửa giả.
+[DẪN] Càng tới gần thủ đô, càng có một thế chết được giấu sẵn, chỉ chờ chôn sống ông Phong.
+[DẪN] Tôi ngậm cây bút than, tìm trên mảnh vải một thị trấn nằm ở chỗ trũng, rồi khoanh quanh nó một vòng thật đậm.
+[NL:TĂNG]
+[DẪN] Đêm kế tiếp, Đạt lần mò chui vào lều tôi, mồ hôi chảy ròng ròng.
+[DẪN] Anh ấy hạ giọng, gấp gáp.
+[NAM:Đạt|sợ @Huyền] Huyền, em chạy mau đi!
+[NAM:Đạt|sợ @Huyền] Người tham mưu soát ra rồi, tờ giấy ủy quyền có con dấu ấy là đồ giả!
+[DẪN] Tim tôi thót một cái. Tôi vừa đứng bật dậy thì hơn chục thân binh đã ập vào từ ngoài lều.
+[DẪN] Đạt nhanh tay luồn ra lối sau lều, mất hút.
+[DẪN] Còn tôi bị lôi xềnh xệch vào lều lớn, đèn đuốc sáng rực.
+[DẪN] Ông Phong siết chặt tờ giấy ủy quyền có con dấu trong tay, một cước đạp đổ cả bàn chủ soái.
+[NL:CAO]
+[DẪN] Ông gầm lên.
+[NAM:ông_Phong|giận] Ông anh độc ác của tôi! Dám đem giấy ủy quyền giả ra lừa tôi khởi binh!
+[NAM:ông_Phong|giận] Chuyện này mà lọt ra ngoài, quân khối miền Bắc ắt sẽ nổi loạn.
+[NAM:ông_Phong|giận] Viện binh bên tập đoàn nước ngoài lại chưa tới, tôi sắp thành kẻ phản nghịch trong mắt thiên hạ!
+[NL:TRẦM]
+[DẪN] Tôi nằm rạp dưới đất, chỉ trong một chớp mắt đã nhìn thấu cả chuỗi mưu độc của ông Bình.
+[DẪN] Dùng giấy ủy quyền giả dụ ông Phong dọn sạch chướng ngại, xong việc thì điều quân miền Bắc từ bốn phía vây lại mà giết.
+[DẪN] Còn tôi, ngay từ đầu đã chỉ là con cờ bỏ đi, dùng để lấp hố.
+[DẪN] Khóe mắt tôi liếc thấy dưới chân lều có một gã đàn ông của tập đoàn nước ngoài đối thủ đứng đó, đến cái mũ ấm cũng chẳng buồn đội.
+[DẪN] Lòng tôi chìm thẳng xuống đáy.
+[DẪN] Người của họ mà còn chẳng thèm tránh mặt tôi, thì đêm nay tôi chết chắc rồi.
+[DẪN] Vài dòng chữ trong suốt lác đác hiện lên trước mắt.
+[DẪN] Chúng thở dài, rằng lại đụng phải thế chết chắc nữa rồi.
+[DẪN] Khung bên trái ghi: chối rằng giấy ủy quyền có con dấu là đồ giả. Khung bên phải ghi: mắng ông Phong cấu kết với đối thủ nước ngoài, mưu đồ chiếm đoạt tập đoàn.
+[DẪN] Chọn bên nào đây?
+[DẪN] Rốt cuộc cũng chỉ là chết nhanh hay chết chậm.
+[DẪN] Tôi nhìn trân trân vào màn sáng, lưng thẳng, hai tay đặt trên đầu gối, không nhúc nhích.
+[DẪN] Thấy tôi không mở miệng, cơn giận của ông Phong bốc thẳng lên đầu. Ông quát lớn.
+[NL:CAO]
+[NAM:ông_Phong|giận] Lôi ra ngoài, chém đầu tế cờ!
+[DẪN] Thân binh xông tới, kẹp chặt hai vai tôi như gọng kìm sắt.
+[DẪN] Đúng khoảnh khắc cuối cùng, khi tôi bị nhấc bổng khỏi mặt đất, giữa hai hốc mắt bỗng có một vệt sáng mờ xé toạc ra.
+[NGẮT:1]
+[DẪN] Lựa chọn thứ ba. Trống trơn. Nằm im vững vàng ngay trước mắt tôi.
+[NL:TĂNG]
+[DẪN] Tôi giằng mạnh thoát khỏi đám thân binh, hai đầu gối nện xuống đất, dập đầu liều mạng.
+[DẪN] Cộp, cộp, cộp. Ba tiếng đục vang lên, trán tôi toác ra, máu chảy bê bết khắp mặt.
+[DẪN] Tôi khóc lóc van xin.
+[NỮ:Huyền|khóc @ông_Phong] Ông tha mạng cho tôi!
+[NỮ:Huyền|khóc @ông_Phong] Tôi nhận tội, tôi xin khai hết!
+[DẪN] Ông Phong khựng chân lại, nheo một mắt, hừ lạnh.
+[NAM:ông_Phong|lạnh_lùng @Huyền] Khai cái gì?
+[DẪN] Nước mắt nước mũi tôi chảy tèm lem, miệng nói như súng liên thanh.
+[NỮ:Huyền|khóc @ông_Phong] Tờ giấy ủy quyền có con dấu ấy đúng là giả thật.
+[NỮ:Huyền|khóc @ông_Phong] Mà đâu chỉ có giấy ủy quyền, đến bản đồ bố phòng vùng ven thủ đô cũng nửa thật nửa giả.
+[NỮ:Huyền|khóc @ông_Phong] Thưa ông, ngay ở thị trấn phía trước, đội an ninh tinh nhuệ của tập đoàn đã phục sẵn từ lâu.
+[NỮ:Huyền|khóc @ông_Phong] Họ chỉ đợi ông đâm đầu vào thôi!
+[DẪN] Mặt ông Phong biến sắc hẳn. Ông chộp lấy cổ áo tôi.
+[NAM:ông_Phong|giận @Huyền] Cháu là người ông Bình phái tới để liều chết, cớ gì lại quay ra tố giác?
+[DẪN] Tôi ngẩng khuôn mặt đầy máu lên, ánh mắt ra sức nịnh nọt.
+[NỮ:Huyền|khóc @ông_Phong] Tôi hèn mọn thật, nhưng tôi đâu có mù.
+[NỮ:Huyền|khóc @ông_Phong] Người ngồi trên ghế cao nhất kia bệnh đã vô phương cứu chữa.
+[NỮ:Huyền|khóc @ông_Phong] Ông ta bị chính con ruột dồn đến nỗi không bước ra khỏi phòng nghỉ, như mặt trời xế bóng, sắp tắt rồi.
+[NỮ:Huyền|khóc @ông_Phong] Ông nắm đại quân trong tay, ông mới là chủ nhân thật sự của chiếc ghế cao nhất.
+[NỮ:Huyền|khóc @ông_Phong] Tôi tham sống sợ chết, tôi không muốn chôn theo một lão già sắp xuống lỗ.
+[DẪN] Câu nịnh ấy gãi trúng chỗ ngứa kiêu ngạo nhất của ông Phong. Mắt ông thoáng dao động, nhưng miệng vẫn cười lạnh.
+[NAM:ông_Phong|lạnh_lùng @Huyền] Chỉ bằng cái miệng thôi à? Lấy gì để tôi tin cháu?
+[DẪN] Tôi vội vàng kêu lên.
+[NỮ:Huyền|sợ @ông_Phong] Đâu phải chỉ mình tôi muốn theo ông.
+[NỮ:Huyền|sợ @ông_Phong] Ông Chính, giám đốc an ninh ở Ba Đình, cũng sớm nhìn ra thế lớn đã mất rồi.
+[NỮ:Huyền|sợ @ông_Phong] Trước lúc tôi rời đi, ông ấy lén dúi cho tôi một bản bố phòng thật.
+[NỮ:Huyền|sợ @ông_Phong] Tôi giấu nó trên tấm vải trắng dưới chăn, ngay trong lều của tôi.
+[NỮ:Huyền|sợ @ông_Phong] Ông cứ cho người đi lục, khắc biết.
+[NL:VỪA]
+[DẪN] Ông Phong sai người đi lục. Họ mang về mảnh vải quấn ngực chi chít nét bút than, chỗ Đông Anh khoanh một vòng to tướng.
+[DẪN] Mấy lão tướng thạo việc binh xúm lại, đem so với tài liệu chính thức và quãng đường đã đi, xem tới xem lui hồi lâu, rồi ai nấy đều tái mặt.
+[DẪN] Một lão tướng chắp tay, giọng trầm xuống, thưa với ông Phong.
+[DẪN] Ông ta nói bản đồ này tuy vẽ nguệch ngoạc, nhưng mấy cửa ải hiểm yếu và các điểm phục kích đường thủy đều đánh dấu rất chuẩn.
+[DẪN] Lão tướng nói thêm, nhất là Đông Anh này đất trũng, vào dễ ra khó, rất có thể có nhân viên an ninh tập đoàn phục sẵn.
+[DẪN] Tôi quỳ dưới đất, lòng bàn tay ướt đẫm mồ hôi lạnh, mặt ngoài lại càng ra vẻ cung kính.
+[NỮ:Huyền|sợ @ông_Phong] Lúc ấy tôi chỉ kịp vẽ vội vài nét thô, còn bao nhiêu đường mòn, trạm gác ngầm, chỉ mình tôi nhớ rõ.
+[NỮ:Huyền|khóc @ông_Phong] Xin ông chừa cho tôi cái mạng chó này. Tôi xin đích thân dẫn đường cho đại quân ra trận.
+[NL:TRẦM]
+[DẪN] Ông Phong nhìn tôi rất lâu, cuối cùng hừ một tiếng lạnh tanh rồi buông tay.
+[NAM:ông_Phong|lạnh_lùng @Huyền] Tạm giữ lại cái mạng chó của cháu.
+[NAM:ông_Phong|lạnh_lùng @Huyền] Nếu ở thị trấn phía trước có mai phục thật, tôi sẽ ghi cho cháu một công lớn.
+[NAM:ông_Phong|lạnh_lùng @Huyền] Còn dám giở trò với tôi, tôi băm cháu ra cho chó ăn.
+[AD_BREAK]
+[BEAT:9]
+[DẪN] Hôm sau, đại quân áp sát Đông Anh.
+[DẪN] Toán kỵ binh dò đường vòng ra phía sau, quả nhiên đụng ngay năm nghìn quân cấm vệ đang nằm phục.
+[DẪN] Quân ta đánh úp ngược lại, thắng một trận lớn.
+[DẪN] Ván cược ấy, tôi thắng.
+[DẪN] Từ đó ông Phong không dám coi thường tôi nữa, nhưng cũng canh tôi kỹ hơn.
+[DẪN] Ông cho dỡ lều của tôi, xích tôi bằng xiềng sắt, nhốt luôn trong lều lớn của ông.
+[DẪN] Đêm đêm tôi nằm trên tấm ván gỗ dưới chân giường chủ soái, ngày nào Bách cũng đến đúng giờ đưa cơm.
+[DẪN] Người ngoài nhìn vào thấy tôi thảm hại, còn trong bụng tôi thì mở cờ.
+[DẪN] Chuyện bàn bạc mỗi ngày tôi nghe rõ mồn một, mắt thì dán chặt vào sa bàn lớn trên bàn chủ soái.
+[DẪN] Chẳng bao lâu tôi đã nắm được lối làm của ông Bình.
+[DẪN] Bản đồ giả xóa phẳng hết các bẫy, cốt dụ địch đi sâu vào trong.
+[DẪN] Tôi đem địa hình nhìn thấy ban ngày, cộng với dòng nước chảy, rồi suy ngược lại. Chỗ nào trông bằng phẳng nhất, tám phần là có mai phục.
+[DẪN] Thỉnh thoảng đoán trật một hai chỗ, tôi đổ cho tình thế đã đổi, hoặc cho mình nhớ lẫn.
+[DẪN] Ông Phong cũng dần tin chắc. Nửa đoán nửa suy như thế, tôi giúp ông liên tiếp phá được năm thị trấn ngoại thành, kéo quân tới sát Ba Đình.
+[SCENE:street_day]
+[NL:VỪA]
+[DẪN] Cách Ba Đình mười dặm, cổng phía tây đóng im ỉm.
+[DẪN] Ông Phong sai thân binh tháo xiềng ở tay chân tôi, cho tôi tiện đi trước dẫn đường.
+[DẪN] Ông vỗ vai tôi, giọng lạnh tanh.
+[NAM:ông_Phong|lạnh_lùng @Huyền] Đi gọi người nội ứng của cháu, ông Chính ấy, ra mở cổng cho tôi.
+[DẪN] Tôi chỉnh lại tay áo, sải bước tới dưới chân thành, rồi hô thật lớn.
+[NỮ:Huyền|bình_thường @ông_Chính] Ông Chính ơi, ông chủ tịch vẫn mạnh khỏe chứ ạ?
+[DẪN] Trên cao, phía trên cổng chính tòa nhà, ló ra gương mặt cứng đơ lạnh ngắt của ông Chính. Ông đáp xuống.
+[NAM:ông_Chính|lạnh_lùng @Huyền] Nhờ ông chủ tịch phù hộ, vẫn yên ổn.
+[DẪN] Tôi hô tiếp.
+[NỮ:Huyền|bình_thường @ông_Chính] Đã vậy thì sao ông còn chưa mở cổng chính?
+[DẪN] Ông Chính nhìn tôi chằm chằm, vẻ mặt kỳ quặc hết sức.
+[DẪN] Rõ ràng ông đang nhìn một kẻ ngu, không hiểu nổi sao tôi lại tự dắt phe đảo chính chui vào cái bẫy giăng sẵn của ông Bình.
+[DẪN] Một lúc lâu, ông hừ lạnh, ra lệnh mở cổng.
+[DẪN] Cổng chính mở toang. Ông Phong mừng rỡ, rồi bỗng khựng lại.
+[DẪN] Tôi vội lùi về bên xe ngựa, kêu lên với ông.
+[NỮ:Huyền|sợ @ông_Phong] Ông cẩn thận, có gì đó không ổn!
+[NỮ:Huyền|sợ @ông_Phong] Ông không thấy ánh mắt lạ lùng của ông Chính sao?
+[NỮ:Huyền|sợ @ông_Phong] Rõ là chuyện bị lộ rồi, ông ấy định trở mặt gài bẫy mình!
+[NỮ:Huyền|sợ @ông_Phong] Trong thành chắc chắn có mai phục!
+[DẪN] Mạnh, phó tướng thân tín đứng cạnh ông Phong, cũng nhíu mày nói theo.
+[NAM:Mạnh|bình_thường @ông_Phong] Chú ạ, ban nãy cháu cũng thấy mặt ông Chính lạ lắm, không giống người thật lòng quy thuận.
+[DẪN] Mắt ông Phong sáng rực lên. Ông ra lệnh.
+[NAM:ông_Phong|lạnh_lùng] Truyền lệnh! Toàn quân dừng lại, giữ cảnh giới, từ từ vào thành.
+[NL:TĂNG]
+[DẪN] Vừa vào tới vòng thành chắn cổng, tên bắn như mưa từ bốn phía, quân phục của cấm vệ đồng loạt nổi dậy.
+[DẪN] May mà đã phòng bị từ trước, trận khiên chặn đứng đợt đánh úp, còn đẩy ngược cấm vệ lùi lại.
+[DẪN] Ông Chính đánh vất vả, lùi dần tới giữa phố, quát lớn.
+[NAM:ông_Chính|giận @ông_Phong] Đồ phản nghịch! Sao anh biết trong thành có phục binh?
+[DẪN] Ông Phong đang hăng máu, ngửa mặt cười to, giọng đầy chế giễu.
+[NAM:ông_Phong|mỉa_mai @ông_Chính] Anh diễn khéo thật đấy. Chẳng phải theo kế của anh, bản đồ thật đã được đưa ra từ sớm rồi sao.
+[NAM:ông_Phong|mỉa_mai @ông_Chính] Tấm lòng ấy tôi đâu dám không nhận. Cảm ơn anh nhé.
+[DẪN] Ông Chính sững người, sắc mặt sắp sửa đổi khác.
+[NGẮT:1]
+[DẪN] Tôi nấp sau ngựa ông Phong, vớ lấy một cây cung cứng, lắp mũi tên lông sắt tẩm nhựa thông, kéo căng.
+[DẪN] Mũi tên xé gió lao đi, xuyên thủng tim ông Chính.
+[DẪN] Ông ngã thẳng cẳng xuống vũng máu.
+[DẪN] Giám đốc an ninh tử nạn, đội an ninh lập tức rối loạn, phe đảo chính tràn vào khu trung tâm như nước triều lên.
+[DẪN] Những dòng chữ trong suốt giữa không trung như phát điên.
+[DẪN] Có người gõ lên: “Trời đất ơi!”
+[DẪN] Người khác hỏi: “Thế mà cũng được à?”
+[DẪN] Một người reo: “Lật kèo từ cửa tử!”
+[DẪN] Có người hả hê: “Tôi đã bảo Đức Minh không phải nam chính thật mà.”
+[DẪN] Người khác chen vào: “Hóa ra nam chính cuối cùng lại là ông chú Phong.”
+[DẪN] Lại có người viết: “Một kẻ kiêu hùng lớn tuổi cặp với nữ chính tàn độc.”
+[DẪN] Người kia hét lên: “Tôi mê cặp này rồi!”
+[DẪN] Ông Phong ghìm ngựa, cười vang sảng khoái, đắc ý tới mức cả người buông lỏng.
+[NGẮT:1]
+[DẪN] Tôi rút thanh kiếm dài vừa tiện tay nhặt được, vòng ra sau ngựa ông, đạp lên bàn đạp, mượn đà nhảy vọt lên.
+[DẪN] Một vệt sáng lạnh lướt qua cổ ông. Tiếng cười đứt phựt.
+[DẪN] Tôi cúi xuống, nắm búi tóc còn nhỏ máu xách lên, giơ cao quá đầu, hét lớn.
+[NỮ:Huyền|giận] Tên giặc đã chết! Kẻ nào hàng thì tha!
+[DẪN] Cả con phố chấn động. Những dòng chữ giữa không trung đồng loạt bật ra, kín cả màn hình toàn dấu chấm hỏi.
+[DẪN] Gần như cùng lúc ấy, từ các ngõ sâu bốn phía Ba Đình, trống trận nổi lên vang trời.
+[DẪN] Vô số cấm vệ giáp đen ùa ra như thủy triều, chớp mắt đã vây kín đám phản quân không còn người cầm đầu.
+[DẪN] Thân binh của ông Phong mắt đỏ ngầu lao tới.
+[DẪN] Tôi nhất quyết không buông chiếc đầu, một tay vung kiếm đỡ, chẳng mấy chốc trên người đã thủng mấy lỗ máu.
+[NL:TRẦM]
+[DẪN] Mắt tôi nhòe đi. Phía trước bỗng sáng rực, đám đông rẽ ra, một chiếc kiệu được vây kín từng lớp khiêng tới.
+[DẪN] Tôi cắn rách đầu lưỡi, gượng chút hơi tàn cuối cùng, quay về phía chiếc kiệu, quỳ xuống vũng máu.
+[DẪN] Tôi giơ cao cái đầu đẫm máu, khóe môi nhếch lên một nụ cười thê thảm, khẽ nói.
+[NỮ:Huyền|thì_thầm @ông_Bình] Anh ơi, may mà em không phụ lời anh giao.
+[DẪN] Nói xong, trước mắt tôi tối sầm. Tay vẫn xách đầu ông Phong, tôi ngã gục ngay giữa đám đông.
+[BEAT:10]
+[SCENE:hospital]
+[NL:TRẦM]
+[DẪN] Cơn đau khắp người kéo tôi tỉnh lại từng chút một…
+[DẪN] Dưới lưng tôi đã là một chỗ nằm êm ái.
+[DẪN] Chưa kịp định thần thì những dòng chữ lơ lửng giữa không trung đã ồn ào như chợ rau buổi sáng.
+[DẪN] Một dòng chữ người xem hiện lên giữa không trung, như ai đó buột miệng: "Não tôi đơ luôn rồi."
+[DẪN] Một người xem khác hỏi ngay: "Rốt cuộc nữ chính trung thành với ai vậy?"
+[DẪN] Lại có người xem liệt kê: "Giúp ông Phong phá năm trận, bắn chết giám đốc an ninh, xong quay đầu chém luôn ông Phong."
+[DẪN] Một người xem khác thắc mắc: "Mà sao phải giết giám đốc an ninh?"
+[DẪN] Có người xem gạt đi: "Thôi đừng bận tâm nữa."
+[DẪN] Một người xem chêm vào: "Ít ra ông Phong chết cũng không oan."
+[DẪN] Rồi một người xem reo lên: "Cái đầu vẫn còn nằm trong tay nữ chính kìa!"
+[DẪN] Tôi nhếch đôi môi khô nứt, định cười, thì vết thương ở ngực giật lên một cái, đau đến mức tôi phải hít vào một hơi lạnh buốt.
+[NL:VỪA]
+[DẪN] Chưa đầy một giờ sau, ông chủ tịch đích thân ngồi xe lăn đến.
+[DẪN] Ông hòa nhã cầm bản quyết định khen thưởng soạn sẵn, phần thưởng hậu hĩnh, đọc lên khen tôi trung dũng không ai bằng, một mình hạ gục kẻ cầm đầu cuộc đảo chính.
+[DẪN] Tôi gượng tấm thân đang bệnh, cúi rạp xuống tận gối mà tạ ơn.
+[DẪN] Rồi nụ cười trên mặt ông chủ tịch thu lại một chút, giọng ông khẽ đổi hướng.
+[NAM:ông_Bình|bình_thường @Huyền] Có điều, anh còn một chuyện chưa rõ.
+[NAM:ông_Bình|bình_thường @Huyền] Lúc hỗn chiến ở cổng lớn, em có thấy ai chỉ một mũi tên đã giết chết giám đốc an ninh không?
+[DẪN] Tim tôi hẫng mất một nhịp, nhưng giọng tôi vẫn thản nhiên.
+[NỮ:Huyền|bình_thường @ông_Bình] Thưa anh, là em.
+[DẪN] Ông chủ tịch hỏi lại, giọng lạnh đi.
+[NAM:ông_Bình|lạnh_lùng @Huyền] Sao em lại giết ông ấy?
+[DẪN] Tôi để cơn phẫn nộ hiện hết lên mặt.
+[NỮ:Huyền|giận @ông_Bình] Hồi bị giữ trong trại của phe đảo chính, đêm nào em cũng nghe tên cầm đầu bàn tán.
+[NỮ:Huyền|giận @ông_Bình] Chính giám đốc an ninh đã lén đưa bản kế hoạch bố phòng thật ra ngoài để hại anh.
+[NỮ:Huyền|giận @ông_Bình] Mấy chỗ phục kích đều hụt hết, anh rơi vào thế nguy.
+[NỮ:Huyền|giận @ông_Bình] Em vốn hận kẻ đó đến tận xương, nhất thời không nén được nên mới bắn lén một mũi tên.
+[NGẮT:1]
+[DẪN] Phòng bệnh lặng ngắt.
+[DẪN] Đôi mắt già đục ngầu của ông chủ tịch nhìn chòng chọc vào tôi, như con thú già nằm rình trong bóng tối.
+[DẪN] Im phăng phắc, không gợn sóng, không đọc ra chút hơi người nào, cứ thế lâu chừng nguội nửa tách trà.
+[DẪN] Rồi trên gương mặt gầy guộc ấy chợt thoáng qua một nụ cười nhạt.
+[NAM:ông_Bình|mỉa_mai @Huyền] Hèn gì thằng em trai quý hóa của anh, lúc chết còn hô to trước bao nhiêu người, phải cảm ơn giám đốc an ninh.
+[DẪN] Tảng đá trong lòng tôi rơi xuống, tôi chỉ khẽ dạ một tiếng.
+[DẪN] Ông chủ tịch nhìn tôi thật sâu một cái, không nói thêm gì nữa, quay xe đi ra.
+[DẪN] Mãi tới khi tiếng bước chân ngoài hành lang tắt hẳn, tôi mới buông bàn tay đang siết chặt góc chăn. Lưng tôi lạnh toát, mồ hôi đã thấm ướt cả áo trong.
+[DẪN] Lúc ấy những dòng chữ lơ lửng mới đồng loạt hoàn hồn.
+[DẪN] Một người xem hô lên trước tiên: "Im hết, đừng ai làm phiền!"
+[DẪN] Một người xem khác giải thích: "Ông Phong bao lần né được bẫy, ông chủ tịch đa nghi thế nào cũng ngờ có người làm lộ bí mật."
+[DẪN] Cái tội này không thể để nữ chính gánh, nên chỉ có thể đổ cho giám đốc an ninh, người chết rồi, chẳng ai đối chứng được.
+[DẪN] Lại có người xem tiếp lời: "Giăng sẵn bẫy, để ông Phong hô lên câu cảm ơn giám đốc an ninh, rồi một mũi tên bịt miệng. Ông chủ tịch muốn không tin cũng khó."
+[DẪN] Rồi một người xem thắc mắc: "Khoan, tôi vẫn chưa nghĩ thông một chuyện. Sao nữ chính biết trước trong mấy con hẻm còn giấu quân phục kích?"
+[SCENE:villa_living]
+[NL:VỪA]
+[DẪN] Mười ngày sau, vết thương ngoài da vừa đóng vảy, tôi đã nhịn đau khoác lên bộ lễ phục nặng trĩu, đội mũ lễ, dự buổi lễ trọng thể.
+[DẪN] Tôi đứng dưới bậc thềm đỏ, nghe anh chánh văn phòng Khánh cao giọng đọc văn bản sắc phong. Người chủ trì bản văn ấy vẫn là anh ta.
+[DẪN] Nhân lúc ông chủ tịch vừa dẹp xong cuộc đảo chính, tâm trạng đang tốt, tôi xin một ân huệ: cho Đạt và Bách được đình chỉ điều tra, ra khỏi trại tạm giam.
+[DẪN] Đạt đến biệt thự ở Tây Hồ, Hà Nội trình diện, vừa ngẩng đầu lên đã thấy bà vợ mới của ông chủ tịch ngồi ngay ngắn ở ghế chủ vị.
+[DẪN] Người đó lại chính là cậu trợ lý nhỏ ngày nào mở miệng ra là chửi tục.
+[DẪN] Đạt sững sờ đến mức cằm suýt rơi xuống nền gạch, há miệng mãi không khép lại được.
+[DẪN] Tôi cười, trấn an anh vài câu, tiện tay tiến cử anh vào bộ phận an ninh của tập đoàn, giữ một chức đội trưởng nhỏ.
+[DẪN] Nhặt lại được cái mạng, lại có chỗ đứng yên ổn trong tập đoàn, Đạt xúc động cúi đầu lia lịa, thề từ nay mạng này bán hết cho tôi.
+[DẪN] Tiễn Đạt đi rồi, trong phòng khách chỉ còn lại Bách.
+[DẪN] Cậu đỏ hoe mắt nhìn tôi, nhìn bờ vai quấn đầy băng trắng, hạ giọng thật thấp, đầy xót xa.
+[NAM:Bách|thì_thầm @Huyền] Chị ơi, hồi đó sao chị không nhân lúc loạn mà trốn đi?
+[NAM:Bách|thì_thầm @Huyền] Cớ gì phải chịu bấy nhiêu nhát dao, nửa sống nửa chết thế này?
+[DẪN] Cậu cảnh giác liếc ra cửa, rồi khẽ nói thêm.
+[NAM:Bách|thì_thầm @Huyền] Hôm qua em vừa ra khỏi trại tạm giam, ông chủ tịch đã gọi riêng em lên hỏi.
+[NAM:Bách|thì_thầm @Huyền] Hỏi… hỏi hồi em đưa cơm cho chị trong trại của phe đảo chính, hai chị em có ngầm truyền tin cho nhau không.
+[NAM:Bách|thì_thầm @Huyền] May mà em nhớ lời chị dặn từ trước, cắn chặt không hé.
+[NAM:Bách|thì_thầm @Huyền] Em chỉ nói em được phân công đưa cơm, ngoài ra không nói thêm câu nào.
+[DẪN] Tôi nâng tách trà ấm nhấp một ngụm, cười nhạt.
+[NỮ:Huyền|bình_thường @Bách] Đừng sợ, em làm tốt lắm.
+[DẪN] Còn chuyện vì sao tôi không chạy, tôi nhìn Bách, chậm rãi nói ra.
+[NỮ:Huyền|bình_thường @Bách] Ngày nào em cũng ra vào ngoại ô dò đường cho đại quân.
+[NỮ:Huyền|bình_thường @Bách] Lúc về đưa cơm, chị bảo em để ý đếm bếp lò quanh vùng ngoại vi Ba Đình, xem dấu móng ngựa sâu hay nông.
+[NỮ:Huyền|bình_thường @Bách] Để ý cả phân người phân ngựa mới hay cũ, với cỏ khô, dây thừng thừa vứt bên đường.
+[NỮ:Huyền|bình_thường @Bách] Chỉ dựa vào mấy thứ đó, chị đã tính ra.
+[NỮ:Huyền|bình_thường @Bách] Quân ông chủ tịch để lại Ba Đình đâu phải mấy nghìn người như bề ngoài.
+[NỮ:Huyền|bình_thường @Bách] Mà là tinh nhuệ giấu trong bóng tối, gấp mấy lần. Ông Phong chắc chắn thua.
+[NỮ:Huyền|bình_thường @Bách] Nếu chị theo phe đảo chính mà bỏ chạy, sớm muộn gì cũng chỉ có đường chết.
+[NỮ:Huyền|bình_thường @Bách] Chỉ có ngả về phía chắc thắng hơn, tự tay chém đầu ông Phong dâng lên ông chủ tịch.
+[NỮ:Huyền|bình_thường @Bách] Lấy cái công đầu to đến không ai che nổi ấy mà đè lòng nghi ngờ của ông xuống, chị mới giữ được mạng.
+[DẪN] Bách nghe mà há hốc mồm, hồi lâu mới thật lòng thán phục.
+[NAM:Bách|bình_thường @Huyền] Chị ơi, cái đầu của chị đúng là không giống người thường.
+[BEAT:11]
+[SCENE:villa_living]
+[NL:VỪA]
+[DẪN] Vết thương gần lành, tôi cho người báo về nhà, gọi mẹ và hai đứa em lên biệt thự thăm tôi.
+[DẪN] Hai đứa em tới. Con bé em gái mới mười ba tuổi, mặc bộ đồ con trai màu xanh đã giặt bạc.
+[DẪN] Tóc nó búi gọn dưới mũ, trông y như một cậu thiếu niên sáng sủa.
+[DẪN] Thằng em trai thì đi vòng quanh tôi hai lượt, tặc lưỡi trêu.
+[NAM:Hải_Đăng|vui @Huyền] Chị nằm dưỡng thương trong này, da trắng ra được chút, nhìn còn dễ coi hơn hồi trước đấy.
+[DẪN] Tôi liếc nó, giơ tay lên như sắp phát cho một cái.
+[NỮ:Huyền|vui @Hải_Đăng] Chị đang ngứa tay đây, có muốn chị giãn gân cốt giùm em không?
+[DẪN] Nó rụt cổ, núp ngay sau lưng mẹ, cả phòng bật cười.
+[DẪN] Cười đùa một lúc, tôi bảo người giúp việc ra ngoài, rồi nét mặt nghiêm lại.
+[NỮ:Huyền|bình_thường] Dạo này anh ấy có để lộ ý nghĩ về chuyện sống chết, định ghi cậu Út vào dưới tên tôi, để tôi nuôi dạy.
+[NỮ:Huyền|bình_thường] Nhà mình là bên vợ, mà anh ấy xưa nay vẫn kỵ họ hàng nhà vợ nhúng tay vào việc điều hành.
+[NỮ:Huyền|bình_thường] Nên các em vào tập đoàn thì đừng đòi chức cao, cứ chọn một chỗ nhàn nhã dưới cấp năm, rồi từ từ mà chờ.
+[DẪN] Thằng em trai vừa nghe tới chuyện được chọn chỗ làm là nhổm ngay lên.
+[NAM:Hải_Đăng|vui @Huyền] Vậy em vào Ban Đối ngoại. Nghe nói anh Khánh vừa được lên phó tổng giám đốc.
+[NAM:Hải_Đăng|vui @Huyền] Bên đó đang thiếu người, lại được ở gần chủ tịch, oai lắm chị ạ.
+[DẪN] Tôi không cản, quay sang con bé em gái, từ nãy giờ nó chỉ ngồi lặng lẽ uống trà.
+[NỮ:Huyền|bình_thường @Hoài_An] Còn em thì sao?
+[DẪN] Con bé đặt chén trà xuống, ánh mắt bình thản.
+[NỮ:Hoài_An|bình_thường @Huyền] Em vào Khối Tài chính, chị ạ.
+[DẪN] Thằng em trai cười khẩy.
+[NAM:Hải_Đăng|mỉa_mai @Hoài_An] Bên Tài chính ngày nào cũng ôm kho lương với tiền thuế, sổ sách chất cao như núi.
+[NAM:Hải_Đăng|mỉa_mai @Hoài_An] Vừa cực vừa mệt, chỉ có đứa ngốc mới chui vào đấy.
+[DẪN] Con bé chẳng buồn đáp, chỉ nhìn tôi.
+[DẪN] Tôi hài lòng lắm, gật đầu rồi dặn nó.
+[NỮ:Huyền|bình_thường @Hoài_An] Tài chính là nắm cả thiên hạ đấy em. Hộ tịch, ruộng đất, thuế má, kho lương, đó mới là chỗ có thực quyền.
+[NỮ:Huyền|bình_thường @Hoài_An] Nhưng phải nhớ kỹ, giấy tờ chính thức phần nhiều là làm giả, đừng bao giờ chỉ tin vào con số ghi trên giấy.
+[NỮ:Huyền|bình_thường @Hoài_An] Vào đó rồi, việc đầu tiên là em lật sổ ruộng đất quê mình ở Nghệ An ra xem.
+[NỮ:Huyền|bình_thường @Hoài_An] Em đem con số trên giấy so với khoản đầu tiên chị em mình từng tận mắt thấy.
+[NỮ:Huyền|bình_thường @Hoài_An] Tự khắc em sẽ biết cách phân biệt thật giả.
+[DẪN] Mắt con bé sáng lên, nó đứng dậy, nghiêm trang chắp tay cúi chào tôi.
+[NỮ:Hoài_An|bình_thường @Huyền] Em nhớ rồi, chị.
+[NL:TRẦM]
+[DẪN] Mấy hôm sau, Minh Khôi, cậu bé mười một tuổi, tới biệt thự ở Tây Hồ để ra mắt mẹ mới.
+[DẪN] Đầu tròn, mặt tròn, mà dáng điệu lại rón rén y như một con chuột nhắt.
+[NAM:Minh_Khôi|bình_thường @Huyền] Mẹ ơi, con thuộc bài rồi ạ, mẹ muốn kiểm tra bài nào ạ?
+[DẪN] Vết thương đang ngứa, tôi nằm nghiêng trên ghế dài, uể oải ngáp một cái.
+[NỮ:Huyền|bình_thường @Minh_Khôi] Mẹ một chữ bẻ đôi còn không biết, kiểm tra cái gì hả con?
+[NỮ:Huyền|bình_thường @Minh_Khôi] Thôi, con cứ đứng đấy đọc thuộc một đoạn sách sử cho mẹ nghe.
+[DẪN] Minh Khôi ngoan ngoãn hắng giọng rồi đọc, cái giọng đều đều cứ trầm dần, trầm dần.
+[DẪN] Chưa tới bảy phút, tôi đã trở mình ngủ ngon lành, ngáy khe khẽ đều đều.
+[DẪN] Thằng bé đứng đó, ngơ ngác chẳng hiểu gì.
+[DẪN] Chiều hôm sau, buồn ngủ, tôi còn cố ý sai người giúp việc gọi nó sang đọc bài ru tôi ngủ tiếp.
+[DẪN] Chưa đầy nửa tháng, cả nhà ai cũng biết bà vợ mới của chủ tịch là người thô kệch, mù chữ.
+[NL:VỪA]
+[DẪN] Sang đầu xuân năm sau, sức khỏe tôi đã hồi lại, tôi bắt đầu nhận việc điều hành.
+[DẪN] Minh Khôi vẫn như mọi ngày, tới đọc sách binh pháp.
+[NAM:Minh_Khôi|bình_thường] Việc binh là việc lớn của quốc gia, là chỗ sống chết, là con đường còn hay mất.
+[DẪN] Đúng lúc ấy ông chủ tịch ghé qua, cười hiền bảo con dừng lại, rồi hỏi bằng cái giọng của người đang thử đứa sẽ kế nghiệp mình.
+[NAM:ông_Bình|bình_thường @Minh_Khôi] Con nói bố nghe, hành quân đánh trận thì điều gì quan trọng nhất?
+[DẪN] Khuôn mặt nhỏ của cậu Út đỏ bừng, lắp bắp trả bài mấy câu sáo thầy dạy.
+[NAM:Minh_Khôi|sợ @ông_Bình] Dạ thưa bố, là lính phải tinh nhuệ, tướng phải dũng mãnh, quân kỷ phải nghiêm minh ạ.
+[DẪN] Tôi đứng cạnh, suýt nữa thì bật cười, vậy mà ông chủ tịch vuốt chòm râu hoa râm, cười ra chiều hài lòng lắm.
+[DẪN] Một câu trả lời ngớ ngẩn mà khiến ông vui đến thế, chính điều đó làm tôi bắt đầu thấy bất an.
+[AD_BREAK]
+[BEAT:12]
+[SCENE:office_ceo]
+[NL:VỪA]
+[DẪN] Người nhà tôi vừa bước vào tập đoàn, con vẹt lông xanh trên giá đã kêu choé lên.
+[DẪN] Nó cứ the thé lặp mãi một câu: Nói năng cẩn thận! Nói năng cẩn thận! Nói năng cẩn thận!
+[DẪN] Tôi phẩy tay cho nó im.
+[NỮ:Huyền|bình_thường] Sợ gì chứ, trong này toàn người nhà mình.
+[NỮ:Huyền|bình_thường] Bảo vệ ngoài kia đều do anh Đạt cai quản, chị đã sắp đặt kín kẽ cả rồi.
+[DẪN] Tôi bật cười, nụ cười lạnh tanh.
+[NỮ:Huyền|lạnh_lùng] Ông già khôn ngoan cả một đời, rốt cuộc lại nuôi ra một thằng bé đần độn.
+[NỮ:Huyền|lạnh_lùng] Còn Minh Khôi ấy à, chuyện cầm quân đánh trận, sách binh pháp nó cũng chỉ biết qua loa.
+[DẪN] Tôi hạ giọng xuống.
+[NỮ:Huyền|thì_thầm] Ra thương trường thật rồi, thứ quan trọng chỉ có ba: tiền, thời cơ và lòng người.
+[DẪN] Em trai tôi ngẩn ra, không hiểu.
+[NAM:Hải_Đăng|bình_thường @Huyền] Chị ơi, chủ tịch tinh khôn như thế, nghe mấy câu ngớ ngẩn sao lại vui được?
+[DẪN] Tôi đáp, giọng nhàn nhạt.
+[NỮ:Huyền|bình_thường @Hải_Đăng] Năm nay chủ tịch đã bảy mươi tư tuổi rồi em.
+[NỮ:Huyền|bình_thường @Hải_Đăng] Hồi trẻ thì ông thích đứa con lanh lợi giống mình.
+[NỮ:Huyền|bình_thường @Hải_Đăng] Già tới mức không nhúc nhích nổi, ông chỉ thương đứa khờ khạo, đứa ngây ngô chẳng đe dọa được ai.
+[DẪN] Em gái tôi phì cười, vỗ bốp một cái vào đầu em trai tôi.
+[NỮ:Hoài_An|mỉa_mai @Hải_Đăng] Anh cũng thuộc loại khờ ấy đấy, bảo sao mẹ thương anh nhất.
+[DẪN] Em trai tôi nhảy dựng lên, quay sang tôi hỏi.
+[NAM:Hải_Đăng|bình_thường @Huyền] Chị, sao chị không tự sinh cho chủ tịch một đứa?
+[DẪN] Em gái tôi lập tức bồi thêm một câu độc địa.
+[NỮ:Hoài_An|mỉa_mai @Hải_Đăng] Anh có não không vậy?
+[NỮ:Hoài_An|mỉa_mai @Hải_Đăng] Chủ tịch bảy mươi tư tuổi rồi, giờ có sinh ra, anh đoán xem ông ấy có tin đó là con mình không?
+[DẪN] Đùa giỡn một hồi, em trai tôi hiếm hoi nghiêm mặt lại nhắc.
+[NAM:Hải_Đăng|bình_thường @Huyền] Nhưng chị này, Minh Khôi đâu có thân với chị. Mai sau cái ghế vợ chủ tịch của chị liệu có vững không?
+[DẪN] Bàn tay đang bóc quýt của tôi khựng lại, nụ cười tắt ngấm.
+[NỮ:Huyền|lạnh_lùng @Hải_Đăng] Đâu cần đợi mai sau. Dạo gần đây, gió trong tập đoàn đã đổi chiều rồi.
+[NL:TRẦM]
+[DẪN] Chưa đầy nửa tháng sau, ông chủ tịch gọi tôi vào phòng làm việc mài mực. Mấy năm điều dưỡng, giờ ông đã có thể vịn bàn mà gắng đứng dậy.
+[DẪN] Tôi cúi mắt mài mực. Ông thong thả kể chuyện mấy danh y ở Quận Một, thành phố Hồ Chí Minh, rồi bỗng đâu câu chuyện rẽ ngoặt về chuyện năm xưa.
+[NAM:ông_Bình|bình_thường @Huyền] Em này, hồi anh bị thương trong đợt xuất quân phía Bắc rồi trở về tập đoàn ấy.
+[NAM:ông_Bình|bình_thường @Huyền] Em có biết anh bắt đầu giả điên giả bệnh từ lúc nào không?
+[NỮ:Huyền|bình_thường @ông_Bình] Em... em không biết ạ.
+[DẪN] Ông chủ tịch quay đầu lại. Trên gương mặt già nua thoáng hiện một nét cười lạnh lẽo.
+[NAM:ông_Bình|lạnh_lùng @Huyền] Ngay từ khoảnh khắc anh tỉnh lại. Bà Hai, mấy đứa con trai, anh không nói với ai cả, cứ thế mà giả bệnh luôn.
+[DẪN] Lòng tôi chấn động, buột miệng hỏi.
+[NỮ:Huyền|sợ @ông_Bình] Anh, có phải hồi đó anh đã phát hiện ra manh mối gì không?
+[DẪN] Ông lặng lẽ nhìn tôi, nói rành rọt từng chữ.
+[NAM:ông_Bình|lạnh_lùng @Huyền] Anh chẳng phát hiện ra gì cả.
+[DẪN] Chỉ một câu ngắn ngủi, mà như cả thùng nước đá dội từ đầu xuống chân tôi.
+[DẪN] Chẳng cần chứng cứ gì hết. Từ khoảnh khắc ông ngã xuống, họ hàng hay con ruột, ai cũng có thể là kẻ ra tay giết ông.
+[DẪN] Sống lưng tôi lạnh toát.
+[DẪN] Ông chủ tịch lại cầm bút viết hai bản quyết định, đóng dấu, gấp gọn, rồi đưa cho tôi.
+[NAM:ông_Bình|bình_thường @Huyền] Phiền em tự tay mang qua, đưa cho Khánh soạn văn bản nhé.
+[DẪN] Đôi mắt đục ngầu của ông nửa cười nửa không, ghim chặt lấy tôi.
+[NAM:ông_Bình|bình_thường @Huyền] Em xem chữ anh viết thế nào?
+[DẪN] Tôi đón lấy tờ giấy, cúi xuống liếc qua một cái, rồi lập tức nở nụ cười chất phác, lấy lòng.
+[NỮ:Huyền|vui @ông_Bình] Em có biết chữ đâu anh, chỉ thấy nét bút của anh như rồng bay phượng múa, đẹp lắm ạ.
+[DẪN] Ông chủ tịch hài lòng, phẩy tay bảo tôi lui ra.
+[DẪN] Từ phòng làm việc của chủ tịch sang phòng trực của anh chánh văn phòng, chỉ cách một trăm bước trên lối lát đá xanh.
+[DẪN] Tôi cầm hai bản quyết định, từng bước đi thật vững.
+[DẪN] Mới được nửa đường, ông Hòa, trợ lý thân cận của chủ tịch, đã thở hổn hển đuổi theo.
+[DẪN] Ông Hòa rút lại một tờ, bảo chủ tịch muốn sửa mấy câu chữ.
+[DẪN] Tôi bình thản gật đầu.
+[DẪN] Bình thản đưa, bình thản trả, rồi bình thản cầm tờ còn lại trao tận tay Khánh.
+[DẪN] Bình thản trở về Tây Hồ, cho đến khi cho người làm lui hết, tự tay cài chốt cửa từ bên trong.
+[NGẮT:1]
+[DẪN] Hai chân tôi bủn rủn, tôi ôm mặt ngồi sụp xuống bậc kê chân, toàn thân run lẩy bẩy.
+[DẪN] Thật ra, phần lớn mặt chữ tôi đã nhận ra từ lâu rồi.
+[DẪN] Mười mấy năm nay, hàng nghìn hàng vạn dòng chữ trôi qua giữa không trung.
+[DẪN] Đem đối chiếu với lời mọi người nói, dẫu có ngốc đến mấy, tôi cũng đã đọc ra được bảy tám phần.
+[DẪN] Hai bản quyết định vừa nằm trong tay tôi, tôi nhìn rõ mồn một.
+[DẪN] Một tờ lập Minh Khôi làm người kế nhiệm. Tờ kia ban cái chết cho vợ chủ tịch.
+[DẪN] Huyền này may mắn qua được ải đó.
+[DẪN] Vậy mà tôi vẫn ngồi đứng không yên.
+[DẪN] Ông chủ tịch cho người đuổi theo giữa đường lấy lại tờ ban chết, hẳn là đã tra rõ tôi gốc gác quê mùa, chưa từng đi học.
+[DẪN] Nhưng ông tuyệt đối không yên lòng để lại một người nhà bên vợ khôn ngoan giỏi giang.
+[NL:TĂNG]
+[DẪN] Tối hôm đó, tôi nhờ anh Đạt chuyển lời cho em gái, vỏn vẹn một câu.
+[NỮ:Huyền|thì_thầm @Hoài_An] Chị thiếu tiền.
+[DẪN] Em gái tôi vốn lanh lợi. Sáng hôm sau, nó rầm rộ niêm phong sáu tỷ tiền công quỹ của khối tài chính rồi đưa vào trong tập đoàn.
+[DẪN] Chưa tới trưa, Ban kiểm soát đã nhận đơn tố cáo nó tham ô, nhân chứng vật chứng đủ cả.
+[DẪN] Ông chủ tịch nổi giận, cách chức nó, bắt đình chỉ công tác về nhà kiểm điểm.
+[DẪN] Nghe tin, tôi thở ra một hơi thật dài. Mạng sống cả nhà, coi như đã giữ được.
+[NL:TRẦM]
+[DẪN] Thầy thuốc dân gian còn chưa kịp chữa, ông chủ tịch đã thật sự lâm nguy.
+[DẪN] Tôi túc trực bên giường bệnh không rời nửa bước, bưng trà dâng thuốc, được tiếng là vợ chủ tịch hiền đức.
+[DẪN] Chỉ có Khánh, giờ đã lên tổng giám đốc, nhân lúc nắm việc điều hành, đứng ngoài tấm rèm cười khẽ như một con cáo.
+[NAM:Khánh|mỉa_mai @Huyền] Chị canh không rời nửa bước thế này, chẳng lẽ sợ dưới gầm ghế chủ tịch lại lẻn ra một tay nhân viên quèn?
+[NAM:Khánh|mỉa_mai @Huyền] Rồi chuồn khỏi tập đoàn, đi tìm ông lớn nào đang nắm lực lượng trong tay à?
+[DẪN] Tim tôi giật thót, tôi lạnh lùng liếc anh ta một cái.
+[NỮ:Huyền|lạnh_lùng @Khánh] Anh nói năng cẩn thận. Tôi chỉ làm tròn bổn phận vợ chồng thôi.
+[DẪN] Trong bụng tôi ngấm ngầm nén giận.
+[DẪN] Anh ta sắp bốn mươi rồi mà vẫn giữ dáng phong lưu bảnh bao của dân Quận Một.
+[DẪN] Da dẻ mịn như vỏ quýt xanh, khiến đôi bàn tay chai sần của tôi càng thêm thô kệch.
+[DẪN] Nhưng thật ra, anh ta đã chọc đúng chỗ hiểm của tôi.
+[DẪN] Như có một con rắn độc chực cắn người bất cứ lúc nào, tôi chỉ cần rời đi nửa bước, nhắm mắt lại là toàn ác mộng.
+[DẪN] Tôi gắng gượng suốt bảy ngày bảy đêm, đến khi tận mắt thấy ông chủ tịch trút hơi thở cuối cùng, nhắm mắt hẳn.
+[DẪN] Trái tim treo lơ lửng bao năm của tôi lúc ấy mới rơi về chỗ cũ.
+[DẪN] Minh Khôi lên làm chủ tịch, tôn tôi làm mẹ chủ tịch. Gánh nặng trên vai tôi, rốt cuộc cũng trút xuống được.
+[BEAT:13]
+[DẪN] Hai tháng liền, tôi ở lì trong biệt thự Tây Hồ, sống nhàn như người về hưu.
+[DẪN] Em gái tôi lúc này đã được chủ tịch mới gọi về làm lại giám đốc tài chính.
+[DẪN] Con bé vào thăm, hai hàng lông mày cứ nhíu chặt, kể cho tôi nghe từng chuyện một.
+[DẪN] Lũ trên sông lớn chưa rút, hạn hán lớn chưa yên, dân ven biển bỏ nhà đi khắp nơi, còn hội đồng quản trị thì rối như canh hẹ.
+[DẪN] Tôi vẫn thong thả khuấy bát chè hạt sen, cười rồi lắc đầu.
+[NỮ:Huyền|bình_thường @Hoài_An] Đừng vội em, chưa tới lúc đâu.
+[DẪN] Phải một năm sau, thời cơ mới chín.
+[DẪN] Tập đoàn nước ngoài đối thủ tràn vào địa bàn của chúng tôi như nước vỡ bờ.
+[DẪN] Chủ tịch mới chọn bừa mấy vị tướng trung thành có tiếng đem ra chống đỡ, ai ngờ thua liền một mạch ba trận.
+[DẪN] Mất mặt quá hóa giận, cậu ấy ra lệnh giết hết những tướng thua trận.
+[DẪN] Đến lúc ấy, tôi mới bước ra khỏi Tây Hồ. Ngay giữa buổi họp, tôi chặn tay đao phủ lại, giữ mạng cho các tướng. Chỉ một lần ấy, lòng quân về hết bên tôi.
+[DẪN] Người ta mời tôi ra nắm việc, tôi từ chối đủ ba lần cho đúng lệ, rồi mọi chuyện cứ thế xuôi chèo mát mái.
+[DẪN] Ngày đầu tiên ngồi vào ghế họp, tôi ra đòn nặng trước.
+[DẪN] Hai trưởng phòng ăn chặn tiền lương của khối Lào Cai, Sa Pa bị tôi trừng trị thẳng tay ngay tại chỗ, nặng chẳng khác gì đem ra chém đầu.
+[DẪN] Tôi giao em gái đích thân áp tải hàng tiếp tế, đi thẳng từ hậu phương ra tiền tuyến, giữ cho hậu cần không đứt.
+[DẪN] Ngay sau đó, mấy vị tướng già cả đời chỉ quen đánh trên sông nước phương Nam, bị chủ tịch mới điều nhầm lên Lào Cai, tôi rút hết về giữ TP.HCM.
+[DẪN] Đến khâu chọn tướng, tôi phá lệ, đưa Bách lên làm giám đốc khối miền Bắc.
+[DẪN] Tôi trao cho cậu ấy thanh kiếm tượng trưng cho quyền của chủ tịch.
+[DẪN] Cầm nó, người ở ngoài trận có quyền không nghe theo một số lệnh của chủ tịch.
+[DẪN] Tôi còn cho người đón vợ cậu ấy là Yến Nhi về Ba Đình, lo cho con bé chu đáo từng chút.
+[DẪN] Lệnh vừa ban xuống, khí thế ngoài tiền tuyến bốc lên ngùn ngụt.
+[DẪN] Nửa tháng sau, tin thắng lớn được gửi gấp về, nhanh như ngựa trạm chạy tám trăm dặm.
+[DẪN] Bách dụ cả mũi tiên phong của tập đoàn nước ngoài đối thủ vào hẻm núi, diệt sạch không sót một ai.
+[DẪN] Chưa đầy hai tháng, cả ba thành đá đều lấy lại được.
+[DẪN] Tập đoàn nước ngoài đối thủ chạy tháo thân về thảo nguyên.
+[DẪN] Mỗi lần họp sáng tan, ánh mắt Minh Khôi nhìn tôi lại thêm một phần ngờ vực.
+[DẪN] Chắc cậu ấy đang nghĩ, mấy trận thua liền trước kia đều là vở kịch người ta dựng lên để diễn cho cậu ấy xem.
+[DẪN] Tôi chẳng buồn để ý.
+[DẪN] Mấy năm cứ thế trôi qua, năm ấy tôi mới ba mươi hai tuổi.
+[SCENE:villa_bedroom]
+[NL:TRẦM]
+[DẪN] Cuối thu, tôi đột ngột ngã bệnh, chẳng có lấy một dấu hiệu báo trước.
+[DẪN] Người lúc nóng như lửa, lúc lạnh như ngâm nước, đầu óc mụ mị.
+[DẪN] Bác sĩ bắt mạch tới lui cũng không tìm ra điều gì khác thường.
+[DẪN] Mê man, tôi nói sảng không ngớt, toàn những lời thương nhớ về TP.HCM. Chẳng biết ma xui quỷ khiến thế nào, tôi còn gọi mấy tiếng Khánh, giọng thân mật lắm.
+[DẪN] Mấy lời ấy lọt tới khối điều hành. Ngay trong đêm, Khánh đóng cửa, báo ốm, không ló mặt ra ngoài.
+[DẪN] Tôi sốt tới mức hồn như sắp rời khỏi xác.
+[DẪN] Đúng lúc ấy, những dòng chữ trong suốt lâu lắm rồi không thấy bỗng ào ào hiện đầy giữa không trung.
+[DẪN] Lần này, hiếm hoi thay, tất cả cùng đứng về phía tôi.
+[DẪN] Những dòng chữ trong suốt nói: Đừng gọi bác sĩ nữa, đây đâu phải bệnh, là bị bùa ngải đấy!
+[DẪN] Những dòng chữ trong suốt lại nói: Chọn nhanh lên, lục soát hết, chú ý nhất là góc đông nam phòng nghỉ của chủ tịch nhỏ!
+[DẪN] Tôi gắng sức hé đôi mi nặng như chì. Không khí trong phòng căng như dây cung kéo hết cỡ.
+[DẪN] Đứng trước giường, Minh Khôi đưa tay áo lên chấm mắt, làm bộ như đang khóc.
+[DẪN] Cậu ấy cúi xuống, dặn dò.
+[NAM:Minh_Khôi|bình_thường @Huyền] Mẹ ơi, mẹ sắp không qua khỏi rồi.
+[DẪN] Em trai tôi đứng im như tượng, chỉ lén đưa khóe mắt liếc sang em gái tôi, giờ đã là phó tổng giám đốc.
+[DẪN] Em gái tôi mặt lạnh tanh, đến một cái liếc thẳng cũng không thèm cho.
+[DẪN] Chủ tịch mới chỉ khẽ hất cằm về phía cửa. Lập tức, giám đốc an ninh Đạt đặt tay lên chuôi đao, bước vào phòng.
+[DẪN] Bảo vệ mặc giáp dẹp sạch người không phận sự ra ngoài, chỉ để lại mấy người tâm phúc và các trọng thần.
+[DẪN] Em gái tôi lên tiếng, giọng nhạt thếch.
+[NỮ:Hoài_An|lạnh_lùng @Minh_Khôi] Cháu khỏi phải lo, giám đốc cả sáu khối đều là học trò của mẹ cháu.
+[NỮ:Hoài_An|lạnh_lùng @Minh_Khôi] Mẹ cháu còn chưa tắt thở, cháu sốt ruột quá rồi đấy.
+[DẪN] Bị dồn tới chân tường, Minh Khôi xé toang lớp mặt nạ, chỉ thẳng vào em gái tôi mà cười như điên.
+[NAM:Minh_Khôi|giận @Hoài_An] Nhà họ Lê các người gan to thật đấy!
+[NAM:Minh_Khôi|giận @Hoài_An] Nhưng các người có dám giết tôi không?
+[NAM:Minh_Khôi|giận @Hoài_An] Mẹ không có con ruột.
+[NAM:Minh_Khôi|giận @Hoài_An] Mấy nhánh họ hàng của bố thì bị bố giết sạch từ lâu rồi.
+[NAM:Minh_Khôi|giận @Hoài_An] Thiên hạ này vẫn là của họ Hoàng!
+[NAM:Minh_Khôi|giận @Hoài_An] Nhà họ Lê mà dám giết chủ tịch để cướp ghế, thì danh không chính, ngôn không thuận.
+[NAM:Minh_Khôi|giận @Hoài_An] Ngày mai các nơi trấn giữ sẽ giương cờ diệt gian thần quanh chủ tịch, kéo thẳng vào Ba Đình!
+[DẪN] Em gái tôi hơi cau mày, bị câu ấy chặn họng, nhất thời im bặt.
+[NGẮT:1]
+[DẪN] Ngay giây phút cả phòng lặng như tờ, tôi cắn nát đầu lưỡi, dồn chút hơi sức cuối cùng, ấn thật mạnh vào lựa chọn màu vàng đang hiện trước mắt.
+[NỮ:Huyền|lạnh_lùng] Khoan đã!
+[DẪN] Hai chữ khản đặc ấy vừa bật ra, cả phòng giật nảy mình.
+[DẪN] Tôi bám mép giường, gượng chống người ngồi dậy, lạnh lùng chỉ tay vào Minh Khôi đang run lẩy bẩy.
+[NỮ:Huyền|lạnh_lùng] Truyền lệnh của tôi.
+[NỮ:Huyền|lạnh_lùng] Các vị trọng thần đi theo giám đốc Đạt lục soát.
+[NỮ:Huyền|lạnh_lùng] Việc đầu tiên là tới góc đông nam phòng nghỉ của chủ tịch xem cho kỹ.
+[DẪN] Một tiếng sau, bảo vệ lôi từ căn phòng nhỏ ở góc đông nam ra một cô gái trẻ ăn vận kiểu người ngoại quốc.
+[DẪN] Cô ta có đôi mắt xanh biếc như mắt mèo. Đi kèm là một con rối gỗ ghi ngày giờ sinh của tôi.
+[DẪN] Bàn cúng vừa bị đốt sạch, luồng khí lạnh âm u đè nặng trên ngực tôi cũng tan biến. Chỉ nửa ngày sau, tôi đã xuống giường đi lại được.
+[DẪN] Chủ tịch dùng bùa ngải hại mẹ mình, cả trong lẫn ngoài tập đoàn đều sôi sục. Minh Khôi đầu tóc rũ rượi, quỳ xuống xin từ chức.
+[DẪN] Tôi vịn cánh cửa, khóc như đứt từng khúc ruột, nhất quyết không cho. Rồi tôi quay người, ra lệnh cho anh Đạt giam lỏng Minh Khôi ở một nơi biệt lập, canh giữ thật nghiêm ngặt.
+[DẪN] Chiếc ghế chủ tịch bỏ trống, cả tập đoàn nín thở chờ xem ai sẽ ngồi vào.
+[AD_BREAK]
+[BEAT:14]
+[SCENE:office_meeting]
+[NL:VỪA]
+[DẪN] Mấy tháng sau, bệnh tôi đã khỏi hoàn toàn, người khỏe lại hẳn.
+[DẪN] Lá đơn nhường ghế chủ tịch được trình lên. Cả hội đồng quản trị cúi rạp, khuyên tôi ngồi vào chiếc ghế ấy.
+[DẪN] Tôi chấm khô khóe mắt, rồi vui vẻ gật đầu.
+[DẪN] Người đứng ra chủ trì buổi lễ vẫn là Khánh.
+[DẪN] Ngày tôi được đưa lên làm người bên cạnh chủ tịch là anh ta, ngày tôi thành vợ chủ tịch cũng anh ta, giờ tôi tự mình ngồi ghế chủ tịch vẫn lại là anh ta.
+[DẪN] Lễ xong, Khánh nán lại trong sảnh để báo cáo. Anh ta thở dài như cảm khái lắm, cúi chào, rồi nói xa nói gần, dò ý tôi về chuyện hồi ốm tôi từng mấy lần gọi tên anh ta, giọng thân mật.
+[NAM:Khánh|bình_thường @Huyền] Nghe nói hồi chị ốm, chị gọi tên anh mấy lần. Không biết anh có làm sai điều gì không chị?
+[DẪN] Tôi khoác bộ lễ phục chủ tịch, đầu đội mũ rủ rèm ngọc, nhìn anh ta qua mấy chuỗi hạt mà cười nhạt.
+[NỮ:Huyền|bình_thường @Khánh] Lúc ốm tôi có nằm mơ, thấy mình là một cô gái ở Quận Một, TP.HCM.
+[NỮ:Huyền|bình_thường @Khánh] Mà ông chồng trong mơ lại trùng tên với anh.
+[DẪN] Mấy hạt ngọc khẽ lay trước mắt. Qua đó, tôi lạnh lùng quan sát anh ta.
+[DẪN] Hôm bắt cô gái làm bùa ngải, cả tập đoàn chỉ có mình anh ta xin nghỉ ốm, không có mặt.
+[DẪN] Chỉ cần lúc này anh ta để lộ một chút ngờ vực, tôi sẽ không nương tay.
+[DẪN] Nhưng Khánh đúng là cáo già. Anh ta cúi đầu thật sâu ngay tức khắc, mặt mũi cung kính hết mực.
+[NAM:Khánh|bình_thường @Huyền] Anh chẳng có công cán gì mà được bước vào giấc mơ của chị, đó là vinh hạnh của anh rồi.
+[DẪN] Chỉ có điều, giữa chân tóc và cái cổ trắng, hai vành tai anh ta đã lặng lẽ đỏ lên.
+[NGẮT:1]
+[NL:TRẦM]
+[DẪN] Đêm ấy, em gái can thế nào tôi cũng không nghe. Tôi một mình xách đèn đi xuống căn phòng giam lạnh lẽo.
+[DẪN] Sau song sắt, cô gái làm bùa ngải không quỳ. Cô ta còn sáp lại gần, đôi mắt xanh như mắt mèo nhìn thẳng vào tôi, chẳng có lấy một chút sợ.
+[DẪN] Cô ta mở miệng trước.
+[NỮ:Trang|bình_thường @Huyền] Chị à, em là công chúa của một xứ rất xa.
+[NỮ:Trang|bình_thường @Huyền] Từ lúc sinh ra, em đã nhìn thấy dòng sông ngầm số phận của người đời.
+[NỮ:Trang|bình_thường @Huyền] Riêng sau lưng chị, dòng ngầm ấy dâng đầy, mênh mông, rẽ ra vô số nhánh.
+[NỮ:Trang|bình_thường @Huyền] Em thấy thú vị quá, nên muốn ra tay đổi số cho chị. Tiếc là không thành.
+[DẪN] Ánh mắt cô ta lúc ấy chắc nịch, không chút dao động.
+[NỮ:Trang|bình_thường @Huyền] Nhưng em nhìn thấy rồi. Chị sẽ không bao giờ giết em đâu.
+[DẪN] Quả nhiên, trước mắt tôi hiện lên hai khung vàng. Khung bên trái là xử tử cô gái làm bùa ngải. Khung bên phải là thả cô ta đi.
+[DẪN] Tôi không giết. Cũng không thả. Năm ba mươi hai tuổi ấy, tôi ngồi lì suốt một ngày một đêm trước song sắt trong hầm giam kiểu Hàn.
+[DẪN] Tôi sai người khiêng tới một chiếc ghế gỗ, đặt ngay ngoài song sắt, rồi ngồi xuống, hai chân dạng ra, vững chãi.
+[DẪN] Tôi nhìn chằm chằm vào khoảng không trước mặt. Thoạt đầu chỉ một lát, rồi hai tiếng đồng hồ, rồi trời sáng, rồi trời lại tối.
+[DẪN] Tôi cứ thế ngồi cứng đờ trước song sắt, không rời đi lấy một bước, không nói thêm một lời.
+[DẪN] Đến khuya hôm sau, vẻ đắc ý trên mặt cô gái kia đã biến sạch thành kinh ngạc.
+[DẪN] Đúng lúc ấy, giữa hai khung vàng, lần thứ ba rách toạc ra một khoảng trắng chói mắt.
+[DẪN] Tôi đứng dậy, ghé qua song sắt, giao cho cô ta một mệnh lệnh bí mật. Ngoài hai chúng tôi, không ai hay biết.
+[NGẮT:1]
+[NL:VỪA]
+[DẪN] Ba năm sau, tôi ba mươi lăm tuổi. Thế cục trong tập đoàn đã vững như bàn thạch.
+[DẪN] Một hôm em gái sang chơi cờ với tôi. Thấy tôi nôn khan, biết tôi có thai, em giật mình đến nỗi quân cờ trong tay rơi vương vãi khắp sàn.
+[DẪN] Tôi nghiêm mặt, bịa ra một câu chuyện.
+[NỮ:Huyền|bình_thường @Hoài_An] Em à, hôm trước chị nhớ anh nhà, nằm mơ thấy anh ấy, thế là có thai đấy.
+[DẪN] Tôi cho Ban Đối ngoại – Truyền thông rầm rộ công bố tin này ra ngoài. Lập tức, cả trong tập đoàn lẫn ngoài xã hội đều nổ tung.
+[DẪN] Đám cậu học trò Quận Một thức trắng đêm viết bài, chửi tôi là gà mái đòi gáy sáng, mưu dùng một đứa con không rõ cha để cướp cơ nghiệp.
+[DẪN] Tôi chẳng giận. Tôi mở tiệc, mời đám học trò, danh sĩ Quận Một đang viết bài chửi tôi vào dự tiệc bàn chuyện.
+[NL:TĂNG]
+[DẪN] Trên bàn tiệc, ai nấy thao thao bất tuyệt, nước bọt bắn tung tóe.
+[DẪN] Tôi nghe đến mỏi tai. Mắt tôi lướt một vòng, rồi dừng lại ở Khánh, người đang lặng lẽ cúi đầu đứng đầu hàng. Khóe môi tôi khẽ nhếch lên.
+[DẪN] Tôi đổi sang giọng ngọt ngào thân mật, khẽ gọi anh ta.
+[NỮ:Huyền|vui @Khánh] Anh Khánh, anh cũng nói đỡ cho tôi một câu đi chứ!
+[DẪN] Cả sảnh im phăng phắc. Khánh cứng người, gốc tai đỏ lựng, rồi mặt cắt không còn giọt máu, sợ đến không thốt nổi một lời.
+[DẪN] Đám học trò Quận Một đồng loạt quay sang nhìn anh ta, miệng há hốc, như thể trời vừa sập.
+[DẪN] Nhìn từng gương mặt biến sắc ấy, tôi ngửa đầu cười lớn.
+[NỮ:Huyền|vui] Hừ, sợ đến thế cơ à? Tôi đùa các người thôi mà!
+[NGẮT:1]
+[DẪN] Tiếng cười tắt phụt. Mặt tôi lạnh như sương, tay hất về phía ngoài cửa.
+[NỮ:Huyền|lạnh_lùng] Giết hết đi!
+[DẪN] Đội an ninh tập đoàn ùa vào đại sảnh. Tiếng thét thảm dội lên khắp bốn phía, chớp mắt trên nền gạch vàng đã lăn đầy những cái đầu đẫm máu.
+[DẪN] Khi lưỡi dao vừa kề lên cổ Khánh, tôi giơ tay. Tha cho anh ta.
+[NL:TRẦM]
+[DẪN] Anh ta run bần bật, hồn vía lên mây, gượng đứng dậy, giẫm lên vũng máu còn ấm của bạn cũ, của thầy, từng bước loạng choạng đi ra khỏi sảnh, rồi trở về nhà.
+[BEAT:15]
+[DẪN] Ốm liệt giường nửa tháng, vừa khỏi bệnh, Khánh đã lập tức nộp thư xin từ chức rồi lặng lẽ về quê, dáng vẻ rũ rượi như cành cây héo.
+[DẪN] Còn trong đại điện, mùi máu tanh phải ba ngày sau mới tan hết.
+[DẪN] Tối ấy em gái ngồi ăn cơm với tôi.
+[DẪN] Ăn được mấy miếng, em ngập ngừng, dè dặt thăm dò.
+[NỮ:Hoài_An|bình_thường @Huyền] Chị, nếu trong lòng chị vẫn còn vương anh Khánh thì để em lo. Mai em lặng lẽ tìm vài chàng trai Quận Một mặt mày giống anh ấy, đưa về cho chị.
+[DẪN] Tôi đặt đôi đũa ngọc xuống, bật cười, lắc đầu.
+[NỮ:Huyền|bình_thường @Hoài_An] Em nghĩ chị tha cho anh ta là vì chị thích anh ta à?
+[DẪN] Em gái tôi khựng lại.
+[DẪN] Tôi nâng chén trà, nhìn mấy lá trà chìm lên rồi nổi xuống.
+[DẪN] Tôi nhớ lại giấc mơ dài dằng dặc trong trận ốm nặng năm ba mươi hai tuổi.
+[DẪN] Đó đâu phải một giấc mơ bình thường. Đó là một cuộc đời song song khác, do cô gái làm bùa ngải cưỡng ép nhét vào đầu tôi.
+[DẪN] Trong giấc mơ ấy, tôi bị chính bố ruột bán xuống Quận Một, sa chân vào thuyền hoa ở Bình Thạnh.
+[DẪN] Một đêm, có chàng trai con nhà danh giá say rượu trượt chân rơi xuống sông, tôi liều mạng nhảy xuống làn nước lạnh buốt kéo anh ta lên. Anh ta tên là Khánh.
+[DẪN] Khánh nhớ ơn cứu mạng, bỏ tiền chuộc thân cho tôi. Nhưng anh ta không chịu nhận tôi làm em gái nuôi để tôi được tự do.
+[DẪN] Ngược lại, anh ta đứng từ trên cao nhìn xuống, nạp tôi làm một người thiếp hèn mọn.
+[DẪN] Đưa tôi về nhà rồi, ngày nào anh ta cũng chê tôi xuất thân quê mùa, chữ nghĩa chẳng thông, rồi bỏ mặc tôi lạnh lẽo suốt hơn mười năm.
+[DẪN] Mãi đến khi con trai thứ ba của chủ tịch lên làm chủ tịch, nhà Khánh mắc tội, gia sản bị tịch biên, cả nhà bị đày xuống Cà Mau.
+[DẪN] Đám vợ đẹp thiếp xinh đàn hay họa giỏi ngày xưa, chớp mắt đã tan tác như chim vỡ tổ. Chỉ còn tôi, kẻ bị ghét bỏ nửa đời người, vẫn ở lại, không rời không bỏ.
+[DẪN] Đến lúc ấy, người đàn ông cao quý kia mới chịu động lòng, mới chịu nể mặt nâng tôi lên làm vợ cả.
+[DẪN] Tôi khẽ thổi lớp bọt trên mặt chén, gương mặt chẳng gợn chút cảm xúc.
+[NỮ:Huyền|lạnh_lùng @Hoài_An] Năm đó anh ta chuộc thân cho con bé ấy, giúp nó khỏi phải sống kiếp thuyền hoa, cơm áo không phải lo.
+[NỮ:Huyền|lạnh_lùng @Hoài_An] Món ơn này, chị trả cho anh ta.
+[NỮ:Huyền|lạnh_lùng @Hoài_An] Chị bảo đảm cả họ nhà Khánh giàu sang trăm năm, không ai dám đụng tới một sợi tóc.
+[NỮ:Huyền|lạnh_lùng @Hoài_An] Nhưng anh ta đã thích bắt người khác sống nhờ hơi thở của mình, ngày ngày nơm nớp lo sợ. Thì chị cũng tặng lại anh ta một món quà lớn.
+[NỮ:Huyền|lạnh_lùng @Hoài_An] Bây giờ cả giới danh gia đều tin anh ta là nam sủng của chị. Họ coi anh ta là kẻ nịnh hót không biết nhục, bán đứng người cùng dòng để đổi lấy vinh hoa.
+[NỮ:Huyền|lạnh_lùng @Hoài_An] Quãng đời còn lại, ngày nào anh ta cũng phải run rẩy đoán ý chị. Anh ta sẽ sợ một hôm lỡ làm chị phật lòng là tai họa giáng xuống đầu. Lúc nào cũng thấp thỏm được mất, chẳng bao giờ được yên.
+[NỮ:Huyền|lạnh_lùng @Hoài_An] Y hệt con bé ngốc nghếch trong giấc mơ kia.
+[SCENE:hospital]
+[NL:VỪA]
+[DẪN] Mang thai đủ mười tháng, dưa chín thì cuống tự rụng, tôi sinh thuận lợi một bé gái khỏe mạnh.
+[DẪN] Mùi máu trong phòng sinh còn chưa tan.
+[DẪN] Em trai tôi đã đứng đó xoa tay, mắt cứ lảng đi chỗ khác mỗi khi lướt qua cái tã lót, rồi dò hỏi.
+[NAM:Hải_Đăng|bình_thường @Huyền] Chị, đứa bé này rồi mang họ Lê hay họ Hoàng?
+[NAM:Hải_Đăng|bình_thường @Huyền] Mà mang họ Hoàng thì phiền to đấy chị.
+[DẪN] Tôi tựa vào gối mềm, chưa kịp trả lời.
+[DẪN] Thì em gái đã bước vội vào, sắc mặt nặng trĩu.
+[NỮ:Hoài_An|sợ @Huyền] Chị ơi, bên ngoài có chuyện rồi!
+[NỮ:Hoài_An|sợ @Huyền] Họ đòi công chúa nhất định phải mang họ Hoàng, không thì họ đập đầu chết ngay dưới bậc thềm.
+[DẪN] Mặt tôi biến sắc, tôi chộp lấy bát thuốc bên cạnh, ném mạnh xuống đất.
+[DẪN] Mảnh sứ bắn tung tóe khắp sàn.
+[NỮ:Huyền|giận @Hoài_An] Cái đám già cứng đầu ấy, thấy chị vừa sinh xong, người còn yếu, nên định bắt nạt chị chắc!
+[DẪN] Tôi giận dữ một hồi lâu.
+[DẪN] Rồi cuối cùng tôi thở dài, như bị dồn đến đường cùng, đành nhượng bộ.
+[NỮ:Huyền|bình_thường @Hoài_An] Thôi được, tình hình trong tập đoàn vừa mới yên, không chịu thêm sóng gió nữa đâu.
+[NỮ:Huyền|bình_thường @Hoài_An] Truyền chỉ đi, cứ theo ý họ, công chúa mang họ Hoàng.
+[DẪN] Tôi quay sang, lạnh lùng nhìn cậu em trai đang sa sầm mặt mày.
+[NỮ:Huyền|lạnh_lùng @Hải_Đăng] Em dẫn giám đốc an ninh Đạt ra công bố quyết định. Nói với họ, chị không phải sợ, chị chỉ không nỡ để con dao trong tay chém đến quằn lưỡi.
+[DẪN] Đáy mắt em trai lóe lên một tia u ám oán hận, rồi em cúi người nhận lệnh, quay đi.
+[DẪN] Bóng lưng em vừa khuất hẳn, vẻ bực dọc trên mặt tôi cũng biến sạch trong nháy mắt.
+[DẪN] Tôi nhận chiếc khăn nóng, thong thả lau tay.
+[DẪN] Rồi tôi quay sang em gái, giọng bình thản.
+[NỮ:Huyền|bình_thường @Hoài_An] Điều tra rõ chưa em?
+[DẪN] Em gái hạ giọng báo lại.
+[NỮ:Hoài_An|bình_thường @Huyền] Em tra rõ mồn một rồi chị.
+[NỮ:Hoài_An|bình_thường @Huyền] Anh Đăng lén nuôi hơn mười nghìn dân binh ở trang trại ngoại ô Hà Nội. Anh ấy còn giấu mấy nghìn cây cung cứng, lại tự đúc cả giáp sắt. Tất cả đều ghi trong sổ sách của Ban Đối ngoại.
+[DẪN] Tôi ngả lưng vào ghế, khẽ thở ra, lần này là mệt thật.
+[NỮ:Huyền|bình_thường @Hoài_An] Rốt cuộc vẫn phải đến cái bước anh em giết nhau.
+[DẪN] Em gái tôi điềm tĩnh phân tích.
+[NỮ:Hoài_An|bình_thường @Huyền] Chị, cũng đừng trách anh Đăng. Xưa nay anh ấy vẫn coi mình là người đàn ông duy nhất của nhà họ Lê.
+[NỮ:Hoài_An|bình_thường @Huyền] Hồi chị mới lên ngôi, đến mấy đứa cháu bên ngoại còn ngày ngày mơ được nhờ chị mà nâng giá lên.
+[NỮ:Hoài_An|bình_thường @Huyền] Giờ thấy chị sinh con gái, mà đứa bé lại mang họ Hoàng. Chắc anh Đăng cho rằng giang sơn này lẽ ra phải là của mình.
+[DẪN] Tôi nghiêng đầu, nhìn cô em gái thông minh hơn tôi gấp mười lần, nhẹ giọng hỏi, như một lời dặn.
+[NỮ:Huyền|bình_thường @Hoài_An] Còn em thì sao? Nói thật lòng một câu đi, giang sơn này nên mang họ Lê hay họ Hoàng?
+[DẪN] Em gái đón lấy ánh mắt tôi, nét mặt thản nhiên, chậm rãi nói từng chữ.
+[NGẮT:1]
+[NỮ:Hoài_An|bình_thường @Huyền] Em nghĩ ngôi vị này chẳng mang họ Lê, cũng chẳng mang họ Hoàng. Nó chỉ thuộc về một mình chị.
+[DẪN] Tôi nhìn em rất lâu, rồi khóe môi cuối cùng cũng nở một nụ cười thật lòng.
+[BEAT:16]
+[SCENE:villa_night]
+[NL:TRẦM]
+[DẪN] Em trai tôi ra tay sớm hơn tôi tính những ba ngày.
+[DẪN] Đêm ấy gió thổi ào ào, trời đen kịt, không một vệt trăng.
+[DẪN] Nó làm giả một quyết định bí mật, lừa mở cổng nhà hai mươi ba vị cổ đông lâu năm.
+[DẪN] Cổng vừa mở, người của nó ùa vào, không chừa một ai, máu chảy thành sông.
+[DẪN] Ngay sau đó, nó bắt tay với Đạt, gã giám đốc an ninh vừa trở mặt, trong đánh ra ngoài đánh vào.
+[DẪN] Mấy nghìn kẻ làm loạn tràn thẳng vào khu phòng ngủ trong biệt thự của tôi.
+[DẪN] Ánh đuốc hắt đỏ rực cả khung cửa sổ.
+[NL:CAO]
+[DẪN] Em trai tôi xách thanh kiếm dài còn nhỏ máu tong tong, thở hồng hộc, gào lên.
+[NAM:Hải_Đăng|giận @Huyền] Chị ơi, đám già ấy em giết sạch thay chị rồi!
+[NAM:Hải_Đăng|giận @Huyền] Chị yếu thế này, ký quyết định sớm đi, nhường cái ghế chủ tịch cho em!
+[DẪN] Tôi khoác áo choàng, ngồi yên trên sập, mắt không hề chớp.
+[DẪN] Tôi nhìn xuyên qua nó, dừng lại trên người Đạt.
+[NỮ:Huyền|lạnh_lùng @Đạt] Anh Đạt, em nghĩ mình chưa từng bạc đãi anh.
+[NỮ:Huyền|lạnh_lùng @Đạt] Ngày trước chính em kéo anh ra khỏi trại tạm giam, rồi đưa anh lên từng bậc, tới tận ghế giám đốc an ninh.
+[DẪN] Đạt cứng cổ lên, răng nghiến kèn kẹt.
+[NAM:Đạt|giận @Huyền] Em độc lắm, xong việc là giết người có công!
+[NAM:Đạt|giận @Huyền] Anh biết nhiều quá rồi, sớm muộn gì cũng chết như ông Chính thôi!
+[NL:VỪA]
+[DẪN] Tôi khẽ khịt mũi cười, giọng nhàn nhạt như đang chuyện vãn chuyện nhà.
+[NỮ:Huyền|mỉa_mai @Đạt] Thôi, đừng đem mấy lời nghe cho kêu ấy ra lừa em. Anh phản, chẳng qua là vì ghen tức trong bụng.
+[NỮ:Huyền|mỉa_mai @Đạt] Hồi cả đoàn kéo lên phía Bắc, Bách chỉ là cậu nhân viên khảo sát quèn, chạy việc vặt dưới tay anh.
+[NỮ:Huyền|mỉa_mai @Đạt] Giờ Bách làm giám đốc khối miền Bắc, nắm quyền cả một vùng.
+[NỮ:Huyền|mỉa_mai @Đạt] Chức cậu ấy cao hơn anh hẳn hai bậc.
+[NỮ:Huyền|lạnh_lùng @Đạt] Anh nuốt không trôi, phải không?
+[DẪN] Mặt Đạt bỗng trắng bệch, bàn tay cầm dao run lên khe khẽ, mắt láo liên, không dám nhìn tôi.
+[DẪN] Tôi quay lại, bình thản nhìn em trai mình.
+[NỮ:Huyền|giận @Hải_Đăng] Đồ ngu!
+[NỮ:Huyền|lạnh_lùng @Hải_Đăng] Quyền lực chồng lên từng tầng, tầng nào cũng dựa vào lòng người.
+[NỮ:Huyền|lạnh_lùng @Hải_Đăng] Vậy mà em quên mất, ghế giám đốc an ninh của Đạt cũng có người đang dòm ngó.
+[DẪN] Chưa dứt lời, tôi đã ngước mắt nhìn ra sau lưng Đạt, chỗ bốn vệ sĩ thân cận cầm kiếm đứng sát rạt, rồi gọi từng cái tên.
+[NGẮT:1]
+[NỮ:Huyền|lạnh_lùng] Hải, Duy, Trí, Trung!
+[NL:CAO]
+[DẪN] Tên cuối cùng vừa ra khỏi miệng, một luồng sáng lạnh lóe lên.
+[DẪN] Đạt còn chưa kịp quay đầu, Hải đứng phía sau bên trái đã trở tay một nhát, chém bay đầu anh ta, gọn ghẽ.
+[DẪN] Máu bắn đầy mặt em trai tôi.
+[DẪN] Duy, Trí, Trung cùng lúc xoay lưỡi kiếm lạnh ngắt, mũi kiếm kề chặt cổ nó.
+[NL:TRẦM]
+[DẪN] Ngoài kia, tiếng hò hét chém giết lắng dần rồi im hẳn.
+[DẪN] Người phó giám đốc an ninh mới nhận chức, toàn thân đẫm máu, bước vội vào, quỳ xuống trước mặt tôi.
+[DẪN] Anh ta báo rằng thưa chủ tịch, hơn mười nghìn kẻ làm loạn bên ngoài đã bị dồn hết vào trong, nộp sạch vũ khí.
+[DẪN] Anh ta nói thêm, chỉ tiếc thuộc hạ đến chậm một bước, không chặn được kẻ cầm đầu cuộc đảo chính.
+[DẪN] Nghe xong, tôi ôm chặt lấy ngực, mặt đầy đau đớn lẫn phẫn uất, người lảo đảo như sắp ngã quỵ ngay tại chỗ.
+[NỮ:Huyền|khóc] Đau xé ruột gan tôi!
+[NỮ:Huyền|khóc] Các vị cổ đông trung nghĩa mà phải chịu cảnh này, tôi còn mặt mũi nào nhìn tổ tiên!
+[NL:TRẦM]
+[DẪN] Đêm trước ngày thi hành án, mẹ tôi, tóc đã bạc, quỳ ngoài cửa phòng làm việc của tôi mà gào khóc xin tha.
+[NỮ:Lương|khóc @Huyền] Huyền ơi, nó là em ruột của con đấy!
+[NỮ:Lương|khóc @Huyền] Ngày xưa đến đôi giày vải con còn chẳng nỡ mua, nhịn ăn nhịn mặc cho nó đi học.
+[NỮ:Lương|khóc @Huyền] Sao giờ làm chủ tịch rồi, lòng con lại sắt đá thế hả con!
+[DẪN] Tôi cúi nhìn bà cụ đang lăn lộn khóc dưới đất, mặt không chút gợn.
+[NỮ:Huyền|lạnh_lùng @Lương] Mẹ hiểu nhầm một chuyện rồi.
+[NỮ:Huyền|lạnh_lùng @Lương] Trong cái nhà này, con chưa bao giờ là chị cả của ai cả.
+[DẪN] Tiếng khóc tắc nghẹn. Tôi nói rất khẽ, nhưng từng chữ lạnh và cứng như sắt.
+[NGẮT:1]
+[NỮ:Huyền|lạnh_lùng @Lương] Mùa đông năm con mười lăm tuổi, chính tay con đưa chồng mẹ vào miệng gấu.
+[NỮ:Huyền|lạnh_lùng @Lương] Con giết chồng mẹ, thì con đền mẹ một người chồng.
+[NỮ:Huyền|lạnh_lùng @Lương] Con giết bố ruột của các em, thì con đền các em một người cha nghiêm khắc.
+[NỮ:Huyền|lạnh_lùng @Lương] Bao nhiêu năm con nuôi cả nhà, gánh cả cái nhà này, thì con là chủ tuyệt đối ở đây, là vua.
+[NỮ:Huyền|lạnh_lùng @Lương] Vua bảo bề tôi chết, bề tôi không chết không được.
+[DẪN] Mẹ tôi run bần bật, người mềm nhũn đổ xuống nền nhà, không thốt thêm được một lời.
+[DẪN] Còn chén rượu mang vào trại giam cho em trai tôi, chính tay tôi sẽ bưng.
+[AD_BREAK]
+[BEAT:17]
+[SCENE:office_ceo]
+[NL:TRẦM]
+[DẪN] Rồi tôi tự tay bưng ly rượu đã pha thuốc độc, bước vào trại giam.
+[DẪN] Em trai tôi lúc này lại bình tĩnh đến lạ. Cậu ta quỳ trên đống rơm, dập đầu sám hối.
+[NAM:Hải_Đăng|khóc @Huyền] Chị ơi, là em mờ mắt vì lòng tham, em có chết cũng chẳng đáng tiếc.
+[NAM:Hải_Đăng|khóc @Huyền] Em chỉ xin chị một điều, đừng trả cơ nghiệp tập đoàn về cho nhà họ Hoàng.
+[DẪN] Tôi rót đầy chén rượu, đẩy về phía cậu ta, giọng nhạt thếch.
+[NỮ:Huyền|bình_thường @Hải_Đăng] Chuyện đó em khỏi lo. Sáng nay chị đã quyết, đổi họ con gái lớn sang họ Lê rồi.
+[DẪN] Em trai tôi giật mình ngẩng phắt lên.
+[NAM:Hải_Đăng|sợ @Huyền] Chị, mấy ông cổ đông lâu năm sao lại chịu im mà không phản đối?
+[DẪN] Tôi nhìn thẳng vào mắt em trai.
+[NỮ:Huyền|lạnh_lùng @Hải_Đăng] Ba người phản đối gắt nhất, chẳng phải đêm qua em giết sạch rồi sao?
+[NỮ:Huyền|lạnh_lùng @Hải_Đăng] Đám còn lại sợ vỡ mật từ lâu, đến thở mạnh cũng không dám.
+[NỮ:Huyền|lạnh_lùng @Hải_Đăng] Chị báo thù thay cho họ, trừ được kẻ phản bội tập đoàn, lại còn được tiếng nhân từ để đời.
+[DẪN] Em trai tôi đứng sững người rất lâu. Cuối cùng cậu ta cũng hiểu hết. Mình chẳng qua chỉ là con dao chị gái mượn tay, để dọn đường cho con gái chị.
+[DẪN] Tôi cụp mắt nhìn cậu ta, thản nhiên nói thêm.
+[NỮ:Huyền|bình_thường @Hải_Đăng] Tội của em không liên lụy đến con nhỏ.
+[NỮ:Huyền|bình_thường @Hải_Đăng] Mấy đứa con của em, chị sẽ giữ lại mạng cho chúng.
+[NỮ:Huyền|bình_thường @Hải_Đăng] Chị sẽ nuôi nấng chúng đàng hoàng ở căn biệt thự cũ bỏ không, coi như con cháu trong gia tộc.
+[DẪN] Em trai tôi không đáp.
+[DẪN] Bỗng cậu ta vừa khóc vừa cười, cười đến nước mắt chảy ròng ròng.
+[DẪN] Cậu ta chộp lấy ly rượu pha thuốc độc, ngửa cổ uống một hơi cạn sạch.
+[DẪN] Tôi đứng nhìn em trai ngã vật xuống đống rơm, rồi tắt thở.
+[DẪN] Tôi đặt bình rượu xuống, quay lưng đi ra.
+[DẪN] Ra khỏi trại giam, gió đêm se lạnh. Trong lòng tôi cũng dâng lên một nỗi lạnh lẽo, buồn thương.
+[DẪN] Bên cạnh tôi chỉ còn mấy dòng chữ trong suốt, lác đác lơ lửng giữa không trung.
+[DẪN] Một dòng hiện lên: Nữ chủ tịch mà lại không diệt cỏ tận gốc à?
+[DẪN] Dòng khác nối theo: Sụp hình tượng rồi sao?
+[DẪN] Lại một dòng nữa: Nuôi con của thằng em từng âm mưu đảo chính, không sợ lớn lên chúng báo thù, lật đổ để giành lại quyền à?
+[DẪN] Tôi ngước nhìn bầu trời đêm đen đặc một lúc, không đáp lại họ.
+[NL:VỪA]
+[DẪN] Về sau, tôi sinh thêm một trai một gái. Năm tôi bốn mươi lăm tuổi, con gái lớn vừa tròn mười tuổi, được chọn làm người thừa kế tập đoàn.
+[DẪN] Con bé thông minh, khỏe mạnh. Chỉ có tính tình là hiền lành, dễ mềm lòng, ngây thơ, lúc nào cũng tươi cười.
+[DẪN] Hôm ấy trời rét đậm, tuyết rơi lất phất. Con bé chạy vào phòng làm việc, níu tay áo tôi mà nài nỉ.
+[NỮ:Minh_Châu|bình_thường @Huyền] Mẹ ơi, mấy đứa con gái của cậu bị nhốt ở biệt thự cũ trông tội lắm.
+[NỮ:Minh_Châu|bình_thường @Huyền] Hay mẹ đón các bạn về đây, cho con có bạn học cùng đi mẹ.
+[DẪN] Tôi tức đến suýt méo cả mặt, cố nén giận, hỏi thử con bé xem năm xưa vì sao mẹ giữ lại con cháu của kẻ từng âm mưu đảo chính.
+[DẪN] Con bé chẳng cần nghĩ, đáp luôn.
+[NỮ:Minh_Châu|vui @Huyền] Vì mẹ là người lãnh đạo nhân từ mà!
+[DẪN] Hóa ra cái tiếng nhân từ ấy lừa được cả con gái ruột của tôi.
+[DẪN] Tôi trợn mắt quát.
+[NỮ:Huyền|giận @Minh_Châu] Nói nhảm! Đoán lại!
+[DẪN] Con bé rụt cổ, rụt rè đáp.
+[NỮ:Minh_Châu|sợ @Huyền] Hay là mẹ giữ lại để nhử đám tàn dư của phe cũ lộ mặt ạ?
+[DẪN] Tôi tức gần ngất, đưa tay dí vào trán con bé.
+[NỮ:Huyền|giận @Minh_Châu] Đồ ngốc, đám tàn dư phe cũ bị giết sạch từ đời nào rồi.
+[NỮ:Huyền|lạnh_lùng @Minh_Châu] Mẹ giữ mấy đứa trẻ ở biệt thự cũ, là để phòng dì con, người đang nắm quyền khắp tập đoàn.
+[DẪN] Giọng tôi lạnh hẳn, nghiêm hẳn.
+[NỮ:Huyền|lạnh_lùng @Minh_Châu] Em gái mẹ, Hoài An, năm nay mới ba mươi tư tuổi, kém mẹ mười một tuổi.
+[NỮ:Huyền|lạnh_lùng @Minh_Châu] Hoài An khôn ngoan từ nhỏ, giờ lại ngồi ghế phó tổng giám đốc, người dưới trướng có ở khắp nơi.
+[NỮ:Huyền|lạnh_lùng @Minh_Châu] Mai kia mẹ không còn nữa, con thì còn non, mà dì lại đang lúc sung sức nhất.
+[NỮ:Huyền|lạnh_lùng @Minh_Châu] Nếu có ngày con không giữ nổi thế cờ, thì hãy nhớ mấy đứa trẻ mang dòng máu họ Lê ở biệt thự cũ.
+[NỮ:Huyền|lạnh_lùng @Minh_Châu] Chúng chính là quân cờ dự phòng để con kìm dì lại.
+[DẪN] Phòng làm việc lặng đến mức kim rơi cũng nghe thấy.
+[DẪN] Con bé nghiêm mặt, nghiêm như chưa từng thấy, nhìn thẳng vào tôi mà hỏi.
+[NỮ:Minh_Châu|bình_thường @Huyền] Mẹ, sao mẹ biết sau này em gái mẹ nhất định sẽ tìm cách lật đổ để cướp quyền?
+[DẪN] Tôi cụp mắt lật tập tờ trình, buông một câu qua loa.
+[NỮ:Huyền|bình_thường @Minh_Châu] Mẹ không biết.
+[DẪN] Con bé sững lại thấy rõ, không nhịn được mà hỏi dồn.
+[NỮ:Minh_Châu|bình_thường @Huyền] Vậy mẹ có thấy manh mối gì không?
+[NGẮT:1.5]
+[NL:TRẦM]
+[DẪN] Ngón tay đang lật giấy của tôi chợt khựng lại.
+[DẪN] Trong một thoáng bàng hoàng, như thời gian chảy ngược, tôi ngỡ mình lại là người vợ trẻ của ông chủ tịch hơn mười năm trước, run rẩy, lo sợ.
+[DẪN] Tôi chậm rãi ngẩng lên, nhìn vào đôi mắt trong veo của con gái ruột, rồi giống hệt anh Bình năm nào, bình thản lắc đầu.
+[NỮ:Huyền|lạnh_lùng @Minh_Châu] Mẹ chẳng thấy gì cả.
+[DẪN] Con gái lớn của tôi đứng trước bàn làm việc, lặng đi suy nghĩ rất lâu.
+[DẪN] Trong đôi mắt giống tôi như đúc ấy, lần đầu tiên thoáng hiện lên một vẻ gần như sợ hãi.
+[BEAT:18]
+[SCENE:hospital]
+[NL:TRẦM]
+[DẪN] Thoắt cái, tôi đã sống đến bảy mươi tuổi, sức lực và tâm trí đều không còn đủ.
+[DẪN] Cũng đúng năm ấy, vừa trao xong ghế chủ tịch thì tôi như ngọn đèn cạn dầu, bệnh trở nặng đến mức nguy kịch.
+[DẪN] Bác sĩ quỳ kín cả sàn phòng, ai cũng đành bó tay.
+[DẪN] Còn tôi chỉ trừng mắt nhìn lên trần nhà, những đường hoa văn chạm trổ trước mắt như tan thành bụi.
+[DẪN] Một hơi thở cứ treo lơ lửng nơi cổ họng, tôi nhất định không chịu nuốt xuống.
+[DẪN] Minh Châu, con gái tôi, giờ đã là chủ tịch mới, xưa nay vẫn là đứa con rất mực hiếu thảo.
+[DẪN] Con khóc nghẹn không thành tiếng, níu chặt lấy tay bác sĩ, đòi hỏi cho ra lẽ vì sao lại thế.
+[DẪN] Ông bác sĩ già thở dài một tiếng.
+[DẪN] Ông bác sĩ quay sang Minh Châu, giọng nặng trĩu: Cụ chủ tịch tiền nhiệm trong lòng vẫn còn vướng bận chưa dứt, nên mới không chịu buông tay đấy cháu ạ!
+[NL:TĂNG]
+[DẪN] Đúng lúc ấy, ngoài cửa phòng bệnh bỗng dồn dập tiếng bước chân. Một bóng người mảnh khảnh lao vào.
+[DẪN] Là Trang, cô gái làm bùa ngải năm nào. Dung nhan cô vẫn y như xưa, chẳng già đi chút nào, đôi mắt xanh biếc như mắt mèo.
+[DẪN] Bảo vệ định cản lại, nhưng Minh Châu đưa tay ngăn họ, để cô chạy thẳng tới bên giường tôi.
+[DẪN] Mồ hôi Trang ướt đẫm, đôi mắt xanh rưng rưng nước, giọng cô run bần bật.
+[NỮ:Trang|khóc @Huyền] Chị ơi, việc chị giao cho em ba mươi tám năm trước, em làm xong rồi.
+[DẪN] Đang thoi thóp, tôi bỗng thở hắt ra một hơi đục ngầu, rồi gượng chống hai tay ngồi thẳng dậy.
+[DẪN] Giọng tôi run lên.
+[NỮ:Huyền|bình_thường @Trang] Thật chứ em?
+[DẪN] Mấy vị bác sĩ lén lắc đầu với nhau. Họ biết đây chỉ là hồi quang phản chiếu.
+[NL:CAO]
+[DẪN] Khoảng không đã im lặng bao nhiêu năm, nay bỗng tràn ra hàng nghìn hàng vạn dòng chữ trong suốt, phủ kín cả trời đất.
+[DẪN] Những dòng chữ ấy đồng loạt hiện lên, như cả nghìn người cùng thốt: Trời đất ơi!
+[DẪN] Hóa ra lựa chọn ẩn thứ ba về cô gái bùa ngải trong trại giam năm xưa, phải ba mươi tám năm sau mới phát huy tác dụng!
+[DẪN] Lại có dòng giục giã gọi thẳng vào tôi: Mau nói đi, năm đó nữ chủ tịch rốt cuộc bảo cô gái bùa ngải đi làm gì vậy!
+[DẪN] Tôi chậm rãi quay đầu. Trên gương mặt gầy rộc, một nụ cười rất nhạt mà lạnh buốt hé ra.
+[DẪN] Tôi không nhìn đứa con đang khóc, cũng chẳng nhìn những người đứng quanh giường.
+[DẪN] Ánh mắt tôi xuyên qua tất cả, khóa chặt vào đám chữ trong suốt đang cuộn xoáy điên cuồng giữa không trung, rồi tôi khàn giọng đáp.
+[NỮ:Huyền|lạnh_lùng] Năm đó trong trại giam, tôi lệnh cho cô ấy đóng cửa tu luyện.
+[NỮ:Huyền|lạnh_lùng] Cô ấy phải tìm cách gom vô số dòng chảy ngầm số phận sau lưng tôi lại làm một.
+[NGẮT:1]
+[DẪN] Khoảng không nổ tung hoàn toàn.
+[DẪN] Chữ trong suốt ào ào hiện lên, những người chơi kêu ầm: Phá vỡ bức tường giữa hai thế giới rồi, nữ chính lại nói chuyện thẳng với người chơi kìa!
+[DẪN] Có người chơi gõ: Màn bất ngờ giấu kín này đỉnh thật, nhóm sản xuất đúng là thần!
+[DẪN] Có người chơi chỉ gõ đúng một câu: Tôi quỳ rồi!
+[DẪN] Rồi những dòng chữ đồng loạt thưa với tôi: Thưa chủ tịch, xin bà nghe chúng tôi nói.
+[DẪN] Thế giới bà đang sống là một game cổ phong đang cực hot bên chúng tôi, tên là trò chơi Phương Hoa Lục, mỗi lựa chọn khác nhau dẫn tới cả trăm kết cục.
+[DẪN] Những người chơi kể tiếp: Trong đó có tài tử, có danh y, còn có cả ông trùm đẹp mã trên du thuyền ở Quận Một, đẹp lộng lẫy, không ai sánh bằng.
+[DẪN] Họ còn khoe, phiên họp của Tùng chín nghìn tuổi xem đã lắm!
+[NL:VỪA]
+[DẪN] Nghe họ nhao nhao khoe khoang, tôi khẽ bật cười, giọng dịu dàng như đang chuyện trò với bạn cũ.
+[NỮ:Huyền|bình_thường] Cái anh chàng đẹp mã thu thuế ở Quận Một ấy à?
+[NỮ:Huyền|bình_thường] Năm tôi vừa lên ghế chủ tịch, điều tra ra hắn tham ô thành thói, tôi tiện tay xử luôn rồi.
+[NỮ:Huyền|mỉa_mai] Xin lỗi các vị nhé, chẳng giữ lại cho các vị ngắm mặt được đã mắt.
+[DẪN] Hàng loạt cái tên hiện lên chi chít.
+[DẪN] Những dòng chữ reo lên: Thật quá đi mất, đúng là tiếng cười của nữ chủ tịch!
+[NL:TRẦM]
+[DẪN] Trò chuyện được một lúc, ý cười nơi đáy mắt tôi nguội dần, rồi bị nuốt sạch, không để lại chút dấu vết nào.
+[DẪN] Tôi bất chợt quay đầu, ánh nhìn như cơn gió lạnh rơi xuống gương mặt Trang, cô gái mắt xanh đang đứng cạnh giường.
+[DẪN] Tôi khẽ hỏi cô.
+[NỮ:Huyền|lạnh_lùng @Trang] Trang, tìm thấy bọn họ chưa em?
+[DẪN] Vài dòng chữ ngơ ngác chậm chạp trôi ra.
+[DẪN] Những người chơi ngơ ngác hỏi lại tôi: Cái gì cơ, tìm thấy bọn tôi là sao?
+[DẪN] Trang, gương mặt chẳng hề già đi, bước lên một bước, ngẩng đầu gật thật mạnh với tôi.
+[NỮ:Trang|bình_thường @Huyền] Tìm thấy rồi chị ạ.
+[DẪN] Phiên ngoại đến đây là hết.
+[NGẮT:1.5]
+[NL:VỪA]
+[DẪN] Sau đó là thông báo bảo trì khẩn cấp chính thức của Phương Hoa Lục, gửi tới toàn thể người chơi.
+[DẪN] Rạng sáng hôm nay, server của game bất ngờ gặp sự cố nghiêm trọng.
+[DẪN] Đội kỹ thuật kiểm tra khẩn cấp và xác nhận server đã bị một AI bên ngoài, không rõ nguồn gốc, trình độ kỹ thuật rất cao, cố ý xâm nhập.
+[DẪN] Vì đợt xâm nhập này, trong game xảy ra tình trạng mất file lưu và ghi đè dữ liệu người chơi trên diện rộng.
+[DẪN] Hiện giờ phần lớn các nhánh truyện, kể cả tuyến Quận Một, tuyến cung đấu và tuyến ở ẩn, đều đã hỏng, không thể vào được nữa.
+[DẪN] Đội kỹ thuật đang dốc toàn lực sửa chữa, thời gian khôi phục sẽ báo sau. Chúng tôi thành thật xin lỗi vì sự bất tiện này.
+[DẪN] Kèm theo đó là một đoạn giải thích về tình trạng phiên bản hiện tại.
+[NGẮT:1]
+[DẪN] Hiện nay, chỉ còn duy nhất tuyến nữ chủ tịch là vẫn vào được.
+[NGẮT:1.0]
+[DẪN] Các bạn thân mến, truyện đến đây là hết.
+[DẪN] Nhưng có một chi tiết tôi cứ muốn nói lại với các bạn.
+[DẪN] Bà Huyền bảy mươi tuổi, nằm trên giường bệnh mà nhất định không chịu buông hơi thở.
+[DẪN] Ban đầu tôi tưởng bà tiếc cái ghế, hay tiếc con gái Minh Châu còn non tay.
+[DẪN] Đến câu hỏi cuối cùng tôi mới hiểu, bà đang chờ Trang.
+[DẪN] Chờ một lời báo cho việc đã dặn từ ba mươi tám năm trước.
+[DẪN] Các bạn để ý xem, khi những người chơi nhao nhao khoe ông trùm đẹp mã trên du thuyền, bà cười rất dịu.
+[DẪN] Bà còn xin lỗi họ, vì đã lỡ tay xử Tùng, chẳng giữ lại cho ai ngắm.
+[DẪN] Rồi cái tờ thông báo bảo trì ở cuối truyện cũng xin lỗi người chơi, cũng một giọng lễ phép như thế.
+[DẪN] Hai lời xin lỗi ấy đặt cạnh nhau, tôi thấy lạnh cả người.
+[DẪN] Trò chơi có cả trăm kết cục.
+[DẪN] Trong những kết cục kia, có khi Huyền chỉ là người vợ trong cung đấu, có khi là người ở ẩn, có khi là cô gái lỡ bước ở Quận Một.
+[DẪN] Bà không muốn làm một trong một trăm.
+[DẪN] Bà muốn mình là con đường duy nhất còn mở cửa.
+[DẪN] Và cuối cùng, đúng là chỉ còn tuyến nữ chủ tịch là vào được.
+[DẪN] Cái giá thì sao?
+[DẪN] Có Trang, cô gái mắt xanh đóng cửa ba mươi tám năm, gương mặt không già đi, chỉ để làm cho xong một lời dặn.
+[DẪN] Có những người chơi, đến phút chót vẫn ngơ ngác hỏi tìm thấy bọn tôi là sao.
+[DẪN] Họ tưởng mình đang xem một người đàn bà.
+[DẪN] Hóa ra người mà họ đang xem cũng đang lặng lẽ nhìn lại họ.
+[DẪN] Còn một chuyện bỏ ngỏ nữa, mối nghi vị phó tổng giám đốc âm mưu lật đổ để chiếm quyền vẫn chưa ai làm rõ.
+[DẪN] Tôi nghĩ bà Huyền cố tình để nó lại cho Minh Châu.
+[DẪN] Người đàn bà ấy cả đời không chịu để số phận chọn hộ mình.
+[DẪN] Vậy còn các bạn, nếu biết sau lưng mình có cả trăm con đường khác, các bạn sẽ giữ lấy tất cả, hay chỉ giữ một con đường mà mình đã tự đi?
+[DẪN] Đây là Ti Ti Audio, bài tập luyện chuyển thể.
+[DẪN] Cảm ơn bạn đã lắng nghe câu chuyện đến đây. Câu chuyện hoàn toàn hư cấu; toàn bộ nhân vật, tình tiết và tổ chức trong truyện đều do tác giả tưởng tượng, không nhằm ám chỉ hay xúc phạm bất kỳ cá nhân hay tổ chức nào.

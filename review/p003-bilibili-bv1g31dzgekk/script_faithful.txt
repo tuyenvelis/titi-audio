@@ -1,0 +1,693 @@
+[BEAT:1]
+[SCENE:apartment_small]
+[DẪN] Tôi là con của người thứ ba. ⟦1⟧
+[DẪN] Từ lúc sinh ra, tôi chưa từng gặp bố. ⟦2⟧
+[DẪN] Cho đến năm tôi năm tuổi, mẹ mất vì tai nạn xe, tôi được một người đàn ông trung niên đón về nhà. ⟦3⟧
+[DẪN] Ông ấy nói với tôi, ông là bố tôi. ⟦4⟧
+[DẪN] Nhưng ngay sau đó là vợ của bố, đòi đuổi tôi đi, nếu không thì ly hôn. ⟦5⟧
+[DẪN] Bố hoảng lên. ⟦6⟧
+[DẪN] Một bên là đứa con gái vừa mới nhận về, một bên là vợ. ⟦7⟧
+[DẪN] Con gái vừa đến nhà mới, ngay ngày đầu tiên, nhà bố đã nổ tung. ⟦8⟧
+[DẪN] Vợ của bố như phát điên, đập hết mọi thứ trong nhà có thể đập, còn cào nát mặt bố. ⟦9⟧
+[DẪN] Từng vệt máu hằn lên, nhìn mà rợn người. ⟦10⟧
+[NỮ:bà_Hạnh|giận @ông_Tùng] Nguyễn Quang Tùng! ⟦11⟧
+[NỮ:bà_Hạnh|mỉa_mai @ông_Tùng] Anh giỏi thật đấy. ⟦12⟧
+[NỮ:bà_Hạnh|giận @ông_Tùng] Không ngờ con gái anh ở bên ngoài đã lớn thế này rồi, bây giờ anh còn định đưa nó về nhà. ⟦13⟧
+[NỮ:bà_Hạnh|giận @ông_Tùng] Anh làm thế là có ý gì? ⟦14⟧
+[NỮ:bà_Hạnh|mỉa_mai @ông_Tùng] Ai cũng bảo anh thật thà đứng đắn, hóa ra người ta nói đúng, anh âm thầm làm chuyện lớn. ⟦15⟧
+[NỮ:bà_Hạnh|giận @ông_Tùng] Anh âm thầm cặp với người thứ ba, đẻ ra con ngoài giá thú. ⟦16⟧
+[NỮ:bà_Hạnh|mỉa_mai @ông_Tùng] Anh đúng là có bản lĩnh quá nhỉ! ⟦17⟧
+[DẪN] Bố cúi đầu, không nói một lời. ⟦18⟧
+[DẪN] Bố mặc cho vợ giận dữ chửi mắng, đấm đá, đánh một hồi lâu, chửi một hồi lâu, cuối cùng bà cũng mệt. ⟦19⟧
+[DẪN] Bà liếc nhìn tôi đang đứng ở cửa, trong mắt là sự ghê tởm không giấu nổi. ⟦20⟧
+[NỮ:bà_Hạnh|giận @Hà] Đồ con hoang này, sao con không bị xe tông chết cùng với mẹ con cho rồi! ⟦21⟧
+[DẪN] Tôi không dám nói gì, chỉ biết cúi đầu lặng lẽ khóc. ⟦22⟧
+[DẪN] Phải, tôi cũng muốn đi theo mẹ. ⟦23⟧
+[DẪN] Nhưng vào khoảnh khắc tai nạn xảy ra, mẹ đã dùng thân mình che chặt cho tôi, tôi không xây xát gì, còn mẹ thì chết. ⟦24⟧
+[DẪN] Trước lúc mất, mẹ nói. ⟦25⟧
+[DẪN] Mẹ tôi nói với tôi: "Hà à, con phải sống thật tốt, mẹ mãi mãi yêu con." ⟦26⟧
+[DẪN] Câu nói chưa dứt thì mẹ đã nhắm mắt. ⟦27⟧
+[DẪN] Cuối cùng tôi được những người qua đường tốt bụng đưa đến bệnh viện, còn mẹ thì được đưa đến nhà tang lễ. ⟦28⟧
+[NAM:ông_Tùng|giận @bà_Hạnh] Hạnh, em quá đáng rồi! ⟦29⟧
+[NAM:ông_Tùng|giận @bà_Hạnh] Mẹ con bé đã chết rồi, anh không đón về thì chẳng lẽ đưa nó vào trung tâm bảo trợ xã hội? ⟦30⟧
+[DẪN] Bố dường như cũng chịu hết nổi, cuối cùng mở miệng cãi lại. ⟦31⟧
+[NỮ:bà_Hạnh|giận @ông_Tùng] Đưa vào trung tâm bảo trợ xã hội cũng được, ném cho mẹ anh cũng được. ⟦32⟧
+[NỮ:bà_Hạnh|giận @ông_Tùng] Tóm lại đừng để nó xuất hiện trước mặt em, nếu không em ly hôn với anh. ⟦33⟧
+[DẪN] Ném lại câu đó, bà giận dữ về phòng. ⟦34⟧
+[DẪN] Rầm một tiếng, cửa đóng sập lại. ⟦35⟧
+[DẪN] Phòng khách chỉ còn tôi và bố. ⟦36⟧
+[DẪN] Tôi với ông không thân, không khí rất gượng gạo. ⟦37⟧
+[DẪN] Bố ngồi trên ghế bành hút một điếu thuốc, bình tĩnh lại một lúc rồi nói. ⟦38⟧
+[NAM:ông_Tùng|bình_thường @Hà] Hà à, hay là bố đưa con về nhà mẹ bố ở quê xem sao, con xinh xắn đáng yêu thế này, biết đâu bà sẽ rất thích con. ⟦39⟧
+[NỮ:Hà|bình_thường @ông_Tùng] Vâng, được ạ. ⟦40⟧
+[DẪN] Tôi gật đầu, không nói thêm lời nào. ⟦41⟧
+[DẪN] Về chuyện đi hay ở, đi đâu, tôi không có lựa chọn nào, cũng không có quyền quyết định. ⟦42⟧
+[DẪN] Giống như một bông bồ công anh, gió thổi đến đâu thì rơi xuống và bén rễ ở đó. ⟦43⟧
+[BEAT:2]
+[SCENE:countryside]
+[DẪN] Hôm đó bố lại lái xe ba tiếng nữa, mới đưa được tôi đến nhà mẹ bố ở quê, cách hai trăm cây số. ⟦44⟧
+[DẪN] Nhưng vào nhà chưa ngồi nóng chỗ, bà vốn trọng nam khinh nữ, biết tôi là con gái bố sinh ra do lăng nhăng bên ngoài, liền giận dữ lôi tôi ra cửa, xô một cái đẩy ra ngoài. ⟦45⟧
+[DẪN] Sức bà rất mạnh, tôi bị đẩy ngã xuống đất. ⟦46⟧
+[DẪN] Sỏi trên mặt đất làm trầy da tay tôi, đau rát. ⟦47⟧
+[DẪN] Bà quát với tôi: "Một đứa đồ con gái của nợ mà cũng xứng để tôi nuôi à?" ⟦48⟧
+[DẪN] Bà quát với tôi: "Cút, càng xa càng tốt, cút cho tôi!" ⟦49⟧
+[DẪN] Bà quát với tôi: "Nhà họ Nguyễn này không có cháu gái!" ⟦50⟧
+[DẪN] Nói xong, bà ném luôn cả va li của tôi ra ngoài. ⟦51⟧
+[DẪN] Không lệch không nghiêng, vừa vặn đập trúng người tôi. ⟦52⟧
+[DẪN] Đồ trong va li của tôi tuy không nhiều, nhưng cũng khá nặng. ⟦53⟧
+[DẪN] Bị đập vào người, trong khoảnh khắc đó, tôi cảm giác nội tạng như vỡ nát. ⟦54⟧
+[DẪN] Đau, đau không nói nên lời. ⟦55⟧
+[DẪN] Chỉ trong một ngày ngắn ngủi, tôi trải qua chuyện mẹ mất, bị vợ của bố ghét bỏ, giờ còn bị bà đuổi đi bằng bạo lực. ⟦56⟧
+[DẪN] Tôi không nhịn nổi nữa, nước mắt từng giọt lớn rơi xuống. ⟦57⟧
+[DẪN] Tại sao, tại sao ai cũng ghét tôi? ⟦58⟧
+[DẪN] Rốt cuộc tôi đã làm sai điều gì? ⟦59⟧
+[DẪN] Trước kia sống cùng mẹ ở khu nhà trọ trong thành phố, tôi bị đám trẻ hàng xóm chửi mắng, bị ném đá, bị ném rau thối. ⟦60⟧
+[DẪN] Nhưng khi ấy có mẹ thương yêu, nên tôi không thấy gì cả. ⟦61⟧
+[DẪN] Còn bây giờ mẹ không còn nữa, tôi như một quả bóng da rách ai cũng chê, bị người ta đá qua đá lại. ⟦62⟧
+[DẪN] Mẹ ơi, con nhớ mẹ lắm, mẹ về đón con đi. ⟦63⟧
+[DẪN] Tôi gào thét trong lòng. ⟦64⟧
+[DẪN] Nước mắt cứ chảy mãi không dừng. ⟦65⟧
+[DẪN] Bà quát với tôi: "Cút ra xa mà khóc, đừng khóc làm bẩn đất nhà họ Nguyễn tôi!" ⟦66⟧
+[DẪN] Bà vừa chửi vừa lầm bầm, sập cửa đánh rầm một tiếng. ⟦67⟧
+[DẪN] Bố kéo tôi dậy, phủi bụi trên người tôi, nhìn cũng không nhìn vết thương trên tay tôi, đã lôi tôi vào xe. ⟦68⟧
+[DẪN] Trên xe bố không nói một lời, hút liền ba điếu thuốc. ⟦69⟧
+[DẪN] Rất lâu sau, ông mới hỏi tôi. ⟦70⟧
+[NAM:ông_Tùng|bình_thường @Hà] Hà à, con có muốn đến trung tâm bảo trợ xã hội không? ⟦71⟧
+[DẪN] Nói xong, hình như sợ tôi từ chối, ông lại nói thêm một câu. ⟦72⟧
+[NAM:ông_Tùng|bình_thường @Hà] Thật ra trung tâm bảo trợ xã hội cũng khá tốt, ở đó có nhiều bạn nhỏ chơi với con, còn có nhiều cô chăm sóc con. ⟦73⟧
+[DẪN] Nghe những lời này, sợi dây nào đó trong lòng tôi đứt hẳn. ⟦74⟧
+[DẪN] Tôi cúi đầu lau nước mắt trên má. ⟦75⟧
+[NỮ:Hà|lạnh_lùng @ông_Tùng] Bố muốn đưa thì cứ đưa đi, không cần hỏi con. ⟦76⟧
+[DẪN] Nói xong tôi vùi mặt vào đầu gối. ⟦77⟧
+[DẪN] Mẹ tôi lớn lên ở trung tâm bảo trợ xã hội, không ngờ tôi cũng phải vào trung tâm bảo trợ xã hội giống mẹ. ⟦78⟧
+[DẪN] Chiều về xe chạy rất nhanh, chỉ mất hai tiếng rưỡi. ⟦79⟧
+[DẪN] Lúc về đến nhà bố, trời đã nhá nhem tối. ⟦80⟧
+[DẪN] Không biết là bố không biết chăm trẻ, hay là căn bản không để tâm, tôi lại không nhận ra rằng trong một ngày bôn ba này, tôi chưa ăn một hạt cơm, chưa uống một giọt nước. ⟦81⟧
+[DẪN] Vợ của bố thấy chúng tôi về, sắc mặt lập tức sầm xuống. ⟦82⟧
+[DẪN] Tôi không để ý đến sắc mặt của bà, vì ánh mắt tôi đã bị mâm cơm bốn món mặn một bát canh trên bàn ăn thu hút. ⟦83⟧
+[DẪN] Ngửi mùi thơm của cơm canh, bụng tôi đói cả ngày kêu lên không biết xấu hổ. ⟦84⟧
+[DẪN] Tôi không nhịn được, nuốt nước bọt. ⟦85⟧
+[DẪN] Bên bàn ăn có một cậu bé ngồi, chắc khoảng mười tuổi. ⟦86⟧
+[DẪN] Chắc đây là anh trai cùng cha khác mẹ của tôi. ⟦87⟧
+[DẪN] Thấy tôi, trên mặt cậu lập tức lộ vẻ khinh bỉ rõ rệt, chắc cũng đã biết thân phận của tôi. ⟦88⟧
+[DẪN] Bố hơi lúng túng, đẩy tôi tiến lên. ⟦89⟧
+[NAM:ông_Tùng|bình_thường @Hà] Hà à, đây là anh trai con, mau chào anh đi. ⟦90⟧
+[NAM:Trí|lạnh_lùng @Hà] Đừng gọi bậy, tôi là con một, làm gì có em gái nào. ⟦91⟧
+[DẪN] Tôi còn chưa kịp mở miệng, cậu bé đã quay mặt đi, vẻ ghét bỏ. ⟦92⟧
+[DẪN] Không khí lập tức gượng gạo đến cực điểm. ⟦93⟧
+[DẪN] Tôi đứng đó, gọi cũng không phải, không gọi cũng không phải, đành ngây ngốc đứng yên không nhúc nhích. ⟦94⟧
+[NAM:ông_Tùng|bình_thường] Ăn cơm trước đã rồi tính. ⟦95⟧
+[DẪN] Bố thở dài, kéo ghế ra, bế tôi lên ngồi. ⟦96⟧
+[DẪN] Đón ánh mắt như muốn giết người của vợ, bố nói nhỏ một câu. ⟦97⟧
+[NAM:ông_Tùng|thì_thầm @bà_Hạnh] Ăn xong anh sẽ đưa nó đi, chỉ bữa này thôi. ⟦98⟧
+[DẪN] Giọng ông rất nhỏ, tưởng tôi không nghe thấy, nhưng tôi đều nghe, nghe rõ mồn một. ⟦99⟧
+[DẪN] Người phụ nữ không nói gì nữa, vào bếp lấy cho tôi một bộ bát đũa, đặt mạnh xuống trước mặt tôi. ⟦100⟧
+[DẪN] Trên bàn ăn không ai nói chuyện, không khí rất kỳ lạ, rất kỳ lạ. ⟦101⟧
+[DẪN] Bố dường như lúc này mới nhớ ra tôi cả ngày chưa ăn, như lương tâm trỗi dậy, gắp cho tôi rất nhiều thức ăn, chất bát trước mặt tôi thành một ngọn núi nhỏ. ⟦102⟧
+[NAM:ông_Tùng|bình_thường @Hà] Ăn đi, ăn nhiều vào. ⟦103⟧
+[DẪN] Tôi hiểu ý trong lời bố, ăn xong bữa này tôi sẽ bị đưa đi, đây là bữa cuối cùng. ⟦104⟧
+[DẪN] Mới nhận lại bố được một ngày mà tôi đã sắp bị đưa vào trung tâm bảo trợ xã hội, nghĩ lại thật mỉa mai. ⟦105⟧
+[DẪN] Tôi chẳng còn bận tâm đến chuyện buồn, vì đói quá. ⟦106⟧
+[DẪN] Cơm canh rất ngon, tôi ăn ngấu nghiến, nhét từng miếng lớn vào miệng, nhét đầy hai bên, má phồng lên. ⟦107⟧
+[NAM:Trí|mỉa_mai @Hà] Đồ quỷ đói, chưa từng được ăn cơm hay sao? ⟦108⟧
+[DẪN] Anh trai khịt mũi cười một tiếng, ánh mắt nhìn tôi là sự ghét bỏ không hề che giấu. ⟦109⟧
+[DẪN] Tôi không nói gì, chỉ lặng lẽ khóc, vừa ăn vừa khóc. ⟦110⟧
+[DẪN] Cơm, thức ăn trộn lẫn nước mắt đưa vào miệng, mằn mặn, chát chát. ⟦111⟧
+[DẪN] Không hiểu sao, khóe mắt tôi liếc thấy vợ của bố, ánh mắt bà nhìn tôi hình như đã thay đổi đôi chút. ⟦112⟧
+[NỮ:bà_Hạnh|bình_thường @Hà] Ăn chậm thôi, không ai giành với con đâu. ⟦113⟧
+[DẪN] Vợ của bố nói. ⟦114⟧
+[DẪN] Đây là câu đầu tiên bà nói với tôi, không mỉa mai, không chửi mắng. ⟦115⟧
+[DẪN] Qua một bữa cơm, bụng tôi từ lép kẹp thành tròn căng. ⟦116⟧
+[DẪN] Ăn xong tôi muốn dọn bát đũa để tỏ lòng cảm ơn, nhưng một bàn tay đã ngăn tôi lại. ⟦117⟧
+[NỮ:bà_Hạnh|bình_thường @Hà] Con còn chưa cao bằng bồn rửa bát, rửa bát gì chứ? ⟦118⟧
+[NỮ:bà_Hạnh|bình_thường @Hà] Đừng làm vỡ hết đấy. ⟦119⟧
+[DẪN] Vợ của bố nhận bát đũa từ tay tôi, đi vào bếp. ⟦120⟧
+[DẪN] Bố không nói gì, chào tạm biệt vợ xong, một tay kéo va li, một tay dắt tôi bước ra khỏi nhà. ⟦121⟧
+[DẪN] Suốt đường đi ông nói rất nhiều, dường như càng nói nhiều thì càng giảm bớt được nỗi áy náy trong lòng. ⟦122⟧
+[NAM:ông_Tùng|khóc @Hà] Hà à, bố có lỗi với con, xin lỗi, có lỗi với mẹ con, là lỗi của bố. ⟦123⟧
+[NAM:ông_Tùng|khóc @Hà] Nhưng nếu không đưa con đi thì nhà của bố sẽ tan nát. ⟦124⟧
+[NAM:ông_Tùng|khóc @Hà] Hà à, con không nỡ nhìn bố vợ chồng ly tán, con cái chia lìa, đúng không? ⟦125⟧
+[NAM:ông_Tùng|bình_thường @Hà] Sau này bố sẽ đến trung tâm bảo trợ xã hội thăm con thật nhiều, còn mang cho con thật nhiều đồ ngon, đồ chơi. ⟦126⟧
+[NAM:ông_Tùng|bình_thường @Hà] Con đừng hận bố, được không? ⟦127⟧
+[DẪN] Bố cứ tự nói một mình, ông không quan tâm tôi có trả lời hay không. ⟦128⟧
+[DẪN] Tôi không trả lời, ánh mắt trống rỗng như một con búp bê vải không có sự sống. ⟦129⟧
+[DẪN] Cổng trung tâm bảo trợ xã hội có camera, ông sợ bị quay lại, nên định đưa tôi đến công viên gần đó. ⟦130⟧
+[NAM:ông_Tùng|bình_thường @Hà] Hà à, lát nữa bố đưa con đến công viên rồi bố đi, lúc đó nếu có người phát hiện và báo công an, con cứ nói con không có bố mẹ, biết chưa? ⟦131⟧
+[NAM:ông_Tùng|bình_thường @Hà] Có vậy công an mới đưa con vào trung tâm bảo trợ xã hội được, nếu để công an biết con có bố thì sẽ không vào được trung tâm bảo trợ xã hội đâu. ⟦132⟧
+[DẪN] Nhìn dáng vẻ của bố sợ không vứt được tôi đi, lòng tôi đau như bị kim đâm. ⟦133⟧
+[DẪN] Rõ ràng tôi mới nhận lại họ được một ngày, nhưng nghe ông nói những lời này, tôi vẫn không nhịn được muốn khóc òa. ⟦134⟧
+[DẪN] Nhưng tôi biết khóc cũng vô ích. ⟦135⟧
+[BEAT:3]
+[SCENE:street_night_rain]
+[DẪN] Đêm giữa mùa đông lạnh khác thường, vậy mà đúng lúc ấy lại có tuyết rơi dày như lông ngỗng. ⟦136⟧
+[DẪN] Đến công viên, thấy xung quanh không có ai, không có camera, bố dặn tôi thêm vài câu rồi đặt va li xuống, quay đầu bỏ đi. ⟦137⟧
+[DẪN] Ông cứ đi một bước lại ngoái đầu một lần, cuối cùng biến mất khỏi tầm mắt tôi. ⟦138⟧
+[DẪN] Tôi lẻ loi đứng giữa công viên vắng, lạnh run cầm cập. ⟦139⟧
+[DẪN] Khoảnh khắc ấy tôi nhớ vô cùng vòng tay của mẹ, nhớ cái chăn ấm tôi từng ngủ cùng mẹ, nhưng không bao giờ quay về được nữa. ⟦140⟧
+[DẪN] Đêm khuya giữa mùa đông giá rét, tuyết càng lúc càng dày, trong công viên chẳng có lấy một bóng người. ⟦141⟧
+[DẪN] Những gì bố đã tính trước, như người qua đường phát hiện rồi báo công an, rồi công an đưa tôi đến trung tâm bảo trợ xã hội, không một cảnh nào xảy ra. ⟦142⟧
+[DẪN] Tôi tìm một cái chòi nghỉ chân ngồi xuống, co người lại. ⟦143⟧
+[DẪN] Nhưng gió thổi vù vù, cái lạnh buốt tận xương khiến tôi không nhịn được run khắp người. ⟦144⟧
+[DẪN] Không biết đã bao lâu, cơn buồn ngủ vẫn thắng cái lạnh. ⟦145⟧
+[DẪN] Trong mơ màng, tôi thấy mẹ đến đón tôi. ⟦146⟧
+[NỮ:Hà|khóc] Mẹ ơi, con lạnh quá! ⟦147⟧
+[DẪN] Tôi đưa tay đòi ôm. Người mẹ trước mặt không nói gì, chỉ thở dài một hơi thật nặng, bế tôi lên, đặt vào lòng bà. ⟦148⟧
+[DẪN] Khóe miệng tôi tràn đầy ý cười. ⟦149⟧
+[DẪN] Mẹ của mình cuối cùng cũng đến đón mình rồi sao? ⟦150⟧
+[DẪN] Hay là chuyện mẹ mất vốn chỉ là một giấc mơ, tỉnh dậy lại được trở về cuộc sống ngày trước? ⟦151⟧
+[DẪN] Nhưng tôi buồn ngủ quá, chưa nói được với mẹ mấy câu đã ngủ thiếp đi. ⟦152⟧
+[SCENE:apartment_small]
+[DẪN] Lần nữa tỉnh dậy, tôi tưởng mình đã về căn phòng thuê của hai mẹ con, nhưng đập vào mắt lại là một căn phòng xa lạ. ⟦153⟧
+[DẪN] Đây là đâu? ⟦154⟧
+[DẪN] Chưa kịp nghĩ gì thì cửa đã mở. ⟦155⟧
+[DẪN] Nhìn rõ người bước vào, tôi há hốc miệng. ⟦156⟧
+[NỮ:Hà|sợ @bà_Hạnh] Dì? Sao lại là dì? ⟦157⟧
+[DẪN] Người bước vào là vợ của bố, dì Hạnh. ⟦158⟧
+[DẪN] Thấy tôi tỉnh dậy, bà không biểu cảm gì. ⟦159⟧
+[NỮ:bà_Hạnh|lạnh_lùng @Hà] Không phải nhờ dì thì con đã bị đóng băng thành tượng băng từ lâu rồi. ⟦160⟧
+[NỮ:bà_Hạnh|lạnh_lùng @Hà] Tối qua dì đi theo hai bố con suốt dọc đường. Dì cứ tưởng bố con sẽ đưa con ra nhà nghỉ bên ngoài cho ở, không ngờ ông ta thật sự định vứt con đi. ⟦161⟧
+[NỮ:bà_Hạnh|giận @Hà] Vứt thì vứt đi, đằng này lại vứt ở công viên không một bóng người. ⟦162⟧
+[NỮ:bà_Hạnh|giận @Hà] Cái thứ thất đức đó đúng là làm ra được chuyện bỏ rơi con ruột của mình. ⟦163⟧
+[DẪN] Nói xong bà lại nhìn tôi một cái, rồi nói tiếp. ⟦164⟧
+[NỮ:bà_Hạnh|lạnh_lùng @Hà] Con cũng là đứa ngốc, không biết kêu cứu à? ⟦165⟧
+[NỮ:bà_Hạnh|lạnh_lùng @Hà] Nếu dì không thấy lương tâm cắn rứt thì con đã chết cóng từ lâu rồi. ⟦166⟧
+[DẪN] Con ngươi của tôi như đang động đất. ⟦167⟧
+[DẪN] Thì ra người tôi thấy đêm qua không phải mẹ, mà là bà, chính bà đã bế tôi về. ⟦168⟧
+[DẪN] Trong chốc lát, ngàn vạn lời ùa lên trong lòng, tôi muốn nói rất nhiều, nhưng mở miệng ra lại thành: ⟦169⟧
+[NỮ:Hà|bình_thường @bà_Hạnh] Dì, cảm ơn dì. ⟦170⟧
+[DẪN] Bà xua tay. ⟦171⟧
+[NỮ:bà_Hạnh|lạnh_lùng @Hà] Cảm ơn gì chứ? ⟦172⟧
+[NỮ:bà_Hạnh|lạnh_lùng @Hà] Dù sao bỏ rơi trẻ em cũng là phạm luật. ⟦173⟧
+[DẪN] Nói xong bà lại nói tiếp. ⟦174⟧
+[NỮ:bà_Hạnh|lạnh_lùng @Hà] Dì nói rõ với con trước, ở đây con chỉ được ở đến mười tám tuổi. ⟦175⟧
+[NỮ:bà_Hạnh|lạnh_lùng @Hà] Thành niên rồi thì con phải dọn ra khỏi cái nhà này. ⟦176⟧
+[NỮ:bà_Hạnh|lạnh_lùng @Hà] Rõ chưa? ⟦177⟧
+[DẪN] Tôi gật đầu nói. ⟦178⟧
+[NỮ:Hà|bình_thường @bà_Hạnh] Con biết rồi. ⟦179⟧
+[NỮ:Hà|bình_thường @bà_Hạnh] Thật ra không cần đâu ạ. Con nói rồi, đến lúc con tự nuôi sống được mình, con cũng sẽ chủ động dọn ra ngoài. ⟦180⟧
+[DẪN] Cứ thế, tôi ở lại nhà bố. ⟦181⟧
+[BEAT:4]
+[DẪN] Từ đó trở đi, để mẹ kế thấy quyết định của bà là đúng, tôi gần như gánh hết việc nhà. ⟦182⟧
+[DẪN] Ăn xong tôi giành dọn bát đũa. Bồn rửa bát cao quá, với không tới thì tôi bê ghế đứng lên, vụng về rửa bát. ⟦183⟧
+[DẪN] Ngoài rửa bát, tôi còn nhận luôn việc dọn dẹp vệ sinh trong nhà. ⟦184⟧
+[DẪN] Tôi còn chưa cao bằng cái chổi, mỗi lần quét dọn nhà đều tốn rất nhiều thời gian và sức lực. ⟦185⟧
+[DẪN] Nhưng tôi không thấy mệt, chỉ thấy yên tâm. ⟦186⟧
+[DẪN] Như vậy chứng tỏ tôi không phải ăn không ở nhờ. ⟦187⟧
+[DẪN] Mỗi lần làm xong một việc nhà, mẹ kế lại lấy ra một nghìn hai trăm đồng, nói là tiền công cho tôi. ⟦188⟧
+[DẪN] Nhưng tôi không nhận. ⟦189⟧
+[DẪN] Đưa mấy lần, tôi đều không nhận, mẹ kế dứt khoát không đưa nữa. ⟦190⟧
+[DẪN] Bà còn cười nói. ⟦191⟧
+[NỮ:bà_Hạnh|vui @Hà] Không ngờ gốc xấu mà vẫn mọc ra được mầm tốt! ⟦192⟧
+[DẪN] Tuy không đưa tiền cho tôi nữa, nhưng thái độ của mẹ kế với tôi dần dần thay đổi. ⟦193⟧
+[DẪN] Gương mặt lạnh như băng trước kia từ từ tan ra, bà bắt đầu có nụ cười với tôi. ⟦194⟧
+[DẪN] Nhưng tôi không ngờ sự thay đổi của mẹ kế lại khơi dậy cơn ghen rất lớn ở anh trai. ⟦195⟧
+[DẪN] Ngày thường, nhân lúc người lớn không có nhà, anh ấy cố ý giở những trò vặt chơi xấu tôi, để tôi cút khỏi cái nhà này. ⟦196⟧
+[DẪN] Với sự làm khó của anh, tôi không để tâm nhiều, cũng không mách bố và mẹ kế. ⟦197⟧
+[DẪN] Nhưng trước sự phớt lờ của tôi, anh càng thêm tức giận. ⟦198⟧
+[DẪN] Có một buổi tối, tôi lau nhà xong về phòng chuẩn bị đi ngủ, vừa mở chăn ra, tôi thấy trên giường nằm ngổn ngang mấy con chuột chết đầm đìa máu. ⟦199⟧
+[DẪN] Con nào chết kiểu nấy, trông rất kinh khủng. ⟦200⟧
+[DẪN] Tôi hét lên một tiếng, làm cả nhà giật mình. ⟦201⟧
+[NỮ:bà_Hạnh|bình_thường @Hà] Sao thế? ⟦202⟧
+[NỮ:bà_Hạnh|giận @Hà] Dì ngủ rồi, con la hét ầm ĩ cái gì? ⟦203⟧
+[DẪN] Mẹ kế ngái ngủ đi tới. ⟦204⟧
+[NỮ:Hà|sợ @bà_Hạnh] Chuột... chuột chết đầm đìa máu! ⟦205⟧
+[DẪN] Tôi chỉ lên giường, giọng run run. ⟦206⟧
+[DẪN] Mẹ kế nhìn theo hướng mắt tôi, thấy mấy con chuột chết trên giường tôi thì sắc mặt lập tức sầm xuống. ⟦207⟧
+[DẪN] Lúc này bố đang đi công tác, mẹ kế lập tức hiểu ra là chuyện gì. ⟦208⟧
+[DẪN] Bà không nói hai lời, quay người đi về phòng anh trai, nhấc chân đạp mạnh một cái, cửa lập tức bị đạp bung ra. ⟦209⟧
+[DẪN] Tiếp theo là tiếng mẹ kế quát mắng. ⟦210⟧
+[NỮ:bà_Hạnh|giận @Trí] Nguyễn Hoàng Trí! ⟦211⟧
+[NỮ:bà_Hạnh|giận @Trí] Con giỏi thật, còn nhân lúc bố con vắng nhà mà giở cái trò hèn hạ, không dám để ai thấy này. ⟦212⟧
+[NỮ:bà_Hạnh|giận @Trí] Để mẹ xem, mẹ không quất chết con thì thôi! ⟦213⟧
+[DẪN] Ngay sau đó là mấy tiếng bốp bốp bốp, tiếng bàn tay đánh vào thịt. ⟦214⟧
+[DẪN] Tiếng anh trai gào như lợn bị chọc tiết vọng ra, một lúc sau anh bị mẹ kế túm cổ áo xách ra như con chó chết, quẳng ở cửa phòng tôi. ⟦215⟧
+[NỮ:bà_Hạnh|giận @Trí] Trí, khai thật cho mẹ, mấy con chuột chết trong phòng Hà là chuyện gì, có phải con thả không? ⟦216⟧
+[NAM:Trí|giận @bà_Hạnh] Không phải con! ⟦217⟧
+[DẪN] Anh trai hất mặt sang một bên, hoàn toàn không thèm nhìn thẳng tôi. Bốp! ⟦218⟧
+[DẪN] Điều tôi không ngờ là mẹ kế lại tát thẳng một cái. ⟦219⟧
+[NỮ:bà_Hạnh|giận @Trí] Bình thường mẹ dạy con thế nào? ⟦220⟧
+[NỮ:bà_Hạnh|giận @Trí] Sai thì phải nhận, bị đánh thì phải đứng cho thẳng. ⟦221⟧
+[NỮ:bà_Hạnh|giận @Trí] Con dám nói chuyện này không phải con làm à? ⟦222⟧
+[NỮ:bà_Hạnh|giận @Trí] Xin lỗi! ⟦223⟧
+[NỮ:bà_Hạnh|giận @Trí] Chuyện này là con không đúng, con gây ra trước! ⟦224⟧
+[DẪN] Anh trai không tin nổi mình bị mẹ ruột đánh, ôm mặt mãi một lúc mới phản ứng lại. ⟦225⟧
+[DẪN] Đến khi phản ứng lại, mắt anh đã đỏ lên. ⟦226⟧
+[DẪN] Đôi mắt đỏ hoe nhìn về phía mẹ kế. ⟦227⟧
+[NAM:Trí|giận @bà_Hạnh] Mẹ, mẹ lại vì cái đứa con hoang này mà đánh con trai ruột của mẹ sao? ⟦228⟧
+[NAM:Trí|giận @bà_Hạnh] Mẹ đừng quên, con mới là con ruột của mẹ! ⟦229⟧
+[NAM:Trí|giận @bà_Hạnh] Nó chỉ là đứa con hoang, mẹ còn coi như bảo bối à? ⟦230⟧
+[NAM:Trí|giận @bà_Hạnh] Con không bỏ chuột sống vào chăn nó, vậy là con nhân từ lắm rồi. ⟦231⟧
+[NAM:Trí|giận @bà_Hạnh] Còn bắt con xin lỗi à? ⟦232⟧
+[NAM:Trí|giận @bà_Hạnh] Dựa vào đâu con phải xin lỗi một đứa con hoang sau này sẽ tranh gia sản với con? ⟦233⟧
+[NAM:Trí|giận @bà_Hạnh] Nó là giống đê tiện sinh ra từ chuyện không thể để ai thấy, không xứng nhận lời xin lỗi của con! ⟦234⟧
+[DẪN] Nói xong anh giận dữ đóng sầm cửa bỏ ra ngoài. ⟦235⟧
+[DẪN] Mẹ kế cũng không ngăn, mặc anh rời khỏi nhà. ⟦236⟧
+[DẪN] Không khí bỗng lại trở nên căng thẳng và ngượng ngùng. ⟦237⟧
+[DẪN] Tôi cấu ngón tay, nhỏ giọng hỏi. ⟦238⟧
+[NỮ:Hà|thì_thầm @bà_Hạnh] Dì, bên ngoài lạnh, hay để con mang cho anh trai cái áo khoác nhé? ⟦239⟧
+[DẪN] Mẹ kế nghe câu này, ngạc nhiên nhìn tôi một cái. ⟦240⟧
+[NỮ:bà_Hạnh|giận @Hà] Bị bắt nạt rồi mà còn nghĩ đến chuyện mang áo khoác cho nó, đầu óc con có vấn đề à? ⟦241⟧
+[NỮ:bà_Hạnh|giận @Hà] Dì nói cho con biết, sau này bất kể là ai, nếu con lại gặp chuyện bị bắt nạt mà không dám phản kháng, dì sẽ đánh con đầu tiên! ⟦242⟧
+[DẪN] Nói xong, mẹ kế có lẽ thấy lời này hơi nặng, lại dịu giọng nói. ⟦243⟧
+[NỮ:bà_Hạnh|bình_thường @Hà] Yên tâm đi, nó không chết cóng được đâu. Bạn học của thằng nhóc đó ở tầng trên, tối nay mười phần thì tám chín phần là nó ngủ lại nhà bạn, con đừng lo vớ vẩn. ⟦244⟧
+[NỮ:Hà|bình_thường @bà_Hạnh] Vâng, vậy con đi ngủ ạ. ⟦245⟧
+[DẪN] Tôi vừa định về phòng. ⟦246⟧
+[DẪN] Bà lại nói. ⟦247⟧
+[NỮ:bà_Hạnh|bình_thường @Hà] Phòng này của con tối nay không ngủ được đâu, sang phòng dì đi. ⟦248⟧
+[NỮ:bà_Hạnh|bình_thường @Hà] Bố con không có nhà, tối nay con ngủ với dì trước. ⟦249⟧
+[DẪN] Không hiểu sao, nghe câu này, trong lòng tôi dâng lên một cảm giác không nói nên lời. ⟦250⟧
+[DẪN] Từ khi mẹ mất, tôi luôn ngủ một mình, giờ mẹ kế lại bảo tôi ngủ cùng bà. ⟦251⟧
+[DẪN] Mình lại có người thương rồi sao? ⟦252⟧
+[DẪN] Trong lòng lại vừa thấy mong chờ. ⟦253⟧
+[DẪN] Đêm đó tôi ngửi mùi xà phòng trên người mẹ kế, ngủ rất ngon, rất yên ổn. ⟦254⟧
+[DẪN] Từ sau chuyện con chuột, anh trai không giở trò chơi xấu tôi nữa, nhưng cũng hoàn toàn coi tôi như không khí. ⟦255⟧
+[DẪN] Cũng từ hôm đó, anh không nói với tôi một câu nào nữa. ⟦256⟧
+[DẪN] Tôi không làm được chuyện nhiệt tình đưa mặt cho người ta lạnh nhạt, cũng không dám chủ động làm lành. ⟦257⟧
+[DẪN] Trong cái nhà này, tôi là người ngoài rìa, làm người trong suốt hình như cũng không tệ. ⟦258⟧
+[BEAT:5]
+[SCENE:street_day]
+[DẪN] Nửa năm sau, tôi sáu tuổi. ⟦259⟧
+[DẪN] Bố làm thủ tục nhập học cho tôi, học cùng trường với anh trai. ⟦260⟧
+[DẪN] Anh học lớp sáu, tôi học lớp một. Đi học hay tan học, anh chưa bao giờ đi cùng tôi. ⟦261⟧
+[DẪN] Dù gặp tôi ở trường, anh cũng không chào tôi một tiếng. ⟦262⟧
+[DẪN] Không ai biết hai chúng tôi là anh em cùng cha khác mẹ. ⟦263⟧
+[DẪN] Tôi tưởng quãng đời tiểu học của mình sẽ yên ổn, êm đềm cho đến khi tốt nghiệp. ⟦264⟧
+[DẪN] Nhưng cho đến khi có một bạn học mới chuyển đến, mọi thứ đều thay đổi. ⟦265⟧
+[DẪN] Bạn học mới chuyển vào lớp tôi chính là Nhân, đứa trẻ hàng xóm trước kia từng cầm đầu bắt nạt tôi. ⟦266⟧
+[DẪN] Hồi tôi và mẹ còn ở nhà trọ, nó đã dẫn bọn trẻ quanh đó bắt nạt tôi, chửi tôi là con của người thứ ba. ⟦267⟧
+[DẪN] Thấy tôi cũng học ở trường này, nó sững người trong thoáng chốc rồi nở một nụ cười xảo quyệt. ⟦268⟧
+[DẪN] Quả nhiên, chẳng bao lâu sau, trong lớp bắt đầu lan truyền tin đồn rằng tôi là con của người thứ ba, là đứa con hoang không rõ bố. ⟦269⟧
+[DẪN] Cậu bạn cùng bàn vốn thân với tôi cũng vì thế mà xa lánh tôi. ⟦270⟧
+[DẪN] Sau lưng, người ta bắt đầu cười nhạo, mỉa mai tôi. ⟦271⟧
+[DẪN] Dù tôi đi đến đâu, hình như cũng có người thì thầm to nhỏ về tôi. ⟦272⟧
+[DẪN] Tôi bắt đầu sợ đến trường, nhưng lại không dám xin nghỉ. ⟦273⟧
+[DẪN] Càng không dám kể chuyện này với dì. ⟦274⟧
+[DẪN] Thế là đi học trở thành một sự dày vò đối với tôi. ⟦275⟧
+[DẪN] Mỗi ngày tôi chỉ mong đợi đúng một việc, đó là tan học. ⟦276⟧
+[DẪN] Hôm ấy, chuông tan học vừa reo, tôi chộp lấy cặp sách chạy ra ngoài. ⟦277⟧
+[DẪN] Nhưng vừa chạy ra khỏi cổng trường chưa xa, tôi đã thấy Nhân đứng cách đó không xa, nhìn tôi cười gian. ⟦278⟧
+[DẪN] Tôi cúi đầu định đi nhanh qua. ⟦279⟧
+[DẪN] Nhưng khi đi ngang qua nó, cặp sách của tôi bị nó túm chặt lấy. ⟦280⟧
+[NAM:Nhân|mỉa_mai @Hà] Này, cô kia, chạy nhanh thế làm gì? ⟦281⟧
+[NỮ:Hà|giận @Nhân] Buông tôi ra! ⟦282⟧
+[DẪN] Tôi dùng sức giật ra, nhưng nó khỏe hơn tôi, bàn tay nắm cặp sách của tôi siết chặt không chịu buông. ⟦283⟧
+[NAM:Nhân|mỉa_mai @Hà] Ồ, giọng điệu lớn nhỉ! ⟦284⟧
+[NAM:Nhân|mỉa_mai @Hà] Tôi còn đang thắc mắc sao ở Hà Đông, Hà Nội không thấy cô đâu nữa, hóa ra là chuyển đến đây rồi. ⟦285⟧
+[NAM:Nhân|mỉa_mai @Hà] Chậc chậc, không lẽ mẹ làm người thứ ba của cô tìm được bố cho cô rồi à? ⟦286⟧
+[NAM:Nhân|mỉa_mai @Hà] Không thì sao cô học nổi cái trường này? ⟦287⟧
+[DẪN] Nhân cố tình nói thật to, như sợ người khác không nghe thấy. ⟦288⟧
+[DẪN] Lúc này đúng giờ tan học, học sinh lần lượt đi ra khỏi cổng trường. ⟦289⟧
+[DẪN] Không ít người nghe thấy lời nó nói, có người nhìn tôi bằng ánh mắt khác lạ, thậm chí có người bắt đầu chỉ trỏ. ⟦290⟧
+[DẪN] Những ánh mắt ấy như từng nhát dao nhọn đâm vào tim tôi. ⟦291⟧
+[NỮ:Hà|giận @Nhân] Anh im miệng cho tôi! ⟦292⟧
+[DẪN] Tôi nhìn chằm chằm vào mắt Nhân. ⟦293⟧
+[NAM:Nhân|mỉa_mai @Hà] Ái chà, sợ rồi à? ⟦294⟧
+[NAM:Nhân|mỉa_mai @Hà] Mẹ cô không biết xấu hổ mà đi làm người thứ ba, thì cô còn sợ bị người ta nói sao? ⟦295⟧
+[NAM:Nhân|giận] Mọi người mau đến xem này! ⟦296⟧
+[NAM:Nhân|giận] Mẹ của cô ta là người thứ ba, các cậu phải tránh xa cô ta ra! ⟦297⟧
+[NAM:Nhân|giận] Đừng chơi với cô ta! ⟦298⟧
+[NAM:Nhân|giận] Không thì coi chừng mẹ cô ta quyến rũ bố của các cậu đấy! ⟦299⟧
+[DẪN] Nghe những lời sỉ nhục đến cùng cực ấy, cái ý định muốn trốn tránh trong tôi lập tức biến thành phẫn nộ. ⟦300⟧
+[DẪN] Tôi nhớ lại lời dì từng nói. Dì đã nói thế này. ⟦301⟧
+[NỮ:bà_Hạnh|lạnh_lùng @Hà] Nếu lần sau con lại bị bắt nạt mà không dám phản kháng, thì dì sẽ đánh con trước tiên. ⟦302⟧
+[DẪN] Giữa chuyện bị dì đánh và chuyện tôi đánh người khác, tôi chỉ có thể chọn cái sau. ⟦303⟧
+[DẪN] Nghĩ là làm, tôi vài ba động tác đã đặt cặp sách xuống, siết chặt nắm đấm, vung thẳng vào mặt nó. ⟦304⟧
+[DẪN] Đó là lần đầu tiên tôi đánh nhau. ⟦305⟧
+[DẪN] Nhưng với quyết tâm muốn nó chết đi, tôi ra tay không nhẹ. ⟦306⟧
+[DẪN] Nắm đấm tuy nhỏ nhưng tôi đã dùng hết sức. ⟦307⟧
+[DẪN] Nhân bị đánh loạng choạng, nó không ngờ đứa luôn nhút nhát yếu đuối như tôi lại dám đánh nó. ⟦308⟧
+[DẪN] Cơn giận của nó lập tức bùng lên, nó nhào tới giằng co đánh nhau với tôi. ⟦309⟧
+[DẪN] Nó khỏe hơn tôi, lại lớn hơn tôi một tuổi. ⟦310⟧
+[DẪN] Chẳng bao lâu tôi lép vế, bị nó đè xuống đất đánh. ⟦311⟧
+[DẪN] Nó đấm từng cú từng cú xuống người tôi, miệng còn chửi. ⟦312⟧
+[NAM:Nhân|giận @Hà] Mẹ kiếp, cô dám đánh tôi, xem tôi có đánh chết cô không! ⟦313⟧
+[DẪN] Đứa con hoang nhỏ ấy vừa chửi vừa nhổ nước bọt vào tôi, còn chửi cả mẹ tôi, chửi lên tận mười tám đời tổ tông. ⟦314⟧
+[DẪN] Chuyện hai đứa tôi đánh nhau nhanh chóng gây náo động xung quanh, kéo đến rất nhiều người vây xem. ⟦315⟧
+[DẪN] Có người hò reo, có người hô cố lên, ai cũng chỉ xem cho vui, mà không ai bước ra can ngăn. ⟦316⟧
+[DẪN] Đúng lúc tôi cảm thấy thất vọng với tất cả mọi người trong trường này, bỗng một bóng dáng quen thuộc xuất hiện trong tầm mắt tôi: là Trí. ⟦317⟧
+[DẪN] Trí, người dù ở trường hay ở nhà đều coi tôi như người vô hình, vậy mà anh lại chen vào từ trong đám đông. ⟦318⟧
+[DẪN] Tôi tưởng anh đến xem tôi bị chê cười, dù sao anh cũng ghét tôi đến vậy, giờ có người đánh tôi, anh hẳn phải vui mới đúng. ⟦319⟧
+[DẪN] Nhưng điều khiến cả tôi và Nhân bất ngờ là anh túm nhấc Nhân đang ngồi trên người tôi lên, rồi vung nắm đấm đấm thẳng vào mặt nó. ⟦320⟧
+[DẪN] Nhân còn chưa kịp phản ứng thì đã lĩnh trọn một nắm đấm. ⟦321⟧
+[DẪN] Khi nhìn rõ người đánh mình là học sinh lớp trên, nó sững lại một thoáng. ⟦322⟧
+[DẪN] Giây tiếp theo, Nhân gào lên. ⟦323⟧
+[NAM:Nhân|giận] Anh ơi, có người đánh em, anh mau đến đây! ⟦324⟧
+[DẪN] Gần như ngay lập tức, một lát sau có một người cao lớn chen vào đám đông. ⟦325⟧
+[DẪN] Trông hùng hổ. ⟦326⟧
+[NAM:Nhân|giận] Anh, chính thằng khốn này đánh em, anh đánh nó thật nặng cho em! ⟦327⟧
+[DẪN] Thấy anh trai mình đến, Nhân hống hách hét lên. ⟦328⟧
+[DẪN] Anh trai của Nhân không nói gì, chỉ cởi áo khoác ra, xoay cổ tay vài cái. ⟦329⟧
+[DẪN] Anh trai của Nhân nhân lúc Trí không để ý, tung một nắm đấm đập tới. ⟦330⟧
+[DẪN] Anh trai của Nhân quát Trí: "Mẹ kiếp, dám bắt nạt em tao, tưởng tao không tồn tại à?" ⟦331⟧
+[DẪN] Trí trúng một đấm, nhưng rất nhanh anh đánh trả lại. ⟦332⟧
+[DẪN] Cứ thế hai người xô vào đánh nhau. ⟦333⟧
+[DẪN] Bên này Nhân thấy tôi không còn người giúp, lại tiếp tục đè tôi xuống đất mà đánh. ⟦334⟧
+[DẪN] Tôi bị đánh đến mức không còn sức đánh trả. ⟦335⟧
+[DẪN] Bỗng tôi quờ được một viên gạch vỡ, liền cầm lên đánh trả. ⟦336⟧
+[DẪN] Tay tôi nắm viên gạch, giáng thật mạnh vào đầu Nhân. ⟦337⟧
+[DẪN] Khoảnh khắc đó tôi chỉ có một ý nghĩ, là muốn nó chết đi. ⟦338⟧
+[DẪN] Nhân không hề phòng bị, trán bị tôi đập toạc một vết, máu chảy ròng ròng. ⟦339⟧
+[DẪN] Bàn tay đang đánh vào người tôi lập tức rụt lại. ⟦340⟧
+[DẪN] Tôi nắm lấy thời cơ ngồi dậy vung nắm đấm, tình thế đảo ngược. ⟦341⟧
+[DẪN] Lần này đến lượt tôi ngồi trên người Nhân mà đánh nó. ⟦342⟧
+[DẪN] Tôi đấm liều mạng từng cú từng cú vào đầu, vào người nó. ⟦343⟧
+[DẪN] Bao nhiêu năm nay tôi chịu sự bắt nạt của nó, chịu sự ức hiếp của nó, đến ngày hôm nay cuối cùng cũng có thể trả lại. ⟦344⟧
+[DẪN] Không biết đã qua bao lâu, cuối cùng có giáo viên chạy đến, tách bốn đứa chúng tôi ra. ⟦345⟧
+[DẪN] Lúc đó tôi mới thấy Nhân đã bị tôi đánh đến vỡ đầu chảy máu, khóe miệng cũng rỉ máu. ⟦346⟧
+[DẪN] Còn bên Trí, hai người kia cũng chẳng khá hơn, trên người anh của Nhân càng chẳng có mấy chỗ lành lặn. ⟦347⟧
+[BEAT:6]
+[SCENE:office_meeting]
+[DẪN] Chẳng bao lâu sau, nhà trường gọi cả hai bên chúng tôi mời bố mẹ lên gặp. ⟦348⟧
+[DẪN] Bố đang đi công tác, người đến là mẹ kế. ⟦349⟧
+[DẪN] Thấy bộ dạng thảm hại của tôi và Trí, dì tức đến mức xắn tay áo lên định liều mạng ngay. ⟦350⟧
+[DẪN] Nhưng nhìn sang phía bên kia, dì lại lặng lẽ buông tay áo xuống. ⟦351⟧
+[DẪN] Vì tình trạng của Nhân và anh trai nó còn thảm hơn chúng tôi. ⟦352⟧
+[DẪN] Răng cửa của Nhân bị tôi đánh gãy mất một cái, trán và má toàn là vết thương, chỗ xanh, chỗ tím, chỗ đỏ tía. ⟦353⟧
+[DẪN] Dì hỏi rõ đầu đuôi câu chuyện xong, không những không giận mà còn vỗ tay. ⟦354⟧
+[NỮ:bà_Hạnh|mỉa_mai] Hay lắm, tôi tưởng chuyện gì, hóa ra là có người miệng tiện nên bị đánh. ⟦355⟧
+[DẪN] Nói xong, dì nhìn tôi bằng ánh mắt đầy tán thưởng. ⟦356⟧
+[NỮ:bà_Hạnh|vui @Hà] Cuối cùng cũng không còn cái bộ dạng chịu ấm ức nữa rồi, tối nay thêm cho con cái đùi gà. ⟦357⟧
+[DẪN] Mẹ của Nhân nghe câu này, tức đến mức suýt không thở nổi ngay tại chỗ, chỉ tay vào dì mà chửi ầm lên. ⟦358⟧
+[DẪN] Mẹ của Nhân quát với dì: Bà lại là ai nữa? ⟦359⟧
+[DẪN] Mẹ của Nhân quát với dì: Con trai tôi đánh con của người thứ ba, liên quan gì đến bà? ⟦360⟧
+[DẪN] Mẹ của Nhân quát với dì: Mà con trai bà dựa vào đâu đánh con trai lớn của tôi? ⟦361⟧
+[DẪN] Dì hiên ngang bước lên một bước, chắn trước mặt tôi. ⟦362⟧
+[NỮ:bà_Hạnh|giận] Sáng ra thức dậy bà không đánh răng à, sao miệng thối thế? ⟦363⟧
+[NỮ:bà_Hạnh|giận] Con của người thứ ba gì chứ, nuôi trong nhà tôi thì là con nhà tôi. ⟦364⟧
+[NỮ:bà_Hạnh|giận] Hơn nữa, là con trai bà chửi người ta trước. ⟦365⟧
+[NỮ:bà_Hạnh|giận] Chỉ riêng điểm này nó đã đáng bị đánh, thứ trên không ngay thì dưới tắc lệch. ⟦366⟧
+[NỮ:bà_Hạnh|giận] Đừng nói con trai tôi muốn đánh bà, con trai à, ngay cả mẹ cũng muốn đánh bà! ⟦367⟧
+[DẪN] Dì người cao to khỏe, về khí thế thì không có gì để chê. ⟦368⟧
+[DẪN] Mẹ của Nhân người gầy, dáng cũng không cao, nghe dì nói vậy thì tức đến run tay, "bà bà bà" mãi mà không nói nổi một câu trọn vẹn, rồi ngất xỉu ngay tại chỗ. ⟦369⟧
+[DẪN] Một màn náo loạn kết thúc với phần thắng thuộc về phía chúng tôi. ⟦370⟧
+[DẪN] Có điều cuối cùng vẫn phải bồi thường một ít tiền. ⟦371⟧
+[DẪN] Sau này tôi mới biết, hồi Nhân còn nhỏ, bố nó đã bỏ vợ bỏ con, bỏ trốn theo nhân tình. ⟦372⟧
+[DẪN] Mẹ nó một mình nuôi hai đứa con, hai đứa trẻ thấm nhuần từ nhỏ nên căm hận người thứ ba đến tận xương tủy. ⟦373⟧
+[DẪN] Mà tôi và mẹ trước kia lại vừa hay sống gần nhà bà ấy, thấy mẹ tôi từ lúc mang thai, sinh nở rồi nuôi con đều chỉ có một mình, nên bà ấy nghi ngờ thân phận của mẹ tôi, ác ý bắt đầu từ đó. ⟦374⟧
+[DẪN] Đánh một trận cho chừa, đỡ trăm lần bị bắt nạt, câu này vẫn rất có lý. ⟦375⟧
+[DẪN] Sau chuyện này, Nhân ở trường không dám ăn nói xấc xược với tôi nữa, nhưng ánh mắt nó nhìn tôi, ngoài hận thù ra vẫn chỉ là hận thù. ⟦376⟧
+[DẪN] Tôi cũng mặc kệ nó, chỉ cần không liên quan đến an toàn của bản thân tôi, nó muốn hận thế nào thì hận. ⟦377⟧
+[DẪN] Khúc mắc trong lòng đã gỡ, đi học không còn là cơn ác mộng của tôi nữa, tâm trí tôi lại quay về với việc học. ⟦378⟧
+[DẪN] Còn Trí và tôi vẫn giữ khoảng cách, ở nhà anh vẫn không nói chuyện với tôi, ở trường gặp tôi vẫn coi tôi như người vô hình. ⟦379⟧
+[DẪN] Thật ra tôi rất muốn hỏi anh, hôm đó vì sao anh lại giúp tôi, chẳng phải anh ghét tôi nhất sao? ⟦380⟧
+[DẪN] Nhưng nhìn bộ dạng lạnh như băng, người lạ đừng lại gần của anh, tôi lại bỏ ý định hỏi. ⟦381⟧
+[DẪN] Có lẽ trong lòng anh, tôi vẫn là người sau này sẽ chia gia sản với anh. ⟦382⟧
+[DẪN] Tôi muốn nói với anh. ⟦383⟧
+[DẪN] Lớn lên tôi sẽ rời khỏi cái nhà này, sẽ không tranh giành bất cứ thứ gì với anh. ⟦384⟧
+[BEAT:7]
+[DẪN] Sáu năm sau, tôi thi đỗ vào trường trung học tốt nhất trong thành phố với thành tích xuất sắc, bắt đầu những năm học cấp hai. ⟦385⟧
+[DẪN] Khi ấy Trí đã học cấp ba, ở nội trú, cuối tuần mới về nhà một lần, số lần chúng tôi gặp nhau ngày càng ít. ⟦386⟧
+[DẪN] Mỗi lần gặp anh, tôi lại thấy anh cao thêm một chút. ⟦387⟧
+[DẪN] Ở nhà anh vẫn không nói chuyện với tôi. ⟦388⟧
+[DẪN] Bố ngày càng bận, thời gian đi tiếp khách cũng ngày càng dài. ⟦389⟧
+[DẪN] Có điều cuộc sống mỗi ngày một tốt hơn, bố từ giám đốc công ty lên phó giám đốc, nhà chúng tôi từ căn hộ chung cư chuyển sang căn biệt thự nhỏ, xe đi lại cũng đổi thành xe Mẹc. ⟦390⟧
+[DẪN] Hàng xóm cũ ai cũng ngưỡng mộ dì, nói dì lấy được người đàn ông giỏi giang. ⟦391⟧
+[DẪN] Chuyển đến biệt thự, dì bắt đầu chú trọng chăm sóc bản thân, nhưng dù chăm sóc, trang điểm thế nào cũng không che nổi nếp nhăn nơi khóe mắt và vẻ mệt mỏi dưới bọng mắt. ⟦392⟧
+[DẪN] Còn bố thì ngày càng phong độ, bước ra ngoài là dáng vẻ của một người thành đạt. ⟦393⟧
+[DẪN] Đứng cạnh dì, bố trông trẻ hơn nhiều. ⟦394⟧
+[DẪN] Hơn nữa giọng điệu bố nói chuyện với dì cũng thay đổi, trở nên thiếu kiên nhẫn. ⟦395⟧
+[DẪN] Tôi lờ mờ cảm thấy sắp có chuyện xảy ra, nhưng có những việc không phải một đứa trẻ như tôi có thể quản. ⟦396⟧
+[DẪN] Việc tôi có thể làm chỉ là học hành chăm chỉ, thi vào trường cấp ba trọng điểm, rồi thi vào trường đại học trọng điểm, tìm một công việc tốt, có khả năng tự nuôi sống bản thân. ⟦397⟧
+[DẪN] Nhưng biến cố đến nhanh hơn tôi tưởng, đó là một buổi chiều hai năm sau. ⟦398⟧
+[SCENE:villa_living]
+[DẪN] Hôm đó tôi từ trường về nhà, mở cửa ra thì thấy cả nhà ngổn ngang hỗn độn. ⟦399⟧
+[DẪN] Trong biệt thự, thứ gì đập được đều bị dì đập hết, giống như cảnh năm xưa khi tôi vừa đến nhà này. ⟦400⟧
+[DẪN] Dì ngồi dưới đất khóc gào, miệng chửi bố. ⟦401⟧
+[NỮ:bà_Hạnh|giận @ông_Tùng] Chó vẫn hoàn chó, không bỏ được thói ăn cứt! ⟦402⟧
+[DẪN] Trí ngồi trên ghế bọc nệm ngoài phòng khách, mặt trầm xuống, không nói một lời. ⟦403⟧
+[DẪN] Bố đứng giữa phòng khách, vẻ mặt thiếu kiên nhẫn đến cực điểm. ⟦404⟧
+[DẪN] Đợi đến khi dì chửi mệt rồi, bố nói. ⟦405⟧
+[NAM:ông_Tùng|bình_thường @bà_Hạnh] Anh biết anh có lỗi với em, nhưng anh với Huyền là thật lòng yêu nhau, anh không thể phụ cô ấy. Thế này nhé, căn nhà này anh để lại cho em, em thành toàn cho bọn anh được không? ⟦406⟧
+[DẪN] Khoảnh khắc đó tôi mới biết nỗi bất an mơ hồ trước đây của mình đã thành sự thật. ⟦407⟧
+[DẪN] Bố lại ngoại tình rồi. ⟦408⟧
+[DẪN] Lần này đối tượng ngoại tình là nhân viên cấp dưới của bố. ⟦409⟧
+[NỮ:bà_Hạnh|giận @ông_Tùng] Đồ khốn nạn nhà anh, muốn ly hôn với tôi thì được, nhưng một đồng cũng không được mang đi, muốn ly thì ra đi tay trắng cho tôi! ⟦410⟧
+[DẪN] Dì gào lên như điên, giọng nói đầy vẻ quyết liệt. ⟦411⟧
+[NAM:ông_Tùng|lạnh_lùng @bà_Hạnh] Huyền có thai rồi, anh không thể không nghĩ chút nào cho mẹ con cô ấy. ⟦412⟧
+[NAM:ông_Tùng|giận @bà_Hạnh] Hạnh, anh khuyên em biết điều thì dừng lại, đừng được voi đòi tiên, không thì làm ra tòa án, anh có thể khiến em không lấy được một đồng! ⟦413⟧
+[DẪN] Bố buông lời cay nghiệt rồi bỏ đi, hoàn toàn không để ý đến tôi và Trí đang có mặt ở đó. ⟦414⟧
+[DẪN] Bố thật sự đã thay đổi. ⟦415⟧
+[DẪN] Năm xưa khi đưa tôi về nhà, bố hạ mình cầu xin tha thứ, bây giờ ngoại tình mà còn dám quay lại uy hiếp vợ. ⟦416⟧
+[DẪN] Xem ra những năm qua thăng chức tăng lương đã cho bố không ít tự tin. ⟦417⟧
+[DẪN] Tôi cúi đầu không dám nhìn vào mắt dì. ⟦418⟧
+[DẪN] Với bố, tôi vốn là con của người thứ ba, bố rộng lượng nhận nuôi tôi. ⟦419⟧
+[DẪN] Giờ bố lại ngoại tình, tôi biết đi về đâu? ⟦420⟧
+[BEAT:8]
+[SCENE:villa_bedroom]
+[DẪN] Về đến phòng, tôi kéo từ gầm giường ra một thùng giấy phủ đầy bụi dày, bên trong là di vật được thu dọn lại sau khi mẹ qua đời năm đó. ⟦421⟧
+[DẪN] Trước kia còn nhỏ, chưa biết chữ nên không đọc hiểu. ⟦422⟧
+[DẪN] Sau này biết chữ rồi, sợ nhìn vật nhớ người nên chưa từng mở ra. ⟦423⟧
+[DẪN] Giờ đây tôi khao khát muốn biết mẹ là người như thế nào. ⟦424⟧
+[DẪN] Vì sao mẹ lại xen vào gia đình người khác, vì sao lại sinh ra tôi? ⟦425⟧
+[DẪN] Lau lớp bụi dày, tôi lấy từng món đồ trong thùng ra. ⟦426⟧
+[DẪN] Có ảnh hồi nhỏ của tôi, thời còn bé xíu và thời thơ ấu. ⟦427⟧
+[DẪN] Còn có một số ảnh chụp chung của tôi và mẹ, trong ảnh mẹ bế tôi bé xíu, trên mặt là nụ cười tràn đầy tuổi xuân. ⟦428⟧
+[DẪN] Ảnh rất nhiều, toàn là của tôi và mẹ, không có tấm nào có bố. ⟦429⟧
+[DẪN] Ngoài ảnh ra, còn có mấy quyển sổ ghi chép dày cộp. ⟦430⟧
+[DẪN] Một quyển ghi chi tiêu và thu nhập trong sinh hoạt. ⟦431⟧
+[DẪN] Một quyển ghi chép công việc. ⟦432⟧
+[DẪN] Cuối cùng, nằm dưới đáy thùng là một quyển nhật ký dày. ⟦433⟧
+[DẪN] Mở nhật ký ra, bên trong ghi chi chít những chuyện vụn vặt trong cuộc sống của mẹ lúc mới đi làm. ⟦434⟧
+[DẪN] Còn có quá trình mẹ và bố quen nhau, yêu nhau. ⟦435⟧
+[DẪN] Đọc hết cả quyển nhật ký, tôi mới biết mẹ đã bị lừa dối. ⟦436⟧
+[DẪN] Mẹ vừa mới bước vào đời, một lần ra ngoài bỗng bị hạ đường huyết, ngất xỉu bên đường, bố đi ngang qua và đưa mẹ vào bệnh viện. ⟦437⟧
+[DẪN] Hai người quen nhau từ đó. ⟦438⟧
+[DẪN] Bố trong nhật ký hài hước, thú vị, chu đáo, dịu dàng, quan tâm mẹ từng li từng tí. ⟦439⟧
+[DẪN] Mẹ cảm thấy bố là người đáng để gửi gắm cả đời. ⟦440⟧
+[DẪN] Mẹ nhiều lần đề nghị muốn gặp gia đình, đều bị bố viện đủ mọi cớ để thoái thác. ⟦441⟧
+[DẪN] Cho đến khi mang thai tôi, mẹ muốn báo tin vui này cho bố thì lại tình cờ bắt gặp bố cùng một nhà ba người đang thân mật ăn cơm bên ngoài. ⟦442⟧
+[DẪN] Lúc đó mẹ mới biết mình bị biến thành người thứ ba. ⟦443⟧
+[DẪN] Là bố đã giấu thân phận đã có vợ có con để qua lại với mẹ. ⟦444⟧
+[DẪN] Mẹ không khóc không làm ầm ĩ, chỉ về thu dọn đồ đạc của mình, chuyển đi ngay trong đêm, và chặn số, chặn hết Zalo Facebook của bố. ⟦445⟧
+[DẪN] Nhưng với sự xuất hiện của tôi, mẹ đã day dứt, đã do dự. ⟦446⟧
+[DẪN] Có lẽ vì chưa từng được nếm tình thân, cộng thêm tình mẹ thôi thúc, tôi đã được giữ lại. ⟦446⟧
+[DẪN] Mẹ một mình chuyển đến một nơi chẳng ai quen biết, sinh tôi ra và một mình nuôi nấng. ⟦446⟧
+[DẪN] Nếu không có vụ tai nạn xe năm đó, bố có lẽ sẽ mãi mãi không biết mình có một đứa con gái ở bên ngoài. ⟦447⟧
+[DẪN] Tôi nắm chặt quyển nhật ký, đầu ngón tay bấm đến trắng bệch. ⟦448⟧
+[DẪN] Khoảnh khắc này, cuối cùng tôi cũng có thể giành lại sự trong sạch cho mẹ. ⟦449⟧
+[DẪN] Mẹ không phải người thứ ba gì cả, mẹ chỉ là một cô gái đáng thương bị lừa dối. ⟦450⟧
+[BEAT:9]
+[SCENE:law_office]
+[DẪN] Bố và dì cuối cùng đã đổ vỡ hoàn toàn, bố đã rất lâu không về nhà. ⟦451⟧
+[DẪN] Bố tuyên bố đã không thể chia tay êm đẹp thì sẽ để dì không nhận được một chút gì, kể cả căn biệt thự này. ⟦452⟧
+[DẪN] Để người phụ nữ bên ngoài sớm vào cửa, bố nhanh chóng nộp đơn kiện ly hôn. ⟦453⟧
+[DẪN] Ngày mở phiên tòa, tôi đặc biệt xin nghỉ, cùng dì đến tòa án. ⟦454⟧
+[DẪN] Anh Trí cũng xin nghỉ, chỉ là suốt đường đi anh nói không nhiều. ⟦455⟧
+[DẪN] Hai chúng tôi một trái một phải đi kèm bên cạnh dì. ⟦456⟧
+[DẪN] Dì rất căng thẳng. ⟦457⟧
+[DẪN] Bàn tay dì nắm tay tôi bất giác siết chặt hết lần này đến lần khác. ⟦458⟧
+[DẪN] Nhưng bề ngoài dì vẫn cố tỏ ra mạnh mẽ. ⟦459⟧
+[NỮ:bà_Hạnh|bình_thường @Hà] Hà à, nếu dì và bố con ly hôn, con chọn theo ai? ⟦460⟧
+[DẪN] Dì hỏi tôi. ⟦461⟧
+[DẪN] Tuy hỏi rất nhẹ nhàng, nhưng tôi vẫn nghe ra được sự bất an và căng thẳng trong giọng dì. ⟦462⟧
+[DẪN] Tôi mỉm cười với dì, nhẹ nhàng nói. ⟦463⟧
+[NỮ:Hà|vui @bà_Hạnh] Đương nhiên là theo dì rồi! ⟦464⟧
+[DẪN] Tôi vừa dứt lời, mắt dì đã đỏ lên, tay không ngừng vuốt tóc tôi. ⟦465⟧
+[NỮ:bà_Hạnh|khóc @Hà] Đứa trẻ ngoan, dì biết ngay con là đứa trẻ ngoan mà. ⟦466⟧
+[NỮ:bà_Hạnh|khóc @Hà] Có câu này của con, con yên tâm, dù có phải ra đi tay trắng, dì cũng phải giành được quyền nuôi con. ⟦467⟧
+[DẪN] Dì tưởng bố muốn giành quyền nuôi tôi, nhưng không ngờ trong yêu cầu của bố hoàn toàn không có tôi. ⟦468⟧
+[DẪN] Bố đưa ra rất nhiều chứng cứ có lợi cho mình, yêu cầu nhà, xe, tiền tiết kiệm đều thuộc về bố, để dì ra đi tay trắng. ⟦469⟧
+[DẪN] Lý do là những khoản tiền này đều do bố kiếm ra, còn dì từ khi kết hôn chưa kiếm được đồng nào. ⟦470⟧
+[DẪN] Dì tức đến mức chửi bố ngay trước tòa là đồ phụ bạc. ⟦471⟧
+[DẪN] Nhưng chuyện từ khi kết hôn dì chưa kiếm được đồng nào là sự thật, cộng thêm luật sư bên bố thực sự rất giỏi, nhất thời tình thế càng có lợi cho bên bố. ⟦472⟧
+[DẪN] Đúng lúc dì tưởng thua kiện đã thành cục diện chắc chắn, tôi lặng lẽ lấy ra di vật mẹ ruột để lại, chính là bằng chứng bố ngoại tình. ⟦473⟧
+[DẪN] Trước tòa, tôi trình bày thân thế của mình, nói ra chuyện năm xưa bố bỏ rơi tôi ở công viên, chính dì đã bế tôi về. ⟦474⟧
+[NỮ:Hà|bình_thường] Nếu không có mẹ kế tôi, có lẽ tôi đã chết vào mùa đông năm năm tuổi ấy. ⟦475⟧
+[NỮ:Hà|lạnh_lùng] Bố tôi ngoại tình thành thói, không chung thủy với gia đình, bất lợi cho con cái. ⟦476⟧
+[NỮ:Hà|lạnh_lùng] Một người như vậy dựa vào đâu mà được hưởng tất cả? ⟦477⟧
+[NỮ:Hà|giận] Còn mẹ kế tôi, biết rõ tôi là kết quả sau khi bố ngoại tình, vẫn bế tôi về nuôi, vậy mà chỉ vì bà không đi làm kiếm tiền, lại muốn để tâm huyết của bà đổ sông đổ biển sao? ⟦478⟧
+[DẪN] Nghe lời tố cáo của tôi, tất cả mọi người có mặt đều kinh ngạc, lần lượt lên án sự vô tình của bố. ⟦479⟧
+[DẪN] Cục diện lập tức đảo ngược, từ có lợi cho bố biến thành có lợi cho dì. ⟦480⟧
+[NAM:ông_Tùng|giận @Hà] Hà, con điên rồi à? ⟦481⟧
+[NAM:ông_Tùng|giận @Hà] Bố là bố của con, bố và con mới là người có quan hệ huyết thống! ⟦482⟧
+[NAM:ông_Tùng|giận @Hà] Con lại giúp bà ấy mà không giúp bố! ⟦483⟧
+[DẪN] Bố trợn tròn mắt, giận không kìm được. ⟦484⟧
+[DẪN] Tôi không để ý đến bố, tiếp tục trình bày với thẩm phán. ⟦485⟧
+[NỮ:Hà|bình_thường] Suốt bao nhiêu năm qua, những gì mẹ kế tôi đã bỏ ra cho gia đình này. ⟦486⟧
+[DẪN] Dì không ngờ tôi sẽ đứng về phía dì, nghe tôi kể, mắt dì đỏ hoe. ⟦487⟧
+[DẪN] Cuối cùng thẩm phán tuyên biệt thự thuộc về dì, xe thuộc tài sản của bố, phần tài sản còn lại dì được sáu mươi phần trăm, bố được bốn mươi phần trăm. ⟦488⟧
+[DẪN] Với phán quyết này, dì vừa mừng vừa bất ngờ, vốn dĩ dì đã chuẩn bị cho tình huống tệ nhất. ⟦489⟧
+[DẪN] Còn bên bố thì mặt tức đến tím tái như gan lợn. ⟦490⟧
+[BEAT:10]
+[DẪN] Lúc ra khỏi tòa, bố đuổi theo ra, nghiến răng nói. ⟦491⟧
+[NAM:ông_Tùng|giận @Hà] Đồ vô ơn! Biết ngay con là thứ chỉ biết hướng về người ngoài, đáng lẽ lúc đầu không nên đón con về. Từ nay về sau, Nguyễn Quang Tùng này coi như chưa từng sinh ra đứa con gái như con, sau này cũng đừng hòng nhận được từ bố một đồng nào. ⟦492⟧
+[DẪN] Tôi cười lạnh một tiếng. ⟦493⟧
+[NỮ:Hà|lạnh_lùng @ông_Tùng] Người sinh ra con chưa bao giờ là bố, là mẹ ruột con. Bố là loại người chuyên lừa con gái trẻ sinh con, hoàn toàn không có tư cách làm cha. ⟦494⟧
+[DẪN] Bố nghe câu này, tức đến mức muốn lao lên đánh tôi, nhưng bị anh Trí chặn lại. ⟦495⟧
+[DẪN] Anh Trí bây giờ đã cao lớn một mét tám lăm, bố hoàn toàn không phải đối thủ của anh. ⟦496⟧
+[NAM:Trí|lạnh_lùng @ông_Tùng] Ông dám động vào em ấy một ngón tay, tôi sẽ cho ông không bước ra nổi cánh cổng này. ⟦497⟧
+[DẪN] Anh Trí bây giờ đến tiếng bố cũng không gọi nữa, ánh mắt hung dữ có sức uy hiếp rất mạnh. ⟦498⟧
+[NAM:ông_Tùng|giận @bà_Hạnh] Được, được, được, Hạnh, không ngờ thành quả giáo dục của em lại thành công đến thế, từng đứa một đều quay lưng thành thù với anh, hay lắm. ⟦499⟧
+[DẪN] Bố vừa chửi vừa lẩm bẩm bỏ đi, đi đến chỗ cách đó không xa, dắt một người phụ nữ bụng bầu to lên xe. ⟦500⟧
+[DẪN] Dì đã sớm hết giận, chửi một tiếng đôi nam nữ chó má, rồi dẫn chúng tôi rời đi. ⟦501⟧
+[SCENE:family_feast]
+[DẪN] Sau khi có bản án, ba người chúng tôi ăn mừng một phen, dì vốn không đụng đến rượu cũng hiếm hoi uống vài ly. ⟦502⟧
+[DẪN] Trong cơn say mơ màng, dì kéo tay tôi nói rất nhiều rất nhiều. ⟦503⟧
+[DẪN] Dì nói đêm đó khi tôi sắp bị đưa đi, dì thấy tôi vừa rơi nước mắt vừa nhét từng miếng cơm lớn vào miệng, bỗng thấy thương. ⟦504⟧
+[DẪN] Hồi nhỏ dì cũng từng ăn nhờ ở đậu, lúc ăn cơm cũng dè dặt như vậy, không dám gắp nhiều thức ăn. ⟦505⟧
+[DẪN] Nhưng vì thân phận của tôi, dì lại không thể giữ tôi lại. ⟦506⟧
+[DẪN] Nên trong tâm lý mâu thuẫn hai chiều đó, dì lặng lẽ đi theo bố, muốn xem bố có thật sự bỏ rơi tôi không, cũng muốn xem tôi có đủ kiểu nài nỉ ăn vạ để được ở lại không. ⟦507⟧
+[DẪN] Không ngờ bố tôi thật sự muốn vứt bỏ tôi, còn tôi hoàn toàn không có ý cầu xin ở lại. ⟦508⟧
+[DẪN] Trong đêm gió tuyết mịt mù ấy, thấy tôi bé nhỏ co ro trong cái đình hóng mát, giống hệt một chú mèo hoang, dì không kìm được lòng thương xót. ⟦509⟧
+[NỮ:bà_Hạnh|khóc @Hà] Lúc đó nếu dì nhẫn tâm bỏ đi, hôm sau con sẽ chết cóng mất. ⟦510⟧
+[NỮ:bà_Hạnh|khóc @Hà] Dì đấu tranh tư tưởng rất lâu, quan sát rất lâu, cuối cùng vẫn không chịu nổi lương tâm, vẫn bước tới. ⟦511⟧
+[NỮ:bà_Hạnh|khóc @Hà] Trong lúc mơ màng con đưa tay về phía dì, gọi dì một tiếng, mẹ ơi, là dì không kìm được tay mình nữa. ⟦512⟧
+[NỮ:bà_Hạnh|khóc @Hà] Lúc đó dì đã quyết tâm, coi con là mèo con cũng được, chó con cũng được, cứ nuôi trước rồi tính, lắm thì đợi con thành niên rồi cho con đi, thực sự không thể nhìn một con người sống sờ sờ bị chết cóng. ⟦513⟧
+[DẪN] Tôi lặng lẽ nghe, mắt như bị cát bay vào. ⟦514⟧
+[DẪN] Dì lải nhải nói rất nhiều, nói đến cuối thì gục xuống bàn ngủ thiếp đi. ⟦515⟧
+[DẪN] Tôi và anh Trí đành dìu dì vào phòng ngủ. ⟦516⟧
+[DẪN] Lúc đi ra, anh Trí vốn luôn trầm lặng ít nói lên tiếng. ⟦517⟧
+[NAM:Trí|bình_thường @Hà] Nghĩ đến chuyện trước kia anh coi em là đối thủ tranh giành gia sản, anh thấy mình thật nực cười đáng thương, hóa ra anh hận nhầm người, người đáng hận là ông ta, không phải em. ⟦518⟧
+[NAM:Trí|bình_thường @Hà] Hà, anh nên xin lỗi em, xin lỗi. ⟦519⟧
+[DẪN] Tôi bị lời xin lỗi bất ngờ này làm cho bối rối không biết phải làm sao. ⟦520⟧
+[DẪN] Vốn đã quen với sự lạnh lùng và thờ ơ của anh, đột nhiên anh xin lỗi tôi, tôi thật sự không biết nói gì. ⟦521⟧
+[NAM:Trí|bình_thường @Hà] Hà có chấp nhận lời xin lỗi của anh không? ⟦522⟧
+[DẪN] Anh Trí thành khẩn hỏi. ⟦523⟧
+[NỮ:Hà|vui @Trí] Chấp nhận. ⟦524⟧
+[DẪN] Tôi gật đầu, nở nụ cười. ⟦525⟧
+[BEAT:11]
+[SCENE:villa_living]
+[DẪN] Những ngày sau đó bình yên và vui vẻ, mỗi ngày dì đều nấu những món khác nhau, đợi tôi về ăn. ⟦526⟧
+[DẪN] Số lần Trí về nhà cũng ngày càng nhiều. ⟦527⟧
+[DẪN] Đúng lúc tôi tưởng ba người chúng tôi sẽ mãi bình yên, hạnh phúc như thế này, thì không ngờ bố lại xuất hiện lần nữa. ⟦528⟧
+[DẪN] Việc bố đột nhiên xuất hiện là điều không ai trong chúng tôi nghĩ tới. ⟦529⟧
+[DẪN] Mới nửa năm không gặp mà ông gầy đi rất nhiều, râu ria lôi thôi, quần áo bốc mùi khó ngửi, chẳng còn vẻ rạng rỡ như trước. ⟦530⟧
+[NAM:ông_Tùng|khóc @bà_Hạnh] Em ơi, anh sai rồi, em tha thứ cho anh được không? ⟦531⟧
+[DẪN] Bố vừa vào cửa đã quỳ xuống xin tha thứ. ⟦532⟧
+[DẪN] Qua những lời ông kể lể đầy bất bình, chúng tôi mới biết, hóa ra đứa con mà người vợ mới cưới của bố sinh ra không phải con ông, ông bỗng dưng thành người làm bố của con kẻ khác. ⟦533-534⟧
+[DẪN] Trong cơn giận, ông đã đánh vợ một trận nhừ tử. ⟦535⟧
+[DẪN] Cuối cùng người phụ nữ ấy dắt con cuỗm sạch toàn bộ tiền tiết kiệm. ⟦536⟧
+[DẪN] Công ty cũng sa thải ông vì vấn đề tác phong. ⟦537⟧
+[DẪN] Bây giờ có thể nói bố tôi trắng tay. ⟦538⟧
+[DẪN] Bốn bề không còn ai giúp. ⟦539⟧
+[DẪN] Đến lúc này ông mới nhận ra vẫn là vợ cả tốt nhất, nên cuống cuồng chạy về xin tha thứ. ⟦540⟧
+[DẪN] Dì ngửa mặt lên trời cười lớn. ⟦541⟧
+[NỮ:bà_Hạnh|giận @ông_Tùng] Quả báo đấy! ⟦542⟧
+[NỮ:bà_Hạnh|giận @ông_Tùng] Đây chính là quả báo của anh! ⟦543⟧
+[NỮ:bà_Hạnh|giận @ông_Tùng] Cho anh ở ngoài bậy bạ! ⟦544⟧
+[NỮ:bà_Hạnh|giận @ông_Tùng] Đáng đời, ngoại tình hết lần này đến lần khác! ⟦545⟧
+[NỮ:bà_Hạnh|giận @ông_Tùng] Còn định bắt em tiếp tục làm kẻ đổ vỏ, đứng ra gánh cho anh à? ⟦546⟧
+[NỮ:bà_Hạnh|giận @ông_Tùng] Anh đừng có mơ! ⟦547⟧
+[NỮ:bà_Hạnh|giận @ông_Tùng] Cút! Anh cút ra khỏi đây cho em! ⟦548⟧
+[DẪN] Thấy xin dì không được, bố quay sang tôi, trong mắt đầy vẻ van nài. ⟦549⟧
+[NAM:ông_Tùng|khóc @Hà] Con ơi, bố biết lỗi rồi! ⟦550⟧
+[NAM:ông_Tùng|khóc @Hà] Năm đó nếu không phải bố đón con về, bây giờ con cũng chẳng biết đang ở đâu. ⟦551⟧
+[NAM:ông_Tùng|khóc @Hà] Nể tình bố đã nuôi con bao nhiêu năm, con khuyên bà Hạnh cho bố quay về đi. ⟦552⟧
+[NAM:ông_Tùng|khóc @Hà] Những gì bố nợ các con, sau này bố nhất định sẽ bù đắp lại. ⟦553⟧
+[DẪN] Tôi cười lạnh một tiếng. ⟦554⟧
+[NỮ:Hà|lạnh_lùng @ông_Tùng] Biết lỗi rồi sao! ⟦555⟧
+[NỮ:Hà|lạnh_lùng @ông_Tùng] Năm đó chính bố là người định đưa con vào trung tâm bảo trợ xã hội! ⟦556⟧
+[NỮ:Hà|lạnh_lùng @ông_Tùng] Người thật sự đón tôi về và nuôi tôi lớn là bà Hạnh, không phải ông. ⟦557⟧
+[DẪN] Tôi bình tĩnh nói ra những lời này, ánh mắt bố từ van xin chuyển sang phẫn nộ. ⟦558⟧
+[DẪN] Ông bật dậy, chỉ vào mũi tôi chửi mắng. ⟦559⟧
+[NAM:ông_Tùng|giận @Hà] Nhưng tiền tiêu cũng là tiền của bố! ⟦560⟧
+[NAM:ông_Tùng|giận @Hà] Không phải bố kiếm tiền thì lấy đâu ra cuộc sống yên ổn của các người? ⟦561⟧
+[NAM:ông_Tùng|giận @Hà] Bố chẳng qua chỉ phạm cái lỗi mà đàn ông trong thiên hạ ai cũng phạm! ⟦562⟧
+[NAM:ông_Tùng|giận @Hà] Tại sao, tại sao không thể tha thứ cho bố, một lần thôi? ⟦563⟧
+[DẪN] Bố mặt đỏ tía tai, cãi cố. ⟦564⟧
+[DẪN] Thấy chúng tôi vẫn không hề lay động, ông kích động định ra tay. ⟦565⟧
+[DẪN] Đúng lúc này. ⟦566⟧
+[DẪN] Trí từ trong bếp cầm một con dao phay đi ra. ⟦567⟧
+[NAM:Trí|lạnh_lùng @ông_Tùng] Con chỉ hỏi bố một câu, bố có đi không? ⟦568⟧
+[DẪN] Câu nói lạnh băng của Trí khiến bố đang kích động lập tức bình tĩnh lại, ông có phần tức giận, hỏi. ⟦569⟧
+[NAM:ông_Tùng|giận @Trí] Thằng nghịch tử này, mày còn định chém cha mày à? ⟦570⟧
+[NAM:Trí|lạnh_lùng @ông_Tùng] Bây giờ bố rời khỏi nhà này ngay. Sau này dám bước vào đây một bước, thì đừng trách dao của con không nể nang. ⟦571⟧
+[NAM:ông_Tùng|giận @Trí] Được, được lắm, hết đứa này đến đứa kia đều không nhận ông bố này nữa phải không? ⟦572⟧
+[NAM:ông_Tùng|giận @Trí] Tao đi ngay! ⟦573⟧
+[DẪN] Bố buông lời cay nghiệt rồi nhếch nhác bỏ đi. ⟦574⟧
+[DẪN] Bố đi rồi, dì lập tức gọi điện cho người đến thay ổ khóa cửa. ⟦575⟧
+[DẪN] Nhưng tôi vẫn thấy không yên tâm. ⟦576⟧
+[DẪN] Lỡ một ngày nào đó ông tranh lúc tôi với Trí đi học, lại đến quấy rầy dì ở nhà một mình thì phải làm sao? ⟦577⟧
+[NỮ:Hà|bình_thường @bà_Hạnh] Dì ơi, hay là bán nhà đi. ⟦578⟧
+[NỮ:Hà|bình_thường @bà_Hạnh] Không sợ vạn nhất, chỉ sợ lỡ như. ⟦579⟧
+[DẪN] Tôi nói ra nỗi lo của mình với dì. ⟦580⟧
+[DẪN] Tôi tưởng dì sẽ phản đối, không ngờ dì vui vẻ đồng ý. ⟦581⟧
+[DẪN] Biệt thự nhanh chóng được bán, dì lấy tiền đó mua hai căn hộ chung cư. ⟦582⟧
+[BEAT:12]
+[SCENE:apartment_small]
+[DẪN] Ngày nhận bàn giao nhà, dì đặt vào tay tôi một cuốn sổ màu đỏ và chìa khóa. ⟦583⟧
+[NỮ:bà_Hạnh|bình_thường @Hà] Hà à, đây là sổ hồng và chìa khóa của con. ⟦584⟧
+[NỮ:bà_Hạnh|bình_thường @Hà] Hai anh em mỗi đứa một căn. ⟦585⟧
+[NỮ:bà_Hạnh|bình_thường @Hà] Con là con gái, vẫn nên có một căn nhà. ⟦586⟧
+[NỮ:bà_Hạnh|bình_thường @Hà] Lỡ sau này ở nhà chồng bị ấm ức, cũng có chỗ để về. ⟦587⟧
+[DẪN] Nghe câu nói ấy, lòng tôi như có tia chớp nổ tung. ⟦588⟧
+[DẪN] Lúc đó tôi mới chỉ đang học cấp ba. ⟦589⟧
+[DẪN] Dì vậy mà đã nghĩ cho tôi xa đến thế! ⟦590⟧
+[DẪN] Tôi đỏ hoe mắt gật đầu thật mạnh, nhận lấy cuốn sổ và chìa khóa, ôm dì khóc rất lâu. ⟦591⟧
+[DẪN] Về sau tôi nghe người khác kể lại tình cảnh của bố. ⟦592⟧
+[DẪN] Từ lần bị đuổi đi đó, chưa đầy ba tháng sau, một đêm khuya ông lén vào căn biệt thự cũ của chúng tôi. ⟦593⟧
+[DẪN] Lúc ấy ông còn chưa biết biệt thự đã đổi chủ, thấy chìa khóa không mở được, ông lại còn đường hoàng gọi thợ phá khóa đến. ⟦594⟧
+[DẪN] Mở khóa thuận lợi, ông nghênh ngang vào trong nhà, định lục tìm sổ hồng để đưa thợ phá khóa kiểm tra. ⟦595⟧
+[DẪN] Không ngờ lại làm chủ nhà mới đang ngủ say giật mình tỉnh dậy. ⟦596⟧
+[DẪN] Hai bên trố mắt nhìn nhau. ⟦597⟧
+[DẪN] Vài giây sau, chủ nhà mới sững sờ một lúc rồi báo công an. ⟦598⟧
+[DẪN] Không lâu sau, bố bị đưa về trụ sở công an. ⟦599⟧
+[DẪN] Nhưng vì không phải trộm cắp nên chỉ bị tạm giữ vài ngày. ⟦600⟧
+[DẪN] Ra ngoài rồi, nghe nói ông đi khắp nơi dò hỏi chỗ ở của chúng tôi. ⟦601⟧
+[DẪN] Nhưng tôi có tầm nhìn xa, đã đoán trước tình huống này, địa chỉ nhà mới tôi không nói với ai. ⟦602⟧
+[DẪN] Rất lâu sau đó, bố tôi lên báo mạng mục pháp luật. ⟦603⟧
+[DẪN] Hóa ra ông đi tìm chúng tôi, tìm không thấy thì quay sang tìm người vợ mới cưới đã cắm sừng ông, khiến ông làm bố oan. ⟦604⟧
+[DẪN] Cuối cùng tìm được, trong lúc tranh cãi, ông đâm người vợ mới cưới ba nhát. ⟦605⟧
+[DẪN] Lại một lần nữa vào đồn công an. ⟦606⟧
+[DẪN] Chỉ có điều lần này không phải tạm giữ, mà là tội cố ý gây thương tích. ⟦607⟧
+[DẪN] Cộng thêm phía người phụ nữ không bãi nại, bố tôi lĩnh mười mấy năm tù. ⟦608⟧
+[DẪN] Dì nghe tin này xong sợ hãi không thôi. ⟦609⟧
+[NỮ:bà_Hạnh|sợ @Hà] May mà chúng ta bán nhà sớm, không thì chẳng biết ông ấy sẽ làm ra chuyện gì. ⟦610⟧
+[NỮ:bà_Hạnh|sợ @Hà] Sống với nhau mấy chục năm, vậy mà dì không biết ông ấy là người như thế. ⟦611⟧
+[DẪN] Tôi cũng khá sửng sốt. ⟦612⟧
+[DẪN] Trước kia lúc bố đang trên đà sự nghiệp, quần áo chỉnh tề, giày da bóng loáng, hoàn toàn không nhìn ra ông sẽ thành người như vậy. ⟦613⟧
+[DẪN] Có điều con người ta mà, rồi sẽ thay đổi. ⟦614⟧
+[DẪN] Khi một người trắng tay, họ sẽ trở nên không sợ gì nữa. ⟦615⟧
+[DẪN] Hơn nữa, phụ vợ thì của cải cũng chẳng giữ nổi, bây giờ ông chẳng qua là nhận quả báo mà thôi. ⟦616⟧
+[DẪN] Ba năm cấp ba tôi học đặc biệt chăm chỉ, đỗ vào một trường đại học top đầu cả nước. ⟦617⟧
+[DẪN] Ngày nhận giấy báo trúng tuyển, dì xúc động bật khóc. ⟦618⟧
+[DẪN] Lúc này Trí đã có bạn gái, là bạn học đại học của anh, một cô gái lương thiện, dịu dàng. ⟦619⟧
+[DẪN] Chị ấy rất quý tôi, tất nhiên tôi cũng rất quý chị ấy. ⟦620⟧
+[DẪN] Không lâu sau họ kết hôn, tôi được lên chức em chồng. ⟦621⟧
+[BEAT:13]
+[SCENE:party_wedding]
+[DẪN] Mấy năm nữa trôi qua, tôi tốt nghiệp đại học và xin được việc ở một công ty công nghệ lớn. ⟦622⟧
+[DẪN] Làm giờ hành chính, chế độ đầy đủ. ⟦623⟧
+[DẪN] Trong lúc làm việc, tôi quen bạn trai. ⟦624⟧
+[DẪN] Nhà anh ấy khá giả hơn nhà tôi, bản thân anh ấy cũng đặc biệt xuất sắc. ⟦625⟧
+[DẪN] Nhưng trong lòng tôi sợ anh ấy sẽ để bụng chuyện xuất thân của tôi. Dù sao tôi cũng là con của người thứ ba, mà bố ruột còn đang ngồi tù. ⟦626⟧
+[DẪN] Tôi nói ra nỗi lo của mình. ⟦627⟧
+[DẪN] Nhưng anh ấy không những không để bụng, mà còn thương tôi hơn. Anh ấy nói. ⟦628⟧
+[DẪN] Bạn trai tôi nói với tôi: "Con người không thể chọn nơi mình sinh ra. Em có thể vượt lên từ nghịch cảnh, mỗi bước đều chọn đúng, như vậy đã rất giỏi rồi." ⟦629⟧
+[DẪN] Bạn trai tôi nói tiếp với tôi: "Anh không thể nhìn một người cố gắng như em bằng con mắt thành kiến." ⟦630⟧
+[DẪN] Chính vì câu nói đó của anh ấy mà tôi tin chắc mình đã chọn đúng người. ⟦631⟧
+[DẪN] Hôm đám cưới, tôi mời mẹ kế lên ngồi ở hàng ghế của cha mẹ. ⟦632⟧
+[DẪN] Đến lúc dâng trà, tôi nghẹn ngào gọi một tiếng. ⟦633⟧
+[NỮ:Hà|khóc @bà_Hạnh] Mẹ ơi, bao nhiêu năm nay mẹ vất vả rồi. ⟦634⟧
+[NỮ:Hà|khóc @bà_Hạnh] Mời mẹ uống trà. ⟦635⟧
+[DẪN] Nghe xong, mắt mẹ kế rưng rưng nước, bà xúc động nhận lấy chén trà của tôi. ⟦636⟧
+[NỮ:bà_Hạnh|vui @Hà] Ừ, tốt, tốt, tốt! Trần Thị Hạnh này bây giờ coi như có đủ cả con trai lẫn con gái rồi! ⟦637⟧
+[DẪN] Anh trai và chị dâu cũng đỏ hoe mắt, phong cho tôi một bao lì xì thật dày. ⟦638⟧
+[DẪN] Anh Trí nói. ⟦639⟧
+[NAM:Trí|bình_thường @Hà] Sau này thằng nhóc đó mà dám bắt nạt em, em cứ về nói, trong nhà có anh đứng ra chống lưng cho em. ⟦640⟧
+[DẪN] Tôi đỏ hoe mắt gật đầu. ⟦641⟧
+[NỮ:Hà|khóc @Trí] Em biết rồi anh. ⟦642⟧
+[DẪN] Sau khi cưới, cuộc sống của tôi bình yên và hạnh phúc. ⟦643⟧
+[DẪN] Có điều, mỗi lần nhớ đến mẹ ruột, trong lòng tôi vẫn đau. ⟦644⟧
+[DẪN] Hôm cuối tuần ấy, biết tôi định đi viếng mẹ ruột, mẹ kế nghĩ vài giây rồi nói. ⟦645⟧
+[NỮ:bà_Hạnh|bình_thường @Hà] Mẹ đi với con nhé. ⟦646⟧
+[DẪN] Tôi không từ chối. ⟦647⟧
+[DẪN] Trong lòng tôi, mẹ ruột là mẹ, mẹ kế cũng là mẹ của tôi. Cả hai đều là người thật lòng tốt với tôi. ⟦648⟧
+[DẪN] Trong ảnh trên bia mộ, mẹ tôi vẫn trẻ trung xinh đẹp như vậy. Lúc mất mẹ cũng mới hai mươi lăm tuổi, bây giờ tôi đã hơn tuổi mẹ rồi. ⟦649⟧
+[DẪN] Không khí trang nghiêm. ⟦650⟧
+[DẪN] Mẹ kế dọn đám cỏ dại trước bia, đặt xuống một bó cúc trắng. ⟦651⟧
+[NỮ:bà_Hạnh|bình_thường] Em ơi, trước đây là chị hiểu lầm em. ⟦652⟧
+[NỮ:bà_Hạnh|bình_thường] Nếu không phải Hà nói với chị, chị cũng không biết em bị thằng khốn đó lừa. ⟦653⟧
+[NỮ:bà_Hạnh|giận] Em với chị đều mù mắt cả. ⟦654⟧
+[NỮ:bà_Hạnh|bình_thường] Nhưng chuyện này không trách em. ⟦655⟧
+[NỮ:bà_Hạnh|giận] Muốn trách thì trách thằng khốn họ Nguyễn đó. ⟦656⟧
+[NỮ:bà_Hạnh|bình_thường] Em cũng yên tâm, bây giờ hắn ngồi tù rồi, em cứ yên lòng. ⟦657⟧
+[NỮ:bà_Hạnh|bình_thường] Con bé Hà của em, chị vẫn luôn thay em chăm sóc cho tử tế. ⟦658⟧
+[NỮ:bà_Hạnh|vui] Con bé giỏi lắm, học hành chăm chỉ, thi đỗ trường đại học tốt, tìm được việc tốt, giờ còn lấy được chồng tốt, hơn cái thằng Tùng kia mấy trăm lần. ⟦659⟧
+[NỮ:bà_Hạnh|khóc] Cảm ơn em nhé, cảm ơn em đã sinh ra một đứa con gái tốt như vậy. ⟦660⟧
+[DẪN] Mẹ kế lẩm bẩm rất nhiều, toàn là những lời bảo mẹ tôi cứ yên tâm. ⟦661⟧
+[DẪN] Nghĩa trang rất yên tĩnh, vài làn gió nhẹ thổi tới, như một bàn tay dịu dàng khẽ lướt qua má chúng tôi. ⟦662⟧
+[DẪN] Có phải mẹ đang đáp lại chúng tôi không? ⟦663⟧
+[DẪN] Tôi nghĩ là phải. ⟦664⟧
+[DẪN] Ở bên đó chắc chắn mẹ rất nhớ tôi, bây giờ thấy tôi sống tốt, mẹ hẳn cũng yên lòng. ⟦665⟧
+[DẪN] Lúc mới sinh ra có mẹ yêu thương tôi, tôi đã rất hạnh phúc. Về sau có mẹ kế yêu thương tôi, tôi cũng rất hạnh phúc. ⟦666⟧

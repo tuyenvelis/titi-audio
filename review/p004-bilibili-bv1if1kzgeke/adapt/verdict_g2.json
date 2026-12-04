@@ -1,0 +1,1608 @@
+{
+  "stage": "G2",
+  "pass": true,
+  "script_sha": "e69a6f12d83d596a6c3a71127862ac2d9bbc63f3",
+  "artifact": "script.txt",
+  "practice_warn": [],
+  "note": "",
+  "practice": true,
+  "at": "2026-12-03T23:18:59",
+  "failures": [
+    {
+      "check": "lint:năng_lượng",
+      "severity": "S4",
+      "msg": "Liên tiếp mức VỪA từ ~53:17",
+      "line": 858,
+      "quote": "",
+      "where": "script.txt"
+    },
+    {
+      "check": "lint:tỉ_lệ_thoại",
+      "severity": "S4",
+      "msg": "Thoại chiếm 24% (mục tiêu 40%–60%)",
+      "line": 0,
+      "quote": "",
+      "where": "script.txt"
+    },
+    {
+      "check": "lint:dẫn_dài",
+      "severity": "S4",
+      "msg": "Lời dẫn liền 111s không có thoại",
+      "line": 0,
+      "quote": "",
+      "where": "script.txt"
+    },
+    {
+      "check": "lint:dẫn_dài",
+      "severity": "S4",
+      "msg": "Lời dẫn liền 407s không có thoại",
+      "line": 0,
+      "quote": "",
+      "where": "script.txt"
+    },
+    {
+      "check": "lint:dẫn_dài",
+      "severity": "S4",
+      "msg": "Lời dẫn liền 192s không có thoại",
+      "line": 0,
+      "quote": "",
+      "where": "script.txt"
+    },
+    {
+      "check": "lint:dẫn_dài",
+      "severity": "S4",
+      "msg": "Lời dẫn liền 102s không có thoại",
+      "line": 0,
+      "quote": "",
+      "where": "script.txt"
+    },
+    {
+      "check": "lint:dẫn_dài",
+      "severity": "S4",
+      "msg": "Lời dẫn liền 107s không có thoại",
+      "line": 0,
+      "quote": "",
+      "where": "script.txt"
+    },
+    {
+      "check": "lint:dẫn_dài",
+      "severity": "S4",
+      "msg": "Lời dẫn liền 115s không có thoại",
+      "line": 0,
+      "quote": "",
+      "where": "script.txt"
+    },
+    {
+      "check": "lint:dẫn_dài",
+      "severity": "S4",
+      "msg": "Lời dẫn liền 124s không có thoại",
+      "line": 0,
+      "quote": "",
+      "where": "script.txt"
+    },
+    {
+      "check": "lint:dẫn_dài",
+      "severity": "S4",
+      "msg": "Lời dẫn liền 183s không có thoại",
+      "line": 0,
+      "quote": "",
+      "where": "script.txt"
+    },
+    {
+      "check": "lint:dẫn_dài",
+      "severity": "S4",
+      "msg": "Lời dẫn liền 162s không có thoại",
+      "line": 0,
+      "quote": "",
+      "where": "script.txt"
+    },
+    {
+      "check": "lint:câu_dài",
+      "severity": "S4",
+      "msg": "28 âm tiết (> 25): Dù là anh học trò nghèo hay kẻ xin ăn ngoài đầu phố, hôm nay…",
+      "line": 259,
+      "quote": "",
+      "where": "script.txt"
+    },
+    {
+      "check": "lint:câu_dài",
+      "severity": "S4",
+      "msg": "28 âm tiết (> 25): Thưa bà, tôi tuy sống ở quê, nhưng từ nhỏ đã lớn lên cùng ti…",
+      "line": 278,
+      "quote": "",
+      "where": "script.txt"
+    },
+    {
+      "check": "lint:sáo_ngữ",
+      "severity": "S4",
+      "msg": "'vô cùng'",
+      "line": 518,
+      "quote": "",
+      "where": "script.txt"
+    },
+    {
+      "check": "lint:câu_dài",
+      "severity": "S4",
+      "msg": "37 âm tiết (> 35): Tôi vịn cánh cửa, khóc như đứt từng khúc ruột, nhất quyết kh…",
+      "line": 1080,
+      "quote": "",
+      "where": "script.txt"
+    },
+    {
+      "check": "lint:câu_dài",
+      "severity": "S4",
+      "msg": "36 âm tiết (> 35): Ngày tôi được đưa lên làm người bên cạnh chủ tịch là anh ta,…",
+      "line": 1090,
+      "quote": "",
+      "where": "script.txt"
+    },
+    {
+      "check": "lint:câu_dài",
+      "severity": "S4",
+      "msg": "43 âm tiết (> 35): Lễ xong, Khánh nán lại trong sảnh để báo cáo. Anh ta thở dài…",
+      "line": 1091,
+      "quote": "",
+      "where": "script.txt"
+    },
+    {
+      "check": "lint:câu_dài",
+      "severity": "S4",
+      "msg": "33 âm tiết (> 25): Chị, nếu trong lòng chị vẫn còn vương anh Khánh thì để em lo…",
+      "line": 1151,
+      "quote": "",
+      "where": "script.txt"
+    },
+    {
+      "check": "lint:câu_dài",
+      "severity": "S4",
+      "msg": "37 âm tiết (> 35): Đám vợ đẹp thiếp xinh đàn hay họa giỏi ngày xưa, chớp mắt đã…",
+      "line": 1164,
+      "quote": "",
+      "where": "script.txt"
+    },
+    {
+      "check": "lint:câu_dài",
+      "severity": "S4",
+      "msg": "31 âm tiết (> 25): Nhưng anh ta đã thích bắt người khác sống nhờ hơi thở của mì…",
+      "line": 1170,
+      "quote": "",
+      "where": "script.txt"
+    },
+    {
+      "check": "lint:câu_dài",
+      "severity": "S4",
+      "msg": "36 âm tiết (> 25): Bây giờ cả giới danh gia đều tin anh ta là nam sủng của chị.…",
+      "line": 1171,
+      "quote": "",
+      "where": "script.txt"
+    },
+    {
+      "check": "lint:câu_dài",
+      "severity": "S4",
+      "msg": "44 âm tiết (> 25): Quãng đời còn lại, ngày nào anh ta cũng phải run rẩy đoán ý …",
+      "line": 1172,
+      "quote": "",
+      "where": "script.txt"
+    },
+    {
+      "check": "lint:câu_dài",
+      "severity": "S4",
+      "msg": "32 âm tiết (> 25): Em dẫn giám đốc an ninh Đạt ra công bố quyết định. Nói với h…",
+      "line": 1193,
+      "quote": "",
+      "where": "script.txt"
+    },
+    {
+      "check": "lint:câu_dài",
+      "severity": "S4",
+      "msg": "42 âm tiết (> 25): Anh Đăng lén nuôi hơn mười nghìn dân binh ở trang trại ngoại…",
+      "line": 1201,
+      "quote": "",
+      "where": "script.txt"
+    },
+    {
+      "check": "lint:câu_dài",
+      "severity": "S4",
+      "msg": "27 âm tiết (> 25): Giờ thấy chị sinh con gái, mà đứa bé lại mang họ Hoàng. Chắc…",
+      "line": 1207,
+      "quote": "",
+      "where": "script.txt"
+    },
+    {
+      "check": "thoại_thành_kể",
+      "severity": "S2",
+      "line": 10,
+      "src_lines": [
+        7
+      ],
+      "msg": "câu thoại nguồn ⟦7⟧ bị chuyển thành lời kể (cảnh 1: thoại nguồn 29%, bản viết 7%)",
+      "fix": "giữ là lời thoại có người nói (tag [NAM:…]/[NỮ:…]), không gộp vào câu dẫn; giữ ⟦n⟧",
+      "where": "lượt 1 (câu nguồn 1–126)",
+      "id_in": "adapt/script_marked.txt"
+    },
+    {
+      "check": "thoại_thành_kể",
+      "severity": "S2",
+      "line": 11,
+      "src_lines": [
+        8
+      ],
+      "msg": "câu thoại nguồn ⟦8⟧ bị chuyển thành lời kể (cảnh 1: thoại nguồn 29%, bản viết 7%)",
+      "fix": "giữ là lời thoại có người nói (tag [NAM:…]/[NỮ:…]), không gộp vào câu dẫn; giữ ⟦n⟧",
+      "where": "lượt 1 (câu nguồn 1–126)",
+      "id_in": "adapt/script_marked.txt"
+    },
+    {
+      "check": "thoại_thành_kể",
+      "severity": "S2",
+      "line": 28,
+      "src_lines": [
+        23
+      ],
+      "msg": "câu thoại nguồn ⟦23⟧ bị chuyển thành lời kể (cảnh 1: thoại nguồn 29%, bản viết 7%)",
+      "fix": "giữ là lời thoại có người nói (tag [NAM:…]/[NỮ:…]), không gộp vào câu dẫn; giữ ⟦n⟧",
+      "where": "lượt 1 (câu nguồn 1–126)",
+      "id_in": "adapt/script_marked.txt"
+    },
+    {
+      "check": "thoại_thành_kể",
+      "severity": "S2",
+      "line": 29,
+      "src_lines": [
+        24
+      ],
+      "msg": "câu thoại nguồn ⟦24⟧ bị chuyển thành lời kể (cảnh 1: thoại nguồn 29%, bản viết 7%)",
+      "fix": "giữ là lời thoại có người nói (tag [NAM:…]/[NỮ:…]), không gộp vào câu dẫn; giữ ⟦n⟧",
+      "where": "lượt 1 (câu nguồn 1–126)",
+      "id_in": "adapt/script_marked.txt"
+    },
+    {
+      "check": "thoại_thành_kể",
+      "severity": "S2",
+      "line": 30,
+      "src_lines": [
+        25
+      ],
+      "msg": "câu thoại nguồn ⟦25⟧ bị chuyển thành lời kể (cảnh 1: thoại nguồn 29%, bản viết 7%)",
+      "fix": "giữ là lời thoại có người nói (tag [NAM:…]/[NỮ:…]), không gộp vào câu dẫn; giữ ⟦n⟧",
+      "where": "lượt 1 (câu nguồn 1–126)",
+      "id_in": "adapt/script_marked.txt"
+    },
+    {
+      "check": "thoại_thành_kể",
+      "severity": "S2",
+      "line": 62,
+      "src_lines": [
+        50
+      ],
+      "msg": "câu thoại nguồn ⟦50⟧ bị chuyển thành lời kể (cảnh 1: thoại nguồn 29%, bản viết 7%)",
+      "fix": "giữ là lời thoại có người nói (tag [NAM:…]/[NỮ:…]), không gộp vào câu dẫn; giữ ⟦n⟧",
+      "where": "lượt 1 (câu nguồn 1–126)",
+      "id_in": "adapt/script_marked.txt"
+    },
+    {
+      "check": "thoại_thành_kể",
+      "severity": "S2",
+      "line": 63,
+      "src_lines": [
+        51
+      ],
+      "msg": "câu thoại nguồn ⟦51⟧ bị chuyển thành lời kể (cảnh 1: thoại nguồn 29%, bản viết 7%)",
+      "fix": "giữ là lời thoại có người nói (tag [NAM:…]/[NỮ:…]), không gộp vào câu dẫn; giữ ⟦n⟧",
+      "where": "lượt 1 (câu nguồn 1–126)",
+      "id_in": "adapt/script_marked.txt"
+    },
+    {
+      "check": "thoại_thành_kể",
+      "severity": "S2",
+      "line": 64,
+      "src_lines": [
+        52
+      ],
+      "msg": "câu thoại nguồn ⟦52⟧ bị chuyển thành lời kể (cảnh 1: thoại nguồn 29%, bản viết 7%)",
+      "fix": "giữ là lời thoại có người nói (tag [NAM:…]/[NỮ:…]), không gộp vào câu dẫn; giữ ⟦n⟧",
+      "where": "lượt 1 (câu nguồn 1–126)",
+      "id_in": "adapt/script_marked.txt"
+    },
+    {
+      "check": "thoại_thành_kể",
+      "severity": "S2",
+      "line": 66,
+      "src_lines": [
+        53
+      ],
+      "msg": "câu thoại nguồn ⟦53⟧ bị chuyển thành lời kể (cảnh 1: thoại nguồn 29%, bản viết 7%)",
+      "fix": "giữ là lời thoại có người nói (tag [NAM:…]/[NỮ:…]), không gộp vào câu dẫn; giữ ⟦n⟧",
+      "where": "lượt 1 (câu nguồn 1–126)",
+      "id_in": "adapt/script_marked.txt"
+    },
+    {
+      "check": "thoại_thành_kể",
+      "severity": "S2",
+      "line": 67,
+      "src_lines": [
+        54
+      ],
+      "msg": "câu thoại nguồn ⟦54⟧ bị chuyển thành lời kể (cảnh 1: thoại nguồn 29%, bản viết 7%)",
+      "fix": "giữ là lời thoại có người nói (tag [NAM:…]/[NỮ:…]), không gộp vào câu dẫn; giữ ⟦n⟧",
+      "where": "lượt 1 (câu nguồn 1–126)",
+      "id_in": "adapt/script_marked.txt"
+    },
+    {
+      "check": "thoại_thành_kể",
+      "severity": "S2",
+      "line": 68,
+      "src_lines": [
+        55
+      ],
+      "msg": "câu thoại nguồn ⟦55⟧ bị chuyển thành lời kể (cảnh 1: thoại nguồn 29%, bản viết 7%)",
+      "fix": "giữ là lời thoại có người nói (tag [NAM:…]/[NỮ:…]), không gộp vào câu dẫn; giữ ⟦n⟧",
+      "where": "lượt 1 (câu nguồn 1–126)",
+      "id_in": "adapt/script_marked.txt"
+    },
+    {
+      "check": "thoại_thành_kể",
+      "severity": "S2",
+      "line": 69,
+      "src_lines": [
+        56
+      ],
+      "msg": "câu thoại nguồn ⟦56⟧ bị chuyển thành lời kể (cảnh 1: thoại nguồn 29%, bản viết 7%)",
+      "fix": "giữ là lời thoại có người nói (tag [NAM:…]/[NỮ:…]), không gộp vào câu dẫn; giữ ⟦n⟧",
+      "where": "lượt 1 (câu nguồn 1–126)",
+      "id_in": "adapt/script_marked.txt"
+    },
+    {
+      "check": "thoại_thành_kể",
+      "severity": "S2",
+      "line": 70,
+      "src_lines": [
+        57
+      ],
+      "msg": "câu thoại nguồn ⟦57⟧ bị chuyển thành lời kể (cảnh 1: thoại nguồn 29%, bản viết 7%)",
+      "fix": "giữ là lời thoại có người nói (tag [NAM:…]/[NỮ:…]), không gộp vào câu dẫn; giữ ⟦n⟧",
+      "where": "lượt 1 (câu nguồn 1–126)",
+      "id_in": "adapt/script_marked.txt"
+    },
+    {
+      "check": "thoại_thành_kể",
+      "severity": "S2",
+      "line": 98,
+      "src_lines": [
+        77
+      ],
+      "msg": "câu thoại nguồn ⟦77⟧ bị chuyển thành lời kể (cảnh 2: thoại nguồn 24%, bản viết 6%)",
+      "fix": "giữ là lời thoại có người nói (tag [NAM:…]/[NỮ:…]), không gộp vào câu dẫn; giữ ⟦n⟧",
+      "where": "lượt 1 (câu nguồn 1–126)",
+      "id_in": "adapt/script_marked.txt"
+    },
+    {
+      "check": "thoại_thành_kể",
+      "severity": "S2",
+      "line": 99,
+      "src_lines": [
+        78
+      ],
+      "msg": "câu thoại nguồn ⟦78⟧ bị chuyển thành lời kể (cảnh 2: thoại nguồn 24%, bản viết 6%)",
+      "fix": "giữ là lời thoại có người nói (tag [NAM:…]/[NỮ:…]), không gộp vào câu dẫn; giữ ⟦n⟧",
+      "where": "lượt 1 (câu nguồn 1–126)",
+      "id_in": "adapt/script_marked.txt"
+    },
+    {
+      "check": "thoại_thành_kể",
+      "severity": "S2",
+      "line": 100,
+      "src_lines": [
+        79
+      ],
+      "msg": "câu thoại nguồn ⟦79⟧ bị chuyển thành lời kể (cảnh 2: thoại nguồn 24%, bản viết 6%)",
+      "fix": "giữ là lời thoại có người nói (tag [NAM:…]/[NỮ:…]), không gộp vào câu dẫn; giữ ⟦n⟧",
+      "where": "lượt 1 (câu nguồn 1–126)",
+      "id_in": "adapt/script_marked.txt"
+    },
+    {
+      "check": "thoại_thành_kể",
+      "severity": "S2",
+      "line": 108,
+      "src_lines": [
+        85
+      ],
+      "msg": "câu thoại nguồn ⟦85⟧ bị chuyển thành lời kể (cảnh 2: thoại nguồn 24%, bản viết 6%)",
+      "fix": "giữ là lời thoại có người nói (tag [NAM:…]/[NỮ:…]), không gộp vào câu dẫn; giữ ⟦n⟧",
+      "where": "lượt 1 (câu nguồn 1–126)",
+      "id_in": "adapt/script_marked.txt"
+    },
+    {
+      "check": "thoại_thành_kể",
+      "severity": "S2",
+      "line": 119,
+      "src_lines": [
+        94
+      ],
+      "msg": "câu thoại nguồn ⟦94⟧ bị chuyển thành lời kể (cảnh 2: thoại nguồn 24%, bản viết 6%)",
+      "fix": "giữ là lời thoại có người nói (tag [NAM:…]/[NỮ:…]), không gộp vào câu dẫn; giữ ⟦n⟧",
+      "where": "lượt 1 (câu nguồn 1–126)",
+      "id_in": "adapt/script_marked.txt"
+    },
+    {
+      "check": "thoại_thành_kể",
+      "severity": "S2",
+      "line": 120,
+      "src_lines": [
+        95
+      ],
+      "msg": "câu thoại nguồn ⟦95⟧ bị chuyển thành lời kể (cảnh 2: thoại nguồn 24%, bản viết 6%)",
+      "fix": "giữ là lời thoại có người nói (tag [NAM:…]/[NỮ:…]), không gộp vào câu dẫn; giữ ⟦n⟧",
+      "where": "lượt 1 (câu nguồn 1–126)",
+      "id_in": "adapt/script_marked.txt"
+    },
+    {
+      "check": "thoại_thành_kể",
+      "severity": "S2",
+      "line": 124,
+      "src_lines": [
+        98
+      ],
+      "msg": "câu thoại nguồn ⟦98⟧ bị chuyển thành lời kể (cảnh 2: thoại nguồn 24%, bản viết 6%)",
+      "fix": "giữ là lời thoại có người nói (tag [NAM:…]/[NỮ:…]), không gộp vào câu dẫn; giữ ⟦n⟧",
+      "where": "lượt 1 (câu nguồn 1–126)",
+      "id_in": "adapt/script_marked.txt"
+    },
+    {
+      "check": "thoại_thành_kể",
+      "severity": "S2",
+      "line": 125,
+      "src_lines": [
+        99
+      ],
+      "msg": "câu thoại nguồn ⟦99⟧ bị chuyển thành lời kể (cảnh 2: thoại nguồn 24%, bản viết 6%)",
+      "fix": "giữ là lời thoại có người nói (tag [NAM:…]/[NỮ:…]), không gộp vào câu dẫn; giữ ⟦n⟧",
+      "where": "lượt 1 (câu nguồn 1–126)",
+      "id_in": "adapt/script_marked.txt"
+    },
+    {
+      "check": "thoại_thành_kể",
+      "severity": "S2",
+      "line": 126,
+      "src_lines": [
+        100
+      ],
+      "msg": "câu thoại nguồn ⟦100⟧ bị chuyển thành lời kể (cảnh 2: thoại nguồn 24%, bản viết 6%)",
+      "fix": "giữ là lời thoại có người nói (tag [NAM:…]/[NỮ:…]), không gộp vào câu dẫn; giữ ⟦n⟧",
+      "where": "lượt 1 (câu nguồn 1–126)",
+      "id_in": "adapt/script_marked.txt"
+    },
+    {
+      "check": "thoại_thành_kể",
+      "severity": "S2",
+      "line": 131,
+      "src_lines": [
+        104
+      ],
+      "msg": "câu thoại nguồn ⟦104⟧ bị chuyển thành lời kể (cảnh 2: thoại nguồn 24%, bản viết 6%)",
+      "fix": "giữ là lời thoại có người nói (tag [NAM:…]/[NỮ:…]), không gộp vào câu dẫn; giữ ⟦n⟧",
+      "where": "lượt 1 (câu nguồn 1–126)",
+      "id_in": "adapt/script_marked.txt"
+    },
+    {
+      "check": "thoại_thành_kể",
+      "severity": "S2",
+      "line": 132,
+      "src_lines": [
+        105
+      ],
+      "msg": "câu thoại nguồn ⟦105⟧ bị chuyển thành lời kể (cảnh 2: thoại nguồn 24%, bản viết 6%)",
+      "fix": "giữ là lời thoại có người nói (tag [NAM:…]/[NỮ:…]), không gộp vào câu dẫn; giữ ⟦n⟧",
+      "where": "lượt 1 (câu nguồn 1–126)",
+      "id_in": "adapt/script_marked.txt"
+    },
+    {
+      "check": "thoại_thành_kể",
+      "severity": "S2",
+      "line": 136,
+      "src_lines": [
+        108
+      ],
+      "msg": "câu thoại nguồn ⟦108⟧ bị chuyển thành lời kể (cảnh 2: thoại nguồn 24%, bản viết 6%)",
+      "fix": "giữ là lời thoại có người nói (tag [NAM:…]/[NỮ:…]), không gộp vào câu dẫn; giữ ⟦n⟧",
+      "where": "lượt 1 (câu nguồn 1–126)",
+      "id_in": "adapt/script_marked.txt"
+    },
+    {
+      "check": "thiếu_sự_kiện",
+      "severity": "S2",
+      "line": 275,
+      "src_lines": [
+        216,
+        217
+      ],
+      "msg": "thiếu sự kiện «Huyền kể rằng ông chủ tịch năm xưa dẫn quân dẹp yên Lào Cai (Sa Pa).» (thiếu 'Lào Cai (Sa Pa)')",
+      "fix": "kể lại đủ: Huyền kể rằng ông chủ tịch năm xưa dẫn quân dẹp yên Lào Cai (Sa Pa).",
+      "confirmed": false,
+      "where": "lượt 2 (câu nguồn 127–237)",
+      "id_in": "adapt/script_marked.txt"
+    },
+    {
+      "check": "thoại_thành_kể",
+      "severity": "S2",
+      "line": 198,
+      "src_lines": [
+        148
+      ],
+      "msg": "câu thoại nguồn ⟦148⟧ bị chuyển thành lời kể (cảnh 3: thoại nguồn 33%, bản viết 20%)",
+      "fix": "giữ là lời thoại có người nói (tag [NAM:…]/[NỮ:…]), không gộp vào câu dẫn; giữ ⟦n⟧",
+      "where": "lượt 2 (câu nguồn 127–237)",
+      "id_in": "adapt/script_marked.txt"
+    },
+    {
+      "check": "thoại_thành_kể",
+      "severity": "S2",
+      "line": 199,
+      "src_lines": [
+        149
+      ],
+      "msg": "câu thoại nguồn ⟦149⟧ bị chuyển thành lời kể (cảnh 3: thoại nguồn 33%, bản viết 20%)",
+      "fix": "giữ là lời thoại có người nói (tag [NAM:…]/[NỮ:…]), không gộp vào câu dẫn; giữ ⟦n⟧",
+      "where": "lượt 2 (câu nguồn 127–237)",
+      "id_in": "adapt/script_marked.txt"
+    },
+    {
+      "check": "thoại_thành_kể",
+      "severity": "S2",
+      "line": 200,
+      "src_lines": [
+        150
+      ],
+      "msg": "câu thoại nguồn ⟦150⟧ bị chuyển thành lời kể (cảnh 3: thoại nguồn 33%, bản viết 20%)",
+      "fix": "giữ là lời thoại có người nói (tag [NAM:…]/[NỮ:…]), không gộp vào câu dẫn; giữ ⟦n⟧",
+      "where": "lượt 2 (câu nguồn 127–237)",
+      "id_in": "adapt/script_marked.txt"
+    },
+    {
+      "check": "thoại_thành_kể",
+      "severity": "S2",
+      "line": 208,
+      "src_lines": [
+        157
+      ],
+      "msg": "câu thoại nguồn ⟦157⟧ bị chuyển thành lời kể (cảnh 3: thoại nguồn 33%, bản viết 20%)",
+      "fix": "giữ là lời thoại có người nói (tag [NAM:…]/[NỮ:…]), không gộp vào câu dẫn; giữ ⟦n⟧",
+      "where": "lượt 2 (câu nguồn 127–237)",
+      "id_in": "adapt/script_marked.txt"
+    },
+    {
+      "check": "thoại_thành_kể",
+      "severity": "S2",
+      "line": 209,
+      "src_lines": [
+        158
+      ],
+      "msg": "câu thoại nguồn ⟦158⟧ bị chuyển thành lời kể (cảnh 3: thoại nguồn 33%, bản viết 20%)",
+      "fix": "giữ là lời thoại có người nói (tag [NAM:…]/[NỮ:…]), không gộp vào câu dẫn; giữ ⟦n⟧",
+      "where": "lượt 2 (câu nguồn 127–237)",
+      "id_in": "adapt/script_marked.txt"
+    },
+    {
+      "check": "thoại_thành_kể",
+      "severity": "S2",
+      "line": 210,
+      "src_lines": [
+        159
+      ],
+      "msg": "câu thoại nguồn ⟦159⟧ bị chuyển thành lời kể (cảnh 3: thoại nguồn 33%, bản viết 20%)",
+      "fix": "giữ là lời thoại có người nói (tag [NAM:…]/[NỮ:…]), không gộp vào câu dẫn; giữ ⟦n⟧",
+      "where": "lượt 2 (câu nguồn 127–237)",
+      "id_in": "adapt/script_marked.txt"
+    },
+    {
+      "check": "thoại_thành_kể",
+      "severity": "S2",
+      "line": 211,
+      "src_lines": [
+        160
+      ],
+      "msg": "câu thoại nguồn ⟦160⟧ bị chuyển thành lời kể (cảnh 3: thoại nguồn 33%, bản viết 20%)",
+      "fix": "giữ là lời thoại có người nói (tag [NAM:…]/[NỮ:…]), không gộp vào câu dẫn; giữ ⟦n⟧",
+      "where": "lượt 2 (câu nguồn 127–237)",
+      "id_in": "adapt/script_marked.txt"
+    },
+    {
+      "check": "thoại_thành_kể",
+      "severity": "S2",
+      "line": 214,
+      "src_lines": [
+        162
+      ],
+      "msg": "câu thoại nguồn ⟦162⟧ bị chuyển thành lời kể (cảnh 3: thoại nguồn 33%, bản viết 20%)",
+      "fix": "giữ là lời thoại có người nói (tag [NAM:…]/[NỮ:…]), không gộp vào câu dẫn; giữ ⟦n⟧",
+      "where": "lượt 2 (câu nguồn 127–237)",
+      "id_in": "adapt/script_marked.txt"
+    },
+    {
+      "check": "thoại_thành_kể",
+      "severity": "S2",
+      "line": 215,
+      "src_lines": [
+        163
+      ],
+      "msg": "câu thoại nguồn ⟦163⟧ bị chuyển thành lời kể (cảnh 3: thoại nguồn 33%, bản viết 20%)",
+      "fix": "giữ là lời thoại có người nói (tag [NAM:…]/[NỮ:…]), không gộp vào câu dẫn; giữ ⟦n⟧",
+      "where": "lượt 2 (câu nguồn 127–237)",
+      "id_in": "adapt/script_marked.txt"
+    },
+    {
+      "check": "thoại_thành_kể",
+      "severity": "S2",
+      "line": 216,
+      "src_lines": [
+        164
+      ],
+      "msg": "câu thoại nguồn ⟦164⟧ bị chuyển thành lời kể (cảnh 3: thoại nguồn 33%, bản viết 20%)",
+      "fix": "giữ là lời thoại có người nói (tag [NAM:…]/[NỮ:…]), không gộp vào câu dẫn; giữ ⟦n⟧",
+      "where": "lượt 2 (câu nguồn 127–237)",
+      "id_in": "adapt/script_marked.txt"
+    },
+    {
+      "check": "thoại_thành_kể",
+      "severity": "S2",
+      "line": 218,
+      "src_lines": [
+        165
+      ],
+      "msg": "câu thoại nguồn ⟦165⟧ bị chuyển thành lời kể (cảnh 3: thoại nguồn 33%, bản viết 20%)",
+      "fix": "giữ là lời thoại có người nói (tag [NAM:…]/[NỮ:…]), không gộp vào câu dẫn; giữ ⟦n⟧",
+      "where": "lượt 2 (câu nguồn 127–237)",
+      "id_in": "adapt/script_marked.txt"
+    },
+    {
+      "check": "thoại_thành_kể",
+      "severity": "S2",
+      "line": 219,
+      "src_lines": [
+        166
+      ],
+      "msg": "câu thoại nguồn ⟦166⟧ bị chuyển thành lời kể (cảnh 3: thoại nguồn 33%, bản viết 20%)",
+      "fix": "giữ là lời thoại có người nói (tag [NAM:…]/[NỮ:…]), không gộp vào câu dẫn; giữ ⟦n⟧",
+      "where": "lượt 2 (câu nguồn 127–237)",
+      "id_in": "adapt/script_marked.txt"
+    },
+    {
+      "check": "thoại_thành_kể",
+      "severity": "S2",
+      "line": 224,
+      "src_lines": [
+        171
+      ],
+      "msg": "câu thoại nguồn ⟦171⟧ bị chuyển thành lời kể (cảnh 3: thoại nguồn 33%, bản viết 20%)",
+      "fix": "giữ là lời thoại có người nói (tag [NAM:…]/[NỮ:…]), không gộp vào câu dẫn; giữ ⟦n⟧",
+      "where": "lượt 2 (câu nguồn 127–237)",
+      "id_in": "adapt/script_marked.txt"
+    },
+    {
+      "check": "thoại_thành_kể",
+      "severity": "S2",
+      "line": 247,
+      "src_lines": [
+        191
+      ],
+      "msg": "câu thoại nguồn ⟦191⟧ bị chuyển thành lời kể (cảnh 3: thoại nguồn 33%, bản viết 20%)",
+      "fix": "giữ là lời thoại có người nói (tag [NAM:…]/[NỮ:…]), không gộp vào câu dẫn; giữ ⟦n⟧",
+      "where": "lượt 2 (câu nguồn 127–237)",
+      "id_in": "adapt/script_marked.txt"
+    },
+    {
+      "check": "thoại_thành_kể",
+      "severity": "S2",
+      "line": 248,
+      "src_lines": [
+        192
+      ],
+      "msg": "câu thoại nguồn ⟦192⟧ bị chuyển thành lời kể (cảnh 3: thoại nguồn 33%, bản viết 20%)",
+      "fix": "giữ là lời thoại có người nói (tag [NAM:…]/[NỮ:…]), không gộp vào câu dẫn; giữ ⟦n⟧",
+      "where": "lượt 2 (câu nguồn 127–237)",
+      "id_in": "adapt/script_marked.txt"
+    },
+    {
+      "check": "thiếu_sự_kiện",
+      "severity": "S2",
+      "line": 384,
+      "src_lines": [
+        301
+      ],
+      "msg": "thiếu sự kiện «Khánh tiết lộ chủ tịch giấu mật chiếu truyền ngôi trong dinh» (thiếu 'mật chiếu truyền ngôi')",
+      "fix": "kể lại đủ: Khánh tiết lộ chủ tịch giấu mật chiếu truyền ngôi trong dinh",
+      "confirmed": false,
+      "where": "lượt 3 (câu nguồn 238–383)",
+      "id_in": "adapt/script_marked.txt"
+    },
+    {
+      "check": "thiếu_sự_kiện",
+      "severity": "S2",
+      "line": 387,
+      "src_lines": [
+        303,
+        304
+      ],
+      "msg": "thiếu sự kiện «Anh Ba và anh Tư dẫn người của mình rời khỏi phòng» (thiếu 'anh Ba', 'anh Tư')",
+      "fix": "kể lại đủ: Anh Ba và anh Tư dẫn người của mình rời khỏi phòng",
+      "confirmed": false,
+      "where": "lượt 3 (câu nguồn 238–383)",
+      "id_in": "adapt/script_marked.txt"
+    },
+    {
+      "check": "thiếu_sự_kiện",
+      "severity": "S2",
+      "line": 450,
+      "src_lines": [
+        359,
+        360
+      ],
+      "msg": "thiếu sự kiện «Chủ tịch lấy từ ngăn bí mật áo thái giám, thẻ, sơ đồ bố phòng và giấy ủy quyền» (thiếu 'sơ đồ bố phòng', 'con dấu bằng đồng')",
+      "fix": "kể lại đủ: Chủ tịch lấy từ ngăn bí mật áo thái giám, thẻ, sơ đồ bố phòng và giấy ủy quyền",
+      "confirmed": false,
+      "where": "lượt 3 (câu nguồn 238–383)",
+      "id_in": "adapt/script_marked.txt"
+    },
+    {
+      "check": "thiếu_sự_kiện",
+      "severity": "S2",
+      "line": 467,
+      "src_lines": [
+        372,
+        373
+      ],
+      "msg": "thiếu sự kiện «Trên đường truy đuổi, ba cận vệ tử trận và Huyền trốn vào nhà gỗ rách» (thiếu 'nhà gỗ rách')",
+      "fix": "kể lại đủ: Trên đường truy đuổi, ba cận vệ tử trận và Huyền trốn vào nhà gỗ rách",
+      "confirmed": false,
+      "where": "lượt 3 (câu nguồn 238–383)",
+      "id_in": "adapt/script_marked.txt"
+    },
+    {
+      "check": "thoại_thành_kể",
+      "severity": "S2",
+      "line": 746,
+      "src_lines": [
+        588
+      ],
+      "msg": "câu thoại nguồn ⟦588⟧ bị chuyển thành lời kể (cảnh 9: thoại nguồn 36%, bản viết 25%)",
+      "fix": "giữ là lời thoại có người nói (tag [NAM:…]/[NỮ:…]), không gộp vào câu dẫn; giữ ⟦n⟧",
+      "where": "lượt 5 (câu nguồn 478–606)",
+      "id_in": "adapt/script_marked.txt"
+    },
+    {
+      "check": "thoại_thành_kể",
+      "severity": "S2",
+      "line": 747,
+      "src_lines": [
+        589
+      ],
+      "msg": "câu thoại nguồn ⟦589⟧ bị chuyển thành lời kể (cảnh 9: thoại nguồn 36%, bản viết 25%)",
+      "fix": "giữ là lời thoại có người nói (tag [NAM:…]/[NỮ:…]), không gộp vào câu dẫn; giữ ⟦n⟧",
+      "where": "lượt 5 (câu nguồn 478–606)",
+      "id_in": "adapt/script_marked.txt"
+    },
+    {
+      "check": "thoại_thành_kể",
+      "severity": "S2",
+      "line": 748,
+      "src_lines": [
+        590
+      ],
+      "msg": "câu thoại nguồn ⟦590⟧ bị chuyển thành lời kể (cảnh 9: thoại nguồn 36%, bản viết 25%)",
+      "fix": "giữ là lời thoại có người nói (tag [NAM:…]/[NỮ:…]), không gộp vào câu dẫn; giữ ⟦n⟧",
+      "where": "lượt 5 (câu nguồn 478–606)",
+      "id_in": "adapt/script_marked.txt"
+    },
+    {
+      "check": "thoại_thành_kể",
+      "severity": "S2",
+      "line": 749,
+      "src_lines": [
+        591
+      ],
+      "msg": "câu thoại nguồn ⟦591⟧ bị chuyển thành lời kể (cảnh 9: thoại nguồn 36%, bản viết 25%)",
+      "fix": "giữ là lời thoại có người nói (tag [NAM:…]/[NỮ:…]), không gộp vào câu dẫn; giữ ⟦n⟧",
+      "where": "lượt 5 (câu nguồn 478–606)",
+      "id_in": "adapt/script_marked.txt"
+    },
+    {
+      "check": "thoại_thành_kể",
+      "severity": "S2",
+      "line": 750,
+      "src_lines": [
+        592
+      ],
+      "msg": "câu thoại nguồn ⟦592⟧ bị chuyển thành lời kể (cảnh 9: thoại nguồn 36%, bản viết 25%)",
+      "fix": "giữ là lời thoại có người nói (tag [NAM:…]/[NỮ:…]), không gộp vào câu dẫn; giữ ⟦n⟧",
+      "where": "lượt 5 (câu nguồn 478–606)",
+      "id_in": "adapt/script_marked.txt"
+    },
+    {
+      "check": "thoại_thành_kể",
+      "severity": "S2",
+      "line": 751,
+      "src_lines": [
+        593
+      ],
+      "msg": "câu thoại nguồn ⟦593⟧ bị chuyển thành lời kể (cảnh 9: thoại nguồn 36%, bản viết 25%)",
+      "fix": "giữ là lời thoại có người nói (tag [NAM:…]/[NỮ:…]), không gộp vào câu dẫn; giữ ⟦n⟧",
+      "where": "lượt 5 (câu nguồn 478–606)",
+      "id_in": "adapt/script_marked.txt"
+    },
+    {
+      "check": "thoại_thành_kể",
+      "severity": "S2",
+      "line": 752,
+      "src_lines": [
+        594
+      ],
+      "msg": "câu thoại nguồn ⟦594⟧ bị chuyển thành lời kể (cảnh 9: thoại nguồn 36%, bản viết 25%)",
+      "fix": "giữ là lời thoại có người nói (tag [NAM:…]/[NỮ:…]), không gộp vào câu dẫn; giữ ⟦n⟧",
+      "where": "lượt 5 (câu nguồn 478–606)",
+      "id_in": "adapt/script_marked.txt"
+    },
+    {
+      "check": "thoại_thành_kể",
+      "severity": "S2",
+      "line": 776,
+      "src_lines": [
+        610
+      ],
+      "msg": "câu thoại nguồn ⟦610⟧ bị chuyển thành lời kể (cảnh 10: thoại nguồn 48%, bản viết 28%)",
+      "fix": "giữ là lời thoại có người nói (tag [NAM:…]/[NỮ:…]), không gộp vào câu dẫn; giữ ⟦n⟧",
+      "where": "lượt 6 (câu nguồn 607–705)",
+      "id_in": "adapt/script_marked.txt"
+    },
+    {
+      "check": "thoại_thành_kể",
+      "severity": "S2",
+      "line": 777,
+      "src_lines": [
+        611
+      ],
+      "msg": "câu thoại nguồn ⟦611⟧ bị chuyển thành lời kể (cảnh 10: thoại nguồn 48%, bản viết 28%)",
+      "fix": "giữ là lời thoại có người nói (tag [NAM:…]/[NỮ:…]), không gộp vào câu dẫn; giữ ⟦n⟧",
+      "where": "lượt 6 (câu nguồn 607–705)",
+      "id_in": "adapt/script_marked.txt"
+    },
+    {
+      "check": "thoại_thành_kể",
+      "severity": "S2",
+      "line": 778,
+      "src_lines": [
+        612
+      ],
+      "msg": "câu thoại nguồn ⟦612⟧ bị chuyển thành lời kể (cảnh 10: thoại nguồn 48%, bản viết 28%)",
+      "fix": "giữ là lời thoại có người nói (tag [NAM:…]/[NỮ:…]), không gộp vào câu dẫn; giữ ⟦n⟧",
+      "where": "lượt 6 (câu nguồn 607–705)",
+      "id_in": "adapt/script_marked.txt"
+    },
+    {
+      "check": "thoại_thành_kể",
+      "severity": "S2",
+      "line": 779,
+      "src_lines": [
+        613
+      ],
+      "msg": "câu thoại nguồn ⟦613⟧ bị chuyển thành lời kể (cảnh 10: thoại nguồn 48%, bản viết 28%)",
+      "fix": "giữ là lời thoại có người nói (tag [NAM:…]/[NỮ:…]), không gộp vào câu dẫn; giữ ⟦n⟧",
+      "where": "lượt 6 (câu nguồn 607–705)",
+      "id_in": "adapt/script_marked.txt"
+    },
+    {
+      "check": "thoại_thành_kể",
+      "severity": "S2",
+      "line": 780,
+      "src_lines": [
+        614
+      ],
+      "msg": "câu thoại nguồn ⟦614⟧ bị chuyển thành lời kể (cảnh 10: thoại nguồn 48%, bản viết 28%)",
+      "fix": "giữ là lời thoại có người nói (tag [NAM:…]/[NỮ:…]), không gộp vào câu dẫn; giữ ⟦n⟧",
+      "where": "lượt 6 (câu nguồn 607–705)",
+      "id_in": "adapt/script_marked.txt"
+    },
+    {
+      "check": "thoại_thành_kể",
+      "severity": "S2",
+      "line": 781,
+      "src_lines": [
+        615
+      ],
+      "msg": "câu thoại nguồn ⟦615⟧ bị chuyển thành lời kể (cảnh 10: thoại nguồn 48%, bản viết 28%)",
+      "fix": "giữ là lời thoại có người nói (tag [NAM:…]/[NỮ:…]), không gộp vào câu dẫn; giữ ⟦n⟧",
+      "where": "lượt 6 (câu nguồn 607–705)",
+      "id_in": "adapt/script_marked.txt"
+    },
+    {
+      "check": "thoại_thành_kể",
+      "severity": "S2",
+      "line": 782,
+      "src_lines": [
+        616
+      ],
+      "msg": "câu thoại nguồn ⟦616⟧ bị chuyển thành lời kể (cảnh 10: thoại nguồn 48%, bản viết 28%)",
+      "fix": "giữ là lời thoại có người nói (tag [NAM:…]/[NỮ:…]), không gộp vào câu dẫn; giữ ⟦n⟧",
+      "where": "lượt 6 (câu nguồn 607–705)",
+      "id_in": "adapt/script_marked.txt"
+    },
+    {
+      "check": "thoại_thành_kể",
+      "severity": "S2",
+      "line": 810,
+      "src_lines": [
+        637
+      ],
+      "msg": "câu thoại nguồn ⟦637⟧ bị chuyển thành lời kể (cảnh 10: thoại nguồn 48%, bản viết 28%)",
+      "fix": "giữ là lời thoại có người nói (tag [NAM:…]/[NỮ:…]), không gộp vào câu dẫn; giữ ⟦n⟧",
+      "where": "lượt 6 (câu nguồn 607–705)",
+      "id_in": "adapt/script_marked.txt"
+    },
+    {
+      "check": "thoại_thành_kể",
+      "severity": "S2",
+      "line": 811,
+      "src_lines": [
+        638
+      ],
+      "msg": "câu thoại nguồn ⟦638⟧ bị chuyển thành lời kể (cảnh 10: thoại nguồn 48%, bản viết 28%)",
+      "fix": "giữ là lời thoại có người nói (tag [NAM:…]/[NỮ:…]), không gộp vào câu dẫn; giữ ⟦n⟧",
+      "where": "lượt 6 (câu nguồn 607–705)",
+      "id_in": "adapt/script_marked.txt"
+    },
+    {
+      "check": "thoại_thành_kể",
+      "severity": "S2",
+      "line": 813,
+      "src_lines": [
+        639
+      ],
+      "msg": "câu thoại nguồn ⟦639⟧ bị chuyển thành lời kể (cảnh 10: thoại nguồn 48%, bản viết 28%)",
+      "fix": "giữ là lời thoại có người nói (tag [NAM:…]/[NỮ:…]), không gộp vào câu dẫn; giữ ⟦n⟧",
+      "where": "lượt 6 (câu nguồn 607–705)",
+      "id_in": "adapt/script_marked.txt"
+    },
+    {
+      "check": "thoại_thành_kể",
+      "severity": "S2",
+      "line": 814,
+      "src_lines": [
+        640
+      ],
+      "msg": "câu thoại nguồn ⟦640⟧ bị chuyển thành lời kể (cảnh 10: thoại nguồn 48%, bản viết 28%)",
+      "fix": "giữ là lời thoại có người nói (tag [NAM:…]/[NỮ:…]), không gộp vào câu dẫn; giữ ⟦n⟧",
+      "where": "lượt 6 (câu nguồn 607–705)",
+      "id_in": "adapt/script_marked.txt"
+    },
+    {
+      "check": "thiếu_sự_kiện",
+      "severity": "S2",
+      "line": 1074,
+      "src_lines": [
+        838,
+        839,
+        840
+      ],
+      "msg": "thiếu sự kiện «Huyền khỏi bệnh hoàn toàn, các quan dâng biểu nhường ngôi và khuyên lên ngôi, bà nhận lời.» (thiếu 'tờ biểu nhường ngôi')",
+      "fix": "kể lại đủ: Huyền khỏi bệnh hoàn toàn, các quan dâng biểu nhường ngôi và khuyên lên ngôi, bà nhận lời.",
+      "confirmed": false,
+      "where": "lượt 8 (câu nguồn 838–948)",
+      "id_in": "adapt/script_marked.txt"
+    },
+    {
+      "check": "thoại_thành_kể",
+      "severity": "S2",
+      "line": 1347,
+      "src_lines": [
+        1059
+      ],
+      "msg": "câu thoại nguồn ⟦1059⟧ bị chuyển thành lời kể (cảnh 18: thoại nguồn 38%, bản viết 16%)",
+      "fix": "giữ là lời thoại có người nói (tag [NAM:…]/[NỮ:…]), không gộp vào câu dẫn; giữ ⟦n⟧",
+      "where": "lượt 10 (câu nguồn 1054–1098)",
+      "id_in": "adapt/script_marked.txt"
+    },
+    {
+      "check": "thoại_thành_kể",
+      "severity": "S2",
+      "line": 1360,
+      "src_lines": [
+        1067
+      ],
+      "msg": "câu thoại nguồn ⟦1067⟧ bị chuyển thành lời kể (cảnh 18: thoại nguồn 38%, bản viết 16%)",
+      "fix": "giữ là lời thoại có người nói (tag [NAM:…]/[NỮ:…]), không gộp vào câu dẫn; giữ ⟦n⟧",
+      "where": "lượt 10 (câu nguồn 1054–1098)",
+      "id_in": "adapt/script_marked.txt"
+    },
+    {
+      "check": "thoại_thành_kể",
+      "severity": "S2",
+      "line": 1362,
+      "src_lines": [
+        1068
+      ],
+      "msg": "câu thoại nguồn ⟦1068⟧ bị chuyển thành lời kể (cảnh 18: thoại nguồn 38%, bản viết 16%)",
+      "fix": "giữ là lời thoại có người nói (tag [NAM:…]/[NỮ:…]), không gộp vào câu dẫn; giữ ⟦n⟧",
+      "where": "lượt 10 (câu nguồn 1054–1098)",
+      "id_in": "adapt/script_marked.txt"
+    },
+    {
+      "check": "thoại_thành_kể",
+      "severity": "S2",
+      "line": 1370,
+      "src_lines": [
+        1073
+      ],
+      "msg": "câu thoại nguồn ⟦1073⟧ bị chuyển thành lời kể (cảnh 18: thoại nguồn 38%, bản viết 16%)",
+      "fix": "giữ là lời thoại có người nói (tag [NAM:…]/[NỮ:…]), không gộp vào câu dẫn; giữ ⟦n⟧",
+      "where": "lượt 10 (câu nguồn 1054–1098)",
+      "id_in": "adapt/script_marked.txt"
+    },
+    {
+      "check": "thoại_thành_kể",
+      "severity": "S2",
+      "line": 1371,
+      "src_lines": [
+        1074
+      ],
+      "msg": "câu thoại nguồn ⟦1074⟧ bị chuyển thành lời kể (cảnh 18: thoại nguồn 38%, bản viết 16%)",
+      "fix": "giữ là lời thoại có người nói (tag [NAM:…]/[NỮ:…]), không gộp vào câu dẫn; giữ ⟦n⟧",
+      "where": "lượt 10 (câu nguồn 1054–1098)",
+      "id_in": "adapt/script_marked.txt"
+    },
+    {
+      "check": "thoại_thành_kể",
+      "severity": "S2",
+      "line": 1372,
+      "src_lines": [
+        1075
+      ],
+      "msg": "câu thoại nguồn ⟦1075⟧ bị chuyển thành lời kể (cảnh 18: thoại nguồn 38%, bản viết 16%)",
+      "fix": "giữ là lời thoại có người nói (tag [NAM:…]/[NỮ:…]), không gộp vào câu dẫn; giữ ⟦n⟧",
+      "where": "lượt 10 (câu nguồn 1054–1098)",
+      "id_in": "adapt/script_marked.txt"
+    },
+    {
+      "check": "thoại_thành_kể",
+      "severity": "S2",
+      "line": 1373,
+      "src_lines": [
+        1076
+      ],
+      "msg": "câu thoại nguồn ⟦1076⟧ bị chuyển thành lời kể (cảnh 18: thoại nguồn 38%, bản viết 16%)",
+      "fix": "giữ là lời thoại có người nói (tag [NAM:…]/[NỮ:…]), không gộp vào câu dẫn; giữ ⟦n⟧",
+      "where": "lượt 10 (câu nguồn 1054–1098)",
+      "id_in": "adapt/script_marked.txt"
+    },
+    {
+      "check": "thoại_thành_kể",
+      "severity": "S2",
+      "line": 1375,
+      "src_lines": [
+        1077
+      ],
+      "msg": "câu thoại nguồn ⟦1077⟧ bị chuyển thành lời kể (cảnh 18: thoại nguồn 38%, bản viết 16%)",
+      "fix": "giữ là lời thoại có người nói (tag [NAM:…]/[NỮ:…]), không gộp vào câu dẫn; giữ ⟦n⟧",
+      "where": "lượt 10 (câu nguồn 1054–1098)",
+      "id_in": "adapt/script_marked.txt"
+    },
+    {
+      "check": "thoại_thành_kể",
+      "severity": "S2",
+      "line": 1383,
+      "src_lines": [
+        1082
+      ],
+      "msg": "câu thoại nguồn ⟦1082⟧ bị chuyển thành lời kể (cảnh 18: thoại nguồn 38%, bản viết 16%)",
+      "fix": "giữ là lời thoại có người nói (tag [NAM:…]/[NỮ:…]), không gộp vào câu dẫn; giữ ⟦n⟧",
+      "where": "lượt 10 (câu nguồn 1054–1098)",
+      "id_in": "adapt/script_marked.txt"
+    },
+    {
+      "check": "thoại_thành_kể",
+      "severity": "S2",
+      "line": 1390,
+      "src_lines": [
+        1088
+      ],
+      "msg": "câu thoại nguồn ⟦1088⟧ bị chuyển thành lời kể (cảnh 18: thoại nguồn 38%, bản viết 16%)",
+      "fix": "giữ là lời thoại có người nói (tag [NAM:…]/[NỮ:…]), không gộp vào câu dẫn; giữ ⟦n⟧",
+      "where": "lượt 10 (câu nguồn 1054–1098)",
+      "id_in": "adapt/script_marked.txt"
+    }
+  ],
+  "needs_review": [
+    {
+      "kind": "xưng_hô",
+      "msg": "Thúy–Huyền: không có cặp xưng hô đối xứng trong tập hợp lệ (['cô'] / ['bà'])",
+      "src_lines": []
+    },
+    {
+      "kind": "xưng_hô",
+      "msg": "Thúy–Đức_Minh: không có cặp xưng hô đối xứng trong tập hợp lệ (['anh'] / ['bà'])",
+      "src_lines": []
+    },
+    {
+      "kind": "xưng_hô",
+      "msg": "ông_Chính–Huyền: không có cặp xưng hô đối xứng trong tập hợp lệ (['cô'] / ['ông'])",
+      "src_lines": []
+    },
+    {
+      "kind": "xưng_hô",
+      "msg": "ông_Phong–Huyền: không có cặp xưng hô đối xứng trong tập hợp lệ (['cô'] / ['ông'])",
+      "src_lines": []
+    },
+    {
+      "kind": "xưng_hô",
+      "msg": "Mạnh–Huyền: không có cặp xưng hô đối xứng trong tập hợp lệ (['cô'] / ['ông'])",
+      "src_lines": []
+    },
+    {
+      "kind": "xưng_hô",
+      "msg": "bà_Châu–Huyền: không có cặp xưng hô đối xứng trong tập hợp lệ (['cô'] / ['bà'])",
+      "src_lines": []
+    },
+    {
+      "kind": "gia_phả",
+      "msg": "'Huyền' chỉ hơn con 'Minh_Châu' 14 tuổi (cần ≥ 16)",
+      "src_lines": []
+    },
+    {
+      "kind": "gia_phả",
+      "msg": "'Việt' chỉ hơn cháu 'Minh_Châu' 35 tuổi (cần ≥ 36)",
+      "src_lines": []
+    },
+    {
+      "kind": "gia_phả",
+      "msg": "'Lương' chỉ hơn cháu 'Minh_Châu' 35 tuổi (cần ≥ 36)",
+      "src_lines": []
+    },
+    {
+      "kind": "gia_phả",
+      "msg": "'Huyền' chỉ hơn con 'Minh_Khôi' 13 tuổi (cần ≥ 16)",
+      "src_lines": []
+    },
+    {
+      "kind": "gia_phả",
+      "msg": "'Việt' chỉ hơn cháu 'Minh_Khôi' 34 tuổi (cần ≥ 36)",
+      "src_lines": []
+    },
+    {
+      "kind": "gia_phả",
+      "msg": "'Lương' chỉ hơn cháu 'Minh_Khôi' 34 tuổi (cần ≥ 36)",
+      "src_lines": []
+    },
+    {
+      "kind": "luật_chưa_kiểm",
+      "msg": "cơ chế lam_dung_tin_nhiem trong vn_context chưa xác minh đủ (Điều 175 và ngưỡng 4 triệu đã đối chiếu (nguồn thứ cấp). Điều 353 tham ô và việc áp dụng cho khu vực ngoài nhà nước chưa)",
+      "src_lines": [
+        767,
+        768,
+        792,
+        1079
+      ]
+    },
+    {
+      "kind": "luật_chưa_kiểm",
+      "msg": "cơ chế ket_hon_ly_hon trong vn_context chưa xác minh đủ (Tên các Điều 33, 51, 59 đã đối chiếu mục lục văn bản gốc; chi tiết 'con dưới 36 tháng giao mẹ' (Điều 81) và 'đăng ký kết)",
+      "src_lines": [
+        2,
+        155,
+        189,
+        208,
+        233,
+        345,
+        357,
+        641
+      ]
+    },
+    {
+      "kind": "đổi_cơ_chế",
+      "msg": "cơ chế mới (không có tương đương sẵn): Mua bán người là tội theo Điều 150 Bộ luật Hình sự 2015 (sửa đổi 2017), phạt tù 5–10 năm, nặng tới 20 năm hoặc chung thân. Người bị dụ dỗ hoặc gia đình được trình báo công an xã hoặc gọi 113; công an tiếp nhận tin báo, xác minh, khởi tố. Thỏa thuận 'bán con' giữa cha mẹ và kẻ buôn người là vô hiệu, ",
+      "src_lines": [
+        52,
+        60,
+        61,
+        62,
+        63,
+        897
+      ]
+    },
+    {
+      "kind": "đổi_cơ_chế",
+      "msg": "cơ chế mới (không có tương đương sẵn): Theo Luật Nuôi con nuôi 2010, mẹ kế được nhận con riêng của chồng làm con nuôi; cần sự đồng ý của cha ruột và của đứa trẻ từ đủ 9 tuổi trở lên. Hồ sơ nộp tại ủy ban nhân dân cấp xã nơi trẻ thường trú, đăng ký nuôi con nuôi và cấp giấy chứng nhận; từ đó giữa mẹ nuôi và con nuôi có đầy đủ quyền, nghĩa",
+      "src_lines": [
+        669,
+        687,
+        689,
+        691
+      ]
+    },
+    {
+      "kind": "đổi_cơ_chế",
+      "msg": "cơ chế mới (không có tương đương sẵn): Theo Bộ luật Dân sự 2015 (Điều 26, 28) và Luật Hộ tịch 2014, họ của con được xác định theo họ cha hoặc họ mẹ theo thỏa thuận; nếu chưa xác định cha thì theo họ mẹ. Trẻ sinh ra sau hơn 300 ngày kể từ khi chồng chết không được suy đoán là con của người chồng đó. Đăng ký khai sinh và thay đổi họ cho tr",
+      "src_lines": [
+        869,
+        870,
+        871,
+        915,
+        916,
+        919,
+        920,
+        927,
+        1002
+      ]
+    },
+    {
+      "kind": "đổi_cơ_chế",
+      "msg": "cơ chế mới (không có tương đương sẵn): Theo Bộ luật Tố tụng hình sự 2015, công an khởi tố vụ án, bắt tạm giam bị can tại trại tạm giam; viện kiểm sát truy tố, tòa án xét xử. Tội giết người (Điều 123 Bộ luật Hình sự) có khung cao nhất là tử hình; theo Luật Thi hành án hình sự, án tử hình thi hành bằng tiêm thuốc độc, người bị kết án được ",
+      "src_lines": [
+        306,
+        309,
+        642,
+        643,
+        852,
+        863,
+        949,
+        951,
+        952,
+        985,
+        998,
+        999,
+        1000,
+        1010,
+        1011,
+        1014,
+        1015
+      ]
+    },
+    {
+      "kind": "cần_xác_nhận",
+      "msg": "nguồn có thuật ngữ 证据 (ghi_am_lam_chung_cu) mà bảng Việt hóa không xử lý",
+      "src_lines": [
+        741
+      ]
+    },
+    {
+      "kind": "cần_xác_nhận",
+      "msg": "柴芒娘: kiểu viết không có trong nguồn (bỏ): 柴芒娘",
+      "src_lines": []
+    },
+    {
+      "kind": "cần_xác_nhận",
+      "msg": "于仲恒: kiểu viết '暗帝' gắn thêm khi làm sạch — cần xác nhận",
+      "src_lines": []
+    },
+    {
+      "kind": "cần_xác_nhận",
+      "msg": "杏儿: kiểu viết không có trong nguồn (bỏ): 林家杏儿",
+      "src_lines": []
+    },
+    {
+      "kind": "cần_xác_nhận",
+      "msg": "孙悦: cần xác nhận giới tính",
+      "src_lines": []
+    },
+    {
+      "kind": "cần_xác_nhận",
+      "msg": "钱通: cần xác nhận giới tính",
+      "src_lines": []
+    },
+    {
+      "kind": "cần_xác_nhận",
+      "msg": "马俊: cần xác nhận giới tính",
+      "src_lines": []
+    },
+    {
+      "kind": "cần_xác_nhận",
+      "msg": "人牙子: cần xác nhận giới tính",
+      "src_lines": []
+    },
+    {
+      "kind": "cần_xác_nhận",
+      "msg": "九千岁: kiểu viết không có trong nguồn (bỏ): 九千岁",
+      "src_lines": []
+    },
+    {
+      "kind": "cần_xác_nhận",
+      "msg": "寒石城: kiểu viết không có trong nguồn (bỏ): 寒石城",
+      "src_lines": []
+    },
+    {
+      "kind": "cần_xác_nhận",
+      "msg": "阿麦: tên chỉ thấy khi làm sạch — cần xác nhận",
+      "src_lines": []
+    },
+    {
+      "kind": "cần_xác_nhận",
+      "msg": "裴笑: tên chỉ thấy khi làm sạch — cần xác nhận",
+      "src_lines": []
+    },
+    {
+      "kind": "cần_xác_nhận",
+      "msg": "câu 162: Chữ nổi; 李信 có thể là xưng hô sai chữ (vd. 姐妹/兄弟), cần xác nhận — 李信我是独当回来的。",
+      "src_lines": [
+        162
+      ]
+    },
+    {
+      "kind": "cần_xác_nhận",
+      "msg": "câu 165: 你服了他面子 có lẽ là 你拂了他面子 (đồng âm), chưa chắc nên không sửa — 贵妃借你羞辱三皇子，你服了他面子，今晚出宫门就得死在暗杀里。",
+      "src_lines": [
+        165
+      ]
+    },
+    {
+      "kind": "cần_xác_nhận",
+      "msg": "câu 171: Người nói là cung nữ chưởng sự của quý phi, không có trong danh sách thực thể; thoại chưa rõ người nói — 贵妃娘娘问话呢，还不快跪下谢恩！",
+      "src_lines": [
+        171
+      ]
+    },
+    {
+      "kind": "cần_xác_nhận",
+      "msg": "câu 245: Dòng 544-545 nhận diện hỏng (美人师妹愤/太子显马), người nói và nội dung cần xác nhận — 美人师妹愤，就像太子显马，难不成真去刷马？",
+      "src_lines": [
+        245
+      ]
+    },
+    {
+      "kind": "cần_xác_nhận",
+      "msg": "câu 248: Dòng 549-551 (知识/能为) nhận diện hỏng, nội dung cần xác nhận — 姐，你在山里打猎多年，最懂知识，能忍知识，能为伴在天子身边大有可为。",
+      "src_lines": [
+        248
+      ]
+    },
+    {
+      "kind": "cần_xác_nhận",
+      "msg": "câu 289: Câu gốc vỡ nghĩa; có lẽ là quý phi và tứ hoàng tử đầu tiên còn cười lạnh, khoe khoang, chưa đến ba tháng đã coi người kể như bàn đạp — 头一个月还会冷笑，炫耀不出3月便当。",
+      "src_lines": [
+        289
+      ]
+    },
+    {
+      "kind": "cần_xác_nhận",
+      "msg": "câu 290: '一件木柜' không rõ nghĩa; cần xác nhận — 我是垫脚，一件木柜。",
+      "src_lines": [
+        290
+      ]
+    },
+    {
+      "kind": "cần_xác_nhận",
+      "msg": "câu 318: độ tin cậy thấp — 我抬头老实答。",
+      "src_lines": [
+        318
+      ]
+    },
+    {
+      "kind": "cần_xác_nhận",
+      "msg": "câu 339: Có thể là lời nói thành tiếng; 746 '郝以没些野畜' có lẽ là 好似那些野畜 — 故意示弱，郝以没些野畜，自己钻进圈套。",
+      "src_lines": [
+        339
+      ]
+    },
+    {
+      "kind": "cần_xác_nhận",
+      "msg": "câu 369: Có thể là lời dẫn; '暗点' có lẽ là 暗桩 — 城西暗点备了马车和三名御林军护卫。",
+      "src_lines": [
+        369
+      ]
+    },
+    {
+      "kind": "cần_xác_nhận",
+      "msg": "câu 385: độ tin cậy thấp — 我提前换回紫绸太监袍，立马寒食城下，高举虎符，厉贺。",
+      "src_lines": [
+        385
+      ]
+    },
+    {
+      "kind": "cần_xác_nhận",
+      "msg": "câu 392: Thị nữ vô danh của Sóc vương; thoại chưa rõ người nói — 奴婢奉王爷之命来伺候公公，沐浴。",
+      "src_lines": [
+        392
+      ]
+    },
+    {
+      "kind": "cần_xác_nhận",
+      "msg": "câu 409: Dòng 899-900 sai chữ, ý là nhờ một người thạo đường dẫn mình đi hóng gió — 塞了两块碎银，借个熟路的吃后，待我师弟透透气。",
+      "src_lines": [
+        409
+      ]
+    },
+    {
+      "kind": "cần_xác_nhận",
+      "msg": "câu 417: độ tin cậy thấp — 我虽离村大半年，仍温和安抚。",
+      "src_lines": [
+        417
+      ]
+    },
+    {
+      "kind": "cần_xác_nhận",
+      "msg": "câu 433: độ tin cậy thấp — 朔王嘴上客套推辞说。",
+      "src_lines": [
+        433
+      ]
+    },
+    {
+      "kind": "cần_xác_nhận",
+      "msg": "… và 22 câu nữa độ tin cậy thấp / chưa rõ người nói (adapt/source_clean.jsonl, trường low/flags)",
+      "src_lines": [
+        461,
+        462,
+        538,
+        539,
+        567,
+        568,
+        582,
+        616,
+        637,
+        707,
+        709,
+        711,
+        804,
+        814,
+        872,
+        942,
+        980,
+        981,
+        1034,
+        1053,
+        1059,
+        1080
+      ]
+    },
+    {
+      "kind": "tách_tập",
+      "msg": "ước 108.8 phút > 75 — đề xuất 2 tập: tập 1: cảnh 1–8 (~54.0 phút); tập 2: cảnh 9–18 (~54.8 phút)",
+      "src_lines": []
+    }
+  ],
+  "inputs": {
+    "localization_sha": "833db54320a0724ddd99883cba584496e5f465f3",
+    "start_line": 1,
+    "end_line": 1098,
+    "partial": false,
+    "merged": {},
+    "han": 17878
+  },
+  "counts": {
+    "llm_calls": 158,
+    "llm_seconds": 6722.3,
+    "by_step": {
+      "G0.entities": {
+        "calls": 1,
+        "seconds": 79.2
+      },
+      "G0.clean": {
+        "calls": 8,
+        "seconds": 1272.2
+      },
+      "G0.localize": {
+        "calls": 1,
+        "seconds": 283.2
+      },
+      "faithful": {
+        "calls": 10,
+        "seconds": 1578.8
+      },
+      "fcheck": {
+        "calls": 10,
+        "seconds": 328.5
+      },
+      "ffix": {
+        "calls": 10,
+        "seconds": 154.7
+      },
+      "sofar": {
+        "calls": 18,
+        "seconds": 293.4
+      },
+      "events": {
+        "calls": 10,
+        "seconds": 358.7
+      },
+      "rewrite": {
+        "calls": 18,
+        "seconds": 852.2
+      },
+      "scenefix": {
+        "calls": 17,
+        "seconds": 375.5
+      },
+      "check": {
+        "calls": 10,
+        "seconds": 323.4
+      },
+      "fix": {
+        "calls": 10,
+        "seconds": 221.3
+      },
+      "review": {
+        "calls": 1,
+        "seconds": 135.0
+      },
+      "review.fix": {
+        "calls": 1,
+        "seconds": 20.3
+      },
+      "comment": {
+        "calls": 1,
+        "seconds": 20.2
+      },
+      "comment_check": {
+        "calls": 1,
+        "seconds": 8.4
+      },
+      "open": {
+        "calls": 1,
+        "seconds": 26.9
+      },
+      "g2fix": {
+        "calls": 2,
+        "seconds": 25.1
+      },
+      "seo": {
+        "calls": 1,
+        "seconds": 17.4
+      },
+      "hook.write": {
+        "calls": 1,
+        "seconds": 22.5
+      },
+      "hook.facts": {
+        "calls": 2,
+        "seconds": 23.9
+      },
+      "hook.cold": {
+        "calls": 1,
+        "seconds": 11.3
+      },
+      "hook.rank": {
+        "calls": 1,
+        "seconds": 6.9
+      },
+      "seo.check": {
+        "calls": 1,
+        "seconds": 21.1
+      },
+      "seo.fix": {
+        "calls": 1,
+        "seconds": 10.8
+      },
+      "seo.recheck": {
+        "calls": 1,
+        "seconds": 14.4
+      },
+      "shorts": {
+        "calls": 19,
+        "seconds": 237.0
+      }
+    },
+    "regate": true,
+    "fix_rounds": [
+      {
+        "round": 1,
+        "blocking_before": 18,
+        "fixed_lines": [
+          557,
+          566,
+          644,
+          727,
+          752,
+          794,
+          804,
+          827,
+          839,
+          851,
+          1259,
+          1284,
+          1295,
+          1303,
+          1310,
+          1318,
+          1337,
+          1440
+        ],
+        "blocking_after": 0
+      }
+    ]
+  }
+}

@@ -1,0 +1,529 @@
+{
+  "stage": "G2",
+  "pass": true,
+  "script_sha": "827c3f2c77489aa60e092b3d83efcb1a4e2cf731",
+  "artifact": "script.txt",
+  "practice_warn": [],
+  "note": "",
+  "practice": true,
+  "at": "2026-12-03T13:40:07",
+  "failures": [
+    {
+      "check": "lint:năng_lượng",
+      "severity": "S4",
+      "msg": "[NL:VỪA] kéo dài 5:01",
+      "line": 539,
+      "quote": "",
+      "where": "script.txt"
+    },
+    {
+      "check": "lint:tỉ_lệ_thoại",
+      "severity": "S4",
+      "msg": "Thoại chiếm 23% (mục tiêu 40%–60%)",
+      "line": 0,
+      "quote": "",
+      "where": "script.txt"
+    },
+    {
+      "check": "lint:dẫn_dài",
+      "severity": "S4",
+      "msg": "Lời dẫn liền 132s không có thoại",
+      "line": 0,
+      "quote": "",
+      "where": "script.txt"
+    },
+    {
+      "check": "lint:dẫn_dài",
+      "severity": "S4",
+      "msg": "Lời dẫn liền 92s không có thoại",
+      "line": 0,
+      "quote": "",
+      "where": "script.txt"
+    },
+    {
+      "check": "lint:dẫn_dài",
+      "severity": "S4",
+      "msg": "Lời dẫn liền 147s không có thoại",
+      "line": 0,
+      "quote": "",
+      "where": "script.txt"
+    },
+    {
+      "check": "lint:dẫn_dài",
+      "severity": "S4",
+      "msg": "Lời dẫn liền 114s không có thoại",
+      "line": 0,
+      "quote": "",
+      "where": "script.txt"
+    },
+    {
+      "check": "lint:dẫn_dài",
+      "severity": "S4",
+      "msg": "Lời dẫn liền 209s không có thoại",
+      "line": 0,
+      "quote": "",
+      "where": "script.txt"
+    },
+    {
+      "check": "lint:dẫn_dài",
+      "severity": "S4",
+      "msg": "Lời dẫn liền 238s không có thoại",
+      "line": 0,
+      "quote": "",
+      "where": "script.txt"
+    },
+    {
+      "check": "lint:dẫn_dài",
+      "severity": "S4",
+      "msg": "Lời dẫn liền 103s không có thoại",
+      "line": 0,
+      "quote": "",
+      "where": "script.txt"
+    },
+    {
+      "check": "lint:dẫn_dài",
+      "severity": "S4",
+      "msg": "Lời dẫn liền 107s không có thoại",
+      "line": 0,
+      "quote": "",
+      "where": "script.txt"
+    },
+    {
+      "check": "lint:dẫn_dài",
+      "severity": "S4",
+      "msg": "Lời dẫn liền 124s không có thoại",
+      "line": 0,
+      "quote": "",
+      "where": "script.txt"
+    },
+    {
+      "check": "lint:câu_dài",
+      "severity": "S4",
+      "msg": "38 âm tiết (> 35): Chẳng biết là bố không biết chăm con nít, hay vốn dĩ chẳng đ…",
+      "line": 99,
+      "quote": "",
+      "where": "script.txt"
+    },
+    {
+      "check": "lint:câu_dài",
+      "severity": "S4",
+      "msg": "32 âm tiết (> 25): Tao nói cho mày biết, từ nay dù là ai cũng vậy. Mày còn để n…",
+      "line": 284,
+      "quote": "",
+      "where": "script.txt"
+    },
+    {
+      "check": "lint:câu_dài",
+      "severity": "S4",
+      "msg": "31 âm tiết (> 25): Yên tâm, nó không chết cóng được đâu. Bạn học nó ở ngay tầng…",
+      "line": 286,
+      "quote": "",
+      "where": "script.txt"
+    },
+    {
+      "check": "lint:câu_dài",
+      "severity": "S4",
+      "msg": "28 âm tiết (> 25): Từ giờ, Nguyễn Quang Tùng này coi như chưa từng đẻ ra đứa co…",
+      "line": 590,
+      "quote": "",
+      "where": "script.txt"
+    },
+    {
+      "check": "lint:câu_dài",
+      "severity": "S4",
+      "msg": "37 âm tiết (> 25): Người sinh ra con chưa bao giờ là bố, mà là mẹ ruột của con.…",
+      "line": 592,
+      "quote": "",
+      "where": "script.txt"
+    },
+    {
+      "check": "lint:câu_dài",
+      "severity": "S4",
+      "msg": "40 âm tiết (> 35): Lòng giằng co hai đầu như thế, dì lặng lẽ bám theo bố. Dì mu…",
+      "line": 608,
+      "quote": "",
+      "where": "script.txt"
+    },
+    {
+      "check": "lint:câu_dài",
+      "severity": "S4",
+      "msg": "47 âm tiết (> 25): Lúc ấy dì đã quyết rồi. Coi con là mèo con cũng được, chó co…",
+      "line": 614,
+      "quote": "",
+      "where": "script.txt"
+    },
+    {
+      "check": "lint:câu_dài",
+      "severity": "S4",
+      "msg": "37 âm tiết (> 25): Hồi trước anh coi em là đối thủ giành gia sản. Nghĩ lại, anh…",
+      "line": 619,
+      "quote": "",
+      "where": "script.txt"
+    },
+    {
+      "check": "lint:câu_dài",
+      "severity": "S4",
+      "msg": "39 âm tiết (> 35): Nghe ông vừa kể lể vừa hậm hực, chúng tôi mới vỡ lẽ. Hóa ra …",
+      "line": 637,
+      "quote": "",
+      "where": "script.txt"
+    },
+    {
+      "check": "lint:câu_dài",
+      "severity": "S4",
+      "msg": "31 âm tiết (> 25): Bố ra khỏi nhà này ngay bây giờ. Sau này bố còn dám đặt chân…",
+      "line": 675,
+      "quote": "",
+      "where": "script.txt"
+    },
+    {
+      "check": "thiếu_sự_kiện",
+      "severity": "S2",
+      "line": 650,
+      "src_lines": [
+        556,
+        557
+      ],
+      "msg": "thiếu sự kiện «Tôi vạch ra bố từng định đưa tôi vào trung tâm bảo trợ, người nuôi tôi là dì.» (thiếu 'bà Hạnh')",
+      "fix": "kể lại đủ: Tôi vạch ra bố từng định đưa tôi vào trung tâm bảo trợ, người nuôi tôi là dì.",
+      "confirmed": false,
+      "where": "lượt 7 (câu nguồn 526–621)",
+      "id_in": "adapt/script_marked.txt"
+    }
+  ],
+  "needs_review": [
+    {
+      "kind": "xưng_hô_thiếu",
+      "msg": "cặp Hà–bà_Hạnh có 52 câu thoại nhưng chưa có quan hệ xưng hô",
+      "src_lines": []
+    },
+    {
+      "kind": "đổi_cơ_chế",
+      "msg": "cơ chế mới (không có tương đương sẵn): Luật Trẻ em 2016 (Điều 6) cấm bỏ rơi, bỏ mặc trẻ em. Cha mẹ bỏ rơi con có thể bị xử phạt hành chính theo Nghị định 130/2021/NĐ-CP. Nếu việc bỏ mặc khiến trẻ lâm vào tình trạng nguy hiểm đến tính mạng thì có thể bị truy cứu trách nhiệm hình sự. Trẻ bị bỏ rơi sẽ được người phát hiện báo cho công an ho",
+      "src_lines": [
+        30,
+        32,
+        71,
+        73,
+        78,
+        105,
+        126,
+        130,
+        131,
+        132,
+        142,
+        163,
+        173,
+        474,
+        556
+      ]
+    },
+    {
+      "kind": "đổi_cơ_chế",
+      "msg": "cơ chế mới (không có tương đương sẵn): Tội cố ý gây thương tích theo Điều 134 Bộ luật Hình sự 2015 (sửa đổi 2017). Dùng hung khí nguy hiểm gây tỷ lệ tổn thương cơ thể cao thì bị xét xử theo khung nặng, có thể từ 10 đến 15 năm tù; trường hợp gây thương tích đặc biệt nghiêm trọng thì mức phạt còn cao hơn. Công an điều tra, Viện kiểm sát tr",
+      "src_lines": [
+        603,
+        604,
+        605,
+        606,
+        607,
+        608,
+        611
+      ]
+    },
+    {
+      "kind": "luật_chưa_kiểm",
+      "msg": "cơ chế ket_hon_ly_hon trong vn_context chưa xác minh đủ (Tên các Điều 33, 51, 59 đã đối chiếu mục lục văn bản gốc; chi tiết 'con dưới 36 tháng giao mẹ' (Điều 81) và 'đăng ký kết)",
+      "src_lines": [
+        5,
+        33,
+        406,
+        410,
+        412,
+        413,
+        452,
+        453,
+        454,
+        460,
+        467,
+        468,
+        469,
+        470,
+        471,
+        472,
+        473,
+        480,
+        488,
+        489
+      ]
+    },
+    {
+      "kind": "luật_chưa_kiểm",
+      "msg": "cơ chế mua_ban_nha_dat trong vn_context chưa xác minh đủ (Bắt buộc công chứng/chứng thực đã đối chiếu; thời hạn sở hữu chung cư và thời gian sang tên chưa xác nhận.)",
+      "src_lines": [
+        390,
+        452,
+        488,
+        575,
+        578,
+        582,
+        583,
+        584,
+        585,
+        593,
+        594,
+        595,
+        596,
+        602
+      ]
+    },
+    {
+      "kind": "luật_chưa_kiểm",
+      "msg": "cơ chế bao_hanh_gia_dinh trong vn_context chưa xác minh đủ (Thẩm quyền cấm tiếp xúc (Chủ tịch UBND xã, tòa án) đã xác nhận qua nguồn thứ cấp; số điều 25–26 chỉ từ một bài phân tích)",
+      "src_lines": [
+        9,
+        535,
+        565
+      ]
+    },
+    {
+      "kind": "cần_xác_nhận",
+      "msg": "nguồn có thuật ngữ 拉黑 (phi_bang_quyen) mà bảng Việt hóa không xử lý",
+      "src_lines": [
+        445
+      ]
+    },
+    {
+      "kind": "cần_xác_nhận",
+      "msg": "câu 26: người nói là mẹ ruột, không có trong danh sách thực thể; thoại chưa rõ người nói — 甜甜，你要好好活着，妈妈永远爱你。",
+      "src_lines": [
+        26
+      ]
+    },
+    {
+      "kind": "cần_xác_nhận",
+      "msg": "câu 48: bà nội không có trong danh sách thực thể; thoại chưa rõ người nói — 一个赔钱货也配让我养？",
+      "src_lines": [
+        48
+      ]
+    },
+    {
+      "kind": "cần_xác_nhận",
+      "msg": "câu 49: bà nội không có trong danh sách thực thể; thoại chưa rõ người nói — 滚，有多远，给我滚多远！",
+      "src_lines": [
+        49
+      ]
+    },
+    {
+      "kind": "cần_xác_nhận",
+      "msg": "câu 50: bà nội không có trong danh sách thực thể; thoại chưa rõ người nói — 我们老王家没有孙女！",
+      "src_lines": [
+        50
+      ]
+    },
+    {
+      "kind": "cần_xác_nhận",
+      "msg": "câu 65: '眼泪不止要哭' có thể nhận diện sai; cần xác nhận — 眼泪不止要哭。",
+      "src_lines": [
+        65
+      ]
+    },
+    {
+      "kind": "cần_xác_nhận",
+      "msg": "câu 66: bà nội không có trong danh sách thực thể; thoại chưa rõ người nói — 滚远点哭，别哭脏了，我老王家的地！",
+      "src_lines": [
+        66
+      ]
+    },
+    {
+      "kind": "cần_xác_nhận",
+      "msg": "câu 95: không rõ E2 hay E3 nói 'ăn cơm trước đã'; thoại chưa rõ người nói — 先吃饭再说。",
+      "src_lines": [
+        95
+      ]
+    },
+    {
+      "kind": "cần_xác_nhận",
+      "msg": "câu 331: Người nói là anh trai của Chu Dương (không có id).; thoại chưa rõ người nói — 草泥马的敢欺负我弟，当我不存在呢？",
+      "src_lines": [
+        331
+      ]
+    },
+    {
+      "kind": "cần_xác_nhận",
+      "msg": "câu 359: Người nói là mẹ của Chu Dương (không có id); có thể là '你又是谁'.; thoại chưa rõ người nói — 又是谁？",
+      "src_lines": [
+        359
+      ]
+    },
+    {
+      "kind": "cần_xác_nhận",
+      "msg": "câu 360: Người nói là mẹ của Chu Dương (không có id).; thoại chưa rõ người nói — 我儿子打的是小三的孩子，关你什么事？",
+      "src_lines": [
+        360
+      ]
+    },
+    {
+      "kind": "cần_xác_nhận",
+      "msg": "câu 361: Người nói là mẹ của Chu Dương (không có id).; thoại chưa rõ người nói — 你儿子又凭什么打我大儿子？",
+      "src_lines": [
+        361
+      ]
+    },
+    {
+      "kind": "cần_xác_nhận",
+      "msg": "câu 463: 953 '我妈我笑笑' có thể là '我笑笑'; 954 '轻松到' có vẻ là '轻松道' — 我妈我笑笑，轻松到。",
+      "src_lines": [
+        463
+      ]
+    },
+    {
+      "kind": "cần_xác_nhận",
+      "msg": "câu 533: dòng 1137 bị cắt dở ('不是他的喜…'), cần xác nhận với đoạn sau — 在他愤愤不平的诉说中，我们才知道，原来爸爸新娶进门的老婆，生下的孩子不是他的喜。",
+      "src_lines": [
+        533
+      ]
+    },
+    {
+      "kind": "cần_xác_nhận",
+      "msg": "câu 605: '最后寻到了成交' có thể là chữ sai đồng âm (tìm thấy ở đâu?); cần xác nhận — 最后寻到了成交，争执间，他把新婚妻子给捅了三刀。",
+      "src_lines": [
+        605
+      ]
+    },
+    {
+      "kind": "cần_xác_nhận",
+      "msg": "câu 629: Người nói là bạn trai của người kể, chưa có thực thể riêng; thoại chưa rõ người nói — 人不能选择自己的出生，你能从逆境中杀出来，每一步都做出正确的选择，已经非常厉害了。",
+      "src_lines": [
+        629
+      ]
+    },
+    {
+      "kind": "cần_xác_nhận",
+      "msg": "… và 1 câu nữa độ tin cậy thấp / chưa rõ người nói (adapt/source_clean.jsonl, trường low/flags)",
+      "src_lines": [
+        630
+      ]
+    }
+  ],
+  "inputs": {
+    "localization_sha": "53ab3bc206a724383bcb794a86bbf64a8c975e4d",
+    "start_line": 1,
+    "end_line": 666,
+    "partial": false,
+    "merged": {},
+    "han": 11645
+  },
+  "counts": {
+    "llm_calls": 159,
+    "llm_seconds": 3576.4,
+    "by_step": {
+      "G0.entities": {
+        "calls": 1,
+        "seconds": 26.1
+      },
+      "G0.clean": {
+        "calls": 5,
+        "seconds": 482.4
+      },
+      "G0.localize": {
+        "calls": 1,
+        "seconds": 130.0
+      },
+      "faithful": {
+        "calls": 7,
+        "seconds": 503.3
+      },
+      "fcheck": {
+        "calls": 7,
+        "seconds": 138.3
+      },
+      "ffix": {
+        "calls": 6,
+        "seconds": 54.8
+      },
+      "sofar": {
+        "calls": 13,
+        "seconds": 180.0
+      },
+      "events": {
+        "calls": 8,
+        "seconds": 178.7
+      },
+      "rewrite": {
+        "calls": 13,
+        "seconds": 481.5
+      },
+      "scenefix": {
+        "calls": 10,
+        "seconds": 112.8
+      },
+      "check": {
+        "calls": 8,
+        "seconds": 170.7
+      },
+      "fix": {
+        "calls": 8,
+        "seconds": 79.7
+      },
+      "review": {
+        "calls": 1,
+        "seconds": 34.6
+      },
+      "review.fix": {
+        "calls": 1,
+        "seconds": 10.3
+      },
+      "comment": {
+        "calls": 1,
+        "seconds": 19.1
+      },
+      "comment_check": {
+        "calls": 1,
+        "seconds": 7.7
+      },
+      "open": {
+        "calls": 1,
+        "seconds": 19.4
+      },
+      "seo": {
+        "calls": 1,
+        "seconds": 9.3
+      },
+      "hook.write": {
+        "calls": 1,
+        "seconds": 22.1
+      },
+      "hook.facts": {
+        "calls": 1,
+        "seconds": 7.6
+      },
+      "hook.cold": {
+        "calls": 1,
+        "seconds": 10.5
+      },
+      "hook.rank": {
+        "calls": 1,
+        "seconds": 8.2
+      },
+      "seo.check": {
+        "calls": 4,
+        "seconds": 87.5
+      },
+      "seo.fix": {
+        "calls": 4,
+        "seconds": 56.8
+      },
+      "seo.recheck": {
+        "calls": 4,
+        "seconds": 43.1
+      },
+      "shorts": {
+        "calls": 50,
+        "seconds": 701.9
+      }
+    },
+    "regate": true,
+    "fix_rounds": []
+  }
+}
