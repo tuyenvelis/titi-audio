@@ -58,13 +58,12 @@ allowed:
   heart_monitor:  {desc: "máy đo nhịp tim trong bệnh viện kêu bíp", max_s: 3}
   bell_temple:    {desc: "chuông chùa", max_s: 4}
 
-  # 7 mã trước đây xếp vào "banned" (11/2026). Lý do thật là CHẤT LƯỢNG TIẾNG: file cũ hỗn tạp, ầm trầm, nghe không ra
-  # là tiếng gì — không phải loại tiếng bị cấm. Đưa lại vào danh sách nghe duyệt với tiếng Sonniss (12/2026, chủ kênh);
-  # chỉ nhận ứng viên rõ, sạch, một tiếng một nghĩa.
-  sting:          {desc: "nốt giật mình khi lộ bí mật — một nốt rõ, không ầm", max_s: 2}
-  reveal_boom:    {desc: "cú nện cho cú lật lớn — gọn, có điểm đánh rõ, không ầm kéo dài", max_s: 2.5, gain_db: -3}
-  whoosh_soft:    {desc: "vụt nhẹ khi chuyển chương", max_s: 1.5}
-  heartbeat:      {desc: "nhịp tim dồn khi câu kể nói tim đập thình thịch", max_s: 3}
-  crowd_murmur:   {desc: "đám đông xì xào (vài giây, khi câu kể nói mọi người bàn tán)", max_s: 4}
-  crowd_gasp:     {desc: "đám đông ồ lên", max_s: 2}
-  cry_sob:        {desc: "tiếng nấc ngắn", max_s: 2}
+# BỊ BỎ (trộn sẽ bỏ qua; lint nên báo): âm kịch tính/trừu tượng, âm nền, tiếng người giả.
+banned:
+  sting:         "nốt giật mình — âm trừu tượng, nghe như 'đùng'"
+  reveal_boom:   "boom trầm — chính là tiếng 'đùng đoàng'"
+  whoosh_soft:   "whoosh chuyển cảnh — tiếng lạ ở chỗ chuyển cảnh"
+  heartbeat:     "nhịp tim kịch tính — trầm, nghe như tiếng ầm"
+  crowd_murmur:  "xì xào = âm nền"
+  crowd_gasp:    "tiếng đám đông ồ lên — tiếng người giả chen giữa giọng AI"
+  cry_sob:       "tiếng nấc giả — cảm xúc khóc do giọng đọc ([thở dài]) đảm nhận"
