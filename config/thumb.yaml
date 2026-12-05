@@ -88,9 +88,9 @@ check:
   sizes: [[320, 180], [168, 94]]
   read_min: 1.0                 # claude -p phải đọc đúng TOÀN BỘ mặt chữ câu móc ở cả hai cỡ
   read_tries: 2                 # trượt thì đọc lại / chấm chữ đỏ lại một lần, lấy lần tốt hơn (model dao động) — chủ kênh 05/12/2026
-  warn_only: [doc_168x94, chi_doc_chu_do]   # model đọc / chấm NHIỄU (cùng ảnh lúc 100% lúc 83%; judge chữ đỏ hiểu sai câu móc):
-                                # trượt chỉ CẢNH BÁO, không chặn qa — chủ kênh 05/12/2026 ("lỗi do đọc chứ có do thumbnail đâu").
-                                # Vẫn CHẶN: đọc 320×180 đúng 100%, font, chữ không đè hình, cụm đỏ trọn nghĩa, sàn cỡ chữ
+  warn_only: [doc_168x94]       # model đọc NHIỄU (cùng ảnh lúc 100% lúc 83%): trượt chỉ CẢNH BÁO — chủ kênh 05/12/2026 ("lỗi do đọc chứ
+                                # có do thumbnail đâu"). "chỉ đọc chữ đỏ" CHẶN lại sau khi sửa tiêu chí judge (chỉ trượt khi chữ đỏ nói SAI —
+                                # đổi chủ thể / ngược nghĩa — không trượt vì thiếu ý; chấm 2 lần ổn định trên ca p001/p005) + tự bớt / chọn lại cụm.
   read_rules:                   # số từ được sai DẤU (đúng mặt chữ, vd. TỈNH → TÌNH); không ghi = 0
     "168x94": {tone_errors_max: 1}   # cỡ nhỏ nhất: dấu thanh ~2 px, người xem đọc theo ngữ cảnh — chủ kênh 05/12/2026
   judge_model: sonnet           # phép thử "chỉ đọc chữ đỏ"

@@ -92,8 +92,8 @@ Cú pháp tag: `prompts/adapt_translate.md`; parser `titi/script.py`. `[BEAT]` d
 - Chữ thumbnail = phần móc của tiêu đề gói (docs/TITLE.md §7); thumbnail tự co giãn cho vừa TRỌN câu (xếp dòng → nới khối chữ → giảm cỡ tới sàn đọc ở 320×180), không cắt, không báo lỗi
   chặn (docs/THUMB.md §3a). *(máy)*
 - Thumbnail dễ đọc khi thu nhỏ (chủ kênh 05/12/2026): nền giấy sau chữ TRƠN (không kẻ ô / thớ); không xuống dòng giữa cụm tô đỏ;
-  kiểm đọc 168×94 cho sai dấu tối đa 1 từ (đúng mặt chữ), 320×180 đúng cả dấu; trượt thì đọc lại một lần lấy lần tốt hơn. Đọc 168×94 và "chỉ đọc chữ đỏ" (model nhiễu) trượt chỉ cảnh báo, không chặn; đọc
-  320×180 đúng 100% vẫn chặn. *(máy)*
+  kiểm đọc 168×94 cho sai dấu tối đa 1 từ (đúng mặt chữ), 320×180 đúng cả dấu; trượt thì đọc lại một lần lấy lần tốt hơn. Đọc 168×94 (model nhiễu) trượt chỉ cảnh báo, không chặn; đọc 320×180 đúng 100%
+  và "chỉ đọc chữ đỏ" (chỉ trượt khi chữ đỏ nói SAI: đổi chủ thể / ngược nghĩa; tự bớt / chọn lại cụm trước) vẫn chặn. *(máy)*
 - Mô tả: dòng 1 = MỘT câu tự nhiên gợi tò mò (không gạch nối thêm cụm từ khóa, không lặp từ khóa, không lặp nguyên văn tiêu đề), 2–3 câu tóm tắt cho người đọc, không lộ twist,
   không câu hướng dẫn kiểu "tìm số truyện"/"kênh này sẽ…"; chương (0:00, ≥ 3, cách ≥ 10 s); "Truyện hư cấu, nhân vật và tình
   tiết không có thật. Giọng đọc được tạo bằng AI."; hashtag #TiTiAudio #TruyenAudio đứng đầu + 1–3 theo motif (không dấu, viết hoa chữ đầu). *(máy)*

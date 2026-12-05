@@ -223,18 +223,21 @@ class ReadRule(unittest.TestCase):
 
 class WarnOnly(unittest.TestCase):
     def test_noisy_checks_warn_not_block(self):
-        """Chủ kênh 05/12/2026: đọc 168×94 / chỉ đọc chữ đỏ trượt → cảnh báo; 320×180 trượt vẫn chặn."""
+        """Chủ kênh 05/12/2026: đọc 168×94 trượt → cảnh báo; 320×180 trượt và chữ đỏ nói sai vẫn chặn."""
         H = "MẸ CHỒNG ĐUỔI TÔI GIỮA ĐÊM"
         with tempfile.TemporaryDirectory() as d:
             png = Path(d) / "t.png"
             Image.new("RGB", (1280, 720), (240, 240, 240)).save(png)
             meta = {"rows": [], "image_x": 9999, "badge": "FULL", "pill": "x", "highlights": [], "lines": [H]}
             K = {**T["check"], "read_tries": 1}
-            with mock.patch("titi.llm.see", side_effect=[H, "MẸ CHỒNG"]), mock.patch.object(TH, "red_only", return_value={"ok": False, "why": "x"}):
+            with mock.patch("titi.llm.see", side_effect=[H, "MẸ CHỒNG"]), mock.patch.object(TH, "red_only", return_value={"ok": True}):
                 r = TH.check(None, png, H, meta, {**T, "check": K})
             self.assertTrue(r["pass"], r["errors"])
             self.assertFalse(r["tests"]["doc_168x94"]["ok"])
-            self.assertEqual(len(r["warnings"]), 2)
+            self.assertEqual(len(r["warnings"]), 1)
+            with mock.patch("titi.llm.see", side_effect=[H, H]), mock.patch.object(TH, "red_only", return_value={"ok": False, "why": "đổi chủ thể"}):
+                r = TH.check(None, png, H, meta, {**T, "check": K})
+            self.assertFalse(r["pass"])                                   # chữ đỏ nói sai → chặn
             with mock.patch("titi.llm.see", side_effect=["MẸ CHỒNG", H]), mock.patch.object(TH, "red_only", return_value={"ok": True}):
                 r = TH.check(None, png, H, meta, {**T, "check": K})
             self.assertFalse(r["pass"])

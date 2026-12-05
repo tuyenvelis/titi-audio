@@ -647,8 +647,10 @@ READ_PROMPT = ("Đây là thumbnail YouTube ở cỡ rất nhỏ như trên đi�
 
 RED_PROMPT = """Câu móc của một truyện audio: «{hook}».
 Trên thumbnail chỉ các cụm sau được tô ĐỎ: {red}. Người lướt điện thoại thường chỉ kịp đọc chữ đỏ.
-Ghép riêng các cụm đỏ theo thứ tự thành một câu: «{joined}». Câu đó có cùng nghĩa (hoặc đúng một phần nghĩa) với câu móc không,
-hay bị NGƯỢC nghĩa / VÔ NGHĨA / gây hiểu sai? Trả JSON: {{"ok": true|false, "why": "một câu"}}"""
+Ghép riêng các cụm đỏ theo thứ tự thành một câu: «{joined}».
+Chữ đỏ chỉ là ĐIỂM NHẤN: thiếu chi tiết, thiếu bối cảnh, không nêu hết ý câu móc là BÌNH THƯỜNG → ok.
+Chỉ trượt (ok = false) khi câu ghép KHẲNG ĐỊNH điều SAI so với câu móc — đổi chủ thể (ai làm gì ai), ngược nghĩa, gán hành động
+cho nhầm người — hoặc hoàn toàn vô nghĩa. Trả JSON: {{"ok": true|false, "why": "một câu"}}"""
 
 
 def red_only(cfg: Config, hook: str, highlights: list[str], K: dict) -> dict:
