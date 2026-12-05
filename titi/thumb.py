@@ -652,12 +652,18 @@ hay bị NGƯỢC nghĩa / VÔ NGHĨA / gây hiểu sai? Trả JSON: {{"ok": tru
 
 
 def red_only(cfg: Config, hook: str, highlights: list[str], K: dict) -> dict:
-    """Phép thử "chỉ đọc chữ đỏ" — model chấm riêng (không phải lượt đã chọn cụm)."""
+    """Phép thử "chỉ đọc chữ đỏ" — model chấm riêng (không phải lượt đã chọn cụm). Trượt thì chấm lại, tối đa `read_tries` lần
+    (chủ kênh 05/12/2026: judge dao động như người đọc — cùng cụm đỏ lúc đạt lúc trượt)."""
     from .adapt.common import _complete
     from .llm import extract_json
     order = sorted(highlights, key=lambda h: _bare(hook).find(_bare(h)))
-    txt = _complete(cfg, RED_PROMPT.format(hook=hook, red=" · ".join(order), joined=" ".join(order)), "", K.get("judge_model", "sonnet"))
-    return extract_json(txt) or {}
+    j = {}
+    for _ in range(max(1, int(K.get("read_tries", 1)))):
+        txt = _complete(cfg, RED_PROMPT.format(hook=hook, red=" · ".join(order), joined=" ".join(order)), "", K.get("judge_model", "sonnet"))
+        j = extract_json(txt) or {}
+        if j.get("ok"):
+            break
+    return j
 
 
 def check(cfg: Config, png: Path, hook: str, meta: dict, T: dict, *, use_llm: bool = True) -> dict:
@@ -665,11 +671,12 @@ def check(cfg: Config, png: Path, hook: str, meta: dict, T: dict, *, use_llm: bo
     C = T.get("card") or {}
     K = T.get("check") or {}
     res = {"warnings": [], "errors": [], "read": {}, "tests": {}}
+    warn_only = set(K.get("warn_only") or [])      # phép kiểm model nhiễu: trượt chỉ cảnh báo (chủ kênh 05/12/2026)
 
     def test(name: str, ok: bool, msg: str = "", **kw):
-        res["tests"][name] = {"ok": bool(ok), **({"msg": msg} if msg and not ok else {}), **kw}
+        res["tests"][name] = {"ok": bool(ok), **({"msg": msg} if msg and not ok else {}), **({"warn_only": True} if name in warn_only else {}), **kw}
         if not ok:
-            res["errors"].append(f"{name}: {msg}")
+            (res["warnings"] if name in warn_only else res["errors"]).append(f"{name}: {msg}")
     miss = font_missing(_wf(C["font"]), hook)
     test("font_glyph", not miss, f"thiếu glyph {''.join(miss)}")
     test("chu_khong_de_hinh", all(r[2] <= meta["image_x"] for r in meta["rows"]), "chữ đè lên hình")

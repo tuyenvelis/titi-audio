@@ -105,7 +105,7 @@ class Compose(unittest.TestCase):
             meta = TH.compose(Image.new("RGB", (600, 720), (200, 200, 200)), hook, spec, "Ti Ti Audio · Số 1", CARD, out)
             with mock.patch("titi.llm.see", side_effect=["MẸ CHỒNG ĐUỔI TÔI GIỮA ĐÊM", "MẸ CHỒNG", "MẸ CHỒNG"]),                     mock.patch("titi.thumb.red_only", return_value={"ok": True, "why": ""}):
                 r = TH.check(C.load(), out, hook, meta, T)
-            self.assertFalse(r["pass"])
+            self.assertTrue(r["pass"])                                  # 168×94 nhiễu: chỉ cảnh báo (chủ kênh 05/12/2026)
             self.assertFalse(r["tests"]["doc_168x94"]["ok"])
             self.assertTrue(r["tests"]["doc_320x180"]["ok"])
             self.assertEqual(r["read"]["168x94"]["tries"], 2)       # trượt → đọc lại một lần, vẫn trượt
@@ -205,6 +205,25 @@ class ReadRule(unittest.TestCase):
                 r = TH.check(None, png, self.H, meta, {**T, "check": {**K, "sizes": [[168, 94]]}})
         self.assertTrue(r["tests"]["doc_168x94"]["ok"])
         self.assertEqual(r["read"]["168x94"]["tries"], 2)
+
+
+class WarnOnly(unittest.TestCase):
+    def test_noisy_checks_warn_not_block(self):
+        """Chủ kênh 05/12/2026: đọc 168×94 / chỉ đọc chữ đỏ trượt → cảnh báo; 320×180 trượt vẫn chặn."""
+        H = "MẸ CHỒNG ĐUỔI TÔI GIỮA ĐÊM"
+        with tempfile.TemporaryDirectory() as d:
+            png = Path(d) / "t.png"
+            Image.new("RGB", (1280, 720), (240, 240, 240)).save(png)
+            meta = {"rows": [], "image_x": 9999, "badge": "FULL", "pill": "x", "highlights": [], "lines": [H]}
+            K = {**T["check"], "read_tries": 1}
+            with mock.patch("titi.llm.see", side_effect=[H, "MẸ CHỒNG"]), mock.patch.object(TH, "red_only", return_value={"ok": False, "why": "x"}):
+                r = TH.check(None, png, H, meta, {**T, "check": K})
+            self.assertTrue(r["pass"], r["errors"])
+            self.assertFalse(r["tests"]["doc_168x94"]["ok"])
+            self.assertEqual(len(r["warnings"]), 2)
+            with mock.patch("titi.llm.see", side_effect=["MẸ CHỒNG", H]), mock.patch.object(TH, "red_only", return_value={"ok": True}):
+                r = TH.check(None, png, H, meta, {**T, "check": K})
+            self.assertFalse(r["pass"])
 
 
 class HighlightNotSplit(unittest.TestCase):

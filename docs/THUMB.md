@@ -7,7 +7,7 @@ linh vật: `titi/brand/mascot.py` (xuất `assets/brand/mascot/*.png`, không c
 
 ## 1. Mẫu (1280×720, giống nhau mọi video; chỉ đổi chữ, cụm tô màu, hình)
 - Trái: giấy sáng TRƠN — không kẻ ô, không thớ giấy (chủ kênh 05/12/2026: nền lợn cợn làm nhòe dấu khi thu nhỏ; `card.grid: null`,
-  `card.grain: 0`), mép phải xé. Không xuống dòng giữa cụm tô đỏ (`keep_highlights`). Huy hiệu "FULL" góc trên; khối chữ câu móc ngay dưới; nhãn viên
+  `card.grain: 0`; cụm đỏ dùng đỏ sẫm `#B0101C` cho tương phản ~6,7:1), mép phải xé. Không xuống dòng giữa cụm tô đỏ (`keep_highlights`). Huy hiệu "FULL" góc trên; khối chữ câu móc ngay dưới; nhãn viên
   thuốc "Ti Ti Audio · Số N" (bài tập: số giả "Số 0", không ghi "Bài tập") kèm logo linh vật nhỏ ngay dưới khối chữ.
   Nguồn chia nhiều tập: huy hiệu "TẬP k" cạnh "FULL" (`card.episode_badge`).
 - Phải: linh vật Ti Ti (8 biểu cảm vẽ bằng code, đã duyệt), ngăn với giấy bằng mép xé. Model chọn biểu cảm theo cảm xúc chính của
@@ -57,7 +57,9 @@ linh vật phía dưới (biểu cảm theo câu, cùng lượt LLM `prompts/thu
 `khong_dong_mot_chu` · `doc_320x180` + `doc_168x94` (claude -p đọc ảnh thu nhỏ, phải đúng TOÀN BỘ mặt chữ câu móc; 320×180 đúng cả dấu,
 168×94 cho sai DẤU tối đa 1 từ — `check.read_rules`; trượt thì đọc lại một lần, lấy lần tốt hơn — `check.read_tries`; chủ kênh
 05/12/2026: cùng một ảnh model lúc đọc 100% lúc 83%, cổng không được quyết theo may rủi của người đọc) · `chi_doc_chu_do`.
-Trượt → tự sửa MỘT vòng (bớt cụm đỏ / dàn chặt cho chữ to hơn) rồi kiểm lại; còn trượt thì cảnh báo.
+Phép thử chữ đỏ trượt thì chấm lại một lần (`check.read_tries`). `doc_168x94` và `chi_doc_chu_do` là phép kiểm bằng model
+NHIỄU (cùng một ảnh lúc đạt lúc trượt) → trượt chỉ CẢNH BÁO, không chặn (`check.warn_only`, chủ kênh 05/12/2026); các phép còn lại chặn.
+Phép chặn trượt → tự sửa MỘT vòng (bớt cụm đỏ / dàn chặt cho chữ to hơn) rồi kiểm lại; còn trượt thì cảnh báo.
 `titi qa`: ảnh chính `upload/thumbnail.png` trùng một gói còn TRƯỢT kiểm → **lỗi chặn**, nêu gói đạt để chép đè (chủ kênh
 03/12/2026 sau p004: ảnh chính = gói 1 trượt `chi_doc_chu_do` mà QA không chặn). Ảnh chính tự thay ngoài các gói thì không xét.
 qa ghi mã băm ảnh chính; chép ảnh khác vào `upload/thumbnail.png` sau qa thì `titi run` tự chạy lại qa (duyệt 2 cũ hết hiệu

@@ -57,7 +57,7 @@ card:
   clause_shrink: 0.75            # co chữ tới 75% cỡ lớn nhất để xuống dòng đúng ranh giới mệnh đề (sau dấu phẩy…) — chủ kênh 03/12/2026
   balance_tol: 0.30             # độ lệch bề ngang giữa dòng dài nhất và ngắn nhất (tỉ lệ) — chọn cách ngắt đều nhất
   ink: "#141B34"                # chữ chính: xanh rất đậm
-  accents: {red: "#D7192A"}      # cụm tô màu: đỏ
+  accents: {red: "#B0101C"}      # cụm tô màu: đỏ sẫm — tương phản ~6,7:1 trên giấy kem (đỏ cũ #D7192A ~4,5:1: chữ đỏ hay bị đọc sai dấu ở 168×94; chủ kênh 05/12/2026)
   badge: {text: "FULL", fill: "#D7192A", ink: "#FFFFFF", size: 58, angle: -4}
   pill: {text: "Ti Ti Audio · Số {n}", fill: "#141B34", ink: "#FFFFFF", size: 34}   # bài tập: Số 0 (không ghi "Bài tập")
   episode_badge: {text: "TẬP {k}", fill: "#141B34", ink: "#FFFFFF", gap: 14}   # nguồn chia nhiều tập: cạnh FULL
@@ -87,7 +87,10 @@ short_cover:
 check:
   sizes: [[320, 180], [168, 94]]
   read_min: 1.0                 # claude -p phải đọc đúng TOÀN BỘ mặt chữ câu móc ở cả hai cỡ
-  read_tries: 2                 # trượt thì đọc lại một lần, lấy lần tốt hơn (người đọc là model, kết quả dao động) — chủ kênh 05/12/2026
+  read_tries: 2                 # trượt thì đọc lại / chấm chữ đỏ lại một lần, lấy lần tốt hơn (model dao động) — chủ kênh 05/12/2026
+  warn_only: [doc_168x94, chi_doc_chu_do]   # model đọc / chấm NHIỄU (cùng ảnh lúc 100% lúc 83%; judge chữ đỏ hiểu sai câu móc):
+                                # trượt chỉ CẢNH BÁO, không chặn qa — chủ kênh 05/12/2026 ("lỗi do đọc chứ có do thumbnail đâu").
+                                # Vẫn CHẶN: đọc 320×180 đúng 100%, font, chữ không đè hình, cụm đỏ trọn nghĩa, sàn cỡ chữ
   read_rules:                   # số từ được sai DẤU (đúng mặt chữ, vd. TỈNH → TÌNH); không ghi = 0
     "168x94": {tone_errors_max: 1}   # cỡ nhỏ nhất: dấu thanh ~2 px, người xem đọc theo ngữ cảnh — chủ kênh 05/12/2026
   judge_model: sonnet           # phép thử "chỉ đọc chữ đỏ"
