@@ -16,6 +16,10 @@ MÔ TẢ HIỆN TẠI (để giữ mạch, KHÔNG sửa câu nào ngoài danh s�
 CÁC CẢNH (BEAT · câu đầu):
 {{BEATS}}
 
+KỊCH BẢN (nguồn sự thật duy nhất — mọi chi tiết thêm vào câu sửa: ai, ở đâu, lúc nào, gặp ai, làm gì phải đúng như ở đây; chèn
+tên / vai / từ khóa mà không chắc ngữ cảnh thì chèn vào chỗ không tạo thêm sự việc):
+{{SCRIPT}}
+
 Luật từng loại mục:
 - line1: MỘT câu tự nhiên gợi tò mò, đúng kịch bản. Thiếu từ khóa chính thì đưa nó vào như một cụm của câu (vd mở câu "Truyện
   hào môn về …", hoặc "… trong một truyện hào môn …") — KHÔNG nối đuôi cụm từ khóa, không lặp một từ hai lần.

@@ -250,7 +250,8 @@ def verify_text(cfg: Config, st: Story, items: dict[str, str], *, roles: list[st
             left = {k: w for k, w in code_problems(cfg, trial, roles=roles, primary=primary).items() if k in fixable}
             assert not left, "bản sửa còn sai luật: " + "; ".join(f"{k}: {w}" for k, w in left.items())
         fx = resilience.optional("seo.fix (sửa đúng câu lỗi)", lambda: ctx.llm(
-            tpl("seo_fix", PROBLEMS=probs, PEOPLE=people, BEATS=beats, TITLE=title or "(không có)", ROLES=", ".join(roles) or "(không có)",
+            # SCRIPT: cả kịch bản như lượt kiểm (p001 05/12/2026: chỉ có câu đầu mỗi cảnh → bản sửa chèn "cậu ấm" kèm tình tiết bịa)
+            tpl("seo_fix", PROBLEMS=probs, PEOPLE=people, BEATS=beats, SCRIPT=script, TITLE=title or "(không có)", ROLES=", ".join(roles) or "(không có)",
                 PRIMARY=primary or "(không có)", SECONDARY=", ".join(secondary) or "(không có)", DESC=ctxt or "(không có)"),
             role="seo", step="seo.fix", as_json=True, validate=val_fix))
         if fx:
