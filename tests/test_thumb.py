@@ -176,6 +176,24 @@ class EpisodeBadge(__import__("unittest").TestCase):
         self.assertEqual(meta["episode_badge"], "TẬP 2")
 
 
+class HighlightNotSplit(unittest.TestCase):
+    """p005: model chia "CHĂM VỢ" | "THỰC VẬT," trong khi tô đỏ "VỢ THỰC VẬT," → xuống dòng cắt đôi cụm đỏ. Code gộp cụm."""
+    PH = ["MỖI THÁNG", "NHẬN LƯƠNG KHỦNG", "CHĂM VỢ", "THỰC VẬT,", "TIẾNG LÒNG", "CÔ ẤY BẢO:", "ĐÃ TỈNH", "TỪ LÂU"]
+    HL = ["VỢ THỰC VẬT,", "ĐÃ TỈNH TỪ LÂU"]
+
+    def test_keep_highlights_merges_units(self):
+        self.assertEqual(TH.keep_highlights(self.PH, self.HL),
+                         ["MỖI THÁNG", "NHẬN LƯƠNG KHỦNG", "CHĂM VỢ THỰC VẬT,", "TIẾNG LÒNG", "CÔ ẤY BẢO:", "ĐÃ TỈNH TỪ LÂU"])
+        self.assertEqual(TH.keep_highlights(["A", "B", "C"], []), ["A", "B", "C"])
+        self.assertEqual(TH.keep_highlights("CHO VỢ THỰC VẬT, CHỒNG".split(), ["VỢ THỰC VẬT,"]), ["CHO", "VỢ THỰC VẬT,", "CHỒNG"])
+
+    def test_layout_never_breaks_inside_highlight(self):
+        for w in (560, 700, 900):
+            lay = TH.plan_layout(self.PH, CARD, lambda fr, w=w: (w, 420), self.HL)
+            for h in self.HL:
+                self.assertTrue(any(h in ln for ln in lay["lines"]), (w, lay["lines"]))
+
+
 class MainThumbQA(unittest.TestCase):
     """QA chặn khi ảnh chính upload/thumbnail.png là gói A/B trượt kiểm (chủ kênh 03/12/2026 sau p004)."""
 

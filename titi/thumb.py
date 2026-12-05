@@ -312,7 +312,24 @@ def read_floor(font_path: str, read_px: float, read_w: int, W: int = 1280) -> in
     return 260
 
 
-def plan_layout(phrases: list[str], C: dict, box_for) -> dict:
+def keep_highlights(units: list[str], highlights) -> list[str]:
+    """Gộp các đơn vị ngắt dòng mà một cụm tô đỏ vắt qua → không bao giờ xuống dòng giữa cụm đỏ (p005: "CHĂM VỢ / THỰC VẬT,")."""
+    words = " ".join(units).split()
+    bare = [re.sub(r"[^\w]", "", w) for w in words]
+    cuts, n = set(), 0
+    for u in units[:-1]:
+        n += len(u.split())
+        cuts.add(n)
+    for h in highlights or []:
+        hb = _words(h)
+        for i in range(len(bare) - len(hb) + 1):
+            if hb and bare[i:i + len(hb)] == hb:
+                cuts -= set(range(i + 1, i + len(hb)))
+    idx = [0, *sorted(cuts), len(words)]
+    return [" ".join(words[a:b]) for a, b in zip(idx, idx[1:])]
+
+
+def plan_layout(phrases: list[str], C: dict, box_for, highlights=()) -> dict:
     """Bố cục tự co giãn cho vừa TRỌN câu móc (chủ kênh 02/12/2026: không cắt, không rút gọn, không bao giờ lỗi). Thứ tự:
     a) xếp lại dòng (card.fit_lines: 2 → 4), ngắt theo cụm nghĩa, ở bề ngang giấy chuẩn và cỡ ≥ cỡ đo từ thumbnail thắng;
     b) nới khối chữ: tờ giấy rộng dần tới card.paper_frac_max (~65% khung là chữ), hình bên phải thu nhỏ / dời theo;
@@ -321,6 +338,8 @@ def plan_layout(phrases: list[str], C: dict, box_for) -> dict:
     box_for(frac) → (rộng, cao) khối chữ. Trả lay + frac + stage."""
     words = " ".join(phrases).split()
     phrases = [u for ph in phrases for u in re.split(r"(?<=[,.!?:;…])\s+", ph) if u]   # một cụm không vắt qua dấu câu
+    phrases = keep_highlights(phrases, highlights)                                      # …nhưng không xuống dòng giữa cụm đỏ
+    words = keep_highlights(words, highlights)
     base = float(C.get("paper_frac", 0.6))
     fmax = max(base, float(C.get("paper_frac_max", 0.72)))
     step = float(C.get("paper_frac_step", 0.03))
@@ -518,7 +537,8 @@ def compose(panel, hook: str, spec: dict, label: str, C: dict, out: Path, seed: 
     logo = _logo(C, ph + 14)
     lh_pill = max(ph, logo.height if logo else 0)
     gap = int(C.get("block_gap", 18))
-    lay = plan_layout(spec["phrases"], C, lambda fr: (int(W * fr) - amp - 2 * M, (H - M - lh_pill - gap) - (badge_bottom_est + gap)))
+    lay = plan_layout(spec["phrases"], C, lambda fr: (int(W * fr) - amp - 2 * M, (H - M - lh_pill - gap) - (badge_bottom_est + gap)),
+                      spec.get("highlights"))
     x0 = int(W * lay["frac"])
     canvas = Image.new("RGB", (W, H), (0, 0, 0))
     px = x0 - amp - 30
@@ -814,7 +834,7 @@ def compose_cover(panel, hook: str, spec: dict, label: str, C: dict, out: Path, 
     logo = _logo(C, ph + 14)
     lh_pill = max(ph, logo.height if logo else 0)
     gap = int(C.get("block_gap", 18))
-    lay = plan_layout(spec["phrases"], C, lambda fr: (W - 2 * M, int(H * fr) - amp - 2 * M - lh_pill - gap))
+    lay = plan_layout(spec["phrases"], C, lambda fr: (W - 2 * M, int(H * fr) - amp - 2 * M - lh_pill - gap), spec.get("highlights"))
     y0 = int(H * lay["frac"])
     canvas = Image.new("RGB", (W, H), (0, 0, 0))
     py0 = y0 - amp - 30
