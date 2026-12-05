@@ -6,7 +6,7 @@
 | ingest | `titi ingest N <link/file>` | link Bilibili hoặc .txt | `source.txt`, `scout.json`, `source_subtitles.json` (+ `source_asr.json`) | `titi/ingest.py`, `titi/bilibili.py` |
 | remake | `titi remake N [--upto G0\|G1\|G2] [--scope 0.68\|ep1\|ep2] [--practice]` | `source.txt` | `adapt/` (verdict.json, content_facts.json, report.md), `bible.json`, `script.txt`, `seo_draft.json` | `titi/adapt/` (chưa có thì `titi/remake.py`) |
 | seo (đóng băng chữ) | `titi seo N` | `seo_draft.json`, bible, `adapt/content_facts.json`, kịch bản | `upload/plan.json` (tiêu đề, từ khóa, mô tả ngắn, chữ thumbnail, nhãn sổ, hashtag, tag + băm đầu vào) | `titi/seo.py` (`plan`) |
-| ✅ 1 | `titi approve N 1` (terminal, gõ lại số) | verdict G2 đạt + chữ đã đóng băng | | |
+| ✅ 1 | chat "duyệt 1 số N" → `titi approve N 1 --chat "…"` (hoặc terminal, gõ lại số) | verdict G2 đạt + chữ đã đóng băng | | |
 | voice | `titi voice N [--flagged]` | `script.txt`, `bible.json`, `config/voices.yaml` | `voice/lines/*.wav`, `voice/lines.json` | `titi/tts.py` |
 | audio | `titi audio N` | voice | `timeline.json`, `transcript.json`, `audio/mix.wav`, `audio/mix.json` | `titi/timeline.py`, `titi/mix.py` |
 | seo (gói đăng) | `titi seo N` (tự chạy trong `titi run`) | `plan.json`, timeline | `upload/metadata.{md,json}`, `captions.srt`, `chapters.txt`, `ad_breaks.txt`, `chapters.json` | `titi/seo.py` (`pack`) |
@@ -14,7 +14,7 @@
 | shorts | `titi shorts N` (`--plan-only`: chỉ chọn đoạn) | script.txt, `voice/lines.json`, timeline, `visual/art.json` | `shorts/plan.json` + `plan.md` (chọn sau giọng), `shorts/short_k.mp4`, `shorts/shorts.json` (+ mục Shorts của metadata.md) | `titi/shorts_plan.py`, `titi/shorts.py` |
 | thumb | `titi thumb N [--no-llm]` | tiêu đề đóng băng (`upload/plan.json`), `adapt/content_facts.json` | `upload/thumbnail.png`, `upload/thumbnails.json` | `titi/thumb.py` (docs/THUMB.md) |
 | qa | `titi qa N` | tất cả | `qa_final.json` (kỹ thuật + `content`), `REVIEW.md` | `titi/qa.py`, `titi/content_gate.py` |
-| ✅ 2 | `titi approve N 2 [--force "lý do"]` (terminal) | nội dung đạt (không bỏ qua được); kỹ thuật đạt hoặc --force | | |
+| ✅ 2 | chat "duyệt 2 số N" → `titi approve N 2 --chat "…" [--force "lý do"]` (hoặc terminal) | nội dung đạt (không bỏ qua được); kỹ thuật đạt hoặc --force | | |
 
 `titi run N` chạy các bước còn thiếu tới điểm duyệt kế tiếp, ghi `run.log`: chuyển thể G0 → G1 → G2 → đóng băng chữ → dừng ở
 DUYỆT 1; sau đó kiểm tra trước (ổ đĩa, ComfyUI, thư viện âm) → voice → audio → seo (gói) → visual → shorts → thumb → qa → dừng ở
@@ -36,7 +36,7 @@ Kiểm cứng: tiêu đề/từ khóa không được có thực thể truyện 
 "Số N" ("Bài tập"); không ghi `data/registry.json`, `data/discover/used.json`, sổ chống trùng tranh thật (ghi bản riêng
 `visual/used_art_practice.json`), log `titi iq track`. `titi run` tự duyệt 1/2 cho bài tập, cổng nội dung/QA vẫn chặn.
 
-`titi approve` chỉ chạy trong terminal tương tác (stdin + stdout là TTY), người duyệt gõ lại số truyện; `--force "lý do"` cũng vậy.
+`titi approve`: trong chat — `--chat "<nguyên văn câu chủ kênh>"`, câu phải có "duyệt <1|2> … số <N>" đúng điểm duyệt + số truyện (--force thì câu có "bỏ qua QA"), ghi nguyên văn vào sổ duyệt (chủ kênh 05/12/2026); hoặc terminal tương tác, gõ lại số truyện.
 
 ## Remake = dịch chuyển thể (`titi/adapt`, chi tiết docs/ADAPT.md)
 `titi remake <id> [--practice] [--upto G0|G1|G2] [--scope 0.68|ep1|ep2]` → `adapt.run` (`epN` = đúng tập N theo bảng Việt hóa;

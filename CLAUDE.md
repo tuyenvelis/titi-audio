@@ -9,8 +9,9 @@
   (`claude -p`, gói đã đăng nhập, không key); provider API dự phòng thì key trong `.env` (không commit, không in ra).
 - Sau khi sửa code: `python -m unittest discover tests`. Sửa template hình: build một cảnh, chụp vài khung kiểm tra trước khi render cả video.
 - Không commit `stories/`, `.cache/`, `assets/**` (giọng mẫu, SFX thương mại, ảnh sinh), `config/pipeline.local.yaml`.
-- `titi approve` (DUYỆT 1/2) chỉ chạy trong terminal tương tác, người vận hành gõ lại số truyện; riêng `--practice` máy tự
-  duyệt nhưng cổng vẫn chặn. Pass/fail kịch bản do code và cổng quyết, agent không tự kết luận "đã soát đạt".
+- DUYỆT 1/2 làm NGAY TRONG CHAT (chủ kênh 05/12/2026): chủ kênh gõ "duyệt <1|2> số <N>" → agent chạy
+  `titi approve <N> <1|2> --chat "<nguyên văn câu chủ kênh>"` (không tự viết câu, không suy ra đồng ý từ câu khác); vẫn duyệt
+  được ở terminal (gõ lại số truyện). Riêng `--practice` máy tự duyệt nhưng cổng vẫn chặn. Pass/fail kịch bản do code và cổng quyết, agent không tự kết luận "đã soát đạt".
 - SAI CÂU NÀO SỬA CÂU ĐÓ: mọi bước sửa kịch bản chỉ thay các câu có id trong danh sách lỗi (code so theo id; đổi câu ngoài danh
   sách thì hủy lần sửa), một vòng; lỗi còn lại ghi cảnh báo. Cấm sinh lại cả cảnh/lượt/hồi để sửa lỗi.
 - Trả lời người dùng bằng tiếng Việt.
@@ -24,7 +25,7 @@
 3. Hạn mức: hết hạn mức thì báo ngay "chờ tới mấy giờ", tự chạy tiếp từ chỗ dở khi có lại (cache theo bước).
 4. Tác vụ con: mỗi tác vụ có ước tính thời gian và lượt gọi; trần an toàn = 2× ước tính (tối thiểu 15 phút). Lệnh DỪNG của chủ
    kênh dừng mọi tác vụ con và tiến trình nền. Mỗi lần báo cáo liệt kê tác vụ con đang chạy (việc, đã chạy bao lâu, lượt gọi).
-5. Quyền: agent không tự approve; không commit thay chủ kênh những gì chủ kênh chưa duyệt khi lệnh yêu cầu duyệt; push lên GitHub
+5. Quyền: agent không tự approve (chỉ chạy `--chat` khi chủ kênh vừa gõ "duyệt <1|2> số <N>"); không commit thay chủ kênh những gì chủ kênh chưa duyệt khi lệnh yêu cầu duyệt; push lên GitHub
    sau mỗi lần commit để chủ kênh kiểm được.
 6. Không tự thêm cơ chế, cổng, cấu hình hay bước mới ngoài lệnh. Thấy cần thì đề xuất, chờ chủ kênh duyệt.
 7. Không tự mở phiên/tác tử chạy song song trên cùng thư mục repo. Việc phát sinh thì làm tuần tự trong phiên hiện tại, hoặc báo

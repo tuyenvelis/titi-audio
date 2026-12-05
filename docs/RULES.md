@@ -158,7 +158,7 @@ Cú pháp tag: `prompts/adapt_translate.md`; parser `titi/script.py`. `[BEAT]` d
 - Đăng TikTok bản sạch (không watermark chéo nền tảng).
 
 ## 8. Duyệt
-- **DUYỆT 1** (5–10 phút, chỉ khi verdict G2 đạt đúng mã băm script): đọc `adapt/report.md` (dòng cần duyệt, tỉ lệ, phủ dòng, lỗi còn lại), bảng Việt hóa `adapt/localization.md`, `family.md`, nghe thử hook. `titi approve` chỉ chạy trong terminal, gõ lại số truyện; agent không tự duyệt.
+- **DUYỆT 1** (5–10 phút, chỉ khi verdict G2 đạt đúng mã băm script): đọc `adapt/report.md` (dòng cần duyệt, tỉ lệ, phủ dòng, lỗi còn lại), bảng Việt hóa `adapt/localization.md`, `family.md`, nghe thử hook. Duyệt trong chat: chủ kênh gõ "duyệt 1 số N" → agent chạy `titi approve N 1 --chat "<nguyên văn>"` (hoặc terminal, gõ lại số truyện); agent không tự duyệt.
 - **DUYỆT 2** (10–15 phút): theo `REVIEW.md` — 3 phút đầu, 3 điểm ngẫu nhiên, 2 phút cuối, các câu giọng bị gắn cờ, chọn gói A/B (tiêu đề + thumbnail), xem Shorts.
 
 ## 9. Đọc số (sau đăng)
