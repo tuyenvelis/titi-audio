@@ -97,6 +97,13 @@ def gate(ctx: Ctx, loc: dict, bible: dict, sents: list[dict], keys: dict, marked
          merged: dict, carried: list[dict], partial: bool, inputs: dict, counts: dict) -> dict:
     """Kiểm G2 → sửa tại chỗ ≤ gate.fix_rounds vòng → verdict. Ghi script.txt + adapt/script_marked.txt khi có sửa."""
     rounds = int((acfg().get("gate") or {}).get("fix_rounds", 2))
+    from .translate import fix_scene_codes                # [SCENE] lạ → mã bảng G0 (cả đường kiểm lại kịch bản đã có)
+    script, sc_fixed = fix_scene_codes(script, loc.get("scene_codes") or {}, ctx.cfg.scene_codes)
+    if sc_fixed:
+        marked = fix_scene_codes(marked, loc.get("scene_codes") or {}, ctx.cfg.scene_codes)[0]
+        write_text(ctx.p("script_marked.txt"), "\n".join(marked) + "\n")
+        for i, old, new in sc_fixed:
+            log(f"  ⚠ dòng {i}: mã cảnh lạ [SCENE:{old}] → [SCENE:{new}] (mã của cảnh trong bảng Việt hóa)")
     F = failures(ctx, loc, bible, marked, script, whole, merged, carried, partial)
     hist = []
     for r in range(1, rounds + 1):
