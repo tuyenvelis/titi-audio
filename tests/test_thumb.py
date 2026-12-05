@@ -153,6 +153,20 @@ class Spec(unittest.TestCase):
             self.assertIn("MẸ CHỒNG", s["highlights"])
 
 
+class RedAutofixWhenWarnOnly(unittest.TestCase):
+    def test_red_fail_still_autofixes(self):
+        """p001: chữ đỏ ghép lại đảo chủ thể — phép thử chỉ cảnh báo nhưng vẫn tự bớt cụm đỏ."""
+        hook = "MẸ CHỒNG ĐUỔI TÔI GIỮA ĐÊM"
+        spec = {"phrases": ["MẸ CHỒNG", "ĐUỔI TÔI", "GIỮA ĐÊM"], "highlights": ["MẸ CHỒNG", "GIỮA ĐÊM"], "accent": "red", "mascot": "soc"}
+        st = mock.MagicMock()
+        st.practice = True
+        with tempfile.TemporaryDirectory() as d,                 mock.patch.object(TH, "card_spec", return_value=spec),                 mock.patch("titi.llm.see", return_value=hook),                 mock.patch.object(TH, "red_only", side_effect=lambda c, h, hl, K: {"ok": hl == ["MẸ CHỒNG"], "why": "x"}):
+            _, meta, chk, _ = TH._card(None, st, hook, T, CARD, lambda sp: (Image.new("RGB", (600, 720), (200, 200, 200)), {"model": "m"}),
+                                       Path(d) / "t.png", 1, None, True, Path(d) / "s.json")
+        self.assertEqual(meta["highlights"], ["MẸ CHỒNG"])
+        self.assertTrue(chk["tests"]["chi_doc_chu_do"]["ok"])
+
+
 if __name__ == "__main__":
     unittest.main()
 

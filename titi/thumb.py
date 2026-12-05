@@ -770,7 +770,8 @@ def _card(cfg: Config, st: Story, hook: str, T: dict, C: dict, panel_fn, png: Pa
     panel, info = panel_fn(spec)
     meta = compose(panel, hook, spec, label_text(st, C), C, png, seed, episode=ep)
     chk = check(cfg, png, hook, meta, T, use_llm=use_llm)
-    if not chk["pass"] and use_llm:
+    red_bad = (chk.get("tests") or {}).get("chi_doc_chu_do", {}).get("ok") is False   # chỉ-cảnh-báo vẫn tự bớt cụm đỏ (05/12/2026)
+    if (not chk["pass"] or red_bad) and use_llm:
         spec2, C2, fixed = autofix_layout(cfg, hook, spec, C, chk, T)
         if fixed:
             log(f"  thumbnail: tự sửa — {'; '.join(fixed)}")
