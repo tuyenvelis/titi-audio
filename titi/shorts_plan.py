@@ -7,7 +7,7 @@ Vào: script.txt + voice/lines.json. Ra: shorts/plan.json + shorts/plan.md (lờ
   điểm cắt nối tiếp nhau (`end` + `answer` + tiêu đề + tóm tắt). Không cắt ghép: Short k = MỌI câu có giọng từ đầu Short (Short 1 =
   câu truyện đầu tiên; Short k = câu ngay sau câu cuối Short k-1) tới `end`, chỉ bỏ câu ngoài truyện + câu nhắc kênh/nhãn.
 - CODE kiểm + chỉnh (`code_fix`, `lint_plan`): câu lời giải phải là câu NGAY SAU câu cuối (không có trong Short) — lệch thì dời
-  điểm cắt về ngay trước câu lời giải; trần `shorts.max_s` (180 s) — quá thì tăng tốc đều cả Short (atempo, giữ cao độ) tối đa
+  điểm cắt về ngay trước câu lời giải; trần `shorts.max_s` (179 s, tính cả lặng đầu/cuối) — quá thì tăng tốc đều cả Short (atempo, giữ cao độ) tối đa
   `max_speed` ×1,3, vẫn quá = lỗi; tiêu đề ≤ 30 ký tự, không từ bạo lực; 2–5 Short.
 - KHÔNG đọc nguội (chủ kênh 05/12/2026: Short là giọng gốc của video dài, đọc nguội dư và dễ chặn oan — p001 báo "hiểu sai" chi
   tiết có ngay trong Short). Lỗi code → chọn lại MỘT lần (dời điểm cắt / đổi độ dài); vẫn lỗi → lấy bản tốt nhất (ít lỗi hơn)
@@ -28,7 +28,7 @@ TAG = re.compile(r"^\[[^\]]*\]\s*")
 
 
 def S(cfg: Config) -> dict:
-    d = {"count": [2, 5], "max_s": 180, "max_speed": 1.3, "title_max": 30,
+    d = {"count": [2, 5], "max_s": 179, "max_speed": 1.3, "title_max": 30,
          "violent": ["giết", "chết", "chém", "đâm"]}
     return d | (cfg.pipeline.get("shorts") or {})
 
@@ -61,8 +61,12 @@ def gaps(cfg: Config) -> float:
     return float(((cfg.pipeline.get("timeline") or {}).get("gaps") or {}).get("line", 0.28))
 
 
+PRE_S, TAIL_S = 0.12, 0.25          # lặng đầu / cuối Short (kết ngang: dừng ngay sau câu cuối) — titi.shorts dựng đúng chừng này
+
+
 def est(seq: list[int], by: dict, gap: float, speed: float = 1.0) -> float:
-    return (sum(by[i]["dur"] for i in seq) + gap * max(0, len(seq) - 1)) / speed
+    """Độ dài Short như khi dựng: lặng đầu + câu + nghỉ giữa câu + lặng cuối (thiếu lặng thì Short 4 Số 1 ra 180,3 s > trần)."""
+    return (PRE_S + sum(by[i]["dur"] for i in seq) + gap * max(0, len(seq) - 1) + TAIL_S) / speed
 
 
 def order(s: dict) -> list[int]:
@@ -245,7 +249,9 @@ def plan(cfg: Config, st: Story) -> dict:
 
 
 def _shas(st: Story) -> dict:
-    return {"script_sha": file_sha(st.p("script.txt")), "voice_sha": file_sha(st.p("voice", "lines.json"))}
+    """Kế hoạch Short (điểm cắt do model chọn theo mạch truyện) chỉ phụ thuộc CHỮ kịch bản. Độ dài câu đổi (đọc lại câu nghi lỗi)
+    → `retime` tính lại tốc độ theo trần; vượt trần kể cả ở tốc độ tối đa mới chọn lại (chủ kênh 05/12/2026)."""
+    return {"script_sha": file_sha(st.p("script.txt"))}
 
 
 def lint_saved(cfg: Config, st: Story) -> list[str]:
@@ -259,12 +265,35 @@ def lint_saved(cfg: Config, st: Story) -> list[str]:
 
 
 def ensure_plan(cfg: Config, st: Story) -> dict:
-    """shorts/plan.json (bản khúc liền, version 2) còn đúng script.txt + giọng thì dùng lại; không thì chọn lại."""
+    """shorts/plan.json (bản khúc liền, version 2) còn đúng script.txt thì dùng lại điểm cắt (tính lại tốc độ); không thì chọn lại."""
     P = read_json(st.p("shorts", "plan.json"), default={}) or {}
-    if P.get("version") == 2 and P.get("shorts") and all(P.get(k) == v for k, v in _shas(st).items()):
-        log(f"  shorts/plan.json còn đúng kịch bản + giọng — dùng lại ({len(P['shorts'])} Short)")
-        return P
+    if P.get("version") == 2 and P.get("shorts") and P.get("script_sha") == _shas(st)["script_sha"]:
+        if retime(cfg, st, P):
+            log(f"  shorts/plan.json còn đúng kịch bản — dùng lại điểm cắt ({len(P['shorts'])} Short)")
+            return P
     return plan(cfg, st)
+
+
+def retime(cfg: Config, st: Story, P: dict) -> bool:
+    """Giữ điểm cắt đã chọn, tính lại tốc độ / độ dài theo trần hiện hành (đổi `shorts.max_s` không cần chọn lại bằng model).
+    Có Short vượt trần kể cả ở tốc độ tối đa → False (chọn lại)."""
+    C = S(cfg)
+    by = {x["id"]: x for x in speech(cfg, st)}
+    mx, top, changed = float(C["max_s"]), float(C["max_speed"]), False
+    for s in P["shorts"]:
+        raw = est(s["order"], by, float(s["gap"]))
+        speed = min(top, math.ceil(raw / mx * 1000) / 1000) if raw > mx else 1.0
+        dur = round(raw / speed, 1)
+        if dur > mx + 0.05:
+            return False
+        if (speed, dur) != (s["speed"], s["est_s"]):
+            log(f"  Short {s['k']}: tính lại theo trần {mx:.0f} s → ×{speed:.3f}, {dur} s (trước ×{s['speed']}, {s['est_s']} s)")
+            s.update(speed=speed, est_s=dur, raw_s=round(raw, 1))
+            changed = True
+    if changed:
+        write_json(st.p("shorts", "plan.json"), P)
+        write_text(st.p("shorts", "plan.md"), plan_md(P, by))
+    return True
 
 
 def plan_md(P: dict, by: dict) -> str:

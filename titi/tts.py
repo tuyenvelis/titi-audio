@@ -22,7 +22,7 @@ from .config import Config
 from .project import Story
 from .script import Event, parse
 from .textnorm import changed_vn_words, lexicon_key, normalize_for_tts, plain, syllables
-from .util import TitiError, cuda_dlls, log, nfc, read_json, read_text, sha1, whisper_model, write_json
+from .util import TitiError, cuda_dlls, ffmpeg, log, nfc, read_json, read_text, sha1, whisper_model, write_json
 
 
 @dataclass
@@ -615,6 +615,33 @@ def story_lexicon(cfg: Config, st: Story) -> dict[str, str]:
     return lex
 
 
+def keep_timing(f: Path, old_s: float, T: dict, lineno: int = 0) -> bool:
+    """Đọc lại vài câu nghi lỗi (`titi voice --flagged`): nắn bản mới về ĐÚNG độ dài bản cũ (ngắn hơn → thêm lặng cuối câu;
+    dài hơn → tăng tốc đều atempo) để mốc thời gian không đổi — video dài dùng lại hình đã dựng, Shorts giữ điểm cắt + hình
+    (chủ kênh 05/12/2026). Lệch quá trần (`tts.flagged_keep_timing`) thì để nguyên (dựng lại hình như cũ). Trả True nếu đã nắn."""
+    K = T.get("flagged_keep_timing") or {}
+    a = A.load(f)
+    new_s, n_old = len(a) / A.SR, int(round(old_s * A.SR))
+    if len(a) == n_old:
+        return True
+    if new_s < old_s and old_s - new_s <= float(K.get("max_pad_s", 0.6)):
+        A.save_wav(f, np.concatenate([a, np.zeros(n_old - len(a), np.float32)]))
+    elif new_s > old_s and new_s / old_s <= float(K.get("max_speedup", 1.10)):
+        chain, b = A.stretch_chain(new_s / old_s), a
+        if chain:
+            tmp = f.with_suffix(".fit.wav")
+            ffmpeg("-i", str(f), "-af", chain, "-ar", str(A.SR), "-c:a", "pcm_f32le", str(tmp))
+            b = A.load(tmp)
+            tmp.unlink(missing_ok=True)
+        A.save_wav(f, np.concatenate([b, np.zeros(max(0, n_old - len(b)), np.float32)])[:n_old])
+    else:
+        log(f"  ⚠ dòng {lineno}: bản đọc lại {new_s:.2f} s, bản cũ {old_s:.2f} s — lệch quá trần giữ nhịp → mốc thời gian đổi, "
+            "hình sẽ dựng lại")
+        return False
+    log(f"  dòng {lineno}: giữ nhịp {new_s:.2f} s → {old_s:.2f} s (mốc thời gian không đổi)")
+    return True
+
+
 def synth(cfg: Config, st: Story, *, only_flagged: bool = False) -> dict:
     st.require("voice")
     T = cfg.pipeline["tts"]
@@ -698,6 +725,10 @@ def synth(cfg: Config, st: Story, *, only_flagged: bool = False) -> dict:
         res = _gpu_rounds(cfg, todo, d, gtodo, lex)
     for j in jobs:
         j.update(res.get(j["hash"]) or {})
+    if only_flagged:
+        for j in todo:
+            if j["hash"] in res and prev.get(j["hash"], {}).get("duration"):
+                keep_timing(d / f"{j['hash']}.wav", float(prev[j["hash"]]["duration"]), T, j["lineno"])
 
     lines = []
     interj = {nfc(str(w)).lower() for w in T.get("asr_skip_interjections") or []}

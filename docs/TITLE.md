@@ -155,8 +155,9 @@ nhân vật, cấm dấu chấm phẩy, giữ ý lõi, và lọc theo khối ch�
   hướng do code đo (`direction`, dùng cho học A/B).
 - **Thumbnail khác hình:**
   - gói 1: linh vật;
-  - gói 2: tranh minh họa mẫu B (Z-Image qua ComfyUI, `titi/thumb_b.py`, `config/thumb_b.yaml`). Nếu ComfyUI không chạy thì gói 2
-    dùng linh vật dự phòng và ghi cảnh báo;
+  - gói 2: tranh minh họa mẫu B (Z-Image qua ComfyUI, `titi/thumb_b.py`, `config/thumb_b.yaml`). ComfyUI chưa chạy thì `titi thumb`
+    tự bật (`comfy.start`, chờ tới `comfy.start_wait_s`); không lên được mới dùng linh vật dự phòng và ghi cảnh báo. Ảnh cũ
+    chỉ được giữ khi chữ không đổi VÀ lần trước đạt sạch (không trượt kiểm, không dự phòng);
   - gói 3: linh vật biểu cảm khác, nền khác màu (`thumb.yaml → card.alt_mascots`, `mascot_bg_alt`).
 - **Gói mặc định** là gói 1; ảnh của nó chép thành `upload/thumbnail.png`.
 - **`metadata.md`** ghi 3 gói và cách đặt thử trên YouTube Studio bản máy tính: thử cả tiêu đề lẫn thumbnail, không đổi gì khi

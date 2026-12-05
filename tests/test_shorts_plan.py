@@ -1,5 +1,5 @@
 """Shorts = MỘT KHÚC TRUYỆN LIỀN (chủ kênh 02/12/2026, docs/RULES.md §7): nối tiếp từ câu truyện đầu tiên, không thiếu câu giữa,
-câu lời giải ngay sau điểm cắt, ≤ 180 s (tăng tốc ≤ ×1,3), chọn lại một lần khi trượt, mỗi Short trang tô riêng. Model được giả."""
+câu lời giải ngay sau điểm cắt, ≤ 179 s (tăng tốc ≤ ×1,3), chọn lại một lần khi trượt, mỗi Short trang tô riêng. Model được giả."""
 from __future__ import annotations
 
 import copy
@@ -38,12 +38,14 @@ class CodeFix(unittest.TestCase):
         self.assertEqual(sh["answer"], 25)
         self.assertTrue(any("dời điểm cắt" in n for n in notes))
 
-    def test_speed_up_to_fit_180_and_hard_cap(self):
+    def test_speed_up_to_fit_179_and_hard_cap(self):
         sh, err, _ = self.fix({"end": 7 + 62, "answer": 70, "title": "Dài vừa"})   # 63 câu × 3 s + nghỉ ≈ 206 s
         self.assertEqual(err, [])
         self.assertGreater(sh["speed"], 1.0)
         self.assertLessEqual(sh["speed"], 1.3)
-        self.assertLessEqual(sh["est_s"], 180.05)
+        self.assertLessEqual(sh["est_s"], 179.05)
+        built = (SP.PRE_S + 63 * 3.0 + 62 * sh["gap"] + SP.TAIL_S) / sh["speed"]   # đúng như titi.shorts.layout dựng
+        self.assertLessEqual(built, 179.05)                       # Số 1 short 4 từng ra 180,3 s vì ước lượng thiếu lặng đầu/cuối
         _, err, _ = self.fix({"end": 7 + 80, "answer": 88, "title": "Quá dài"})    # ≈ 265 s
         self.assertTrue(any("trần" in e for e in err))
 

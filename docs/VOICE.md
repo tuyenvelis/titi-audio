@@ -101,3 +101,12 @@ tự). Sửa một câu → chỉ đoạn chứa câu đó đổi băm và đư�
 
 **Truyện cũ**: `voice/lines.json` ghi `mode: group` ở đầu. Truyện đã có lines.json không mang dấu này (p001) giữ đọc từng câu
 — không đọc lại giọng đã duyệt. lines.json ghi thêm từng câu `mode` (group | group_fallback | single), `joined`, `group`.
+
+## Đọc lại câu nghi lỗi giữ nhịp — `titi voice N --flagged` (chủ kênh 05/12/2026)
+- Câu đọc lại được nắn về ĐÚNG độ dài bản cũ: ngắn hơn ≤ `tts.flagged_keep_timing.max_pad_s` → thêm lặng cuối câu; dài hơn
+  ≤ ×`max_speedup` → tăng tốc đều (atempo). Mốc thời gian không đổi → video dài dùng lại hình đã dựng (`visual/art.json` cùng
+  khóa, chỉ ghép tiếng mới), Shorts giữ điểm cắt và hình.
+- Lệch quá trần thì để nguyên bản mới và ghi cảnh báo: mốc thời gian đổi → hình dựng lại như cũ.
+- Shorts: điểm cắt (model chọn) chỉ phụ thuộc chữ kịch bản; độ dài câu đổi thì code tính lại tốc độ theo trần
+  (`shorts.max_s`), vượt trần kể cả ở tốc độ tối đa mới chọn lại. Hình mỗi Short (không tiếng, đã đè bìa) cache theo khóa
+  trang + độ dài + chữ phủ + bìa + mã dựng (`shorts/short_N.cover.key`).

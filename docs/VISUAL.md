@@ -76,7 +76,7 @@ vẽ tay/người**. Video < 20 phút: 1 trang; 20–45: 2; > 45: 3 (`art.yaml �
 Xem docs/THUMB.md: mẫu A (giấy + câu móc + linh vật), dàn chữ Pillow, kiểm đọc 320×180 và 168×94. Không dùng ComfyUI.
 
 ## ComfyUI
-`start_comfy.bat` bật ComfyUI (mặc định `D:\ComfyUI\ComfyUI_windows_portable`, đổi bằng biến `COMFY_DIR`). Chỉ dùng cho
+`start_comfy.bat` bật ComfyUI (`titi thumb` tự gọi khi ComfyUI chưa chạy; mặc định `D:\ComfyUI\ComfyUI_windows_portable`, đổi bằng biến `COMFY_DIR`). Chỉ dùng cho
 thumbnail mẫu B (gói A/B số 2, Z-Image). Workflow API-format dùng chỗ thay `%PROMPT%` `%NEG%` `"%SEED%"` `"%W%"` `"%H%"` `"%GW%"` `"%GH%"`
 `"%CFG%"`. Model và giấy phép: docs/LICENSES.md.
 

@@ -82,9 +82,8 @@ def build_prompt(st: Story, spec: dict, B: dict) -> str:
 
 def generate(cfg: Config, prompt: str, out: Path, seed: int, B: dict) -> str:
     """Z-Image trước; lỗi → RealVisXL. Trả tên model. Luôn /free sau cùng."""
-    from .comfy import comfy_alive, comfy_free, comfy_run, fill_workflow, gen_size
-    if not comfy_alive(cfg):
-        raise TitiError("ComfyUI không chạy ở " + cfg.pipeline["comfy"]["url"] + " — chạy start_comfy.bat rồi `titi thumb` lại")
+    from .comfy import comfy_ensure, comfy_free, comfy_run, fill_workflow, gen_size
+    comfy_ensure(cfg)                                   # chưa chạy thì tự bật (chủ kênh 05/12/2026)
     w, h = B.get("size") or (768, 960)
     neg = ", ".join(B.get("negative") or [])
     plans = [("zimage", B["workflow"], B["cfg"], B["base_pixels"], B["mult"])]

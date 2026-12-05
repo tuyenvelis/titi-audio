@@ -48,7 +48,7 @@ LLM đề xuất, code quyết; pass/fail do cổng G0/G1/G2 (`adapt/verdict.jso
 | Xưng hô ngoài gia đình: mỗi cặp có thoại MỘT cách (bảng Việt hóa → `family.ties` + `a_goi_b/a_xung`), theo tuổi + quan hệ, hai chiều đối xứng (`PAIR_OK`); người lớn tuổi đối đầu / xã giao với cô gái trẻ gọi "cô", cô gọi lại "bà" / "ông" (chủ kênh 03/12/2026); trẻ con (mọi thoại của cặp lúc dưới 12 tuổi, `tre_con`) đối đầu nhau xưng "tao", gọi "mày" — không "tôi / cô / anh" kiểu người lớn (Số 1, 05/12/2026) | lint (lỗi chặn `xưng_hô`) |
 | Câu nhắc tên kênh 1 lần giữa video (sau phút 8, gần AD_BREAK đầu, ≤ 5 s) — code chèn | lint |
 | AD_BREAK ở ranh giới cảnh, cách nhau ≥ 6 phút — code chèn | lint |
-| 2–5 Short, mỗi Short một khúc truyện liền nối tiếp từ câu truyện đầu tiên, ≤ 180 s — chọn sau giọng (§7) | `titi shorts` (code + lint) |
+| 2–5 Short, mỗi Short một khúc truyện liền nối tiếp từ câu truyện đầu tiên, ≤ 179 s — chọn sau giọng (§7) | `titi shorts` (code + lint) |
 
 Cú pháp tag: `prompts/adapt_translate.md`; parser `titi/script.py`. `[BEAT]` do code đặt theo cảnh nguồn.
 
@@ -131,14 +131,14 @@ Cú pháp tag: `prompts/adapt_translate.md`; parser `titi/script.py`. `[BEAT]` d
 - Short = các câu LIÊN TIẾP đúng thứ tự kịch bản: không bỏ câu giữa, không kéo câu lên đầu, không lặp; chỉ được bỏ qua câu ngoài
   truyện và câu nhắc kênh/nhãn. Short 1 bắt đầu ở câu TRUYỆN đầu tiên; Short k bắt đầu ngay sau câu cuối Short k-1; không nhảy cóc.
   2–5 Short mỗi truyện (ưu tiên phần đầu truyện).
-- Độ dài: tối đa 180 s, đủ trọn một tình huống (mở – đẩy căng – treo). Quá 180 s thì tăng tốc đều cả Short giữ cao độ (atempo) tới
+- Độ dài: tối đa 179 s (tính cả lặng đầu/cuối; chủ kênh 05/12/2026), đủ trọn một tình huống (mở – đẩy căng – treo). Quá 179 s thì tăng tốc đều cả Short giữ cao độ (atempo) tới
   ×1,3; vẫn quá = lỗi (cắt sớm hơn).
 - Điểm cắt: kết ở cuối một câu trọn, ngay TRƯỚC kết quả; code kiểm câu lời giải là câu ngay sau điểm cắt và không có trong Short —
   lệch thì dời điểm cắt về ngay trước câu lời giải.
 - KHÔNG đọc nguội Short (chủ kênh 05/12/2026: Short là giọng gốc của video dài nên dư, dễ chặn oan). Lỗi code → chọn lại MỘT
   lần (dời điểm cắt / đổi độ dài); vẫn lỗi → lấy bản tốt nhất + cảnh báo, không dừng.
 - Kiểm kiểu lint (`shorts_plan.lint_plan`, lúc chọn và trong `titi qa`): ≥ 2 Short, Short 1 đúng câu truyện đầu tiên, nối tiếp,
-  liền (không thiếu câu giữa), lời giải ngay sau, ≤ 180 s; hai Short không chung trang tô.
+  liền (không thiếu câu giữa), lời giải ngay sau, ≤ 179 s; hai Short không chung trang tô.
 - **Tiêu đề / nhãn trên Short** (chủ kênh 02/12/2026): tên truyện hiện TRỌN (không cắt "…"), **viết thường kiểu câu** — chỉ viết
   hoa chữ đầu câu (đầu tiêu đề, sau . ! ? kết câu, chữ đầu trong ngoặc kép) và tên riêng theo bảng Việt hóa (người, công ty, địa
   danh, tổ chức, "Ti Ti Audio"); xuống dòng **theo đúng luật ngắt dòng của thumbnail** (docs/THUMB.md §2): chỉ ngắt ở ranh giới cụm

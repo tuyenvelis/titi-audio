@@ -81,6 +81,7 @@ tts:
     "tt": "ti ti"
   asr_fold_initials: [[tr, ch], [gi, d], [r, d], [s, x]]   # giọng Bắc: phụ âm đầu đọc như nhau, Whisper chép lệch
   max_retakes: 3
+  flagged_keep_timing: {max_pad_s: 0.6, max_speedup: 1.10}   # `titi voice --flagged`: câu đọc lại nắn về đúng độ dài cũ (thêm lặng / tăng tốc) → mốc thời gian không đổi, không dựng lại hình
   asr_skip_interjections: [a, á, à, ả, ạ, ã, ô, ồ, ố, ôi, ối, ơ, ờ, ớ, ừ, ư, ê, ế, ề, hả, hử, hừ, hự, ha, hà, há, hơ, ui, ái, ây, ấy, oa, ồ, ơi, ủa, ưm, hm, ừm]
                               # câu CHỈ toàn thán từ ("A a a a!" — tiếng hét) không đo CER: Whisper không có chữ để so (p001 05/12/2026)
   stretch: atempo             # đổi tốc độ giọng: atempo (WSOLA, CER Whisper 0,017 = bản gốc) | rubberband (0,033)
@@ -140,7 +141,7 @@ visual:                       # titi visual — tranh tô màu (titi/art, thông
 shorts:                       # chọn SAU giọng (titi/shorts_plan.py, docs/RULES.md §7); một bản dùng chung YouTube Shorts + TikTok.
                               # SHORT = MỘT KHÚC TRUYỆN LIỀN (chủ kênh 02/12/2026): nối tiếp từ câu truyện đầu tiên, không cắt ghép
   count: [2, 5]               # số Short mỗi truyện
-  max_s: 180                  # trần mỗi Short (đủ trọn một tình huống: mở – đẩy căng – treo)
+  max_s: 179                  # trần mỗi Short, tính cả lặng đầu/cuối (chủ kênh 05/12/2026: ≤ 179 s, chừa biên dưới 3 phút) (đủ trọn một tình huống: mở – đẩy căng – treo)
   max_speed: 1.3              # quá trần thì tăng tốc đều cả Short (atempo, giữ cao độ) tối đa
   title_max: 30               # tiêu đề Short ≤ chừng này ký tự
   violent: [giết, chết, chém, đâm]   # cấm trong tiêu đề Short
@@ -157,6 +158,8 @@ gpu_lock_wait_s: 7200         # việc GPU (giọng/ảnh/âm) chờ nhau tối 
 comfy:                        # ComfyUI trên máy: thumbnail mẫu B minh họa (gói A/B số 2). Workflow API-format, chỗ thay %PROMPT% %NEG% "%SEED%" "%W%" "%H%" "%GW%" "%GH%" "%CFG%"
   url: http://127.0.0.1:8188
   timeout_s: 600
+  start: start_comfy.bat       # chưa chạy thì `titi thumb` tự bật bằng file này
+  start_wait_s: 300           # chờ khởi động tối đa
 
 rules:                         # docs/RULES.md
   source_eras: [hiện_đại]     # G0: chỉ chuyển thể nguồn hiện đại (chủ kênh 05/12/2026 — truyện cổ / giả tưởng khỏi làm); [] = tắt

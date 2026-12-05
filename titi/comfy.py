@@ -14,7 +14,7 @@ import urllib.request
 from pathlib import Path
 
 from .config import Config
-from .util import TitiError
+from .util import ROOT, TitiError, log
 
 
 def _req(url: str, data: dict | None = None, timeout: int = 60):
@@ -29,6 +29,31 @@ def comfy_alive(cfg: Config) -> bool:
         return True
     except Exception:  # noqa: BLE001
         return False
+
+
+def comfy_ensure(cfg: Config) -> None:
+    """ComfyUI chưa chạy → tự bật bằng `comfy.start` (start_comfy.bat), chờ tới `comfy.start_wait_s`, in tiến độ.
+    Không lên được → TitiError (bước thumbnail báo rõ, không lặng lẽ lùi về linh vật vì chưa bật máy)."""
+    if comfy_alive(cfg):
+        return
+    import subprocess
+    C = cfg.pipeline["comfy"]
+    bat = Path(C.get("start") or "start_comfy.bat")
+    bat = bat if bat.is_absolute() else ROOT / bat
+    if not bat.exists():
+        raise TitiError(f"ComfyUI không chạy ở {C['url']} và không thấy {bat} để bật")
+    log(f"  ComfyUI chưa chạy → bật {bat.name}")
+    subprocess.Popen(["cmd", "/c", str(bat)], cwd=str(ROOT), stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                     stderr=subprocess.DEVNULL, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+    wait, t0 = float(C.get("start_wait_s", 300)), time.time()
+    while time.time() - t0 < wait:
+        time.sleep(5)
+        if comfy_alive(cfg):
+            log(f"  ✔ ComfyUI lên sau {time.time() - t0:.0f} s")
+            return
+        if int(time.time() - t0) % 30 < 5:
+            log(f"  … chờ ComfyUI khởi động {time.time() - t0:.0f}/{wait:.0f} s")
+    raise TitiError(f"Đã bật {bat.name} nhưng ComfyUI chưa lên sau {wait:.0f} s ({C['url']})")
 
 
 def comfy_free(cfg: Config) -> bool:

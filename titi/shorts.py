@@ -19,7 +19,8 @@ import numpy as np
 from .config import Config
 from .project import Story
 from .util import ffmpeg, log, read_json, sha1, write_json, write_text
-from .visual import audio_bitrate, label_of, mux
+from .adapt.common import file_sha
+from .visual import _art_code_hash, audio_bitrate, label_of, mux
 
 
 def proper_names(st: Story) -> list[str]:
@@ -57,7 +58,7 @@ def short_label(cfg: Config, st: Story) -> dict:
     lab.update(title=sentence_case(name, proper_names(st)), full=True, units=units)
     return lab
 
-PRE_S, TAIL_S = 0.12, 0.25          # lặng đầu / cuối Short (kết ngang: dừng ngay sau câu cuối)
+from .shorts_plan import PRE_S, TAIL_S   # lặng đầu / cuối Short — cùng số với ước lượng trần độ dài
 
 
 def layout(sh: dict, durs: dict[int, float]) -> tuple[list[dict], float]:
@@ -129,7 +130,8 @@ def cut(cfg: Config, st: Story, *, plan_only: bool = False) -> list[dict]:
     d = st.p("shorts")
     d.mkdir(exist_ok=True)
     for f in list(d.glob("short_*.mp4")) + list(d.glob("short_*.art.json")) + list(d.glob("short_*.wav")) + list(d.glob("cover_*.*")):
-        f.unlink()                                                # Short cũ không lẫn với bản mới
+        if not f.name.endswith((".cover.mp4", ".spec.json")):    # hình đã dựng + phân tích bìa (LLM, cache theo băm) giữ lại
+            f.unlink()                                            # Short cũ không lẫn với bản mới
     from .art.conf import settings
     from .art.render import render_pages
     from .art.text import build_overlay
@@ -158,16 +160,22 @@ def cut(cfg: Config, st: Story, *, plan_only: bool = False) -> list[dict]:
         ov = build_overlay("doc", dur, A, seed=f"{st.id}|short{k}", num_text="" if st.practice else st.num_text,
                            desk=(h + k) % 1_000_000_007)
         write_json(d / f"short_{k}.art.json", {"windows": wins, "duration": dur, "overlay": ov, "label": label})   # titi qa soát
-        vid = d / f"short_{k}.video.mp4"
-        render_pages(wins, vid, fmt="doc", fps=fps, overlay=ov, desk=(h + k) % 1_000_000_007, seed=(h + k) % 100000,
-                     parallel=par, A=A, label=label)
         cover = d / f"cover_{k}.png"
         cmeta = short_cover(cfg, st, k, sh["title"].strip() or st.state.get("title", ""), cover)
         stamped = d / f"short_{k}.cover.mp4"
-        stamp_cover(vid, cover, stamped, frames=nframes, A=A)
+        # hình Short không phụ thuộc bản thu: cùng trang / độ dài / chữ phủ / bìa / mã dựng → dùng lại, chỉ ghép tiếng mới
+        vkey = sha1(wins, dur, ov, label, fps, nframes, file_sha(cover), _art_code_hash())
+        kf = d / f"short_{k}.cover.key"
+        if stamped.exists() and kf.exists() and kf.read_text(encoding="utf-8").strip() == vkey:
+            log(f"  = short_{k}: hình không đổi — chỉ ghép tiếng mới")
+        else:
+            vid = d / f"short_{k}.video.mp4"
+            render_pages(wins, vid, fmt="doc", fps=fps, overlay=ov, desk=(h + k) % 1_000_000_007, seed=(h + k) % 100000,
+                         parallel=par, A=A, label=label)
+            stamp_cover(vid, cover, stamped, frames=nframes, A=A)
+            vid.unlink(missing_ok=True)
+            kf.write_text(vkey, encoding="utf-8")
         f = mux(stamped, wav, d / f"short_{k}.mp4", start=0.0, dur=dur, abr=audio_bitrate(cfg))
-        vid.unlink(missing_ok=True)
-        stamped.unlink(missing_ok=True)
         title = fmt.replace("Số {n}", "{num}").replace("{n}", "{num}").format(   # bài tập: "Bài tập", không "Số N"
             hook=sh["title"].strip() or st.state.get("title", ""), num=st.num_text)
         out.append({"k": k, "file": f.name, "duration": round(dur, 1), "speed": sh["speed"], "title": title, "ids": sh["ids"],
