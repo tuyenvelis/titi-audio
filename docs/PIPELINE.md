@@ -20,6 +20,8 @@
 DUYỆT 1; sau đó kiểm tra trước (ổ đĩa, ComfyUI, thư viện âm) → voice → audio → seo (gói) → visual → shorts → thumb → qa → dừng ở
 DUYỆT 2. **Tiêu đề chốt TRƯỚC visual** → nhãn sổ in đúng ngay lần dựng đầu (trước đây seo chạy sau shorts và in lại nhãn = dựng
 lại cả video + Shorts: +187 s với 10 phút, +460 s với 43 phút). Làm lại một bước làm các bước phụ thuộc thành ↻ (stale).
+Một bước thành phẩm (voice, audio, seo_pack, visual, shorts, thumb) chạy lại SAU qa, hoặc ảnh chính `upload/thumbnail.png` đổi →
+`titi run` đánh qa + DUYỆT 2 thành ↻ và chạy lại qa (`qa.outdated`; chủ kênh 05/12/2026 — dựng lại bìa Shorts sau duyệt 2).
 
 **Cổng nội dung** (`titi/content_gate.py`): mọi lệnh sau G2 (seo, voice, audio, visual, shorts, thumb, qa, approve) chỉ chạy khi
 `titi.adapt.gates.ok(st, "G2")` — verdict đạt, stage ≥ G2 và `script_sha` = sha1(script.txt) hiện tại; sửa kịch bản sau verdict →

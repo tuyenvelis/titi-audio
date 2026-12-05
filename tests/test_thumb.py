@@ -288,3 +288,18 @@ class MainThumbQA(unittest.TestCase):
             self.assertIn("đã đổi", outdated(st))
             st.state["steps"]["qa"]["status"] = "stale"
             self.assertEqual(outdated(st), "")
+
+    def test_qa_outdated_when_product_step_reruns(self):
+        """Chủ kênh 05/12/2026: dựng lại Shorts (bìa) sau qa → titi run chạy lại qa, duyệt 2 theo qa mới."""
+        from titi.qa import outdated, thumb_sha
+        with tempfile.TemporaryDirectory() as t:
+            d = Path(t)
+            St = type("St", (), {"p": lambda self, *a: d.joinpath(*a),
+                                 "done": lambda self, s: (self.state["steps"].get(s) or {}).get("status") == "done"})
+            st = St()
+            st.state = {"steps": {"shorts": {"status": "done", "at": "2026-12-05T09:10:00"},
+                                  "qa": {"status": "done", "at": "2026-12-05T09:14:41"}}}
+            st.state["steps"]["qa"]["thumb_sha"] = thumb_sha(st)
+            self.assertEqual(outdated(st), "")
+            st.state["steps"]["shorts"]["at"] = "2026-12-05T09:18:31"
+            self.assertIn("shorts", outdated(st))

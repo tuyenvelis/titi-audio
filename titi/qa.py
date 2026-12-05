@@ -55,11 +55,22 @@ def thumb_sha(st: Story) -> str:
     return hashlib.sha1(f.read_bytes()).hexdigest() if f.exists() else ""
 
 
+PRODUCT_STEPS = ("voice", "audio", "seo_pack", "visual", "shorts", "thumb")   # bước tạo thành phẩm mà qa soát
+
+
 def outdated(st: Story) -> str:
-    """qa đã xong nhưng ảnh chính upload/thumbnail.png đổi sau đó (chủ kênh / người vận hành chép gói khác) → lý do; không thì "".
-    Bước qa cũ chưa ghi mã băm → không xét (chủ kênh 03/12/2026 sau p004)."""
-    old = (st.state["steps"].get("qa") or {}).get("thumb_sha")
-    if not st.done("qa") or old is None or old == thumb_sha(st):
+    """qa đã xong nhưng thành phẩm đổi sau đó → lý do; không thì "":
+    - ảnh chính upload/thumbnail.png đổi (chép gói khác; qa cũ chưa ghi mã băm → không xét — chủ kênh 03/12/2026 sau p004);
+    - một bước thành phẩm chạy lại SAU qa (vd. `titi shorts` dựng lại bìa — chủ kênh 05/12/2026)."""
+    if not st.done("qa"):
+        return ""
+    steps = st.state["steps"]
+    qa_at = str(steps["qa"].get("at") or "")
+    later = [s for s in PRODUCT_STEPS if qa_at and str((steps.get(s) or {}).get("at") or "") > qa_at]
+    if later:
+        return f"bước {', '.join(later)} chạy lại sau lần qa trước"
+    old = steps["qa"].get("thumb_sha")
+    if old is None or old == thumb_sha(st):
         return ""
     return "ảnh chính upload/thumbnail.png đã đổi sau lần qa trước"
 

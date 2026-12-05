@@ -62,7 +62,8 @@ NHIỄU (cùng một ảnh lúc đạt lúc trượt) → trượt chỉ CẢNH 
 Phép chặn trượt → tự sửa MỘT vòng (bớt cụm đỏ / dàn chặt cho chữ to hơn) rồi kiểm lại; còn trượt thì cảnh báo.
 `titi qa`: ảnh chính `upload/thumbnail.png` trùng một gói còn TRƯỢT kiểm → **lỗi chặn**, nêu gói đạt để chép đè (chủ kênh
 03/12/2026 sau p004: ảnh chính = gói 1 trượt `chi_doc_chu_do` mà QA không chặn). Ảnh chính tự thay ngoài các gói thì không xét.
-qa ghi mã băm ảnh chính; chép ảnh khác vào `upload/thumbnail.png` sau qa thì `titi run` tự chạy lại qa (duyệt 2 cũ hết hiệu
+qa ghi mã băm ảnh chính; chép ảnh khác vào `upload/thumbnail.png` sau qa — hoặc một bước thành phẩm (voice, audio, seo_pack,
+visual, shorts, thumb) chạy lại sau qa (chủ kênh 05/12/2026) — thì `titi run` tự chạy lại qa (duyệt 2 cũ hết hiệu
 lực, duyệt theo qa mới) — chủ kênh 03/12/2026.
 
 ## 5. Lệnh
