@@ -173,5 +173,15 @@ class Comment(unittest.TestCase):
         self.assertFalse(RV.slogan_ending(text, {re.sub(r"^\[DẪN\]\s*", "", com[0])}))
 
 
+class SceneCodeFix(unittest.TestCase):
+    """p001 05/12/2026: model viết [SCENE:rừng] (ngoài config/scenes.yaml) → code thay bằng mã cảnh đó trong bảng Việt hóa."""
+    def test_unknown_scene_code_replaced_from_table(self):
+        from titi.adapt.translate import fix_scene_codes
+        lines = ["[BEAT:0]", "[SCENE:rừng]", "[DẪN] a", "[BEAT:1]", "[SCENE:rừng]", "[DẪN] b", "[BEAT:2]", "[SCENE:villa_night]", "[DẪN] c"]
+        out, ch = fix_scene_codes(lines, {"1": "countryside", "2": "villa_living"}, ["countryside", "villa_living", "villa_night"])
+        self.assertEqual([l for l in out if l.startswith("[SCENE")], ["[SCENE:countryside]", "[SCENE:countryside]", "[SCENE:villa_night]"])
+        self.assertEqual([c[0] for c in ch], [2, 5])                     # mã hợp lệ (dù khác bảng) giữ nguyên
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -127,6 +127,25 @@ def place_beats(lines: list[str], scenes: list[dict], a: int, b: int) -> list[st
     return out
 
 
+def fix_scene_codes(lines: list[str], table: dict, valid) -> tuple[list[str], list[tuple[int, str, str]]]:
+    """[SCENE:x] với x ngoài config/scenes.yaml (model tự đặt, vd. p001 "rừng") → mã của cảnh nguồn đó trong bảng Việt hóa
+    (`scene_codes`, theo [BEAT:n] đứng trước; [BEAT:0] / chưa có BEAT → mã cảnh đầu bảng). Trả (dòng, [(id dòng, cũ, mới)])."""
+    valid = set(valid)
+    first = next((v for _, v in sorted(table.items(), key=lambda kv: int(kv[0])) if v in valid), None) or sorted(valid)[0]
+    cur, out, changed = None, [], []
+    for i, l in enumerate(lines, 1):
+        b = re.match(r"^\[BEAT:(\d+)\]", l)
+        if b:
+            cur = b[1]
+        m = re.match(r"^\[SCENE:([^\]]+)\]\s*$", l)
+        if m and m[1].strip() not in valid:
+            new = table.get(cur) if table.get(cur) in valid else first
+            changed.append((i, m[1], new))
+            l = f"[SCENE:{new}]"
+        out.append(l)
+    return out, changed
+
+
 def parse_lines(lines: list[str], merged: dict | None = None) -> dict:
     """Dòng có ⟦n⟧ → {text (không dấu), lines (còn dấu), cover {id: [n…]}, merged, unmarked [id]}."""
     out, cover, unmarked = [], {}, []

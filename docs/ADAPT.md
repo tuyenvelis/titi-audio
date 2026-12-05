@@ -153,8 +153,8 @@ nháp + verdict liệt kê S1 kèm vị trí (`where`, `line`). S2/S3 = cảnh b
 - Lỗi chặn → sửa ĐÚNG các câu trong danh sách trên `script.txt` hiện có (`fix_lines`, câu sửa làm phát sinh lỗi chặn thì giữ câu
   cũ), kiểm lại G2; tối đa `gate.fix_rounds` (2) vòng. Không chạy lại dịch / viết lại / đọc toàn truyện / lời bình / mở đầu vì trượt cổng.
 - Truyện thật: còn lỗi sau 2 vòng → dừng, verdict + `adapt/report.md` §Kiểm lại G2 liệt kê (dòng, câu, lý do) cho chủ kênh.
-- Bài tập (`--practice`): còn lỗi → KHÔNG chặn: verdict "đạt có cảnh báo (practice)" (`practice_warn`), lỗi ghi vào REVIEW.md, chạy
-  tiếp giọng → hình → Shorts → thumbnail → QA.
+- Bài tập (`--practice`): như truyện thật — còn lỗi sau 2 vòng → DỪNG (chủ kênh 05/12/2026 "làm như bản thương mại", bỏ "đạt có
+  cảnh báo (practice)" của 02/12/2026). Sửa gốc lỗi rồi `titi remake` lại.
 - Chạy lại `titi remake` khi đã có verdict G2 cùng phạm vi + `script.txt` + `adapt/script_marked.txt` → chỉ kiểm lại + sửa tại chỗ
   (`regate_existing`), không gọi bước sinh. Muốn sinh lại phải `--force` bước đó.
 

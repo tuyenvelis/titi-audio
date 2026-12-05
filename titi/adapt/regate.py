@@ -115,9 +115,9 @@ def gate(ctx: Ctx, loc: dict, bible: dict, sents: list[dict], keys: dict, marked
             break
     write_text(ctx.st.p("script.txt"), "\n".join(script) + "\n")
     b = gates.blocking(F)
-    allow = bool(b) and ctx.practice
-    if allow:
-        log(f"  ⚠ bài tập: còn {len(b)} lỗi chặn sau {len(hist)} vòng sửa — đạt có cảnh báo (practice), ghi REVIEW.md, chạy tiếp")
+    allow = False      # chủ kênh 05/12/2026 "làm như bản thương mại": bài tập còn lỗi chặn cũng DỪNG như truyện thật (bỏ "đạt có cảnh báo")
+    if b and ctx.practice:
+        log(f"  ✘ bài tập: còn {len(b)} lỗi chặn sau {len(hist)} vòng sửa — DỪNG như truyện thật (sửa gốc rồi `titi remake` lại)")
     return gates.write_verdict(ctx.st, "G2", F, loc.get("needs_review") or [], practice=ctx.practice, inputs=inputs,
                                counts={**counts, "fix_rounds": hist}, practice_pass=allow)
 

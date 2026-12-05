@@ -222,7 +222,7 @@ class Cache(unittest.TestCase):
 
 
 class GateInPlace(unittest.TestCase):
-    """Trượt G2 → sửa tại chỗ đúng câu lỗi, ≤ 2 vòng, không gọi lại dịch / viết lại; bài tập còn lỗi → đạt có cảnh báo."""
+    """Trượt G2 → sửa tại chỗ đúng câu lỗi, ≤ 2 vòng, không gọi lại dịch / viết lại; bài tập còn lỗi cũng dừng như truyện thật (chủ kênh 05/12/2026)."""
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp())
 
@@ -252,11 +252,11 @@ class GateInPlace(unittest.TestCase):
         self.assertIn("nhà họ Lê", s)
         self.assertIn("[DẪN] Tôi bước vào nhà họ Lê. ⟦1⟧", (self.tmp / "adapt" / "script_marked.txt").read_text(encoding="utf-8"))
 
-    def test_practice_passes_with_warning_after_two_rounds(self):
+    def test_practice_blocked_like_real_after_two_rounds(self):
+        """Chủ kênh 05/12/2026 "làm như bản thương mại": bài tập còn lỗi chặn cũng dừng (không còn "đạt có cảnh báo")."""
         c, v = self._run({"lines": {}})
-        self.assertTrue(v["pass"])
-        self.assertEqual(v["note"], "đạt có cảnh báo (practice)")
-        self.assertTrue(v["practice_warn"])
+        self.assertFalse(v["pass"])
+        self.assertEqual(v["practice_warn"], [])
         self.assertLessEqual(len([s for s, _, _ in c.prompts if s.startswith("g2fix")]), 2)
 
     def test_g2_verdict_survives_g0_rerun(self):

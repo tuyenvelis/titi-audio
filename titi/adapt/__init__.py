@@ -243,6 +243,10 @@ def run_script(ctx: Ctx, end_line: int, partial: bool = False, start_line: int =
     final, orep = finalize(ctx, loc, plain(lines), partial=partial, comment=(comment or {}).get("lines"), recheck=lint_block)
     if comment:
         orep["warnings"] += comment["warnings"]
+    from .translate import fix_scene_codes
+    final, sc_fixed = fix_scene_codes(final, loc.get("scene_codes") or {}, ctx.cfg.scene_codes)   # [SCENE] lạ → mã bảng G0
+    for i, old, new in sc_fixed:
+        log(f"  ⚠ dòng {i}: mã cảnh lạ [SCENE:{old}] → [SCENE:{new}] (mã của cảnh trong bảng Việt hóa)")
     text = "\n".join(final) + "\n"
     write_text(ctx.st.p("script.txt"), text)
     _step(ctx, "7 mở đầu + câu treo + Shorts", t0)
