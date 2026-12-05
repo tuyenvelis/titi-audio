@@ -294,7 +294,7 @@ def run_script(ctx: Ctx, end_line: int, partial: bool = False, start_line: int =
     _step(ctx, "seo_draft", t0)
     report(ctx, v, tr, R, orep)
     if v["pass"] and not ctx.practice and not partial:
-        record_used_names(loc)
+        record_used_names(loc, ctx.st.id)
         try:
             from ..project import Registry
             Registry(ctx.cfg).set(ctx.st.index, motifs=loc.get("motifs", []), title_seed=loc.get("logline", ""))

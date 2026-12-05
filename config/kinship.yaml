@@ -21,11 +21,11 @@ order_names: [Hai, Ba, Tư, Năm, Sáu, Bảy, Tám, Chín, Mười]
 youngest: Út
 
 # Danh xưng họ hàng lint bắt trong lời thoại / lời dẫn (từ dài trước). Gốc so sánh: "bác trai"/"bác gái" → "bác".
-lint_terms: [ông nội, bà nội, ông ngoại, bà ngoại, bác trai, bác gái, bác, chú, thiếm, thím, cô, dượng, cậu, mợ, dì]
+lint_terms: [ông nội, bà nội, ông ngoại, bà ngoại, bác trai, bác gái, bác, chú, thiếm, thím, cô, dượng, cậu, mợ, dì, cháu]
 # Sau danh xưng là các từ này → không phải danh xưng họ hàng (cô ấy, cô gái, bác sĩ, chú ý, cậu bé…)
 not_kin_after: [ấy, ta, nàng, tóc, trai, bạn, thanh, sinh, nhân, vệ, thư, lễ, phục, tài, cảnh, kia, mặc, áo, gái, bé, đơn, độc, giáo, dâu, rể, chủ, sĩ, học, ý, tâm, thích, lập, nhi, hồn, quạnh, đọng, ấm, nhóc,
                 chó, mèo, ghẻ, bỏ, em, cậu, bác, chú, cô, dì, mợ, thím, thiếm, dượng, út ít, ruột, họ, ba, bốn, năm, hai, mười, mấy,
-                nào, kia, này, đó, nọ, lớn, nhỏ, già, trẻ, vợ, chồng, cả]
+                nào, kia, này, đó, nọ, lớn, nhỏ, già, trẻ, vợ, chồng, cả, nội, ngoại, chắt]
 # Trước danh xưng là các từ này → không xét (thầy cô, cô cậu, chú bác…)
 not_kin_before: [thầy, cô, cậu, chú, bác, dì, mợ, ông, bà, các, những, mấy, hai, ba, vợ, chồng, của, ghi, chăm, lưu]   # ghi chú, chăm chú, lưu ý
 # Danh xưng đứng sau là "của <tên>" → hợp lệ trong lời dẫn ngôi thứ ba ("cậu của Bảo").

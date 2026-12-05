@@ -29,9 +29,12 @@ def _used_names_path():
     return ROOT / "data" / "adapt" / "used_names.json"
 
 
-def used_names() -> set[str]:
+def used_names(story_id: str = "", own: set[str] | None = None) -> set[str]:
+    """Tên truyện KHÁC đã dùng (không bốc lại). Tên của chính truyện này (by_story[id] + bảng Việt hóa hiện có) không tính — dựng lại
+    bảng của truyện đã qua G2 phải ra đúng tên cũ, không đổi tên lệch kịch bản (Số 1, 05/12/2026)."""
     d = read_json(_used_names_path(), default={}) or {}
-    return {nfc(x) for x in d.get("names", [])}
+    mine = {nfc(x) for x in (d.get("by_story") or {}).get(story_id, [])} | {nfc(x) for x in own or ()}
+    return {nfc(x) for x in d.get("names", [])} - mine
 
 
 def banned_names() -> tuple[set[str], set[str], set[str]]:
@@ -355,7 +358,9 @@ def build(ctx: Ctx, al: dict, smap: dict, sents: list[dict], d: dict, pairs: Cou
     nid = al["narrator"]["entity"]
     region = d.get("region") or "nam"
     rng = seeded(ctx.st.id, "names")
-    avoid = set() if ctx.practice else used_names()
+    prev = ctx.read("localization.json")
+    own = {x["name"] for x in prev.get("persons") or []} if isinstance(prev, dict) else set()
+    avoid = set() if ctx.practice else used_names(ctx.st.id, own)
     review: list[dict] = []
     taken_g, taken_f = set(), set()
     P = []
@@ -412,7 +417,13 @@ def build(ctx: Ctx, al: dict, smap: dict, sents: list[dict], d: dict, pairs: Cou
                          for m in (d.get("family") or {}).get("marriages") or [] if pk.get(m.get("chong")) and pk.get(m.get("vo"))],
            "ties": []}
     raw_ties = [t for t in d.get("ties") or [] if pk.get(t.get("a")) and pk.get(t.get("b"))]
-    fam["ties"] = [{"a": pk[t["a"]], "b": pk[t["b"]], "quan_he": [_norm_kind(q) for q in t.get("quan_he") or ["lạ"]]} for t in raw_ties]
+    F0 = Family.from_bible({"family": fam, "characters": []})
+    for t in [t for t in raw_ties if F0.relation(pk[t["a"]], pk[t["b"]])]:   # họ hàng (cả mẹ kế / con riêng): CÂY quyết xưng hô,
+        raw_ties.remove(t)                                                     # không thêm cặp thứ hai (Số 1: dì/con lẫn cô/cháu)
+        review.append({"kind": "xưng_hô", "msg": f"bỏ quan hệ ngoài gia đình {pk[t['a']]}–{pk[t['b']]}: là họ hàng trong cây "
+                       f"({F0.relation(pk[t['a']], pk[t['b']]).label}) — xưng hô theo cây", "src_lines": []})
+    fam["ties"] = [{"a": pk[t["a"]], "b": pk[t["b"]], "quan_he": [_norm_kind(q) for q in t.get("quan_he") or ["lạ"]],
+                    **({"tre_con": True} if t.get("tre_con") is True else {})} for t in raw_ties]
     F = Family.from_bible({"family": fam, "characters": []})
     address = []
     for t, ft in zip(raw_ties, fam["ties"]):     # một cặp một cách, ĐỐI XỨNG: code chọn cặp (x gọi y, y gọi x) hợp lệ, ưu tiên theo tuổi
@@ -554,7 +565,9 @@ PAIR_OK = {("bà", "cô"), ("cô", "bà"), ("ông", "cô"), ("cô", "ông"), ("a
            ("cháu", "bác"), ("cô", "cháu"), ("cháu", "cô"), ("ông", "cháu"), ("cháu", "ông"), ("bà", "cháu"), ("cháu", "bà"),
            ("cô", "em"), ("em", "cô"), ("anh", "anh"), ("chị", "chị"), ("anh", "chị"), ("chị", "anh"), ("anh", "cô"), ("cô", "anh"),
            ("ông", "ông"), ("bà", "bà"), ("cô", "cô"), ("ông", "bà"), ("bà", "ông"), ("anh", "cậu"), ("cậu", "anh"), ("em", "em"),
-           ("cậu", "cháu"), ("cháu", "cậu")}      # cậu ruột (anh / em trai của mẹ, cả cậu của vợ) — p005
+           ("cậu", "cháu"), ("cháu", "cậu"),      # cậu ruột (anh / em trai của mẹ, cả cậu của vợ) — p005
+           ("mày", "mày")}                        # trẻ con đối đầu (tie tre_con) — Số 1
+SELF_FOR = {"mày": "tao"}    # gọi người kia "mày" thì xưng "tao"
 
 
 def _age_first(F, x: str, y: str, calls: list[str]) -> list[str]:
@@ -573,7 +586,7 @@ def address_problems(address: list[dict]) -> list[str]:
         if (r["a_goi_b"], o["a_goi_b"]) not in PAIR_OK:
             out.append(f"{a} gọi {b} \"{r['a_goi_b']}\" nhưng {b} gọi {a} \"{o['a_goi_b']}\" — xưng hô không đối xứng")
         for u, v, x, y in ((a, b, r, o), (b, a, o, r)):
-            if x["a_xung"] not in (y["a_goi_b"], "tôi"):
+            if x["a_xung"] not in (y["a_goi_b"], "tôi", SELF_FOR.get(x["a_goi_b"])):
                 out.append(f"{u} xưng \"{x['a_xung']}\" với {v} nhưng {v} gọi {u} là \"{y['a_goi_b']}\"")
     return out
 
@@ -699,12 +712,16 @@ def bible_view(loc: dict) -> dict:
             "family": loc["family"], "era": loc.get("era") or "hiện_đại"}
 
 
-def record_used_names(loc: dict) -> None:
-    """Sau G2 (không phải practice): ghi tên đã dùng để truyện sau không bốc lại."""
+def record_used_names(loc: dict, story_id: str = "") -> None:
+    """Sau G2 (không phải practice): ghi tên đã dùng để truyện sau không bốc lại (kèm by_story: tên của từng truyện)."""
     p = _used_names_path()
     d = read_json(p, default={}) or {}
-    names = list(dict.fromkeys((d.get("names") or []) + [x["name"] for x in loc["persons"]]))
-    write_json(p, {"names": names})
+    mine = [x["name"] for x in loc["persons"]]
+    names = list(dict.fromkeys((d.get("names") or []) + mine))
+    by = dict(d.get("by_story") or {})
+    if story_id:
+        by[story_id] = list(dict.fromkeys(by.get(story_id, []) + mine))
+    write_json(p, {"names": names, "by_story": by})
 
 
 def table_md(loc: dict) -> str:

@@ -73,6 +73,8 @@ def _ties(self) -> dict:
 
         out.setdefault((a, b), {"kinds": [], "calls": None, "self": None})["kinds"] += ks
         out.setdefault((b, a), {"kinds": [], "calls": None, "self": None})["kinds"] += inv
+        if t.get("tre_con"):            # hai đứa trẻ (< 12 tuổi lúc có thoại): đối đầu thì "mày/tao"
+            out[(a, b)]["kid"] = out[(b, a)]["kid"] = True
         if lst(t.get("a_goi_b")):
             out[(a, b)]["calls"] = lst(t.get("a_goi_b"))
         if lst(t.get("a_xung")):
@@ -140,6 +142,9 @@ def _address(self, x: str, y: str) -> dict | None:
             else:
                 calls |= ac
                 me |= am
+        elif k == "đối_đầu" and t.get("kid"):     # trẻ con gây gổ: "mày/tao", không "anh/cô – tôi" kiểu người lớn
+            calls |= {"mày"}
+            me |= {"tao"}
         elif k == "đối_đầu":
             me |= {"tôi"}
             if gap >= ELDER_GAP:
@@ -159,7 +164,7 @@ def _address(self, x: str, y: str) -> dict | None:
         elif c in ("anh", "chị", "cô", "cậu", "ông", "bà", "chú", "bác"):
             narr.add(c)
     if "đối_đầu" in t["kinds"]:
-        narr |= {"hắn", "gã"} if my else set()
+        narr |= {"nó"} if t.get("kid") else ({"hắn", "gã"} if my else set())
     order = list(ADDRESS_WORDS)
     srt = lambda s: sorted(s, key=lambda w: order.index(w) if w in order else 99)   # noqa: E731
     n_order = ["cậu", "cô", "anh", "chị", "ông", "bà", "chú", "bác", "em", "nó", "hắn", "gã"]

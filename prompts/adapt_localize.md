@@ -59,7 +59,9 @@ YÊU CẦU
    Người thân có mặt hoặc được nhắc (kể cả không tên, nguồn chỉ gọi 奶奶 / 外公…) cũng vào family để kịch bản gọi đúng "bà nội",
    "ông ngoại".
 3. ties: mọi cặp có thoại không phải họ hàng (và người kể với mọi nhân vật được nhắc). Có thể đề xuất một cách xưng duy nhất cho
-   từng chiều ("a_goi_b", "a_xung", "b_goi_a", "b_xung") — code chỉ nhận nếu đúng luật tuổi/quan hệ.
+   từng chiều ("a_goi_b", "a_xung", "b_goi_a", "b_xung") — code chỉ nhận nếu đúng luật tuổi/quan hệ. Cặp đã có trong family (kể
+   cả mẹ kế / bố dượng ↔ con riêng, con nuôi trong nhà) KHÔNG đưa vào ties: code tính xưng hô theo cây. "tre_con": true khi MỌI
+   câu thoại của cặp xảy ra lúc cả hai còn là trẻ con (dưới 12 tuổi).
 4. companies / places: chọn kind / city trong tập đóng. Địa danh Trung Quốc → khu vực Việt Nam hợp vai trò trong truyện.
    {{ERA_PLACES}}
 5. mechanisms: mọi thể chế/luật/thủ tục mà truyện DÙNG (hợp đồng, cam kết, ngồi tù, kiện, phong tỏa, bồi thường, nợ…). key = khóa
@@ -79,7 +81,7 @@ XUẤT DUY NHẤT MỘT JSON:
 {"region": "nam", "setting_city": "…", "logline": "…", "motifs": ["…"],
  "persons": [{"entity": "E1", "age": 30, "gender": "nữ", "gender_reason": "", "role_vn": "…", "role_short": "…", "appearance": "…", "birth_order": 0}],
  "family": {"parents": [{"con": "E3", "bo": "E4", "me": "E5"}], "marriages": [{"chong": "E4", "vo": "E5", "ly_do": ""}]},
- "ties": [{"a": "E2", "b": "E1", "quan_he": ["cấp_trên"], "a_goi_b": "", "a_xung": "", "b_goi_a": "", "b_xung": ""}],
+ "ties": [{"a": "E2", "b": "E1", "quan_he": ["cấp_trên"], "a_goi_b": "", "a_xung": "", "b_goi_a": "", "b_xung": "", "tre_con": false}],
  "companies": [{"entity": "E7", "kind": "tập_đoàn"}],
  "places": [{"entity": "E9", "city": "…"}],
  "mechanisms": [{"key": "thoa_thuan_khong_canh_tranh", "src_terms": ["竞业协议"], "lines": [120, 121], "how": "…", "new_mechanism": ""}],

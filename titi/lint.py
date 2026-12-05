@@ -487,8 +487,9 @@ def mentions(text: str, idx: list[tuple[str, str]], compounds: set[str] | None =
 # ---------------- xưng hô ngoài gia đình (family.ties) ----------------
 _SKIP_BEFORE = {"các", "chúng", "những", "mấy", "mọi", "anh", "chị", "em", "cô", "chú", "bác", "ông", "bà", "thầy", "cậu", "dì", "mợ",
                 "hai", "ba", "bốn", "năm"}
-_NARR_PRO = ("anh", "chị", "em", "cô", "cậu", "ông", "bà", "chú", "bác")
-_MALE_PRO, _FEMALE_PRO = {"anh", "cậu", "ông", "chú", "bác", "hắn", "gã"}, {"chị", "cô", "bà"}
+_NARR_PRO = ("anh", "chị", "em", "cô", "cậu", "ông", "bà", "chú", "bác", "dì", "mợ", "dượng", "thím")
+_MALE_PRO, _FEMALE_PRO = {"anh", "cậu", "ông", "chú", "bác", "hắn", "gã", "dượng"}, {"chị", "cô", "bà", "dì", "mợ", "thím"}
+_KIN_NARR = {"cô", "cậu", "ông", "bà", "chú", "bác", "dì", "mợ", "dượng", "thím"}   # danh xưng họ hàng dùng làm đại từ lời dẫn
 
 
 def _bare_tokens(text: str, words, skip_after: set) -> list[tuple[int, str, str]]:
@@ -530,13 +531,14 @@ def address_check(rep: Report, script: Script, bible: dict, cfg: Config) -> None
     và gọi người vừa được nhắc đúng "<x> ấy" theo bảng."""
     from .kinship import Family, terms_cfg
     fam = Family.from_bible(bible)
-    if fam is None or not fam.raw_ties:
+    if fam is None or not (fam.raw_ties or fam.pov):     # không ties vẫn kiểm lời dẫn ngôi thứ nhất nhắc họ hàng
         return
     R = (cfg.pipeline.get("rules") or {}).get("address") or {}
     if R.get("enabled") is False:
         return
     chars = [c["key"] for c in bible.get("characters", []) if isinstance(c, dict) and c.get("key") and not c.get("variant_of")]
-    for msg in fam.check_ties(chars):
+    kin_only = not fam.raw_ties          # bible không khai ties: chỉ kiểm lời dẫn nhắc họ hàng (luật ties không áp)
+    for msg in [] if kin_only else fam.check_ties(chars):
         rep.add("error", "xưng_hô", msg)
     T = terms_cfg()
     after_no = {nfc(x).lower() for x in T.get("not_kin_after", [])} | {"ấy", "ta", "kia", "này", "nọ", "đó", "ơi", "à"}
@@ -564,7 +566,7 @@ def address_check(rep: Report, script: Script, bible: dict, cfg: Config) -> None
         if e.speaker == "DẪN":
             if fam.pov:
                 window = [k for ks in recent[-RECENT_LINES:] for k in ks] + names_here
-                _narr_check(rep, e, fam, shown, after_no, window, role_title)
+                _narr_check(rep, e, fam, shown, after_no, window, role_title, beat_speakers.get(b, set()), kin_only)
         else:
             x = fam.key(e.key)
             y = fam.key(e.listener) if e.listener else None
@@ -604,7 +606,8 @@ def address_check(rep: Report, script: Script, bible: dict, cfg: Config) -> None
         recent.append(names_here + ([fam.key(e.key)] if e.speaker != "DẪN" and e.key else []))
 
 
-def _narr_check(rep: Report, e: Event, fam, shown: dict, after_no: set, window: list, role_title: dict | None = None) -> None:
+def _narr_check(rep: Report, e: Event, fam, shown: dict, after_no: set, window: list, role_title: dict | None = None,
+                beat_people: set | None = None, kin_only: bool = False) -> None:
     pov = fam.pov
     others = [k for k in dict.fromkeys(reversed(window)) if k != pov and k in fam.persons]
 
@@ -612,12 +615,39 @@ def _narr_check(rep: Report, e: Event, fam, shown: dict, after_no: set, window: 
         c = [k for k in others if sex is None or (fam.male(k) == (sex == "nam"))]
         return c[0] if len(c) == 1 else None
 
+    def kin_bad(y: str, lw: str) -> str | None:
+        """Người kể nhắc họ hàng y bằng đại từ lw: chỉ danh xưng của cây (dì, bố…) hoặc "ông/bà" với bề trên. Sai → gợi ý."""
+        r = fam.relation(pov, y)
+        if not r:
+            return None
+
+        def ok(z, q):
+            return {q.address.split()[0]} | ({"ông" if fam.male(z) else "bà"} if q.gen >= 1 else set())
+        # người được chỉ đoán theo giới trong vài câu gần nhất (danh xưng "bố/mẹ" không vào cửa sổ) → chỉ bắt khi đại từ không hợp
+        # với BẤT KỲ họ hàng cùng giới nào của người kể ("cô" khi người kể không có cô ruột), tránh bắt oan "ông" = bố
+        if any(lw in ok(z, q) for z in fam.persons if z != pov and fam.male(z) == fam.male(y) and (q := fam.relation(pov, z))):
+            return None
+        return f"lời dẫn ngôi thứ nhất gọi {y} ({r.label} của {pov}) là \"{lw}\" — theo cây: \"{r.address}\"" + \
+            (f" hoặc \"{'ông' if fam.male(y) else 'bà'}\"" if r.gen >= 1 else "")
+
     t = nfc(e.text)
     for pos, w, n in _bare_tokens(t, _NARR_PRO, set()):
         lw, ln = w.lower(), n.lower()
         if n[:1].isupper():
             continue
+        if lw in _KIN_NARR and ln not in after_no and ln not in ("nội", "ngoại"):   # "cô vẫn lạnh tanh" (cô = dì Nhàn) — Số 1
+            sex = "nam" if lw in _MALE_PRO else "nữ"
+            y = ref(sex)
+            if not y:          # không ai cùng giới trong vài câu gần: người nói duy nhất cùng giới trong nhịp
+                c = [k for k in beat_people or () if k != pov and k in fam.persons and fam.male(k) == (sex == "nam")]
+                y = c[0] if len(c) == 1 else None
+            msg = kin_bad(y, lw) if y else None
+            if msg:
+                rep.add("error", "xưng_hô", msg, e)
+            continue
         head = not t[:pos].strip() or re.search(r"[.!?…:;]\s*$", t[:pos])
+        if kin_only:
+            continue
         if lw in ("anh", "chị", "em") and ln not in after_no:
             if not head:          # "tin anh", "đòi anh viết ra": tân ngữ chung chung — không bắt
                 continue
@@ -630,7 +660,12 @@ def _narr_check(rep: Report, e: Event, fam, shown: dict, after_no: set, window: 
         if ln == "ấy":
             sex = "nam" if lw in _MALE_PRO else "nữ" if lw in _FEMALE_PRO else None
             y = ref(sex)
-            if not y or fam.relation(pov, y):
+            if y and fam.relation(pov, y):
+                msg = kin_bad(y, lw)
+                if msg:
+                    rep.add("error", "xưng_hô", msg, e)
+                continue
+            if not y:
                 continue
             a = fam.address(pov, y)
             if a and a["narr"] and lw not in a["narr"] and lw != (role_title or {}).get(y):
