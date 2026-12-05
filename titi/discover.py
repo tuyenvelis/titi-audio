@@ -42,7 +42,7 @@ DEFAULTS: dict = {
     "motifs": [], "motif_terms": {}, "key_min_videos": 15, "key_min_hot": 2,
     "one_shot_x": 10.0, "one_shot_min_hot": 3,
     "min_minutes": 15, "max_minutes": 120, "complete_max_minutes": 180, "complete_words": ["完结", "全集", "全文"],
-    "gate_top": 25, "gate_batch": 6, "gate_model": "", "allowed_genres": ["story_audio"], "manga_needs_narration": True,
+    "gate_top": 25, "gate_batch": 6, "gate_model": "", "allowed_genres": ["story_audio"], "allowed_eras": ["đương_thời"], "manga_needs_narration": True,
     "max_prior_days": 7, "prior_title_sim": 0.5, "prior_title_sim_strong": 0.6, "prior_verify": 2,
     "simhash_max_bits": 12, "sig_title_sim": 0.3, "cluster_title_sim": 0.8,
     "reject_memory_days": 7, "reshow_factor": 2.0,
@@ -310,6 +310,9 @@ def genre_gate(g: dict, S: dict) -> str:
         pass
     elif t not in S["allowed_genres"]:
         return f"thể loại {t}" + (" (không phải lời kể liền mạch)" if t == "manga_video" else "")
+    eras = list(S.get("allowed_eras") or [])
+    if eras and g.get("thoi_dai") not in eras:    # kênh chỉ làm truyện hiện đại đương thời (chủ kênh 05/12/2026)
+        return f"thời đại {g.get('thoi_dai') or 'chưa kiểm'} (kênh chỉ làm truyện đương thời)"
     if g.get("du_thong_tin") is False:
         return "LLM: clip / thông tin hạn chế"
     if g.get("da_ket") is False:
@@ -562,7 +565,7 @@ def run(cfg: Config, *, keywords: list[str] | None = None, use_llm: bool = True,
     gcache_p = cache_dir() / "gate.json"
     gcache = load_gate_cache(gcache_p, now, window_s)
     if use_llm and deep:
-        todo = [v for v in deep if v["bvid"] not in gcache]
+        todo = [v for v in deep if v["bvid"] not in gcache or "thoi_dai" not in gcache[v["bvid"]]]   # cache cũ chưa chấm thời đại
         # chữ ký cho truyện trong sổ đã dùng còn thiếu (đi chung lô)
         backfill = [(k, e) for k, e in used["stories"].items() if not e.get("sig") and e.get("head")][:6]
         items = [{"bvid": v["bvid"], "title": v["title"], "desc": v["desc"][:200], "minutes": v["minutes"], "pages": v.get("pages", 1),
@@ -589,7 +592,7 @@ def run(cfg: Config, *, keywords: list[str] | None = None, use_llm: bool = True,
             continue
         if g:
             v["gate"] = {k: g.get(k) for k in ("the_loai", "loi_ke_lien_mach", "du_thong_tin", "da_ket", "bang_chung_ket", "tien_de",
-                                               "tieu_de_loi", "viet_hoa", "ghi_chu_viet_hoa", "tu_khoa_vn", "motif")}
+                                               "tieu_de_loi", "thoi_dai", "viet_hoa", "ghi_chu_viet_hoa", "tu_khoa_vn", "motif")}
             v["sig"] = {"names": g.get("nhan_vat") or [], "premise": g.get("tien_de", "")}
             why = genre_gate(g, S)
             if why:

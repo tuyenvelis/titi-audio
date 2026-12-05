@@ -66,6 +66,8 @@ lại sau mỗi lớp lọc rẻ; báo cáo có bảng "Thời gian từng chặ
    - **Mới thật**: tìm lại trên Bilibili bằng tiêu đề lõi của truyện (`tieu_de_loi` do Claude rút, kèm tên nhân vật), **không
      giới hạn thời gian**. Có bản cùng truyện (phụ đề giống, hoặc tiêu đề/nhân vật giống khi không có phụ đề) đăng sớm hơn
      > `max_prior_days` (7) ngày → "truyện cũ đăng lại", loại.
+   - **Thời đại** (chủ kênh 05/12/2026): model chấm `thoi_dai` (đương_thời / niên_đại / dân_quốc / cổ_trang / giả_tưởng) trong
+     cùng lượt kiểm cổng; chỉ `discover.allowed_eras` (mặc định `đương_thời`) đi tiếp. Cache cũ chưa có `thoi_dai` → chấm lại.
    - **Việt hóa 1–5 chỉ là cờ ghi chú** (vd "gắn chặt văn hóa Ấn Độ"): không loại, không trừ điểm. Người duyệt quyết.
 5. **Chống trùng** (`titi/discover_store.py`):
    - `data/discover/used.json` — ghi **ngay** khi `titi go` / `titi new --source` / `titi ingest` chạy (trong `titi/ingest.py`,

@@ -142,6 +142,9 @@ def run_g0(ctx: Ctx) -> dict:
     load_scenes(ctx)
     _step(ctx, "1 làm sạch + chia cảnh", t0)
     t0 = time.time()
+    v = era_gate(ctx)                       # kênh chỉ làm truyện đương thời: chặn trước lượt Việt hóa (lượt tốn nhất)
+    if v is not None:
+        return v
     loc = ctx.read("localization.json") if ctx.p("localization.json").exists() else run_localize(ctx)
     from .localize import add_ancient_money, apply_decisions
     from .viet import fix_house_names
@@ -155,6 +158,26 @@ def run_g0(ctx: Ctx) -> dict:
             log(f"  bảng Việt hóa (code): {c}")
     _step(ctx, "2 bảng Việt hóa", t0)
     return g0_verdict(ctx, loc)
+
+
+def era_gate(ctx: Ctx) -> dict | None:
+    """Luật kênh (chủ kênh 05/12/2026): chỉ làm truyện HIỆN ĐẠI ĐƯƠNG THỜI. Nguồn cổ đại / giả tưởng, hoặc bảng đạo cụ buộc giữ cổ
+    trang → G0 chặn, không Việt hóa. Danh sách thời đại nguồn được làm: config/pipeline.yaml → rules.source_eras."""
+    from .clean import load_clean
+    from .era import ANCIENT, run_era
+    allowed = list((ctx.cfg.pipeline.get("rules") or {}).get("source_eras") or [])
+    if not allowed:
+        return None
+    E = run_era(ctx, load_clean(ctx), ctx.read("aliases.json"))
+    src = E.get("source_era") or "?"
+    if src in allowed and E["era"] != ANCIENT:
+        return None
+    msg = (f"nguồn thời đại '{src}', chuyển thể giữ '{E['era']}' — kênh chỉ làm truyện hiện đại đương thời "
+           f"({', '.join(allowed)}); bỏ truyện này, chọn nguồn khác")
+    v = gates.write_verdict(ctx.st, "G0", [{"check": "thời_đại", "severity": "chặn", "msg": msg, "line": 0}], [],
+                            practice=ctx.practice, inputs={"source_era": src, "era": E["era"]}, counts=_counts(ctx, {}))
+    log(f"G0 · CHƯA ĐẠT · {msg}")
+    return v
 
 
 def g0_verdict(ctx: Ctx, loc: dict) -> dict:

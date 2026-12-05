@@ -5,6 +5,10 @@ Số ngưỡng nằm ở `config/pipeline.yaml` mục `rules`, đổi ở đó c
 
 ## 1. Ngách và kênh
 - Kênh chính: hào môn, đại gia, dòng tộc, gia đình quyền quý, công sở, hiện đại Việt Nam. Kênh 2 (cổ trang Việt) để dành.
+- **CHỈ LÀM TRUYỆN HIỆN ĐẠI ĐƯƠNG THỜI** (chủ kênh 05/12/2026): truyện cổ trang, dân quốc, niên đại (thập niên 50–90), giả
+  tưởng / xuyên không → không làm. Máy kiểm hai lớp: cổng tìm nguồn (`titi discover`, model chấm `thoi_dai` trong lượt kiểm cổng,
+  `discover.allowed_eras`) và G0 (nguồn không phải hiện đại hoặc bảng đạo cụ buộc giữ cổ trang → chặn trước lượt Việt hóa,
+  `rules.source_eras`). Các luật cổ trang bên dưới (tiền chỉ / cây vàng…) giữ cho kênh 2.
 - Nguồn: truyện trên Bilibili, DỊCH CHUYỂN THỂ cho người Việt: đủ nội dung nguồn, đổi bối cảnh/tên/tiền/luật cho đúng Việt Nam (không thêm sự kiện).
 
 ## 2. Kịch bản = DỊCH CHUYỂN THỂ (`titi/adapt`, docs/ADAPT.md)

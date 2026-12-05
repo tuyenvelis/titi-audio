@@ -116,7 +116,9 @@ class Fingerprint(unittest.TestCase):
         self.assertEqual(D.duration_gate({"minutes": 150, "title": "【完结】某故事"}, S), "")
         self.assertIn("quá dài", D.duration_gate({"minutes": 200, "title": "【完结】某故事"}, S))
         self.assertIn("quá ngắn", D.duration_gate({"minutes": 9, "title": "x"}, S))
-        ok = {"the_loai": "story_audio", "du_thong_tin": True, "da_ket": True}
+        ok = {"the_loai": "story_audio", "du_thong_tin": True, "da_ket": True, "thoi_dai": "đương_thời"}
+        for era in ("cổ_trang", "dân_quốc", "niên_đại", "giả_tưởng", None):    # kênh chỉ làm truyện đương thời
+            self.assertIn("kênh chỉ làm truyện đương thời", D.genre_gate(ok | {"thoi_dai": era}, S))
         self.assertEqual(D.genre_gate(ok, S), "")
         for g in ("short_drama", "clip_skit", "compilation", "series", "commentary"):
             self.assertIn(f"thể loại {g}", D.genre_gate(ok | {"the_loai": g}, S))
@@ -159,7 +161,8 @@ class World:
 
 
 def ok_gate(names, core, **kw):
-    return {"the_loai": "story_audio", "loi_ke_lien_mach": True, "du_thong_tin": True, "da_ket": True, "bang_chung_ket": "全文完",
+    return {"the_loai": "story_audio", "thoi_dai": "đương_thời", "loi_ke_lien_mach": True, "du_thong_tin": True, "da_ket": True,
+            "bang_chung_ket": "全文完",
             "nhan_vat": names, "tien_de": "t", "tieu_de_loi": core, "viet_hoa": 4, "ghi_chu_viet_hoa": "", "tu_khoa_vn": "mẹ chồng"} | kw
 
 

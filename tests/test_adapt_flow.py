@@ -350,3 +350,32 @@ class PlaceBeats(unittest.TestCase):
         self.assertEqual([l for l in out if l.startswith("[BEAT:")], ["[BEAT:2]"])
         k = out.index("[BEAT:2]")
         self.assertEqual(out[k + 1:k + 4], ["[SCENE:villa_night]", "[NL:TRẦM]", "[DẪN] Cảnh mới ⟦44⟧"])
+
+
+class EraGate(unittest.TestCase):
+    """Kênh chỉ làm truyện hiện đại đương thời (chủ kênh 05/12/2026): G0 chặn nguồn cổ / giả tưởng trước lượt Việt hóa."""
+
+    def _run(self, source_era, era, allowed=("hiện_đại",)):
+        from types import SimpleNamespace
+        from unittest import mock
+        import titi.adapt as AD
+        ctx = SimpleNamespace(cfg=SimpleNamespace(pipeline={"rules": {"source_eras": list(allowed)}}), st=None, practice=True,
+                              read=lambda name: {})
+        got = {}
+        with mock.patch("titi.adapt.era.run_era", return_value={"source_era": source_era, "era": era}), \
+             mock.patch("titi.adapt.clean.load_clean", return_value=[]), \
+             mock.patch.object(AD, "_counts", return_value={}), \
+             mock.patch.object(AD.gates, "write_verdict", side_effect=lambda st, g, F, *a, **k: got.setdefault("F", F) and {"pass": False}):
+            v = AD.era_gate(ctx)
+        return v, got.get("F")
+
+    def test_blocks_ancient_and_fantasy(self):
+        for src, era in (("cổ_đại", "cổ_trang"), ("giả_tưởng", "cổ_trang"), ("cổ_đại", "hiện_đại"), ("hiện_đại", "cổ_trang")):
+            v, F = self._run(src, era)
+            self.assertIsNotNone(v, (src, era))
+            self.assertEqual(F[0]["severity"], "chặn")
+            self.assertIn("đương thời", F[0]["msg"])
+
+    def test_modern_passes_and_rule_can_be_off(self):
+        self.assertEqual(self._run("hiện_đại", "hiện_đại"), (None, None))
+        self.assertEqual(self._run("cổ_đại", "cổ_trang", allowed=()), (None, None))

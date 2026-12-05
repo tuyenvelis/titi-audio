@@ -25,6 +25,12 @@ Với MỖI video trả về:
 - "tien_de": 1 câu tiếng Việt: tiền đề truyện (ai, xung đột gì).
 - "tieu_de_loi": tiêu đề lõi tiếng Trung ≤ 16 chữ dùng để tìm các bản đăng khác của CÙNG truyện (bỏ 【完结】, số tập,
   tên kênh, từ quảng cáo; ưu tiên cụm đặc trưng nhất của truyện).
+- "thoi_dai": bối cảnh thời gian của truyện (đọc phụ đề, không chỉ tiêu đề), đúng một trong
+  - "đương_thời": hôm nay / vài năm gần đây (điện thoại, công ty, mạng xã hội, chung cư…);
+  - "niên_đại": vài chục năm trước (thập niên 50–90, 年代文, 七零 / 八零 / 九零);
+  - "dân_quốc": thời Dân Quốc (民国, quân phiệt, đại soái);
+  - "cổ_trang": cổ đại (古言, 宫斗, 宅斗, vua / hoàng hậu / vương gia / tể tướng / phủ / tiểu thư dòng chính, kiếm, ngân lượng);
+  - "giả_tưởng": tiên hiệp, huyền huyễn, tận thế, tương lai, hệ thống game, xuyên không về cổ đại.
 - "viet_hoa": 1–5, chuyển sang bối cảnh Việt Nam dễ đến đâu (5 = dễ: gia đình, công sở, hào môn hiện đại; 1 = gắn chặt văn
   hóa/thể chế riêng không có ở Việt Nam). "ghi_chu_viet_hoa": ≤ 15 chữ, chỉ khi ≤ 3 (vd "gắn chặt văn hóa Ấn Độ").
 - "tu_khoa_vn": 3–6 chữ tiếng Việt mô tả truyện (dùng để tra tham khảo, không ảnh hưởng gì).
@@ -32,4 +38,4 @@ Với MỖI video trả về:
 
 XUẤT RA DUY NHẤT một mảng JSON, mỗi phần tử:
 {"bvid": "...", "the_loai": "...", "loi_ke_lien_mach": true, "du_thong_tin": true, "da_ket": true, "bang_chung_ket": "...",
- "nhan_vat": ["..."], "tien_de": "...", "tieu_de_loi": "...", "viet_hoa": 4, "ghi_chu_viet_hoa": "", "tu_khoa_vn": "...", "motif": "..."}
+ "nhan_vat": ["..."], "tien_de": "...", "tieu_de_loi": "...", "thoi_dai": "đương_thời", "viet_hoa": 4, "ghi_chu_viet_hoa": "", "tu_khoa_vn": "...", "motif": "..."}

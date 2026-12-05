@@ -159,6 +159,7 @@ comfy:                        # ComfyUI trên máy: thumbnail mẫu B minh họa
   timeout_s: 600
 
 rules:                         # docs/RULES.md
+  source_eras: [hiện_đại]     # G0: chỉ chuyển thể nguồn hiện đại (chủ kênh 05/12/2026 — truyện cổ / giả tưởng khỏi làm); [] = tắt
   energy_plateau_max_min: 4
   dialogue_ratio: [0.40, 0.60]
   narration_run_max_s: 90
@@ -243,6 +244,8 @@ discover:                     # titi discover (titi/discover.py, docs/DISCOVER.m
                               # kết quả cache theo BV (data/discover/cache/gate.json), hết hạn sau window_days
   gate_model: ""
   allowed_genres: [story_audio]   # + manga_video khi phụ đề là lời kể liền mạch
+  allowed_eras: [đương_thời]      # kênh chỉ làm truyện hiện đại đương thời (chủ kênh 05/12/2026); cổ trang / dân quốc / niên đại /
+                                  # giả tưởng → loại ở cổng (model chấm "thoi_dai" trong lượt kiểm cổng, không thêm lượt gọi)
   manga_needs_narration: true
   max_prior_days: 7           # có bản cùng truyện đăng sớm hơn > 7 ngày → truyện cũ đăng lại, loại
   prior_title_sim: 0.5
