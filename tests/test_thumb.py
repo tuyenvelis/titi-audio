@@ -317,3 +317,15 @@ class MainThumbQA(unittest.TestCase):
             self.assertEqual(outdated(st), "")
             st.state["steps"]["shorts"]["at"] = "2026-12-05T09:18:31"
             self.assertIn("shorts", outdated(st))
+
+
+class RedRepick(unittest.TestCase):
+    def test_repick_when_subsets_fail(self):
+        """p001: bớt cụm vẫn trượt (thiếu chủ thể) → model chọn lại cụm nguyên văn, chấm lại đạt thì dùng."""
+        hook = "MẸ CHỈ HỎI CON TRAI ĐÂU RỒI TÁT THẲNG MẶT NÀNG"
+        spec = {"highlights": ["CON TRAI", "TÁT THẲNG MẶT NÀNG"]}
+        chk = {"tests": {"chi_doc_chu_do": {"ok": False, "why": "đảo chủ thể"}}}
+        with mock.patch.object(TH, "red_only", side_effect=lambda c, h, hl, K: {"ok": hl == ["MẸ", "TÁT THẲNG MẶT NÀNG"]}),                 mock.patch("titi.adapt.common._complete", return_value='{"highlights": ["mẹ", "tát thẳng mặt nàng", "KHÔNG CÓ"]}'):
+            sp, _, fixed = TH.autofix_layout(None, hook, spec, CARD, chk, T)
+        self.assertEqual(sp["highlights"], ["MẸ", "TÁT THẲNG MẶT NÀNG"])
+        self.assertTrue(fixed and "chọn lại" in fixed[-1])

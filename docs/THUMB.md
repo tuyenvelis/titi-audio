@@ -57,7 +57,8 @@ linh vật phía dưới (biểu cảm theo câu, cùng lượt LLM `prompts/thu
 `khong_dong_mot_chu` · `doc_320x180` + `doc_168x94` (claude -p đọc ảnh thu nhỏ, phải đúng TOÀN BỘ mặt chữ câu móc; 320×180 đúng cả dấu,
 168×94 cho sai DẤU tối đa 1 từ — `check.read_rules`; trượt thì đọc lại một lần, lấy lần tốt hơn — `check.read_tries`; chủ kênh
 05/12/2026: cùng một ảnh model lúc đọc 100% lúc 83%, cổng không được quyết theo may rủi của người đọc) · `chi_doc_chu_do`.
-Phép thử chữ đỏ trượt thì chấm lại một lần (`check.read_tries`). `doc_168x94` và `chi_doc_chu_do` là phép kiểm bằng model
+Phép thử chữ đỏ trượt thì chấm lại một lần (`check.read_tries`). Chữ đỏ trượt (kể cả khi chỉ cảnh báo) → tự bớt cụm đỏ; bớt không
+qua thì MỘT lượt model chọn lại cụm theo lý do trượt (`red_repick`, code kiểm nguyên văn) rồi chấm lại (05/12/2026). `doc_168x94` và `chi_doc_chu_do` là phép kiểm bằng model
 NHIỄU (cùng một ảnh lúc đạt lúc trượt) → trượt chỉ CẢNH BÁO, không chặn (`check.warn_only`, chủ kênh 05/12/2026); các phép còn lại chặn.
 Phép chặn trượt → tự sửa MỘT vòng (bớt cụm đỏ / dàn chặt cho chữ to hơn) rồi kiểm lại; còn trượt thì cảnh báo.
 `titi qa`: ảnh chính `upload/thumbnail.png` trùng một gói còn TRƯỢT kiểm → **lỗi chặn**, nêu gói đạt để chép đè (chủ kênh

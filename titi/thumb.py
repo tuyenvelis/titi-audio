@@ -747,7 +747,37 @@ def autofix_layout(cfg: Config, hook: str, spec: dict, C: dict, chk: dict, T: di
                     break
             if spec2.get("highlights") != hl:
                 break
+    if tests.get("chi_doc_chu_do", {}).get("ok") is False and spec2.get("highlights") == hl:
+        # bớt cụm không cứu được (cụm đỏ thiếu chủ thể — p001 "GIẢ LÀM ANH TRAI · TÁT THẲNG MẶT NÀNG") → model chọn lại cụm theo
+        # đúng lý do trượt, code kiểm nguyên văn + phủ định, chấm lại (chủ kênh 05/12/2026 "làm như bản thương mại")
+        K = T.get("check") or {}
+        why = str(tests["chi_doc_chu_do"].get("why") or tests["chi_doc_chu_do"].get("msg") or "")
+        new = resilience_optional(lambda: red_repick(cfg, hook, hl, why, T))
+        if new and new != hl:
+            j = resilience_optional(lambda: red_only(cfg, hook, new, K))
+            if j and j.get("ok"):
+                spec2["highlights"] = new
+                fixed.append(f"chọn lại cụm đỏ {' · '.join(new)}")
     return spec2, C2, fixed
+
+
+RED_PICK = """Câu móc thumbnail: «{hook}».
+Các cụm tô ĐỎ hiện tại «{red}» bị chấm trượt phép thử "chỉ đọc chữ đỏ" vì: {why}
+Chọn lại 1–{n} cụm, mỗi cụm là các chữ LIỀN NHAU lấy NGUYÊN VĂN từ câu móc, sao cho chỉ đọc các cụm đỏ (theo thứ tự) vẫn ĐÚNG
+nghĩa câu móc: đúng chủ thể (ai làm gì ai), không ngược nghĩa, không vô nghĩa. Ưu tiên cụm có cả chủ thể lẫn hành động. Không tô
+chữ chức năng. Trả JSON: {{"highlights": ["..."]}}"""
+
+
+def red_repick(cfg: Config, hook: str, highlights: list[str], why: str, T: dict) -> list[str]:
+    """Một lượt model chọn lại cụm đỏ khi phép thử chữ đỏ trượt; giữ cụm nguyên văn trong câu móc, kéo phủ định / mức độ."""
+    from .adapt.common import _complete
+    from .llm import extract_json
+    S, K = T.get("spec") or {}, T.get("check") or {}
+    n = int(S.get("max_highlights", 2))
+    txt = _complete(cfg, RED_PICK.format(hook=hook, red=" · ".join(highlights), why=why, n=n), "", K.get("judge_model", "sonnet"))
+    hl = [nfc(str(h)).strip().upper() for h in (extract_json(txt) or {}).get("highlights") or [] if str(h).strip()]
+    hl = [extend_modifiers(hook, h, T) for h in hl if _bare(h) and f" {_bare(h)} " in f" {_bare(hook)} "][:n]
+    return [] if highlight_problems(hook, hl, T) else hl
 
 
 def resilience_optional(fn):
