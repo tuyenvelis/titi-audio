@@ -86,7 +86,7 @@ class _St:
 
 
 class PlanFlow(unittest.TestCase):
-    """Short 1 bắt đầu ở câu truyện đầu tiên (bỏ câu ngoài truyện); trượt đọc nguội → chọn lại một lần, lấy bản tốt nhất."""
+    """Short 1 bắt đầu ở câu truyện đầu tiên (bỏ câu ngoài truyện); lỗi code → chọn lại một lần, lấy bản tốt nhất. Không đọc nguội."""
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp())
         st = self.st = _St(self.tmp)
@@ -102,7 +102,7 @@ class PlanFlow(unittest.TestCase):
     def test_sequential_contiguous_retry_once(self):
         first = {"off_story": [3, 4], "first": 5, "shorts": [
             {"end": 30, "answer": 31, "title": "Mở đầu", "gist": "g"},
-            {"end": 50, "answer": 51, "title": "Đẩy căng", "gist": "g"}]}
+            {"end": 50, "answer": 51, "title": "Đẩy căng mà tiêu đề dài quá ba mươi ký tự", "gist": "g"}]}
         second = {"off_story": [3, 4], "first": 5, "shorts": [
             {"end": 30, "answer": 31, "title": "Mở đầu", "gist": "g"},
             {"end": 60, "answer": 61, "title": "Đẩy căng hơn", "gist": "g"}]}
@@ -112,11 +112,7 @@ class PlanFlow(unittest.TestCase):
             calls.append(step)
             if step.startswith("shorts pick"):
                 return copy.deepcopy(second if "LẦN TRƯỚC TRƯỢT" in prompt else first)
-            if step.startswith("shorts cold"):
-                bad = "Câu số 50." in prompt.split("</short>")[0] and "Câu số 51." not in prompt
-                bad = bad and "Câu số 60." not in prompt
-                return {"ai": "không rõ" if bad else "hai chị em", "chuyen_gi": "x", "vi_sao_cang": "y", "ro": not bad}
-            return {"khop": True, "title_ok": True, "ly_do": ""}
+            raise AssertionError(f"không còn lượt gọi model nào ngoài chọn Short (đọc nguội đã bỏ): {step}")
         with mock.patch.object(SP.Ctx, "llm", llm):
             P = SP.plan(CFG, self.st)
         sh = P["shorts"]

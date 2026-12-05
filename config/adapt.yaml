@@ -19,7 +19,6 @@ models:
   comment: opus          # lời bình cuối tập
   comment_check: haiku   # lời bình: kiểm "dán được cho truyện khác không"
   shorts: opus           # chọn Short sau giọng (titi/shorts_plan.py)
-  shorts_check: haiku    # đọc nguội Short + so với kịch bản
 
 budget:                  # trần lượt gọi model THẬT (không tính cache) cho MỘT LẦN CHẠY (một lệnh titi), THEO BƯỚC — không cộng dồn qua
                          # các lần chạy. Tổng tích lũy của truyện vẫn ghi ở adapt/calls.jsonl + report.md để theo dõi chi phí, không dùng để chặn.
@@ -28,7 +27,7 @@ budget:                  # trần lượt gọi model THẬT (không tính cache
                                    # truyện đến đây, trích sự kiện, kiểm, sửa + gọi lại) — trần = base + per_pass × lượt + per_scene × cảnh
   hook: 10               # tiêu đề (docs/TITLE.md): viết + đối chiếu kịch bản + sửa + đối chiếu lại + đọc nguội + xếp hạng + gọi lại
   seo: 6                 # kiểm chữ đăng khớp kịch bản: kiểm + sửa + kiểm lại + gọi lại
-  shorts: 26             # chọn Short: chọn + chọn lại (≤ 2 opus) + đọc nguội + so (2 haiku × ≤ 5 Short × 2 lần) + gọi lại
+  shorts: 4              # chọn Short: chọn + chọn lại (≤ 2 opus) + gọi lại (bỏ đọc nguội 05/12/2026)
 
 parallel: 4              # số lượt gọi chạy song song ở các bước độc lập (làm sạch, kiểm + sửa từng lượt)
 

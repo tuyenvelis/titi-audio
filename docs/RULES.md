@@ -118,7 +118,7 @@ Cú pháp tag: `prompts/adapt_translate.md`; parser `titi/script.py`. `[BEAT]` d
 
 ## 7. Shorts / TikTok (chủ kênh 02/12/2026 — SHORT LÀ MỘT KHÚC TRUYỆN LIỀN, KHÔNG CẮT GHÉP TÌNH TIẾT; MỘT bản dùng chung YouTube Shorts + TikTok)
 - Chọn SAU giọng (`titi shorts`, `titi/shorts_plan.py`): đọc `script.txt` + `voice/lines.json`, ghi `shorts/plan.json` +
-  `shorts/plan.md` (lời đọc nguyên văn từng Short đúng thứ tự + độ dài + tốc độ + câu cuối + câu lời giải + đọc nguội, để duyệt chữ:
+  `shorts/plan.md` (lời đọc nguyên văn từng Short đúng thứ tự + độ dài + tốc độ + câu cuối + câu lời giải, để duyệt chữ:
   `titi shorts N --plan-only`). Không mốc [SHORT_*], không đọc lại giọng, không đổi script.txt, không đụng cổng G2. Audio ghép từ
   file giọng từng câu.
 - Câu ngoài truyện (tác giả / người đọc nói với người nghe: "nghe cho trọn", "truyện nữ chính mạnh mẽ", xin theo dõi, quảng cáo) bị
@@ -131,8 +131,8 @@ Cú pháp tag: `prompts/adapt_translate.md`; parser `titi/script.py`. `[BEAT]` d
   ×1,3; vẫn quá = lỗi (cắt sớm hơn).
 - Điểm cắt: kết ở cuối một câu trọn, ngay TRƯỚC kết quả; code kiểm câu lời giải là câu ngay sau điểm cắt và không có trong Short —
   lệch thì dời điểm cắt về ngay trước câu lời giải.
-- Đọc nguội (haiku, chỉ thấy lời của Short): ai – chuyện gì – vì sao căng + so với tóm tắt theo kịch bản. Trượt (hoặc lỗi code) →
-  chọn lại MỘT lần (dời điểm cắt / đổi độ dài); vẫn trượt → lấy bản tốt nhất + cảnh báo, không dừng.
+- KHÔNG đọc nguội Short (chủ kênh 05/12/2026: Short là giọng gốc của video dài nên dư, dễ chặn oan). Lỗi code → chọn lại MỘT
+  lần (dời điểm cắt / đổi độ dài); vẫn lỗi → lấy bản tốt nhất + cảnh báo, không dừng.
 - Kiểm kiểu lint (`shorts_plan.lint_plan`, lúc chọn và trong `titi qa`): ≥ 2 Short, Short 1 đúng câu truyện đầu tiên, nối tiếp,
   liền (không thiếu câu giữa), lời giải ngay sau, ≤ 180 s; hai Short không chung trang tô.
 - **Tiêu đề / nhãn trên Short** (chủ kênh 02/12/2026): tên truyện hiện TRỌN (không cắt "…"), **viết thường kiểu câu** — chỉ viết
@@ -150,7 +150,7 @@ Cú pháp tag: `prompts/adapt_translate.md`; parser `titi/script.py`. `[BEAT]` d
   ranh giới mệnh đề). Bìa đè lên `shorts.cover_frames` (5) khung ĐẦU của Short — không chèn thêm, không lệch tiếng; từ khung 6 giữ
   nguyên hình. Mục đích: TikTok / YouTube Shorts lấy khung đầu làm ảnh bìa → bìa phải đặc sắc, gây tò mò, kích thích bấm.
 - **Kết ngang, không kêu gọi**; metadata.md nhắc gắn "Video liên quan" trỏ về video dài + bình luận ghim.
-- Tiêu đề Shorts (khi đăng): `móc ≤ 30 ký tự | Ti Ti Audio Số N`, không từ bạo lực, đối chiếu kịch bản (lượt so của đọc nguội).
+- Tiêu đề Shorts (khi đăng): `móc ≤ 30 ký tự | Ti Ti Audio Số N`, không từ bạo lực (code kiểm; từ 05/12/2026 không còn lượt model đối chiếu tiêu đề Short với kịch bản — đi cùng đọc nguội đã bỏ).
 - Đăng TikTok bản sạch (không watermark chéo nền tảng).
 
 ## 8. Duyệt

@@ -9,8 +9,9 @@ Vào: script.txt + voice/lines.json. Ra: shorts/plan.json + shorts/plan.md (lờ
 - CODE kiểm + chỉnh (`code_fix`, `lint_plan`): câu lời giải phải là câu NGAY SAU câu cuối (không có trong Short) — lệch thì dời
   điểm cắt về ngay trước câu lời giải; trần `shorts.max_s` (180 s) — quá thì tăng tốc đều cả Short (atempo, giữ cao độ) tối đa
   `max_speed` ×1,3, vẫn quá = lỗi; tiêu đề ≤ 30 ký tự, không từ bạo lực; 2–5 Short.
-- Đọc nguội (haiku, chỉ thấy lời của Short): ai / chuyện gì / vì sao căng + so với tóm tắt theo kịch bản. Trượt (hoặc lỗi code) →
-  chọn lại MỘT lần (dời điểm cắt / đổi độ dài); vẫn trượt → lấy bản tốt nhất (ít lỗi hơn) + cảnh báo, không dừng.
+- KHÔNG đọc nguội (chủ kênh 05/12/2026: Short là giọng gốc của video dài, đọc nguội dư và dễ chặn oan — p001 báo "hiểu sai" chi
+  tiết có ngay trong Short). Lỗi code → chọn lại MỘT lần (dời điểm cắt / đổi độ dài); vẫn lỗi → lấy bản tốt nhất (ít lỗi hơn)
+  + cảnh báo, không dừng.
 """
 from __future__ import annotations
 
@@ -160,29 +161,6 @@ def _people(st: Story) -> str:
     return "\n".join(f"- {p.get('name')} · {p.get('role_short')} · {p.get('gender')}" for p in loc.get("persons") or [])
 
 
-def _cold(ctx: Ctx, sh: dict, by: dict, k: int) -> tuple[dict, dict]:
-    text = "\n".join(by[i]["text"] for i in order(sh))
-    c = ctx.llm(tpl("shorts_cold", TEXT=text), role="shorts_check", step=f"shorts cold {k}", as_json=True)
-    m = ctx.llm(tpl("shorts_match", GIST=sh["gist"] or "(không có)", TITLE=sh["title"], AI=str(c.get("ai")),
-                    WHAT=str(c.get("chuyen_gi")), WHY=str(c.get("vi_sao_cang"))),
-                role="shorts_check", step=f"shorts match {k}", as_json=True)
-    return c, m
-
-
-def _cold_err(c: dict, m: dict) -> list[str]:
-    e = []
-    # cả mục là "không rõ" mới tính; "kết cục: không rõ" / chi tiết phụ chưa rõ là đúng ý Short treo (dừng trước kết quả)
-    blank = [k for k in ("ai", "chuyen_gi", "vi_sao_cang") if nfc(str(c.get(k) or "")).strip().lower().startswith("không rõ")
-             or not str(c.get(k) or "").strip()]
-    if c.get("ro") is False or blank:
-        e.append("đọc nguội: không rõ" + (f" ({', '.join(blank)})" if blank else ""))
-    if m.get("khop") is False:
-        e.append(f"đọc nguội hiểu sai so với kịch bản: {m.get('ly_do', '')}")
-    if m.get("title_ok") is False:
-        e.append(f"tiêu đề không khớp kịch bản: {m.get('ly_do', '')}")
-    return e
-
-
 def _script_view(sp: list[dict]) -> str:
     return "\n".join(f"{x['id']} · {x['dur']:.1f} · {x['line']}" for x in sp)
 
@@ -206,7 +184,7 @@ def plan(cfg: Config, st: Story) -> dict:
                        as_json=True, validate=val)
 
     def judge(d: dict) -> dict:
-        """Dựng các Short nối tiếp từ câu truyện đầu tiên; mỗi Short kiểm code + đọc nguội."""
+        """Dựng các Short nối tiếp từ câu truyện đầu tiên; mỗi Short kiểm code."""
         off = {int(x) for x in d.get("off_story") or [] if str(x).strip().isdigit() and int(x) in by
                and by[int(x)]["line"].startswith("[DẪN]")}
         seq = story_ids(sp, off)
@@ -224,10 +202,6 @@ def plan(cfg: Config, st: Story) -> dict:
             if sh is None:
                 out.append({"k": k, "short": None, "errors": err, "notes": notes, "raw": s0})
                 break
-            if not err:
-                c, m = _cold(ctx, sh, by, k)
-                sh["cold"] = {**c, **{"khop": m.get("khop"), "title_ok": m.get("title_ok"), "ly_do": m.get("ly_do", "")}}
-                err = _cold_err(c, m)
             out.append({"k": k, "short": sh, "errors": err, "notes": notes, "raw": s0})
             start = sh["answer"]
         n_err = sum(len(r["errors"]) for r in out) + (0 if len([r for r in out if r["short"]]) >= n_min else 5)
@@ -304,10 +278,6 @@ def plan_md(P: dict, by: dict) -> str:
               f"tốc độ ×{s['speed']:.2f} · nghỉ giữa câu {s['gap']:.2f} s",
               f"- Câu cuối: dòng {s['end']} — {by[s['end']]['text']}",
               f"- Câu lời giải (ngay sau, KHÔNG có trong Short): dòng {s['answer']} — {s['answer_text']}"]
-        c = s.get("cold") or {}
-        if c:
-            L += [f"- Đọc nguội: ai = {c.get('ai')} · chuyện gì = {c.get('chuyen_gi')} · vì sao căng = {c.get('vi_sao_cang')}",
-                  f"  → khớp kịch bản: {c.get('khop')} · tiêu đề đúng: {c.get('title_ok')}" + (f" · {c['ly_do']}" if c.get("ly_do") else "")]
         if s.get("gist"):
             L.append(f"- Theo kịch bản: {s['gist']}")
         for n in s["notes"]:

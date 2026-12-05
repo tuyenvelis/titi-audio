@@ -24,7 +24,7 @@ VIỆC CẦN LÀM
      cú lật hé một nửa). "answer" = id câu LỜI GIẢI, phải là câu ĐẦU TIÊN ngay sau "end" (câu đó mở đầu Short kế tiếp).
    - "title": câu móc ≤ 30 ký tự (tính cả dấu cách), đúng chuyện trong Short và kịch bản, không lộ lời giải, KHÔNG dùng từ bạo lực
      ({{VIOLENT}}).
-   - "gist": ai – chuyện gì – vì sao căng (một câu, theo kịch bản) — dùng để đối chiếu với người nghe nguội.
+   - "gist": ai – chuyện gì – vì sao căng (một câu, theo kịch bản) — ghi vào shorts/plan.md để duyệt chữ.
    Ưu tiên phần đầu truyện; không nhảy cóc; số Short theo số tình huống trọn vẹn, không cố đủ {{N_MAX}}.
 
 XUẤT DUY NHẤT MỘT JSON:
