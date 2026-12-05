@@ -696,10 +696,12 @@ def synth(cfg: Config, st: Story, *, only_flagged: bool = False) -> dict:
         j.update(res.get(j["hash"]) or {})
 
     lines = []
+    interj = {nfc(str(w)).lower() for w in T.get("asr_skip_interjections") or []}
     for j in jobs:
         f = d / f"{j['hash']}.wav"
         pv = prev.get(j["hash"], {})
-        cer = j.get("cer", pv.get("cer"))
+        # câu chỉ toàn thán từ: không đo CER — kể cả số CER cũ trong cache đo trước luật này (p001 "A a a a!" mang 0,333 sang)
+        cer = None if interjection_only(j["text"], interj) else j.get("cer", pv.get("cer"))
         lines.append({k: j[k] for k in ("i", "lineno", "speaker", "key", "emotion", "text", "norm", "hash", "file")} |
                      {"say": j["say"], "parts": len(j["parts"]), "voice": j["voice"].name, "ref": j["voice"].ref, "pitch": j["voice"].pitch,
                       "speed": j["voice"].speed, "gain_db": j["voice"].gain_db, "duration": round(A.load(f).shape[0] / A.SR, 3),
