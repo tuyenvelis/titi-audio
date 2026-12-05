@@ -8,6 +8,7 @@ quan), bảng xưng hô một cặp một cách (titi/kinship.py), giọng dẫn
 from __future__ import annotations
 
 import json
+import math
 import re
 from collections import Counter
 from itertools import combinations
@@ -16,7 +17,7 @@ from ..kinship import TIE_KINDS, Family, _age_terms, _norm_kind
 from ..textnorm import read_int
 from ..util import ROOT, TitiError, log, nfc, read_json, read_yaml, seeded, write_json
 from .clean import load_clean
-from .common import Ctx, acfg, han_count, names_cfg, nice_round, tpl, vn_context, zh_amount
+from .common import Ctx, acfg, ancient_amounts, han_count, names_cfg, nice_round, tpl, vn_context, zh_amount
 from .era import is_ancient
 
 YEAR = 2026
@@ -132,6 +133,30 @@ def money_words(v: int) -> str:
     return read_int(int(v)) + " đồng" if v < 1000 else read_int(int(v))
 
 
+def tael_count(z: str) -> int | None:
+    """Số lạng của một cụm tiền nguồn cổ trang: bộ đọc tiền cổ (两 = lạng, sửa lỗi phụ đề tự động "一百两" → "120" — asr_tael)
+    trước; không phải dạng tiền cổ ("120") → số thường. KHÔNG dùng zh_amount cho "百两" (coi 两 là 2 → 102; p001 05/12/2026)."""
+    a = ancient_amounts(z)
+    return a[0][1] if a else zh_amount(z)
+
+
+def gold_words(chi: int) -> str:
+    """Số chỉ vàng → lời nói: 10 chỉ = 1 cây. 52 → "năm cây hai chỉ vàng"; 100 → "mười cây vàng"; 5 → "năm chỉ vàng"."""
+    cay, du = divmod(int(chi), 10)
+    return " ".join(x for x in (f"{read_int(cay)} cây" if cay else "", f"{read_int(du)} chỉ" if du else "") if x) + " vàng"
+
+
+def ancient_words(chi: float, M: dict, sig: int = 2) -> dict:
+    """Khoản tiền cổ trang (đã đổi ra chỉ vàng) → {"chi", "coins", "words"} theo luật đơn vị tiền của kênh (chủ kênh 05/12/2026):
+    từ một chỉ trở lên nói bằng chỉ / cây vàng (làm tròn `sig` chữ số có nghĩa); dưới một chỉ là khoản lẻ, nói bằng đồng
+    (tiền đồng thời cổ, `money.ancient_coins_per_chi` đồng = một chỉ)."""
+    if chi >= 1:
+        k = max(1, int(nice_round(chi, sig)))
+        return {"chi": k, "coins": 0, "words": gold_words(k)}
+    coins = max(1, int(nice_round(chi * float(M.get("ancient_coins_per_chi") or 1000), sig)))
+    return {"chi": 0, "coins": coins, "words": f"{read_int(coins)} đồng"}
+
+
 def money_map(smap: dict, era: str = "hiện_đại") -> tuple[list[dict], list[str]]:
     """smap: {"money": [{line, zh, cny, what, kind}]} (bảng Việt hóa đã xác nhận; code kiểm chữ nguyên văn)."""
     """Mỗi con số nguồn → một con số Việt cố định = làm tròn(cny × hệ số sức mua). Kiểm tương quan mọi cặp sau làm tròn."""
@@ -150,13 +175,16 @@ def money_map(smap: dict, era: str = "hiện_đại") -> tuple[list[dict], list[
         r["kinds"].append(m.get("kind"))
         r["lines"].append(m.get("line"))
     rows = []
-    if era == "cổ_trang":            # cổ trang: giữ đơn vị cổ — lạng bạc (vàng nếu nguồn là vàng), số theo sức mua của bảng tiền thời cổ
+    if era == "cổ_trang":            # cổ trang: luật đơn vị tiền của kênh (05/12/2026) — vàng theo chỉ / cây, khoản lẻ theo đồng
         rate = (M.get("ancient_cny_per_tael") or {"bạc": 1000, "vàng": 10000})
+        cpt = (M.get("ancient_chi_per_tael") or {"bạc": 1, "vàng": 10})
         for c in sorted(vals):
             metal = "vàng" if "vàng" in vals[c]["kinds"] or any("金" in (z or "") for z in vals[c]["zh"]) else "bạc"
-            src = [a for a in (zh_amount(z) for z in vals[c]["zh"] if z) if a]      # nguồn cổ đã tính bằng lạng → giữ đúng số nguồn
-            n = src[0] if src else max(1, int(nice_round(c / float(rate.get(metal, 1000)), sig)))
-            rows.append({**vals[c], "vnd": 0, "taels": n, "words": f"{read_int(n)} lạng {metal}"})
+            est = c / float(rate.get(metal, 1000))                                   # ước lượng độc lập của model (cny → lạng)
+            src = [a for a in (tael_count(z) for z in vals[c]["zh"] if z) if a]     # nguồn cổ đã tính bằng lạng → giữ đúng số nguồn
+            # nhiều dạng nguồn khác số (phụ đề tự động: "百两白银" / "120白银") → số gần ước lượng của model nhất
+            n = min(src, key=lambda a: abs(math.log(a / est)) if est > 0 else 0) if src else est
+            rows.append({**vals[c], "vnd": 0, "taels": n, **ancient_words(n * float(cpt.get(metal, 1)), M, sig)})
         for r in rows:
             r["zh"] = list(dict.fromkeys(x for x in r["zh"] if x))
             r["what"] = list(dict.fromkeys(x for x in r["what"] if x))
@@ -279,8 +307,8 @@ def run_localize(ctx: Ctx) -> dict:
                     ERA_TARGET="cổ trang Việt Nam" if ancient else "Việt Nam hiện đại", ERA_BLOCK=era_block(E),
                     ERA_RULES=("Truyện CỔ TRANG: role_vn là chức danh cổ (nhà vua, hoàng tử, quan, tướng quân, quân lính, phu nhân…); "
                                "thể chế / luật / thủ tục cổ đi vào mechanisms với key \"new\" + new_mechanism mô tả cách làm thời cổ "
-                               "Việt (không luật hiện đại); terms nói bằng từ cổ trang Việt; loanwords: []; tiền giữ đơn vị cổ (code "
-                               "đổi ra lạng bạc / lạng vàng)." if ancient else
+                               "Việt (không luật hiện đại); terms nói bằng từ cổ trang Việt; loanwords: []; tiền nguồn (lạng bạc / vàng…) "
+                               "để nguyên trong bảng, code đổi ra chỉ / cây vàng (khoản lẻ: đồng)." if ancient else
                                "Truyện HIỆN ĐẠI: đạo cụ cổ của nguồn đổi đúng theo bảng đạo cụ ở trên; không giữ đạo cụ cổ trong vỏ hiện đại."),
                     ERA_LOOK="trang phục cổ truyền Việt Nam chung chung: ao giao linh, ao tu than, khan van, non la; không hanfu / Trung Quốc"
                     if ancient else "Việt Nam hiện đại",
@@ -513,7 +541,7 @@ def build(ctx: Ctx, al: dict, smap: dict, sents: list[dict], d: dict, pairs: Cou
            "pov": "ngôi thứ nhất" if narr else "ngôi thứ ba",
            "persons": P, "family": fam, "address": address, "companies": companies, "places": places, "mechanisms": mechs,
            "money_factor": float((vn_context().get("money") or {}).get("factor_vnd_per_cny") or 5000), "money": money,
-           "money_units": ["lạng"] if era == "cổ_trang" else ["đồng"],
+           "money_units": ["vàng", "đồng"] if era == "cổ_trang" else ["đồng"],
            "orgs": orgs, "terms": terms, "lexicon": lex, "scene_codes": {str(k): v for k, v in sorted(scene_codes.items())},
            "estimate": est, "episodes": eps, "needs_review": review}
     return loc
@@ -567,7 +595,9 @@ def add_ancient_money(ctx: Ctx, loc: dict) -> list[str]:
     new = [c for c in money_candidates(load_clean(ctx)) if c.get("ancient") and c["line"] not in have_lines
            and (c["line"], c["zh"]) not in have]
     ancient = is_ancient(loc)
-    loc.setdefault("money_units", ["lạng"] if ancient else ["đồng"])
+    if ancient and "lạng" in (loc.get("money_units") or []):   # bảng cũ (trước luật 05/12/2026) → đơn vị mới
+        loc["money_units"] = ["vàng", "đồng"]
+    loc.setdefault("money_units", ["vàng", "đồng"] if ancient else ["đồng"])
     if not new:
         return []
     flat = [{"line": n, "zh": (m.get("zh") or [""])[min(i, len(m.get("zh") or [""]) - 1)], "cny": m["cny"],
@@ -578,7 +608,7 @@ def add_ancient_money(ctx: Ctx, loc: dict) -> list[str]:
     for x in probs:
         loc.setdefault("needs_review", []).append({"kind": "tiền", "msg": x, "src_lines": []})
     if ancient:
-        return [f"câu {c['line']} {c['zh']} → giữ đơn vị cổ (bảng tiền lạng)" for c in new]
+        return [f"câu {c['line']} {c['zh']} → chỉ / cây vàng (luật đơn vị tiền của kênh)" for c in new]
     return [f"câu {c['line']} {c['zh']} → {money_words(nice_round(c['cny'] * loc.get('money_factor', 5000), 2))}" for c in new]
 
 

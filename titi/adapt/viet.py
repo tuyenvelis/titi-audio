@@ -4,9 +4,9 @@ xong (`local.py`) và ở G2 (`translate.code_checks`, `review.final_checks`):
 a) HỌ THỐNG NHẤT: mỗi gia đình trong bảng có một họ. "nhà họ X", "họ X", "ông X / bà X" (X là một họ) phải là họ có trong bảng
    (người dâu / rể giữ họ riêng). G0: bảng tự mâu thuẫn (魏家 → "nhà họ Ngụy" trong khi 魏大人 → Lê Văn Chính) → CODE ánh xạ mọi
    biến thể tên nhà về đúng họ đã chọn (`fix_house_names`), còn sót → lỗi chặn G0.
-b) ĐƠN VỊ TIỀN THỐNG NHẤT: tiền nguồn (元/块/万, cả 两 bạc / 黄金 / 锭) quy về MỘT đơn vị Việt — đồng (nghìn / triệu / tỷ), số
-   do code đổi (`config/vn_context.yaml → money`). Kịch bản gặp đơn vị khác (lạng, lượng, nén, đĩnh, thỏi, quan, "N cây vàng"
-   khi bảng không chốt vàng) → lỗi chặn.
+b) ĐƠN VỊ TIỀN CỦA KÊNH (chủ kênh 05/12/2026): chỉ đồng, chỉ / cây vàng, đô la. Hiện đại: tiền nguồn (元/块/万) → đồng;
+   cổ trang: 两 bạc / 黄金 / 锭 → chỉ / cây vàng, khoản lẻ → đồng; số do code đổi (`config/vn_context.yaml → money`). Kịch bản
+   gặp đơn vị khác (lạng, lượng, nén, đĩnh, thỏi, quan, "N cây vàng" khi bảng không chốt vàng) → lỗi chặn, mọi thời đại.
 c) Cụm thời cổ / Trung lọt vào truyện HIỆN ĐẠI (`vn_guard.yaml → cn_traces.modern_block`): cổng thành, lượng bạc, tướng phủ,
    đại nhân… — chỉ áp khi bảng Việt hóa là bối cảnh hiện đại (`loc.era`, mặc định "hiện_đại").
 """
@@ -94,13 +94,14 @@ def house_issues(lines: list[tuple[int, str]], loc: dict) -> list[dict]:
 
 
 def _money_res(loc: dict) -> list[tuple[re.Pattern, str]]:
-    if is_ancient(loc):
-        return []          # cổ trang: đơn vị cổ (lạng bạc…) là đúng; tiền đồng hiện đại do luật thời đại bắt (era_markers.modern_only)
+    # luật đơn vị tiền của kênh (chủ kênh 05/12/2026): chỉ đồng, chỉ / cây vàng, đô la — lạng / lượng / nén… bị chặn ở MỌI thời đại
+    # (cổ trang trước đây được nói "lạng bạc"); tiền đồng hiện đại trong cổ trang do luật thời đại bắt (era_markers.modern_only)
     U = _guard().get("money_units") or {}
     old = "|".join(map(re.escape, U.get("old_units") or ["lạng", "lượng", "nén", "đĩnh", "thỏi"]))
     R = [(re.compile(rf"(?<!\w)({old})\s+(bạc|vàng)(?!\w)"), "đơn vị tiền thời cổ"),
          (re.compile(rf"(?<!\w){NUMW}\s+(nén|đĩnh|thỏi)(?!\w)"), "đơn vị tiền thời cổ"),
-         (re.compile(rf"(?<!\w){NUMW}\s+(lượng|lạng)(?=\s*([.,!?…;:”\"]|$))"), "đơn vị tiền thời cổ"),
+         (re.compile(rf"(?<!\w){NUMW}\s+(lượng|lạng)(?=\s*([.,!?…;:”\"]|$)|\s+(?:nữa|thôi|ấy|đó|này|kia|tiền|cược)(?!\w))"),
+          "đơn vị tiền thời cổ"),   # "thêm năm trăm hai mươi lạng nữa" (p001); "một lượng lớn" không bắt
          (re.compile(rf"(?<!\w){NUMW}\s+quan\s+tiền(?!\w)"), "đơn vị tiền thời cổ")]
     if "vàng" not in (loc.get("money_units") or ["đồng"]):
         R.append((re.compile(rf"(?<!\w){NUMW}\s+(cây|chỉ)\s+vàng(?!\w)"), "bảng Việt hóa không chốt đơn vị vàng"))
@@ -119,7 +120,8 @@ def money_unit_issues(lines: list[tuple[int, str]], loc: dict) -> list[dict]:
             if m:
                 out.append({"check": "đơn_vị_tiền", "severity": "chặn", "msg": f"'{m.group(0)}': {why} — bảng chốt đơn vị "
                             f"{'/'.join(units)}", "line": n, "quote": t[:80],
-                            "fix": "nói số tiền bằng đồng (nghìn / triệu / tỷ) đúng bảng tiền" + (f": {table}" if table else "")})
+                            "fix": ("nói số tiền bằng chỉ / cây vàng (khoản lẻ: đồng)" if is_ancient(loc) else
+                                    "nói số tiền bằng đồng (nghìn / triệu / tỷ)") + " đúng bảng tiền" + (f": {table}" if table else "")})
                 break
     return out
 

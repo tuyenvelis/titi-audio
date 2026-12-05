@@ -200,6 +200,9 @@ def loc_for_pass(loc: dict, sents: list[dict], p: dict, vi_only: bool = False) -
         L.append("TIỀN (chỉ dùng các số này): " + "; ".join(m["words"] for m in loc["money"]))
     else:
         L.append("TIỀN (chỉ dùng các số này; nguồn → Việt): " + "; ".join(f"{'/'.join(m['zh'][:2])} → {m['words']}" for m in loc["money"]))
+    if loc["money"]:      # luật đơn vị tiền của kênh (chủ kênh 05/12/2026)
+        L.append("ĐƠN VỊ TIỀN: chỉ đồng, chỉ / cây vàng, đô la — không lạng / lượng / nén / đĩnh / quan; chữ \"bạc\" chỉ còn trong cách "
+                 "nói chung (tiền bạc, vàng bạc, túi bạc, bạc đãi), khoản tiền cụ thể nói đúng số và đơn vị trong bảng")
     for m in [m for m in loc["mechanisms"] if any(a <= int(n) <= b for n in m.get("lines") or [])]:
         L.append(f"CƠ CHẾ {m['key']}: {m.get('vn') or ''} — {m.get('rule') or m.get('new_mechanism') or ''} Truyện dùng: {m.get('how')} "
                  f"KHÔNG viết: {'; '.join(m.get('must_not') or [])}")
@@ -340,9 +343,11 @@ def code_checks(ctx: Ctx, loc: dict, bible: dict, p: dict, parsed: dict, prev_te
     from .viet import script_issues
     fail += script_issues(speech, loc)          # họ thống nhất, đơn vị tiền, cụm thời cổ trong truyện hiện đại
     have, low = hard.money_values(text), nfc(text).lower()
+    gold = {v for l in text.splitlines() for _, v in hard.gold_amounts(hard._speech_only(l))}
     for m in loc["money"]:
         src = [int(x or 0) for x in m.get("lines") or []]
-        said = int(m["vnd"]) in have if int(m.get("vnd") or 0) else nfc(str(m.get("words") or "")).lower() in low   # cổ trang: lạng bạc
+        said = (int(m["vnd"]) in have if int(m.get("vnd") or 0) else
+                int(m["chi"]) in gold if int(m.get("chi") or 0) else nfc(str(m.get("words") or "")).lower() in low)  # cổ trang: chỉ / cây vàng
         if not said and any(a <= x <= b for x in src):
             n = min(x for x in src if a <= x <= b)
             fail.append({"check": "tiền", "severity": "chặn", "msg": f"nguồn câu {n} có số tiền mà bản Việt không nói: {m['words']}",

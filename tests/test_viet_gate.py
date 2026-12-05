@@ -109,7 +109,13 @@ class MoneyAndModern(unittest.TestCase):
         f = viet.modern_traces(L("[DẪN] Tập đoàn của hắn lớn nhất kinh thành.", "[DẪN] Hắn rút kiếm, thúc ngựa ra trận.",
                                  "[DẪN] Ta thưởng ngươi một trăm lạng bạc."), old)
         self.assertEqual([x["line"] for x in f], [1])
-        self.assertEqual(viet.money_unit_issues(L("[DẪN] Ta thưởng ngươi một trăm lạng bạc."), old), [])   # cổ trang: lạng bạc đúng
+        # luật đơn vị tiền của kênh (chủ kênh 05/12/2026): cổ trang cũng không "lạng bạc" — nói chỉ / cây vàng
+        old = {**old, "money_units": ["vàng", "đồng"]}
+        self.assertEqual([x["line"] for x in viet.money_unit_issues(L("[DẪN] Ta thưởng ngươi một trăm lạng bạc.",
+                                                                       "[DẪN] Ta thưởng ngươi mười cây vàng.",
+                                                                       "[DẪN] Không có vàng bạc trong tay.",
+                                                                       "[DẪN] Thêm năm trăm hai mươi lạng nữa thì em chịu.",
+                                                                       "[DẪN] Một lượng lớn người kéo đến."), old)], [1, 4])
 
     def test_patch_phrases_removed(self):
         """Các cụm vá riêng sau p004 (mưu phản, rượu độc, nửa nén hương) đã gỡ khỏi danh sách code — lượt kiểm model theo cảnh

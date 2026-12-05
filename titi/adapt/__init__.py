@@ -14,7 +14,7 @@ import json
 import re
 import time
 
-from ..util import TitiError, log, read_text, write_json, write_text
+from ..util import TitiError, log, read_json, read_text, write_json, write_text
 from . import gates
 from .common import Ctx, acfg, file_sha, text_sha, tpl
 
@@ -321,6 +321,18 @@ def regate_existing(ctx: Ctx, prev: dict, end_line: int, partial: bool, start_li
              counts=_counts(ctx, {"regate": True}))
     write_json(ctx.st.p("bible.json"), bible)
     _step(ctx, "cổng G2 (kiểm lại + sửa tại chỗ, không sinh lại)", t0)
+    sha = file_sha(ctx.st.p("script.txt"))
+    if (read_json(ctx.st.p("seo_draft.json"), default={}) or {}).get("script_sha") != sha:
+        # kịch bản đã đổi (sửa tại chỗ / sửa theo câu, vd. đổi đơn vị tiền p001 05/12/2026) → sự kiện nội dung + SEO nháp theo bản mới,
+        # không để tiêu đề / từ khóa / thumbnail dùng chữ của bản cũ
+        t0 = time.time()
+        text = read_text(ctx.st.p("script.txt"))
+        facts = content_facts(ctx, loc, text)
+        try:
+            seo_draft(ctx, facts, text)
+        except Exception as e:  # noqa: BLE001 — SEO nháp lỗi không làm hỏng verdict
+            log(f"  ⚠ seo_draft lỗi: {e}")
+        _step(ctx, "content_facts + seo_draft (kịch bản đã đổi)", t0)
     _append_report(ctx, v)
     try:
         ctx.st.mark("remake", pass_=bool(v["pass"]), stage="G2", practice=ctx.practice)

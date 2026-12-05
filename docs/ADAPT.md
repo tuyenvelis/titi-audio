@@ -39,7 +39,9 @@ cách gọi cổ trang Việt). CODE chọn (`era.decide`): đạo cụ then ch�
 Discover `viet_hoa` ≤ `era.low_viet_hoa` (2) → nghiêng cổ trang, trừ khi mọi đạo cụ đều có tương đương (bảng chứng minh chuyển được).
 Ghi `localization.era`, `era_why`, `props` (cột `vn` = cách gọi theo thời đại đã chọn); bảng `localization.md` có mục Thời đại.
 Cổ trang = cổ trang Việt chung chung: không triều đại / địa danh / thể chế Trung (địa danh lấy `era.ancient_places`), không công ty,
-không đồ hiện đại; tiền theo lạng (`money_units: [lạng]`). Prompt dịch / viết lại / sửa câu nhận khối THỜI ĐẠI (`era_block`) và chỉ
+không đồ hiện đại; tiền theo luật đơn vị tiền của kênh (05/12/2026): lạng nguồn → chỉ / cây vàng (1 lạng bạc ≈ 1 chỉ, 1 lạng vàng ≈ 1 cây,
+`vn_context.yaml → money.ancient_chi_per_tael`), dưới một chỉ → đồng (`ancient_coins_per_chi`), `money_units: [vàng, đồng]`; số chỉ / cây
+vàng nói ra phải có trong bảng (`hard.gold_in_table`). Prompt dịch / viết lại / sửa câu nhận khối THỜI ĐẠI (`era_block`) và chỉ
 dùng tương đương trong bảng; tiêu đề (`hooks.hard_problems`), SEO (`seo.failures`), chữ / cảnh thumbnail (`thumb_scene.md`) theo thời đại.
 Một lượt opus đọc toàn văn đã làm sạch + danh sách cảnh. Tên người / công ty CODE bốc (`config/names.yaml`); tiền: code dò ứng
 viên (`common.money_candidates`), model xác nhận khoản nào là tiền + là gì, code giữ khoản có chữ nguyên văn đúng câu và số khớp
@@ -66,8 +68,8 @@ câu trùng / gần trùng (`near_dup`), lint tag / mã / nhân vật / cảm x�
 Tỉ lệ âm tiết/Hán ngoài `ratio_warn` = S3 (cảnh báo). Câu trùng được miễn khi chính các câu nguồn cũng lặp (hồi tưởng nhắc lại
 nguyên câu — `near_dups(src_same=…)`).
 Ba kiểm Việt hóa (`titi/adapt/viet.py`, mức chặn; chạy ở G0 trên bảng, ở mỗi cảnh/lượt và ở G2): (1) họ nhà thống nhất — "nhà họ X",
-"bà X", "ông X" với X là họ không thuộc gia đình đó; (2) một đơn vị tiền — "lượng / lạng / nén / đĩnh / thỏi" bạc vàng
-(`vn_guard.yaml → money_units.old_units`) trong truyện dùng đồng; (3) đúng thời đại, hai chiều (`viet.era_traces`, `vn_guard.yaml → era_markers`):
+"bà X", "ông X" với X là họ không thuộc gia đình đó; (2) đơn vị tiền của kênh — "lượng / lạng / nén / đĩnh / thỏi" bạc vàng
+(`vn_guard.yaml → money_units.old_units`) bị chặn ở mọi thời đại; (3) đúng thời đại, hai chiều (`viet.era_traces`, `vn_guard.yaml → era_markers`):
 cổ trang cấm đồ / thể chế hiện đại (`modern_only`: tập đoàn, điện thoại…), hiện đại cấm đồ / thể chế / hành động cổ
 (`ancient_only` + `ancient_patterns` + `cn_traces.modern_block`: chuôi kiếm, hạ ba thành, cổng thành, đại nhân…). Danh sách vá mưu phản / phản loạn / rượu độc / nửa nén hương đã bỏ (chủ kênh 03/12/2026);
 danh sách dấu vết Trung giữ làm lưới an toàn.

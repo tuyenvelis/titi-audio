@@ -445,6 +445,11 @@ money:
   # khác — một đơn vị tiền cho cả truyện (chủ kênh 02/12/2026). Thước đo quy ước của kênh, không phải giá lịch sử: một lạng bạc ≈
   # tiền chi tiêu một tháng của nhà khá giả trong truyện; vàng gấp mười bạc. Một đĩnh (锭) = ingot_taels lạng.
   ancient_cny_per_tael: {bạc: 1000, vàng: 10000}
+  # LUẬT ĐƠN VỊ TIỀN CỦA KÊNH (chủ kênh 05/12/2026): chỉ đồng, chỉ / cây vàng, đô la. Cổ trang: số lạng nguồn → chỉ vàng
+  # (1 cây = 10 chỉ = 37,5 g ≈ một lạng; bạc rẻ hơn vàng ~10 lần → 1 lạng bạc ≈ 1 chỉ vàng); dưới một chỉ là khoản lẻ, nói
+  # bằng tiền đồng thời cổ (ancient_coins_per_chi đồng = một chỉ, như một quan nghìn đồng ≈ một lạng bạc).
+  ancient_chi_per_tael: {bạc: 1, vàng: 10}
+  ancient_coins_per_chi: 1000
   ingot_taels: 50
   basis: >-
     Quy ước chủ kênh 03/12/2026: 1 tệ = 5.000 đồng (gần sức mua đời thường: món nhỏ 1 tệ ở Trung Quốc ≈ vài nghìn đồng ở Việt Nam).

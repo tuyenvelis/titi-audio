@@ -107,7 +107,7 @@ def run_era(ctx: Ctx, sents: list[dict], al: dict) -> dict:
 
 def era_text(loc: dict | None) -> str:
     """Thời đại bằng lời cho prompt (tiêu đề, SEO, thumbnail). Chuỗi cổ trang có chữ "cổ" (hooks.address_problems dựa vào đó)."""
-    return ("cổ trang Việt Nam chung chung (vua, quan, tướng, lạng bạc; không tập đoàn, chủ tịch, hào môn, tổng tài, địa danh hiện đại)"
+    return ("cổ trang Việt Nam chung chung (vua, quan, tướng, chỉ / cây vàng; không tập đoàn, chủ tịch, hào môn, tổng tài, địa danh hiện đại)"
             if is_ancient(loc) else "Việt Nam hiện đại")
 
 
@@ -115,7 +115,7 @@ def era_block(loc: dict, *, vi_only: bool = False) -> str:
     """Mục THỜI ĐẠI cho các lượt dịch / viết lại / kiểm: thời đại + luật + bảng tương đương đạo cụ (chỉ dùng tương đương trong bảng)."""
     era = loc.get("era") or MODERN
     props = loc.get("props") or []
-    head = ("THỜI ĐẠI: CỔ TRANG VIỆT chung chung (vua, hoàng tử, quan, tướng, quân lính, ngựa, kiếm, lạng bạc… được dùng; KHÔNG tên "
+    head = ("THỜI ĐẠI: CỔ TRANG VIỆT chung chung (vua, hoàng tử, quan, tướng, quân lính, ngựa, kiếm, chỉ / cây vàng… được dùng; KHÔNG tên "
             "triều đại / địa danh / thể chế Trung Quốc; TUYỆT ĐỐI không tập đoàn, chủ tịch, công an, điện thoại, xe, địa danh hiện "
             "đại như Hà Nội / Tây Hồ / Sa Pa)." if era == ANCIENT else
             "THỜI ĐẠI: VIỆT NAM HIỆN ĐẠI (mọi chi tiết phải xảy ra được ở Việt Nam hôm nay; không đạo cụ cổ: kiếm, giáp, ngựa chiến, "

@@ -82,11 +82,11 @@ class CodeChecks(unittest.TestCase):
 
     def test_ancient_money_said_in_taels(self):
         """Cổ trang (vnd = 0, tiền theo lạng): khoản đã nói bằng chữ trong bảng thì không báo thiếu (p004 báo nhầm 3 khoản)."""
-        loc = {**LOC, "era": "cổ_trang", "money_units": ["lạng"],
-               "money": [{"cny": 120, "vnd": 0, "taels": 120, "words": "một trăm hai mươi lạng bạc", "lines": [2], "zh": ["120"]}]}
-        said = ("[BEAT:1]\n[SCENE:office_open]\n[DẪN] Tôi bước vào nhà. ⟦1⟧\n[DẪN] Tôi bỏ ra một trăm hai mươi lạng bạc mua nhà. ⟦2⟧\n"
+        loc = {**LOC, "era": "cổ_trang", "money_units": ["vàng", "đồng"],
+               "money": [{"cny": 120, "vnd": 0, "taels": 120, "chi": 120, "words": "mười hai cây vàng", "lines": [2], "zh": ["120"]}]}
+        said = ("[BEAT:1]\n[SCENE:office_open]\n[DẪN] Tôi bước vào nhà. ⟦1⟧\n[DẪN] Tôi bỏ ra mười hai cây vàng mua nhà. ⟦2⟧\n"
                 "[DẪN] Cả nhà mừng lắm. ⟦3⟧\n")
-        miss = said.replace("một trăm hai mươi lạng bạc", "ít bạc")
+        miss = said.replace("mười hai cây vàng", "ít vàng")
         run = lambda raw: [f for f in TR.code_checks(self.ctx, loc, bible(), P, TR.parse_marked(raw))[0] if f["check"] == "tiền"]  # noqa: E731
         self.assertEqual(run(said), [])
         self.assertEqual(len(run(miss)), 1)

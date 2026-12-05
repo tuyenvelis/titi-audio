@@ -25,7 +25,7 @@ YÊU CẦU
    đương hợp lý (vd đại quân công thành, hoàng đế xử trảm, tuyển phi tần, thánh chỉ, đánh trận bằng kiếm) → ghi đúng "không có".
    KHÔNG được "tương đương" kiểu giữ đạo cụ cổ trong vỏ hiện đại (tập đoàn có quân đội, giám đốc đeo kiếm, vệ sĩ mặc giáp, công ty
    công thành) — như thế là "không có".
-4. "co_trang": cách nói CỔ TRANG VIỆT CHUNG CHUNG (vua, hoàng tử, quan, tướng, quân lính, ngựa, kiếm, lạng bạc…), KHÔNG tên triều đại /
+4. "co_trang": cách nói CỔ TRANG VIỆT CHUNG CHUNG (vua, hoàng tử, quan, tướng, quân lính, ngựa, kiếm, chỉ / cây vàng…), KHÔNG tên triều đại /
    địa danh / thể chế Trung Quốc.
 5. "ly_do": một câu vì sao có / không có tương đương hiện đại.
 6. "nguon_thoi_dai": thời đại của nguồn: "hiện_đại" | "cổ_đại" | "giả_tưởng" (vd cổ đại kèm hệ thống game).

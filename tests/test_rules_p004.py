@@ -106,12 +106,28 @@ class EraCase(unittest.TestCase):
         self.assertEqual([p["vn"] for p in E.with_vn([self.P_KEY, self.P_OK], E.MODERN)], ["", "điện thoại"])
         self.assertIn("CỔ TRANG", E.era_block({"era": E.ANCIENT, "props": E.with_vn([self.P_KEY], E.ANCIENT)}))
 
-    def test_ancient_money_in_taels(self):
+    def test_ancient_money_in_gold(self):
+        """Luật đơn vị tiền của kênh (chủ kênh 05/12/2026): cổ trang nói chỉ / cây vàng (1 lạng bạc ≈ 1 chỉ, 1 lạng vàng ≈ 1 cây)."""
         rows, _ = money_map({"money": [{"line": 5, "zh": "白银1200两", "cny": 1_200_000, "what": "tiền thưởng", "kind": "bạc"}]},
                             "cổ_trang")
-        self.assertEqual(rows[0]["words"], "một nghìn hai trăm lạng bạc")
+        self.assertEqual(rows[0]["words"], "một trăm hai mươi cây vàng")
         rows, _ = money_map({"money": [{"line": 7, "zh": "120", "cny": 120, "what": "giá nhà (120 lạng bạc)", "kind": ""}]}, "cổ_trang")
-        self.assertEqual(rows[0]["words"], "một trăm hai mươi lạng bạc")     # model ghi cny = số lạng nguồn → vẫn đúng số nguồn
+        self.assertEqual(rows[0]["words"], "mười hai cây vàng")     # model ghi cny = số lạng nguồn → vẫn đúng số nguồn
+
+    def test_ancient_money_p001(self):
+        """p001: phụ đề tự động chép 一百两 thành "120" — cùng khoản với 百两白银 → 100 lạng (không 102 / 120); vàng vạn lạng."""
+        rows, _ = money_map({"money": [{"line": 1, "zh": "百两白银", "cny": 100_000, "kind": "bạc"},
+                                       {"line": 2, "zh": "120白银", "cny": 100_000, "kind": "bạc"},
+                                       {"line": 3, "zh": "52银子", "cny": 50_000, "kind": "bạc"},
+                                       {"line": 4, "zh": "1万2黄金", "cny": 100_000_000, "kind": "vàng"},
+                                       {"line": 5, "zh": "几文钱", "cny": 300, "kind": ""}]}, "cổ_trang")
+        self.assertEqual([r["words"] for r in rows], ["ba trăm đồng", "năm cây vàng", "mười cây vàng", "mười nghìn cây vàng"])
+
+    def test_gold_said_in_table(self):
+        from titi.adapt import hard
+        loc = {"era": "cổ_trang", "money": [{"chi": 100, "words": "mười cây vàng"}, {"chi": 52, "words": "năm cây hai chỉ vàng"}]}
+        L = [(1, "[DẪN] Em đưa chị mười cây vàng."), (2, "[DẪN] Thêm năm cây hai chỉ vàng."), (3, "[DẪN] Thêm mười hai cây vàng.")]
+        self.assertEqual([f["line"] for f in hard.money_in_table(L, loc)], [3])
 
     def test_uncle_pair_valid(self):
         from titi.adapt.localize import address_problems         # cậu ruột / cậu của vợ ↔ cháu (p005)

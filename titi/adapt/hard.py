@@ -159,7 +159,7 @@ def digits(lines: list[tuple[int, str]]) -> list[dict]:
 def money_in_table(lines: list[tuple[int, str]], loc: dict) -> list[dict]:
     from .era import is_ancient
     if is_ancient(loc):
-        return []      # cổ trang: bảng tiền theo lạng (không theo đồng); tiền đồng lọt vào do luật thời đại bắt (viet.era_traces)
+        return gold_in_table(lines, loc)
     from ..money import find_amounts
     allowed = {int(m["vnd"]) for m in loc.get("money") or []}
     for t in loc.get("money_extra") or []:
@@ -169,6 +169,56 @@ def money_in_table(lines: list[tuple[int, str]], loc: dict) -> list[dict]:
         for phrase, v in find_amounts(_speech_only(l)):
             if v not in allowed:
                 out.append({"check": "tiền", "severity": "chặn", "msg": f"'{phrase}' ({v:,}) không có trong bảng tiền Việt hóa",
+                            "line": n, "quote": _speech_only(l)[:80]})
+    return out
+
+
+GOLD_RE = re.compile(r"(?<!\w)((?:(?:một|mốt|hai|ba|bốn|tư|năm|lăm|sáu|bảy|tám|chín|mười|mươi|trăm|nghìn|ngàn|vạn|linh|lẻ)\s+)+)"
+                     r"(cây|chỉ)(?:\s+((?:(?:một|hai|ba|bốn|năm|sáu|bảy|tám|chín)\s+))chỉ)?\s+vàng(?!\w)")
+
+
+def _num_words(s: str) -> int | None:
+    from ..money import _below_1000
+    total, chunk = 0, []
+    for w in s.split():
+        if w in ("nghìn", "ngàn", "vạn"):
+            v = _below_1000(chunk) if chunk else 1
+            if v is None:
+                return None
+            total, chunk = total + v * (1000 if w != "vạn" else 10000), []
+        else:
+            chunk.append(w)
+    if chunk:
+        v = _below_1000(chunk)
+        if v is None:
+            return None
+        total += v
+    return total or None
+
+
+def gold_amounts(text: str) -> list[tuple[str, int]]:
+    """Cụm vàng trong câu → [(cụm, số chỉ)]: "mười cây vàng" → 100; "năm cây hai chỉ vàng" → 52; "năm chỉ vàng" → 5."""
+    out = []
+    for m in GOLD_RE.finditer(nfc(text).lower()):
+        n = _num_words(m[1])
+        if n is None:
+            continue
+        chi = n * 10 if m[2] == "cây" else n
+        if m[3]:
+            chi += _num_words(m[3]) or 0
+        out.append((m[0].strip(), chi))
+    return out
+
+
+def gold_in_table(lines: list[tuple[int, str]], loc: dict) -> list[dict]:
+    """Cổ trang (luật đơn vị tiền 05/12/2026): số chỉ / cây vàng nói ra phải có trong bảng tiền (như số đồng ở truyện hiện đại)."""
+    allowed = {int(m.get("chi") or 0) for m in loc.get("money") or []} - {0}
+    allowed |= {int(t) for t in loc.get("money_extra_chi") or []}
+    out = []
+    for n, l in lines:
+        for phrase, v in gold_amounts(_speech_only(l)):
+            if v not in allowed:
+                out.append({"check": "tiền", "severity": "chặn", "msg": f"'{phrase}' ({v} chỉ) không có trong bảng tiền Việt hóa",
                             "line": n, "quote": _speech_only(l)[:80]})
     return out
 
