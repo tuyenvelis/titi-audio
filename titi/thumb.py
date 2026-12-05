@@ -853,8 +853,9 @@ def make(cfg: Config, st: Story, *, use_llm: bool = True) -> list:
         (d / "title.txt").write_text(pk["title"] + "\n", encoding="utf-8")
         png = d / "thumbnail.png"
         old = prev.get(n)
-        if old and png.exists() and old.get("hook") == nfc(pk["hook"]).upper() and int(old.get("episode") or 0) == int(ep or 0):
-            old = {**old, "title": pk["title"], "reused": True}           # chữ không đổi → giữ ảnh cũ, không dựng / kiểm lại
+        ok_before = bool((old or {}).get("check", {}).get("pass")) and not (old or {}).get("check", {}).get("warnings")
+        if old and ok_before and png.exists() and old.get("hook") == nfc(pk["hook"]).upper() and int(old.get("episode") or 0) == int(ep or 0):
+            old = {**old, "title": pk["title"], "reused": True}           # chữ không đổi + lần trước đạt sạch → giữ ảnh cũ
             used.append(str(old.get("model", "")).split(":", 1)[1]) if str(old.get("model", "")).startswith("mascot:") else None
             log(f"  = gói {n}: chữ không đổi — giữ thumbnail cũ")
             report.append(old)

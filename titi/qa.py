@@ -225,7 +225,8 @@ def _review_md(cfg: Config, st: Story, tl: dict, flagged: list, res: dict, meta:
           "- [ ] Xem lướt Shorts (shorts/)",
           "- [ ] Câu hỏi **nội dung đã thay đổi/tổng hợp** khi đăng trên YouTube Studio: trả lời đúng thực tế — giọng đọc là giọng AI; "
           "hình là tranh minh họa do code vẽ (không phải cảnh/người thật, không chân thật). Xem docs/RULES.md §6", "",
-          f"Xong thì chạy: `titi approve {st.ref} 2` (terminal, gõ lại số truyện; nội dung chưa đạt thì không duyệt được)"]
+          f"Xong thì gõ trong chat: «duyệt 2 số {st.ref}» (hoặc `titi approve {st.ref} 2` ở terminal; nội dung chưa đạt thì không "
+          "duyệt được)"]
     return "\n".join(L) + "\n"
 
 
