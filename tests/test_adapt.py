@@ -165,6 +165,13 @@ class Address(unittest.TestCase):
               {"a": "Chính", "b": "Huyền", "a_goi_b": "cô", "a_xung": "tôi"}, {"a": "Huyền", "b": "Chính", "a_goi_b": "ông", "a_xung": "tôi"}]
         self.assertEqual(address_problems(ok), [])
 
+    def test_peer_women_mutual_co_toi(self):
+        """Hai phụ nữ ngang hàng đối đầu gọi nhau "cô", xưng "tôi" — hợp lệ (Số 1, 05/12/2026: mẹ nuôi ↔ mẹ đứa bắt nạt)."""
+        from titi.adapt.localize import address_problems
+        ok = [{"a": "bà_Nhàn", "b": "bà_Tâm", "a_goi_b": "cô", "a_xung": "tôi"},
+              {"a": "bà_Tâm", "b": "bà_Nhàn", "a_goi_b": "cô", "a_xung": "tôi"}]
+        self.assertEqual(address_problems(ok), [])
+
 
 class Passes(unittest.TestCase):
     def test_plan_covers_lines_and_marks_scene_starts(self):

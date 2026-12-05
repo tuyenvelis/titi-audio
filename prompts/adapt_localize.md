@@ -50,7 +50,7 @@ TẬP ĐÓNG
 - Mã cảnh (code): {{SCENE_CODES}}
 
 YÊU CẦU
-1. persons: MỌI thực thể loại người (kể cả người chỉ được nhắc). age = tuổi ở hiện tại của truyện (số). gender giữ như nguồn; chỉ
+1. persons: MỌI thực thể loại người (kể cả người chỉ được nhắc). age = tuổi ở hiện tại của truyện (số); người đã mất: tuổi NHƯ NẾU CÒN SỐNG tới hiện tại (cha mẹ luôn hơn con ≥ 16), tuổi lúc mất ghi trong role_vn. gender giữ như nguồn; chỉ
    đổi khi bắt buộc — khi đó ghi "gender_reason" và liệt kê hệ quả. role_vn = vai bằng tiếng Việt Việt Nam (vd "giám đốc chi
    nhánh", "trợ lý tổng giám đốc"); role_short = 1–4 chữ nói được thành lời ("sếp của tôi", "bạn trai của chị Vy" KHÔNG — không
    dùng tên). appearance = 6–15 từ TIẾNG ANH: tuổi, vóc dáng, trang phục chính ({{ERA_LOOK}}). birth_order = thứ tự sinh
