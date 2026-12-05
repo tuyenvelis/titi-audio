@@ -37,8 +37,9 @@ card:
   bench: data/style/thumb_bench.json   # bề ngang giấy, số dòng, cỡ chữ tối thiểu lấy từ phân phối đo thumbnail video thắng
   fallback: {paper_frac: 0.6, lines: [3, 5], size_min: 60}   # chỉ dùng khi chưa có file đo
   tear_amp: 14                  # biên độ mép xé (px)
-  paper: "#F6EFDF"              # giấy kẻ ô sáng — đồng bộ sổ tô màu trong video
-  grid: "#DDD2BA"
+  paper: "#F6EFDF"              # giấy sáng TRƠN sau chữ: không kẻ ô, không thớ giấy (chủ kênh 05/12/2026: nền lợn cợn làm nhòe dấu khi thu nhỏ)
+  grid: null                    # trước: "#DDD2BA" (kẻ ô)
+  grain: 0                      # thớ giấy (0 = trơn; trước 1)
   grid_step: 34
   margin: 44
   font: titi/art/fonts/BarlowCondensed-Black.ttf
@@ -85,7 +86,10 @@ short_cover:
 #         nghĩa, không dòng một chữ, claude -p đọc đúng toàn bộ ở 320×180 và 168×94, "chỉ đọc chữ đỏ". Không tự đổi câu móc.
 check:
   sizes: [[320, 180], [168, 94]]
-  read_min: 1.0                 # claude -p phải đọc đúng TOÀN BỘ câu móc ở cả hai cỡ
+  read_min: 1.0                 # claude -p phải đọc đúng TOÀN BỘ mặt chữ câu móc ở cả hai cỡ
+  read_tries: 2                 # trượt thì đọc lại một lần, lấy lần tốt hơn (người đọc là model, kết quả dao động) — chủ kênh 05/12/2026
+  read_rules:                   # số từ được sai DẤU (đúng mặt chữ, vd. TỈNH → TÌNH); không ghi = 0
+    "168x94": {tone_errors_max: 1}   # cỡ nhỏ nhất: dấu thanh ~2 px, người xem đọc theo ngữ cảnh — chủ kênh 05/12/2026
   judge_model: sonnet           # phép thử "chỉ đọc chữ đỏ"
   model: sonnet
 

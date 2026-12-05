@@ -6,7 +6,8 @@ linh vật: `titi/brand/mascot.py` (xuất `assets/brand/mascot/*.png`, không c
 Áp cho mọi truyện, không luật riêng truyện nào.
 
 ## 1. Mẫu (1280×720, giống nhau mọi video; chỉ đổi chữ, cụm tô màu, hình)
-- Trái: giấy kẻ ô sáng (đồng bộ sổ tô màu trong video), mép phải xé. Huy hiệu "FULL" góc trên; khối chữ câu móc ngay dưới; nhãn viên
+- Trái: giấy sáng TRƠN — không kẻ ô, không thớ giấy (chủ kênh 05/12/2026: nền lợn cợn làm nhòe dấu khi thu nhỏ; `card.grid: null`,
+  `card.grain: 0`), mép phải xé. Không xuống dòng giữa cụm tô đỏ (`keep_highlights`). Huy hiệu "FULL" góc trên; khối chữ câu móc ngay dưới; nhãn viên
   thuốc "Ti Ti Audio · Số N" (bài tập: số giả "Số 0", không ghi "Bài tập") kèm logo linh vật nhỏ ngay dưới khối chữ.
   Nguồn chia nhiều tập: huy hiệu "TẬP k" cạnh "FULL" (`card.episode_badge`).
 - Phải: linh vật Ti Ti (8 biểu cảm vẽ bằng code, đã duyệt), ngăn với giấy bằng mép xé. Model chọn biểu cảm theo cảm xúc chính của
@@ -47,13 +48,15 @@ Không nấc nào báo lỗi chặn quy trình; câu 100 ký tự vẫn ra thumb
   Code kéo từ phủ định/mức độ đứng trước vào cụm (`modifiers`) và chặn nếu còn tách; model chấm riêng làm phép thử "chỉ đọc chữ đỏ".
 
 ## 3b. Bìa Short 9:16 (`thumb.short_cover`, `config/thumb.yaml → short_cover`; chủ kênh 03/12/2026)
-Cùng mẫu: giấy kẻ ô phía trên (KHÔNG nhãn "PHẦN k" — mỗi Short một video độc lập; câu móc = tiêu đề Short in hoa căn giữa, nhãn viên thuốc + logo), mép xé ngang,
+Cùng mẫu: giấy trơn phía trên (KHÔNG nhãn "PHẦN k" — mỗi Short một video độc lập; câu móc = tiêu đề Short in hoa căn giữa, nhãn viên thuốc + logo), mép xé ngang,
 linh vật phía dưới (biểu cảm theo câu, cùng lượt LLM `prompts/thumb.md`). Tự co giãn như 3a (mép xé 56% → 66% chiều cao). `titi shorts`
 đè bìa lên `shorts.cover_frames` (5) khung đầu mỗi Short (`shorts.stamp_cover`), ghi `shorts/cover_k.png` + `shorts.json → cover`.
 
 ## 4. Kiểm tự động (`upload/thumbnails.json → check.tests`; trượt là lỗi, sửa rồi kiểm lại)
 `font_glyph` · `chu_khong_de_hinh` · `full_va_nhan` · `to_mau_cum_tron_nghia` ·
-`khong_dong_mot_chu` · `doc_320x180` + `doc_168x94` (claude -p đọc ảnh thu nhỏ, phải đúng TOÀN BỘ câu móc, có dấu) · `chi_doc_chu_do`.
+`khong_dong_mot_chu` · `doc_320x180` + `doc_168x94` (claude -p đọc ảnh thu nhỏ, phải đúng TOÀN BỘ mặt chữ câu móc; 320×180 đúng cả dấu,
+168×94 cho sai DẤU tối đa 1 từ — `check.read_rules`; trượt thì đọc lại một lần, lấy lần tốt hơn — `check.read_tries`; chủ kênh
+05/12/2026: cùng một ảnh model lúc đọc 100% lúc 83%, cổng không được quyết theo may rủi của người đọc) · `chi_doc_chu_do`.
 Trượt → tự sửa MỘT vòng (bớt cụm đỏ / dàn chặt cho chữ to hơn) rồi kiểm lại; còn trượt thì cảnh báo.
 `titi qa`: ảnh chính `upload/thumbnail.png` trùng một gói còn TRƯỢT kiểm → **lỗi chặn**, nêu gói đạt để chép đè (chủ kênh
 03/12/2026 sau p004: ảnh chính = gói 1 trượt `chi_doc_chu_do` mà QA không chặn). Ảnh chính tự thay ngoài các gói thì không xét.

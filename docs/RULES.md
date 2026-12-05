@@ -91,6 +91,8 @@ Cú pháp tag: `prompts/adapt_translate.md`; parser `titi/script.py`. `[BEAT]` d
   lấy lại, không dịch riêng), tiêu đề thêm nhãn tập `· Tập k` (`channel.yaml → title.episode_format`). *(máy)*
 - Chữ thumbnail = phần móc của tiêu đề gói (docs/TITLE.md §7); thumbnail tự co giãn cho vừa TRỌN câu (xếp dòng → nới khối chữ → giảm cỡ tới sàn đọc ở 320×180), không cắt, không báo lỗi
   chặn (docs/THUMB.md §3a). *(máy)*
+- Thumbnail dễ đọc khi thu nhỏ (chủ kênh 05/12/2026): nền giấy sau chữ TRƠN (không kẻ ô / thớ); không xuống dòng giữa cụm tô đỏ;
+  kiểm đọc 168×94 cho sai dấu tối đa 1 từ (đúng mặt chữ), 320×180 đúng cả dấu; trượt thì đọc lại một lần lấy lần tốt hơn. *(máy)*
 - Mô tả: dòng 1 = MỘT câu tự nhiên gợi tò mò (không gạch nối thêm cụm từ khóa, không lặp từ khóa, không lặp nguyên văn tiêu đề), 2–3 câu tóm tắt cho người đọc, không lộ twist,
   không câu hướng dẫn kiểu "tìm số truyện"/"kênh này sẽ…"; chương (0:00, ≥ 3, cách ≥ 10 s); "Truyện hư cấu, nhân vật và tình
   tiết không có thật. Giọng đọc được tạo bằng AI."; hashtag #TiTiAudio #TruyenAudio đứng đầu + 1–3 theo motif (không dấu, viết hoa chữ đầu). *(máy)*
@@ -140,7 +142,7 @@ Cú pháp tag: `prompts/adapt_translate.md`; parser `titi/script.py`. `[BEAT]` d
   `textnorm.sentence_case`, `art.text.splits2`.
 - Hình: 9:16, tranh tô màu như video dài. KHÔNG phụ đề, KHÔNG chữ móc. MỖI Short có TRANG TÔ RIÊNG (chọn qua sổ chống trùng, không
   dùng chung giữa các Short, không lấy trang của video dài), số trang theo thời lượng đúng luật video dài.
-- **Bìa Short** (chủ kênh 03/12/2026): mỗi Short một ảnh bìa 9:16 CÙNG MẪU thumbnail video dài (giấy kẻ ô + mép xé + linh vật, nhãn
+- **Bìa Short** (chủ kênh 03/12/2026): mỗi Short một ảnh bìa 9:16 CÙNG MẪU thumbnail video dài (giấy trơn + mép xé + linh vật, nhãn
   "Ti Ti Audio · Số N"; KHÔNG nhãn "PHẦN k" — mỗi Short là một video độc lập, người xem muốn nghe ngọn ngành phải tự tìm
   video dài), chữ = tiêu đề của chính Short đó (in hoa, cụm đỏ, ngắt dòng theo luật thumbnail, ưu tiên
   ranh giới mệnh đề). Bìa đè lên `shorts.cover_frames` (5) khung ĐẦU của Short — không chèn thêm, không lệch tiếng; từ khung 6 giữ

@@ -103,11 +103,12 @@ class Compose(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             out = Path(d) / "t.png"
             meta = TH.compose(Image.new("RGB", (600, 720), (200, 200, 200)), hook, spec, "Ti Ti Audio · Số 1", CARD, out)
-            with mock.patch("titi.llm.see", side_effect=["MẸ CHỒNG ĐUỔI TÔI GIỮA ĐÊM", "MẸ CHỒNG"]),                     mock.patch("titi.thumb.red_only", return_value={"ok": True, "why": ""}):
+            with mock.patch("titi.llm.see", side_effect=["MẸ CHỒNG ĐUỔI TÔI GIỮA ĐÊM", "MẸ CHỒNG", "MẸ CHỒNG"]),                     mock.patch("titi.thumb.red_only", return_value={"ok": True, "why": ""}):
                 r = TH.check(C.load(), out, hook, meta, T)
             self.assertFalse(r["pass"])
             self.assertFalse(r["tests"]["doc_168x94"]["ok"])
             self.assertTrue(r["tests"]["doc_320x180"]["ok"])
+            self.assertEqual(r["read"]["168x94"]["tries"], 2)       # trượt → đọc lại một lần, vẫn trượt
 
     def test_no_single_word_line(self):
         ph = ["SỐNG LẠI", "LẦN HAI,", "TÔI", "KHÔNG NHỊN NỮA", "ĐÂU"]
@@ -174,6 +175,36 @@ class EpisodeBadge(__import__("unittest").TestCase):
             meta = thumb.compose(I_.new("RGB", (600, 720), (200, 200, 200)), hook, spec, "Ti Ti Audio · Số 0", CARD,
                                  P_(d) / "t.png", episode=2)
         self.assertEqual(meta["episode_badge"], "TẬP 2")
+
+
+class ReadRule(unittest.TestCase):
+    """Chủ kênh 05/12/2026: 168×94 cho sai DẤU ≤ 1 từ (đúng mặt chữ), 320×180 vẫn đúng cả dấu; đọc lại một lần khi trượt."""
+    H = "MỖI THÁNG CHĂM VỢ THỰC VẬT, ĐÃ TỈNH TỪ LÂU"
+
+    def test_score_tone_vs_letters(self):
+        s = TH.read_score(self.H, "MỖI THÁNG CHĂM VỢ THỰC VẬT, ĐÃ TÌNH TỪ LÂU")
+        self.assertEqual((s["base"], s["tone_errors"]), (1.0, 1))
+        self.assertTrue(TH.read_ok(s, {"tone_errors_max": 1}, 1.0))
+        self.assertFalse(TH.read_ok(s, {}, 1.0))                                      # 320×180: phải đúng cả dấu
+        s2 = TH.read_score(self.H, "MỖI THÁNG CHẤM VỢ THỰC VẬT, ĐÃ TÌNH TỪ LÂU")      # 2 từ sai dấu
+        self.assertFalse(TH.read_ok(s2, {"tone_errors_max": 1}, 1.0))
+        s3 = TH.read_score(self.H, "MỖI THÁNG CHĂM VỢ THỰC VẬT, ĐÃ TÌM TỪ LÂU")        # sai mặt chữ → trượt
+        self.assertLess(s3["base"], 1.0)
+        self.assertFalse(TH.read_ok(s3, {"tone_errors_max": 1}, 1.0))
+        self.assertEqual(TH.read_score("ĐÒI", "DÒI")["tone_errors"], 1)               # Đ → D tính là sai dấu
+
+    def test_second_read_when_first_fails(self):
+        reads = iter(["MỖI THÁNG CHẤM VỢ THỰC VẬT, ĐÃ TÌNH TỪ LÂU", self.H])
+        K = {**T["check"], "read_tries": 2}
+        with tempfile.TemporaryDirectory() as d:
+            png = Path(d) / "t.png"
+            Image.new("RGB", (1280, 720), (240, 240, 240)).save(png)
+            meta = {"rows": [], "image_x": 9999, "badge": "FULL", "pill": "x", "highlights": [], "lines": [self.H]}
+            with mock.patch("titi.llm.see", side_effect=lambda *a, **k: next(reads)), \
+                    mock.patch.object(TH, "red_only", return_value={"ok": True}):
+                r = TH.check(None, png, self.H, meta, {**T, "check": {**K, "sizes": [[168, 94]]}})
+        self.assertTrue(r["tests"]["doc_168x94"]["ok"])
+        self.assertEqual(r["read"]["168x94"]["tries"], 2)
 
 
 class HighlightNotSplit(unittest.TestCase):

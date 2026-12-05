@@ -384,8 +384,8 @@ def _tear(H: int, x0: int, amp: int, seed: int) -> list[tuple[int, int]]:
     return pts
 
 
-def paper(W: int, H: int, color: str, grid: str | None, step: int, seed: int):
-    """Giấy sáng có thớ + kẻ ô (RGB)."""
+def paper(W: int, H: int, color: str, grid: str | None, step: int, seed: int, grain_k: float = 1.0):
+    """Giấy sáng, thớ giấy theo grain_k (0 = trơn) + kẻ ô nếu có grid (RGB)."""
     import numpy as np
     from PIL import Image, ImageDraw, ImageFilter
     rng = np.random.default_rng(seed)
@@ -393,7 +393,7 @@ def paper(W: int, H: int, color: str, grid: str | None, step: int, seed: int):
     grain = rng.normal(0, 1, (H // 4 + 1, W // 4 + 1)).astype(np.float32)
     grain = np.array(Image.fromarray(((grain * 25) + 128).clip(0, 255).astype("uint8")).resize((W, H), Image.BICUBIC).filter(
         ImageFilter.GaussianBlur(1.2)), np.float32) - 128
-    img = Image.fromarray((base + grain[..., None] * 0.18 + rng.normal(0, 2.2, (H, W, 1))).clip(0, 255).astype("uint8"))
+    img = Image.fromarray((base + grain_k * (grain[..., None] * 0.18 + rng.normal(0, 2.2, (H, W, 1)))).clip(0, 255).astype("uint8"))
     if grid:
         d = ImageDraw.Draw(img)
         g = _hex(grid)
@@ -553,7 +553,7 @@ def compose(panel, hook: str, spec: dict, label: str, C: dict, out: Path, seed: 
     fiber = Image.new("L", (W, H), 0)
     ImageDraw.Draw(fiber).polygon([(x + 5, y) for x, y in poly], fill=255)
     canvas.paste((252, 249, 240), (0, 0), fiber.filter(ImageFilter.GaussianBlur(0.8)))
-    canvas.paste(paper(W, H, C.get("paper", "#F6EFDF"), C.get("grid"), int(C.get("grid_step", 34)), seed), (0, 0), mask)
+    canvas.paste(paper(W, H, C.get("paper", "#F6EFDF"), C.get("grid"), int(C.get("grid_step", 34)), seed, float(C.get("grain", 1))), (0, 0), mask)
     d = ImageDraw.Draw(canvas)
     # huy hiệu FULL
     badge = _badge_img(B.get("text", "FULL"), bf, B.get("fill", "#D7192A"), B.get("ink", "#FFFFFF"), float(B.get("angle", -4)))
@@ -594,6 +594,40 @@ def read_ratio(hook: str, read: str) -> float:
         for j in range(len(b)):
             dp[i + 1][j + 1] = dp[i][j] + 1 if a[i] == b[j] else max(dp[i][j + 1], dp[i + 1][j])
     return dp[-1][-1] / len(a)
+
+
+def _base(w: str) -> str:
+    """Chữ bỏ dấu thanh / dấu phụ (Đ → D): 'TỈNH' → 'TINH'."""
+    import unicodedata
+    return "".join(c for c in unicodedata.normalize("NFD", w.replace("Đ", "D")) if not unicodedata.combining(c))
+
+
+def read_score(hook: str, read: str) -> dict:
+    """So chữ đọc được với câu móc (chủ kênh 05/12/2026): `ratio` = đúng cả dấu; `base` = đúng mặt chữ (bỏ dấu, LCS);
+    `tone_errors` = số từ đúng mặt chữ nhưng sai dấu (TỈNH đọc thành TÌNH)."""
+    a, b = _words(hook), _words(read)
+    if not a:
+        return {"ratio": 1.0, "base": 1.0, "tone_errors": 0}
+    A, B = [_base(x) for x in a], [_base(x) for x in b]
+    dp = [[0] * (len(B) + 1) for _ in range(len(A) + 1)]
+    for i in range(len(A)):
+        for j in range(len(B)):
+            dp[i + 1][j + 1] = dp[i][j] + 1 if A[i] == B[j] else max(dp[i][j + 1], dp[i + 1][j])
+    i, j, tone = len(A), len(B), 0
+    while i and j:
+        if A[i - 1] == B[j - 1]:
+            tone += a[i - 1] != b[j - 1]
+            i, j = i - 1, j - 1
+        elif dp[i - 1][j] >= dp[i][j - 1]:
+            i -= 1
+        else:
+            j -= 1
+    return {"ratio": round(read_ratio(hook, read), 3), "base": round(dp[-1][-1] / len(A), 3), "tone_errors": tone}
+
+
+def read_ok(score: dict, rule: dict, read_min: float) -> bool:
+    """Đạt: đúng mặt chữ ≥ read_min VÀ số từ sai dấu ≤ rule.tone_errors_max (mặc định 0 = phải đúng cả dấu)."""
+    return score["base"] >= read_min and score["tone_errors"] <= int(rule.get("tone_errors_max", 0))
 
 
 def previews(png: Path, T: dict) -> list[Path]:
@@ -651,11 +685,23 @@ def check(cfg: Config, png: Path, hook: str, meta: dict, T: dict, *, use_llm: bo
         from .llm import see
         for p in pv:
             sz = p.stem.split("_")[-1]
+            rule = (K.get("read_rules") or {}).get(sz) or {}
+            rmin = float(K.get("read_min", 1.0))
             try:
-                txt = see(cfg, READ_PROMPT, [p], model=K.get("model", "sonnet"))
-                r = round(read_ratio(hook, txt), 3)
-                res["read"][sz] = {"text": txt.strip(), "ratio": r}
-                test(f"doc_{sz}", r >= float(K.get("read_min", 1.0)), f"chỉ đọc đúng {r:.0%} câu móc", ratio=r, text=txt.strip())
+                best, tries = None, []                 # đọc tối đa read_tries lần (lần sau chỉ khi lần trước trượt), lấy lần tốt nhất
+                for _ in range(max(1, int(K.get("read_tries", 1)))):
+                    txt = see(cfg, READ_PROMPT, [p], model=K.get("model", "sonnet")).strip()
+                    s = {**read_score(hook, txt), "text": txt}
+                    s["ok"] = read_ok(s, rule, rmin)
+                    tries.append(s)
+                    if best is None or (s["ok"], s["base"], -s["tone_errors"]) > (best["ok"], best["base"], -best["tone_errors"]):
+                        best = s
+                    if best["ok"]:
+                        break
+                res["read"][sz] = {k: best[k] for k in ("text", "ratio", "base", "tone_errors")} | {"tries": len(tries)}
+                test(f"doc_{sz}", best["ok"],
+                     f"đọc đúng mặt chữ {best['base']:.0%}, sai dấu {best['tone_errors']} từ (cho phép {int(rule.get('tone_errors_max', 0))})",
+                     ratio=best["ratio"], base=best["base"], tone_errors=best["tone_errors"], text=best["text"], tries=len(tries))
             except TitiError as e:
                 res["warnings"].append(f"không kiểm đọc được {sz}: {str(e)[:100]}")
         try:
@@ -846,7 +892,7 @@ def compose_cover(panel, hook: str, spec: dict, label: str, C: dict, out: Path, 
     shadow = Image.new("L", (W, H), 0)
     ImageDraw.Draw(shadow).polygon([(x + 3, y + 7) for x, y in poly], fill=140)
     canvas.paste((20, 14, 10), (0, 0), shadow.filter(ImageFilter.GaussianBlur(9)))
-    canvas.paste(paper(W, H, C.get("paper", "#F6EFDF"), C.get("grid"), int(C.get("grid_step", 34)), seed), (0, 0), mask)
+    canvas.paste(paper(W, H, C.get("paper", "#F6EFDF"), C.get("grid"), int(C.get("grid_step", 34)), seed, float(C.get("grain", 1))), (0, 0), mask)
     d = ImageDraw.Draw(canvas)
     total_h = len(lay["lines"]) * lay["line_h"] + (len(lay["lines"]) - 1) * lay["gap"]
     top, bottom = M, y0 - amp - M
