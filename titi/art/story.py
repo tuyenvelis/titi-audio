@@ -43,14 +43,15 @@ def prepare(story_id: str, duration: float, *, ad_breaks=(), scene_bounds=(), ou
 
 
 def cards_from_timeline(tl: dict, bible: dict) -> list[dict]:
-    """Thẻ tên khi nhân vật nói lần đầu (tên + vai, không chân dung)."""
+    """Thẻ tên khi nhân vật nói lần đầu (tên + vai ngắn, không chân dung)."""
     chars = {c["key"]: c for c in (bible or {}).get("characters", [])}
     seen, out = set(), []
     for l in tl.get("lines", []):
         k = l.get("key")
         if k and k not in seen and k in chars:
             seen.add(k)
-            out.append({"at": max(0.3, float(l["start"])), "name": chars[k]["name"], "role": chars[k].get("role", "")})
+            c = chars[k]          # thẻ hiện vai NGẮN (1–4 chữ, bảng Việt hóa role_short); role = mô tả dài, chỉ để tham chiếu
+            out.append({"at": max(0.3, float(l["start"])), "name": c["name"], "role": c.get("role_short") or c.get("role", "")})
     return out
 
 

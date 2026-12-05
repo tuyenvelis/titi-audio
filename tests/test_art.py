@@ -240,6 +240,16 @@ class TestNotebook(unittest.TestCase):
                 self.assertLessEqual(y + h, L.paper[1] + L.paper[3])
             self.assertGreaterEqual(a.label[3] / a.f, 120)
 
+    def test_name_card_uses_short_role(self):
+        """Thẻ tên hiện vai ngắn (role_short), không phải mô tả dài (p002: 'nữ thầy thuốc, đồ đệ của thầ…' bị cắt)."""
+        from titi.art.story import cards_from_timeline
+        bible = {"characters": [{"key": "Thảo", "name": "Nguyễn Thị Thảo", "role_short": "nữ thần y",
+                                 "role": "nữ thầy thuốc, đồ đệ của thần y ẩn tu trên núi, bị phạt xuống núi hành y"},
+                                {"key": "Cũ", "name": "Trần Văn A", "role": "anh trai"}]}
+        tl = {"lines": [{"key": "Thảo", "start": 3.0}, {"key": "Cũ", "start": 5.0}, {"key": "Thảo", "start": 9.0}]}
+        c = cards_from_timeline(tl, bible)
+        self.assertEqual([(x["name"], x["role"]) for x in c], [("Nguyễn Thị Thảo", "nữ thần y"), ("Trần Văn A", "anh trai")])
+
     def test_book_library(self):
         """Thư viện bàn + sổ: cùng `desk` → cùng bộ; phủ đủ kiểu bàn / kiểu gáy; khổ ngang ≤ 800 (thẻ tên bên trái), dọc ≤ 1000;
         mọi khổ: tranh trong giấy, dưới dải nhãn, cùng khổ cho mọi trang; nhãn overlay khớp khổ."""
