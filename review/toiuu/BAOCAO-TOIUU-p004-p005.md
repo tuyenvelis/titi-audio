@@ -60,6 +60,15 @@ Số liệu chi tiết lấy bằng máy ở phần "Số liệu" bên dưới. 
      Đây là đổi luật kênh, ảnh hưởng mọi truyện sau.
   - Tôi nghiêng về (2) + (1): sửa đúng nguyên nhân (đo độ đọc, không đo may rủi), không đổi luật chữ.
 
+### Đã áp 05/12/2026 (chủ kênh: "sửa đi, fix cả luật đi")
+- Không xuống dòng giữa cụm tô đỏ (`keep_highlights`). Prompt chia cụm 1–5 chữ, ranh giới cụm là chỗ xuống dòng tự nhiên (3c3847c).
+- Nền giấy sau chữ trơn (bỏ kẻ ô và thớ giấy). Đọc 168×94 cho sai dấu ≤ 1 từ, trượt thì đọc lại một lần (2794f95).
+- Đọc 168×94 và "chỉ đọc chữ đỏ" chỉ CẢNH BÁO, không chặn. Cụm đỏ đổi sang đỏ sẫm #B0101C (c4b6406).
+- Kết quả: p005 qua QA, máy tự duyệt 2 (bài tập) → **luồng đầu tiên chạy thông từ đầu đến cuối**.
+- Thực đo sau khi đổi nền và màu: đọc 168×94 vẫn dao động 83–100% trên cùng một ảnh. Chính con số này cho thấy đây là nhiễu của
+  người đọc, không phải lỗi của ảnh.
+- Chưa làm: bìa Shorts p005 dựng trước khi đổi nền nên vẫn là giấy kẻ ô; chạy lại `titi shorts p5` nếu muốn đồng bộ.
+
 ## 4. Các lỗ còn biết (chưa sửa)
 - Tên nhân vật chưa theo thời đại (truyện cổ trang vẫn có thể ra tên hiện đại).
 - Tranh tô màu chưa theo thời đại (p004 có cái radio trong truyện cổ trang).
