@@ -451,7 +451,9 @@ def _check_round(cfg: Config, jobs: list[dict], d: Path, lex: dict | None = None
     chk = Checker(cfg, lex)
     try:
         retry = []
-        for j in jobs:
+        for k, j in enumerate(jobs, 1):
+            if k % 50 == 0 or k == len(jobs):
+                log(f"  kiểm Whisper {k}/{len(jobs)} câu")
             out = d / f"{j['hash']}.wav"
             c = chk.cer(out, j.get("text") or j["norm"])
             if c is None:
@@ -510,7 +512,9 @@ def _group_rounds(cfg: Config, groups: list[dict], d: Path, lex: dict | None = N
     chk = Checker(cfg, lex)
     back = []
     try:
-        for g in groups:
+        for k, g in enumerate(groups, 1):
+            if k % 20 == 0 or k == len(groups):
+                log(f"  kiểm + tách đoạn gom {k}/{len(groups)}")
             if not _cut_group(cfg, g, d, chk):
                 for m in g["members"]:
                     m["mode"] = "group_fallback"
