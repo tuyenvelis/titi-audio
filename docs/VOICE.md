@@ -63,7 +63,8 @@ limiter chung. `mix.json → line_level` ghi mức đích, dung sai `tts.line_le
 bao giờ thay một chữ mà dạng thường là âm tiết tiếng Việt ("ai", "anh"…). Câu hét viết hoa toàn bộ: mục viết hoa trùng âm tiết Việt
 không áp. Mục từ G0 (`localization.loanwords`) trùng âm tiết Việt chỉ nhận dạng VIẾT HOA (`textnorm.lexicon_key`).
 Trước khi đọc, bước giọng so `text` với `norm` từng câu (`textnorm.changed_vn_words`): có chữ Việt bị đổi → lỗi chặn, không đọc câu nào.
-CER (Whisper) so với câu GỐC (`text`, quy đổi lại bằng từ điển của truyện) chứ không so với `norm`.
+CER (Whisper) so với câu GỐC (`text`, quy đổi lại bằng từ điển của truyện) chứ không so với `norm`. Câu CHỈ toàn thán từ ("A a a a!", "Ối!" —
+`tts.asr_skip_interjections`) không đo CER: Whisper không có chữ để so (chủ kênh 05/12/2026, p001).
 
 ## Gom đoạn (chủ kênh 02/12/2026 — áp từ video KẾ TIẾP; p001 giữ giọng cũ, không đọc lại)
 

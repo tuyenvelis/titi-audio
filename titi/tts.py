@@ -22,7 +22,7 @@ from .config import Config
 from .project import Story
 from .script import Event, parse
 from .textnorm import changed_vn_words, lexicon_key, normalize_for_tts, plain, syllables
-from .util import TitiError, cuda_dlls, log, read_json, read_text, sha1, whisper_model, write_json
+from .util import TitiError, cuda_dlls, log, nfc, read_json, read_text, sha1, whisper_model, write_json
 
 
 @dataclass
@@ -278,6 +278,7 @@ class Checker:
         self.aliases = {str(k): str(v) for k, v in (T.get("asr_aliases") or {}).items()}
         self.fold_rules = [tuple(x) for x in (T.get("asr_fold_initials") or [])]
         self.lex = dict(lex) if lex is not None else {str(k): str(v) for k, v in (cfg.lexicon or {}).items()}
+        self.interj = {nfc(str(w)).lower() for w in T.get("asr_skip_interjections") or []}
         self.model = None
         if self.on:
             try:
@@ -298,8 +299,8 @@ class Checker:
         """CER so bản Whisper với CHỮ GỐC kịch bản `text` (không với norm đã lưu): cả hai chuẩn hóa tại đây bằng cùng từ điển phát âm
         (đã chặn đổi chữ Việt) — chữ do từ điển đổi nhầm ("ai" → "ây ai") thì Whisper nghe "ây ai" lệch chữ gốc "ai" → bị bắt.
         Whisper hay chép lại chữ gốc ("email", "HCM") → quy đổi cùng cách. Chủ kênh 03/12/2026 sau p004."""
-        if not self.on:
-            return None
+        if not self.on or interjection_only(text, self.interj):
+            return None                                   # tiếng hét / thán từ: không có chữ để Whisper so
         segs, _ = self.model.transcribe(A.load(wav, 16000, 1), language="vi", beam_size=3, vad_filter=False)
         got = normalize_for_tts(" ".join(s.text for s in segs), self.lex)
         return cer_text(normalize_for_tts(text, self.lex), got, self.aliases, self.fold_rules)
@@ -318,6 +319,12 @@ class Checker:
     def cer_words(self, text: str, words: list[str]) -> float:
         """Như cer: so với chữ GỐC `text` của câu."""
         return cer_text(normalize_for_tts(text, self.lex), normalize_for_tts(" ".join(words), self.lex), self.aliases, self.fold_rules)
+
+
+def interjection_only(text: str, words: set[str]) -> bool:
+    """Câu chỉ gồm thán từ (vd. "A a a a!", "Ối!") → True."""
+    ws = re.findall(r"\w+", nfc(text).lower())
+    return bool(ws) and bool(words) and all(w in words for w in ws)
 
 
 def asr_fold(text: str, aliases: dict[str, str] | None = None, fold: list | None = None) -> str:

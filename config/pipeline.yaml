@@ -81,6 +81,8 @@ tts:
     "tt": "ti ti"
   asr_fold_initials: [[tr, ch], [gi, d], [r, d], [s, x]]   # giọng Bắc: phụ âm đầu đọc như nhau, Whisper chép lệch
   max_retakes: 3
+  asr_skip_interjections: [a, á, à, ả, ạ, ã, ô, ồ, ố, ôi, ối, ơ, ờ, ớ, ừ, ư, ê, ế, ề, hả, hử, hừ, hự, ha, hà, há, hơ, ui, ái, ây, ấy, oa, ồ, ơi, ủa, ưm, hm, ừm]
+                              # câu CHỈ toàn thán từ ("A a a a!" — tiếng hét) không đo CER: Whisper không có chữ để so (p001 05/12/2026)
   stretch: atempo             # đổi tốc độ giọng: atempo (WSOLA, CER Whisper 0,017 = bản gốc) | rubberband (0,033)
   subprocess: true            # đọc VieNeu + chấm Whisper trong tiến trình con → tiến trình chính 0 MiB VRAM sau bước giọng
   line_peak_db: -1.0          # đỉnh câu vượt mức này → hạ cả câu (không kẹp đỉnh)

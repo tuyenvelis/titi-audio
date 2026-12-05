@@ -23,5 +23,17 @@ class RefSig(unittest.TestCase):
         self.assertEqual(ref_sig("preset:Mạnh Dũng"), "preset:Mạnh Dũng")
 
 
+class Interjection(unittest.TestCase):
+    """p001 05/12/2026: "A a a a!" (tiếng hét) bị gắn cờ CER 0,67 — không có chữ để Whisper so → không đo."""
+    def test_interjection_only(self):
+        from titi import config
+        from titi.tts import interjection_only
+        W = {w.lower() for w in config.load().pipeline["tts"]["asr_skip_interjections"]}
+        self.assertTrue(interjection_only("A a a a!", W))
+        self.assertTrue(interjection_only("Ối!", W))
+        self.assertFalse(interjection_only("Dở chỗ nào?", W))
+        self.assertFalse(interjection_only("A, anh đến rồi.", W))
+
+
 if __name__ == "__main__":
     unittest.main()
