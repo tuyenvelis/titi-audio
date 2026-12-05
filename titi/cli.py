@@ -54,6 +54,26 @@ def cmd_remake(cfg, a):
         st.mark("remake", stage="G2", pass_=bool(v.get("pass")))
 
 
+def cmd_fixlines(cfg, a):
+    """Sửa theo câu do người soát chỉ ra (trước DUYỆT 1): chỉ các dòng script.txt trong danh sách, một vòng, rồi kiểm lại G2."""
+    from .adapt import fix_operator_lines
+    from .project import run_log
+    notes: dict[int, str] = {}
+    for n, why in a.line or []:
+        try:
+            notes[int(n)] = why
+        except ValueError:
+            raise TitiError(f"--line cần số dòng: '{n}'")
+    if not notes:
+        raise TitiError('cần ít nhất một --line N "lý do"')
+    st = _story(cfg, a.id)
+    with run_log(st, "remake"):
+        r = fix_operator_lines(cfg, st, notes)
+    v = r["verdict"]
+    log(f"  verdict G2: {'ĐẠT' if v.get('pass') else 'CHƯA ĐẠT'} · sửa {len(r['fixed'])}/{len(notes)} câu"
+        + (f" · không sửa được dòng {r['missed']}" if r["missed"] else ""))
+
+
 def cmd_lint(cfg, a):
     from .lint import lint
     from .script import parse
@@ -554,6 +574,7 @@ def main(argv=None):
     s = sp.add_parser("discover", help="săn truyện MỚI ĐĂNG đã nổ trên Bilibili (chỉ dựa vào Bilibili) → data/discover/<ngày_giờ>.md; used | unuse <BV> (docs/DISCOVER.md)"); s.add_argument("action", nargs="?", default="run", choices=["run", "used", "unuse"]); s.add_argument("bv", nargs="?"); s.add_argument("--keywords", help="danh sách từ khóa, phân cách bằng dấu phẩy (mặc định discover.keywords)"); s.add_argument("--window-days", type=int, help="chỉ video đăng trong N ngày (3–5, mặc định discover.window_days)"); s.add_argument("--auto", type=int, default=0, help="chạy titi go cho N truyện điểm cao nhất (dừng ở DUYỆT 1)"); s.add_argument("--no-llm", action="store_true", help="bỏ gắn key/kiểm thể loại/đã kết/chữ ký bằng Claude (ghi 'chưa kiểm')"); s.add_argument("--vn", action="store_true", help="tham khảo bản Việt trên YouTube cho top 5 SAU khi xếp hạng (tốn hạn mức YouTube, không đổi điểm)"); s.set_defaults(fn=cmd_discover)
     s = sp.add_parser("ingest", help="lấy truyện gốc từ link Bilibili hoặc file text"); s.add_argument("id"); s.add_argument("source"); s.set_defaults(fn=cmd_ingest)
     s = sp.add_parser("remake", help="chuyển thể (titi/adapt): cổng máy G0 → G2; chạy lại đi tiếp theo mã băm"); s.add_argument("id"); s.add_argument("--upto", choices=["G0", "G2"], default="G2"); s.add_argument("--scope", help="0..1 (vd. 0.68) hoặc ep1/ep2 — chỉ chuyển thể một phần"); s.add_argument("--practice", action="store_true", help="đánh dấu truyện bài tập"); s.set_defaults(fn=cmd_remake)
+    s = sp.add_parser("fixlines", help='sửa theo câu do người soát chỉ ra (trước DUYỆT 1): --line N "lý do" (lặp lại được); chỉ các dòng đó, một vòng, rồi kiểm lại G2'); s.add_argument("id"); s.add_argument("--line", nargs=2, action="append", metavar=("N", "LÝ_DO")); s.set_defaults(fn=cmd_fixlines)
     s = sp.add_parser("lint", help="kiểm tra kịch bản (không gọi LLM)"); s.add_argument("id"); s.set_defaults(fn=cmd_lint)
     s = sp.add_parser("kinship", help="cây gia phả + bảng xưng hô (bible.family) → family.md"); s.add_argument("id"); s.set_defaults(fn=cmd_kinship)
     s = sp.add_parser("approve", help="duyệt (1: kịch bản + chữ đóng băng, 2: thành phẩm) — chỉ ở terminal, gõ lại số truyện"); s.add_argument("id"); s.add_argument("gate", choices=["1", "2"]); s.add_argument("--note"); s.add_argument("--force", metavar="LÝ_DO", default=None, help="DUYỆT 2: chấp nhận QA kỹ thuật chưa đạt (ghi lý do); không bỏ qua được cổng nội dung"); s.set_defaults(fn=cmd_approve)

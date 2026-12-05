@@ -159,6 +159,10 @@ nháp + verdict liệt kê S1 kèm vị trí (`where`, `line`). S2/S3 = cảnh b
   cảnh báo (practice)" của 02/12/2026). Sửa gốc lỗi rồi `titi remake` lại.
 - Chạy lại `titi remake` khi đã có verdict G2 cùng phạm vi + `script.txt` + `adapt/script_marked.txt` → chỉ kiểm lại + sửa tại chỗ
   (`regate_existing`), không gọi bước sinh. Muốn sinh lại phải `--force` bước đó.
+- Câu lỗi code không bắt (người soát thấy ở DUYỆT 1): `titi fixlines <id> --line N "lý do" [--line M "lý do"…]` (chủ kênh
+  05/12/2026, Số 1) — chỉ các dòng `script.txt` trong danh sách (DẪN / NAM / NỮ, mỗi dòng một lý do), MỘT vòng qua cùng
+  `regate.fix_round` (giữ tag / người nói; câu sửa sinh lỗi chặn mới thì giữ câu cũ), rồi kiểm lại G2 như `titi remake`. Chỉ
+  trước DUYỆT 1. Danh sách + câu cũ ghi `adapt/operator_fixes.jsonl`.
 
 ## Sổ lượt gọi + ngân sách
 `adapt/calls.jsonl` (bước, model, giây, độ dài vào/ra; chỉ lượt gọi thật), `adapt/steps.jsonl` (giờ đồng hồ từng bước),

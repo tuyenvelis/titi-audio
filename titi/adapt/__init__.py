@@ -364,6 +364,61 @@ def regate_existing(ctx: Ctx, prev: dict, end_line: int, partial: bool, start_li
     return v
 
 
+def fix_operator_lines(cfg, st, notes: dict[int, str]) -> dict:
+    """SỬA THEO CÂU do người soát chỉ ra (chủ kênh 05/12/2026, Số 1): `titi fixlines <id> --line N "lý do"`. Chỉ các dòng script.txt
+    trong danh sách (code so theo id — câu ngoài danh sách đổi thì hủy, như mọi bước sửa), MỘT vòng (translate.fix_lines qua
+    regate.fix_round, giữ tag / người nói); câu sửa sinh lỗi chặn mới thì giữ câu cũ. Sau đó kiểm lại G2 như `titi remake`
+    (regate_existing: lỗi code mới sửa tại chỗ ≤ 2 vòng) → verdict mới. Chỉ trước DUYỆT 1 (sau đó chữ đã đóng băng).
+    Danh sách + kết quả ghi adapt/operator_fixes.jsonl."""
+    from .clean import load_clean
+    from .common import ent_keys
+    from .localize import bible_view
+    from .regate import fix_round
+    if st.done("gate1"):
+        raise TitiError("đã DUYỆT 1 — chữ đã đóng băng, không sửa theo câu được nữa")
+    prev = gates.last_g2(st)
+    ctx = Ctx(cfg, st, practice=bool(st.practice))
+    if prev.get("stage") != "G2" or not st.p("script.txt").exists() or not ctx.p("script_marked.txt").exists():
+        raise TitiError("chưa có kịch bản qua bước G2 — chạy `titi remake` trước")
+    script = read_text(st.p("script.txt")).rstrip("\n").split("\n")
+    bad = [n for n in notes if not (1 <= n <= len(script)) or not script[n - 1].startswith("[") or "]" not in script[n - 1]
+           or script[n - 1].split("]")[0].lstrip("[").split(":")[0] not in ("DẪN", "NAM", "NỮ")]
+    if bad:
+        raise TitiError(f"dòng {bad} không phải câu đọc (DẪN / NAM / NỮ) trong script.txt ({len(script)} dòng)")
+    if not all(str(r).strip() for r in notes.values()):
+        raise TitiError("mỗi dòng cần lý do: --line N \"lý do\"")
+    loc = ctx.read("localization.json")
+    bible, sents, keys = bible_view(loc), load_clean(ctx), ent_keys(loc)
+    marked = read_text(ctx.p("script_marked.txt")).rstrip("\n").split("\n")
+    inp = prev.get("inputs") or {}
+    F = [{"check": "người_soát", "severity": "chặn", "msg": str(r).strip(), "line": n, "where": "script.txt",
+          "quote": script[n - 1]} for n, r in sorted(notes.items())]
+    log(f"Sửa theo câu (người soát): {len(F)} câu, một vòng")
+    t0 = time.time()
+    marked2, script2, ids, _ = fix_round(ctx, loc, bible, sents, keys, marked, script, F, bool(inp.get("partial")), "fixlines")
+    rows = []
+    for n in sorted(notes):
+        done = n in ids
+        rows.append({"line": n, "reason": notes[n], "old": script[n - 1], "fixed": done})
+        log(f"  {'✓' if done else '✘ giữ nguyên'} dòng {n}: {script[n - 1][:110]}")
+    if ids:
+        write_text(st.p("script.txt"), "\n".join(script2) + "\n")
+        write_text(ctx.p("script_marked.txt"), "\n".join(marked2) + "\n")
+        import difflib          # câu mới (một câu có thể tách thành vài dòng): in theo khối đổi
+        for op, i1, i2, j1, j2 in difflib.SequenceMatcher(a=script, b=script2, autojunk=False).get_opcodes():
+            if op != "equal":
+                log(f"    dòng {i1 + 1}–{i2}: " + " / ".join(x[:100] for x in script2[j1:j2]))
+    from datetime import datetime
+    with open(ctx.p("operator_fixes.jsonl"), "a", encoding="utf-8") as fh:
+        fh.write(json.dumps({"at": datetime.now().isoformat(timespec="seconds"), "rows": rows, "seconds": round(time.time() - t0, 1)},
+                            ensure_ascii=False) + "\n")
+    miss = [r["line"] for r in rows if not r["fixed"]]
+    if miss:
+        log(f"  ⚠ {len(miss)} câu không sửa được (model không trả / câu sửa sinh lỗi chặn mới): dòng {miss}")
+    v = regate_existing(ctx, gates.last_g2(st), int(inp.get("end_line") or 0), bool(inp.get("partial")), int(inp.get("start_line") or 1))
+    return {"verdict": v, "fixed": ids, "missed": miss}
+
+
 def _append_report(ctx: Ctx, v: dict) -> None:
     from .regate import lines_report
     script = read_text(ctx.st.p("script.txt")).splitlines()
