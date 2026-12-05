@@ -292,7 +292,7 @@ def _page_and_plan(spec: dict, A: dict, plan_path=None):
 
 def _book(L: SC.Layout, pg, pl: dict, seed: int, A: dict, label: np.ndarray | None):
     """Tờ giấy của trang (vân giấy riêng, nhãn in) + canvas trang dùng CHUNG vân giấy (không lộ mép vùng tranh)."""
-    nb = SC.Notebook(L, A["render"]["paper_rgb"], 0)
+    nb = SC.Notebook(L, L.book or A["render"]["paper_rgb"], 0)
     sheet = nb.sheet(seed, label)
     cv = PageCanvas(pg, pl, L.s, nb.page_view(sheet).copy(), A)
     return nb, sheet, cv
@@ -329,11 +329,11 @@ def iter_frames(job: dict, f0: int = 0, f1: int | None = None):
     T = nfr / fps
     turn = float(A["render"]["page_turn_s"]) if job.get("prev") else 0.0
     pg, pl = _page_and_plan(job["page"], A, job.get("plan_path"))
-    L = SC.layout(fmt, size, pg.W, pg.H)
+    book = SC.book_spec(int(job.get("desk", 0)), A)          # bộ bàn + sổ của cả video (cố định theo `desk`)
+    L = SC.layout(fmt, size, pg.W, pg.H, book)
     rest_u = L.to_units(*L.rest)
     ev = PL.schedule(pl, T, A, intro=turn, rest=rest_u, seed=int(job["page"]["seed"]))
-    desk_tone = A["render"]["desks"][int(job.get("desk", 0)) % len(A["render"]["desks"])]
-    desk = SC.desk(L, desk_tone, int(job.get("seed", 0)))
+    desk = SC.desk(L, book["tone"], int(job.get("seed", 0)), book["desk"])
     vig = SC.vignette(L, float(A["render"]["vignette"]))
     label = label_for(L, A, job)
     nb, sheet, cv = _book(L, pg, pl, int(job["page"]["seed"]), A, label)
@@ -346,7 +346,7 @@ def iter_frames(job: dict, f0: int = 0, f1: int | None = None):
     if flipping and f0 / fps < turn:   # đoạn bắt đầu sau lúc lật xong thì không cần dựng tờ cũ
         pv = job["prev"]
         pg0, pl0 = _page_and_plan(pv["page"], A, pv.get("plan_path"))
-        L0 = SC.layout(fmt, size, pg0.W, pg0.H)
+        L0 = SC.layout(fmt, size, pg0.W, pg0.H, book)
         T0 = (int(round(pv["b"] * fps)) - int(round(pv["a"] * fps))) / fps
         ev0 = PL.schedule(pl0, T0, A, intro=float(A["render"]["page_turn_s"]) if pv.get("has_prev") else 0.0,
                           rest=L0.to_units(*L0.rest), seed=int(pv["page"]["seed"]))
@@ -409,7 +409,7 @@ def iter_frames(job: dict, f0: int = 0, f1: int | None = None):
 def render_window(job: dict) -> dict:
     """Render một khung trang (hoặc đoạn khung [f0, f1) của nó) ra mp4. job: out, fmt, size, fps, a, b (giây tuyệt đối),
     page {family, seed, aspect, palette}, plan_path, prev (None | {page, plan_path, a, b, has_prev}), overlay (None | dict),
-    label (None | {num, title}), desk (chỉ số), seed (int), threads, A (tuỳ chọn), f0/f1 (tuỳ chọn). Sổ cố định: cùng khổ
+    label (None | {num, title}), desk (số nguyên bất kỳ → bộ bàn + sổ, scene.book_spec), seed (int), threads, A (tuỳ chọn), f0/f1 (tuỳ chọn). Sổ cố định: cùng khổ
     giấy, cùng vị trí cho mọi trang; lật trang = tờ cũ gập lên qua gáy."""
     t_start = time.time()
     A = job.get("A") or settings()
@@ -554,7 +554,7 @@ def render_short(page: dict, out: Path, duration: float, *, plan_path=None, seed
     R = A["render"]
     fps = int(fps or R["fps"])
     size = tuple(size or R["short_size"])
-    ov = build_overlay("doc", duration, A, seed=seed, num_text=num_text)
+    ov = build_overlay("doc", duration, A, seed=seed, num_text=num_text, desk=desk)
     job = {"out": str(out), "fmt": "doc", "size": size, "fps": fps, "a": 0.0, "b": float(duration), "page": page, "plan_path": plan_path,
            "prev": None, "overlay": ov, "label": label, "desk": desk, "seed": int(sha1("short", seed), 16) % 100000, "threads": os.cpu_count() or 8, "A": A}
     return render_window(job)

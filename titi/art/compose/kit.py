@@ -143,6 +143,14 @@ def band_between(a: np.ndarray, b: np.ndarray):
 
 # ------------------------------------------------------------------ khung trang (lồi, đồng tâm khi lùi vào)
 def frame_poly(kind: str, x0, y0, x1, y1, r: float) -> np.ndarray:
+    """Khung lồi: round/soft = chữ nhật bo góc r; arch = vòm; oval = elip nội tiếp (r bỏ qua); octagon = bát giác (r = cạnh vát)."""
+    if kind == "oval":
+        a = np.linspace(0, TAU, max(80, int((x1 - x0 + y1 - y0) * 0.35)), endpoint=False)
+        return np.c_[(x0 + x1) / 2 + (x1 - x0) / 2 * np.cos(a), (y0 + y1) / 2 + (y1 - y0) / 2 * np.sin(a)]
+    if kind == "octagon":
+        c = max(0.0, min(r, (x1 - x0) / 2.2, (y1 - y0) / 2.2))
+        return np.array([[x0 + c, y0], [x1 - c, y0], [x1, y0 + c], [x1, y1 - c], [x1 - c, y1], [x0 + c, y1], [x0, y1 - c], [x0, y0 + c]],
+                        float)
     if kind == "arch":
         R = (x1 - x0) / 2
         cx, cyc = (x0 + x1) / 2, y0 + R
@@ -163,6 +171,8 @@ def frame_poly(kind: str, x0, y0, x1, y1, r: float) -> np.ndarray:
 
 def inset_frame(kind, rect, r, d):
     x0, y0, x1, y1 = rect
+    if kind == "octagon":      # lùi vào d: cạnh vát giữ song song → cạnh vát mới = c − d(2 − √2)
+        return frame_poly(kind, x0 + d, y0 + d, x1 - d, y1 - d, r - d * (2 - math.sqrt(2)))
     return frame_poly(kind, x0 + d, y0 + d, x1 - d, y1 - d, r - d)
 
 

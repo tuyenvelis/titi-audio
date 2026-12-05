@@ -155,10 +155,11 @@ def cut(cfg: Config, st: Story, *, plan_only: bool = False) -> list[dict]:
         if keys & used:                                           # sổ chống trùng đã chặn; đây chỉ là chốt an toàn
             raise RuntimeError(f"Short {k} dùng lại trang của Short trước: {keys & used}")
         used |= keys
-        ov = build_overlay("doc", dur, A, seed=f"{st.id}|short{k}", num_text="" if st.practice else st.num_text)
+        ov = build_overlay("doc", dur, A, seed=f"{st.id}|short{k}", num_text="" if st.practice else st.num_text,
+                           desk=(h + k) % 1_000_000_007)
         write_json(d / f"short_{k}.art.json", {"windows": wins, "duration": dur, "overlay": ov, "label": label})   # titi qa soát
         vid = d / f"short_{k}.video.mp4"
-        render_pages(wins, vid, fmt="doc", fps=fps, overlay=ov, desk=(h + k) % len(A["render"]["desks"]), seed=(h + k) % 100000,
+        render_pages(wins, vid, fmt="doc", fps=fps, overlay=ov, desk=(h + k) % 1_000_000_007, seed=(h + k) % 100000,
                      parallel=par, A=A, label=label)
         cover = d / f"cover_{k}.png"
         cmeta = short_cover(cfg, st, k, sh["title"].strip() or st.state.get("title", ""), cover)

@@ -1,9 +1,11 @@
-"""Bối cảnh nhìn từ trên xuống: mặt bàn gỗ (6 tông trầm ấm), sổ lò xo (giấy kem, vòng xoắn vẽ bằng code), bóng đổ,
+"""Bối cảnh nhìn từ trên xuống: mặt bàn + cuốn sổ lấy từ thư viện (config/art.yaml → book: kiểu bàn × tông, kiểu gáy lò xo /
+lò xo đôi / băng dán / khâu chỉ, màu giấy, bìa lộ viền, số tờ lót, bo góc, khổ — mỗi video một bộ cố định), bóng đổ,
 vân giấy, vignette; bút dạ vector (thân, nắp, màu = màu đang tô), nghiêng ~30°, có bóng — nhấc bút thì bóng xa hơn. KHÔNG vẽ tay."""
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass
+import random
+from dataclasses import dataclass, field
 
 import cv2
 import numpy as np
@@ -23,23 +25,38 @@ class Layout:
     label: tuple             # x, y, w, h dải nhãn in trên giấy (giữa lò xo và khung tranh)
     rest: tuple              # chỗ nghỉ của đầu bút (px đầu ra)
     base: tuple              # kích thước gốc (1920,1080) | (1080,1920)
+    book: dict = field(default_factory=dict)   # bộ bàn + sổ (book_spec); rỗng = sổ lò xo cổ điển
 
     def to_units(self, x: float, y: float) -> tuple[float, float]:
         return ((x - self.page[0]) / self.s, (y - self.page[1]) / self.s)
 
 
-# khổ giấy cố định (px gốc): rộng, cao, tâm x, mép trên; vùng tranh tối đa (rộng, cao)
+# khổ giấy cổ điển (px gốc): rộng, cao, tâm x, mép trên; vùng tranh tối đa (rộng, cao). Khổ khác lấy từ thư viện sổ (book_spec).
 PAPER = {"ngang": {"w": 800, "h": 1012, "cx": 1010, "y0": 34, "pic": (PIC_W, PIC_H), "rest": (1660.0, 870.0), "base": (1920, 1080)},
          "doc": {"w": 1000, "h": 1389, "cx": 540, "y0": 190, "pic": (932, 1165), "rest": (800.0, 1740.0), "base": (1080, 1920)}}
-SPIRAL_H = 54          # phần lò xo + lỗ ở đầu giấy
+SPIRAL_H = 54          # phần gáy (lò xo / băng dán) ở đầu giấy
 LABEL_H = 128          # dải nhãn
 LABEL_GAP = 8
 MARGIN = 34
 
 
-def layout(fmt: str, size: tuple[int, int], W: int, H: int) -> Layout:
+def _paper(fmt: str, book: dict | None) -> dict:
+    """Khổ giấy của định dạng theo bộ sổ: rộng/cao lấy từ book.size; tâm x giữ nguyên; ngang căn giữa theo chiều dọc, dọc giữ
+    mép trên (chừa chỗ chữ phía trên). Vùng tranh tối đa = khổ trừ lề, gáy, dải nhãn."""
+    P = dict(PAPER["doc" if fmt == "doc" else "ngang"])
+    sz = ((book or {}).get("size") or {}).get("doc" if fmt == "doc" else "ngang")
+    if sz:
+        w, h = float(sz[0]), float(sz[1])
+        P["w"], P["h"] = w, h
+        if fmt != "doc":
+            P["y0"] = (P["base"][1] - h) / 2
+        P["pic"] = (w - 2 * MARGIN, h - SPIRAL_H - LABEL_H - LABEL_GAP - MARGIN)
+    return P
+
+
+def layout(fmt: str, size: tuple[int, int], W: int, H: int, book: dict | None = None) -> Layout:
     w, h = int(size[0]), int(size[1])
-    P = PAPER["doc" if fmt == "doc" else "ngang"]
+    P = _paper(fmt, book)
     f = (w / 1080) if fmt == "doc" else (h / 1080)
     pw0, ph0 = P["pic"]
     sc = min(pw0 / W, ph0 / H)
@@ -51,24 +68,154 @@ def layout(fmt: str, size: tuple[int, int], W: int, H: int) -> Layout:
     page = (round(px * f), round(py * f), round(pw * f), round(ph * f))
     paper = (round(x0 * f), round(y0 * f), round(P["w"] * f), round(P["h"] * f))
     label = (round((x0 + MARGIN) * f), round((y0 + SPIRAL_H) * f), round(pw0 * f), round(LABEL_H * f))
-    return Layout(fmt, w, h, f, page[3] / H, page, paper, label, (P["rest"][0] * f, P["rest"][1] * f), P["base"])
+    return Layout(fmt, w, h, f, page[3] / H, page, paper, label, (P["rest"][0] * f, P["rest"][1] * f), P["base"], dict(book or {}))
+
+
+# ------------------------------------------------------------------ thư viện bàn + sổ
+def desk_options(A: dict) -> list[tuple[str, tuple]]:
+    """Mọi cặp (kiểu bàn, tông màu) trong thư viện (config/art.yaml → book.desks). Cấu hình cũ (render.desks = danh sách màu)
+    → toàn ván gỗ."""
+    B = (A.get("book") or {}).get("desks")
+    if not B:
+        return [("go_van", tuple(t)) for t in A["render"].get("desks") or [[92, 64, 46]]]
+    return [(k, tuple(t)) for k, tones in B.items() for t in tones]
+
+
+def book_spec(desk: int, A: dict) -> dict:
+    """Bộ bàn + sổ của MỘT video (xác định theo `desk` — băm id truyện): kiểu bàn + tông, kiểu gáy, màu kim loại / băng gáy,
+    màu giấy, màu bìa lộ viền, số tờ lót, bo góc, khổ (cùng chỉ số khổ cho ngang và dọc). Thư viện ở config/art.yaml → book."""
+    B = A.get("book") or {}
+    opts = desk_options(A)
+    kind, tone = opts[int(desk) % len(opts)]
+    rng = random.Random(int(desk) * 1_000_003 + 7)
+    N = B.get("notebook") or {}
+    sizes = N.get("sizes") or {}
+    ns = min(len(sizes.get("ngang") or []), len(sizes.get("doc") or []))
+    si = rng.randrange(ns) if ns else -1
+    pick = lambda key, dflt: rng.choice(N[key]) if N.get(key) else dflt   # noqa: E731
+    binding = pick("bindings", "spiral")
+    return {"desk": kind, "tone": list(tone),
+            "binding": binding,
+            "wire_rgb": list(pick("wire_rgb", [138, 138, 146])),
+            "tape_rgb": list(pick("tape_rgb", [96, 70, 58])),
+            "paper_rgb": list(pick("paper_rgb", A["render"]["paper_rgb"])),
+            "cover_rgb": list(pick("cover_rgb", [80, 60, 50])),
+            "stack": int(pick("stack", 2)),
+            "radius": float(pick("radius", 9)),
+            "size": {"ngang": list(sizes["ngang"][si]), "doc": list(sizes["doc"][si])} if si >= 0 else {}}
 
 
 # ------------------------------------------------------------------ nền
-def desk(L: Layout, tone: tuple, seed: int) -> np.ndarray:
+def _noise(rng, h: int, w: int, gy: int, gx: int, interp=cv2.INTER_CUBIC) -> np.ndarray:
+    """Nhiễu trơn: lưới gy × gx giá trị ngẫu nhiên phóng lên h × w."""
+    return cv2.resize(rng.normal(size=(max(2, gy), max(2, gx))).astype(np.float32), (w, h), interpolation=interp)
+
+
+def _wood_grain(rng, h: int, w: int, f: float, along: str = "x") -> np.ndarray:
+    """Thớ gỗ chạy dọc trục `along`: sọc mảnh kéo dài + vòng thớ uốn lượn (hệ số quanh 0)."""
+    if along == "x":
+        streak = _noise(rng, h, w, int(h / (3 * f)), max(2, int(w / (260 * f))))
+        warp = _noise(rng, h, w, max(2, int(h / (90 * f))), max(2, int(w / (500 * f))))
+        yy = np.arange(h, dtype=np.float32)[:, None] / (22 * f)
+        ring = np.sin(2 * np.pi * (yy + 1.6 * warp))
+    else:
+        streak = _noise(rng, h, w, max(2, int(h / (260 * f))), int(w / (3 * f)))
+        warp = _noise(rng, h, w, max(2, int(h / (500 * f))), max(2, int(w / (90 * f))))
+        xx = np.arange(w, dtype=np.float32)[None, :] / (22 * f)
+        ring = np.sin(2 * np.pi * (xx + 1.6 * warp))
+    return 0.05 * streak + 0.035 * ring
+
+
+def desk(L: Layout, tone: tuple, seed: int, kind: str = "go_van") -> np.ndarray:
+    """Mặt bàn (float32 H×W×3) theo kiểu trong thư viện. Mọi kiểu: tông trầm, tương phản thấp (người nghe lúc ngủ)."""
     rng = np.random.default_rng(seed)
-    h, w = L.h, L.w
-    low = rng.normal(size=(max(8, h // 5), max(6, w // 220))).astype(np.float32)
-    grain = cv2.resize(low, (w, h), interpolation=cv2.INTER_CUBIC)
-    fine = cv2.resize(rng.normal(size=(max(4, h // 2), max(4, w // 6))).astype(np.float32), (w, h), interpolation=cv2.INTER_LINEAR)
-    ph = max(40, int(270 * L.f))
-    rows = np.arange(h)
-    plank = (rows // ph)
-    off = rng.uniform(-0.05, 0.05, size=plank.max() + 1).astype(np.float32)[plank][:, None]
-    seam = np.where((rows % ph) < max(1, int(2 * L.f)), -0.22, 0).astype(np.float32)[:, None]
-    k = 1 + 0.06 * grain + 0.03 * fine + off + seam
-    img = np.asarray(tone, np.float32)[None, None, :] * k[..., None]
+    h, w, f = L.h, L.w, L.f
+    fine = _noise(rng, h, w, h // 2, w // 6, cv2.INTER_LINEAR)
+    rows, cols = np.arange(h)[:, None], np.arange(w)[None, :]
+    if kind == "go_tam":                      # một tấm gỗ liền, thớ dài uốn lượn
+        k = 1 + _wood_grain(rng, h, w, f) + 0.02 * fine
+    elif kind == "go_xuong_ca":               # sàn gỗ ghép ô: mỗi ô 3 thanh, ô kề xoay 90°
+        B = max(60, int(210 * f))
+        bi, bj = rows // B, cols // B
+        vert = ((bi + bj) % 2).astype(bool)
+        sw = B / 3
+        strip = np.where(vert, (cols % B) // sw, (rows % B) // sw).astype(np.int64)
+        idx = (bi * 997 + bj * 31 + strip * 7) % 257
+        off = rng.uniform(-0.07, 0.07, size=257).astype(np.float32)[idx]
+        gx, gy = _wood_grain(rng, h, w, f, "x"), _wood_grain(rng, h, w, f, "y")
+        seam_h = ((rows % B) % int(sw) < max(1, int(1.5 * f))) & ~vert
+        seam_v = ((cols % B) % int(sw) < max(1, int(1.5 * f))) & vert
+        edge = ((rows % B) < max(1, int(1.5 * f))) | ((cols % B) < max(1, int(1.5 * f)))
+        k = 1 + np.where(vert, gy, gx) + off + 0.02 * fine - 0.18 * (seam_h | seam_v | edge)
+    elif kind == "cam_thach":                 # đá vân: nền loang nhẹ, vài gân mảnh chạy chéo, uốn khúc mạnh (nhiễu nhiều tầng)
+        turb = sum(_noise(rng, h, w, max(2, int(h / (o * f))), max(2, int(w / (o * f)))) * (0.55 ** i)
+                   for i, o in enumerate((520, 220, 90, 36)))
+        a = rng.uniform(0.3, 1.2)
+        u = (cols * math.cos(a) + rows * math.sin(a)) / (560 * f)
+        ph = np.abs(np.sin(np.pi * (u + 0.22 * turb)))
+        vein = np.exp(-ph / 0.03) + 0.5 * np.exp(-np.abs(np.sin(np.pi * (2.3 * u + 0.35 * turb + 0.4))) / 0.015)
+        cloud = _noise(rng, h, w, max(2, int(h / (300 * f))), max(2, int(w / (300 * f))))
+        k = 1 + 0.03 * cloud + 0.012 * turb - 0.16 * np.clip(vein, 0, 1) + 0.01 * fine
+    elif kind in ("vai_lanh", "khan_caro"):   # vải: sợi ngang + sợi dọc, sợi to nhỏ không đều
+        th = _noise(rng, h, w, int(h / (2.2 * f)), max(2, int(w / (120 * f))))
+        tv = _noise(rng, h, w, max(2, int(h / (120 * f))), int(w / (2.2 * f)))
+        k = 1 + 0.035 * th + 0.035 * tv + 0.02 * fine
+        if kind == "khan_caro":               # khăn kẻ ô: dải đậm xen nhạt, chỗ giao đậm nhất
+            P = max(40, int(118 * f))
+            bx = ((cols // (P // 2)) % 2 == 0).astype(np.float32)
+            by = ((rows // (P // 2)) % 2 == 0).astype(np.float32)
+            k = k * (1 - 0.13 * bx - 0.13 * by)
+    elif kind == "tre":                       # mành tre: nan ngang hẹp, mắt tre rải rác, mép nan tối
+        ph = max(14, int(46 * f))
+        nan = rows // ph
+        off = rng.uniform(-0.06, 0.06, size=int(nan.max()) + 1).astype(np.float32)[nan]
+        pos = (rows % ph) / ph
+        bulge = 0.06 * np.sin(np.pi * pos) - 0.03
+        edge = np.where(pos < 0.06, -0.25, 0).astype(np.float32)
+        streak = _noise(rng, h, w, int(h / (3 * f)), max(2, int(w / (300 * f))))
+        node = np.zeros((h, w), np.float32)
+        for r in range(int(nan.max()) + 1):
+            for x in rng.uniform(0, w, size=int(rng.integers(1, 4))):
+                y0 = r * ph
+                cv2.rectangle(node, (int(x), y0), (int(x + 5 * f), y0 + ph), 1.0, -1)
+        node = cv2.GaussianBlur(node, (0, 0), 1.5 * f)
+        k = 1 + off + bulge + edge + 0.03 * streak - 0.12 * node + 0.015 * fine
+    else:                                     # go_van (mặc định) — ván gỗ ghép ngang, đường ghép mảnh; da_thuoc dùng nền này
+        low = _noise(rng, h, w, h // 5, w // 220)
+        ph = max(40, int(270 * f))
+        plank = rows[:, 0] // ph
+        off = rng.uniform(-0.05, 0.05, size=int(plank.max()) + 1).astype(np.float32)[plank][:, None]
+        seam = np.where((rows % ph) < max(1, int(2 * f)), -0.22, 0).astype(np.float32)
+        k = 1 + 0.06 * low + 0.03 * fine + off + seam
+    img = np.asarray(tone, np.float32)[None, None, :] * np.asarray(k, np.float32)[..., None]
+    if kind == "da_thuoc":                    # tấm lót da trên mặt ván: hạt da mịn, đường chỉ khâu viền
+        img = _leather_pad(L, img, rng)
     return np.clip(img, 0, 255)
+
+
+def _leather_pad(L: Layout, wood: np.ndarray, rng) -> np.ndarray:
+    h, w, f = L.h, L.w, L.f
+    px, py, pw, ph = L.paper
+    pad = int(70 * f)
+    x0, y0, x1, y1 = max(0, px - pad - int(40 * f)), max(0, py - pad // 2), min(w, px + pw + pad + int(40 * f)), min(h, py + ph + pad // 2)
+    a = _rrect_alpha(h, w, x0, y0, x1, y1, 22 * f)
+    tone = np.asarray(L.book.get("cover_rgb") or [70, 50, 42], np.float32) * 0.85
+    peb = _noise(rng, h, w, int(h / (3 * f)), int(w / (3 * f)), cv2.INTER_LINEAR)
+    leather = tone[None, None, :] * (1 + 0.04 * peb + 0.03 * _noise(rng, h, w, h // 80, w // 80))[..., None]
+    st = np.zeros((h, w), np.uint8)
+    d = int(14 * f)
+    pts = np.array([[x0 + d, y0 + d], [x1 - d, y0 + d], [x1 - d, y1 - d], [x0 + d, y1 - d]], np.int32)
+    for (ax, ay), (bx, by) in zip(pts, np.roll(pts, -1, 0)):
+        n = int(math.hypot(bx - ax, by - ay) / (16 * f))
+        for t in range(n):
+            u0, u1 = t / n, (t + 0.55) / n
+            cv2.line(st, (int(ax + (bx - ax) * u0), int(ay + (by - ay) * u0)), (int(ax + (bx - ax) * u1), int(ay + (by - ay) * u1)),
+                     255, max(1, int(2 * f)), cv2.LINE_AA)
+    stitch = (st.astype(np.float32) / 255)[..., None]
+    leather = leather * (1 - stitch) + leather * 1.35 * stitch
+    sh = cv2.GaussianBlur(a, (0, 0), 6 * f)
+    out = wood * (1 - 0.35 * np.roll(np.roll(sh, int(5 * f), 0), int(4 * f), 1)[..., None])
+    return out * (1 - a[..., None]) + leather * a[..., None]
 
 
 def vignette(L: Layout, amount: float) -> np.ndarray:
@@ -100,53 +247,53 @@ def _rrect_alpha(h, w, x0, y0, x1, y1, r) -> np.ndarray:
 
 
 class Notebook:
-    """MỘT cuốn sổ cố định suốt video (kích thước, vị trí không đổi): đế (các tờ bên dưới + bóng đổ), tờ trên cùng (giấy + lỗ +
-    nhãn in + tranh), lò xo vẽ đè. Lật trang: tờ cũ (đã tô xong) gập lên qua gáy lò xo ở mép trên rồi biến mất, lộ tờ mới."""
+    """MỘT cuốn sổ cố định suốt video (kích thước, vị trí không đổi): bìa cứng lộ viền + các tờ lót bên dưới + bóng đổ, tờ trên
+    cùng (giấy + lỗ + nhãn in + tranh), gáy vẽ đè (lò xo / lò xo đôi / băng dán / khâu chỉ). Lật trang: tờ cũ (đã tô xong) gập
+    lên qua gáy ở mép trên rồi biến mất, lộ tờ mới. `spec`: dict của book_spec, hoặc màu giấy (cách gọi cũ → sổ lò xo)."""
 
-    def __init__(self, L: Layout, paper_rgb, seed: int):
+    def __init__(self, L: Layout, spec, seed: int):
         f = L.f
         self.L, self.f = L, f
-        self.paper_rgb = paper_rgb
+        spec = dict(spec) if isinstance(spec, dict) else {"paper_rgb": list(spec)}
+        self.spec = spec
+        self.paper_rgb = spec.get("paper_rgb") or [232, 222, 200]
+        binding = spec.get("binding") or "spiral"
         m = int(60 * f)
         px, py, pw, ph = L.paper
         self.m = m
         self.x0, self.y0 = px - m, py - m
         self.w, self.h = pw + 2 * m, ph + 2 * m
         h, w = self.h, self.w
-        r = 9 * f
+        r = float(spec.get("radius", 9)) * f
         self.a_sheet = _rrect_alpha(h, w, m, m, m + pw, m + ph, r)[..., None]
-        a_s1 = _rrect_alpha(h, w, m + 3 * f, m + 4 * f, m + pw + 3 * f, m + ph + 4 * f, r)
-        a_s2 = _rrect_alpha(h, w, m + 6 * f, m + 8 * f, m + pw + 6 * f, m + ph + 8 * f, r)
-        tex = paper_texture(w, h, paper_rgb, seed + 991)
-        back = tex * 0.80
-        back = back * (1 - a_s1[..., None]) + tex * 0.86 * a_s1[..., None]
+        tex = paper_texture(w, h, self.paper_rgb, seed + 991)
+        back = np.zeros((h, w, 3), np.float32)
+        back_a = np.zeros((h, w), np.float32)
+        cover = spec.get("cover_rgb")
+        if cover:                                  # bìa cứng: nhỉnh hơn giấy, lộ viền hai bên + đáy
+            ca = _rrect_alpha(h, w, m - 7 * f, m - 4 * f, m + pw + 7 * f, m + ph + 13 * f, r + 3 * f)
+            grain = _noise(np.random.default_rng(seed + 5), h, w, h // 6, w // 6, cv2.INTER_LINEAR)
+            back = paper_texture(w, h, cover, seed + 17) * (1 + 0.04 * grain)[..., None] * ca[..., None]
+            back_a = ca
+        n = max(1, int(spec.get("stack", 2)))
+        for i in range(n, 0, -1):                  # tờ lót: tờ sâu hơn lệch xa hơn, tối hơn
+            dx, dy = 6 * f * i / n, 8 * f * i / n
+            ai = _rrect_alpha(h, w, m + dx, m + dy, m + pw + dx, m + ph + dy, r)
+            back = back * (1 - ai[..., None]) + tex * (0.88 - 0.08 * i / n) * ai[..., None]
+            back_a = np.maximum(back_a, ai)
         self.back_rgb = back.astype(np.float32)
-        self.back_a = np.maximum(a_s1, a_s2)[..., None]
-        yh = m + 26 * f
-        self.hinge = yh
-        step = 30 * f
-        n = int((pw - 50 * f) / step)
-        xs = m + (pw - (n - 1) * step) / 2 + np.arange(n) * step
+        self.back_a = back_a[..., None]
         hole = np.zeros((h, w), np.uint8)
-        wire = np.zeros((h, w), np.uint8)
-        hi = np.zeros((h, w), np.uint8)
         sh = np.zeros((h, w), np.uint8)
-        for x in xs:
-            cv2.ellipse(hole, (int(x * 4), int(yh * 4)), (int(5 * f * 4), int(7 * f * 4)), 0, 0, 360, 255, -1, cv2.LINE_AA, 2)
-            t = np.linspace(0, 1, 16)
-            bx = x - 2 * f + 6 * f * t
-            by = yh - (yh - (m - 16 * f)) * np.sin(t * math.pi / 2) ** 0.8
-            curve = np.c_[bx, by]
-            cv2.polylines(sh, [np.round((curve + (4 * f, 5 * f)) * 4).astype(np.int32)], False, 255, max(1, int(6 * f)), cv2.LINE_AA, 2)
-            cv2.polylines(wire, [np.round(curve * 4).astype(np.int32)], False, 255, max(2, int(6 * f)), cv2.LINE_AA, 2)
-            cv2.polylines(hi, [np.round((curve - (1.2 * f, 0)) * 4).astype(np.int32)], False, 255, max(1, int(1.6 * f)), cv2.LINE_AA, 2)
+        if binding in ("spiral", "double_wire"):
+            yh = m + 26 * f
+            self.wire_rgb, self.wire_a = self._wires(spec, binding, yh, hole, sh)
+        else:                                      # gáy dán băng vải (glue_tape) / gáy khâu chỉ (stitched)
+            yh = m + 40 * f
+            self.wire_rgb, self.wire_a = self._tape(spec, binding, yh, seed, sh)
+        self.hinge = yh
         self.wire_sh = cv2.GaussianBlur(sh.astype(np.float32) / 255, (0, 0), 2 * f)[..., None]
         self.holes = hole.astype(np.float32)[..., None] / 255
-        wa = wire.astype(np.float32)[..., None] / 255
-        hh = hi.astype(np.float32)[..., None] / 255
-        wr = np.zeros((h, w, 3), np.float32) + np.array([138, 138, 146], np.float32)
-        wr = wr * (1 - hh) + np.array([222, 222, 228], np.float32) * hh
-        self.wire_rgb, self.wire_a = wr, np.maximum(wa, hh)
         allA = np.maximum(self.back_a[..., 0], self.a_sheet[..., 0])
         sa = cv2.GaussianBlur(allA, (0, 0), 11 * f)
         M = np.float32([[1, 0, 10 * f], [0, 1, 15 * f]])
@@ -154,6 +301,67 @@ class Notebook:
         self.page_off = (L.page[0] - self.x0, L.page[1] - self.y0)
         self.label_off = (L.label[0] - self.x0, L.label[1] - self.y0)
         self.page_size = (L.page[2], L.page[3])
+
+    def _wires(self, spec, binding, yh, hole, sh):
+        """Lò xo (một vòng mỗi lỗ tròn) hoặc lò xo đôi (hai vòng mảnh mỗi lỗ vuông + thanh kim loại dọc gáy)."""
+        f, m, h, w = self.f, self.m, self.h, self.w
+        pw = self.L.paper[2]
+        pairs = binding == "double_wire"
+        step = (34 if pairs else 30) * f
+        k = int((pw - 50 * f) / step)
+        xs = m + (pw - (k - 1) * step) / 2 + np.arange(k) * step
+        thick = max(2, int((4 if pairs else 6) * f))
+        wire = np.zeros((h, w), np.uint8)
+        hi = np.zeros((h, w), np.uint8)
+        t = np.linspace(0, 1, 16)
+        for x0 in xs:
+            if pairs:
+                cv2.rectangle(hole, (int((x0 - 9 * f) * 4), int((yh - 5 * f) * 4)), (int((x0 + 9 * f) * 4), int((yh + 5 * f) * 4)),
+                              255, -1, cv2.LINE_AA, 2)
+            else:
+                cv2.ellipse(hole, (int(x0 * 4), int(yh * 4)), (int(5 * f * 4), int(7 * f * 4)), 0, 0, 360, 255, -1, cv2.LINE_AA, 2)
+            for x in ((x0 - 5 * f, x0 + 5 * f) if pairs else (x0,)):
+                bx = x - 2 * f + (3 if pairs else 6) * f * t
+                by = yh - (yh - (m - 16 * f)) * np.sin(t * math.pi / 2) ** 0.8
+                curve = np.c_[bx, by]
+                cv2.polylines(sh, [np.round((curve + (4 * f, 5 * f)) * 4).astype(np.int32)], False, 255, thick, cv2.LINE_AA, 2)
+                cv2.polylines(wire, [np.round(curve * 4).astype(np.int32)], False, 255, thick, cv2.LINE_AA, 2)
+                cv2.polylines(hi, [np.round((curve - (1.2 * f, 0)) * 4).astype(np.int32)], False, 255, max(1, int(1.6 * f)),
+                              cv2.LINE_AA, 2)
+        if pairs:
+            yb = int((m - 15 * f) * 4)
+            cv2.line(wire, (int((xs[0] - 8 * f) * 4), yb), (int((xs[-1] + 8 * f) * 4), yb), 255, max(2, int(3 * f)), cv2.LINE_AA, 2)
+        metal = np.asarray(spec.get("wire_rgb") or [138, 138, 146], np.float32)
+        wa = wire.astype(np.float32)[..., None] / 255
+        hh = hi.astype(np.float32)[..., None] / 255
+        wr = np.zeros((h, w, 3), np.float32) + metal
+        wr = wr * (1 - hh) + np.minimum(255, metal * 1.6 + 10) * hh
+        return wr, np.maximum(wa, hh)
+
+    def _tape(self, spec, binding, yh, seed, sh):
+        """Băng vải dán gáy phủ mép trên (sợi vải, sáng ở mép gập, tối ở mép dưới); khâu chỉ = băng + đường mũi chỉ."""
+        f, m, h, w = self.f, self.m, self.h, self.w
+        pw = self.L.paper[2]
+        tape = np.asarray(spec.get("tape_rgb") or [96, 70, 58], np.float32)
+        ta = _rrect_alpha(h, w, m - 5 * f, m - 9 * f, m + pw + 5 * f, yh + 6 * f, 4 * f)
+        rng = np.random.default_rng(seed + 31)
+        weave = (1 + 0.05 * _noise(rng, h, w, int(h / (2 * f)), max(2, int(w / (90 * f))))
+                 + 0.04 * _noise(rng, h, w, max(2, int(h / (90 * f))), int(w / (2 * f)), cv2.INTER_LINEAR))
+        ys = np.arange(h, dtype=np.float32)[:, None]
+        light = 1 + 0.10 * np.exp(-((ys - (m - 2 * f)) / (6 * f)) ** 2) - 0.14 * np.exp(-((ys - (yh + 4 * f)) / (3 * f)) ** 2)
+        tr = tape[None, None, :] * (weave * light)[..., None]
+        if binding == "stitched":
+            th = np.zeros((h, w), np.uint8)
+            yy = int((m + 16 * f) * 4)
+            st = 22 * f
+            for i in range(int((pw - 30 * f) / st)):
+                xa = m + 15 * f + i * st
+                cv2.line(th, (int(xa * 4), yy), (int((xa + 0.6 * st) * 4), yy), 255, max(2, int(2.4 * f)), cv2.LINE_AA, 2)
+            tha = (th.astype(np.float32) / 255)[..., None]
+            thread = np.minimum(255, tape * 0.4 + 150)
+            tr = tr * (1 - tha) + thread * tha
+        sh[:] = (np.clip(np.roll(ta, int(4 * f), 0), 0, 1) * 255).astype(np.uint8)
+        return tr.astype(np.float32), ta[..., None]
 
     # ---- tờ giấy
     def sheet(self, seed: int, label: np.ndarray | None = None) -> np.ndarray:

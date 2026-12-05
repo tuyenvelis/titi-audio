@@ -40,7 +40,7 @@ def cmd_gallery(cfg, a) -> Path:
     for i in range(n):
         fam = fams[i % len(fams)]
         seed = rng.randrange(1, 2_000_000_000)
-        asp = rng.choice(["square", "4:5"])
+        asp = rng.choice(["square", "4:5", "3:4", "5:4"])
         pal = pals[(base + i * 5) % len(pals)]
         t = time.time()
         pg = build_page(fam, seed, asp, A, pal)
@@ -90,7 +90,7 @@ def cmd_preview(cfg, a) -> Path:
     if fam not in FAMILIES:
         raise SystemExit(f"bố cục lạ '{fam}' — chọn: {', '.join(FAMILIES)}")
     pal = a.palette or rng.choice(list(A["palettes"]))
-    asp = a.aspect or rng.choice(["square", "4:5"])
+    asp = a.aspect or rng.choice(["square", "4:5", "3:4", "5:4"])
     dur = float(a.dur)
     page = {"family": fam, "seed": seed, "aspect": asp, "palette": pal}
     out = Path(a.out) if a.out else OUT / f"preview_{fam}_{seed}.mp4"
@@ -99,13 +99,13 @@ def cmd_preview(cfg, a) -> Path:
     wins = []
     for k in range(pages):
         pg = dict(page) if k == 0 else {"family": FAMILIES[(FAMILIES.index(fam) + k) % len(FAMILIES)], "seed": seed + k,
-                                        "aspect": rng.choice(["square", "4:5"]), "palette": rng.choice([p for p in A["palettes"] if p != pal])}
+                                        "aspect": rng.choice(["square", "4:5", "3:4", "5:4"]), "palette": rng.choice([p for p in A["palettes"] if p != pal])}
         wins.append({"a": dur * k / pages, "b": dur * (k + 1) / pages, "page": pg})
     ov = build_overlay("ngang", dur, A, seed=f"preview|{seed}", cards=[{"at": 1.5, "name": "Trần Minh Thư", "role": "con gái út nhà họ Trần"}],
-                       time_cards=[{"at": dur * 0.5, "text": "Năm năm sau"}], num_text="Số 12", bounds=[(w["a"], w["b"]) for w in wins])
+                       time_cards=[{"at": dur * 0.5, "text": "Năm năm sau"}], num_text="Số 12", bounds=[(w["a"], w["b"]) for w in wins], desk=seed)
     _log(f"Preview: {fam} · seed {seed} · {asp} · {pal} · {dur:.0f}s · {pages} trang …")
     st = render_pages(wins, out, fmt="ngang", size=(int(a.width), int(a.width) * 9 // 16), fps=int(a.fps) if a.fps else None, overlay=ov,
-                      desk=seed % 6, seed=seed, parallel=a.parallel, A=A,
+                      desk=seed, seed=seed, parallel=a.parallel, A=A,
                       label={"num": "Số 12", "title": a.title})
     for p in st["parts"]:
         _log(f"  khung {Path(p['out']).name}: {p['frames']} khung hình, {p['seconds']}s → {p['fps']} fps/tiến trình, {p['regions']} vùng")
@@ -121,7 +121,7 @@ def _add_args(s_gal, s_pre) -> None:
     s_pre.add_argument("--family", default=None, help="mandala | florals | stained_glass | landscape | pattern")
     s_pre.add_argument("--seed", type=int, default=None)
     s_pre.add_argument("--palette", default=None)
-    s_pre.add_argument("--aspect", default=None, choices=["square", "4:5"])
+    s_pre.add_argument("--aspect", default=None, choices=["square", "4:5", "3:4", "5:4"])
     s_pre.add_argument("--dur", type=float, default=20.0)
     s_pre.add_argument("--pages", type=int, default=1, help="số trang (≥ 2 để xem lật trang)")
     s_pre.add_argument("--width", type=int, default=1920)

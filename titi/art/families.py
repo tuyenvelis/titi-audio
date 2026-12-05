@@ -667,8 +667,11 @@ for _n, _b in FAMILIES.items():
     register(_n, _b, kind="family")
 
 
+ASPECT_H = {"square": 1000, "4:5": 1250, "3:4": 1333, "5:4": 800}   # tỉ lệ trang → chiều cao (rộng 1000 đơn vị)
+
+
 def build_sketch(family: str, seed: int, aspect: str, detail: int = 0) -> Sketch:
-    W, H = 1000, (1250 if aspect == "4:5" else 1000)
+    W, H = 1000, ASPECT_H.get(aspect, 1000)
     rng = random.Random(seed * 1_000_003 + detail * 7919 + sum(map(ord, family)))
     S = get(family).builder(rng, W, H, detail)
     S.params = {"aspect": aspect, "detail": detail, **S.params}

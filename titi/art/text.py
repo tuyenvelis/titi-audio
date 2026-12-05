@@ -277,10 +277,10 @@ ANCHORS = {"ngang": {"card": (52, 952), "tcard": (52, 96)}, "doc": {"card": (40,
 
 
 def build_overlay(fmt: str, duration: float, A: dict, *, seed: str, cards=(), time_cards=(), num_text: str = "", bounds=None,
-                  W: dict | None = None, subs=(), hook: str = "", hook_s: float = 2.0) -> dict:
+                  W: dict | None = None, subs=(), hook: str = "", hook_s: float = 2.0, desk: int | None = None) -> dict:
     """cards = [{at, name, role}], time_cards = [{at, text}] (giây tuyệt đối). bounds = [(a, b)] khung trang — "Số N" nằm gọn
     trong một khung (không vắt qua lúc lật trang). Shorts: subs = [{at, end, text}] phụ đề chữ lớn (vùng SUB_BOX), hook = câu
-    móc chữ lớn `hook_s` giây đầu (vùng HOOK_BOX); chữ trôi né cả hai."""
+    móc chữ lớn `hook_s` giây đầu (vùng HOOK_BOX); chữ trôi né cả hai. desk = cùng số truyền cho render (khổ sổ → vị trí nhãn)."""
     W = W or watermark_settings()
     T = A["text"]
     out_cards, out_t, busy = [], [], []
@@ -318,7 +318,7 @@ def build_overlay(fmt: str, duration: float, A: dict, *, seed: str, cards=(), ti
         spr = big_text_sprite(hook, 1.0, A, px=92, max_lines=3, rgb=(255, 236, 160))
         out_hook = {"at": 0.0, "hold": float(hook_s), "text": hook, "box": _centered(HOOK_BOX, spr.shape[:2])}
         busy.append({"start": -1.0, "end": float(hook_s) + 0.6, "box": HOOK_BOX})
-    lb = label_box(fmt)
+    lb = label_box(fmt, desk, A)
     busy.append({"start": -1.0, "end": duration + 1.0, "box": lb})   # nhãn in trên sổ ("Ti Ti Audio" · "Số N" · tên truyện) luôn hiện
     wm = None
     if W.get("enabled", True):
@@ -329,11 +329,13 @@ def build_overlay(fmt: str, duration: float, A: dict, *, seed: str, cards=(), ti
             "W": {k: W[k] for k in ("text", "font_px", "blend", "size", "opacity")}}
 
 
-def label_box(fmt: str) -> tuple:
-    """Dải nhãn in trên sổ (toạ độ gốc 1920×1080 | 1080×1920): (x0, x1, y0, y1) — cố định theo định dạng (scene.layout)."""
+def label_box(fmt: str, desk: int | None = None, A: dict | None = None) -> tuple:
+    """Dải nhãn in trên sổ (toạ độ gốc 1920×1080 | 1080×1920): (x0, x1, y0, y1) — theo định dạng + khổ sổ của video
+    (scene.book_spec(desk)); desk None = khổ cổ điển."""
     from . import scene as SC
     base = SC.PAPER["doc" if fmt == "doc" else "ngang"]["base"]
-    x, y, w, h = SC.layout(fmt, base, 1000, 1000).label
+    book = SC.book_spec(desk, A) if desk is not None and A is not None else None
+    x, y, w, h = SC.layout(fmt, base, 1000, 1000, book).label
     return (float(x), float(x + w), float(y), float(y + h))
 
 

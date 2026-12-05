@@ -107,7 +107,8 @@ def attempt(subj: Subj, rng: random.Random, W: int, H: int, u: float, thr: float
     bst = BORDERS[bname]
     bw = (bst.bw[0] if big else rng.uniform(*bst.bw)) * (u + LINE_ALLOW)
     rect = (m, m, W - m, H - m)
-    r_out = {"round": 1.45 * bw, "soft": 1.0 * bw, "arch": 1.2 * bw}[kind]
+    r_out = {"round": 1.45 * bw, "soft": 1.0 * bw, "arch": 1.2 * bw, "oval": 0.0,
+             "octagon": 0.17 * min(rect[2] - rect[0], rect[3] - rect[1])}[kind]
     F = K.frame_poly(kind, *rect, r_out)
     inner = K.inset_frame(kind, rect, r_out, bw)
     mid = K.inset_frame(kind, rect, r_out, bw / 2)
@@ -115,6 +116,11 @@ def attempt(subj: Subj, rng: random.Random, W: int, H: int, u: float, thr: float
     if kind == "arch":
         cyc = lo[1] + (hi[0] - lo[0]) / 2
         anchors = [(lo[0], hi[1]), (hi[0], hi[1]), (hi[0], cyc), ((lo[0] + hi[0]) / 2, lo[1]), (lo[0], cyc)]
+    elif kind == "oval":       # 4 đỉnh trục
+        cx, cy = (lo + hi) / 2
+        anchors = [(cx, lo[1]), (hi[0], cy), (cx, hi[1]), (lo[0], cy)]
+    elif kind == "octagon":    # 8 đỉnh
+        anchors = [tuple(p) for p in mid]
     else:
         anchors = [(lo[0], lo[1]), (hi[0], lo[1]), (hi[0], hi[1]), (lo[0], hi[1])]
     ctx.kind, ctx.F, ctx.inner, ctx.bw = kind, F, inner, bw
@@ -132,6 +138,10 @@ def attempt(subj: Subj, rng: random.Random, W: int, H: int, u: float, thr: float
     pad = 1.4 * u
     if kind == "arch":
         py0 += (px1 - px0) * 0.12
+    elif kind in ("oval", "octagon"):   # hộp đặt chủ thể lùi vào phần trong khung (elip: chữ nhật nội tiếp ≈ 0,71 trục)
+        k = 0.12 if kind == "oval" else 0.05
+        dx, dy = (px1 - px0) * k, (py1 - py0) * k
+        px0, py0, px1, py1 = px0 + dx, py0 + dy, px1 - dx, py1 - dy
     v = rng.randrange(subj.variants)
     flip = rng.random() < 0.5
     fill = 1.0 if big else rng.uniform(*knob("subject_fill", A))
@@ -196,7 +206,7 @@ def build(name: str, rng: random.Random, W: int, H: int, detail: int = 0):
 def _page_thin(S, name: str, W: int, H: int, u: float, A: dict) -> int:
     from ..page import Page
     from .quality import thin_regions
-    pg = Page(S, name, 0, "4:5" if H > W else "square", A)
+    pg = Page(S, name, 0, "4:5" if H > W else ("5:4" if H < W else "square"), A)
     return len(thin_regions(pg, u + 1.5))
 
 

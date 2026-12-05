@@ -240,6 +240,76 @@ class TestNotebook(unittest.TestCase):
                 self.assertLessEqual(y + h, L.paper[1] + L.paper[3])
             self.assertGreaterEqual(a.label[3] / a.f, 120)
 
+    def test_book_library(self):
+        """Thư viện bàn + sổ: cùng `desk` → cùng bộ; phủ đủ kiểu bàn / kiểu gáy; khổ ngang ≤ 800 (thẻ tên bên trái), dọc ≤ 1000;
+        mọi khổ: tranh trong giấy, dưới dải nhãn, cùng khổ cho mọi trang; nhãn overlay khớp khổ."""
+        from titi.art import scene as SC
+        from titi.art.text import label_box
+        self.assertEqual(SC.book_spec(123456789, A), SC.book_spec(123456789, A))
+        specs = [SC.book_spec(d, A) for d in range(300)]
+        self.assertEqual({s["desk"] for s in specs}, set(A["book"]["desks"]))
+        self.assertEqual({s["binding"] for s in specs}, set(A["book"]["notebook"]["bindings"]))
+        self.assertGreater(len({tuple(s["size"]["ngang"]) for s in specs}), 3)
+        for d, s in list(enumerate(specs))[:40]:
+            self.assertLessEqual(s["size"]["ngang"][0], 800)
+            self.assertLessEqual(s["size"]["doc"][0], 1000)
+            for fmt, size in (("ngang", (1920, 1080)), ("doc", (1080, 1920))):
+                a = SC.layout(fmt, size, 1000, 1000, s)
+                b = SC.layout(fmt, size, 1000, 800, s)
+                self.assertEqual(a.paper, b.paper)
+                self.assertEqual(a.label, b.label)
+                for L in (a, b):
+                    x, y, w, h = L.page
+                    self.assertGreaterEqual(x, L.paper[0])
+                    self.assertGreaterEqual(y, L.label[1] + L.label[3])
+                    self.assertLessEqual(x + w, L.paper[0] + L.paper[2])
+                    self.assertLessEqual(y + h, L.paper[1] + L.paper[3])
+                    self.assertGreaterEqual(L.paper[1], 0)
+                    self.assertLessEqual(L.paper[1] + L.paper[3], size[1])
+                x, y, w, h = a.label
+                self.assertEqual(label_box(fmt, d, A), (x, x + w, y, y + h))
+
+    def test_every_desk_and_binding_draws_and_flips(self):
+        from titi.art import scene as SC
+        seen = {}
+        for d in range(300):
+            s = SC.book_spec(d, A)
+            seen.setdefault(s["desk"], s)
+            seen.setdefault(s["binding"], s)
+        for key, s in seen.items():
+            L = SC.layout("ngang", (480, 270), 1000, 1250, s)
+            desk = SC.desk(L, s["tone"], 3, s["desk"])
+            self.assertEqual(desk.shape, (270, 480, 3), key)
+            self.assertTrue(np.isfinite(desk).all() and desk.min() >= 0 and desk.max() <= 255, key)
+            self.assertLess(desk.mean(), 200, key)                  # mặt bàn tông trầm
+            nb = SC.Notebook(L, s, 0)
+            new, old = nb.sheet(1), nb.sheet(2) * 0.9
+            fr = desk.copy()
+            nb.composite(fr, new)
+            for u in (0.3, 0.7):
+                f2 = desk.copy()
+                nb.flip(f2, new, old, u)
+                self.assertTrue(np.isfinite(f2).all(), key)
+        self.assertIn("da_thuoc", seen)
+        self.assertIn("stitched", seen)
+
+    def test_page_aspects_and_frames(self):
+        from titi.art.families import ASPECT_H, build_sketch
+        from titi.art.compose import kit as K
+        from titi.art import geom as G
+        for asp, h in ASPECT_H.items():
+            self.assertEqual(build_sketch("pattern", 5, asp).H, h)
+        self.assertEqual(set(A["pages"]["aspects"]), set(ASPECT_H))
+        for kind in ("oval", "octagon", "round", "arch"):
+            outer = K.frame_poly(kind, 45, 45, 955, 1205, 80)
+            inner = K.inset_frame(kind, (45, 45, 955, 1205), 80, 40)
+            self.assertGreater(abs(G.area(outer)), abs(G.area(inner)), kind)
+            c = cv2.convexHull(outer.astype(np.float32))           # khung lồi (clip lồi dùng được)
+            self.assertAlmostEqual(abs(cv2.contourArea(c)), abs(G.area(outer)), delta=abs(G.area(outer)) * 0.002, msg=kind)
+            m = np.zeros((1300, 1000), np.uint8)
+            cv2.fillPoly(m, [np.round(outer).astype(np.int32)], 255)
+            self.assertTrue((m[np.round(inner[:, 1]).astype(int).clip(0, 1299), np.round(inner[:, 0]).astype(int).clip(0, 999)] > 0).all(), kind)
+
     def test_label_text(self):
         from titi.art.text import label_ink, story_name
         self.assertEqual(story_name("Đêm tân hôn | Ti Ti Audio 12"), "Đêm tân hôn")

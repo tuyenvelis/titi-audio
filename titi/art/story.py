@@ -54,19 +54,24 @@ def cards_from_timeline(tl: dict, bible: dict) -> list[dict]:
     return out
 
 
+def desk_of(story_id: str) -> int:
+    """Số chọn bộ bàn + sổ của truyện (scene.book_spec) — overlay (vị trí nhãn) và render dùng CHUNG số này."""
+    return int(sha1("desk", story_id), 16) % 1_000_000_007
+
+
 def overlay_for(duration: float, cards: list[dict], time_cards: list[dict], story_id: str, num_text: str, windows: list[dict],
                 fmt: str = "ngang", A: dict | None = None) -> dict:
     from .text import build_overlay
     A = A or settings()
     return build_overlay(fmt, duration, A, seed=f"{story_id}|art|{fmt}", cards=cards, time_cards=time_cards, num_text=num_text,
-                         bounds=[(w["a"], w["b"]) for w in windows])
+                         bounds=[(w["a"], w["b"]) for w in windows], desk=desk_of(story_id))
 
 
 def render(windows: list[dict], overlay: dict, out: Path, story_id: str, A: dict | None = None, **kw) -> dict:
     from .render import render_pages
     A = A or settings()
     h = int(sha1("desk", story_id), 16)
-    return render_pages(windows, out, overlay=overlay, desk=h % len(A["render"]["desks"]), seed=h % 100000, A=A, **kw)
+    return render_pages(windows, out, overlay=overlay, desk=desk_of(story_id), seed=h % 100000, A=A, **kw)
 
 
 def window_for(windows: list[dict], a: float, b: float) -> dict:
@@ -82,6 +87,5 @@ def short(windows: list[dict], a: float, b: float, out: Path, story_id: str, num
     from .render import render_short
     A = A or settings()
     w = window_for(windows, a, b)
-    h = int(sha1("desk", story_id), 16)
     return render_short(w["page"], out, round(b - a, 3), plan_path=w.get("plan_path"), seed=f"{story_id}|short|{a}", num_text=num_text,
-                        desk=h % len(A["render"]["desks"]), A=A, **kw)
+                        desk=desk_of(story_id), A=A, **kw)

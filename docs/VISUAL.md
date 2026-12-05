@@ -13,15 +13,16 @@ config, prompt và `titi run`:
 - cờ khai báo nội dung tổng hợp bật mặc định vì ảnh chân thật (mô tả giờ ghi "Giọng đọc được tạo bằng AI.").
 
 ## Tranh tô màu — `titi visual N` (titi/art/, config/art.yaml)
-Người nghe không cần xem minh họa: suốt video là MỘT cuốn sổ lò xo trên mặt bàn gỗ, nhìn từ trên xuống, một trang tranh nét được
+Người nghe không cần xem minh họa: suốt video là MỘT cuốn sổ trên một mặt bàn (bộ bàn + sổ lấy từ thư viện, mục Sổ cố định), nhìn từ trên xuống, một trang tranh nét được
 tô chậm bằng bút dạ (cầm một bút tô hết các vùng màu đó rồi đổi bút). Không GPU, không ComfyUI, không API, không ảnh AI, **không
 vẽ tay/người**. Video < 20 phút: 1 trang; 20–45: 2; > 45: 3 (`art.yaml → pages.by_minutes`).
 
 - **Trang** (`families.py`, `registry.py`): bố cục theo seed, đăng ký trong registry — 5 họ gốc (mandala; florals: vòng hoa / bình
   hoa; stained_glass: Voronoi + 2 vòng Lloyd trong khung tròn/vòm/bo góc, viền dày; landscape: mặt trời/trăng, đồi, cây, nhà, hàng
-  rào, mây, chim; pattern: vảy cá, sóng, lục giác, quả trám) + bố cục ghép của `titi/art/compose/` (tự nạp nếu có). Mỗi hình ghi vào
+  rào, mây, chim; pattern: vảy cá, sóng, lục giác, quả trám) + bố cục ghép của `titi/art/compose/` (tự nạp nếu có; khung trang
+  bo tròn / bo nhẹ / vòm (chỉ trang dọc) / oval / bát giác — `compose/defaults.py → frames`). Mỗi hình ghi vào
   bản đồ vùng TRƯỚC rồi mới vẽ nét (không flood-fill); nét fineliner rung tay 1–2 px, dày mỏng nhẹ, đầu tròn; nét gốc vẽ 2× độ phân
-  giải hiển thị. 55–250 vùng/trang; vùng nhỏ hơn (1,5 × bề ngang bút)² gộp vào vùng kề. Tranh vuông hoặc 4:5.
+  giải hiển thị. 55–250 vùng/trang; vùng nhỏ hơn (1,5 × bề ngang bút)² gộp vào vùng kề. Tỉ lệ trang: vuông, 4:5, 3:4, 5:4 (`pages.aspects`, chiều cao ở `families.ASPECT_H`).
 - **Màu**: 14 bộ bút pastel/tươi (`art.yaml → palettes`), mỗi vùng ±4% HSL; hai vùng kề không cùng màu (tô đồ thị tham lam, ưu
   tiên cùng màu cả nhóm, nền lớn ưu tiên bút sáng); độ sáng trung bình trang tô xong ≥ `color.min_mean_luma` (thiếu → pha sáng).
 - **Chống trùng** (`ledger.py`, `data/visual/used_art.json`): vân tay (tên bố cục + băm tham số) + dHash nét. Loại & thử seed khác khi:
@@ -45,8 +46,13 @@ vẽ tay/người**. Video < 20 phút: 1 trang; 20–45: 2; > 45: 3 (`art.yaml �
   `visual.parallel_renders` tiến trình: đoạn bắt đầu ở khung f0 phát lại tất định nét đã đóng dấu trước f0 (cùng các mốc t, không
   vẽ/mã hoá) → khung giống từng bit với render liền; nối `-c copy`. Mặc định 1080p 15 fps. Đo: ~100 khung/s mỗi tiến trình, 4 tiến
   trình ~150 khung/s (video 5 phút ~30 s, 43 phút ~4,5 phút). Tranh tô thật ~330 kb/s hình + AAC 128 kb/s ≈ 200–210 MB/giờ.
-- **Sổ cố định**: một cuốn sổ, khổ giấy và vị trí không đổi suốt video (tranh vuông/4:5 nằm trong cùng khổ). Lật trang ~1,2 s: tờ
-  đã tô xong gập lên qua gáy lò xo, đổ bóng lên tờ mới bên dưới, qua 90° thấy mặt sau rồi biến mất; bút nhấc trong lúc lật.
+- **Thư viện bàn + sổ** (`art.yaml → book`, `scene.book_spec`): mỗi video MỘT bộ cố định, chọn theo băm id truyện
+  (`story.desk_of`; Short k dùng băm + k). Bàn: ván gỗ ghép, gỗ tấm, sàn gỗ ghép ô, đá vân, vải lanh, khăn kẻ ô, mành tre, tấm lót da
+  trên ván — mỗi kiểu vài tông trầm. Sổ: gáy lò xo / lò xo đôi / băng vải dán / khâu chỉ, màu kim loại / băng, màu giấy (kem, ngà,
+  vàng nhạt, xám ấm — không trắng sáng), bìa cứng lộ viền, 1–4 tờ lót, bo góc, 5 khổ (ngang rộng ≤ 800 vì thẻ tên bên trái; dọc ≤ 1000).
+  Nhãn overlay (`text.label_box(fmt, desk, A)`) tính theo đúng khổ của bộ đó.
+- **Sổ cố định**: khổ giấy và vị trí không đổi suốt video (tranh mọi tỉ lệ nằm trong cùng khổ). Lật trang ~1,2 s: tờ
+  đã tô xong gập lên qua gáy, đổ bóng lên tờ mới bên dưới, qua 90° thấy mặt sau rồi biến mất; bút nhấc trong lúc lật.
 - **Nhãn in trên sổ** (dải ~128 px giữa lò xo và khung tranh, mực nâu sẫm nhân lên giấy, nghiêng 0,35°): "Ti Ti Audio" (chữ cao
   ≥ 40 px) + "Số N" kiểu con dấu (truyện bài tập: "Bài tập"); dòng 2 = phần hook của tiêu đề (trước "|"), ≤ 45 ký tự, tự thu nhỏ,
   không xuống dòng. Tiêu đề lấy từ bản chữ đóng băng `upload/plan.json` (`titi seo` chạy TRƯỚC visual), rồi `metadata.json`, rồi

@@ -8,7 +8,7 @@ pages:
   families: all               # "all" = mọi bố cục trong registry (titi/art/registry.py), hoặc danh sách tên
   disabled: []                # tắt bớt bố cục theo tên
   weights: {}                 # nhân trọng số khi chọn, vd {mandala: 0.5}
-  aspects: {square: 0.5, "4:5": 0.5}          # tỉ lệ trang (rộng 1000 đơn vị; 4:5 cao 1250)
+  aspects: {square: 0.3, "4:5": 0.3, "3:4": 0.2, "5:4": 0.2}   # tỉ lệ trang (rộng 1000 đơn vị; cao: 4:5 1250, 3:4 1333, 5:4 800 — families.ASPECT_H)
   min_regions: 55             # (vùng ≥ 1,5 × bút làm landscape ít vùng hơn)
   max_regions: 250
   min_region_marker: 1.5     # vùng nhỏ nhất ≥ (1,5 × bề ngang bút)² — còn nhỏ hơn → gộp
@@ -74,7 +74,29 @@ render:
     - [76, 58, 47]
     - [96, 82, 60]
 
-label:                        # nhãn in trên sổ (dải giữa lò xo và khung tranh), cố định — lớp thứ hai cạnh chữ trôi chống reup
+book:                         # thư viện bàn + sổ (titi/art/scene.py book_spec): mỗi video MỘT bộ cố định, chọn theo băm id truyện
+  desks:                      # kiểu mặt bàn → các tông (tông trầm, tương phản thấp); mỗi cặp (kiểu, tông) là một ô bốc
+    go_van: [[92, 64, 46], [104, 78, 54], [76, 58, 47]]          # ván gỗ ghép ngang
+    go_tam: [[110, 62, 48], [118, 86, 58], [88, 70, 56]]         # gỗ tấm liền, thớ dài
+    go_xuong_ca: [[112, 84, 60], [96, 70, 50]]                   # sàn gỗ ghép ô
+    cam_thach: [[150, 144, 134], [104, 100, 96], [122, 112, 100]] # đá vân (xám ấm, không trắng sáng)
+    vai_lanh: [[140, 128, 108], [96, 104, 100], [118, 96, 84]]   # khăn vải lanh
+    khan_caro: [[120, 74, 66], [78, 92, 104], [96, 108, 84]]     # khăn kẻ ô (đỏ trầm / xanh xám / rêu)
+    tre: [[150, 120, 80], [118, 94, 62]]                         # mành tre
+    da_thuoc: [[96, 82, 60], [76, 58, 47]]                       # tấm lót da (màu bìa sổ) trên ván gỗ
+  notebook:
+    bindings: [spiral, spiral, double_wire, glue_tape, stitched]   # lò xo nhiều hơn một chút
+    wire_rgb: [[138, 138, 146], [150, 132, 98], [62, 62, 68], [120, 96, 84]]   # bạc / đồng thau / đen / đồng đỏ
+    tape_rgb: [[96, 70, 58], [58, 66, 82], [70, 82, 62], [112, 54, 50], [54, 50, 48]]   # băng gáy vải
+    paper_rgb: [[232, 222, 200], [226, 220, 204], [234, 216, 190], [222, 218, 210], [228, 214, 196]]   # kem / ngà / vàng nhạt / xám ấm
+    cover_rgb: [[80, 60, 50], [52, 62, 78], [66, 78, 60], [104, 56, 48], [46, 44, 44], [128, 108, 84]]  # bìa lộ viền
+    stack: [1, 2, 3, 4]       # số tờ lót thấy dưới tờ trên cùng
+    radius: [3, 6, 9, 14]     # bo góc giấy (px 1080p)
+    sizes:                    # khổ giấy (px gốc): cặp cùng chỉ số = một khổ cho video ngang + Short dọc. Ngang ≤ 800 rộng (thẻ tên
+      ngang: [[800, 1012], [760, 980], [720, 1000], [800, 940], [700, 920]]   # bên trái), dọc ≤ 1000 rộng
+      doc: [[1000, 1389], [960, 1330], [920, 1360], [1000, 1280], [900, 1260]]
+
+label:                       # nhãn in trên sổ (dải giữa lò xo và khung tranh), cố định — lớp thứ hai cạnh chữ trôi chống reup
   brand_px: 60                # "Ti Ti Audio": cỡ chữ ở 1080p (chữ hoa cao ≈ 42 px)
   num_px: 46                  # "Số N" kiểu con dấu
   title_px: 34                # dòng 2: tên truyện (tự thu nhỏ, không xuống dòng)

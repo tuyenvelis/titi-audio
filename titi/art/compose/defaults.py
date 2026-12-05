@@ -11,7 +11,7 @@ DEFAULTS = {
     "verify_page": True,          # kiểm lại trang ứng viên bằng page.Page (chậm hơn ~0.3 s/lần, chắc hơn)
     "weight": 0.35,               # trọng số mỗi chủ thể khi chọn trang (5 họ gốc trọng số 1.0)
     "subject_fill": [0.80, 0.96],  # chủ thể chiếm bao nhiêu phần hộp đặt
-    "frames": {"round": 0.45, "soft": 0.35, "arch": 0.2},       # khung trang (arch chỉ ở 4:5)
+    "frames": {"round": 0.32, "soft": 0.24, "arch": 0.16, "oval": 0.14, "octagon": 0.14},   # khung trang (arch chỉ ở trang dọc)
 }
 
 
