@@ -16,7 +16,7 @@ TOÀN VĂN NGUỒN ĐÃ LÀM SẠCH (số câu · chữ):
 YÊU CẦU
 1. Liệt kê MỌI đạo cụ cốt truyện của nguồn, theo loại (tập đóng): {{KINDS}}
    - vũ_khí (kiếm, cung, súng…), phương_tiện (ngựa, xe, thuyền…), thể_chế (triều đình, quân đội, quan, gia tộc, tập đoàn, hậu cung…),
-     luật_phạt (xử trảm, lưu đày, ngồi tù…), tiền (lạng bạc, nhân dân tệ…), nghề, quan_niệm (xã hội, lễ giáo…), đi_lại_liên_lạc (thư,
+     luật_phạt (xử trảm, lưu đày, ngồi tù…), tiền (两 / 银子 / 黄金, nhân dân tệ…), nghề, quan_niệm (xã hội, lễ giáo…), đi_lại_liên_lạc (thư,
      bồ câu, điện thoại…), tình_huống (đánh trận, công thành, cướp đường, thánh chỉ, tuyển tú, tranh ngôi…).
    - Gộp đạo cụ cùng loại cùng vai trò thành một dòng; "lines" = vài số câu nguồn tiêu biểu (≤ 8).
 2. "then_chot": true nếu bỏ / đổi đạo cụ đó thì cốt truyện gãy (sự kiện chính, động cơ, cao trào dựa vào nó).

@@ -307,8 +307,9 @@ def run_localize(ctx: Ctx) -> dict:
                     ERA_TARGET="cổ trang Việt Nam" if ancient else "Việt Nam hiện đại", ERA_BLOCK=era_block(E),
                     ERA_RULES=("Truyện CỔ TRANG: role_vn là chức danh cổ (nhà vua, hoàng tử, quan, tướng quân, quân lính, phu nhân…); "
                                "thể chế / luật / thủ tục cổ đi vào mechanisms với key \"new\" + new_mechanism mô tả cách làm thời cổ "
-                               "Việt (không luật hiện đại); terms nói bằng từ cổ trang Việt; loanwords: []; tiền nguồn (lạng bạc / vàng…) "
-                               "để nguyên trong bảng, code đổi ra chỉ / cây vàng (khoản lẻ: đồng)." if ancient else
+                               "Việt (không luật hiện đại); terms nói bằng từ cổ trang Việt; loanwords: []; tiền nguồn (两 / 银子 / 白银 / 黄金…) "
+                               "chỉ khai ở money (zh nguyên văn) — KHÔNG đưa vào terms, code đổi số ra chỉ / cây vàng (khoản lẻ: "
+                               "đồng); không viết lạng / lượng / nén / văn ở bất kỳ ô nào." if ancient else
                                "Truyện HIỆN ĐẠI: đạo cụ cổ của nguồn đổi đúng theo bảng đạo cụ ở trên; không giữ đạo cụ cổ trong vỏ hiện đại."),
                     ERA_LOOK="trang phục cổ truyền Việt Nam chung chung: ao giao linh, ao tu than, khan van, non la; không hanfu / Trung Quốc"
                     if ancient else "Việt Nam hiện đại",

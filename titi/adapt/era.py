@@ -63,14 +63,22 @@ def decide(props: list[dict], viet_hoa: int | None, low: int = 2) -> tuple[str, 
     return MODERN, why
 
 
+ANCIENT_MONEY = "chỉ / cây vàng (khoản lẻ: đồng) — số đúng bảng tiền"   # luật đơn vị tiền của kênh (docs/RULES.md)
+
+
+def prop_vn(p: dict, era: str) -> str:
+    """Cách nói của một đạo cụ theo thời đại. Tiền thời cổ luôn theo luật đơn vị tiền của kênh (không lạng / nén / văn — model
+    hay ghi "lạng bạc, nén vàng" ở cột cổ trang)."""
+    if era == ANCIENT and p.get("kind") == "tiền":
+        return ANCIENT_MONEY
+    vn = p.get("co_trang") if era == ANCIENT else p.get("hien_dai")
+    return "" if is_none(vn) else nfc(str(vn)).strip()
+
+
 def with_vn(props: list[dict], era: str) -> list[dict]:
     """Mỗi đạo cụ một cách nói duy nhất theo thời đại đã chọn ("vn"): hiện đại = tương đương hiện đại ("không có" → rỗng: bỏ, kể
     lại bằng tình tiết hiện đại cùng vai trò); cổ trang = cách nói cổ trang Việt."""
-    out = []
-    for p in props:
-        vn = p.get("co_trang") if era == ANCIENT else p.get("hien_dai")
-        out.append({**p, "vn": "" if is_none(vn) else nfc(str(vn)).strip()})
-    return out
+    return [{**p, "vn": prop_vn(p, era)} for p in props]
 
 
 def run_era(ctx: Ctx, sents: list[dict], al: dict) -> dict:
@@ -124,6 +132,6 @@ def era_block(loc: dict, *, vi_only: bool = False) -> str:
         return head
     rows = []
     for p in props:
-        vn = p.get("vn") or ("(không có — bỏ, kể lại bằng tình tiết hiện đại cùng vai trò)" if era == MODERN else p.get("co_trang", ""))
+        vn = (ANCIENT_MONEY if era == ANCIENT and p.get("kind") == "tiền" else p.get("vn")) or             ("(không có — bỏ, kể lại bằng tình tiết hiện đại cùng vai trò)" if era == MODERN else p.get("co_trang", ""))
         rows.append(f"- {p.get('kind')}: {vn}" if vi_only else f"- {p.get('kind')}: {p.get('src')} → {vn}")
     return head + "\nĐẠO CỤ (chỉ dùng đúng tương đương này):\n" + "\n".join(rows)

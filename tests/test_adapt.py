@@ -29,6 +29,20 @@ class Syllables(unittest.TestCase):
 
 
 class Money(unittest.TestCase):
+    def test_ancient_money_prop_follows_channel_units(self):
+        """Bảng đạo cụ cổ trang đi vào mọi lượt dịch ("chỉ dùng đúng tương đương này"): mục tiền luôn theo luật đơn vị tiền của
+        kênh, kể cả khi model ghi "lạng bạc, nén vàng" (p002 05/12/2026)."""
+        from titi.adapt.era import ANCIENT, MODERN, era_block, with_vn
+        props = [{"kind": "tiền", "src": "白银 / 黄金", "co_trang": "lạng bạc, nén vàng", "hien_dai": "tiền đồng"},
+                 {"kind": "vũ_khí", "src": "长剑", "co_trang": "kiếm", "hien_dai": "không có"}]
+        anc = with_vn(props, ANCIENT)
+        self.assertNotIn("lạng", anc[0]["vn"])
+        self.assertIn("chỉ / cây vàng", anc[0]["vn"])
+        self.assertEqual(anc[1]["vn"], "kiếm")
+        self.assertEqual(with_vn(props, MODERN)[0]["vn"], "tiền đồng")
+        old = [{**props[0], "vn": "lạng bạc, nén vàng"}]               # bảng đã lưu trước khi sửa
+        self.assertNotIn("lạng", era_block({"era": ANCIENT, "props": old}))
+
     def test_purchasing_power_keeps_ratios(self):
         smap = {"money": [{"cny": 660000, "zh": "66万", "what": "giá vòng", "kind": "giá", "line": 2},
                           {"cny": 200000, "zh": "20万", "what": "khoản vay", "kind": "vay", "line": 5},

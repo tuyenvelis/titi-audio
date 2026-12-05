@@ -16,7 +16,9 @@ CÁCH LÀM (tìm sự kiện trước, suy luận sau)
    cách người khác gọi: 哥/先生 = nam, 姐/小姐/女士 = nữ).
 2. Gom kiểu viết: cùng/gần âm pinyin VÀ cùng vai trò trong truyện → một thực thể. Khác vai → khác thực thể dù tên na ná. Chức danh
    (kiểu 王总, 李特助, 张经理) là kiểu viết của người mang chức đó.
-3. Chữ thường bị nhận diện thành tên (không phải tên riêng) → type "không_phải_tên", "meaning" = nghĩa đúng.
+3. Chữ thường bị nhận diện thành tên (không phải tên riêng) → type "không_phải_tên", "meaning" = nghĩa đúng. Thần, Phật,
+   thánh, ma quỷ, nhân vật tín ngưỡng / truyền thuyết / lịch sử chỉ được NHẮC tới (không có mặt, không nói, không làm gì trong
+   truyện; vd 送子娘娘, 观音菩萨, 阎王) cũng là "không_phải_tên", "meaning" = cách gọi quen của người Việt (vd: bà Mụ).
 4. "evidence": trích NGUYÊN VĂN một đoạn ngắn (8–30 chữ Hán, chép y chữ trong toàn văn, có thể kèm " / ") làm căn cứ vai và giới.
 
 XUẤT DUY NHẤT MỘT JSON:
