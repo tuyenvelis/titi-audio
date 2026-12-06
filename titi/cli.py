@@ -620,6 +620,8 @@ def main(argv=None):
     s.add_argument("action", choices=["keywords", "rivals", "track", "audit", "daily", "titlekb", "ab"]); s.add_argument("args", nargs="*")
     s.add_argument("--limit", type=int, help="rivals/daily: chỉ N kênh đầu danh sách"); s.add_argument("--video", help="track: gắn video id cho truyện")
     s.add_argument("--offline", action="store_true", help="keywords: chỉ dùng cache gợi ý, không gọi mạng"); s.set_defaults(fn=cmd_iq)
+    from .studio import add_parser as studio_parser   # YouTube Studio tự động: A/B tiêu đề+thumbnail, Video liên quan cho Short
+    studio_parser(sp)
     try:   # lệnh `titi art …` của bộ dựng tranh tô màu (titi/art, đang xây) — chưa có thì bỏ qua
         from .art import cli as art_cli
         art_cli.register(sp)

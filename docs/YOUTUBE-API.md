@@ -117,3 +117,25 @@ Sau đó nhờ Claude đọc kết quả, đối chiếu điểm rơi với SHOT
 - API key giới hạn chỉ cho YouTube Data API v3. OAuth chỉ xin quyền **đọc**.
 - Lộ key: vào Credentials → xoá key → tạo key mới. Lộ token: `yt-auth.mjs logout`, hoặc gỡ app ở trang quyền của tài khoản Google.
 - `work/yt/` (CSV hiển thị/CTR) nằm trong `work/`, không commit.
+
+## 9. Studio tự động: A/B tiêu đề + thumbnail, Video liên quan cho Short (`titi studio`)
+
+API không làm được hai việc này nên dùng Playwright điều khiển Chrome có sẵn trên máy, hồ sơ đăng nhập riêng `~/.titi_studio/<profile>`
+(ngoài repo). Selector rút từ `creator_v2/webauto` của github.com/nguyent0810/vietneu-tts (PR #600, #601, #603), giao diện Anh và Việt.
+
+```powershell
+pip install playwright                 # dùng Chrome đã cài (channel="chrome"), không cần playwright install
+titi studio login                      # mở Chrome; CHỦ KÊNH tự đăng nhập đúng kênh Ti Ti Audio rồi đóng cửa sổ (1 lần)
+titi studio abtest 2 --video <ID>      # chạy thử: điền 3 gói, chụp review/studio/<ID>_abtest_filled.png, đóng KHÔNG lưu
+titi studio abtest 2 --video <ID> --go # đặt thật: chế độ "Tiêu đề và hình thu nhỏ", Lưu, mở lại xác nhận "Thử nghiệm đang chạy"
+titi studio related 2 --video <ID> --short 1=<ID> --short 2=<ID> [--go]   # Video liên quan của từng Short → video dài
+```
+
+- **A/B**: ô 1 luôn là tiêu đề + thumbnail đang chạy của video (gói 1, không đổi); ô 2–3 = gói 2–3 trong `upload/metadata.json → ab`
+  + `upload/ab/goi_N/thumbnail.png` CÙNG số (không ghép chéo). Ảnh > 2 MB tự nén JPEG cùng kích thước. Video đã có thử nghiệm →
+  báo `running`, không đụng; có báo cáo thử nghiệm cũ → chạy thử không xoá, chỉ `--go` mới bắt đầu thử mới.
+- **Video liên quan**: tìm video dài theo 40 ký tự đầu tiêu đề trong hộp "Search your videos", chọn, Lưu, tải lại xác nhận. Short đã
+  trỏ đúng → `already`; đang trỏ video khác → `other`, không đổi (trừ `--force`).
+- Mã video: `--video`/`--short` > `upload/published.json` (khi có `titi publish`) > registry `youtube_id`. Kết quả ghi `upload/studio.json`.
+- Lỗi giao diện: ảnh + HTML ở `review/studio/<ID>_*_fail.*`, dừng, không bấm mò; 3 Short lỗi liên tiếp thì dừng cả loạt.
+- Kênh đăng nhập nhiều tài khoản Google trong cùng hồ sơ: thêm `--authuser N`.
