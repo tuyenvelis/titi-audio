@@ -56,6 +56,10 @@ YÊU CẦU
    dùng tên). appearance = 6–15 từ TIẾNG ANH: tuổi, vóc dáng, trang phục chính ({{ERA_LOOK}}). birth_order = thứ tự sinh
    giữa anh chị em ruột theo nguồn (1 = lớn nhất; song sinh: ai ra trước / "anh", "chị" là 1); không có anh chị em ruột thì 0.
 2. family: chỉ quan hệ huyết thống/hôn nhân thật trong nguồn (parents, marriages). Người ngoài gia đình KHÔNG đưa vào đây.
+   Con ngoài giá thú (con của chồng với người khác): khai đủ bố + mẹ ruột trong parents, mẹ ruột KHÔNG có trong marriages với bố —
+   code tự gọi vợ của bố là "dì" (nhãn "vợ của bố", không phải mẹ kế / mẹ nuôi). "nhan_nuoi": CHỈ khi nguồn nói rõ nhận con
+   nuôi (收养, 领养, 养母, 养父) VÀ đứa trẻ không có máu mủ với vợ/chồng người nuôi; "nuôi lớn" trong mô tả vai không tạo quan hệ
+   nuôi. "doi_goi": nguồn đổi cách gọi (阿姨 → 妈) ở câu nào thì ghi {"x", "y", "goi": "mẹ", "tu_cau": số câu nguồn}; không có thì [].
    Người thân có mặt hoặc được nhắc (kể cả không tên, nguồn chỉ gọi 奶奶 / 外公…) cũng vào family để kịch bản gọi đúng "bà nội",
    "ông ngoại".
 3. ties: mọi cặp có thoại không phải họ hàng (và người kể với mọi nhân vật được nhắc). Có thể đề xuất một cách xưng duy nhất cho
@@ -80,7 +84,8 @@ YÊU CẦU
 XUẤT DUY NHẤT MỘT JSON:
 {"region": "nam", "setting_city": "…", "logline": "…", "motifs": ["…"],
  "persons": [{"entity": "E1", "age": 30, "gender": "nữ", "gender_reason": "", "role_vn": "…", "role_short": "…", "appearance": "…", "birth_order": 0}],
- "family": {"parents": [{"con": "E3", "bo": "E4", "me": "E5"}], "marriages": [{"chong": "E4", "vo": "E5", "ly_do": ""}]},
+ "family": {"parents": [{"con": "E3", "bo": "E4", "me": "E5"}], "marriages": [{"chong": "E4", "vo": "E5", "ly_do": ""}],
+            "nhan_nuoi": [], "doi_goi": []},
  "ties": [{"a": "E2", "b": "E1", "quan_he": ["cấp_trên"], "a_goi_b": "", "a_xung": "", "b_goi_a": "", "b_xung": "", "tre_con": false}],
  "companies": [{"entity": "E7", "kind": "tập_đoàn"}],
  "places": [{"entity": "E9", "city": "…"}],

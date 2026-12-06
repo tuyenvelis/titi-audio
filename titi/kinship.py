@@ -239,6 +239,8 @@ class Family:
     alias: dict = field(default_factory=dict)   # key biến thể → key trong cây
     errors: list = field(default_factory=list)  # lỗi cấu trúc khi dựng
     raw_ties: list = field(default_factory=list)   # family.ties (xưng hô ngoài gia đình)
+    adopt: dict = field(default_factory=dict)      # con → {người nhận nuôi} (family.nhan_nuoi — chỉ khi nguồn nói rõ, không máu mủ)
+    switches: list = field(default_factory=list)   # family.doi_goi: [{x, y, goi, tu_cau}] — đổi cách gọi theo nguồn từ một câu
     tie_map: dict = field(default_factory=dict)    # (a, b) → {kinds, calls, self}
 
     address = _address
@@ -303,6 +305,12 @@ class Family:
         for pair in fam.get("quan_he_kep") or []:
             if len(pair) == 2:
                 f.double.add((pair[0], pair[1]))
+        for r in fam.get("nhan_nuoi") or []:   # mẹ nuôi / bố nuôi (chủ kênh 06/12/2026): con có máu mủ với vợ/chồng người nuôi → bỏ
+            c = r.get("con") if isinstance(r, dict) else None
+            for a in (r.get("nguoi_nuoi") or []) if c else []:
+                if a in f.persons and c in f.persons and not f.blood_tie(c, a):
+                    f.adopt.setdefault(c, set()).add(a)
+        f.switches = [s for s in fam.get("doi_goi") or [] if isinstance(s, dict) and s.get("x") and s.get("y") and s.get("goi")]
         f.raw_ties = [t for t in fam.get("ties") or [] if isinstance(t, dict)]
         f.tie_map = _ties(f)
         return f
@@ -311,6 +319,16 @@ class Family:
         return self.alias.get(k, k)
 
     # ---------- quan hệ cơ bản ----------
+    def blood_tie(self, child: str, adult: str) -> bool:
+        """adult là bố/mẹ ruột của child, hoặc vợ/chồng của bố/mẹ ruột (vợ của bố, mẹ kế…) → KHÔNG thành bố/mẹ nuôi."""
+        ps = [p for p in (self.father.get(child), self.mother.get(child)) if p]
+        return adult in ps or any(adult in self.spouses.get(p, ()) for p in ps)
+
+    def outside_marriage(self, child: str, parent: str) -> bool:
+        """child là con ngoài giá thú của parent: người còn lại sinh ra child có trong cây nhưng KHÔNG là vợ/chồng của parent."""
+        other = [p for p in (self.father.get(child), self.mother.get(child)) if p and p != parent]
+        return bool(other) and other[0] in self.persons and other[0] not in self.spouses.get(parent, ())
+
     def parents(self, k):
         return [p for p in (self.father.get(k), self.mother.get(k)) if p]
 
@@ -359,7 +377,7 @@ class Family:
         x, y = self.key(x), self.key(y)
         if x == y or x not in self.persons or y not in self.persons:
             return None
-        r = self._blood(x, y) or self._inlaw(x, y)
+        r = self._adopted(x, y) or self._blood(x, y) or self._inlaw(x, y)
         if r and not r.self_term:
             r.self_term = self._self_term(x, y, r)
         return r
@@ -374,6 +392,19 @@ class Family:
             return r.label == t
         norm = lambda w: "thím" if w in ("thím", "thiếm") else w   # noqa: E731
         return norm(r.address) == norm(t.split()[0])
+
+    def _adopted(self, x, y) -> Rel | None:
+        bo, ma = self._parent_words()
+        if y in self.adopt.get(x, ()):
+            return Rel("bố nuôi" if self.male(y) else "mẹ nuôi", bo if self.male(y) else ma, "con", "nuôi", 1)
+        if x in self.adopt.get(y, ()):
+            return Rel("con nuôi", "con", bo if self.male(x) else ma, "nuôi", -1)
+        return None
+
+    def switch_of(self, x: str, y: str) -> dict | None:
+        """Mốc đổi cách gọi X → Y theo nguồn (vd 阿姨 → 妈: "dì" → "mẹ" từ câu nguồn N), không có → None."""
+        x, y = self.key(x), self.key(y)
+        return next((s for s in self.switches if self.key(s["x"]) == x and self.key(s["y"]) == y), None)
 
     def _parent_words(self):
         return self.parents_word if len(self.parents_word) == 2 else ("ba", "má")
@@ -392,6 +423,8 @@ class Family:
         if y in self.siblings(x):
             old = self.older(y, x)
             lab = ("anh trai" if self.male(y) else "chị gái") if old else ("em trai" if self.male(y) else "em gái")
+            if set(self.parents(x)) != set(self.parents(y)):    # cùng cha khác mẹ / cùng mẹ khác cha: gọi như ruột
+                lab += " (cùng cha khác mẹ)" if B and B == self.father.get(y) else " (cùng mẹ khác cha)"
             return Rel(lab, lab.split()[0], "", "ruột", 0)
         for side, P in (("nội", B), ("ngoại", M)):
             if not P:
@@ -448,11 +481,14 @@ class Family:
         for P in self.parents(x):               # mẹ kế / cha dượng: vợ/chồng của bố/mẹ, không phải bố/mẹ ruột
             if y in self.spouses.get(P, ()) and y not in self.parents(x):
                 w = step["father"] if self.male(y) else step["mother"]
+                if self.outside_marriage(x, P):   # x là con ngoài giá thú của P: "vợ của bố" (không phải mẹ kế / mẹ nuôi)
+                    return Rel(f"{'chồng' if self.male(y) else 'vợ'} của {'bố' if self.male(P) else 'mẹ'}", w, "con", "", 1)
                 return Rel("cha dượng" if self.male(y) else "mẹ kế", w, "con", "", 1)
-        for sp in self.spouses.get(x, ()):      # con riêng của vợ/chồng
+        for sp in self.spouses.get(x, ()):      # con riêng / con ngoài giá thú của vợ/chồng
             if sp in self.parents(y) and x not in self.parents(y):
-                return Rel(f"con riêng của {'vợ' if self.male(x) else 'chồng'}", "con",
-                           step["father"] if self.male(x) else step["mother"], "", -1)
+                who = "vợ" if self.male(x) else "chồng"
+                lab = f"con ngoài giá thú của {who}" if self.outside_marriage(y, sp) else f"con riêng của {who}"
+                return Rel(lab, "con", step["father"] if self.male(x) else step["mother"], "", -1)
         for s in self.spouses.get(x, ()):
             side = "nhà chồng" if self.male(s) else "nhà vợ"
             suffix = "chồng" if self.male(s) else "vợ"
@@ -699,6 +735,11 @@ def family_md(b: dict, title: str = "") -> str:
            "| X | Y | Y là … của X | X gọi Y | X xưng | Y gọi X | Bên |", "|---|---|---|---|---|---|---|"]
     for r in f.table():
         out.append(f"| {r['x']} | {r['y']} | {r['label']} | {r['x_calls_y']} | {r['x_self']} | {r['y_calls_x']} | {r['side']} |")
+    out += ["", "## Nhận nuôi / đổi cách gọi theo nguồn", ""]
+    out += [f"- {c} là con nuôi của {', '.join(sorted(a))} (nguồn nói rõ nhận nuôi)" for c, a in f.adopt.items()] or \
+        ["- Không có quan hệ nhận nuôi — không gọi \"mẹ nuôi\"/\"bố nuôi\""]
+    out += [f"- {s['x']} đổi cách gọi {s['y']} thành \"{s['goi']}\" từ câu nguồn {s.get('tu_cau', '?')}" for s in f.switches] or \
+        ["- Không có mốc đổi cách gọi — giữ một cách gọi suốt truyện"]
     tt = f.ties_text()
     if tt:
         out += ["", "## Xưng hô ngoài gia đình (family.ties — code tính theo tuổi + quan hệ; lint chặn khi lệch)", "", tt]

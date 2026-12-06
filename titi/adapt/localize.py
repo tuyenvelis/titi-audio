@@ -25,6 +25,8 @@ SPM_DEFAULT = 230
 
 
 # ---------------- tên ----------------
+ADOPT_WORDS = __import__("re").compile(r"收养|领养|养母|养父|抱养")   # nguồn nói rõ nhận nuôi
+
 def _used_names_path():
     return ROOT / "data" / "adapt" / "used_names.json"
 
@@ -416,6 +418,20 @@ def build(ctx: Ctx, al: dict, smap: dict, sents: list[dict], d: dict, pairs: Cou
            "marriages": [{"chong": pk.get(m.get("chong")), "vo": pk.get(m.get("vo")), "ly_do": m.get("ly_do") or ""}
                          for m in (d.get("family") or {}).get("marriages") or [] if pk.get(m.get("chong")) and pk.get(m.get("vo"))],
            "ties": []}
+    src_zh = "".join(str(s.get("zh") or "") for s in sents)
+    for r in (d.get("family") or {}).get("nhan_nuoi") or []:   # mẹ/bố nuôi: chỉ khi nguồn NÓI RÕ nhận nuôi (chủ kênh 06/12/2026)
+        c, ad = pk.get(r.get("con")), [pk.get(a) for a in r.get("nguoi_nuoi") or [] if pk.get(a)]
+        if not (c and ad):
+            continue
+        if not ADOPT_WORDS.search(src_zh):
+            review.append({"kind": "xưng_hô", "msg": f"bỏ quan hệ nhận nuôi {c} ← {', '.join(ad)}: nguồn không có 收养/领养/养母/养父",
+                           "src_lines": []})
+            continue
+        fam.setdefault("nhan_nuoi", []).append({"con": c, "nguoi_nuoi": ad, "can_cu": str(r.get("can_cu") or "")})
+    for s in (d.get("family") or {}).get("doi_goi") or []:      # đổi cách gọi theo nguồn (阿姨 → 妈) từ đúng một câu
+        x, y = pk.get(s.get("x")), pk.get(s.get("y"))
+        if x and y and str(s.get("goi") or "").strip():
+            fam.setdefault("doi_goi", []).append({"x": x, "y": y, "goi": nfc(str(s["goi"])).strip(), "tu_cau": s.get("tu_cau")})
     raw_ties = [t for t in d.get("ties") or [] if pk.get(t.get("a")) and pk.get(t.get("b"))]
     F0 = Family.from_bible({"family": fam, "characters": []})
     for t in [t for t in raw_ties if F0.relation(pk[t["a"]], pk[t["b"]])]:   # họ hàng (cả mẹ kế / con riêng): CÂY quyết xưng hô,
@@ -425,6 +441,11 @@ def build(ctx: Ctx, al: dict, smap: dict, sents: list[dict], d: dict, pairs: Cou
     fam["ties"] = [{"a": pk[t["a"]], "b": pk[t["b"]], "quan_he": [_norm_kind(q) for q in t.get("quan_he") or ["lạ"]],
                     **({"tre_con": True} if t.get("tre_con") is True else {})} for t in raw_ties]
     F = Family.from_bible({"family": fam, "characters": []})
+    for r in fam.get("nhan_nuoi") or []:     # con có máu mủ với vợ/chồng người nuôi (con riêng, con ngoài giá thú) → không thành nuôi
+        for a in r["nguoi_nuoi"]:
+            if F.blood_tie(r["con"], a):
+                review.append({"kind": "xưng_hô", "msg": f"bỏ quan hệ nhận nuôi {r['con']} ← {a}: có máu mủ (con của vợ/chồng {a}) — "
+                               f"gọi theo cây ({(F.relation(r['con'], a) or type('', (), {'label': '?'})).label})", "src_lines": []})
     address = []
     for t, ft in zip(raw_ties, fam["ties"]):     # một cặp một cách, ĐỐI XỨNG: code chọn cặp (x gọi y, y gọi x) hợp lệ, ưu tiên theo tuổi
         x, y = ft["a"], ft["b"]

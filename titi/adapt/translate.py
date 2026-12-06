@@ -193,7 +193,11 @@ def loc_for_pass(loc: dict, sents: list[dict], p: dict, vi_only: bool = False) -
                 r = F.relation(x, y)
                 L.append(f"- {x} gọi {y} \"{r.address}\", xưng \"{r.self_term}\" ({r.label})"
                          + (f"; lời dẫn của {x} (người kể) nhắc {y} cũng chỉ bằng \"{r.address}\" / \"{r.address} {F.persons[y]['given']}\" "
-                            f"hoặc vai, không đổi sang đại từ khác" if F.pov == x else ""))
+                            f"hoặc vai, không đổi sang đại từ khác" if F.pov == x else "")
+                         + (f" — KHÔNG gọi \"mẹ nuôi\"/\"bố nuôi\", lời dẫn không \"bà/ông {F.persons[y]['given']}\""
+                            if r.label in ("vợ của bố", "chồng của mẹ", "mẹ kế", "cha dượng") else "")
+                         + (f"; nguồn đổi cách gọi từ câu nguồn {sw.get('tu_cau')}: từ câu đó gọi \"{sw['goi']}\""
+                            if (sw := F.switch_of(x, y)) else ""))
     cs = [c for c in loc["companies"] if any(v in zh for v in c["variants"])]
     ps = [x for x in loc["places"] if any(v in zh for v in x["variants"])]
     if cs or ps:

@@ -231,6 +231,7 @@ def lint(script: Script, cfg: Config, bible: dict | None = None, times: list[flo
     # ---- sổ tiền, xưng hô ngoài gia đình (chỉ khi bible có money / family.ties). Luật "giới thiệu nhân vật lần đầu" đã bỏ 12/2026:
     # nhân vật được biết qua hành động / lời nói (prompts/adapt_translate.md); chỗ nghe không rõ ai do lượt kiểm model bắt. ----
     address_check(rep, script, bible or {}, cfg)
+    foster_check(rep, script, bible or {}, cfg)     # mẹ nuôi chỉ khi cây có nhận nuôi; vợ của bố không "bà <tên>"
 
     rep.stats = {**rep.stats, **{
         "thời_lượng": mmss(total),
@@ -489,6 +490,9 @@ _SKIP_BEFORE = {"các", "chúng", "những", "mấy", "mọi", "anh", "chị", "
                 "hai", "ba", "bốn", "năm"}
 _NARR_PRO = ("anh", "chị", "em", "cô", "cậu", "ông", "bà", "chú", "bác", "dì", "mợ", "dượng", "thím")
 _MALE_PRO, _FEMALE_PRO = {"anh", "cậu", "ông", "chú", "bác", "hắn", "gã", "dượng"}, {"chị", "cô", "bà", "dì", "mợ", "thím"}
+# người mới nêu trong câu (không phải họ hàng trong cây) — "<đại từ> ấy" sau đó chỉ người này, không đoán theo câu trước
+_NEW_REF = re.compile(r"\b(?:người yêu|bạn gái|bạn trai|người tình|vợ sắp cưới|chồng sắp cưới|người phụ nữ|người đàn ông|cô gái|chàng trai)\b",
+                      re.I)
 _KIN_NARR = {"cô", "cậu", "ông", "bà", "chú", "bác", "dì", "mợ", "dượng", "thím"}   # danh xưng họ hàng dùng làm đại từ lời dẫn
 
 
@@ -606,6 +610,38 @@ def address_check(rep: Report, script: Script, bible: dict, cfg: Config) -> None
         recent.append(names_here + ([fam.key(e.key)] if e.speaker != "DẪN" and e.key else []))
 
 
+STEP_LABELS = {"mẹ kế", "cha dượng", "vợ của bố", "chồng của mẹ"}
+_FOSTER = re.compile(r"\b(mẹ|bố|ba|má|cha) nuôi\b(?!\s+(?:con|nó|em|cháu|mình|chúng|các|anh|chị)\b)"   # "bố nuôi con …" = động từ
+                     r"(?!\s+tôi\s+(?:lớn|khôn|ăn|từ|bao|ngần|suốt|mấy|đến|tới|được|bằng)\b)", re.I)
+
+
+def foster_check(rep: Report, script: Script, bible: dict, cfg: Config) -> None:
+    """"mẹ nuôi" / "bố nuôi" (lời dẫn hoặc thoại) khi cây KHÔNG có quan hệ nhận nuôi → lỗi chặn (Số 1: con ngoài giá thú của bố gọi
+    vợ của bố là "dì", nguồn kể 养母 nhưng không phải nhận nuôi — chủ kênh 06/12/2026). Lời dẫn của người kể nhắc vợ/chồng của
+    bố mẹ bằng "bà/ông <tên>" → lỗi (theo cây: "dì <tên>")."""
+    from .kinship import Family
+    fam = Family.from_bible(bible)
+    if fam is None:
+        return
+    for e in script.events:
+        if not e.is_speech:
+            continue
+        m = _FOSTER.search(nfc(e.text))
+        if m and not fam.adopt:
+            rep.add("error", "xưng_hô", f"\"{m.group(0)}\" nhưng cây không có quan hệ nhận nuôi — gọi theo cây (vợ của bố / mẹ kế: "
+                    f"\"dì\", \"dì <tên>\"; nguồn kể 养母 với con ruột của chồng không phải nhận nuôi)", e)
+        if e.speaker == "DẪN" and fam.pov:
+            for y in fam.persons:
+                r = fam.relation(fam.pov, y)
+                if not r or r.label not in STEP_LABELS:
+                    continue
+                g = fam.persons[y]["given"]
+                m = re.search(rf"\b(bà|ông) {re.escape(g)}\b", nfc(e.text))
+                if m:
+                    rep.add("error", "xưng_hô", f"lời dẫn của {fam.pov} nhắc {y} ({r.label}) là \"{m.group(0)}\" — theo cây: "
+                            f"\"{r.address} {g}\" hoặc \"{r.address}\"", e)
+
+
 def _narr_check(rep: Report, e: Event, fam, shown: dict, after_no: set, window: list, role_title: dict | None = None,
                 beat_people: set | None = None, kin_only: bool = False) -> None:
     pov = fam.pov
@@ -621,8 +657,10 @@ def _narr_check(rep: Report, e: Event, fam, shown: dict, after_no: set, window: 
         if not r:
             return None
 
-        def ok(z, q):
-            return {q.address.split()[0]} | ({"ông" if fam.male(z) else "bà"} if q.gen >= 1 else set())
+        def ok(z, q):    # vợ/chồng của bố mẹ (mẹ kế, vợ của bố…): chỉ danh xưng cây ("dì"), không "bà"/"ông" (chủ kênh 06/12/2026)
+            sw = fam.switch_of(pov, z)
+            return {q.address.split()[0]} | ({sw["goi"].split()[0]} if sw else set()) | (
+                {"ông" if fam.male(z) else "bà"} if q.gen >= 1 and q.label not in STEP_LABELS else set())
         # người được chỉ đoán theo giới trong vài câu gần nhất (danh xưng "bố/mẹ" không vào cửa sổ) → chỉ bắt khi đại từ không hợp
         # với BẤT KỲ họ hàng cùng giới nào của người kể ("cô" khi người kể không có cô ruột), tránh bắt oan "ông" = bố
         if any(lw in ok(z, q) for z in fam.persons if z != pov and fam.male(z) == fam.male(y) and (q := fam.relation(pov, z))):
@@ -658,6 +696,8 @@ def _narr_check(rep: Report, e: Event, fam, shown: dict, after_no: set, window: 
                     + (f" (chỉ {y}: \"{shown.get(y, y)}\")" if y else ""), e)
             continue
         if ln == "ấy":
+            if _NEW_REF.search(t[:pos].rsplit(".", 1)[-1]):   # "Người yêu của anh Tuấn quý tôi, tôi cũng quý chị ấy": chỉ người vừa nêu
+                continue
             sex = "nam" if lw in _MALE_PRO else "nữ" if lw in _FEMALE_PRO else None
             y = ref(sex)
             if y and fam.relation(pov, y):
