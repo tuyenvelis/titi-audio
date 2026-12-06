@@ -140,10 +140,12 @@ Cú pháp tag: `prompts/adapt_translate.md`; parser `titi/script.py`. `[BEAT]` d
   - LUẬT CỨNG CÂU MỞ (chủ kênh 06/12/2026 — code kiểm TRƯỚC khi chấm, `shorts_plan.open_problems`, từ khóa ở
     `config/pipeline.yaml → shorts.open_rules`; trượt → `fix_open` dời điểm bắt đầu tới câu đạt GẦN NHẤT phía sau, giữ điểm cắt;
     cả đoạn không câu nào đạt → lỗi, chọn lại):
-    1. Câu đầu có chủ thể gọi rõ VAI/TÊN (bà nội, vợ của bố, anh trai… hoặc tên trong bảng Việt hóa); KHÔNG mở bằng đại từ
+    1. Câu đầu có chủ thể gọi rõ VAI (bà nội, vợ của bố, anh trai, người yêu cũ của vợ…). TÊN TRẦN KHÔNG ĐỦ (siết 06/12/2026
+       sau Số 2: "Rồi Trung tới, quỳ bên giường em Hằng" → người nghe nguội hỏi Trung là ai, Hằng là ai). KHÔNG mở bằng đại từ
        (nó, hắn, bà ấy, anh ta…) khi chưa ai được nhắc trước nó trong Short.
     2. KHÔNG mở bằng ẩn dụ / so sánh cần biết chuyện mới hiểu ("như", "tựa", "chẳng khác gì"…; trừ "như vậy/như thế/như cũ"…).
-    3. KHÔNG mở bằng câu thoại khi người nghe chưa biết ai nói với ai — thoại chỉ được mở khi chính câu thoại nêu vai/tên.
+    3. KHÔNG mở bằng câu thoại — câu mở Short luôn là lời dẫn (siết 06/12/2026 sau Số 2: thoại có chữ vai vẫn không rõ ai nói
+       với ai — «Chồng cô mất sớm…», «Dạ đúng, đúng... cũng là chồng em luôn.»).
     4. Trong 3 giây đầu có hành động / xung đột cụ thể (động từ trong `action`, hoặc "bị …").
     Ví dụ thật Số 1 (test `tests/test_shorts_plan.py::OpenRules`):
     | Short | Câu mở | Giữ chân | Luật cứng |

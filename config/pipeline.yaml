@@ -160,7 +160,7 @@ shorts:                       # chọn SAU giọng (titi/shorts_plan.py, docs/RU
             con trai, con riêng, con rơi, dì, chú, thím, cô ruột, bác, mợ, mẹ kế, cha dượng, bố dượng, mẹ chồng, bố chồng,
             mẹ vợ, bố vợ, con dâu, con rể, chị dâu, em dâu, anh rể, em rể, nhân tình, tiểu tam, người tình, bạn trai, bạn gái,
             người yêu, sếp, giám đốc, chủ tịch, cô giáo, thầy giáo, hàng xóm, bà chủ, ông chủ]
-                              # chủ thể gọi rõ vai (cùng tên nhân vật trong bảng Việt hóa); "anh/em/chị" trần KHÔNG đủ
+                              # chủ thể gọi rõ vai — tên trần và "anh/em/chị" trần KHÔNG đủ; câu mở là lời dẫn, không thoại (06/12/2026)
     metaphor: [như, tựa, tựa như, như thể, cứ như, y như, chẳng khác gì, khác nào]
     not_metaphor: [như vậy, như thế, như cũ, cũng như, như thường, như mọi, như lời, như đã, như hẹn, như ý, như trước]
     action: [đuổi, tống, đánh, tát, đẩy, lôi, xô, chửi, mắng, quát, gào, hét, đập, cào, ném, vứt, bỏ rơi, bỏ mặc, bỏ lại, ly hôn,

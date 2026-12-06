@@ -67,29 +67,35 @@ class OpenRules(unittest.TestCase):
         cu2 = self.by("[DẪN] Bà nội vốn nặng tư tưởng trọng nam khinh nữ.",
                       "[DẪN] Bà túm cổ áo lôi tôi ra cửa, rồi đẩy mạnh một cái.")                      # 52,4 %
         cu3 = self.by("[NAM:A|nhỏ] Ăn xong anh đưa nó đi ngay, chỉ bữa này thôi em.")                   # 24,4 %
-        p1 = SP.open_problems([1], cu1, self.R, [])
-        self.assertTrue(any("vai/tên" in x for x in p1) and any("ẩn dụ" in x for x in p1))
-        self.assertEqual(SP.open_problems([1, 2], cu2, self.R, []), [])
-        p3 = SP.open_problems([1], cu3, self.R, [])
+        p1 = SP.open_problems([1], cu1, self.R)
+        self.assertTrue(any("vai" in x for x in p1) and any("ẩn dụ" in x for x in p1))
+        self.assertEqual(SP.open_problems([1, 2], cu2, self.R), [])
+        p3 = SP.open_problems([1], cu3, self.R)
         self.assertTrue(any("thoại" in x for x in p3) and any("«nó»" in x for x in p3))
 
-    def test_dialog_naming_relation_and_names_pass(self):
-        by = self.by("[NỮ:A|giận] Mẹ kế như tôi thì đuổi con riêng của anh ra khỏi nhà đấy!")
-        self.assertFalse(any("thoại" in x for x in SP.open_problems([1], by, self.R, [])))
-        by = self.by("[DẪN] Hắn tát tôi ngay giữa sân.", "[DẪN] Lan đẩy tôi ngã.")
-        self.assertTrue(any("«hắn»" in x for x in SP.open_problems([1], by, self.R, [])))
-        self.assertEqual(SP.open_problems([2], by, self.R, ["Lan"]), [])                           # tên trong localization
+    def test_so2_bare_names_and_dialog_fail(self):
+        """Siết sau Số 2 (06/12/2026): cả 5 Short trượt đọc nguội — tên trần không đủ, thoại có chữ vai vẫn không rõ ai nói."""
+        s1 = self.by("[NỮ:bà_Thắm|bình_thường @Thành] Chồng cô mất sớm. Hai năm trước, con Hằng lại bị tai nạn ô tô, tới giờ vẫn chưa tỉnh.")
+        s2 = self.by("[NAM:Thành|sợ @Hằng] Dạ đúng, đúng... cũng là chồng em luôn.")
+        s3 = self.by("[DẪN] Rồi Trung tới, quỳ bên giường em Hằng mà sụt sùi.")
+        self.assertTrue(any("thoại" in x for x in SP.open_problems([1], s1, self.R)))
+        self.assertTrue(any("thoại" in x for x in SP.open_problems([1], s2, self.R)))
+        self.assertTrue(any("tên trần" in x for x in SP.open_problems([1], s3, self.R)))
+        ok = self.by("[DẪN] Người yêu cũ của vợ tôi xông vào, quỳ sụp bên giường bệnh.")
+        self.assertEqual(SP.open_problems([1], ok, self.R), [])
+        by = self.by("[DẪN] Hắn tát tôi ngay giữa sân.")
+        self.assertTrue(any("«hắn»" in x for x in SP.open_problems([1], by, self.R)))
 
     def test_failing_opening_moves_start_to_nearest_passing(self):
         by = BY(60)
         by[7]["text"] = "Ngày ấy trời như sắp sập."
         by[8]["text"] = "Nó cười khẩy."
         by[9]["text"] = "Mẹ kế đuổi tôi ra khỏi nhà."
-        sh, err, notes = SP.fix_open({"end": 20, "answer": 21, "title": "Bị đuổi"}, 7, sorted(by), by, CFG, self.R, [])
+        sh, err, notes = SP.fix_open({"end": 20, "answer": 21, "title": "Bị đuổi"}, 7, sorted(by), by, CFG, self.R)
         self.assertEqual(err, [])
         self.assertEqual(sh["ids"][0], 9)
         self.assertTrue(any("dời tới dòng 9" in n for n in notes))
-        _, err, _ = SP.fix_open({"end": 20, "answer": 21, "title": "Bị đuổi"}, 10, sorted(by), by, CFG, self.R, [])
+        _, err, _ = SP.fix_open({"end": 20, "answer": 21, "title": "Bị đuổi"}, 10, sorted(by), by, CFG, self.R)
         self.assertTrue(any("luật cứng câu mở" in e for e in err))                                  # cả đoạn không câu nào đạt
 
 

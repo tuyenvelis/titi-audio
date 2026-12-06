@@ -191,22 +191,24 @@ def _find(text: str, words) -> int:
     return _hit(text, words)[0]
 
 
-def open_problems(ids: list[int], by: dict, R: dict, names: list[str]) -> list[str]:
+PLAN_V = 4   # 4: luật cứng câu mở siết (tên trần không đủ, cấm thoại mở — 06/12/2026) → kế hoạch cũ chọn lại
+
+
+def open_problems(ids: list[int], by: dict, R: dict) -> list[str]:
     """LUẬT CỨNG câu mở Short (chủ kênh 06/12/2026, bài học Số 1; `shorts.open_rules`) — code kiểm, rỗng = đạt:
-    - câu đầu có chủ thể gọi rõ vai/tên; không đại từ (nó, hắn, bà ấy…) khi chưa ai được nhắc trước nó;
+    - câu đầu có chủ thể gọi rõ VAI (vợ tôi, mẹ vợ…) — tên trần (Hằng, Trung) KHÔNG đủ: người nghe nguội không biết là ai
+      (Số 2, 06/12/2026); không đại từ (nó, hắn, bà ấy…) khi chưa ai được nhắc trước nó;
     - không ẩn dụ / so sánh ("cả căn nhà như nổ tung");
-    - thoại mở đầu phải tự nói rõ quan hệ (có vai/tên), không thì người nghe chưa biết ai nói với ai;
+    - KHÔNG mở bằng câu thoại (Số 2: thoại có chữ vai vẫn không rõ ai nói với ai — «Chồng cô mất sớm…») — câu mở là lời dẫn;
     - 3 giây đầu có hành động / xung đột cụ thể."""
     x = by[ids[0]]
     t = x["text"]
-    roles = [*(R.get("roles") or []), *names]
-    rp, out = _find(t, roles), []
-    dialog = x["line"].startswith(("[NAM", "[NỮ"))
+    rp, out = _find(t, R.get("roles") or []), []
     pp, pw = _hit(t, R.get("pronouns") or [])
-    if dialog and rp < 0:
-        out.append("thoại mở đầu chưa rõ ai nói với ai (câu thoại không tự nêu vai/tên)")
-    elif rp < 0:
-        out.append("câu đầu không gọi rõ vai/tên ai")
+    if x["line"].startswith(("[NAM", "[NỮ")):
+        out.append("mở bằng câu thoại (người nghe chưa biết ai nói với ai)")
+    if rp < 0:
+        out.append("câu đầu không gọi rõ vai ai (tên trần không đủ)")
     if pp >= 0 and (rp < 0 or rp > pp):
         out.append(f"mở bằng đại từ «{pw}» khi chưa ai được nhắc")
     plain = nfc(t).lower()
@@ -220,24 +222,16 @@ def open_problems(ids: list[int], by: dict, R: dict, names: list[str]) -> list[s
     return out
 
 
-def _names(st: Story) -> list[str]:
-    loc = read_json(st.p("adapt", "localization.json"), default={}) or {}
-    out = []
-    for p in loc.get("persons") or []:
-        out += [str(p.get(k) or "") for k in ("name", "given")] + [str(p.get("key") or "").replace("_", " ")]
-    return [n for n in dict.fromkeys(out) if n.strip()]
-
-
-def fix_open(c: dict, start: int, seq: list[int], by: dict, cfg: Config, R: dict, names: list[str]):
+def fix_open(c: dict, start: int, seq: list[int], by: dict, cfg: Config, R: dict):
     """Câu mở trượt luật cứng → dời điểm bắt đầu tới câu đạt GẦN NHẤT phía sau (giữ điểm cắt). → (short, lỗi, ghi chú)."""
     sh, err, notes = code_fix(c, start, seq, by, cfg)
     if not sh:
         return sh, err, notes
-    why = open_problems(sh["ids"], by, R, names)
+    why = open_problems(sh["ids"], by, R)
     if not why:
         return sh, err, notes
     for k, i in enumerate(sh["ids"][1:], 1):
-        if not open_problems(sh["ids"][k:], by, R, names):
+        if not open_problems(sh["ids"][k:], by, R):
             sh2, err2, notes2 = code_fix(c, i, seq, by, cfg)
             return sh2, err2, notes + notes2 + [f"câu mở dòng {start} trượt luật cứng ({'; '.join(why)}) → dời tới dòng {i}"]
     return sh, err + [f"không câu nào trong đoạn đạt luật cứng câu mở (dòng {start}: {'; '.join(why)})"], notes
@@ -321,7 +315,7 @@ def _pace_judge(ctx, C: dict, runs: dict[str, dict]) -> tuple[dict, list[str]]:
     return {str(r.get("id")): {"chung": bool(r.get("chung")), "vi_sao": str(r.get("vi_sao") or "")} for r in res["runs"]}, []
 
 
-def _candidates(d: dict, sp: list[dict], by: dict, cfg: Config, n_max: int, names: list[str] | None = None) -> dict:
+def _candidates(d: dict, sp: list[dict], by: dict, cfg: Config, n_max: int) -> dict:
     """Bước code: câu ngoài truyện, câu truyện đầu tiên, mỗi Short 1–3 phương án đã code_fix (chưa xét thứ tự giữa các Short)."""
     off = {int(x) for x in d.get("off_story") or [] if str(x).strip().isdigit() and int(x) in by
            and by[int(x)]["line"].startswith("[DẪN]")}
@@ -340,7 +334,7 @@ def _candidates(d: dict, sp: list[dict], by: dict, cfg: Config, n_max: int, name
             if start is None:
                 cs.append({"raw": c, "short": None, "errors": [f"start {s1} sau hết truyện"], "notes": []})
                 continue
-            sh, err, notes = fix_open(c, start, seq, by, cfg, S(cfg).get("open_rules") or {}, names or [])
+            sh, err, notes = fix_open(c, start, seq, by, cfg, S(cfg).get("open_rules") or {})
             if s1 is not None and start != s1:
                 notes.append(f"start {s1} không đọc được / trước câu truyện đầu tiên → {start}")
             cs.append({"raw": c, "short": sh, "errors": err, "notes": notes})
@@ -403,7 +397,6 @@ def plan(cfg: Config, st: Story, name: str = "plan") -> dict:
     by = {x["id"]: x for x in sp}
     n_min, n_max = C["count"]
     gap, slack_s = gaps(cfg), float(C.get("slack_s", 15))
-    names = _names(st)
     base = dict(PEOPLE=_people(st), SCRIPT=_script_view(sp), N_MIN=str(n_min), N_MAX=str(n_max), MAX_S=str(int(C["max_s"])),
                 MAX_SPEED=f"{float(C['max_speed']):.1f}".replace(".", ","), VIOLENT=", ".join(C["violent"]))
 
@@ -416,7 +409,7 @@ def plan(cfg: Config, st: Story, name: str = "plan") -> dict:
                        as_json=True, validate=val)
 
     def run(d: dict) -> dict:
-        v = _candidates(d, sp, by, cfg, n_max, names)
+        v = _candidates(d, sp, by, cfg, n_max)
         pos = {i: k for k, i in enumerate(v["seq"])}
         runs, opens = {}, {}
         for c in (c for cs in v["slots"] for c in cs if c["short"]):
@@ -461,7 +454,7 @@ def plan(cfg: Config, st: Story, name: str = "plan") -> dict:
                        "hook": r.get("hook"), "slack": r.get("slack", []), "alts": [_alt_md(c) for c in r.get("alts", [])]})
         if r["errors"]:
             warnings.append(f"Short {r['k']}: {'; '.join(r['errors'])}")
-    P = {"version": 3, **_shas(st), "script_lines": len(read_text(st.p("script.txt")).splitlines()), "first": best["first"],
+    P = {"version": PLAN_V, **_shas(st), "script_lines": len(read_text(st.p("script.txt")).splitlines()), "first": best["first"],
          "off_story": [{"id": i, "text": by[i]["text"]} for i in best["off"]], "skipped_label": [x["id"] for x in sp if x.get("label")],
          "shorts": shorts, "warnings": warnings + best["notes"] + best["warns"], "seconds": round(time.time() - t0, 1)}
     lint = lint_plan(P, best["seq"], best["first"], cfg)
@@ -489,7 +482,7 @@ def _shas(st: Story) -> dict:
 def lint_saved(cfg: Config, st: Story) -> list[str]:
     """`titi qa`: kiểm lại shorts/plan.json đã lưu theo luật khúc liền (bản cũ version < 2 = lỗi: phải chọn lại)."""
     P = read_json(st.p("shorts", "plan.json"), default={}) or {}
-    if P.get("version") not in (2, 3):
+    if P.get("version") not in (2, 3, PLAN_V):
         return ["shorts/plan.json theo luật cũ (cắt ghép) — chạy lại `titi shorts`"]
     sp = speech(cfg, st)
     seq = story_ids(sp, {int(x["id"]) for x in P.get("off_story") or []})
@@ -499,7 +492,7 @@ def lint_saved(cfg: Config, st: Story) -> list[str]:
 def ensure_plan(cfg: Config, st: Story) -> dict:
     """shorts/plan.json (bản khúc liền, version 2) còn đúng script.txt thì dùng lại điểm cắt (tính lại tốc độ); không thì chọn lại."""
     P = read_json(st.p("shorts", "plan.json"), default={}) or {}
-    if P.get("version") in (2, 3) and P.get("shorts") and P.get("script_sha") == _shas(st)["script_sha"]:
+    if P.get("version") == PLAN_V and P.get("shorts") and P.get("script_sha") == _shas(st)["script_sha"]:
         if retime(cfg, st, P):
             log(f"  shorts/plan.json còn đúng kịch bản — dùng lại điểm cắt ({len(P['shorts'])} Short)")
             return P
