@@ -168,5 +168,17 @@ class ThumbReuse(_StoryCase):
         self.assertEqual(self.st.p("upload", "ab", "goi_1", "thumbnail.png").read_bytes(), b"x")
 
 
+class FrozenConfirm(unittest.TestCase):
+    """Chỉ hỏi xác nhận terminal khi phải dựng lại video/Shorts; thêm/sửa gói A/B, mô tả, tag thì tự làm (chủ kênh 06/12/2026)."""
+
+    def test_ab_and_text_changes_need_no_confirm(self):
+        for k in ["ab", "title", "thumb_texts", "keyword", "description_line1", "summary", "hashtags", "tags"]:
+            self.assertFalse(set(seo.AFFECTS[k]) & seo.HEAVY, k)
+
+    def test_label_and_shorts_hooks_need_confirm(self):
+        for k in ["label", "shorts_hooks"]:
+            self.assertTrue(set(seo.AFFECTS[k]) & seo.HEAVY, k)
+
+
 if __name__ == "__main__":
     unittest.main()

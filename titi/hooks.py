@@ -259,34 +259,48 @@ def _judge(ctx, *, prompt: str, step: str, label: str, model: str | None, key: s
 def cold_fix(ctx, cfg: Config, cands: list[dict], script: str, warns: list[str], check, room=None) -> list[dict]:
     """Đọc nguội phải nói đúng "ai làm gì với ai, trớ trêu ở đâu" (chủ kênh 06/12/2026, bài học Số 1: "…lại là vợ của bố" — người
     đọc không biết đó là vợ cả bị bố phản bội). MỘT lượt model biết kịch bản đối chiếu câu trả lời đọc nguội; sai vì một cụm quan hệ
-    mơ hồ → code thay ĐÚNG cụm đó (swap_phrase, lọc cứng lại), rồi đọc nguội lại các tiêu đề đã sửa (ghi kết quả, không sửa vòng 2).
-    Trả các ứng viên đã sửa."""
+    mơ hồ → code thay ĐÚNG cụm đó (swap_phrase, lọc cứng lại); bản sửa trượt lọc cứng / không có cụm → hỏi lại MỘT lần nữa cho đúng
+    tiêu đề đó kèm "lan_truoc" (cụm, bản sửa, lỗi) — sai thì sửa, không loại (chủ kênh 06/12/2026). Rồi đọc nguội lại các tiêu đề đã
+    sửa (ghi kết quả). Trả các ứng viên đã sửa."""
     from .iq import title_kb as KB
     T = KB.tcfg()
-    # du_ky_tu: cụm sửa được DÀI HƠN cụm cũ tối đa bấy nhiêu ký tự (trần cả tiêu đề) — Số 2: hai bản sửa vượt 100 ký tự 1–2 chữ
-    items = [{"id": c["id"], "tieu_de": c["text"], "doc_nguoi": c["cold"]["answer"],
-              **({"du_ky_tu": max(0, int(room(c)))} if room else {})} for c in cands]
-    res = _judge(ctx, prompt="title_cold_check", step="hook.cold_check", label="hook.cold_check (đọc nguội nêu đúng quan hệ?)",
-                 model=(T.get("cold_check") or {}).get("model"), key="checks", ids=[c["id"] for c in cands], SCRIPT=script,
-                 ITEMS=json.dumps(items, ensure_ascii=False))
-    if res is None:
-        warns.append("chưa đối chiếu được đọc nguội với kịch bản (model lỗi mãi)")
-        return []
-    fixed = []
-    for c in cands:
-        r = res.get(c["id"]) or {}
-        c["cold"]["dung"] = bool(r.get("dung"))
-        if r.get("dung"):
-            continue
-        c["cold"]["thieu"] = str(r.get("thieu") or "")
-        t = swap_phrase(c["text"], str(r.get("cum") or ""), str(r.get("sua") or ""))
-        hp = check(t, c) if t else ["không có cụm cụ thể để sửa"]
-        if t and not hp:
-            c["before_cold"], c["text"] = c["text"], t
-            fixed.append(c)
-            log(f"  {c['id']}: đọc nguội thiếu «{c['cold']['thieu']}» → sửa cụm «{r.get('cum')}» → «{r.get('sua')}»: {t}")
-        else:
-            warns.append(f"{c['id']}: đọc nguội không nêu đúng quan hệ ({c['cold']['thieu']}) — chưa sửa được: {'; '.join(hp)}")
+    fixed, todo, prev = [], list(cands), {}
+    for lan in (1, 2):   # bản sửa trượt lọc cứng (vd. vượt 100 ký tự) → hỏi sửa LẠI đúng tiêu đề đó kèm lý do, không loại (chủ kênh 06/12/2026)
+        # du_ky_tu: cụm sửa được DÀI HƠN cụm cũ tối đa bấy nhiêu ký tự (trần cả tiêu đề) — Số 2: hai bản sửa vượt 100 ký tự 1–2 chữ
+        items = [{"id": c["id"], "tieu_de": c["text"], "doc_nguoi": c["cold"]["answer"],
+                  **({"du_ky_tu": max(0, int(room(c)))} if room else {}), **prev.get(c["id"], {})} for c in todo]
+        res = _judge(ctx, prompt="title_cold_check", step="hook.cold_check" if lan == 1 else "hook.cold_check2",
+                     label=f"hook.cold_check{'' if lan == 1 else ' lần 2'} (đọc nguội nêu đúng quan hệ?)",
+                     model=(T.get("cold_check") or {}).get("model"), key="checks", ids=[c["id"] for c in todo], SCRIPT=script,
+                     ITEMS=json.dumps(items, ensure_ascii=False))
+        if res is None:
+            warns.append("chưa đối chiếu được đọc nguội với kịch bản (model lỗi mãi)")
+            warns += [f"{c['id']}: đọc nguội không nêu đúng quan hệ ({c['cold'].get('thieu', '')}) — chưa sửa được" for c in todo if lan == 2]
+            break
+        retry, prev = [], {}
+        for c in todo:
+            r = res.get(c["id"]) or {}
+            if lan == 1:
+                c["cold"]["dung"] = bool(r.get("dung"))
+                if r.get("dung"):
+                    continue
+                c["cold"]["thieu"] = str(r.get("thieu") or "")
+            t = swap_phrase(c["text"], str(r.get("cum") or ""), str(r.get("sua") or ""))
+            hp = check(t, c) if t else ["không có cụm cụ thể để sửa"]
+            if t and not hp:
+                c["before_cold"], c["text"] = c["text"], t
+                fixed.append(c)
+                log(f"  {c['id']}: đọc nguội thiếu «{c['cold']['thieu']}» → sửa cụm «{r.get('cum')}» → «{r.get('sua')}»: {t}")
+            elif lan == 1:
+                retry.append(c)
+                prev[c["id"]] = {"thieu": c["cold"]["thieu"], "lan_truoc": {"cum": r.get("cum") or "", "sua": r.get("sua") or "",
+                                                                            "loi": hp}}
+                log(f"  {c['id']}: bản sửa lần 1 trượt ({'; '.join(hp)}) — sửa lại có nêu lý do")
+            else:
+                warns.append(f"{c['id']}: đọc nguội không nêu đúng quan hệ ({c['cold']['thieu']}) — sửa 2 lần vẫn trượt: {'; '.join(hp)}")
+        todo = retry
+        if not todo:
+            break
     if fixed:
         again = _judge(ctx, prompt="title_cold", step="hook.cold2", label="hook.cold2 (đọc nguội lại sau sửa)",
                        model=(T.get("cold") or {}).get("model"), key="answers", ids=[c["id"] for c in fixed],
@@ -299,7 +313,7 @@ def cold_fix(ctx, cfg: Config, cands: list[dict], script: str, warns: list[str],
 
 
 def drop_cold_wrong(cands: list[dict], warns: list[str]) -> list[dict]:
-    """Tiêu đề đọc nguội hiểu SAI (cold_fix: dung = False) mà không sửa được → loại khỏi ứng viên, không vào gói A/B (Số 2: «Thiên
+    """PHƯƠNG ÁN CUỐI, sau khi cold_fix đã sửa 2 lần: tiêu đề đọc nguội hiểu SAI (dung = False) mà vẫn không sửa được → loại khỏi ứng viên, không vào gói A/B (Số 2: «Thiên
     Kim Giả…» làm người đọc hiểu cô là thiên kim giả — sai truyện). Mọi ứng viên đều sai thì giữ nguyên + cảnh báo (không để trống)."""
     bad = [c for c in cands if c.get("cold", {}).get("dung") is False and "before_cold" not in c]
     if not bad:

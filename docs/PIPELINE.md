@@ -29,7 +29,8 @@ bị chặn tới khi `titi remake` chấm lại. REVIEW.md có hai dòng riêng
 
 **Đóng băng chữ** (`upload/plan.json`): chạy lại `titi seo` mà một mục đã đóng băng đổi (tiêu đề, nhãn, chữ thumbnail, từ khóa,
 mô tả, hashtag, tag) → báo các bước đã xong phải làm lại + phút ước tính (vd. đổi tiêu đề ở DUYỆT 2: visual ~5 phút cho 43 phút,
-shorts, thumb, seo, qa), cần gõ lại số truyện ở terminal (bài tập: chỉ ghi log), rồi các bước đó thành ↻ để `titi run` làm lại.
+shorts, thumb, seo, qa); chỉ khi phải dựng lại video/Shorts (visual, shorts) mới cần gõ lại số truyện ở terminal — đổi gói A/B, chữ
+thumbnail, mô tả, tag thì tự làm lại không hỏi (chủ kênh 06/12/2026); bài tập: chỉ ghi log. Các bước đó thành ↻ để `titi run` làm lại.
 Kiểm cứng: tiêu đề/từ khóa không được có thực thể truyện không có (docs/IQ.md).
 
 **Bài tập** (`--practice` ở `titi new|go|remake`, `state.json → practice`): thư mục `p001-…`, gọi `p1`; nhãn/chữ trôi không có

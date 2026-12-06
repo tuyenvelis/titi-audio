@@ -16,5 +16,7 @@ Với MỖI id:
   cả câu, không thêm sự việc mới). "sua" dài hơn "cum" KHÔNG quá "du_ky_tu" ký tự (trần 100 ký tự cả tiêu đề) — thiếu chỗ
   thì chọn "cum" dài hơn (gồm cả chữ thừa quanh đó) để thay gọn. "thieu" = người đọc nguội thiếu / hiểu sai điều gì.
 - Sai mà KHÔNG do một cụm cụ thể (cả câu mơ hồ) → "dung": false, "cum": "", "sua": "".
+- Mục có "lan_truoc" = bản sửa lần trước bị code trả lại vì "loi" (vd. vượt ký tự, không có cụm). Tiêu đề đó CHẮC CHẮN sai: phải
+  đưa "cum" + "sua" mới tránh đúng lỗi ấy ("dung": false). Cả câu mơ hồ thì "cum" được dài tới nửa tiêu đề; vẫn giữ trần "du_ky_tu".
 
 Trả JSON: {"checks": [{"id": "<id>", "dung": true, "thieu": "", "cum": "", "sua": ""}]} — mỗi id đúng một dòng.

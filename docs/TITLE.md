@@ -126,7 +126,10 @@ nhân vật, cấm dấu chấm phẩy, giữ ý lõi, và lọc theo khối ch�
 **a2. Đọc nguội phải nêu đúng quan hệ** (chủ kênh 06/12/2026, bài học Số 1; `prompts/title_cold_check.md`, `title.yaml → cold_check`)
 - Người đọc nguội phải tự nói đúng **ai làm gì với ai, trớ trêu ở đâu**. MỘT lượt model biết kịch bản đối chiếu câu trả lời đọc nguội.
 - Sai vì một CỤM QUAN HỆ MƠ HỒ → code thay ĐÚNG cụm đó (`swap_phrase`, lọc cứng lại §4), rồi đọc nguội lại tiêu đề đã sửa (ghi
-  kết quả, không sửa vòng 2). Sai mà không do một cụm cụ thể → cảnh báo, không viết lại cả câu.
+  kết quả). Model được báo `du_ky_tu` (cụm sửa dài thêm tối đa bao nhiêu ký tự để cả tiêu đề ≤ 100).
+- **Sai thì SỬA, không loại** (chủ kênh 06/12/2026, Số 2): bản sửa trượt lọc cứng (vd. vượt 100 ký tự) hoặc không chỉ ra được cụm →
+  hỏi lại MỘT lần cho đúng tiêu đề đó kèm `lan_truoc` (cụm, bản sửa, lỗi); lần này bắt buộc đưa cụm, được dài tới nửa tiêu đề.
+  Chỉ khi sửa 2 lần vẫn trượt mới bỏ khỏi gói A/B (cảnh báo rõ); mọi ứng viên đều sai thì giữ + cảnh báo.
 - Ví dụ Số 1: "Bố ruột bỏ tôi ở công viên giữa đêm rét, người theo bế tôi về lại là **vợ của bố**" — người kể là con riêng (con
   ngoài giá thú), người đọc nguội không biết "vợ của bố" là vợ cả bị chính bố phản bội nên mất chỗ trớ trêu → sửa cụm thành
   "**người vợ bị bố phản bội**".

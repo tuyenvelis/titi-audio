@@ -17,7 +17,7 @@ class Ctx:
 
     def llm(self, prompt, *, role, step, model=None, as_json=True, validate=None):
         self.steps.append(step)
-        if step == "hook.cold_check":
+        if step.startswith("hook.cold_check"):
             out = {"checks": [{"id": "c1", "dung": False, "thieu": "không biết người bế về là vợ cả bị bố phản bội",
                                "cum": "vợ của bố", "sua": "người vợ bị bố phản bội"},
                               {"id": "c2", "dung": True, "thieu": "", "cum": "", "sua": ""}]}
@@ -53,9 +53,35 @@ class ColdCheck(unittest.TestCase):
         fixed = hooks.cold_fix(ctx, CFG, cs, "kịch bản", warns, check=lambda t, c: ["quá dài"])
         self.assertEqual(fixed, [])
         self.assertEqual(cs[0]["text"], TITLE)
+        self.assertEqual(ctx.steps, ["hook.cold_check", "hook.cold_check2"])   # sửa 2 lần rồi mới thôi
         self.assertTrue(any("quá dài" in w for w in warns))
-        kept = hooks.drop_cold_wrong(cs, warns)                              # sai mà không sửa được → không vào gói A/B (Số 2)
+        kept = hooks.drop_cold_wrong(cs, warns)                              # phương án cuối: sửa 2 lần vẫn trượt
         self.assertEqual([c["id"] for c in kept], ["c2"])
+
+    def test_failed_fix_is_retried_with_reason_not_dropped(self):
+        """Số 2: bản sửa vượt 100 ký tự → hỏi lại kèm lỗi lần trước, bản sửa ngắn hơn đạt → vào gói, không bị loại."""
+        seen = []
+
+        class Ctx2(Ctx):
+            def llm(self, prompt, *, role, step, model=None, as_json=True, validate=None):
+                if step == "hook.cold_check2":
+                    seen.append(prompt)
+                    out = {"checks": [{"id": "c1", "dung": False, "thieu": "", "cum": "vợ của bố", "sua": "vợ bị bố phụ"}]}
+                    if validate:
+                        validate(out)
+                    self.steps.append(step)
+                    return out
+                return super().llm(prompt, role=role, step=step, model=model, as_json=as_json, validate=validate)
+        ctx, warns = Ctx2(), []
+        cs = [cand("c1", TITLE), cand("c2", "Mẹ kế đuổi tôi khỏi nhà")]
+        fixed = hooks.cold_fix(ctx, CFG, cs, "kịch bản", warns, check=lambda t, c: ["vượt 100 ký tự"] if "phản bội" in t else [])
+        self.assertEqual([c["id"] for c in fixed], ["c1"])
+        self.assertTrue(cs[0]["text"].endswith("lại là vợ bị bố phụ"))
+        self.assertIn("lan_truoc", seen[0])
+        self.assertIn("vượt 100 ký tự", seen[0])
+        self.assertEqual(ctx.steps, ["hook.cold_check", "hook.cold_check2", "hook.cold2"])
+        self.assertEqual(warns, [])
+        self.assertEqual([c["id"] for c in hooks.drop_cold_wrong(cs, warns)], ["c1", "c2"])
 
     def test_all_wrong_kept_with_warning(self):
         warns = []

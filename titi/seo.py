@@ -403,6 +403,7 @@ AFFECTS = {"title": ["seo_pack", "thumb", "qa"], "label": ["visual", "shorts", "
            "keyword": ["seo_pack", "qa"], "description_line1": ["seo_pack", "qa"], "summary": ["seo_pack", "qa"],
            "hashtags": ["seo_pack", "qa"], "tags": ["seo_pack", "qa"], "ab": ["seo_pack", "thumb", "qa"],
            "shorts_hooks": ["shorts", "qa"]}
+HEAVY = {"visual", "shorts"}   # bước dựng lại nặng → mới cần chủ kênh xác nhận ở terminal
 
 
 def rebuild_estimate(cfg: Config, st: Story, steps: list[str]) -> dict:
@@ -558,7 +559,10 @@ def plan(cfg: Config, st: Story) -> dict:
             est = rebuild_estimate(cfg, st, steps)
             msg = (f"Bản chữ đóng băng ĐỔI ({', '.join(changed)}): phải làm lại " + ", ".join(f"{s} ~{est[s]} phút" for s in steps)
                    + f" (tổng ~{round(sum(est.values()), 1)} phút).")
-            confirm(st, msg)
+            if set(steps) & HEAVY:        # chỉ hỏi khi phải dựng lại video/Shorts; thumbnail/mô tả/qa thì tự làm (chủ kênh 06/12/2026)
+                confirm(st, msg)
+            else:
+                log(f"  {msg} — tự làm lại (không đụng video/Shorts)")
             for s in steps:
                 st.state["steps"][s]["status"] = "stale"
             st.save()
