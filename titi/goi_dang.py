@@ -9,6 +9,7 @@ from pathlib import Path
 from .config import Config
 from .project import Story
 from .util import log, mmss, read_json, write_text
+from .publish import short_description      # một nguồn: mô tả Short đăng thật = mô tả trong gói
 
 BAR = "=" * 70
 
@@ -67,8 +68,7 @@ def build(cfg: Config, st: Story) -> Path:
         sh_txt.append(
             f"--- short_{k}.mp4 ({round(float(s.get('duration') or 0))}s)" + (f" · bìa: {bia}" if bia else "") + "\n"
             f"Tiêu đề:\n{s['title']}\n"
-            f"Mô tả:\n{name}. Nghe trọn truyện ở video dài: {title}\n\n"
-            f"Truyện hư cấu. Giọng đọc được tạo bằng AI.\n{hashtags} #Shorts\n"
+            f"Mô tả:\n{short_description(name, title, m.get('hashtags')).replace('{LONG_URL}', '[link video dài — kho tự điền khi đăng]')}\n"
             f"Bình luận ghim:\nNghe trọn truyện tại đây 👉 [dán link video dài]\n")
 
     if len(ab) > 1:

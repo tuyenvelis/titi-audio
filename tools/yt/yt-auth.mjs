@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 // Đăng nhập kênh YouTube bằng OAuth (Desktop app, loopback 127.0.0.1 + PKCE). Chỉ xin quyền ĐỌC.
-//   node tools/yt/yt-auth.mjs login [--revenue]   mở link, đăng nhập tài khoản sở hữu kênh, lưu token ra ngoài repo
+//   node tools/yt/yt-auth.mjs login [--revenue] [--upload]   mở link, đăng nhập tài khoản sở hữu kênh, lưu token ra ngoài repo
 //   node tools/yt/yt-auth.mjs status              token còn hạn không, đang gắn với kênh nào, có những quyền gì
 //   node tools/yt/yt-auth.mjs logout              thu hồi token trên Google và xoá file token
+// --upload: xin thêm quyền đăng video/thumbnail/phụ đề/playlist (titi publish).
 // --revenue: xin thêm quyền đọc doanh thu (yt-analytics-monetary.readonly), chỉ cần khi kênh đã bật kiếm tiền.
 // Chạy trên máy KHÔNG có trình duyệt (máy chủ, container): mở link ở máy khác, đăng nhập xong trình duyệt sẽ báo
 // "không kết nối được 127.0.0.1" — chép NGUYÊN địa chỉ trên thanh địa chỉ dán vào đây là xong.
@@ -10,7 +11,7 @@ import crypto from "node:crypto";
 import http from "node:http";
 import fs from "node:fs";
 import readline from "node:readline";
-import { args, readClient, readToken, saveToken, tokenRequest, accessToken, data, SCOPES, SCOPE_REVENUE, TOKEN_PATH, die } from "./yt-lib.mjs";
+import { args, readClient, readToken, saveToken, tokenRequest, accessToken, data, SCOPES, SCOPE_REVENUE, SCOPES_UPLOAD, TOKEN_PATH, die } from "./yt-lib.mjs";
 
 const { flags, pos } = args();
 const cmd = pos[0] || "status";
@@ -22,7 +23,7 @@ else die("Lệnh: login [--revenue] | status | logout");
 
 async function login() {
   const c = readClient();
-  const scopes = flags.revenue ? [...SCOPES, SCOPE_REVENUE] : SCOPES;
+  const scopes = [...SCOPES, ...(flags.revenue ? [SCOPE_REVENUE] : []), ...(flags.upload ? SCOPES_UPLOAD : [])];
   const verifier = crypto.randomBytes(48).toString("base64url");
   const challenge = crypto.createHash("sha256").update(verifier).digest("base64url");
   const state = crypto.randomBytes(16).toString("hex");

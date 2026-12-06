@@ -42,13 +42,13 @@ Vẫn trong project đó, menu **Google Auth Platform** (bản cũ gọi là "OA
 4. **Clients → Create client → Application type: Desktop app** (không chọn Web application) → Create → **Download JSON**.
 5. Lưu file JSON đó **ngoài repo**:
    ```bash
-   mkdir -p ~/.config/titi-youtube && mv ~/Downloads/client_secret_*.json ~/.config/titi-youtube/client_secret.json && chmod 600 ~/.config/titi-youtube/client_secret.json
+   mkdir -p ~/.config/titi && mv ~/Downloads/client_secret_*.json ~/.config/titi/client_secret.json && chmod 600 ~/.config/titi/client_secret.json
    ```
 6. Đăng nhập (một lần):
    ```bash
    node tools/yt/yt-auth.mjs login
    ```
-   Mở link, chọn tài khoản. Nếu kênh là **kênh thương hiệu** (Brand Account) thì chọn đúng kênh khi Google hỏi. Google sẽ cảnh báo "ứng dụng chưa được xác minh" vì đây là app riêng của bạn; bấm *Advanced → Go to …* để tiếp tục. Token lưu ở `~/.config/titi-youtube/token.json` (quyền 600).
+   Mở link, chọn tài khoản. Nếu kênh là **kênh thương hiệu** (Brand Account) thì chọn đúng kênh khi Google hỏi. Google sẽ cảnh báo "ứng dụng chưa được xác minh" vì đây là app riêng của bạn; bấm *Advanced → Go to …* để tiếp tục. Token lưu ở `~/.config/titi/token.json` (quyền 600).
    Chạy trên máy không có trình duyệt: mở link ở máy khác, đăng nhập xong trình duyệt báo "không kết nối được 127.0.0.1". Chép nguyên địa chỉ trên thanh địa chỉ, dán vào dòng lệnh là xong.
 7. Kiểm: `node tools/yt/yt-auth.mjs status` (in tên kênh và các quyền đang có).
 
@@ -108,12 +108,62 @@ Sau đó nhờ Claude đọc kết quả, đối chiếu điểm rơi với SHOT
 
 ## 7. Chạy ở đâu
 
-- **Máy của bạn** (khuyên dùng): key ở `.env`, token ở `~/.config/titi-youtube/`, giữ được lâu.
+- **Máy của bạn** (khuyên dùng): key ở `.env`, token ở `~/.config/titi/`, giữ được lâu.
 - **Phiên Claude trên cloud:** container bị thu hồi sau một thời gian không dùng, token mất theo. Muốn Claude tự chạy `yt-channel.mjs` trong phiên cloud thì thêm biến môi trường `YOUTUBE_API_KEY` trong cài đặt môi trường (menu môi trường trên thanh tiêu đề phiên → Edit), phiên mới sẽ đọc được. Phần OAuth nên chạy trên máy bạn rồi dán kết quả cho Claude, hoặc đăng nhập lại trong phiên mỗi lần cần.
 
 ## 8. Bảo mật
 
-- Key và token **không bao giờ** nằm trong repo: `.env` đã gitignore, token và client secret nằm ở `~/.config/titi-youtube/`.
+- Key và token **không bao giờ** nằm trong repo: `.env` đã gitignore, token và client secret nằm ở `~/.config/titi/`.
 - API key giới hạn chỉ cho YouTube Data API v3. OAuth chỉ xin quyền **đọc**.
 - Lộ key: vào Credentials → xoá key → tạo key mới. Lộ token: `yt-auth.mjs logout`, hoặc gỡ app ở trang quyền của tài khoản Google.
 - `work/yt/` (CSV hiển thị/CTR) nằm trong `work/`, không commit.
+
+## 9. Studio tự động: A/B tiêu đề + thumbnail, Video liên quan cho Short (`titi studio`)
+
+API không làm được hai việc này nên dùng Playwright điều khiển Chrome có sẵn trên máy, hồ sơ đăng nhập riêng `~/.titi_studio/<profile>`
+(ngoài repo). Selector rút từ `creator_v2/webauto` của github.com/nguyent0810/vietneu-tts (PR #600, #601, #603), giao diện Anh và Việt.
+
+```powershell
+pip install playwright                 # dùng Chrome đã cài (channel="chrome"), không cần playwright install
+titi studio login                      # mở Chrome; CHỦ KÊNH tự đăng nhập đúng kênh Ti Ti Audio rồi đóng cửa sổ (1 lần)
+titi studio abtest 2 --video <ID>      # chạy thử: điền 3 gói, chụp review/studio/<ID>_abtest_filled.png, đóng KHÔNG lưu
+titi studio abtest 2 --video <ID> --go # đặt thật: chế độ "Tiêu đề và hình thu nhỏ", Lưu, mở lại xác nhận "Thử nghiệm đang chạy"
+titi studio related 2 --video <ID> --short 1=<ID> --short 2=<ID> [--go]   # Video liên quan của từng Short → video dài
+```
+
+- **A/B**: ô 1 luôn là tiêu đề + thumbnail đang chạy của video (gói 1, không đổi); ô 2–3 = gói 2–3 trong `upload/metadata.json → ab`
+  + `upload/ab/goi_N/thumbnail.png` CÙNG số (không ghép chéo). Ảnh > 2 MB tự nén JPEG cùng kích thước. Video đã có thử nghiệm →
+  báo `running`, không đụng; có báo cáo thử nghiệm cũ → chạy thử không xoá, chỉ `--go` mới bắt đầu thử mới.
+- **Video liên quan**: tìm video dài theo 40 ký tự đầu tiêu đề trong hộp "Search your videos", chọn, Lưu, tải lại xác nhận. Short đã
+  trỏ đúng → `already`; đang trỏ video khác → `other`, không đổi (trừ `--force`).
+- Mã video: `--video`/`--short` > `upload/published.json` (khi có `titi publish`) > registry `youtube_id`. Kết quả ghi `upload/studio.json`.
+- Lỗi giao diện: ảnh + HTML ở `review/studio/<ID>_*_fail.*`, dừng, không bấm mò; 3 Short lỗi liên tiếp thì dừng cả loạt.
+- Kênh đăng nhập nhiều tài khoản Google trong cùng hồ sơ: thêm `--authuser N`.
+
+## 10. Kho đăng (`titi kho` — giao diện; chủ kênh 06/12/2026)
+
+Nháy đúp **`kho.bat`** (hoặc `titi kho`) → trình duyệt mở http://127.0.0.1:8765. Duyệt 2 KHÔNG tự đăng; chủ kênh mở kho và bấm.
+
+- **Hàng chờ**: số truyện Chờ đăng (đã DUYỆT 2, chưa đăng) · Đăng dở · Đã hẹn giờ · Đã đăng · Chưa duyệt 2.
+- **Giờ đăng video dài mỗi ngày**: chủ kênh đặt (lưu `data/kho.json`). Mỗi ngày một video dài; máy gợi ý ngày trống kế tiếp
+  cho từng truyện chờ, đổi ngày/giờ được.
+- **Short**: rải đều từ 1 giờ sau video dài tới 2 giờ trước video dài ngày hôm sau (vd dài 18:00 → ngắn 19:00, 02:00, 09:00,
+  16:00); sửa từng giờ được; "Rải lại giờ Short" tính lại. Thông số: `pipeline.yaml → publish`.
+- **Lịch 10 ngày**: video dài + Short đã hẹn trên YouTube (viền liền) và kế hoạch chưa bấm (viền gạch).
+- **Lên lịch đăng** (hỏi xác nhận) → `titi publish N --at … --shorts-at …`, nhật ký hiện ngay trên trang:
+  1. API (`tools/yt/yt-publish.mjs`): video dài — tiêu đề, mô tả, tag (≤ 500 ký tự), danh mục, tiếng Việt, khai báo nội dung
+     tổng hợp (`containsSyntheticMedia`), không dành cho trẻ em, HẸN giờ + thumbnail + phụ đề + playlist "Ti Ti Audio"; từng Short
+     hẹn giờ riêng, mô tả có link video dài, bìa (nếu YouTube nhận), playlist "Ti Ti Audio Short". Giờ đã qua = công khai ngay.
+     Trạng thái `upload/publish_state.json` ghi sau MỖI bước → lỗi giữa chừng bấm "Đăng tiếp phần dở", không đăng trùng.
+  2. Studio (§9): chờ YouTube xử lý xong → A/B (khi ≥ 2 gói). Video liên quan chỉ trỏ được tới video ĐÃ công khai, nên video dài
+     còn hẹn giờ thì bỏ qua; mỗi lần mở kho (`titi kho`), kho tự gắn bù cho Short của các truyện mà video dài đã lên sóng.
+  3. Việc còn làm tay (mốc quảng cáo giữa video) hiện ở thẻ truyện.
+
+Một lần trước truyện đầu tiên (chủ kênh tự đăng nhập):
+```powershell
+.\.venv\Scripts\activate; pip install playwright
+node tools/yt/yt-auth.mjs login --upload   # thêm quyền đăng video/thumbnail/phụ đề/playlist
+titi studio login                          # Chrome hồ sơ riêng cho bước Studio
+```
+Hạn mức (06/12/2026): videos.insert bucket riêng 1 đơn vị/lần, 100 video/ngày; còn lại chung 10.000/ngày (thumbnail 50,
+phụ đề 400, playlist 50). Từ 02/11/2026 project chưa xác minh không còn bị khoá ở chế độ riêng tư (không cần audit).

@@ -53,7 +53,7 @@ def append_track_row(cells: list) -> None:
 
 # ---------------- OAuth (tools/yt) ----------------
 def has_oauth() -> bool:
-    d = Path(os.environ.get("YT_CONFIG_DIR") or (Path.home() / ".config" / "titi-youtube"))
+    d = Path(os.environ.get("YT_CONFIG_DIR") or (Path.home() / ".config" / "titi"))
     return (d / "token.json").exists()
 
 

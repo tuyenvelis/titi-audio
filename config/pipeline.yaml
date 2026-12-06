@@ -289,6 +289,18 @@ discover:                     # titi discover (titi/discover.py, docs/DISCOVER.m
   report_top: 10
   vn_top: 5                   # --vn (mặc định tắt): cột tham khảo cho top 5, không ảnh hưởng lọc/điểm/thứ tự
 
+publish:                      # KHO ĐĂNG (titi kho — giao diện; titi/publish.py; docs/YOUTUBE-API.md §10; chủ kênh 06/12/2026)
+  long_time: "18:00"          # giờ đăng video dài mỗi ngày (mặc định; đổi trong giao diện kho, lưu data/kho.json)
+  short_first_after_min: 60   # Short đầu tiên sau video dài chừng này phút
+  short_last_before_min: 120  # Short cuối trước video dài NGÀY SAU chừng này phút; các Short giữa rải đều
+  playlist: "Ti Ti Audio"
+  playlist_shorts: "Ti Ti Audio Short"
+  wait_processing_min: 40     # chờ YouTube xử lý xong rồi mới vào Studio (A/B, Video liên quan)
+  studio: true
+  studio_profile: titi        # hồ sơ Chrome ~/.titi_studio/titi (titi studio login)
+  category_id: "24"           # Entertainment
+  kho_port: 8765
+
 qa:
   safe_zone: true             # titi qa soát chữ trôi/thẻ theo thời gian từ visual/art.json (không cần trình duyệt)
   safe_zone_step_s: 0.5

@@ -1,11 +1,11 @@
-// Thư viện chung cho các script YouTube API (chỉ ĐỌC, không đăng / sửa / xoá gì trên kênh).
+// Thư viện chung cho các script YouTube API. Mặc định chỉ ĐỌC; riêng yt-publish.mjs (titi publish) đăng video, cần login --upload.
 // Hướng dẫn lấy key và OAuth: docs/YOUTUBE-API.md
 //
 // Bí mật nằm NGOÀI repo:
 //   YOUTUBE_API_KEY            biến môi trường hoặc .env ở gốc repo (đã gitignore) — Data API v3, dữ liệu công khai
-//   client_secret.json         OAuth "Desktop app" tải từ Google Cloud — mặc định ~/.config/titi-youtube/client_secret.json
+//   client_secret.json         OAuth "Desktop app" tải từ Google Cloud — mặc định ~/.config/titi/client_secret*.json
 //                              (đổi chỗ bằng YT_CLIENT_SECRETS=/duong/dan.json)
-//   token.json                 do yt-auth.mjs tạo — ~/.config/titi-youtube/token.json (đổi thư mục bằng YT_CONFIG_DIR)
+//   token.json                 do yt-auth.mjs tạo — ~/.config/titi/token.json (đổi thư mục bằng YT_CONFIG_DIR)
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -23,8 +23,15 @@ export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "
   }
 })();
 
-const CONFIG_DIR = process.env.YT_CONFIG_DIR || path.join(os.homedir(), ".config", "titi-youtube");
-const CLIENT_SECRETS = process.env.YT_CLIENT_SECRETS || path.join(CONFIG_DIR, "client_secret.json");
+const CONFIG_DIR = process.env.YT_CONFIG_DIR || path.join(os.homedir(), ".config", "titi");
+// Nhận client_secret.json, hoặc nguyên tên tải về từ Google (client_secret_<id>.json)
+const findClient = () => {
+  const def = path.join(CONFIG_DIR, "client_secret.json");
+  if (fs.existsSync(def)) return def;
+  const hit = fs.existsSync(CONFIG_DIR) ? fs.readdirSync(CONFIG_DIR).filter((f) => /^client_secret.*\.json$/i.test(f)).sort() : [];
+  return hit.length ? path.join(CONFIG_DIR, hit[hit.length - 1]) : def;
+};
+const CLIENT_SECRETS = process.env.YT_CLIENT_SECRETS || findClient();
 export const TOKEN_PATH = path.join(CONFIG_DIR, "token.json");
 
 // Chỉ xin quyền đọc. Doanh thu cần thêm yt-analytics-monetary.readonly (yt-auth.mjs login --revenue).
@@ -33,6 +40,11 @@ export const SCOPES = [
   "https://www.googleapis.com/auth/yt-analytics.readonly",
 ];
 export const SCOPE_REVENUE = "https://www.googleapis.com/auth/yt-analytics-monetary.readonly";
+// Đăng video + thumbnail + phụ đề + playlist (titi publish). Xin bằng: yt-auth.mjs login --upload
+export const SCOPES_UPLOAD = [
+  "https://www.googleapis.com/auth/youtube.upload",
+  "https://www.googleapis.com/auth/youtube.force-ssl",
+];
 
 export const args = (argv = process.argv.slice(2)) => {
   const flags = {}, pos = [];
@@ -75,6 +87,8 @@ export async function tokenRequest(body) {
   if (!r.ok) throw new Error(`Đổi token lỗi ${r.status}: ${j.error || ""} ${j.error_description || ""}`.trim());
   return j;
 }
+
+export const hasScope = (s) => (readToken()?.scope || "").split(" ").includes(s);
 
 export async function accessToken() {
   const t = readToken();

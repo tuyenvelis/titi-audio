@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kho đăng · Ti Ti Audio</title>
+<style>
+:root{--bg:#f6f4ef;--card:#fff;--ink:#1d1b18;--mute:#6b665d;--line:#e4dfd4;--acc:#d9480f;--ok:#2b8a3e;--warn:#e67700;--info:#1c7ed6;--chip:#f1ede4}
+@media (prefers-color-scheme:dark){:root{--bg:#141311;--card:#1e1c19;--ink:#efeae0;--mute:#a39d92;--line:#34302a;--acc:#ff8a4c;--ok:#69db7c;--warn:#ffc078;--info:#74c0fc;--chip:#2a2723}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,"Segoe UI",Roboto,sans-serif}
+header{padding:18px 24px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+h1{font-size:20px;margin:0}h2{font-size:16px;margin:0 0 10px}
+main{padding:20px 24px;max-width:1400px;margin:auto;display:grid;gap:22px}
+.stats{display:flex;gap:10px;flex-wrap:wrap}.stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 14px;min-width:110px}
+.stat b{display:block;font-size:24px}.stat span{color:var(--mute);font-size:13px}
+.stat.big{border-color:var(--acc)}.stat.big b{color:var(--acc)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+input[type=time],input[type=date],input[type=datetime-local]{font:inherit;padding:5px 8px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink)}
+button{font:inherit;padding:6px 12px;border-radius:7px;border:1px solid var(--line);background:var(--chip);color:var(--ink);cursor:pointer}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}button:disabled{opacity:.5;cursor:default}
+.cal{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.day{border:1px solid var(--line);border-radius:9px;padding:8px;min-height:90px}.day.today{border-color:var(--acc)}
+.day h3{font-size:13px;margin:0 0 6px;color:var(--mute)}.ev{font-size:12.5px;padding:3px 6px;border-radius:5px;margin:3px 0;background:var(--chip)}
+.ev.dai{border-left:3px solid var(--acc);font-weight:600}.ev.ngan{border-left:3px solid var(--info)}.ev.plan{opacity:.75;border-style:dashed}
+.cards{display:grid;gap:14px}
+.card{display:grid;grid-template-columns:220px 1fr;gap:16px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+@media (max-width:720px){.card{grid-template-columns:1fr}}
+.card img{width:100%;border-radius:8px;border:1px solid var(--line);aspect-ratio:16/9;object-fit:cover;background:var(--chip)}
+.title{font-weight:700;font-size:16px;margin:0 0 4px}.meta{color:var(--mute);font-size:13px}
+.badge{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;margin-right:6px}
+.b-san_sang{background:var(--acc);color:#fff}.b-hen{background:var(--info);color:#fff}.b-da_dang{background:var(--ok);color:#fff}.b-do_dang{background:var(--warn);color:#000}.b-chua_duyet{background:var(--chip);color:var(--mute)}
+.shorts{display:grid;gap:5px;margin:10px 0}.sh{display:grid;grid-template-columns:1fr 210px;gap:8px;align-items:center;font-size:13.5px}
+.sh .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+pre{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;max-height:320px;overflow:auto;font-size:12.5px;white-space:pre-wrap;margin:0}
+.err{color:#e03131;font-weight:600}.mute{color:var(--mute)}
+a{color:var(--info)}
+</style>
+</head>
+<body>
+<header>
+  <h1>Kho đăng · Ti Ti Audio</h1>
+  <div class="stats" id="stats"></div>
+</header>
+<main>
+  <section class="panel">
+    <div class="row">
+      <h2 style="margin:0">Giờ đăng video dài mỗi ngày</h2>
+      <input type="time" id="longTime" step="300">
+      <button onclick="saveTime()">Lưu</button>
+      <span class="mute">Short của mỗi truyện rải đều từ 1 giờ sau video dài tới 2 giờ trước video dài ngày hôm sau. Sửa từng giờ được.</span>
+    </div>
+  </section>
+  <section class="panel"><h2>Lịch 10 ngày tới</h2><div class="cal" id="cal"></div>
+    <div class="mute" style="margin-top:6px;font-size:12.5px">Viền liền = đã hẹn trên YouTube · viền gạch = kế hoạch chưa bấm đăng</div></section>
+  <section class="panel" id="jobPanel" style="display:none"><h2 id="jobTitle">Đang đăng</h2><pre id="jobLog"></pre></section>
+  <section><h2>Truyện trong kho</h2><div class="cards" id="cards"></div></section>
+</main>
+<script>
+const LABEL={san_sang:"Chờ đăng",do_dang:"Đăng dở",hen:"Đã hẹn giờ",da_dang:"Đã đăng",chua_duyet:"Chưa duyệt 2"};
+const WD=["CN","T2","T3","T4","T5","T6","T7"];
+let S=null, polling=null;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const mmss=s=>{s=Math.round(s||0);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return h?`${h}:${String(m).padStart(2,"0")}:${String(x).padStart(2,"0")}`:`${m}:${String(x).padStart(2,"0")}`};
+const toLocal=s=>s?s.replace(" ","T"):"";const fromLocal=s=>s?s.replace("T"," ").slice(0,16):"";
+async function api(path,body){const r=await fetch(path,body?{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)}:{});const j=await r.json();if(!r.ok)throw new Error(j.error||r.status);return j}
+async function load(){try{S=await api("/api/state");render()}catch(e){alert("Lỗi: "+e.message)}}
+function render(){
+  const c=S.count;
+  $("#stats").innerHTML=[["san_sang","Chờ đăng",1],["do_dang","Đăng dở"],["hen","Đã hẹn giờ"],["da_dang","Đã đăng"],["chua_duyet","Chưa duyệt 2"]]
+    .map(([k,l,big])=>`<div class="stat ${big?"big":""}"><b>${c[k]||0}</b><span>${l}</span></div>`).join("");
+  if(document.activeElement!==$("#longTime"))$("#longTime").value=S.long_time;
+  renderCal();
+  $("#cards").innerHTML=S.rows.slice().sort((a,b)=>ord(a)-ord(b)||a.n-b.n).map(card).join("")||`<div class="panel mute">Kho trống — chưa có truyện nào xong QA.</div>`;
+  showJob(S.job);
+}
+function renderCal(){
+  const today=S.now.slice(0,10);
+  $("#cal").innerHTML=S.calendar.map(d=>{const dt=new Date(d.date+"T00:00");return `<div class="day ${d.date===today?"today":""}"><h3>${WD[dt.getDay()]} ${d.date.slice(8)}/${d.date.slice(5,7)}</h3>`+
+    (d.items.length?d.items.map(e=>`<div class="ev ${e.kind} ${e.planned?"plan":""}" title="${esc(e.title)}">${e.at.slice(11)} · ${e.kind==="dai"?"Dài":"Ngắn "+e.k} · Số ${e.n}</div>`).join(""):`<div class="mute" style="font-size:12px">trống</div>`)+`</div>`}).join("");
+}
+const ord=r=>({do_dang:0,san_sang:1,hen:2,chua_duyet:3,da_dang:4})[r.state];
+function card(r){
+  const img=r.thumb?`<img src="/img?s=${encodeURIComponent(r.id)}&f=${r.thumb}" alt="">`:`<img alt="">`;
+  const head=`<div><span class="badge b-${r.state}">${LABEL[r.state]}</span><span class="meta">Số ${r.n} · video ${mmss(r.duration)} · ${r.n_shorts} Short · ${r.ab>1?r.ab+" gói A/B":"không A/B"}</span></div>
+    <p class="title">${esc(r.title)}</p>`;
+  let body="";
+  if(r.state==="san_sang"||r.state==="do_dang"){
+    const p=r.plan||{};const busy=S.job&&S.job.running;
+    body=`<div class="row"><b>Video dài:</b><input type="date" id="d_${r.id}" value="${p.date||""}" onchange="respread('${r.id}')">
+      <input type="time" id="t_${r.id}" step="300" value="${p.time||S.long_time}" onchange="respread('${r.id}')">${p.auto?'<span class="mute">(máy gợi ý ngày trống kế tiếp)</span>':""}</div>
+      <div class="shorts">${r.shorts.map((s,i)=>`<div class="sh"><span class="t">Ngắn ${s.k} · ${mmss(s.duration)} · ${esc(s.title)}</span>
+        <input type="datetime-local" step="300" class="st_${r.id}" value="${toLocal((p.shorts||[])[i])}" onchange="savePlan('${r.id}')"></div>`).join("")}</div>
+      <div class="row"><button onclick="respread('${r.id}')">Rải lại giờ Short</button><span class="mute" id="sv_${r.id}"></span>
+      <button class="pri" ${busy?"disabled":""} onclick="publish('${r.id}')">${r.state==="do_dang"?"Đăng tiếp phần dở":"Lên lịch đăng"}</button></div>
+      ${r.state==="do_dang"?'<div class="mute" style="margin-top:6px">Đăng dở: bấm để làm tiếp — giữ nguyên giờ đã gửi lần trước, không đăng trùng.</div>':""}`;
+  }else if(r.state==="hen"||r.state==="da_dang"){
+    const L=r.published.long||{};
+    body=`<div class="shorts"><div class="sh"><span class="t"><b>Video dài</b> · <a href="${L.url}" target="_blank">${L.url}</a></span><span>${L.at||"đã công khai"}</span></div>`+
+      r.published.shorts.map(s=>`<div class="sh"><span class="t">Ngắn ${s.k} · <a href="${s.url}" target="_blank">${s.url}</a></span><span>${s.at||"đã công khai"}</span></div>`).join("")+`</div>`+
+      (r.published.manual.length?`<div class="meta"><b>Còn làm tay:</b><br>${r.published.manual.map(esc).join("<br>")}</div>`:"");
+  }else{
+    body=`<div class="mute">Chưa DUYỆT 2 — duyệt xong sẽ vào hàng chờ đăng.</div>`;
+  }
+  return `<div class="card">${img}<div>${head}${body}</div></div>`;
+}
+async function respread(id){
+  const r=S.rows.find(x=>x.id===id);const d=$("#d_"+id).value,t=$("#t_"+id).value;if(!d||!t)return;
+  try{const xs=await api(`/api/shorts?date=${d}&time=${t}&n=${r.n_shorts}`);document.querySelectorAll(".st_"+id).forEach((el,i)=>el.value=toLocal(xs[i]));await savePlan(id)}catch(e){alert(e.message)}
+}
+function planOf(id){return{id,date:$("#d_"+id).value,time:$("#t_"+id).value,shorts:[...document.querySelectorAll(".st_"+id)].map(el=>fromLocal(el.value))}}
+// Gõ giờ xong là lưu (data/kho.json) — tải lại trang không mất; chỉ vẽ lại lịch, không vẽ lại thẻ đang gõ
+async function savePlan(id){const p=planOf(id),m=$("#sv_"+id);if(!p.date||!p.time||p.shorts.some(s=>!s))return;
+  try{S=await api("/api/plan",p);renderCal();if(m)m.textContent="đã lưu "+new Date().toTimeString().slice(0,5)}catch(e){if(m)m.textContent="";alert("Lỗi lưu giờ: "+e.message)}}
+async function saveTime(){try{S=await api("/api/settings",{long_time:$("#longTime").value});render()}catch(e){alert("Lỗi: "+e.message)}}
+async function publish(id){
+  const p=planOf(id),r=S.rows.find(x=>x.id===id);
+  const past=new Date(p.date+"T"+p.time)<new Date(Date.now()+5*60000);
+  const msg=`Đăng Số ${r.n}: «${r.title}»\n\nVideo dài: ${past?"CÔNG KHAI NGAY":p.date+" "+p.time}\n`+p.shorts.map((s,i)=>`Ngắn ${r.shorts[i].k}: ${s}`).join("\n")+`\n\nTải lên YouTube và hẹn giờ như trên?`;
+  if(!confirm(msg))return;
+  try{const j=await api("/api/publish",p);showJob(j);startPoll()}catch(e){alert("Lỗi: "+e.message)}
+}
+function showJob(j){
+  if(!j||!j.story){$("#jobPanel").style.display="none";return}
+  $("#jobPanel").style.display="";const rel=j.kind==="related";$("#jobTitle").textContent=(rel?(j.running?"Đang gắn Video liên quan · Số ":"Gắn Video liên quan gần nhất · Số "):(j.running?"Đang đăng Số ":"Lần đăng gần nhất · Số "))+j.story+(j.running?"…":(j.code===0?" · xong":" · có lỗi (xem dưới)"));
+  const pre=$("#jobLog");const atBottom=pre.scrollTop+pre.clientHeight>=pre.scrollHeight-20;
+  pre.innerHTML=(j.lines||[]).map(l=>l.startsWith("✘")?`<span class="err">${esc(l)}</span>`:esc(l)).join("\n");if(atBottom)pre.scrollTop=pre.scrollHeight;
+  if(j.running)startPoll();
+}
+function startPoll(){if(polling)return;polling=setInterval(async()=>{const j=await api("/api/job");showJob(j);if(!j.running){clearInterval(polling);polling=null;load()}},2000)}
+load();
+fetch("/api/ping").catch(()=>{});setInterval(()=>fetch("/api/ping").catch(()=>{}),20000);
+</script>
+</body>
+</html>
