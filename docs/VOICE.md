@@ -111,8 +111,8 @@ tự). Sửa một câu → chỉ đoạn chứa câu đó đổi băm và đư�
   (`shorts.max_s`), vượt trần kể cả ở tốc độ tối đa mới chọn lại. Hình mỗi Short (không tiếng, đã đè bìa) cache theo khóa
   trang + độ dài + chữ phủ + bìa + mã dựng (`shorts/short_N.cover.key`).
 
-## Rút thời gian — đọc chồng (chủ kênh 05/12/2026; đo 06/12/2026 — CHƯA ÁP, chờ duyệt)
-`tts.overlap: true` (mặc định đang TẮT): VieNeu + Whisper nạp MỘT lần cho cả bước; VieNeu đọc theo lô (`batch_size`, tự hạ theo
+## Rút thời gian — đọc chồng (chủ kênh 05/12/2026; BẬT 06/12/2026 từ truyện kế tiếp, giữ 3 vòng đọc lại)
+`tts.overlap: true`: VieNeu + Whisper nạp MỘT lần cho cả bước; VieNeu đọc theo lô (`batch_size`, tự hạ theo
 `batch_ladder` khi hết VRAM), Whisper ở luồng riêng kiểm lô vừa đọc; câu nghi sai gom lại đọc lại theo lô tối đa `max_retakes` vòng
 (gồm vòng đầu). Hai model thay phiên dùng GPU (`tts.GPU_TURN`): gọi CUDA cùng lúc từ hai luồng làm tiến trình chết native
 (0xC0000409, p005 lô 32 đoạn gom) — phần CPU (nạp/cắt/hậu kỳ/CER) vẫn chạy chồng. Whisper chạy GPU chứ không CPU: CPU int8 chậm
@@ -129,6 +129,21 @@ tự). Sửa một câu → chỉ đoạn chứa câu đó đổi băm và đư�
 | câu nghi lỗi còn lại | 9 | 12 |
 | đoạn gom đạt | 159/162 | 157/162 |
 
-Chất lượng khác: bản mới còn nhiều hơn 3 câu nghi lỗi (bớt một vòng đọc lại) và VRAM sát trần 6 GB → chưa áp; bật thì đổi
-`tts.overlap`, `batch_size`/`batch_ladder`, `max_retakes` trong config.
+Bản đo 2 vòng còn nhiều hơn 3 câu nghi lỗi → khi bật (chủ kênh 06/12/2026) GIỮ `max_retakes: 3`; lô 32 (`batch_ladder`
+[32, 16, 8, 4, 1]).
+
+**Tự tắt (chủ kênh 06/12/2026):** trong lúc đọc, code đo VRAM cả máy (nvidia-smi mỗi 2 s, `tts._VramPeak`):
+- VRAM đỉnh vượt `tts.overlap_max_vram_mib` (5 900 MiB) → dừng đọc chồng ở lô kế, đọc lại TUẦN TỰ cả phần chưa xong;
+- tiến trình đọc chồng chết vì lỗi GPU (mã khác 0, vd. 0xC0000409) → chạy lại tiến trình con ở chế độ tuần tự.
+Cả hai ghi cảnh báo trong log và `voice/lines.json → overlap_off` (lý do) — truyện đó giữ TẮT ở các lần đọc sau.
+
+**Số đo mỗi lần đọc** (`voice/lines.json → run`, log dòng "số đo giọng"): đọc chồng hay tuần tự, số câu đọc, số lượt câu đọc lại,
+VRAM đỉnh (MiB), thời gian GPU / cả bước, giây audio, câu nghi lỗi còn lại. Mốc so: Số 1 (đọc tuần tự, theo đoạn) 726 câu,
+2 420 s audio, còn 1 câu nghi lỗi — thời gian và VRAM của Số 1 không được ghi lúc đó, nên so tốc độ với bản đo tuần tự p005 ở
+bảng trên (RTF 0,381, VRAM 4,0 GB). Truyện kế tiếp chạy xong thì ghi số đo thật vào đây:
+
+| truyện | chế độ | câu | audio | thời gian máy | RTF | VRAM đỉnh | đọc lại | nghi lỗi còn |
+|---|---|---|---|---|---|---|---|---|
+| Số 1 (mốc) | tuần tự, theo đoạn | 726 | 2 420 s | — | — | — | — | 1 |
+| (truyện kế tiếp) | đọc chồng | | | | | | | |
 

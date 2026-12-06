@@ -57,14 +57,27 @@ class Overlap(unittest.TestCase):
         self.d = Path(tempfile.mkdtemp())
         Eng.loads = 0
 
-    def run_(self, texts):
+    def run_(self, texts, over=False):
         js = jobs(texts)
         made = []
 
         def mk(cfg):
             made.append(Eng())
             return made[-1]
+
+        class Peak:     # nvidia-smi giả
+            def __init__(self, cap, on=True):
+                self.peak, self.over = (6100 if over else 3400), __import__("threading").Event()
+                if over:
+                    self.over.set()
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *a):
+                pass
         with mock.patch.object(tts, "make_engine", side_effect=mk), mock.patch.object(tts, "Checker", Chk), \
+             mock.patch.object(tts, "_VramPeak", Peak), \
              mock.patch.object(tts, "_post", side_effect=lambda cfg, a, sr, v, out: tts.A.save_wav(out, a, sr)):
             res = tts._all_rounds(self.cfg, js, [], self.d)
         return js, res, made
@@ -75,6 +88,36 @@ class Overlap(unittest.TestCase):
         self.assertEqual(len(made), 1)                         # nạp VieNeu một lần cho cả bước (cả vòng đọc lại)
         self.assertEqual(made[0].calls, [4, 4, 3, 2])          # lô 4 · vòng 2 đọc lại 2 câu khó trong MỘT lô
         self.assertEqual(res["h9"]["cer"], 0.0)
+        m = res["_meta"]                                       # số đo ghi vào lines.json để so giữa các truyện
+        self.assertEqual((m["overlap"], m["retake_lines"], m["peak_vram_mib"]), (True, 2, 3400))
+
+    def test_vram_over_cap_turns_overlap_off(self):
+        """VRAM đỉnh > tts.overlap_max_vram_mib (5,9 GB) → tắt đọc chồng cho truyện, đọc lại tuần tự, ghi lý do (06/12/2026)."""
+        self.cfg.pipeline["tts"]["overlap_max_vram_mib"] = 5900
+        js, res, made = self.run_(["câu một", "câu hai"], over=True)
+        m = res["_meta"]
+        self.assertFalse(m["overlap"])
+        self.assertIn("5900", m["overlap_off"])
+        self.assertEqual({res["h0"]["cer"], res["h1"]["cer"]}, {0.0})   # vẫn đọc xong đủ câu (tuần tự)
+
+    def test_gpu_crash_reruns_without_overlap(self):
+        import pickle
+        cfg = copy.deepcopy(self.cfg)
+        cfg.pipeline["tts"]["subprocess"] = True
+        seen = []
+
+        def run(argv, cwd=None):
+            job = pickle.loads(Path(argv[-2]).read_bytes())
+            seen.append(job["no_overlap"])
+            if len(seen) == 1:
+                return mock.Mock(returncode=0xC0000409)
+            Path(argv[-1]).write_bytes(pickle.dumps({"h0": {"cer": 0.0}, "_meta": {"overlap": False, "overlap_off": job["no_overlap"]}}))
+            return mock.Mock(returncode=0)
+        with mock.patch("subprocess.run", side_effect=run):
+            res = tts._gpu_rounds(cfg, jobs(["câu một"]), self.d)
+        self.assertEqual(seen[0], "")
+        self.assertIn("lỗi GPU", seen[1])
+        self.assertIn("lỗi GPU", res["_meta"]["overlap_off"])
 
     def test_max_two_rounds(self):
         js, res, made = self.run_(["câu đọc sai mãi", "câu ổn"])

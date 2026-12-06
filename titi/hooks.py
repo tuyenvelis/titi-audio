@@ -256,6 +256,46 @@ def _judge(ctx, *, prompt: str, step: str, label: str, model: str | None, key: s
     return {str(r): k for k, r in enumerate(rows)} if key == "order" else {str(r.get("id")): r for r in rows}
 
 
+def cold_fix(ctx, cfg: Config, cands: list[dict], script: str, warns: list[str], check) -> list[dict]:
+    """Đọc nguội phải nói đúng "ai làm gì với ai, trớ trêu ở đâu" (chủ kênh 06/12/2026, bài học Số 1: "…lại là vợ của bố" — người
+    đọc không biết đó là vợ cả bị bố phản bội). MỘT lượt model biết kịch bản đối chiếu câu trả lời đọc nguội; sai vì một cụm quan hệ
+    mơ hồ → code thay ĐÚNG cụm đó (swap_phrase, lọc cứng lại), rồi đọc nguội lại các tiêu đề đã sửa (ghi kết quả, không sửa vòng 2).
+    Trả các ứng viên đã sửa."""
+    from .iq import title_kb as KB
+    T = KB.tcfg()
+    items = [{"id": c["id"], "tieu_de": c["text"], "doc_nguoi": c["cold"]["answer"]} for c in cands]
+    res = _judge(ctx, prompt="title_cold_check", step="hook.cold_check", label="hook.cold_check (đọc nguội nêu đúng quan hệ?)",
+                 model=(T.get("cold_check") or {}).get("model"), key="checks", ids=[c["id"] for c in cands], SCRIPT=script,
+                 ITEMS=json.dumps(items, ensure_ascii=False))
+    if res is None:
+        warns.append("chưa đối chiếu được đọc nguội với kịch bản (model lỗi mãi)")
+        return []
+    fixed = []
+    for c in cands:
+        r = res.get(c["id"]) or {}
+        c["cold"]["dung"] = bool(r.get("dung"))
+        if r.get("dung"):
+            continue
+        c["cold"]["thieu"] = str(r.get("thieu") or "")
+        t = swap_phrase(c["text"], str(r.get("cum") or ""), str(r.get("sua") or ""))
+        hp = check(t, c) if t else ["không có cụm cụ thể để sửa"]
+        if t and not hp:
+            c["before_cold"], c["text"] = c["text"], t
+            fixed.append(c)
+            log(f"  {c['id']}: đọc nguội thiếu «{c['cold']['thieu']}» → sửa cụm «{r.get('cum')}» → «{r.get('sua')}»: {t}")
+        else:
+            warns.append(f"{c['id']}: đọc nguội không nêu đúng quan hệ ({c['cold']['thieu']}) — chưa sửa được: {'; '.join(hp)}")
+    if fixed:
+        again = _judge(ctx, prompt="title_cold", step="hook.cold2", label="hook.cold2 (đọc nguội lại sau sửa)",
+                       model=(T.get("cold") or {}).get("model"), key="answers", ids=[c["id"] for c in fixed],
+                       TITLES="\n".join(f"{c['id']} · {c['text']}" for c in fixed))
+        for c in fixed:
+            a = (again or {}).get(c["id"]) or {}
+            c["cold"]["answer"] = {k: a.get(k) for k in ("ai", "chuyen_gi", "cu_lat")}
+            c["cold"].update(cold_hits(a, c["cues"]))
+    return fixed
+
+
 def _save(st: Story, out: dict) -> dict:
     st.p("upload").mkdir(exist_ok=True)
     write_json(st.p("upload", "hooks.json"), out)
@@ -429,6 +469,10 @@ def _propose(cfg: Config, st: Story) -> dict:
             f"{'✓' if c['cold']['chuyen_gi'] else '✗'} · cú lật «{a.get('cu_lat')}»")
     if by_ans is None:
         warns.append("chưa đọc nguội được (model lỗi mãi)")
+    else:
+        cold_fix(ctx, cfg, passed, script, warns, check=lambda t, c: hard_problems(
+            t, title_len=len(full_title(cfg, t, label)), max_chars=max_chars, names_ok=names_ok, names_used=c["names"], era=era,
+            address=A))
     # xếp hạng mù: trộn với tiêu đề thắng thật cùng thể loại
     wpool = [{"id": f"w{i}", "text": w} for i, w in enumerate(wins, 1)]
     pool = [{"id": c["id"], "text": c["text"]} for c in passed] + wpool

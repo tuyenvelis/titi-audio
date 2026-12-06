@@ -123,6 +123,14 @@ nhân vật, cấm dấu chấm phẩy, giữ ý lõi, và lọc theo khối ch�
   - *ai*: câu trả lời "ai" nêu đúng vai;
   - *chuyện gì*: câu trả lời "chuyện gì" + "cú lật" nêu đúng tình huống.
 
+**a2. Đọc nguội phải nêu đúng quan hệ** (chủ kênh 06/12/2026, bài học Số 1; `prompts/title_cold_check.md`, `title.yaml → cold_check`)
+- Người đọc nguội phải tự nói đúng **ai làm gì với ai, trớ trêu ở đâu**. MỘT lượt model biết kịch bản đối chiếu câu trả lời đọc nguội.
+- Sai vì một CỤM QUAN HỆ MƠ HỒ → code thay ĐÚNG cụm đó (`swap_phrase`, lọc cứng lại §4), rồi đọc nguội lại tiêu đề đã sửa (ghi
+  kết quả, không sửa vòng 2). Sai mà không do một cụm cụ thể → cảnh báo, không viết lại cả câu.
+- Ví dụ Số 1: "Bố ruột bỏ tôi ở công viên giữa đêm rét, người theo bế tôi về lại là **vợ của bố**" — người kể là con riêng (con
+  ngoài giá thú), người đọc nguội không biết "vợ của bố" là vợ cả bị chính bố phản bội nên mất chỗ trớ trêu → sửa cụm thành
+  "**người vợ bị bố phản bội**".
+
 **b. Xếp hạng mù** (MỘT lượt model rẻ, `prompts/title_rank.md`)
 - Trộn các ứng viên với 10 tiêu đề thắng thật cùng thể loại. Thứ tự trộn cố định theo truyện.
 - Model xếp theo mức muốn bấm, không biết câu nào là của kênh.
@@ -181,6 +189,6 @@ nhân vật, cấm dấu chấm phẩy, giữ ý lõi, và lọc theo khối ch�
 | Phần | Tệp |
 |---|---|
 | Code | `titi/hooks.py` (viết, lọc cứng, sửa ứng viên trượt, đọc nguội, xếp hạng + điểm, nhiều tập), `titi/iq/title_kb.py` (kho, hướng, học vòng lại) |
-| Prompt | `prompts/title_write.md`, `prompts/title_facts.md`, `prompts/title_fix.md`, `prompts/title_cold.md`, `prompts/title_rank.md` |
+| Prompt | `prompts/title_write.md`, `prompts/title_facts.md`, `prompts/title_fix.md`, `prompts/title_cold.md`, `prompts/title_cold_check.md`, `prompts/title_rank.md` |
 | Cấu hình | `config/title.yaml` |
 | Kết quả | `upload/hooks.json` gồm: `candidates` (kind, lọc cứng, đối chiếu, bản trước khi sửa, đọc nguội, điểm), `rank_order`, `ranked`, `packages`, `chosen`, `title`, `warnings` |

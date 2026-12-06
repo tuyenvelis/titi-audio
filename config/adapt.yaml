@@ -25,7 +25,7 @@ budget:                  # trần lượt gọi model THẬT (không tính cache
   adapt: {base: 30, per_pass: 5, per_scene: 6}   # dịch chuyển thể: làm sạch + bảng Việt hóa + đọc soát + mở đầu + lời bình +
                                    # seo_draft (base) + mỗi lượt dịch (viết, kiểm, sửa + gọi lại) + (hai bước) mỗi cảnh viết lại (viết,
                                    # truyện đến đây, trích sự kiện, kiểm, sửa + gọi lại) — trần = base + per_pass × lượt + per_scene × cảnh
-  hook: 10               # tiêu đề (docs/TITLE.md): viết + đối chiếu kịch bản + sửa + đối chiếu lại + đọc nguội + xếp hạng + gọi lại
+  hook: 12               # tiêu đề (docs/TITLE.md): viết + đối chiếu kịch bản + sửa + đối chiếu lại + đọc nguội + đối chiếu đọc nguội + đọc nguội lại + xếp hạng + gọi lại
   seo: 6                 # kiểm chữ đăng khớp kịch bản: kiểm + sửa + kiểm lại + gọi lại
   shorts: 8              # chọn Short: (chọn opus + xét chùng + chấm câu mở) × (1 + chọn lại 1) = 6, dư 2 gọi lại (luật hook 06/12/2026)
 

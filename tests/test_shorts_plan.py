@@ -55,6 +55,44 @@ class CodeFix(unittest.TestCase):
         self.assertTrue(any("bạo lực" in e for e in err))
 
 
+class OpenRules(unittest.TestCase):
+    """LUẬT CỨNG câu mở Short (chủ kênh 06/12/2026, bài học 3 Short Số 1 — docs/RULES.md §7): code kiểm trước khi chấm."""
+    R = SP.S(CFG)["open_rules"]
+
+    def by(self, *lines):
+        return {i: {"id": i, "line": ln, "text": ln.split("] ", 1)[1], "dur": 2.0} for i, ln in enumerate(lines, 1)}
+
+    def test_so1_openings(self):
+        cu1 = self.by("[DẪN] Ngày đầu tiên tôi bước chân vào nhà mới, cả căn nhà như nổ tung.")         # 22,1 % giữ chân
+        cu2 = self.by("[DẪN] Bà nội vốn nặng tư tưởng trọng nam khinh nữ.",
+                      "[DẪN] Bà túm cổ áo lôi tôi ra cửa, rồi đẩy mạnh một cái.")                      # 52,4 %
+        cu3 = self.by("[NAM:A|nhỏ] Ăn xong anh đưa nó đi ngay, chỉ bữa này thôi em.")                   # 24,4 %
+        p1 = SP.open_problems([1], cu1, self.R, [])
+        self.assertTrue(any("vai/tên" in x for x in p1) and any("ẩn dụ" in x for x in p1))
+        self.assertEqual(SP.open_problems([1, 2], cu2, self.R, []), [])
+        p3 = SP.open_problems([1], cu3, self.R, [])
+        self.assertTrue(any("thoại" in x for x in p3) and any("«nó»" in x for x in p3))
+
+    def test_dialog_naming_relation_and_names_pass(self):
+        by = self.by("[NỮ:A|giận] Mẹ kế như tôi thì đuổi con riêng của anh ra khỏi nhà đấy!")
+        self.assertFalse(any("thoại" in x for x in SP.open_problems([1], by, self.R, [])))
+        by = self.by("[DẪN] Hắn tát tôi ngay giữa sân.", "[DẪN] Lan đẩy tôi ngã.")
+        self.assertTrue(any("«hắn»" in x for x in SP.open_problems([1], by, self.R, [])))
+        self.assertEqual(SP.open_problems([2], by, self.R, ["Lan"]), [])                           # tên trong localization
+
+    def test_failing_opening_moves_start_to_nearest_passing(self):
+        by = BY(60)
+        by[7]["text"] = "Ngày ấy trời như sắp sập."
+        by[8]["text"] = "Nó cười khẩy."
+        by[9]["text"] = "Mẹ kế đuổi tôi ra khỏi nhà."
+        sh, err, notes = SP.fix_open({"end": 20, "answer": 21, "title": "Bị đuổi"}, 7, sorted(by), by, CFG, self.R, [])
+        self.assertEqual(err, [])
+        self.assertEqual(sh["ids"][0], 9)
+        self.assertTrue(any("dời tới dòng 9" in n for n in notes))
+        _, err, _ = SP.fix_open({"end": 20, "answer": 21, "title": "Bị đuổi"}, 10, sorted(by), by, CFG, self.R, [])
+        self.assertTrue(any("luật cứng câu mở" in e for e in err))                                  # cả đoạn không câu nào đạt
+
+
 class Lint(unittest.TestCase):
     def test_lint_catches_gap_jump_and_wrong_start(self):
         seq = list(range(7, 100))
@@ -95,8 +133,8 @@ class Hook(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp())
         st = self.st = _St(self.tmp)
-        script = ["[BEAT:1]"] + [f"[DẪN] Câu số {i}." for i in range(2, 120)]
-        script[9] = "[DẪN] Câu số 10 XUNG ĐỘT bị đuổi khỏi nhà."
+        script = ["[BEAT:1]"] + [f"[DẪN] Câu số {i}: mẹ kế đánh tôi." for i in range(2, 120)]
+        script[9] = "[DẪN] Câu số 10 XUNG ĐỘT: mẹ kế đuổi tôi khỏi nhà."
         script[39] = "[NỮ:A|giận] Cút ngay!"                         # thoại cắt khúc lời dẫn
         for i in range(20, 30):
             script[i - 1] = f"[DẪN] Câu số {i} tả cảnh trời mưa."
@@ -156,7 +194,7 @@ class PlanFlow(unittest.TestCase):
         self.tmp = Path(tempfile.mkdtemp())
         st = self.st = _St(self.tmp)
         script = ["[BEAT:1]", "[DẪN] Câu móc mở đầu.", "[DẪN] Nghe cho trọn nhé.", "[DẪN] Truyện hay lắm."] + \
-            [f"[DẪN] Câu số {i}." for i in range(5, 120)]
+            [f"[DẪN] Câu số {i}: mẹ kế đánh tôi." for i in range(5, 120)]
         st.p("script.txt").write_text("\n".join(script) + "\n", encoding="utf-8")
         st.p("voice", "lines.json").write_text(json.dumps({"lines": [{"i": i, "lineno": i, "text": script[i - 1][6:], "duration": 3.0,
                                                                      "file": f"lines/{i}.wav"} for i in range(2, 120)]}), encoding="utf-8")

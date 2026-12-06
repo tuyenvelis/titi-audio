@@ -137,6 +137,20 @@ Cú pháp tag: `prompts/adapt_translate.md`; parser `titi/script.py`. `[BEAT]` d
   - HOOK MỞ: câu đầu (3 giây đầu — câu đầu, thêm câu thứ hai nếu câu đầu < 3 s) TỰ NÓ là xung đột / tình huống gây sốc, nghe riêng đã
     muốn nghe tiếp. Mở bằng câu dẫn bối cảnh / tả cảnh / giới thiệu nhân vật / thoại chưa rõ ai nói → loại; dời điểm bắt đầu tới câu
     xung đột gần nhất mà vẫn đủ hiểu. Short "mở màn" vẫn ưu tiên phần đầu truyện nhưng bắt đầu ở câu xung đột đầu tiên.
+  - LUẬT CỨNG CÂU MỞ (chủ kênh 06/12/2026 — code kiểm TRƯỚC khi chấm, `shorts_plan.open_problems`, từ khóa ở
+    `config/pipeline.yaml → shorts.open_rules`; trượt → `fix_open` dời điểm bắt đầu tới câu đạt GẦN NHẤT phía sau, giữ điểm cắt;
+    cả đoạn không câu nào đạt → lỗi, chọn lại):
+    1. Câu đầu có chủ thể gọi rõ VAI/TÊN (bà nội, vợ của bố, anh trai… hoặc tên trong bảng Việt hóa); KHÔNG mở bằng đại từ
+       (nó, hắn, bà ấy, anh ta…) khi chưa ai được nhắc trước nó trong Short.
+    2. KHÔNG mở bằng ẩn dụ / so sánh cần biết chuyện mới hiểu ("như", "tựa", "chẳng khác gì"…; trừ "như vậy/như thế/như cũ"…).
+    3. KHÔNG mở bằng câu thoại khi người nghe chưa biết ai nói với ai — thoại chỉ được mở khi chính câu thoại nêu vai/tên.
+    4. Trong 3 giây đầu có hành động / xung đột cụ thể (động từ trong `action`, hoặc "bị …").
+    Ví dụ thật Số 1 (test `tests/test_shorts_plan.py::OpenRules`):
+    | Short | Câu mở | Giữ chân | Luật cứng |
+    |---|---|---|---|
+    | «Về đâu cũng bị xua đuổi» | "Bà nội vốn nặng tư tưởng trọng nam khinh nữ." + "…bà… lôi tôi ra cửa, rồi đẩy mạnh một cái." | 52,4 % | ĐẠT — vai "bà nội", hành động lôi/đẩy trong 3 s |
+    | «Bị vợ bố ép đuổi khỏi nhà» | "Ngày đầu tiên tôi bước chân vào nhà mới, cả căn nhà như nổ tung." | 22,1 % | TRƯỢT — không vai/tên, ẩn dụ "như nổ tung", không hành động |
+    | «Bữa cơm cuối trước khi bị bỏ» | (thoại) "Ăn xong anh đưa nó đi ngay, chỉ bữa này thôi em." | 24,4 % | TRƯỢT — thoại chưa rõ ai nói với ai, "nó" chưa ai được nhắc |
   - GIỮ CHÂN: code tìm khúc lời dẫn liền không thoại > `shorts.slack_s` (15 s); MỘT lượt model xét từng khúc có sự việc mới (hành
     động, biến cố, tiết lộ, quyết định) không — CHÙNG → loại phương án đó, chọn đoạn khác (không cắt câu). Không loại theo độ dài
     đơn thuần: Short 52 % của Số 1 có hai khúc lời dẫn 45 s dồn dập sự việc.

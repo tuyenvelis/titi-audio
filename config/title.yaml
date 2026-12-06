@@ -17,6 +17,9 @@ fix:
   model: sonnet           # ứng viên trượt lọc cứng: sửa đúng chỗ vi phạm, một vòng
 cold:
   model: haiku            # đọc nguội: model rẻ, KHÔNG biết truyện; chỉ thành điểm cộng
+cold_check:
+  model: sonnet           # đối chiếu đọc nguội với kịch bản: phải nêu đúng "ai làm gì với ai, trớ trêu ở đâu"; sai vì cụm quan hệ
+                          # mơ hồ → sửa đúng cụm đó rồi đọc nguội lại (chủ kênh 06/12/2026, bài học Số 1)
 address:                  # điều d: xưng hô hợp bối cảnh (bảng Việt hóa → era; không có = hiện đại)
   archaic: [ta, ngươi, nàng, chàng, y, thiếp, huynh, muội]       # truyện hiện đại không dùng
   modern: [anh ấy, cô ấy, anh ta, cô ta, bạn trai, bạn gái, sếp]  # truyện cổ không dùng

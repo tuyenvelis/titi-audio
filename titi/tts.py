@@ -556,22 +556,75 @@ def _group_rounds(cfg: Config, groups: list[dict], d: Path, lex: dict | None = N
     return back
 
 
-def _all_rounds(cfg: Config, todo: list[dict], groups: list[dict], d: Path, lex: dict | None = None) -> dict:
-    """Đoạn gom trước, câu lẻ + câu của đoạn lỗi sau. → {băm câu: {cer, best, mode, joined}}.
-    `tts.overlap` (mặc định) → đọc CHỒNG: VieNeu + Whisper nạp một lần, Whisper kiểm lô vừa đọc trong lúc VieNeu đọc lô sau."""
+class VramOver(TitiError):
+    """VRAM đỉnh vượt `tts.overlap_max_vram_mib` khi đọc chồng → tắt đọc chồng cho truyện này, đọc tuần tự."""
+
+
+class _VramPeak:
+    """Đo VRAM đỉnh cả máy (nvidia-smi, mỗi `every` s) trong lúc đọc giọng; vượt `cap` MiB → bật cờ `over`."""
+    def __init__(self, cap: int | None, on: bool = True, every: float = 2.0):
+        from .util import gpu_used_mib
+        self.cap, self.on, self.every, self._f = cap, on, every, gpu_used_mib
+        self.peak, self.over, self._stop = 0, threading.Event(), threading.Event()
+        self._th = threading.Thread(target=self._run, daemon=True)
+
+    def _run(self):
+        while not self._stop.is_set():
+            v = self._f()
+            if v is None:
+                return
+            self.peak = max(self.peak, v)
+            if self.cap and v > self.cap:
+                self.over.set()
+            self._stop.wait(self.every)
+
+    def __enter__(self):
+        if self.on:
+            self._th.start()
+        return self
+
+    def __exit__(self, *a):
+        self._stop.set()
+        if self.on:
+            self._th.join(timeout=15)
+
+
+def _all_rounds(cfg: Config, todo: list[dict], groups: list[dict], d: Path, lex: dict | None = None,
+                no_overlap: str = "") -> dict:
+    """Đoạn gom trước, câu lẻ + câu của đoạn lỗi sau. → {băm câu: {cer, best, mode, joined}, "_meta": số đo lần đọc}.
+    `tts.overlap` → đọc CHỒNG: VieNeu + Whisper nạp một lần, Whisper kiểm lô vừa đọc trong lúc VieNeu đọc lô sau. VRAM đỉnh vượt
+    `tts.overlap_max_vram_mib` → dừng đọc chồng, đọc lại tuần tự, cảnh báo (chủ kênh 06/12/2026). `no_overlap` = lý do đã tắt sẵn."""
+    import copy
+    import time as _t
     T = cfg.pipeline["tts"]
-    if T["engine"] != "dummy" and bool(T.get("asr_check")) and T.get("overlap", True):
-        singles = _overlap_rounds(cfg, todo, groups, d, lex)
-    else:
-        singles = list(todo) + _group_rounds(cfg, groups, d, lex)
-        _rounds(cfg, singles, d, lex)
-    out = {}
+    t0 = _t.time()
+    meta: dict = {"overlap": False, "retake_lines": 0, **({"overlap_off": no_overlap} if no_overlap else {})}
+    on = T["engine"] != "dummy" and bool(T.get("asr_check")) and T.get("overlap", True) and not no_overlap
+    cap = int(T["overlap_max_vram_mib"]) if on and T.get("overlap_max_vram_mib") else None
+    with _VramPeak(cap, on=T["engine"] != "dummy") as vp:
+        singles = None
+        if on:
+            todo0, groups0 = copy.deepcopy(todo), copy.deepcopy(groups)
+            try:
+                singles = _overlap_rounds(cfg, todo, groups, d, lex, over=vp.over, meta=meta)
+                meta["overlap"] = True
+            except VramOver as e:
+                meta.update(overlap_off=str(e), retake_lines=0)
+                log(f"  ⚠ {e} → TẮT đọc chồng cho truyện này, đọc lại tuần tự")
+                todo[:], groups[:] = todo0, groups0
+        if singles is None:
+            singles = list(todo) + _group_rounds(cfg, groups, d, lex)
+            _rounds(cfg, singles, d, lex, meta=meta)
+    meta.update(peak_vram_mib=vp.peak or None, gpu_wall_s=round(_t.time() - t0, 1))
+    out: dict = {}
     for j in [*singles, *(m for g in groups for m in g["members"])]:
         out[j["hash"]] = {k: j[k] for k in ("cer", "best", "mode", "joined") if k in j}
+    out["_meta"] = meta
     return out
 
 
-def _overlap_rounds(cfg: Config, todo: list[dict], groups: list[dict], d: Path, lex: dict | None = None) -> list[dict]:
+def _overlap_rounds(cfg: Config, todo: list[dict], groups: list[dict], d: Path, lex: dict | None = None,
+                    over: threading.Event | None = None, meta: dict | None = None) -> list[dict]:
     """VieNeu đọc lô k+1 trong lúc Whisper (luồng riêng — ctranslate2 nhả GIL) kiểm lô k. VieNeu và Whisper nạp MỘT lần cho cả
     bước, cùng nằm trên GPU (đo RTX 2060: VieNeu lô 32 ≈ 1,7 GB + Whisper turbo fp16 ≈ 1,6 GB; Whisper CPU int8 chậm hơn ~20×). Câu nghi sai gom lại đọc lại theo lô, tối đa `max_retakes` vòng (gồm vòng đầu). Trả các câu lẻ đã đọc."""
     import queue
@@ -614,6 +667,14 @@ def _overlap_rounds(cfg: Config, todo: list[dict], groups: list[dict], d: Path, 
     th = threading.Thread(target=work, daemon=True)
     th.start()
 
+    def feed(kind: str):
+        def put(ch):
+            if over is not None and over.is_set():
+                raise VramOver(f"VRAM đỉnh vượt {T.get('overlap_max_vram_mib')} MiB khi đọc chồng")
+            for x in ch:
+                q.put((kind, x))
+        return put
+
     def drain(what: str):
         tw = _t.time()
         q.join()
@@ -625,7 +686,7 @@ def _overlap_rounds(cfg: Config, todo: list[dict], groups: list[dict], d: Path, 
     try:
         if groups:
             (d / "groups").mkdir(parents=True, exist_ok=True)
-            _read_round(cfg, groups, d, eng, lambda ch: [q.put(("g", g)) for g in ch])
+            _read_round(cfg, groups, d, eng, feed("g"))
             drain("đoạn gom")
             log(f"  gom đoạn: {len(groups) - len({m['group'] for m in back})}/{len(groups)} đoạn đạt")
             singles += back
@@ -635,7 +696,9 @@ def _overlap_rounds(cfg: Config, todo: list[dict], groups: list[dict], d: Path, 
                 break
             if rnd:
                 log(f"  đọc lại {len(pending)} câu nghi lỗi theo lô (vòng {rnd + 1})")
-            _read_round(cfg, pending, d, eng, lambda ch: [q.put(("s", j)) for j in ch])
+                if meta is not None:
+                    meta["retake_lines"] += len(pending)
+            _read_round(cfg, pending, d, eng, feed("s"))
             drain("câu lẻ")
             pending = [j for j in pending if j.pop("_fail", False)]
         for j in singles:
@@ -652,7 +715,7 @@ def _overlap_rounds(cfg: Config, todo: list[dict], groups: list[dict], d: Path, 
     return singles
 
 
-def _rounds(cfg: Config, todo: list[dict], d: Path, lex: dict | None = None) -> None:
+def _rounds(cfg: Config, todo: list[dict], d: Path, lex: dict | None = None, meta: dict | None = None) -> None:
     """Đọc → kiểm Whisper → đọc lại câu lỗi (tối đa max_retakes vòng) → giữ bản tốt nhất. Ghi j['cer'] / j['best']."""
     T = cfg.pipeline["tts"]
     pending = todo
@@ -661,13 +724,16 @@ def _rounds(cfg: Config, todo: list[dict], d: Path, lex: dict | None = None) -> 
             break
         if rnd:
             log(f"  đọc lại {len(pending)} câu nghi lỗi (vòng {rnd + 1})")
+            if meta is not None:
+                meta["retake_lines"] = meta.get("retake_lines", 0) + len(pending)
         _read_round(cfg, pending, d)
         pending = _check_round(cfg, pending, d, lex)
     for j in todo:
         _restore_best(d / f"{j['hash']}.wav", j)
 
 
-def _gpu_rounds(cfg: Config, todo: list[dict], d: Path, groups: list[dict] | None = None, lex: dict | None = None) -> dict:
+def _gpu_rounds(cfg: Config, todo: list[dict], d: Path, groups: list[dict] | None = None, lex: dict | None = None,
+                no_overlap: str = "") -> dict:
     """Chạy `_rounds` trong TIẾN TRÌNH CON (tts.subprocess, mặc định bật với VieNeu): torch/VieNeu/Whisper chỉ sống
     trong tiến trình con, nên khi bước giọng xong tiến trình chính giữ 0 MiB VRAM (ComfyUI/visual dùng được trọn 6 GB).
     Đo trên RTX 2060: xem legacy/sfx/SFX.md §Giọng (bản chụp tài liệu cũ)."""
@@ -676,7 +742,7 @@ def _gpu_rounds(cfg: Config, todo: list[dict], d: Path, groups: list[dict] | Non
     if not todo and not groups:
         return {}
     if T["engine"] == "dummy" or not T.get("subprocess", True):
-        return _all_rounds(cfg, todo, groups, d, lex)
+        return _all_rounds(cfg, todo, groups, d, lex, no_overlap)
     import pickle
     import subprocess
     import sys
@@ -685,8 +751,15 @@ def _gpu_rounds(cfg: Config, todo: list[dict], d: Path, groups: list[dict] | Non
     from .util import ROOT
     with tempfile.TemporaryDirectory(prefix="titi_voice_") as td:
         inp, out = Path(td) / "in.pkl", Path(td) / "out.pkl"
-        inp.write_bytes(pickle.dumps({"cfg": cfg, "jobs": todo, "groups": groups, "d": str(d), "lex": lex}))
-        r = subprocess.run([sys.executable, "-m", "titi.tts", "--worker", str(inp), str(out)], cwd=str(ROOT))
+        def run(off: str):
+            inp.write_bytes(pickle.dumps({"cfg": cfg, "jobs": todo, "groups": groups, "d": str(d), "lex": lex, "no_overlap": off}))
+            return subprocess.run([sys.executable, "-m", "titi.tts", "--worker", str(inp), str(out)], cwd=str(ROOT))
+        r = run(no_overlap)
+        if (r.returncode != 0 or not out.exists()) and T.get("overlap", True) and T.get("asr_check") and not no_overlap:
+            # lỗi GPU khi đọc chồng (vd. 0xC0000409 khi torch + ctranslate2 tranh CUDA) → tắt đọc chồng cho truyện này, đọc tuần tự
+            why = f"tiến trình đọc chồng lỗi GPU (mã {r.returncode})"
+            log(f"  ⚠ {why} → TẮT đọc chồng cho truyện này, đọc lại tuần tự")
+            r = run(why)
         if r.returncode != 0 or not out.exists():
             raise TitiError(f"Tiến trình đọc giọng lỗi (mã {r.returncode}) — xem log phía trên")
         return pickle.loads(out.read_bytes())
@@ -695,7 +768,7 @@ def _gpu_rounds(cfg: Config, todo: list[dict], d: Path, groups: list[dict] | Non
 def _worker(inp: Path, out: Path) -> None:
     import pickle
     job = pickle.loads(Path(inp).read_bytes())
-    res = _all_rounds(job["cfg"], job["jobs"], job.get("groups") or [], Path(job["d"]), job.get("lex"))
+    res = _all_rounds(job["cfg"], job["jobs"], job.get("groups") or [], Path(job["d"]), job.get("lex"), job.get("no_overlap") or "")
     Path(out).write_bytes(pickle.dumps(res))
 
 
@@ -875,7 +948,8 @@ def synth(cfg: Config, st: Story, *, only_flagged: bool = False, out_dir: Path |
     from contextlib import nullcontext
     from .util import gpu_lock
     with (gpu_lock(cfg, "voice") if (todo or gtodo) and T["engine"] != "dummy" else nullcontext()):
-        res = _gpu_rounds(cfg, todo, d, gtodo, lex)
+        res = _gpu_rounds(cfg, todo, d, gtodo, lex, no_overlap=str(prev_doc.get("overlap_off") or ""))
+    run = res.pop("_meta", None)
     for j in jobs:
         j.update(res.get(j["hash"]) or {})
     if only_flagged:
@@ -898,7 +972,17 @@ def synth(cfg: Config, st: Story, *, only_flagged: bool = False, out_dir: Path |
                       "joined": bool(j.get("joined") if (j["hash"] in res or j.get("reused")) else pv.get("joined", False)),
                       **({"group": j["group"]} if j.get("group") else {})})
     flagged = [l for l in lines if l["flag"]]
-    write_json(vdir / "lines.json", {"mode": "group" if grouping else "single", "lines": lines})
+    off = (run or {}).get("overlap_off") or prev_doc.get("overlap_off")
+    if run:   # số đo lần đọc này — so tốc độ / VRAM / câu nghi lỗi giữa các truyện (docs/VOICE.md §Đọc chồng)
+        run.update(lines_read=len(todo) + sum(len(g["members"]) for g in gtodo), flagged=len(flagged),
+                   audio_s=round(sum(l["duration"] for l in lines), 1), wall_s=round(_t.time() - t_start, 1))
+        log(f"  số đo giọng: {'đọc chồng' if run['overlap'] else 'tuần tự'} · đọc {run['lines_read']} câu · đọc lại "
+            f"{run['retake_lines']} lượt câu · VRAM đỉnh {run.get('peak_vram_mib') or '?'} MiB · GPU {run['gpu_wall_s']} s")
+        if run.get("overlap_off") and not prev_doc.get("overlap_off"):
+            log(f"  ⚠ CẢNH BÁO: đọc chồng đã TẮT cho truyện này — {run['overlap_off']}")
+    run = run or prev_doc.get("run")
+    write_json(vdir / "lines.json", {"mode": "group" if grouping else "single", "lines": lines,
+                                     **({"overlap_off": off} if off else {}), **({"run": run} if run else {})})
     ng = sum(1 for l in lines if l["mode"] == "group")
     nf = sum(1 for l in lines if l["mode"] == "group_fallback")
     audio_s = sum(l["duration"] for l in lines)
