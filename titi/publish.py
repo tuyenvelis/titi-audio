@@ -186,6 +186,19 @@ def _status(ids: list[str]) -> list[dict]:
     return json.loads(r.stdout or "[]")
 
 
+def short_thumbs(st) -> bool:
+    """Bìa Short: YouTube chỉ nhận khi video đã xử lý xong (đặt lúc vừa tải thì API trả OK mà Short không đổi bìa).
+    True = mọi Short đã có bìa."""
+    return _node("thumbs", str(st.p("upload", "publish_job.json")), str(st.p("upload", "publish_state.json"))).returncode == 0
+
+
+def pending_short_thumbs(st) -> bool:
+    job = read_json(st.p("upload", "publish_job.json"), default={}) or {}
+    items = (read_json(st.p("upload", "publish_state.json"), default={}) or {}).get("items") or {}
+    return any(it.get("k") is not None and it.get("thumbnail") and (items.get(it["key"]) or {}).get("id")
+               and "thumbnail_processed" not in (items[it["key"]].get("done") or []) for it in job.get("items") or [])
+
+
 def wait_processed(ids: list[str], minutes: int) -> bool:
     end = time.monotonic() + minutes * 60
     while True:
@@ -239,9 +252,11 @@ def run_publish(cfg, st, long_at: datetime | None = None, shorts_at: list[dateti
     log(f"✔ đã đăng {st.id}: video dài {pub['long']['url']} + {len(pub['shorts'])} Short")
 
     manual, studio_res = [], {}
+    if pub["shorts"] or (P["studio"] and not skip_studio):
+        wait_processed([pub["long"]["id"], *[s["id"] for s in pub["shorts"]]], int(P["wait_processing_min"]))
+    if pub["shorts"] and not short_thumbs(st):
+        manual.append(f"Bìa Short chưa đặt xong (YouTube chưa xử lý) — mở kho lần sau tự đặt, hoặc `titi publish {st.ref} --short-thumbs`")
     if P["studio"] and not skip_studio:
-        ids = [pub["long"]["id"], *[s["id"] for s in pub["shorts"]]]
-        wait_processed(ids, int(P["wait_processing_min"]))
         from . import studio
         packs = (read_json(st.p("upload", "metadata.json"), default={}) or {}).get("ab") or []
         if len(packs) >= 2:
@@ -285,6 +300,10 @@ def cmd_publish(cfg, a):
     st = Story(cfg, a.id)
     long_at = parse_at(a.at) if a.at else None
     shorts_at = [parse_at(x) for x in a.shorts_at.split(",")] if a.shorts_at else None
+    if a.short_thumbs:
+        if not short_thumbs(st):
+            raise TitiError("còn Short chưa đặt được bìa — xem dòng trên")
+        return
     run_publish(cfg, st, long_at, shorts_at, dry=a.dry_run, skip_studio=a.no_studio)
 
 
@@ -295,4 +314,5 @@ def add_parser(sp) -> None:
     s.add_argument("--shorts-at", help='giờ công khai từng Short, "YYYY-MM-DD HH:MM,YYYY-MM-DD HH:MM,…" (bỏ trống = rải tự động)')
     s.add_argument("--dry-run", action="store_true", help="chỉ in những gì sẽ gửi, không gọi API ghi")
     s.add_argument("--no-studio", action="store_true", help="bỏ bước Studio (A/B, Video liên quan)")
+    s.add_argument("--short-thumbs", action="store_true", help="chỉ đặt bìa các Short đã đăng (cần YouTube xử lý xong)")
     s.set_defaults(fn=cmd_publish)

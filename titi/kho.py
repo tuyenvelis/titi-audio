@@ -172,7 +172,7 @@ class Job:
     def launch(cls, story_ref: str, cmd: list[str], kind: str) -> dict:
         with cls.lock:
             if cls.cur and cls.cur["running"]:
-                what = "gắn Video liên quan cho" if cls.cur.get("kind") == "related" else "đăng"
+                what = {"related": "gắn Video liên quan cho", "thumbs": "đặt bìa Short cho"}.get(cls.cur.get("kind"), "đăng")
                 raise TitiError(f"đang {what} Số {cls.cur['story']} — chờ xong")
             cls.cur = {"story": story_ref, "kind": kind, "cmd": cmd, "lines": [], "running": True, "code": None,
                        "started": datetime.now(VN).strftime("%H:%M:%S")}
@@ -239,21 +239,26 @@ def auto_related(cfg) -> None:
 
 
 def _auto_related(cfg) -> None:
+    from .publish import pending_short_thumbs
     try:
+        thumbs = [str(st.index) for _n, _it, st in _stories(cfg) if not st.practice and pending_short_thumbs(st)]
         todo = pending_related(cfg)
     except Exception as e:  # noqa: BLE001
-        log(f"  ✘ kiểm Video liên quan: {e}")
+        log(f"  ✘ kiểm bìa Short / Video liên quan: {e}")
         return
+    jobs = [(n, [_py(), "-m", "titi.cli", "publish", n, "--short-thumbs"], "thumbs", "bìa Short") for n in thumbs]
     for t in todo:
         cmd = [_py(), "-m", "titi.cli", "studio", "related", t["story"], "--go"]
         for k in t["shorts"]:
             cmd += ["--short", str(k)]
+        jobs.append((t["story"], cmd, "related", "Video liên quan (Short " + ", ".join(x.split("=")[0] for x in t["shorts"]) + ")"))
+    for story, cmd, kind, what in jobs:
         try:
-            job = Job.launch(t["story"], cmd, "related")
+            job = Job.launch(story, cmd, kind)
         except TitiError as e:
-            log(f"  · bỏ qua gắn Video liên quan Số {t['story']}: {e}")
+            log(f"  · bỏ qua {what} Số {story}: {e}")
             continue
-        log(f"Gắn bù Video liên quan Số {t['story']} (Short {', '.join(x.split('=')[0] for x in t['shorts'])})")
+        log(f"Làm bù {what} Số {story}")
         while job["running"]:
             threading.Event().wait(2)
 

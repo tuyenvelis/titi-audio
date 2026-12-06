@@ -123,7 +123,7 @@ async function publish(id){
 }
 function showJob(j){
   if(!j||!j.story){$("#jobPanel").style.display="none";return}
-  $("#jobPanel").style.display="";const rel=j.kind==="related";$("#jobTitle").textContent=(rel?(j.running?"Đang gắn Video liên quan · Số ":"Gắn Video liên quan gần nhất · Số "):(j.running?"Đang đăng Số ":"Lần đăng gần nhất · Số "))+j.story+(j.running?"…":(j.code===0?" · xong":" · có lỗi (xem dưới)"));
+  $("#jobPanel").style.display="";const W={related:"gắn Video liên quan",thumbs:"đặt bìa Short"}[j.kind];$("#jobTitle").textContent=(W?(j.running?"Đang "+W+" · Số ":"Lần "+W+" gần nhất · Số "):(j.running?"Đang đăng Số ":"Lần đăng gần nhất · Số "))+j.story+(j.running?"…":(j.code===0?" · xong":" · có lỗi (xem dưới)"));
   const pre=$("#jobLog");const atBottom=pre.scrollTop+pre.clientHeight>=pre.scrollHeight-20;
   pre.innerHTML=(j.lines||[]).map(l=>l.startsWith("✘")?`<span class="err">${esc(l)}</span>`:esc(l)).join("\n");if(atBottom)pre.scrollTop=pre.scrollHeight;
   if(j.running)startPoll();

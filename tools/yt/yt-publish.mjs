@@ -1,6 +1,8 @@
 #!/usr/bin/env node
 // Đăng gói lên kênh qua YouTube Data API v3 (gọi từ `titi publish`, titi/publish.py — không chạy tay).
 //   node tools/yt/yt-publish.mjs run <job.json> <state.json>   làm từng việc trong job, ghi state sau MỖI bước (chạy lại = làm tiếp chỗ dở)
+//   node tools/yt/yt-publish.mjs thumbs <job.json> <state.json> đặt bìa Short — chỉ sau khi YouTube xử lý xong (API: đặt sớm
+//                                                             thì YouTube trả OK nhưng Short không nhận bìa)
 //   node tools/yt/yt-publish.mjs status <id,id,…>             trạng thái xử lý / công khai của video (JSON ra stdout)
 // Cần token có quyền đăng: node tools/yt/yt-auth.mjs login --upload
 // Hạn mức (06/12/2026): videos.insert bucket riêng 1 đơn vị/lần, 100 video/ngày; còn lại chung 10.000/ngày
@@ -168,7 +170,7 @@ async function run(jobFile, stateFile) {
     say(`▶ ${item.label}`);
     await step("upload", () => uploadVideo(item, st, stateFile, state));
     say(`  ✔ ${item.label}: https://youtu.be/${st.id}${item.publishAt ? ` · hẹn công khai ${item.publishAt}` : ""}`);
-    if (item.thumbnail) await step("thumbnail", async () => {
+    if (item.thumbnail && item.k === undefined) await step("thumbnail", async () => {   // bìa Short: lệnh thumbs, sau xử lý
       try { await setThumb(st.id, item.thumbnail); say("  ✔ thumbnail"); }
       catch (e) { if (!item.thumbnail_optional) throw e; say(`  ⚠ thumbnail bỏ qua: ${e.message.split("\n")[0]}`); }
     });
@@ -177,6 +179,29 @@ async function run(jobFile, stateFile) {
   }
   state.finished = new Date().toISOString();
   save(stateFile, state);
+}
+
+async function thumbs(jobFile, stateFile) {
+  if (!jobFile || !stateFile) die("thiếu job.json / state.json");
+  needUpload();
+  const job = load(jobFile, null), state = load(stateFile, { items: {} });
+  const todo = job.items.filter((it) => it.k !== undefined && it.thumbnail && state.items?.[it.key]?.id
+                                  && !state.items[it.key].done.includes("thumbnail_processed"));
+  if (!todo.length) return say("  · bìa Short: không còn Short nào chờ đặt bìa");
+  const j = await call(`${API}/videos?part=processingDetails&id=${todo.map((it) => state.items[it.key].id).join(",")}`);
+  const ready = new Set((j.items || []).filter((v) => v.processingDetails?.processingStatus === "succeeded").map((v) => v.id));
+  let left = 0;
+  for (const it of todo) {
+    const st = state.items[it.key];
+    if (!ready.has(st.id)) { left++; say(`  … ${it.label}: YouTube chưa xử lý xong — chưa đặt bìa`); continue; }
+    try {
+      await setThumb(st.id, it.thumbnail);
+      st.done.push("thumbnail_processed");
+      save(stateFile, state);
+      say(`  ✔ bìa ${it.label}`);
+    } catch (e) { left++; say(`  ✘ bìa ${it.label}: ${e.message.split("\n")[0]}`); }
+  }
+  if (left) process.exitCode = 3;
 }
 
 async function status(ids) {
@@ -190,5 +215,6 @@ async function status(ids) {
 
 // Chạy sau khi mọi const/hàm ở trên đã khởi tạo (await ở đầu file gây lỗi "Cannot access … before initialization")
 if (pos[0] === "run") await run(pos[1], pos[2]);
+else if (pos[0] === "thumbs") await thumbs(pos[1], pos[2]);
 else if (pos[0] === "status") await status(pos[1]);
-else die("Lệnh: run <job.json> <state.json> | status <id,id,…>");
+else die("Lệnh: run <job.json> <state.json> | thumbs <job.json> <state.json> | status <id,id,…>");
