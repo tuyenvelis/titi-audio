@@ -27,7 +27,7 @@ budget:                  # trần lượt gọi model THẬT (không tính cache
                                    # truyện đến đây, trích sự kiện, kiểm, sửa + gọi lại) — trần = base + per_pass × lượt + per_scene × cảnh
   hook: 10               # tiêu đề (docs/TITLE.md): viết + đối chiếu kịch bản + sửa + đối chiếu lại + đọc nguội + xếp hạng + gọi lại
   seo: 6                 # kiểm chữ đăng khớp kịch bản: kiểm + sửa + kiểm lại + gọi lại
-  shorts: 4              # chọn Short: chọn + chọn lại (≤ 2 opus) + gọi lại (bỏ đọc nguội 05/12/2026)
+  shorts: 8              # chọn Short: (chọn opus + xét chùng + chấm câu mở) × (1 + chọn lại 1) = 6, dư 2 gọi lại (luật hook 06/12/2026)
 
 parallel: 4              # số lượt gọi chạy song song ở các bước độc lập (làm sạch, kiểm + sửa từng lượt)
 

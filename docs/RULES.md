@@ -48,7 +48,7 @@ LLM đề xuất, code quyết; pass/fail do cổng G0/G1/G2 (`adapt/verdict.jso
 | Xưng hô ngoài gia đình: mỗi cặp có thoại MỘT cách (bảng Việt hóa → `family.ties` + `a_goi_b/a_xung`), theo tuổi + quan hệ, hai chiều đối xứng (`PAIR_OK`); người lớn tuổi đối đầu / xã giao với cô gái trẻ gọi "cô", cô gọi lại "bà" / "ông" (chủ kênh 03/12/2026); trẻ con (mọi thoại của cặp lúc dưới 12 tuổi, `tre_con`) đối đầu nhau xưng "tao", gọi "mày" — không "tôi / cô / anh" kiểu người lớn (Số 1, 05/12/2026) | lint (lỗi chặn `xưng_hô`) |
 | Câu nhắc tên kênh 1 lần giữa video (sau phút 8, gần AD_BREAK đầu, ≤ 5 s) — code chèn | lint |
 | AD_BREAK ở ranh giới cảnh, cách nhau ≥ 6 phút — code chèn | lint |
-| 2–5 Short, mỗi Short một khúc truyện liền nối tiếp từ câu truyện đầu tiên, ≤ 179 s — chọn sau giọng (§7) | `titi shorts` (code + lint) |
+| 2–5 Short, mỗi Short một khúc truyện liền mở bằng câu xung đột (luật hook), không khúc chùng, ≤ 179 s — chọn sau giọng (§7) | `titi shorts` (code + lint) |
 
 Cú pháp tag: `prompts/adapt_translate.md`; parser `titi/script.py`. `[BEAT]` do code đặt theo cảnh nguồn.
 
@@ -129,16 +129,32 @@ Cú pháp tag: `prompts/adapt_translate.md`; parser `titi/script.py`. `[BEAT]` d
   bỏ từ bước làm sạch nguồn cho truyện mới (docs/ADAPT.md §1); truyện cũ còn trong kịch bản thì lượt chọn Short đánh dấu và bỏ qua.
   Câu móc mở đầu của video dài (mục 7 chuyển thể) giữ nguyên ở video dài, không vào Short.
 - Short = các câu LIÊN TIẾP đúng thứ tự kịch bản: không bỏ câu giữa, không kéo câu lên đầu, không lặp; chỉ được bỏ qua câu ngoài
-  truyện và câu nhắc kênh/nhãn. Short 1 bắt đầu ở câu TRUYỆN đầu tiên; Short k bắt đầu ngay sau câu cuối Short k-1; không nhảy cóc.
-  2–5 Short mỗi truyện (ưu tiên phần đầu truyện).
+  truyện và câu nhắc kênh/nhãn. Các Short theo thứ tự truyện, không chồng nhau; Short sau bắt đầu SAU câu cuối Short trước (được bỏ
+  qua đoạn ở giữa để mở bằng câu xung đột — 06/12/2026). 2–5 Short mỗi truyện (ưu tiên phần đầu truyện).
+- **Luật hook** (chủ kênh 06/12/2026, số liệu thật Số 1: "Về đâu cũng bị xua đuổi" mở bằng bà nội trọng nam khinh nữ đẩy ngã → ở lại
+  52,4 %; "Bị vợ bố ép đuổi khỏi nhà" mở "Ngày đầu tiên tôi bước chân vào nhà mới, cả căn nhà như nổ tung" (ẩn dụ, cần biết chuyện
+  trước) → 22,1 %; "Bữa cơm cuối trước khi bị bỏ" mở bằng câu thoại không rõ ai nói với ai → 24,4 %):
+  - HOOK MỞ: câu đầu (3 giây đầu — câu đầu, thêm câu thứ hai nếu câu đầu < 3 s) TỰ NÓ là xung đột / tình huống gây sốc, nghe riêng đã
+    muốn nghe tiếp. Mở bằng câu dẫn bối cảnh / tả cảnh / giới thiệu nhân vật / thoại chưa rõ ai nói → loại; dời điểm bắt đầu tới câu
+    xung đột gần nhất mà vẫn đủ hiểu. Short "mở màn" vẫn ưu tiên phần đầu truyện nhưng bắt đầu ở câu xung đột đầu tiên.
+  - GIỮ CHÂN: code tìm khúc lời dẫn liền không thoại > `shorts.slack_s` (15 s); MỘT lượt model xét từng khúc có sự việc mới (hành
+    động, biến cố, tiết lộ, quyết định) không — CHÙNG → loại phương án đó, chọn đoạn khác (không cắt câu). Không loại theo độ dài
+    đơn thuần: Short 52 % của Số 1 có hai khúc lời dẫn 45 s dồn dập sự việc.
+  - CHẤM HOOK: model chọn đề xuất 1–3 phương án mỗi Short; MỘT lượt đọc nguội (model chỉ thấy câu mở) trả "nghe tiếp không, có hiểu
+    ai – chuyện gì không, vì sao" + xếp hạng mù trộn 10 câu mở Short THẮNG thật của kênh đối thủ (`data/shorts_hooks.json`, phụ đề
+    tự động của Short ≥ 2,5× trung vị kênh) — như cách chấm tiêu đề. Mỗi Short lấy phương án đạt (code + không chùng + câu mở đủ
+    hiểu) có câu mở xếp hạng cao nhất; đủ số Short đạt thì bỏ Short trượt, không lấp chỗ. Kiểm người chấm trên Số 1: câu mở Short
+    52 % xếp 3/17, hai Short 22–24 % xếp 11 và 16 (`stories/001…/shorts/hook_calib.json`).
+  - Tiêu đề / bìa / trần 179 s / khúc liền không đổi.
 - Độ dài: tối đa 179 s (tính cả lặng đầu/cuối; chủ kênh 05/12/2026), đủ trọn một tình huống (mở – đẩy căng – treo). Quá 179 s thì tăng tốc đều cả Short giữ cao độ (atempo) tới
   ×1,3; vẫn quá = lỗi (cắt sớm hơn).
 - Điểm cắt: kết ở cuối một câu trọn, ngay TRƯỚC kết quả; code kiểm câu lời giải là câu ngay sau điểm cắt và không có trong Short —
   lệch thì dời điểm cắt về ngay trước câu lời giải.
-- KHÔNG đọc nguội Short (chủ kênh 05/12/2026: Short là giọng gốc của video dài nên dư, dễ chặn oan). Lỗi code → chọn lại MỘT
-  lần (dời điểm cắt / đổi độ dài); vẫn lỗi → lấy bản tốt nhất + cảnh báo, không dừng.
-- Kiểm kiểu lint (`shorts_plan.lint_plan`, lúc chọn và trong `titi qa`): ≥ 2 Short, Short 1 đúng câu truyện đầu tiên, nối tiếp,
-  liền (không thiếu câu giữa), lời giải ngay sau, ≤ 179 s; hai Short không chung trang tô.
+- Không đọc nguội CẢ Short để soát nội dung (chủ kênh 05/12/2026: Short là giọng gốc của video dài nên dư, dễ chặn oan) — đọc
+  nguội chỉ cho câu mở (luật hook trên). Có Short không phương án nào đạt → chọn lại MỘT lần (câu mở khác / đoạn khác / điểm cắt
+  khác); vẫn trượt → lấy bản tốt nhất + cảnh báo, không dừng. Tối đa 6 lượt model (`config/adapt.yaml → budget.shorts` 8).
+- Kiểm kiểu lint (`shorts_plan.lint_plan`, lúc chọn và trong `titi qa`): ≥ 2 Short, không Short nào bắt đầu trước câu truyện đầu
+  tiên hay chồng Short trước, liền (không thiếu câu giữa), lời giải ngay sau, ≤ 179 s; hai Short không chung trang tô.
 - **Tiêu đề / nhãn trên Short** (chủ kênh 02/12/2026): tên truyện hiện TRỌN (không cắt "…"), **viết thường kiểu câu** — chỉ viết
   hoa chữ đầu câu (đầu tiêu đề, sau . ! ? kết câu, chữ đầu trong ngoặc kép) và tên riêng theo bảng Việt hóa (người, công ty, địa
   danh, tổ chức, "Ti Ti Audio"); xuống dòng **theo đúng luật ngắt dòng của thumbnail** (docs/THUMB.md §2): chỉ ngắt ở ranh giới cụm
@@ -153,6 +169,8 @@ Cú pháp tag: `prompts/adapt_translate.md`; parser `titi/script.py`. `[BEAT]` d
   video dài), chữ = tiêu đề của chính Short đó (in hoa, cụm đỏ, ngắt dòng theo luật thumbnail, ưu tiên
   ranh giới mệnh đề). Bìa đè lên `shorts.cover_frames` (5) khung ĐẦU của Short — không chèn thêm, không lệch tiếng; từ khung 6 giữ
   nguyên hình. Mục đích: TikTok / YouTube Shorts lấy khung đầu làm ảnh bìa → bìa phải đặc sắc, gây tò mò, kích thích bấm.
+  **Vùng an toàn bìa Short** (chủ kênh 06/12/2026): lưới Shorts trang kênh / kệ Shorts cắt khung 9:16 còn ~2:3 (mất ~150 px mỗi đầu
+  ở 1080×1920) → chữ + nhãn không lên trên y 200 (`config/thumb.yaml → short_cover.safe_top`); thiếu chỗ thì co chữ / nới mép xé.
 - **Kết ngang, không kêu gọi**; metadata.md nhắc gắn "Video liên quan" trỏ về video dài + bình luận ghim.
 - Tiêu đề Shorts (khi đăng): `móc ≤ 30 ký tự | Ti Ti Audio Số N`, không từ bạo lực (code kiểm; từ 05/12/2026 không còn lượt model đối chiếu tiêu đề Short với kịch bản — đi cùng đọc nguội đã bỏ).
 - Đăng TikTok bản sạch (không watermark chéo nền tảng).

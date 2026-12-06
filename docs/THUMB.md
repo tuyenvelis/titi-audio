@@ -51,6 +51,8 @@ Không nấc nào báo lỗi chặn quy trình; câu 100 ký tự vẫn ra thumb
 Cùng mẫu: giấy trơn phía trên (KHÔNG nhãn "PHẦN k" — mỗi Short một video độc lập; câu móc = tiêu đề Short in hoa căn giữa, nhãn viên thuốc + logo), mép xé ngang,
 linh vật phía dưới (biểu cảm theo câu, cùng lượt LLM `prompts/thumb.md`). Tự co giãn như 3a (mép xé 56% → 66% chiều cao). `titi shorts`
 đè bìa lên `shorts.cover_frames` (5) khung đầu mỗi Short (`shorts.stamp_cover`), ghi `shorts/cover_k.png` + `shorts.json → cover`.
+Vùng an toàn (06/12/2026): lưới Shorts trang kênh cắt 9:16 còn ~2:3 → khối chữ + nhãn bắt đầu từ y ≥ `safe_top` (200), phần còn
+lại tự co như trên.
 
 ## 4. Kiểm tự động (`upload/thumbnails.json → check.tests`; trượt là lỗi, sửa rồi kiểm lại)
 `font_glyph` · `chu_khong_de_hinh` · `full_va_nhan` · `to_mau_cum_tron_nghia` ·

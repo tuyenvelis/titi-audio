@@ -1,0 +1,76 @@
+{
+ "built": "2026-12-06",
+ "note": "Câu mở (1–2 câu đầu, phụ đề tự động tiếng Việt của YouTube, sửa lỗi nghe nhầm rõ ràng) của Short THẮNG thật kênh kể truyện đối thủ (lượt xem ≥ 2,5× trung vị Short của kênh, quét data/iq/rivals_auto.json). Dùng cho xếp hạng mù câu mở Short (titi/shorts_plan.py). Cập nhật: chạy lại quét kênh rồi thay danh sách.",
+ "hooks": [
+  {
+   "id": "GnTAsttnmzk",
+   "channel": "Trạm Audio",
+   "views": 8600,
+   "x_median": 8.6,
+   "text": "Khi chị tôi cố chấp muốn sinh đứa bé đó, tôi đã biết là sẽ có chuyện. Chiều hôm nhận kết quả siêu âm, chị cầm tờ phim đen trắng, đôi mắt sáng đến đáng sợ."
+  },
+  {
+   "id": "2-e5Mp56974",
+   "channel": "Trạm Audio",
+   "views": 7800,
+   "x_median": 7.8,
+   "text": "Kỳ thi thử lần ba, cũng là lúc tôi thức tỉnh: thì ra thế giới tôi đang sống là một cuốn tiểu thuyết. Tiếc thay, tôi không phải nữ chính."
+  },
+  {
+   "id": "ifYW_fRMBi0",
+   "channel": "Trạm Audio",
+   "views": 3900,
+   "x_median": 3.9,
+   "text": "Có người tráo bài phát biểu của cô ta bằng một bản nháp toàn những lời sáo rỗng, đúng là độc chiêu. Cô ta đứng trên sân khấu mà ấp a ấp úng, nhìn mà thấy xấu hổ thay."
+  },
+  {
+   "id": "4ZB18Q5N3UM",
+   "channel": "Trạm Audio",
+   "views": 2600,
+   "x_median": 2.6,
+   "text": "Con gái ngôi sao lên show truyền hình khóc kể, dù là con ruột nhưng lúc nào cũng có cảm giác như kẻ ở nhờ. Chỉ cần làm gì không vừa ý, họ liền quát tôi cút đi."
+  },
+  {
+   "id": "q4n_ZWZ1tGw",
+   "channel": "Mèo Lười Mê Đam",
+   "views": 11000,
+   "x_median": 10.0,
+   "text": "Dưới làn nước xanh mát, hai đứa đuổi bắt nhau không ngừng. Tiếng cười đùa vang vọng khắp sân thượng."
+  },
+  {
+   "id": "BNBQPpsPMPI",
+   "channel": "Mèo Lười Mê Đam",
+   "views": 7600,
+   "x_median": 6.9,
+   "text": "Đối diện với tôi lúc này là Vương Bằng, một gã thanh niên làm nghề khâm liệm có phần tự ti và đang rơi vào trạng thái hoảng loạn tột độ. Anh ta kể rằng từ sau một lần ôm thi thể để tiễn biệt, anh ta liên tục mơ thấy người đàn ông đã khuất."
+  },
+  {
+   "id": "QKHJ90IzBwA",
+   "channel": "Mèo Lười Mê Đam",
+   "views": 7000,
+   "x_median": 6.4,
+   "text": "Một bóng lưng cao lớn, vai rộng, eo thon trong chiếc sơ mi trắng đang lom khom dọn đồ. Tôi tự tin tiến lại gần chào hỏi, nhưng khi người đó quay mặt lại, tôi đã sợ hãi đến mức đóng sầm cửa lại."
+  },
+  {
+   "id": "8CRWuXpSzGw",
+   "channel": "Mèo Lười Mê Đam",
+   "views": 5100,
+   "x_median": 4.6,
+   "text": "Mối quan hệ với gia đình ngày càng đóng băng. Tôi quyết định tìm cách dọn ra ngoài ở."
+  },
+  {
+   "id": "N13zj_hmfpQ",
+   "channel": "Mèo Lười Mê Đam",
+   "views": 3800,
+   "x_median": 3.5,
+   "text": "Tôi sợ sự dịu dàng này chỉ là một ảo ảnh vụn vỡ. Nhưng Từ Bá Hoành nhìn tôi với đôi mắt chứa đựng nỗi đau sâu thẳm, khẽ buông một câu nói khiến tôi sững sờ đến nghẹt thở."
+  },
+  {
+   "id": "pyNJtwOY3lw",
+   "channel": "Đất Đồng Radio - Truyện ma Nguyễn Huy",
+   "views": 74000,
+   "x_median": 4.1,
+   "text": "Đàn bà mà chửa hoang thì chỉ có nước bỏ vô lồng heo rồi quăng xuống sông, mang cả đứa con hoang quăng theo nó luôn."
+  }
+ ]
+}

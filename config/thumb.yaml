@@ -73,6 +73,8 @@ card:
 short_cover:
   size: [1080, 1920]
   margin: 64
+  safe_top: 200                 # vùng an toàn: lưới Shorts trang kênh cắt 9:16 còn ~2:3 (mất ~150 px mỗi đầu) → chữ + nhãn từ y 200
+                                # trở xuống; thiếu chỗ thì co chữ / nới mép xé như thường (chủ kênh 06/12/2026)
   paper_frac: 0.56              # mép xé ở 56% chiều cao, nới tới 66% khi câu dài
   paper_frac_max: 0.66
   paper_frac_step: 0.02

@@ -921,7 +921,10 @@ def compose_cover(panel, hook: str, spec: dict, label: str, C: dict, out: Path, 
     logo = _logo(C, ph + 14)
     lh_pill = max(ph, logo.height if logo else 0)
     gap = int(C.get("block_gap", 18))
-    lay = plan_layout(spec["phrases"], C, lambda fr: (W - 2 * M, int(H * fr) - amp - 2 * M - lh_pill - gap), spec.get("highlights"))
+    # lưới Shorts trang kênh / kệ Shorts cắt khung 9:16 còn ~2:3 (mất ~150 px mỗi đầu ở 1080×1920) → chữ + nhãn không lên trên safe_top
+    # (chủ kênh 06/12/2026: "Về đâu cũng bị xua đuổi" mất dòng đầu)
+    top = max(M, int(C.get("safe_top", 0)))
+    lay = plan_layout(spec["phrases"], C, lambda fr: (W - 2 * M, int(H * fr) - amp - M - top - lh_pill - gap), spec.get("highlights"))
     y0 = int(H * lay["frac"])
     canvas = Image.new("RGB", (W, H), (0, 0, 0))
     py0 = y0 - amp - 30
@@ -936,7 +939,7 @@ def compose_cover(panel, hook: str, spec: dict, label: str, C: dict, out: Path, 
     canvas.paste(paper(W, H, C.get("paper", "#F6EFDF"), C.get("grid"), int(C.get("grid_step", 34)), seed, float(C.get("grain", 1))), (0, 0), mask)
     d = ImageDraw.Draw(canvas)
     total_h = len(lay["lines"]) * lay["line_h"] + (len(lay["lines"]) - 1) * lay["gap"]
-    top, bottom = M, y0 - amp - M
+    bottom = y0 - amp - M
     ytop = top + max(0, (bottom - top) - (total_h + gap + lh_pill)) // 2      # khối chữ + nhãn căn giữa phần giấy
     rects = _draw_hook(d, hook, spec, lay, (M, ytop, W - M, ytop + total_h), C)
     _pill(d, canvas, label, C, W // 2, ytop + total_h + gap + (lh_pill - ph) // 2)

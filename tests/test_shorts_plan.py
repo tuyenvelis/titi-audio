@@ -63,15 +63,78 @@ class Lint(unittest.TestCase):
         self.assertEqual(SP.lint_plan(ok, seq, 7, CFG), [])
         bad = copy.deepcopy(ok)
         bad["shorts"][0]["ids"] = [i for i in range(7, 20) if i != 12]          # thiếu câu giữa
-        bad["shorts"][1]["ids"] = list(range(25, 40))                          # nhảy cóc
+        bad["shorts"][1]["ids"] = list(range(15, 40))                          # chồng lên Short trước
         bad["shorts"][1]["answer"] = 40
         errs = " | ".join(SP.lint_plan(bad, seq, 7, CFG))
         self.assertIn("không liền", errs)
-        self.assertIn("bắt đầu ở 25, phải là 20", errs)
-        one = {"shorts": [{"k": 1, "ids": list(range(8, 20)), "answer": 20, "est_s": 50}]}
-        errs = " | ".join(SP.lint_plan(one, seq, 7, CFG))
+        self.assertIn("bắt đầu ở 15, trước 20", errs)
+        skip = copy.deepcopy(ok)                                              # bỏ đoạn giữa để mở bằng câu xung đột: được (06/12/2026)
+        skip["shorts"][1]["ids"] = list(range(25, 40))
+        self.assertEqual(SP.lint_plan(skip, seq, 7, CFG), [])
+        one = {"shorts": [{"k": 1, "ids": list(range(5, 20)), "answer": 20, "est_s": 50}]}   # trước câu truyện đầu tiên
+        errs = " | ".join(SP.lint_plan(one, list(range(1, 100)), 7, CFG))
         self.assertIn("1 Short", errs)
         self.assertIn("câu truyện đầu tiên", errs)
+
+
+def judge(prompt, step, chung=(), best="XUNG ĐỘT"):
+    """Model chấm giả: khúc chùng = khúc có câu chứa chữ trong `chung`; câu mở chứa `best` xếp đầu, còn lại theo thứ tự."""
+    import re
+    if step == "shorts.pace":
+        ids = re.findall(r"^(r\d+) \(", prompt, re.M)
+        blocks = re.split(r"^r\d+ \(", prompt, flags=re.M)[1:]
+        return {"runs": [{"id": i, "chung": any(w in b for w in chung), "vi_sao": "tả cảnh"} for i, b in zip(ids, blocks)]}
+    rows = re.findall(r"^(h\d+) · (.*)$", prompt, re.M)
+    rows.sort(key=lambda r: best not in r[1])
+    return {"items": [{"id": h, "tiep": True, "hieu": True, "vi_sao": "x"} for h, _ in rows], "order": [h for h, _ in rows]}
+
+
+class Hook(unittest.TestCase):
+    """Luật hook (chủ kênh 06/12/2026): mỗi Short lấy phương án có câu mở xếp hạng mù cao nhất; phương án có khúc chùng bị loại;
+    điểm bắt đầu dời tới câu xung đột (bỏ đoạn bối cảnh), không chồng Short trước."""
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        st = self.st = _St(self.tmp)
+        script = ["[BEAT:1]"] + [f"[DẪN] Câu số {i}." for i in range(2, 120)]
+        script[9] = "[DẪN] Câu số 10 XUNG ĐỘT bị đuổi khỏi nhà."
+        script[39] = "[NỮ:A|giận] Cút ngay!"                         # thoại cắt khúc lời dẫn
+        for i in range(20, 30):
+            script[i - 1] = f"[DẪN] Câu số {i} tả cảnh trời mưa."
+        st.p("script.txt").write_text("\n".join(script) + "\n", encoding="utf-8")
+        st.p("voice", "lines.json").write_text(json.dumps({"lines": [{"i": i, "lineno": i, "text": script[i - 1], "duration": 3.0,
+                                                                     "file": f"lines/{i}.wav"} for i in range(2, 120)]}), encoding="utf-8")
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def test_best_opening_and_no_slack(self):
+        pick = {"off_story": [], "first": 2, "shorts": [
+            {"candidates": [{"start": 2, "end": 18, "answer": 19, "title": "Mở bằng bối cảnh", "gist": "g"},
+                            {"start": 10, "end": 18, "answer": 19, "title": "Mở bằng xung đột", "gist": "g"}]},
+            {"candidates": [{"start": 19, "end": 45, "answer": 46, "title": "Có khúc chùng", "gist": "g"},
+                            {"start": 41, "end": 60, "answer": 61, "title": "Không chùng", "gist": "g"}]}]}
+        calls = []
+
+        def llm(self_, prompt, *, role, step, **kw):
+            calls.append(step)
+            return copy.deepcopy(pick) if step.startswith("shorts pick") else judge(prompt, step, chung=("trời mưa",))
+        with mock.patch.object(SP.Ctx, "llm", llm):
+            P = SP.plan(CFG, self.st, name="plan_thu")
+        sh = P["shorts"]
+        self.assertEqual((sh[0]["start"], sh[0]["title"]), (10, "Mở bằng xung đột"))   # câu mở xếp hạng cao hơn
+        self.assertEqual(sh[0]["hook"]["rank"], 1)
+        self.assertEqual((sh[1]["start"], sh[1]["title"]), (41, "Không chùng"))       # phương án có khúc chùng bị loại
+        self.assertTrue(any("chùng" in a for a in sh[1]["alts"]))
+        self.assertEqual(calls.count("shorts pick"), 1)                                 # không cần chọn lại
+        self.assertEqual(sorted(c for c in calls if not c.startswith("shorts pick")), ["shorts.hook", "shorts.pace"])
+        self.assertEqual(P["lint"], [])
+        self.assertTrue((self.tmp / "shorts" / "plan_thu.md").exists())
+        self.assertFalse((self.tmp / "shorts" / "plan.json").exists())               # chọn thử không đè kế hoạch đã dựng
+
+    def test_opening_is_first_three_seconds(self):
+        by = {1: {"dur": 1.5}, 2: {"dur": 4.0}, 3: {"dur": 2.0}}
+        self.assertEqual(SP.opening([1, 2, 3], by), [1, 2])
+        self.assertEqual(SP.opening([2, 3], by), [2])
 
 
 class _St:
@@ -114,7 +177,7 @@ class PlanFlow(unittest.TestCase):
             calls.append(step)
             if step.startswith("shorts pick"):
                 return copy.deepcopy(second if "LẦN TRƯỚC TRƯỢT" in prompt else first)
-            raise AssertionError(f"không còn lượt gọi model nào ngoài chọn Short (đọc nguội đã bỏ): {step}")
+            return judge(prompt, step)
         with mock.patch.object(SP.Ctx, "llm", llm):
             P = SP.plan(CFG, self.st)
         sh = P["shorts"]

@@ -135,6 +135,7 @@ class ShortCover(unittest.TestCase):
             self.assertEqual(im.size, (1080, 1920))
             self.assertEqual(im.getpixel((540, 1880)), (30, 90, 160))          # phía dưới là hình
             self.assertTrue(all(r[3] < 1920 * meta["paper_frac"] for r in meta["rows"]))   # chữ nằm trên mép xé
+            self.assertTrue(all(r[1] >= V["safe_top"] for r in meta["rows"]))   # lưới Shorts cắt đầu khung: chữ dưới vùng an toàn
             self.assertEqual(meta["lines"], ["BÀ NỘI ĐUỔI,", "BỐ MUỐN BỎ CON"])
             self.assertNotIn("badge", meta)                                     # mỗi Short một video độc lập, không "PHẦN k"
 

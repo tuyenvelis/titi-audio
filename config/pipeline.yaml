@@ -149,6 +149,10 @@ shorts:                       # chọn SAU giọng (titi/shorts_plan.py, docs/RU
   violent: [giết, chết, chém, đâm]   # cấm trong tiêu đề Short
   cover_frames: 5             # bìa Short (titi.thumb.short_cover, cùng mẫu thumbnail) đè lên chừng này khung đầu — nền tảng lấy khung đầu làm bìa (chủ kênh 03/12/2026)
   tail_lines: 12              # câu nhắc kênh trong chừng này dòng cuối = câu kết cố định (Short dừng trước); ở giữa = bỏ qua câu đó
+  # luật hook (chủ kênh 06/12/2026, số liệu Số 1: Short mở bằng câu dẫn bối cảnh bị lướt ~78 %, mở bằng xung đột giữ 52 %)
+  slack_s: 15                 # lời dẫn liền (không thoại) dài hơn chừng này → model xét có sự việc mới không; chùng → loại phương án
+  judge_model: sonnet         # lượt xét khúc chùng + đọc nguội / xếp hạng mù câu mở (data/shorts_hooks.json)
+  hook_winners: 10            # số câu mở Short thắng thật của đối thủ trộn vào xếp hạng mù
 
 adapt:
   require_verdict: true       # cổng nội dung sau G2 (titi/content_gate.py). false CHỈ để chạy thử nội bộ
