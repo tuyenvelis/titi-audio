@@ -165,6 +165,15 @@ class Address(unittest.TestCase):
               {"a": "Chính", "b": "Huyền", "a_goi_b": "cô", "a_xung": "tôi"}, {"a": "Huyền", "b": "Chính", "a_goi_b": "ông", "a_xung": "tôi"}]
         self.assertEqual(address_problems(ok), [])
 
+    def test_elder_vs_young_man_ong_anh_is_symmetric(self):
+        """Như "ông/bà – cô" nhưng người trẻ là nam: thanh niên gọi "ông", ông gọi "anh", cùng xưng "tôi" (Số 2, 06/12/2026)."""
+        from titi.adapt.localize import address_problems
+        ok = [{"a": "Thành", "b": "ông_Thắng", "a_goi_b": "ông", "a_xung": "tôi"},
+              {"a": "ông_Thắng", "b": "Thành", "a_goi_b": "anh", "a_xung": "tôi"},
+              {"a": "Thành", "b": "bà_Thắm", "a_goi_b": "bà", "a_xung": "tôi"},
+              {"a": "bà_Thắm", "b": "Thành", "a_goi_b": "anh", "a_xung": "tôi"}]
+        self.assertEqual(address_problems(ok), [])
+
     def test_peer_women_mutual_co_toi(self):
         """Hai phụ nữ ngang hàng đối đầu gọi nhau "cô", xưng "tôi" — hợp lệ (Số 1, 05/12/2026: mẹ nuôi ↔ mẹ đứa bắt nạt)."""
         from titi.adapt.localize import address_problems

@@ -587,6 +587,8 @@ PAIR_OK = {("bà", "cô"), ("cô", "bà"), ("ông", "cô"), ("cô", "ông"), ("a
            ("cô", "em"), ("em", "cô"), ("anh", "anh"), ("chị", "chị"), ("anh", "chị"), ("chị", "anh"), ("anh", "cô"), ("cô", "anh"),
            ("ông", "ông"), ("bà", "bà"), ("cô", "cô"), ("ông", "bà"), ("bà", "ông"), ("anh", "cậu"), ("cậu", "anh"), ("em", "em"),
            ("cậu", "cháu"), ("cháu", "cậu"),      # cậu ruột (anh / em trai của mẹ, cả cậu của vợ) — p005
+           ("ông", "anh"), ("anh", "ông"), ("bà", "anh"), ("anh", "bà"),   # người lớn tuổi ↔ thanh niên đối đầu / xã giao —
+                                                  # cùng luật "bà/ông – cô" ở trên, phía nam (Số 2: Thành 28 ↔ ông Thắng 50)
            ("mày", "mày")}                        # trẻ con đối đầu (tie tre_con) — Số 1
 SELF_FOR = {"mày": "tao"}    # gọi người kia "mày" thì xưng "tao"
 

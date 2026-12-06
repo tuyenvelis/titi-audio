@@ -296,6 +296,20 @@ def cold_fix(ctx, cfg: Config, cands: list[dict], script: str, warns: list[str],
     return fixed
 
 
+def drop_cold_wrong(cands: list[dict], warns: list[str]) -> list[dict]:
+    """Tiêu đề đọc nguội hiểu SAI (cold_fix: dung = False) mà không sửa được → loại khỏi ứng viên, không vào gói A/B (Số 2: «Thiên
+    Kim Giả…» làm người đọc hiểu cô là thiên kim giả — sai truyện). Mọi ứng viên đều sai thì giữ nguyên + cảnh báo (không để trống)."""
+    bad = [c for c in cands if c.get("cold", {}).get("dung") is False and "before_cold" not in c]
+    if not bad:
+        return cands
+    if len(bad) == len(cands):
+        warns.append("mọi tiêu đề đều đọc nguội sai quan hệ, không sửa được — giữ để xếp hạng, cần chủ kênh xem")
+        return cands
+    for c in bad:
+        log(f"  loại {c['id']} (đọc nguội hiểu sai, không sửa được): {c['text']}")
+    return [c for c in cands if c not in bad]
+
+
 def _save(st: Story, out: dict) -> dict:
     st.p("upload").mkdir(exist_ok=True)
     write_json(st.p("upload", "hooks.json"), out)
@@ -473,6 +487,7 @@ def _propose(cfg: Config, st: Story) -> dict:
         cold_fix(ctx, cfg, passed, script, warns, check=lambda t, c: hard_problems(
             t, title_len=len(full_title(cfg, t, label)), max_chars=max_chars, names_ok=names_ok, names_used=c["names"], era=era,
             address=A))
+        passed = drop_cold_wrong(passed, warns)
     # xếp hạng mù: trộn với tiêu đề thắng thật cùng thể loại
     wpool = [{"id": f"w{i}", "text": w} for i, w in enumerate(wins, 1)]
     pool = [{"id": c["id"], "text": c["text"]} for c in passed] + wpool

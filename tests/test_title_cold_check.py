@@ -54,6 +54,15 @@ class ColdCheck(unittest.TestCase):
         self.assertEqual(fixed, [])
         self.assertEqual(cs[0]["text"], TITLE)
         self.assertTrue(any("quá dài" in w for w in warns))
+        kept = hooks.drop_cold_wrong(cs, warns)                              # sai mà không sửa được → không vào gói A/B (Số 2)
+        self.assertEqual([c["id"] for c in kept], ["c2"])
+
+    def test_all_wrong_kept_with_warning(self):
+        warns = []
+        cs = [cand("c1", TITLE)]
+        cs[0]["cold"]["dung"] = False
+        self.assertEqual(hooks.drop_cold_wrong(cs, warns), cs)
+        self.assertTrue(warns)
 
 
 if __name__ == "__main__":
