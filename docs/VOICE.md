@@ -145,5 +145,8 @@ bảng trên (RTF 0,381, VRAM 4,0 GB). Truyện kế tiếp chạy xong thì ghi
 | truyện | chế độ | câu | audio | thời gian máy | RTF | VRAM đỉnh | đọc lại | nghi lỗi còn |
 |---|---|---|---|---|---|---|---|---|
 | Số 1 (mốc) | tuần tự, theo đoạn | 726 | 2 420 s | — | — | — | — | 1 |
-| (truyện kế tiếp) | đọc chồng | | | | | | | |
+| Số 2 (06/12/2026) | đọc chồng, lô 32, 3 vòng | 927 | 2 297 s | 697 s (GPU 636 s) | 0,30 | 5 785 MiB | 44 lượt câu | 10 |
+
+Số 2: nhanh hơn ~21 % so với tuần tự (RTF 0,30 so với 0,38 p005); VRAM đỉnh 5,8 GB — sát trần 5,9 GB nhưng chưa vượt nên
+không tự tắt. Câu nghi lỗi còn 10 (Số 1 còn 1) — nghe đúng mốc ở REVIEW.md khi duyệt 2.
 
