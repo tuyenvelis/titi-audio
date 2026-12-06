@@ -63,9 +63,9 @@ def art_spec(cfg: Config, st: Story, tl: dict) -> dict:
     ov = ART.overlay_for(tl["duration"], cards, tl.get("time_cards", []), st.id, "" if st.practice else st.num_text, wins, A=A)
     fps = int(Vc.get("fps", A["render"]["fps"]))
     size = list(Vc.get("size") or A["render"]["size"])
-    from .shorts import short_label    # nhãn sổ video dài CÙNG luật Shorts: tên truyện TRỌN, không cắt "…", viết thường kiểu câu,
-    return {"fps": fps, "size": size, "duration": tl["duration"], "windows": wins, "overlay": ov,   # xuống dòng theo luật thumbnail
-            "label": short_label(cfg, st)}
+    # nhãn sổ video dài CÙNG luật Shorts: tên truyện TRỌN, không cắt "…", viết thường kiểu câu, xuống dòng theo luật thumbnail
+    from .shorts import short_label
+    return {"fps": fps, "size": size, "duration": tl["duration"], "windows": wins, "overlay": ov, "label": short_label(cfg, st)}
 
 
 def render(cfg: Config, st: Story, *, force: bool = False) -> Path:

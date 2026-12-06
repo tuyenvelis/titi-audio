@@ -217,7 +217,7 @@ def open_problems(ids: list[int], by: dict, R: dict) -> list[str]:
     if _find(plain, R.get("metaphor") or []) >= 0:
         out.append("câu đầu là ẩn dụ / so sánh (cần biết chuyện mới hiểu)")
     head = " ".join(by[i]["text"] for i in opening(ids, by))
-    if _find(head, R.get("action") or []) < 0 and _find(head, ["bị"]) < 0:
+    if _find(head, [*(R.get("action") or []), "bị"]) < 0:
         out.append("3 giây đầu chưa có hành động / xung đột cụ thể")
     return out
 
@@ -490,7 +490,7 @@ def lint_saved(cfg: Config, st: Story) -> list[str]:
 
 
 def ensure_plan(cfg: Config, st: Story) -> dict:
-    """shorts/plan.json (bản khúc liền, version 2) còn đúng script.txt thì dùng lại điểm cắt (tính lại tốc độ); không thì chọn lại."""
+    """shorts/plan.json (bản khúc liền, version PLAN_V) còn đúng script.txt thì dùng lại điểm cắt (tính lại tốc độ); không thì chọn lại."""
     P = read_json(st.p("shorts", "plan.json"), default={}) or {}
     if P.get("version") == PLAN_V and P.get("shorts") and P.get("script_sha") == _shas(st)["script_sha"]:
         if retime(cfg, st, P):

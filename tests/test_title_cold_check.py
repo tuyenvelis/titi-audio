@@ -38,7 +38,7 @@ class ColdCheck(unittest.TestCase):
     def test_fix_only_ambiguous_phrase_then_reread(self):
         ctx, warns = Ctx(), []
         cs = [cand("c1", TITLE), cand("c2", "Mẹ kế đuổi tôi khỏi nhà")]
-        fixed = hooks.cold_fix(ctx, CFG, cs, "kịch bản", warns, check=lambda t, c: [])
+        fixed = hooks.cold_fix(ctx, cs, "kịch bản", warns, check=lambda t, c: [])
         self.assertEqual([c["id"] for c in fixed], ["c1"])
         self.assertEqual(cs[0]["text"], "Bố ruột bỏ tôi ở công viên giữa đêm rét, người theo bế tôi về lại là người vợ bị bố phản bội")
         self.assertEqual(cs[0]["before_cold"], TITLE)                       # chỉ đổi đúng cụm, phần còn lại giữ nguyên
@@ -50,7 +50,7 @@ class ColdCheck(unittest.TestCase):
     def test_fix_breaking_hard_rules_is_not_applied(self):
         ctx, warns = Ctx(), []
         cs = [cand("c1", TITLE), cand("c2", "Mẹ kế đuổi tôi khỏi nhà")]
-        fixed = hooks.cold_fix(ctx, CFG, cs, "kịch bản", warns, check=lambda t, c: ["quá dài"])
+        fixed = hooks.cold_fix(ctx, cs, "kịch bản", warns, check=lambda t, c: ["quá dài"])
         self.assertEqual(fixed, [])
         self.assertEqual(cs[0]["text"], TITLE)
         self.assertEqual(ctx.steps, ["hook.cold_check", "hook.cold_check2"])   # sửa 2 lần rồi mới thôi
@@ -74,7 +74,7 @@ class ColdCheck(unittest.TestCase):
                 return super().llm(prompt, role=role, step=step, model=model, as_json=as_json, validate=validate)
         ctx, warns = Ctx2(), []
         cs = [cand("c1", TITLE), cand("c2", "Mẹ kế đuổi tôi khỏi nhà")]
-        fixed = hooks.cold_fix(ctx, CFG, cs, "kịch bản", warns, check=lambda t, c: ["vượt 100 ký tự"] if "phản bội" in t else [])
+        fixed = hooks.cold_fix(ctx, cs, "kịch bản", warns, check=lambda t, c: ["vượt 100 ký tự"] if "phản bội" in t else [])
         self.assertEqual([c["id"] for c in fixed], ["c1"])
         self.assertTrue(cs[0]["text"].endswith("lại là vợ bị bố phụ"))
         self.assertIn("lan_truoc", seen[0])

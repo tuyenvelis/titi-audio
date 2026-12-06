@@ -599,7 +599,7 @@ def _all_rounds(cfg: Config, todo: list[dict], groups: list[dict], d: Path, lex:
     T = cfg.pipeline["tts"]
     t0 = _t.time()
     meta: dict = {"overlap": False, "retake_lines": 0, **({"overlap_off": no_overlap} if no_overlap else {})}
-    on = T["engine"] != "dummy" and bool(T.get("asr_check")) and T.get("overlap", True) and not no_overlap
+    on = T["engine"] != "dummy" and _overlap_on(T, no_overlap)
     cap = int(T["overlap_max_vram_mib"]) if on and T.get("overlap_max_vram_mib") else None
     with _VramPeak(cap, on=T["engine"] != "dummy") as vp:
         singles = None
@@ -621,6 +621,11 @@ def _all_rounds(cfg: Config, todo: list[dict], groups: list[dict], d: Path, lex:
         out[j["hash"]] = {k: j[k] for k in ("cer", "best", "mode", "joined") if k in j}
     out["_meta"] = meta
     return out
+
+
+def _overlap_on(T: dict, no_overlap: str = "") -> bool:
+    """Đọc chồng được bật cho lần đọc này: `tts.overlap` + có kiểm Whisper + chưa bị tắt cho truyện (VRAM / lỗi GPU)."""
+    return bool(T.get("overlap", True) and T.get("asr_check")) and not no_overlap
 
 
 def _overlap_rounds(cfg: Config, todo: list[dict], groups: list[dict], d: Path, lex: dict | None = None,
@@ -755,7 +760,7 @@ def _gpu_rounds(cfg: Config, todo: list[dict], d: Path, groups: list[dict] | Non
             inp.write_bytes(pickle.dumps({"cfg": cfg, "jobs": todo, "groups": groups, "d": str(d), "lex": lex, "no_overlap": off}))
             return subprocess.run([sys.executable, "-m", "titi.tts", "--worker", str(inp), str(out)], cwd=str(ROOT))
         r = run(no_overlap)
-        if (r.returncode != 0 or not out.exists()) and T.get("overlap", True) and T.get("asr_check") and not no_overlap:
+        if (r.returncode != 0 or not out.exists()) and _overlap_on(T, no_overlap):
             # lỗi GPU khi đọc chồng (vd. 0xC0000409 khi torch + ctranslate2 tranh CUDA) → tắt đọc chồng cho truyện này, đọc tuần tự
             why = f"tiến trình đọc chồng lỗi GPU (mã {r.returncode})"
             log(f"  ⚠ {why} → TẮT đọc chồng cho truyện này, đọc lại tuần tự")

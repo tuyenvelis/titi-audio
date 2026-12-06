@@ -256,7 +256,7 @@ def _judge(ctx, *, prompt: str, step: str, label: str, model: str | None, key: s
     return {str(r): k for k, r in enumerate(rows)} if key == "order" else {str(r.get("id")): r for r in rows}
 
 
-def cold_fix(ctx, cfg: Config, cands: list[dict], script: str, warns: list[str], check, room=None) -> list[dict]:
+def cold_fix(ctx, cands: list[dict], script: str, warns: list[str], check, room=None) -> list[dict]:
     """Đọc nguội phải nói đúng "ai làm gì với ai, trớ trêu ở đâu" (chủ kênh 06/12/2026, bài học Số 1: "…lại là vợ của bố" — người
     đọc không biết đó là vợ cả bị bố phản bội). MỘT lượt model biết kịch bản đối chiếu câu trả lời đọc nguội; sai vì một cụm quan hệ
     mơ hồ → code thay ĐÚNG cụm đó (swap_phrase, lọc cứng lại); bản sửa trượt lọc cứng / không có cụm → hỏi lại MỘT lần nữa cho đúng
@@ -269,13 +269,15 @@ def cold_fix(ctx, cfg: Config, cands: list[dict], script: str, warns: list[str],
         # du_ky_tu: cụm sửa được DÀI HƠN cụm cũ tối đa bấy nhiêu ký tự (trần cả tiêu đề) — Số 2: hai bản sửa vượt 100 ký tự 1–2 chữ
         items = [{"id": c["id"], "tieu_de": c["text"], "doc_nguoi": c["cold"]["answer"],
                   **({"du_ky_tu": max(0, int(room(c)))} if room else {}), **prev.get(c["id"], {})} for c in todo]
-        res = _judge(ctx, prompt="title_cold_check", step="hook.cold_check" if lan == 1 else "hook.cold_check2",
-                     label=f"hook.cold_check{'' if lan == 1 else ' lần 2'} (đọc nguội nêu đúng quan hệ?)",
+        sfx = "" if lan == 1 else "2"
+        res = _judge(ctx, prompt="title_cold_check", step=f"hook.cold_check{sfx}",
+                     label=f"hook.cold_check{sfx} (đọc nguội nêu đúng quan hệ?)",
                      model=(T.get("cold_check") or {}).get("model"), key="checks", ids=[c["id"] for c in todo], SCRIPT=script,
                      ITEMS=json.dumps(items, ensure_ascii=False))
         if res is None:
             warns.append("chưa đối chiếu được đọc nguội với kịch bản (model lỗi mãi)")
-            warns += [f"{c['id']}: đọc nguội không nêu đúng quan hệ ({c['cold'].get('thieu', '')}) — chưa sửa được" for c in todo if lan == 2]
+            if lan == 2:
+                warns += [f"{c['id']}: đọc nguội không nêu đúng quan hệ ({c['cold'].get('thieu', '')}) — chưa sửa được" for c in todo]
             break
         retry, prev = [], {}
         for c in todo:
@@ -323,7 +325,7 @@ def drop_cold_wrong(cands: list[dict], warns: list[str]) -> list[dict]:
         return cands
     for c in bad:
         log(f"  loại {c['id']} (đọc nguội hiểu sai, không sửa được): {c['text']}")
-    return [c for c in cands if c not in bad]
+    return [c for c in cands if not any(c is b for b in bad)]
 
 
 def _save(st: Story, out: dict) -> dict:
@@ -428,12 +430,15 @@ def _propose(cfg: Config, st: Story) -> dict:
             c["facts"], c["facts_fix"] = fact_items(r.get("sai")) if res is not None and r.get("ok") is False else ([], [])
             c["facts_checked"] = res is not None
 
+    def hp_of(t: str, c: dict) -> list[str]:   # lọc cứng một tiêu đề (dùng chung: lọc lần đầu, sau sửa cụm, sau sửa đọc nguội)
+        return hard_problems(t, title_len=len(full_title(cfg, t, label)), max_chars=max_chars, names_ok=names_ok,
+                             names_used=c["names"], era=era, address=A)
+
     def check(cs: list[dict]) -> None:
         facts(cs)
         for c in cs:
             c["title_len"] = len(full_title(cfg, c["text"], label))
-            c["filter"] = hard_problems(c["text"], title_len=c["title_len"], max_chars=max_chars, names_ok=names_ok,
-                                        names_used=c["names"], era=era, address=A) \
+            c["filter"] = hp_of(c["text"], c) \
                 + ([f"sự việc không có trong truyện: {'; '.join(c['facts'])}"] if c["facts"] else [])
             c["passed"] = not c["filter"]
             c["len"] = len(c["text"])
@@ -455,8 +460,7 @@ def _propose(cfg: Config, st: Story) -> dict:
             if t != c["text"]:
                 c["before"], c["text"] = {"text": c["text"], "filter": c["filter"]}, t
                 log(f"  {c['id']}: sửa đúng cụm lệch → {t}")
-                hp = hard_problems(t, title_len=len(full_title(cfg, t, label)), max_chars=max_chars, names_ok=names_ok,
-                                   names_used=c["names"], era=era, address=A)
+                hp = hp_of(t, c)
                 if all_ok and not hp:
                     swapped.append(c)
                 else:
@@ -500,9 +504,7 @@ def _propose(cfg: Config, st: Story) -> dict:
     if by_ans is None:
         warns.append("chưa đọc nguội được (model lỗi mãi)")
     else:
-        cold_fix(ctx, cfg, passed, script, warns, check=lambda t, c: hard_problems(
-            t, title_len=len(full_title(cfg, t, label)), max_chars=max_chars, names_ok=names_ok, names_used=c["names"], era=era,
-            address=A), room=lambda c: max_chars - len(full_title(cfg, c["text"], label)))
+        cold_fix(ctx, passed, script, warns, check=hp_of, room=lambda c: max_chars - len(full_title(cfg, c["text"], label)))
         passed = drop_cold_wrong(passed, warns)
     # xếp hạng mù: trộn với tiêu đề thắng thật cùng thể loại
     wpool = [{"id": f"w{i}", "text": w} for i, w in enumerate(wins, 1)]
