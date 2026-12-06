@@ -116,9 +116,10 @@ def run_qa(cfg: Config, st: Story) -> dict:
 
     art = read_json(st.p("visual", "art.json"), default={}) or {}
     if art:
-        from .visual import story_title
-        if (art.get("label") or {}).get("title") != story_title(st):
-            err("Nhãn sổ in tiêu đề cũ — chạy lại `titi visual` (và `titi shorts`)")
+        from .shorts import short_label
+        lab = art.get("label") or {}
+        if lab.get("title") != short_label(cfg, st)["title"] or not lab.get("full"):
+            err("Nhãn sổ in tiêu đề cũ / bị cắt \"…\" — chạy lại `titi visual` (và `titi shorts`)")
     if cfg.pipeline.get("qa", {}).get("safe_zone", True):
         sz = safe_zone(cfg, st)
         res["checks"]["safe_zone"] = sz
@@ -192,6 +193,13 @@ def run_qa(cfg: Config, st: Story) -> dict:
             build_proof(cfg, st)
         except Exception as e:  # noqa: BLE001
             log(f"  ⚠ gói bằng chứng (proof/) lỗi, bỏ qua: {e}")
+    if not st.practice:                     # gói đăng goi_dang/ (mẫu Số 1) — chủ kênh mở ra là đăng được
+        try:
+            from .goi_dang import build as build_goi
+            build_goi(cfg, st)
+        except Exception as e:  # noqa: BLE001
+            log(f"  ✘ CHƯA tạo được gói đăng goi_dang/: {e}")
+            res["warnings"].append(f"chưa tạo được gói đăng goi_dang/: {e}")
     st.state["steps"]["gate2"] = {"status": "pending"}
     st.save()
     log(f"QA kỹ thuật: {'ĐẠT' if res['pass'] else 'CHƯA ĐẠT'} · {len(res['errors'])} lỗi · {len(res['warnings'])} cảnh báo · "

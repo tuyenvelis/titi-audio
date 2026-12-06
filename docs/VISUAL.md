@@ -54,8 +54,9 @@ vẽ tay/người**. Video < 20 phút: 1 trang; 20–45: 2; > 45: 3 (`art.yaml �
 - **Sổ cố định**: khổ giấy và vị trí không đổi suốt video (tranh mọi tỉ lệ nằm trong cùng khổ). Lật trang ~1,2 s: tờ
   đã tô xong gập lên qua gáy, đổ bóng lên tờ mới bên dưới, qua 90° thấy mặt sau rồi biến mất; bút nhấc trong lúc lật.
 - **Nhãn in trên sổ** (dải ~128 px giữa lò xo và khung tranh, mực nâu sẫm nhân lên giấy, nghiêng 0,35°): "Ti Ti Audio" (chữ cao
-  ≥ 40 px) + "Số N" kiểu con dấu (truyện bài tập: "Bài tập"); dòng 2 = phần hook của tiêu đề (trước "|"), ≤ 45 ký tự, tự thu nhỏ,
-  không xuống dòng. Tiêu đề lấy từ bản chữ đóng băng `upload/plan.json` (`titi seo` chạy TRƯỚC visual), rồi `metadata.json`, rồi
+  ≥ 40 px) + "Số N" kiểu con dấu (truyện bài tập: "Bài tập"); dòng 2 = phần hook của tiêu đề (trước "|") hiện TRỌN, không
+  cắt "…" (tiêu đề được 100 ký tự thì nhãn cũng đủ — chủ kênh 06/12/2026, Số 2 từng bị cắt ở 45), CÙNG luật nhãn Short
+  (`shorts.short_label`): viết thường kiểu câu, co chữ, không vừa thì xuống 2 dòng theo luật ngắt dòng thumbnail. Tiêu đề lấy từ bản chữ đóng băng `upload/plan.json` (`titi seo` chạy TRƯỚC visual), rồi `metadata.json`, rồi
   state. Đổi tiêu đề sau khi đã dựng → `titi seo` báo phải dựng lại video + Shorts (phút ước tính), cần xác nhận, `titi run` làm lại.
 - **Chữ & thẻ**: thẻ tên (tên + vai, không chân dung) khi nhân vật nói lần đầu, thẻ mốc thời gian ("Năm năm sau") trên mặt bàn bên
   trái; chữ "Ti Ti Audio" trôi chống reup (`titi/watermark.py`: quỹ đạo theo seed, né thẻ VÀ dải nhãn in trên sổ

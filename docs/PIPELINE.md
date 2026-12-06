@@ -13,7 +13,7 @@
 | visual | `titi visual N` | timeline, mix.wav, bible, tiêu đề đóng băng | `visual/art.json`, `visual/art/<k>/plan.json`, `visual/video.mp4`, `final.mp4`, sổ `data/visual/used_art.json` | `titi/visual.py`, `titi/art/` |
 | shorts | `titi shorts N` (`--plan-only`: chỉ chọn đoạn) | script.txt, `voice/lines.json`, timeline, `visual/art.json` | `shorts/plan.json` + `plan.md` (chọn sau giọng), `shorts/short_k.mp4`, `shorts/shorts.json` (+ mục Shorts của metadata.md) | `titi/shorts_plan.py`, `titi/shorts.py` |
 | thumb | `titi thumb N [--no-llm]` | tiêu đề đóng băng (`upload/plan.json`), `adapt/content_facts.json` | `upload/thumbnail.png`, `upload/thumbnails.json` | `titi/thumb.py` (docs/THUMB.md) |
-| qa | `titi qa N` | tất cả | `qa_final.json` (kỹ thuật + `content`), `REVIEW.md` | `titi/qa.py`, `titi/content_gate.py` |
+| qa | `titi qa N` | tất cả | `qa_final.json` (kỹ thuật + `content`), `REVIEW.md`, gói đăng `goi_dang/` (video_dai.mp4, thumbnail + ảnh A/B, phu_de.srt, Short + bìa, GOI_DANG.txt — mẫu Số 1) | `titi/qa.py`, `titi/content_gate.py`, `titi/goi_dang.py` |
 | ✅ 2 | chat "duyệt 2 số N" → `titi approve N 2 --chat "…" [--force "lý do"]` (hoặc terminal) | nội dung đạt (không bỏ qua được); kỹ thuật đạt hoặc --force | | |
 
 `titi run N` chạy các bước còn thiếu tới điểm duyệt kế tiếp, ghi `run.log`: chuyển thể G0 → G1 → G2 → đóng băng chữ → dừng ở
