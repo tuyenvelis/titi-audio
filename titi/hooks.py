@@ -256,14 +256,16 @@ def _judge(ctx, *, prompt: str, step: str, label: str, model: str | None, key: s
     return {str(r): k for k, r in enumerate(rows)} if key == "order" else {str(r.get("id")): r for r in rows}
 
 
-def cold_fix(ctx, cfg: Config, cands: list[dict], script: str, warns: list[str], check) -> list[dict]:
+def cold_fix(ctx, cfg: Config, cands: list[dict], script: str, warns: list[str], check, room=None) -> list[dict]:
     """Đọc nguội phải nói đúng "ai làm gì với ai, trớ trêu ở đâu" (chủ kênh 06/12/2026, bài học Số 1: "…lại là vợ của bố" — người
     đọc không biết đó là vợ cả bị bố phản bội). MỘT lượt model biết kịch bản đối chiếu câu trả lời đọc nguội; sai vì một cụm quan hệ
     mơ hồ → code thay ĐÚNG cụm đó (swap_phrase, lọc cứng lại), rồi đọc nguội lại các tiêu đề đã sửa (ghi kết quả, không sửa vòng 2).
     Trả các ứng viên đã sửa."""
     from .iq import title_kb as KB
     T = KB.tcfg()
-    items = [{"id": c["id"], "tieu_de": c["text"], "doc_nguoi": c["cold"]["answer"]} for c in cands]
+    # du_ky_tu: cụm sửa được DÀI HƠN cụm cũ tối đa bấy nhiêu ký tự (trần cả tiêu đề) — Số 2: hai bản sửa vượt 100 ký tự 1–2 chữ
+    items = [{"id": c["id"], "tieu_de": c["text"], "doc_nguoi": c["cold"]["answer"],
+              **({"du_ky_tu": max(0, int(room(c)))} if room else {})} for c in cands]
     res = _judge(ctx, prompt="title_cold_check", step="hook.cold_check", label="hook.cold_check (đọc nguội nêu đúng quan hệ?)",
                  model=(T.get("cold_check") or {}).get("model"), key="checks", ids=[c["id"] for c in cands], SCRIPT=script,
                  ITEMS=json.dumps(items, ensure_ascii=False))
@@ -486,7 +488,7 @@ def _propose(cfg: Config, st: Story) -> dict:
     else:
         cold_fix(ctx, cfg, passed, script, warns, check=lambda t, c: hard_problems(
             t, title_len=len(full_title(cfg, t, label)), max_chars=max_chars, names_ok=names_ok, names_used=c["names"], era=era,
-            address=A))
+            address=A), room=lambda c: max_chars - len(full_title(cfg, c["text"], label)))
         passed = drop_cold_wrong(passed, warns)
     # xếp hạng mù: trộn với tiêu đề thắng thật cùng thể loại
     wpool = [{"id": f"w{i}", "text": w} for i, w in enumerate(wins, 1)]
