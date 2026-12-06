@@ -1,0 +1,104 @@
+"""Giọng đọc chồng (chủ kênh 05/12/2026): VieNeu nạp MỘT lần, đọc theo lô; Whisper CPU kiểm lô vừa đọc ở luồng riêng; câu nghi
+sai gom lại đọc lại theo lô, tối đa `max_retakes` vòng. Không GPU / Whisper thật."""
+from __future__ import annotations
+
+import copy
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+from titi import config as C
+from titi import tts
+
+CFG = C.load()
+
+
+class Eng(tts.DummyEngine):
+    loads = 0
+
+    def __init__(self):
+        super().__init__()
+        Eng.loads += 1
+        self.calls = []
+
+    def infer_batch(self, texts, voice):
+        self.calls.append(len(texts))
+        return super().infer_batch(texts, voice)
+
+
+class Chk:
+    """Whisper giả: câu chứa 'khó' sai ở lần đọc đầu, đúng từ lần hai; câu chứa 'mãi' sai mãi."""
+    on = True
+
+    def __init__(self, cfg, lex=None):
+        self.seen = {}
+
+    def cer(self, wav, text):
+        n = self.seen[text] = self.seen.get(text, 0) + 1
+        if "mãi" in text:
+            return 0.5
+        return 0.5 if ("khó" in text and n == 1) else 0.0
+
+    def close(self):
+        pass
+
+
+def jobs(texts):
+    v = tts.Voice("narrator#0:bình_thường", "preset:x")
+    return [{"hash": f"h{k}", "text": t, "norm": t, "say": t, "parts": [t], "voice": v, "lineno": k} for k, t in enumerate(texts)]
+
+
+class Overlap(unittest.TestCase):
+    def setUp(self):
+        self.cfg = copy.deepcopy(CFG)
+        T = self.cfg.pipeline["tts"]
+        T.update(engine="vieneu", asr_check=True, asr_device="cpu", max_retakes=2, batch_size=4, max_cer=0.12, overlap=True)
+        self.d = Path(tempfile.mkdtemp())
+        Eng.loads = 0
+
+    def run_(self, texts):
+        js = jobs(texts)
+        made = []
+
+        def mk(cfg):
+            made.append(Eng())
+            return made[-1]
+        with mock.patch.object(tts, "make_engine", side_effect=mk), mock.patch.object(tts, "Checker", Chk), \
+             mock.patch.object(tts, "_post", side_effect=lambda cfg, a, sr, v, out: tts.A.save_wav(out, a, sr)):
+            res = tts._all_rounds(self.cfg, js, [], self.d)
+        return js, res, made
+
+    def test_one_load_batches_and_retake_by_batch(self):
+        texts = [f"câu số {k}" for k in range(9)] + ["câu khó đọc", "câu khó nữa"]
+        js, res, made = self.run_(texts)
+        self.assertEqual(len(made), 1)                         # nạp VieNeu một lần cho cả bước (cả vòng đọc lại)
+        self.assertEqual(made[0].calls, [4, 4, 3, 2])          # lô 4 · vòng 2 đọc lại 2 câu khó trong MỘT lô
+        self.assertEqual(res["h9"]["cer"], 0.0)
+
+    def test_max_two_rounds(self):
+        js, res, made = self.run_(["câu đọc sai mãi", "câu ổn"])
+        self.assertEqual(made[0].calls, [2, 1])                # vòng 1 + đúng 1 vòng đọc lại (max_retakes 2)
+        self.assertEqual(res["h0"]["cer"], 0.5)
+
+
+class ReuseUnchanged(unittest.TestCase):
+    def test_only_changed_line_read(self):
+        import numpy as np
+        d = Path(tempfile.mkdtemp())
+        v = tts.Voice("narrator#0:bình_thường", "preset:x")
+        old = [{"file": f"lines/o{k}.wav", "say": t, "ref": v.ref, "pitch": v.pitch, "speed": v.speed, "gain_db": v.gain_db,
+                "mode": "group", "joined": True, "cer": 0.0} for k, t in enumerate(["một", "hai", "ba"])]
+        for k in range(3):
+            tts.A.save_wav(d / f"o{k}.wav", np.zeros(4800, np.float32))
+        ms = [{"hash": f"n{k}", "say": t, "voice": v} for k, t in enumerate(["một", "HAI ĐỔI", "ba"])]
+        groups = [{"members": ms}]
+        self.assertEqual(tts.reuse_unchanged(groups, old, d), 2)
+        self.assertEqual(groups, [])                                  # không đọc lại cả đoạn
+        self.assertTrue((d / "n0.wav").exists() and (d / "n2.wav").exists() and not (d / "n1.wav").exists())
+        self.assertFalse(ms[0]["joined"])                             # câu sau đọc riêng → không nối liền
+        self.assertEqual(ms[1]["mode"], "single")
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -175,7 +175,8 @@ def cmd_approve(cfg, a):
 
 def cmd_voice(cfg, a):
     from .tts import synth
-    synth(cfg, _story(cfg, a.id), only_flagged=a.flagged)
+    out = getattr(a, "out", None)
+    synth(cfg, _story(cfg, a.id), only_flagged=a.flagged, out_dir=Path(out) if out else None)
 
 
 def cmd_audio(cfg, a):
@@ -602,7 +603,7 @@ def main(argv=None):
     s = sp.add_parser("lint", help="kiểm tra kịch bản (không gọi LLM)"); s.add_argument("id"); s.set_defaults(fn=cmd_lint)
     s = sp.add_parser("kinship", help="cây gia phả + bảng xưng hô (bible.family) → family.md"); s.add_argument("id"); s.set_defaults(fn=cmd_kinship)
     s = sp.add_parser("approve", help="duyệt (1: kịch bản + chữ đóng băng, 2: thành phẩm) — terminal (gõ lại số truyện) hoặc --chat \"duyệt <1|2> số <N>\""); s.add_argument("id"); s.add_argument("gate", choices=["1", "2"]); s.add_argument("--note"); s.add_argument("--force", metavar="LÝ_DO", default=None, help="DUYỆT 2: chấp nhận QA kỹ thuật chưa đạt (ghi lý do); không bỏ qua được cổng nội dung"); s.add_argument("--chat", metavar="CÂU", default=None, help='duyệt trong chat: nguyên văn câu chủ kênh, dạng "duyệt <1|2> số <N>"'); s.set_defaults(fn=cmd_approve)
-    s = sp.add_parser("voice", help="đọc giọng từng câu (VieNeu)"); s.add_argument("id"); s.add_argument("--flagged", action="store_true", help="chỉ đọc lại câu nghi lỗi"); s.set_defaults(fn=cmd_voice)
+    s = sp.add_parser("voice", help="đọc giọng từng câu (VieNeu)"); s.add_argument("id"); s.add_argument("--flagged", action="store_true", help="chỉ đọc lại câu nghi lỗi"); s.add_argument("--out", metavar="THƯ_MỤC", help="chạy thử để đo: đọc vào thư mục này, không đụng voice/ của truyện"); s.set_defaults(fn=cmd_voice)
     s = sp.add_parser("audio", help="dựng timeline + trộn âm"); s.add_argument("id"); s.set_defaults(fn=cmd_audio)
     s = sp.add_parser("visual", help="dựng hình + ghép final.mp4"); s.add_argument("id"); s.set_defaults(fn=cmd_visual)
     s = sp.add_parser("shorts", help="chọn Short sau giọng (shorts/plan.json) rồi dựng Shorts/TikTok"); s.add_argument("id"); s.add_argument("--plan-only", action="store_true", help="chỉ chọn đoạn, ghi shorts/plan.md để duyệt chữ (không dựng)"); s.set_defaults(fn=cmd_shorts)

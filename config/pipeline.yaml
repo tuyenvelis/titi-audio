@@ -61,7 +61,7 @@ ingest:
 tts:
   engine: vieneu              # vieneu | dummy (dummy: sinh tiếng giả để chạy thử pipeline không cần GPU)
   vieneu_mode: v3turbo
-  batch_size: 16
+  batch_size: 16              # bản mới (đọc chồng) đo với 32 — chờ chủ kênh duyệt (docs/VOICE.md §Rút thời gian, 06/12/2026)
   batch_ladder: [16, 8, 4, 1]  # CUDA hết bộ nhớ → tự giảm batch theo thứ tự này thay vì dừng
   max_syllables_tts: 40       # câu dài hơn → tách tại dấu phẩy/liên từ, đọc từng mảnh rồi ghép (VieNeu: trần ~24 s/đoạn)
   split_gap_s: 0.18           # khoảng nghỉ giữa các mảnh của một câu đã tách
@@ -80,7 +80,9 @@ tts:
     "titi audio": "ti ti audio"
     "tt": "ti ti"
   asr_fold_initials: [[tr, ch], [gi, d], [r, d], [s, x]]   # giọng Bắc: phụ âm đầu đọc như nhau, Whisper chép lệch
-  max_retakes: 3
+  max_retakes: 3              # gồm vòng đầu (bản mới đo với 2: nhanh hơn nhưng còn 12 câu nghi lỗi so với 9)
+  overlap: false              # đọc chồng (VieNeu + Whisper nạp một lần, Whisper kiểm lô vừa đọc lúc VieNeu đọc lô sau): p005 904 → 699 s
+                              # nhưng chất lượng khác chút (xem docs/VOICE.md) → CHƯA ÁP, chờ chủ kênh duyệt
   flagged_keep_timing: {max_pad_s: 0.6, max_speedup: 1.10}   # `titi voice --flagged`: câu đọc lại nắn về đúng độ dài cũ (thêm lặng / tăng tốc) → mốc thời gian không đổi, không dựng lại hình
   asr_skip_interjections: [a, á, à, ả, ạ, ã, ô, ồ, ố, ôi, ối, ơ, ờ, ớ, ừ, ư, ê, ế, ề, hả, hử, hừ, hự, ha, hà, há, hơ, ui, ái, ây, ấy, oa, ồ, ơi, ủa, ưm, hm, ừm]
                               # câu CHỈ toàn thán từ ("A a a a!" — tiếng hét) không đo CER: Whisper không có chữ để so (p001 05/12/2026)
@@ -154,6 +156,7 @@ adapt:
 # thumb: chuyển sang config/thumb.yaml (docs/THUMB.md)
 
 gpu_lock_wait_s: 7200         # việc GPU (giọng/ảnh/âm) chờ nhau tối đa chừng này
+gpu_busy_mib: 2500            # tiến trình NGOÀI titi chiếm VRAM quá chừng này (máy rảnh ~1 GB cho màn hình) → việc GPU chờ, báo log; 0 = tắt
 
 comfy:                        # ComfyUI trên máy: thumbnail mẫu B minh họa (gói A/B số 2). Workflow API-format, chỗ thay %PROMPT% %NEG% "%SEED%" "%W%" "%H%" "%GW%" "%GH%" "%CFG%"
   url: http://127.0.0.1:8188

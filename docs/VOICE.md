@@ -110,3 +110,25 @@ tự). Sửa một câu → chỉ đoạn chứa câu đó đổi băm và đư�
 - Shorts: điểm cắt (model chọn) chỉ phụ thuộc chữ kịch bản; độ dài câu đổi thì code tính lại tốc độ theo trần
   (`shorts.max_s`), vượt trần kể cả ở tốc độ tối đa mới chọn lại. Hình mỗi Short (không tiếng, đã đè bìa) cache theo khóa
   trang + độ dài + chữ phủ + bìa + mã dựng (`shorts/short_N.cover.key`).
+
+## Rút thời gian — đọc chồng (chủ kênh 05/12/2026; đo 06/12/2026 — CHƯA ÁP, chờ duyệt)
+`tts.overlap: true` (mặc định đang TẮT): VieNeu + Whisper nạp MỘT lần cho cả bước; VieNeu đọc theo lô (`batch_size`, tự hạ theo
+`batch_ladder` khi hết VRAM), Whisper ở luồng riêng kiểm lô vừa đọc; câu nghi sai gom lại đọc lại theo lô tối đa `max_retakes` vòng
+(gồm vòng đầu). Hai model thay phiên dùng GPU (`tts.GPU_TURN`): gọi CUDA cùng lúc từ hai luồng làm tiến trình chết native
+(0xC0000409, p005 lô 32 đoạn gom) — phần CPU (nạp/cắt/hậu kỳ/CER) vẫn chạy chồng. Whisper chạy GPU chứ không CPU: CPU int8 chậm
+~20× (RTF 2,14 so với 0,105). `gpu_lock` chờ khi tiến trình NGOÀI titi chiếm VRAM > `gpu_busy_mib`.
+`titi voice N --out THƯ_MỤC`: đọc ra thư mục thử, không đánh dấu bước, không đụng sản phẩm.
+
+Đo p005 (880 câu, 2 370 s audio, RTX 2060 6 GB), ra `.cache/voice_bench/`:
+
+| | cũ (tuần tự, lô 16, 3 vòng) | mới (đọc chồng, lô 32, 2 vòng) |
+|---|---|---|
+| thời gian máy | 904 s | 699 s (−23 %) |
+| RTF (giây máy / giây audio) | 0,381 | 0,295 |
+| VRAM đỉnh (cả máy) | 4,0 GB | 5,8 GB |
+| câu nghi lỗi còn lại | 9 | 12 |
+| đoạn gom đạt | 159/162 | 157/162 |
+
+Chất lượng khác: bản mới còn nhiều hơn 3 câu nghi lỗi (bớt một vòng đọc lại) và VRAM sát trần 6 GB → chưa áp; bật thì đổi
+`tts.overlap`, `batch_size`/`batch_ladder`, `max_retakes` trong config.
+

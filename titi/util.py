@@ -217,6 +217,55 @@ def gpu_lock(cfg, what: str, wait_s: float | None = None, poll_s: float = 5.0):
                 told = True
             _t.sleep(poll_s)
     try:
+        wait_gpu_free(cfg, what, wait_s - (_t.time() - t0))
         yield
     finally:
         path.unlink(missing_ok=True)
+
+
+def gpu_used_mib() -> int | None:
+    """VRAM đang dùng (MiB, cả máy) theo nvidia-smi; không có nvidia-smi → None."""
+    try:
+        r = subprocess.run(["nvidia-smi", "--query-gpu=memory.used", "--format=csv,noheader,nounits"], capture_output=True,
+                           text=True, timeout=10)
+        return int(r.stdout.strip().splitlines()[0]) if r.returncode == 0 else None
+    except (OSError, ValueError, IndexError, subprocess.TimeoutExpired):
+        return None
+
+
+def gpu_python_apps() -> list[str]:
+    """Tiến trình python đang giữ GPU (Windows không báo VRAM từng tiến trình — chỉ để báo tên trong log)."""
+    try:
+        r = subprocess.run(["nvidia-smi", "--query-compute-apps=pid,process_name", "--format=csv,noheader"], capture_output=True,
+                           text=True, timeout=10)
+        return [x.strip() for x in r.stdout.splitlines() if "python" in x.lower() and str(os.getpid()) not in x.split(",")[0]]
+    except (OSError, subprocess.TimeoutExpired):
+        return []
+
+
+def wait_gpu_free(cfg, what: str, wait_s: float) -> None:
+    """Một việc GPU một lúc (chủ kênh 05/12/2026): tiến trình NGOÀI titi (so sánh giọng, ComfyUI đang sinh ảnh…) chiếm VRAM quá
+    `gpu_busy_mib` thì chờ, báo trong log mỗi phút. Trước khi đo bảo ComfyUI nhả model (đang rảnh thì nhả ngay)."""
+    import time as _t
+    lim = int(cfg.pipeline.get("gpu_busy_mib", 0) or 0)
+    if not lim:
+        return
+    try:
+        from .comfy import comfy_free
+        comfy_free(cfg)
+    except Exception:  # noqa: BLE001
+        pass
+    t0, last = _t.time(), -1e9
+    while True:
+        used = gpu_used_mib()
+        if used is None or used <= lim:
+            if _t.time() - t0 > 1:
+                log(f"  ✔ GPU rảnh ({used} MiB) sau {_t.time() - t0:.0f} s — chạy {what}")
+            return
+        if _t.time() - t0 > wait_s:
+            raise TitiError(f"GPU bị tiến trình khác chiếm {used} MiB (> {lim}) quá {wait_s:.0f} s — {', '.join(gpu_python_apps()) or 'không rõ'}")
+        if _t.time() - last >= 60:
+            log(f"  GPU đang bị chiếm {used} MiB (> {lim} MiB) bởi {', '.join(gpu_python_apps()) or 'tiến trình khác'} — {what} chờ "
+                f"({_t.time() - t0:.0f} s)")
+            last = _t.time()
+        _t.sleep(10)
