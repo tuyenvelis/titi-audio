@@ -13,5 +13,7 @@ rem Claude Code (claude -p) cho buoc gan key / kiem the loai, da ket, chu ky tru
 set "PATH=%USERPROFILE%\.local\bin;%PATH%"
 ".venv\Scripts\python.exe" -m titi discover %* > "data\discover\logs\%STAMP%.log" 2>&1
 set RC=%ERRORLEVEL%
+rem Truyen chu tieng Anh tren Reddit (titi discover reddit) -> data\discover\text\<ngay>_<gio>_reddit.md
+".venv\Scripts\python.exe" -m titi discover reddit > "data\discover\logs\%STAMP%_reddit.log" 2>&1
 ".venv\Scripts\python.exe" -m titi iq daily > "data\iq\logs\%STAMP:~0,10%.log" 2>&1
 endlocal & exit /b %RC%

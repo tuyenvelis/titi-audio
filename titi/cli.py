@@ -263,6 +263,9 @@ def cmd_go(cfg, a):
     from . import bilibili as B
     from .ingest import ingest
     from .util import write_json
+    from .discover_reddit import is_reddit
+    if a.link and is_reddit(a.link):      # truyện chữ Reddit (titi discover reddit): tạo truyện + lấy chữ bài
+        return _go_text(cfg, a)
     if not a.link:          # không link → truyện điểm cao nhất chưa dùng trong báo cáo discover mới nhất
         from . import discover as D
         c, rep, warn = D.pick_latest(cfg)
@@ -286,10 +289,31 @@ def cmd_go(cfg, a):
     log(f"→ dừng ở DUYỆT 1: đọc {st.p('script.txt')} rồi `titi run {st.ref}` (đóng băng chữ) và `titi approve {st.ref} 1`")
 
 
+def _go_text(cfg, a):
+    """titi go <link Reddit>: tạo truyện + source.txt (tiếng Anh). Chuyển thể G0/G2 hiện viết cho nguồn tiếng Trung →
+    DỪNG ở đây (không chạy remake trên nguồn tiếng Anh) cho tới khi chuyển thể nhận nguồn tiếng Anh (docs/DISCOVER.md)."""
+    from .discover_reddit import post_id
+    from .ingest import ingest
+    from .util import write_json
+    practice = bool(getattr(a, "practice", False))
+    st = Story.create(cfg, a.title or f"reddit {post_id(a.link)}", practice=practice)
+    write_json(st.p("scout.json"), {"reddit": post_id(a.link), "link": a.link})
+    log(f"✔ tạo {st.id} ({'bài tập ' + st.ref if practice else f'số {st.index}'})")
+    ingest(cfg, st, a.link)
+    log("⚠ nguồn tiếng Anh: chuyển thể (G0→G2) hiện chỉ nhận nguồn tiếng Trung — đã lấy chữ vào source.txt, CHƯA chạy remake "
+        "(docs/DISCOVER.md mục Truyện chữ)")
+
+
 def cmd_discover(cfg, a):
     """titi discover [--keywords …] [--window-days N] [--no-llm] [--vn] [--auto N] | used | unuse <BV> (docs/DISCOVER.md)."""
     from . import discover as D
     act = getattr(a, "action", None) or "run"
+    if act == "reddit":     # truyện chữ tiếng Anh (titi/discover_reddit.py) → data/discover/text/<ngày_giờ>_reddit.md
+        from . import discover_reddit as R
+        res = R.run(cfg, use_llm=not a.no_llm)
+        for i, x in enumerate(res["top"], 1):
+            print(f"  {i:>2}. {x['heat']:>5}  r/{x['sub']:<22} {x['words']:>6} từ ≈ {x['minutes']:.0f}′  {x['title'][:60]}\n      {x['link']}")
+        return
     if act == "used":
         D.print_used()
         return
@@ -596,7 +620,7 @@ def main(argv=None):
     s = sp.add_parser("new", help="tạo truyện mới (cấp số Ti Ti Audio; --practice = bài tập, không số)"); s.add_argument("title"); s.add_argument("--source"); s.add_argument("--practice", action="store_true", help="truyện bài tập: không Số N, không ghi registry/sổ chống trùng"); s.set_defaults(fn=cmd_new)
     s = sp.add_parser("scout", help="chấm điểm độ win link Bilibili (nhiều link → xếp hạng)"); s.add_argument("links", nargs="+"); s.set_defaults(fn=cmd_scout)
     s = sp.add_parser("go", help="tạo truyện → lấy phụ đề → remake (dừng ở DUYỆT 1); không link = truyện điểm cao nhất chưa dùng trong báo cáo discover mới nhất"); s.add_argument("link", nargs="?"); s.add_argument("--title"); s.add_argument("--practice", action="store_true", help="truyện bài tập"); s.set_defaults(fn=cmd_go)
-    s = sp.add_parser("discover", help="săn truyện MỚI ĐĂNG đã nổ trên Bilibili (chỉ dựa vào Bilibili) → data/discover/<ngày_giờ>.md; used | unuse <BV> (docs/DISCOVER.md)"); s.add_argument("action", nargs="?", default="run", choices=["run", "used", "unuse"]); s.add_argument("bv", nargs="?"); s.add_argument("--keywords", help="danh sách từ khóa, phân cách bằng dấu phẩy (mặc định discover.keywords)"); s.add_argument("--window-days", type=int, help="chỉ video đăng trong N ngày (3–5, mặc định discover.window_days)"); s.add_argument("--auto", type=int, default=0, help="chạy titi go cho N truyện điểm cao nhất (dừng ở DUYỆT 1)"); s.add_argument("--no-llm", action="store_true", help="bỏ gắn key/kiểm thể loại/đã kết/chữ ký bằng Claude (ghi 'chưa kiểm')"); s.add_argument("--vn", action="store_true", help="tham khảo bản Việt trên YouTube cho top 5 SAU khi xếp hạng (tốn hạn mức YouTube, không đổi điểm)"); s.set_defaults(fn=cmd_discover)
+    s = sp.add_parser("discover", help="săn truyện MỚI ĐĂNG đã nổ trên Bilibili (chỉ dựa vào Bilibili) → data/discover/<ngày_giờ>.md; used | unuse <BV> (docs/DISCOVER.md)"); s.add_argument("action", nargs="?", default="run", choices=["run", "reddit", "used", "unuse"]); s.add_argument("bv", nargs="?"); s.add_argument("--keywords", help="danh sách từ khóa, phân cách bằng dấu phẩy (mặc định discover.keywords)"); s.add_argument("--window-days", type=int, help="chỉ video đăng trong N ngày (3–5, mặc định discover.window_days)"); s.add_argument("--auto", type=int, default=0, help="chạy titi go cho N truyện điểm cao nhất (dừng ở DUYỆT 1)"); s.add_argument("--no-llm", action="store_true", help="bỏ gắn key/kiểm thể loại/đã kết/chữ ký bằng Claude (ghi 'chưa kiểm')"); s.add_argument("--vn", action="store_true", help="tham khảo bản Việt trên YouTube cho top 5 SAU khi xếp hạng (tốn hạn mức YouTube, không đổi điểm)"); s.set_defaults(fn=cmd_discover)
     s = sp.add_parser("ingest", help="lấy truyện gốc từ link Bilibili hoặc file text"); s.add_argument("id"); s.add_argument("source"); s.set_defaults(fn=cmd_ingest)
     s = sp.add_parser("remake", help="chuyển thể (titi/adapt): cổng máy G0 → G2; chạy lại đi tiếp theo mã băm"); s.add_argument("id"); s.add_argument("--upto", choices=["G0", "G2"], default="G2"); s.add_argument("--scope", help="0..1 (vd. 0.68) hoặc ep1/ep2 — chỉ chuyển thể một phần"); s.add_argument("--practice", action="store_true", help="đánh dấu truyện bài tập"); s.set_defaults(fn=cmd_remake)
     s = sp.add_parser("fixlines", help='sửa theo câu do người soát chỉ ra (trước DUYỆT 1): --line N "lý do" (lặp lại được); chỉ các dòng đó, một vòng, rồi kiểm lại G2'); s.add_argument("id"); s.add_argument("--line", nargs=2, action="append", metavar=("N", "LÝ_DO")); s.set_defaults(fn=cmd_fixlines)

@@ -288,6 +288,26 @@ discover:                     # titi discover (titi/discover.py, docs/DISCOVER.m
   bonus_cap: 10               # tổng thưởng tối đa; điểm cuối = độ nóng (0–100) + thưởng, kẹp về 0–100
   report_top: 10
   vn_top: 5                   # --vn (mặc định tắt): cột tham khảo cho top 5, không ảnh hưởng lọc/điểm/thứ tự
+  reddit:                     # titi discover reddit — truyện chữ tiếng Anh (titi/discover_reddit.py; chủ kênh 07/12/2026)
+                              # REDDIT_CLIENT_ID / REDDIT_CLIENT_SECRET trong .env (app "script" ở reddit.com/prefs/apps) → API chính thức;
+                              # không có → JSON công khai (dễ bị chặn hơn)
+    subreddits: [BestofRedditorUpdates, ProRevenge, JUSTNOMIL, entitledparents, MaliciousCompliance, pettyrevenge,
+                 TrueOffMyChest, AmItheAsshole]
+    window_days: 4            # bài đăng trong N ngày
+    pages: 5                  # new.json tối đa N trang × 100 bài mỗi subreddit (+ top tuần)
+    min_words: 2500           # ước phút đọc tiếng Việt = số từ / words_per_minute (2500 từ ≈ 21 phút)
+    max_words: 20000
+    words_per_minute: 120
+    watch_hours: 6            # < 6 giờ tuổi → theo dõi, chấm lần sau
+    age_edges: [6, 12, 24, 48]
+    hot_x: 2.0                # vượt ngưỡng = điểm/giờ ≥ 2× trung vị nhóm tuổi trong cùng subreddit
+    low_conf_score: 100       # < 100 điểm → độ tin cậy thấp; < 500 điểm hoặc < 12 giờ → vừa
+    mid_conf_score: 500
+    gate_top: 20              # chỉ N bài nóng nhất qua lọc rẻ mới gọi model kiểm (truyện kể / đã kết / thời đại / Việt hóa)
+    gate_batch: 5
+    report_top: 10
+    delay_s: 2.0              # giãn cách giữa các lượt gọi Reddit; 429/5xx → chờ block_waits_s rồi thử lại
+    block_waits_s: [10, 30, 90]
 
 publish:                      # KHO ĐĂNG (titi kho — giao diện; titi/publish.py; docs/YOUTUBE-API.md §10; chủ kênh 06/12/2026)
   long_time: "18:00"          # giờ đăng video dài mỗi ngày (mặc định; đổi trong giao diện kho, lưu data/kho.json)

@@ -24,6 +24,8 @@ def ingest(cfg: Config, st: Story, source: str) -> None:
         _used(st, story=st.id, title=Path(source).stem, text=out.read_text(encoding="utf-8"))
     elif "bilibili.com" in source or "b23.tv" in source or source.startswith(("BV", "av")):
         _from_bilibili(cfg, st, source, out)
+    elif _is_reddit(source):
+        _from_reddit(cfg, st, source, out)
     elif source.startswith("http"):
         audio = _download(cfg, st, source)
         segs = _asr_zh(cfg, audio)
@@ -31,17 +33,36 @@ def ingest(cfg: Config, st: Story, source: str) -> None:
         write_text(out, "\n".join(s["text"] for s in segs))
         st.state["source"] = {"type": "url", "ref": source}
     else:
-        raise TitiError("Nguồn phải là link (http…) hoặc đường dẫn file .txt")
+        raise TitiError("Nguồn phải là link (Bilibili / Reddit / http…) hoặc đường dẫn file .txt")
     n = len(out.read_text(encoding="utf-8"))
     log(f"✔ source.txt · {n} ký tự")
     st.mark("ingest", chars=n)
 
 
 def _mark_used(st: Story, source: str) -> None:
-    """data/discover/used.json: id truyện + bvid (nếu link có) + ngày — trước mọi bước mạng."""
+    """data/discover/used.json: id truyện + bvid (nếu link có; bài Reddit → 'rd_<id>') + ngày — trước mọi bước mạng."""
     import re
     m = re.search(r"BV[0-9A-Za-z]{10}", source)
-    _used(st, story=st.id, bvid=m.group(0) if m else "", source="ingest")
+    key = m.group(0) if m else ""
+    if not key and _is_reddit(source):
+        from .discover_reddit import PREFIX, post_id
+        key = PREFIX + post_id(source)
+    _used(st, story=st.id, bvid=key, source="ingest")
+
+
+def _is_reddit(source: str) -> bool:
+    from .discover_reddit import is_reddit
+    return is_reddit(source)
+
+
+def _from_reddit(cfg: Config, st: Story, source: str, out: Path) -> None:
+    """Bài chữ Reddit (titi discover reddit): tiêu đề + nội dung bài → source.txt (tiếng Anh, giữ nguyên đoạn)."""
+    from .discover_reddit import PREFIX, fetch_post
+    it = fetch_post(source, cfg)
+    write_text(out, nfc(it["title"].strip() + "\n\n" + it["text"].strip()) + "\n")
+    st.state["source"] = {"type": "reddit", "ref": it["link"], "title_en": it["title"], "sub": it["sub"], "author": it["author"],
+                          "lang": "en", "words": it["words"]}
+    _used(st, story=st.id, bvid=PREFIX + it["id"], title=it["title"], text=it["text"])
 
 
 def _from_bilibili(cfg: Config, st: Story, source: str, out: Path) -> None:

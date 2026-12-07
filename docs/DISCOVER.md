@@ -123,3 +123,22 @@ Hoặc một lệnh PowerShell:
 ```powershell
 schtasks /Create /TN "Ti Ti Audio discover" /TR "\"D:\TI TI AUDIO\titi-audio\discover_daily.bat\"" /SC DAILY /ST 06:00
 ```
+
+## Truyện chữ — Reddit (`titi discover reddit`, chủ kênh 07/12/2026)
+Nguồn chữ tiếng Anh, cùng nguyên tắc: bài MỚI ĐĂNG đã nổ, đo tương đối, lọc rẻ bằng code trước, model chỉ cho top K
+(`titi/discover_reddit.py`, `prompts/discover_text_gate.md`, ngưỡng ở `pipeline.yaml → discover.reddit`).
+```powershell
+titi discover reddit              # → data/discover/text/<ngày>_<giờ>_reddit.md + .json
+titi go https://www.reddit.com/r/…/comments/<id>/…   # tạo truyện + source.txt (tiếng Anh)
+```
+- **API:** có `REDDIT_CLIENT_ID` / `REDDIT_CLIENT_SECRET` trong `.env` (tạo app loại *script* ở reddit.com/prefs/apps) → API chính
+  thức; không có → JSON công khai (giãn cách `delay_s`, 429 chờ `block_waits_s`; bị 401/403 thì báo cần tạo app).
+- **Thu thập:** mỗi subreddit `new` (tới hết cửa sổ `window_days`) + `top` tuần. KEY = subreddit.
+- **Lọc rẻ:** bài chữ, chưa xóa, không NSFW, `min_words`–`max_words` từ (phút ≈ từ / `words_per_minute`), chưa dùng / chưa hiện /
+  chưa bị loại 7 ngày; < `watch_hours` giờ tuổi → theo dõi.
+- **Độ nóng:** điểm/giờ so trung vị nhóm tuổi trong cùng subreddit + tỉ lệ bình luận co về nền; vượt ngưỡng ≥ `hot_x`.
+- **Cổng model (top K):** truyện kể (không phải hỏi ý kiến / tin / bài vụn), đã kết, thời đại (`allowed_eras`), motif, cờ Việt hóa,
+  tóm tắt tiếng Việt, chữ ký chống trùng. Sổ đã dùng chung với Bilibili (khóa `rd_<id>`).
+- **Chạy nền:** `discover_daily.bat` chạy thêm `titi discover reddit` sau Bilibili (log `data\discover\logs\<ngày>_<giờ>_reddit.log`).
+- **Giới hạn hiện tại:** chuyển thể G0→G2 viết cho nguồn tiếng Trung, nên `titi go <link Reddit>` chỉ tạo truyện + lấy chữ rồi DỪNG
+  (không chạy remake trên nguồn tiếng Anh). `titi go` không link vẫn chỉ lấy từ báo cáo Bilibili.
