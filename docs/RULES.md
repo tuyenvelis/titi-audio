@@ -12,6 +12,9 @@ Số ngưỡng nằm ở `config/pipeline.yaml` mục `rules`, đổi ở đó c
 - Nguồn: truyện trên Bilibili, DỊCH CHUYỂN THỂ cho người Việt: đủ nội dung nguồn, đổi bối cảnh/tên/tiền/luật cho đúng Việt Nam (không thêm sự kiện).
 
 ## 2. Kịch bản = DỊCH CHUYỂN THỂ (`titi/adapt`, docs/ADAPT.md)
+> **07/12/2026 — SẮP THAY:** chuyển thể bám câu 1-1 dính chính sách "reused content" (§11). Chủ kênh chốt chuyển sang **sáng tác từ
+> cốt** (docs/SANGTAC.md): nguồn chỉ là cốt, truyện tự sáng tác, kiểm logic ở dàn ý. Số 1, Số 2 đã xóa khỏi kênh. Luật dưới đây còn
+> hiệu lực tới khi luồng mới xong; phần giữ lại liệt kê ở docs/SANGTAC.md.
 Kịch bản Việt = bản dịch ĐỦ nội dung nguồn, đổi bối cảnh đúng người Việt / văn hóa Việt / luật Việt. Mở đầu chỉ làm sắc vài câu đầu tại chỗ.
 **Cấm** tóm tắt, bỏ mắt xích, bịa sự kiện/nhân vật để lấp chỗ. Độ dài đi theo nguồn (vượt `localize.max_minutes` → tách tập).
 LLM đề xuất, code quyết; pass/fail do cổng G0/G1/G2 (`adapt/verdict.json`, gắn mã băm). Ngưỡng ở `config/adapt.yaml`.
@@ -238,6 +241,12 @@ tên "repetitious content" thành "inauthentic content"), 10/3/2025, 3/3/2022. T
 | **AI / giọng tổng hợp** | Trang không có luật riêng cho giọng AI hay đọc bằng máy. Vi phạm: "Image slideshows, templated storylines, or scrolling text with minimal or no narrative, commentary, or educational value"; được phép khi sản phẩm có giá trị sáng tạo riêng | Có lời kể riêng + lời bình; mô tả video ghi "Giọng đọc AI (VieNeu-TTS)" (§3) | — |
 | **Nhân vật AI về chủ đề nhạy cảm** | Không được kiếm tiền: "AI personas giving legal advice or interpreting laws" | Lời bình KHÔNG nhắc điều luật (chủ kênh 02/12/2026, bỏ `config/laws.yaml`), chỉ nói về nhân vật và câu chuyện | code: câu khớp `comment.law_markers` → bỏ; G2 `lời_bình_luật` |
 | **Biến đổi đáng kể** | Ví dụ được phép: phê bình, bình luận bằng giọng, "Edited footage from other creators where you add a storyline and commentary", "A scene from a movie where you've rewritten the dialog and changed the voiceover" | Viết lại thoại + lời kể bằng giọng của kênh, thêm lời bình; giữ gói bằng chứng quy trình (bản dịch chuẩn → bản viết lại → lời bình, `stories/<id>/proof/`, ngoài git) để trình khi bị xét lại | QA đạt → `titi/proof.py` (không chặn luồng) |
+
+**Đọc lại 07/12/2026** (cập nhật 16/07/2026, theo bài tổng hợp): "inauthentic content" tách 3 loại không kiếm tiền — nội dung chung
+chung / lặp lại (khuôn, "characters put in the same situation over and over again with the same outcome"), nội dung gây khó chịu /
+thao túng cảm xúc không có phần giải quyết, nhân vật AI làm chuyên gia về sức khỏe / tài chính / pháp luật. Người duyệt xét CẢ KÊNH.
+Kết luận chủ kênh: chuyển thể hai bước vẫn là đọc lại truyện người khác → bỏ, chuyển sang sáng tác từ cốt (docs/SANGTAC.md).
+"70% chất riêng" lan truyền trong cộng đồng KHÔNG có trong chính sách.
 
 Chưa đọc: blog.youtube, youtube.com/howyoutubeworks, trang khai báo nội dung chỉnh sửa / tổng hợp (là luật công bố, không phải
 chính sách kiếm tiền). Trang chính sách đổi → đọc lại, cập nhật bảng này và ngày đọc.
