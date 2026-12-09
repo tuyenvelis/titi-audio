@@ -89,3 +89,119 @@ Cách xếp dòng thời gian quyết định nhịp, cảm xúc và đẳng c�
 - **Nhịp câu (A7):** cao trào dùng câu ngắn. TTS đọc câu ngắn rõ hơn, nên đây là lợi thế.
 - **Không giảng giải giữa truyện, không rút bài học ở cuối (A16).** Người nghe học qua việc nhân vật làm. Muốn ghi "điều dùng được" thì đưa vào mô tả video hoặc bình luận ghim, không đọc trong truyện.
 - **Twist phải công bằng (A8):** mọi manh mối của cú lật phải đã xuất hiện trước đó trong truyện. Soát lại bằng bảng nhân vật (ai biết gì, từ lúc nào) trước khi gửi.
+
+---
+
+## D. Luật mưu: 36 kế và Tam Quốc làm gốc (chủ kênh 09/12/2026)
+
+**Luật**
+
+1. Mọi kịch bản sáng tác phải có mưu.
+   - Truyện kinh doanh, hào môn, đấu trí: dựng xương sống bằng 3–5 kế nối nhau (liên hoàn kế), kèm ít nhất 1 bài học Tam Quốc.
+   - Truyện tình cảm, gia đình, văn phòng: ít nhất 1–2 kế, dùng ở mức xử lý một tình huống cụ thể (đòi nợ, bị chèn ép, bị tố oan, chia tài sản…).
+2. **Không gọi tên.** Trong lời đọc không có chữ "36 kế", "binh pháp", "Tam Quốc", tên kế, tên nhân vật cổ, điển tích. Người nghe chỉ thấy nhân vật làm. Mỗi kế được nói ra nhiều nhất một câu, bằng lời đời thường, do nhân vật nói đúng lúc. Người kể không đứng ra giảng.
+3. **Người nghe phải học được cách xử lý.** Mỗi kế gắn với một tình huống đời thường mà người nghe có thể gặp: hợp đồng, nhà cung cấp, sếp, đối tác, họ hàng, hàng xóm. Họ phải thấy rõ từng bước nhân vật làm: điều kiện, cách làm, cái giá phải trả.
+4. **Hợp pháp, có đạo.** Phe chính không lừa đảo, không phạm pháp, không phá hợp đồng. Họ thắng vì hiểu tính người và để đối thủ tự sai. Phe phản diện được dùng mưu bẩn, nhưng thua vì lỗ hổng của chính mình. Không nêu tội danh hay điều luật.
+5. **Mưu phải có giá.** Kế nào cũng phải làm nhân vật mất một thứ (danh dự, tiền, tình thân, thời gian) và có lúc suýt hỏng. Không có mưu nào trơn tru từ đầu tới cuối.
+6. **Ghi trong bảng soát** (không đọc): bảng nối nước đi → gốc (kế / Tam Quốc) → câu nhân vật nói → bài học dùng được. Phần "điều dùng được" đưa vào mô tả video hoặc bình luận ghim, không đọc trong truyện.
+7. **Không lặp khuôn.** Kế làm xương sống của truyện mới không trùng với 3 truyện gần nhất của kênh.
+
+**36 kế và cách dùng trong kinh doanh, đời thường**
+
+*Thắng chiến (khi mình đang thế mạnh)*
+
+| # | Kế | Cách dùng |
+|---|---|---|
+| 1 | Man thiên quá hải | Làm việc lớn giữa thanh thiên bạch nhật, lẫn vào thói quen để không ai để ý |
+| 2 | Vây Ngụy cứu Triệu | Không đỡ đòn trực diện, đánh vào chỗ đối thủ phải quay về giữ |
+| 3 | Tá đao sát nhân | Mượn quy định, đối tác hay dư luận để xử lý thay mình (phe chính chỉ mượn cái đúng) |
+| 4 | Dĩ dật đãi lao | Chuẩn bị sẵn, để đối thủ tự hao sức rồi mới ra tay |
+| 5 | Sấn hỏa đả kiếp | Đối thủ gặp nạn thì giành thị phần (phe chính: giành mà không đạp) |
+| 6 | Thanh đông kích tây | Làm ồn chỗ này, ra tay chỗ khác |
+
+*Địch chiến (khi hai bên ngang nhau)*
+
+| # | Kế | Cách dùng |
+|---|---|---|
+| 7 | Vô trung sinh hữu | Từ cái không, tạo ra cái có: tin đồn, thế lực giả, rồi biến thành thật |
+| 8 | Ám độ Trần Thương | Đường công khai để che mắt, đường thật đi lặng lẽ |
+| 9 | Cách ngạn quan hỏa | Đứng bờ bên kia xem hai phe kia đánh nhau |
+| 10 | Tiếu lý tàng đao | Ngoài mặt thân thiện, trong có tính toán; dạy người nghe cách nhận ra kiểu này |
+| 11 | Lý đại đào cương | Hy sinh cái nhỏ để giữ cái lớn |
+| 12 | Thuận thủ khiên dương | Tiện tay lấy cơ hội nhỏ đối thủ để hở |
+
+*Công chiến (khi tấn công)*
+
+| # | Kế | Cách dùng |
+|---|---|---|
+| 13 | Đả thảo kinh xà | Thăm dò bằng một động tác nhỏ để xem phản ứng |
+| 14 | Tá thi hoàn hồn | Hồi sinh thứ người ta bỏ: thương hiệu cũ, nhân sự cũ |
+| 15 | Điệu hổ ly sơn | Kéo đối thủ ra khỏi sân nhà của họ |
+| 16 | Dục cầm cố túng | Muốn bắt thì thả trước, cho họ tự lộ hoặc tự phục |
+| 17 | Phao chuyên dẫn ngọc | Ném gạch nhử ngọc: cho cái nhỏ, lấy cái lớn |
+| 18 | Cầm tặc cầm vương | Đánh thẳng vào người ra quyết định |
+
+*Hỗn chiến (khi tình thế rối)*
+
+| # | Kế | Cách dùng |
+|---|---|---|
+| 19 | Phủ để trừu tân | Rút củi đáy nồi: cắt nguồn (nhà cung cấp, vốn, người) |
+| 20 | Hỗn thủy mạc ngư | Đục nước béo cò |
+| 21 | Kim thiền thoát xác | Ve sầu lột xác: rút đi mà vỏ còn để đó |
+| 22 | Quan môn tróc tặc | Đóng cửa bắt trộm: dụ vào thế không lối thoát (phe chính nhớ chừa lối, xem Tam Quốc) |
+| 23 | Viễn giao cận công | Thân với xa, đánh với gần |
+| 24 | Giả đạo phạt Quắc | Mượn đường rồi chiếm luôn; dạy người nghe đề phòng kiểu "cho mượn" |
+
+*Tịnh chiến (đánh với đồng minh hoặc nội bộ)*
+
+| # | Kế | Cách dùng |
+|---|---|---|
+| 25 | Thâu lương hoán trụ | Thay rường cột: lặng lẽ đổi cái nền của đối thủ |
+| 26 | Chỉ tang mạ hòe | Chỉ cây dâu mắng cây hòe: cảnh cáo gián tiếp |
+| 27 | Giả si bất điên | Giả ngu mà không điên, chờ thời |
+| 28 | Thượng ốc trừu thê | Dụ lên lầu rồi rút thang |
+| 29 | Thụ thượng khai hoa | Cây không hoa thì gắn hoa: làm thế mình trông lớn hơn |
+| 30 | Phản khách vi chủ | Từ khách thành chủ |
+
+*Bại chiến (khi mình yếu thế)*
+
+| # | Kế | Cách dùng |
+|---|---|---|
+| 31 | Mỹ nhân kế | Đánh vào lòng tham hoặc ham muốn; phe chính không dùng tình dục làm mồi |
+| 32 | Không thành kế | Mở hết ra, minh bạch đúng lúc để đối thủ tự nghi |
+| 33 | Phản gián kế | Dùng chính tay trong của đối thủ để đưa tin |
+| 34 | Khổ nhục kế | Tự chịu thiệt thật để người ta tin |
+| 35 | Liên hoàn kế | Nối nhiều kế thành chuỗi; hoặc làm đối thủ tự xích mình lại |
+| 36 | Tẩu vi thượng sách | Biết rút lui đúng lúc là thắng |
+
+**Bài học Tam Quốc dùng được**
+
+| Điển | Bài học |
+|---|---|
+| Tam cố thảo lư | Muốn người giỏi thì phải hạ mình và kiên trì |
+| Liên Tôn kháng Tào | Kẻ nhỏ liên kết với nhau thì chống được kẻ lớn |
+| Xích Bích | Đối thủ tự buộc mình cho chắc thì một mồi lửa cháy cả hệ thống; đừng phụ thuộc một điểm |
+| Tưởng Cán trộm thư | Người đa nghi tin thứ tự mình "phát hiện" |
+| Hoa Dung đạo | Thắng rồi thì chừa lối ra; dồn người vào đường cùng là tự chuốc họa |
+| Thất cầm Mạnh Hoạch | Thắng lòng người hơn thắng một trận |
+| Mượn Kinh Châu | Cho mượn mà không giấy tờ rõ thì mất luôn |
+| Quan Vũ mất Kinh Châu | Kiêu ngạo và coi thường kẻ nhỏ thì mất cơ nghiệp |
+| Khóc chém Mã Tắc | Kỷ luật kể cả với người mình thương |
+| Tư Mã Ý giả bệnh | Ẩn nhẫn chờ thời, để đối thủ mất cảnh giác |
+| Thiên hạ tam phân | Không tranh chỗ đông, tìm thế đứng riêng (thị trường ngách) |
+| Lưu Bị gửi con (Bạch Đế) | Giao quyền đúng người, nói rõ điều kiện |
+
+**Ví dụ: Truyện thử 3 "Nhà thùng Huỳnh Ký"**
+
+Truyện dùng các kế sau:
+- Phản gián: dùng chú Tư đưa Phúc tới Bảo.
+- Khổ nhục: Phúc bị cách chức thật.
+- Liên hoàn: điều khoản mười ngày buộc cả 35 đại lý vào nhau.
+- Không thành: mở hết sổ sách cho đoàn thẩm định.
+- Phủ để trừu tân: Hòn Rơm không gia hạn gia công.
+- Dĩ dật đãi lao: kho 400.000 lít chờ sẵn.
+
+Phần Tam Quốc gồm:
+- Liên Tôn kháng Tào: hai nhà nhỏ đứng chung.
+- Xích Bích: "một chiếc thuyền cháy".
+- Hoa Dung đạo: chừa lối ra.
