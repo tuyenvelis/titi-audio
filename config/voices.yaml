@@ -19,7 +19,7 @@ speed: 1.00
 
 narrator:
   voice: "private/narrator_ref.wav"   # clone 2026-12-09, giọng AI tổng hợp, do chủ kênh cung cấp, sha1 mẫu 0d98d316950e
-  ref_text: "Ba gọi tôi với Ngân, vợ tôi, ra đúng cái thủng gỗ đó. Ba vừa đi thăm mộ ông nội ngoài hòn rơm về, đôi dép còn dính bùn đỏ, thứ bùn chỉ mấy cổ."   # lời Whisper của đoạn tham chiếu (v3 Turbo không cần)
+  ref_text: "Đèn pha chiếc xe đen quét một vệt dài qua dãy thùng gỗ. Ba tôi ngồi trên cái ghế đầu cạnh cái thùng của ông nội. Cái thùng đóng 545, giờ không ủ nữa."   # lời Whisper của đoạn tham chiếu (v3 Turbo không cần)
 
 narrator_fallback:                     # preset dự phòng khi clip narrator thiếu/hỏng (bắt buộc là "preset:Tên")
   voice: "preset:Ngọc Huyền"
