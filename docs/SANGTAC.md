@@ -15,6 +15,8 @@ kênh 07/12/2026.
 - Trọng tâm kiểm: LOGIC truyện, nhân vật, quan hệ.
 - Lồng câu hot trend hợp thời, hợp cảnh, hợp nhân vật.
 - Không làm kẹt luồng: mỗi bước sửa một vòng, lỗi còn lại ghi cảnh báo cho DUYỆT 1.
+- Kỹ thuật viết (chủ kênh 09/12/2026): đọc docs/KYTHUAT-VIET.md trước mọi bước viết dàn ý / viết truyện. Không chia chương,
+  không ép số phút, không giảng bài học trong truyện.
 
 ## Luồng `titi go <nguồn>` (thay remake)
 | # | Bước | Ai làm | File (stories/<id>/write/) |
