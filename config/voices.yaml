@@ -17,8 +17,8 @@ emotions: [bình_thường, giận, khóc, sợ, mỉa_mai, thì_thầm, vui, l�
 speed: 1.10
 
 narrator:
-  voice: "private/narrator_ref.wav"   # clone 2026-12-09, giọng AI tổng hợp, do chủ kênh cung cấp, sha1 mẫu 830af33fc1fd
-  ref_text: "Trời mưa rất to. Tôi đứng dưới mái hiên, nhìn ánh đèn trong căn biệt thự vẫn sáng trưng. Ba năm làm dâu nhà này, tôi chưa từng được ngồi."   # lời Whisper của đoạn tham chiếu (v3 Turbo không cần)
+  voice: "private/narrator_ref.wav"   # clone 2026-12-09, giọng AI tổng hợp, do chủ kênh cung cấp, sha1 mẫu 045e46db25ff
+  ref_text: "Vợ tôi, ra đúng cái thủng gỗ đó. Ba vừa đi thăm mộ ông nội ngoài hòn rơm về, đôi dép còn dính bùn đỏ, thứ bùn chỉ mấy con đường đất ngoài đó mới."   # lời Whisper của đoạn tham chiếu (v3 Turbo không cần)
 
 narrator_fallback:                     # preset dự phòng khi clip narrator thiếu/hỏng (bắt buộc là "preset:Tên")
   voice: "preset:Ngọc Huyền"
