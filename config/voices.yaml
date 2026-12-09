@@ -14,11 +14,12 @@ emotions: [bình_thường, giận, khóc, sợ, mỉa_mai, thì_thầm, vui, l�
 
 # Tốc độ chung của MỌI câu, nhân với emotion_style.speed. Chủ kênh 11/2026: "nhanh hơn 0,1" → 1.10. Đổi tốc độ bằng
 # tts.stretch (atempo/WSOLA: đo trên câu VieNeu thật CER Whisper 0,017 = bản gốc). VieNeu v3 Turbo không có tham số tốc độ gốc.
-speed: 1.10
+# Chủ kênh 09/12/2026: giọng mẫu voice-mau-2 đã nhanh sẵn ×1,1 → bỏ kéo nhanh sau khi đọc.
+speed: 1.00
 
 narrator:
-  voice: "private/narrator_ref.wav"   # clone 2026-12-09, giọng AI tổng hợp, do chủ kênh cung cấp, sha1 mẫu 045e46db25ff
-  ref_text: "Vợ tôi, ra đúng cái thủng gỗ đó. Ba vừa đi thăm mộ ông nội ngoài hòn rơm về, đôi dép còn dính bùn đỏ, thứ bùn chỉ mấy con đường đất ngoài đó mới."   # lời Whisper của đoạn tham chiếu (v3 Turbo không cần)
+  voice: "private/narrator_ref.wav"   # clone 2026-12-09, giọng AI tổng hợp, do chủ kênh cung cấp, sha1 mẫu 0d98d316950e
+  ref_text: "Ba gọi tôi với Ngân, vợ tôi, ra đúng cái thủng gỗ đó. Ba vừa đi thăm mộ ông nội ngoài hòn rơm về, đôi dép còn dính bùn đỏ, thứ bùn chỉ mấy cổ."   # lời Whisper của đoạn tham chiếu (v3 Turbo không cần)
 
 narrator_fallback:                     # preset dự phòng khi clip narrator thiếu/hỏng (bắt buộc là "preset:Tên")
   voice: "preset:Ngọc Huyền"

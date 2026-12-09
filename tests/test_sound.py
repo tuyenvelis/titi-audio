@@ -50,16 +50,17 @@ def preset_cfg():
 
 
 class Voices(unittest.TestCase):
-    def test_speed_x11_one_voice_no_pitch(self):
+    def test_speed_one_voice_no_pitch(self):
         cfg = preset_cfg()
-        self.assertAlmostEqual(float(cfg.voices["speed"]), 1.10)
+        base = 1.0   # chủ kênh 09/12/2026: giọng mẫu đã nhanh sẵn → bỏ kéo nhanh ×1,1 sau khi đọc
+        self.assertAlmostEqual(float(cfg.voices["speed"]), base)
         sc = parse("[PART:1]\n[BEAT:1]\n[NAM:A|giận] Một.\n[NAM:B|bình_thường] Hai.\n[NỮ:C|bình_thường] Ba.\n[DẪN] Bốn.\n")
         vm = VoiceMap(cfg)
         vs = [vm.for_event(e) for e in sc.events if e.is_speech]
         k = float(cfg.voices["single"]["style_scale"])
         st = cfg.voices["emotion_style"]["giận"]["speed"]
-        self.assertAlmostEqual(vs[0].speed, round(1.1 * (1 + (st - 1) * k), 4))
-        self.assertAlmostEqual(vs[3].speed, 1.1)                          # dẫn truyện cũng ×1,1
+        self.assertAlmostEqual(vs[0].speed, round(base * (1 + (st - 1) * k), 4))
+        self.assertAlmostEqual(vs[3].speed, base)                         # dẫn truyện cùng tốc độ chung
         self.assertEqual({v.ref for v in vs}, {"preset:Ngọc Huyền"})       # một giọng cho mọi tag
         self.assertTrue(all(v.pitch == 1.0 for v in vs))                  # không đổi cao độ
 

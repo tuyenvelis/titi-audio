@@ -49,7 +49,7 @@ Mục này do `titi voices clone` tự ghi — không sửa tay (chạy lại l�
 
 | Giọng | Nguồn mẫu | sha1 mẫu | Đồng ý / quyền dùng | Ngày clone |
 |---|---|---|---|---|
-| narrator | giọng AI tổng hợp, do chủ kênh cung cấp | `045e46db25ff0e7ef831656e651d38f748c9b29b` | giọng AI tổng hợp, do chủ kênh cung cấp (không phải giọng người thật — không cần giấy đồng ý) | 2026-12-09 |
+| narrator | giọng AI tổng hợp, do chủ kênh cung cấp | `0d98d316950e5f0063b7726fd98ede2f1f988adf` | giọng AI tổng hợp, do chủ kênh cung cấp (không phải giọng người thật — không cần giấy đồng ý) | 2026-12-09 |
 
 Nhắc trước khi bật kiếm tiền:
 - (a) Điều khoản của dịch vụ đã tạo giọng mẫu (giọng AI) phải cho phép dùng và clone giọng cho mục đích thương mại — kiểm và lưu bản điều khoản vào assets/voices/private/.
