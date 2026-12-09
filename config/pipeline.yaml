@@ -70,7 +70,7 @@ tts:
   trim_db: -45                # cắt lặng đầu/cuối mỗi câu
   line_target_rms_db: -20     # MỌI câu cùng mức này (chuẩn lại lúc trộn video dài + Shorts; không theo cảm xúc — chủ kênh 03/12/2026)
   line_level_tol_db: 2        # qa: câu lệch quá ±N dB so với mức chuẩn → cảnh báo kèm số câu
-  asr_check: true
+  asr_check: false            # chủ kênh 09/12/2026: KHÔNG soát Whisper sau TTS (giọng đã chuẩn) → không đọc lại, không gom đoạn, không đọc chồng
   asr_model: large-v3
   asr_device: cuda           # cpu = Whisper int8 trên CPU (dự phòng khi GPU 6 GB chật); Whisper chỉ nạp sau khi VieNeu rời GPU
   asr_cpu_threads: 8

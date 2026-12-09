@@ -8,6 +8,12 @@ bằng giọng đó. Kịch bản không đổi cú pháp; tag thoại vẫn đi
 preset, `"preset:Tên"`) và in `⚠ đang dùng giọng dự phòng preset:… vì giọng narrator lỗi: …` **mỗi lần chạy**. `titi doctor`
 báo mục `giọng narrator` chưa đạt. Mã băm cache câu theo nội dung clip (`ref_sig`), nên khi có lại clip thì câu đọc lại.
 
+## TẮT soát Whisper sau TTS (chủ kênh 09/12/2026)
+
+`tts.asr_check: false`: giọng đọc đã chuẩn sau nhiều lần thử nên bỏ bước Whisper nghe lại từng câu. Hệ quả: không đo CER, không
+đọc lại câu nghi lỗi, không gom đoạn (gom cần Whisper tách mốc), không đọc chồng; mỗi câu đọc một lần theo lô `batch_size`.
+Các mục Gom đoạn / Đọc lại câu nghi lỗi / Đọc chồng dưới đây chỉ còn hiệu lực khi bật lại `asr_check`.
+
 ## VieNeu-TTS v3 Turbo cần gì ở giọng tham chiếu (đọc mã gói `vieneu` trong .venv)
 
 | Mục | Giá trị | Nguồn trong gói |
