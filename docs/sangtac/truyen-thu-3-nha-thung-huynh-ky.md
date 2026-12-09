@@ -62,9 +62,9 @@ Cặp khác: ba – chú Tư: anh – em (ruột); anh Hai – chú Tư: chú �
 **Ai biết gì, từ lúc nào**
 
 - Ba và Phúc: biết từ đầu. Ba ngờ chú Tư nhưng chưa có bằng; cảnh cách chức cũng là mồi để xem ai gọi Phúc đầu tiên.
-- Ngân: biết từ chương 4 (cô lo sổ sách).
+- Ngân: biết từ tháng Ba, ngay từ đầu. Cô giữ sổ thật, giữ nhà thùng chạy đủ công suất để dồn hàng tồn, và chính cô thấy chú Tư chụp sổ đại lý (chương 2).
 - Chị Liên: biết phần của mình từ tháng Tư, không biết cả kế.
-- Anh Hai: không biết gì tới chương 5, nên cơn giận ở chương 1 và 4 là thật.
+- Anh Hai: không biết gì cho tới đêm 5/6, nên cơn giận ở chương 1 và chương 3 là thật. Cảnh anh nổi giận ở chương 4 là diễn, riêng câu nhắc ông nội là lời thật lòng. Người nghe chỉ biết điều này ở chương 5.
 - Chú Tư và Bảo: tin Phúc đã trở mặt, cho tới chương 6.
 
 **Gieo trước:** chương 2 cho thấy Bảo đa nghi (thử Phúc bằng danh sách đại lý mà ông đã có); chương 2 nhắc hàng Vạn An gia công ở Hòn Rơm, giá bị ép; chương 3 câu "mười ngày" được đọc to; chương 1 ba ném cuốn sổ nhưng không ném trúng ai.
@@ -95,7 +95,7 @@ Vạn An là chuỗi siêu thị lớn thứ ba miền Nam. Ba tháng nay, ngư�
 
 Ba tôi nhìn chú Tư một lúc. Rồi ông nhìn tôi.
 
-"Từ hôm nay, mày thôi làm phó giám đốc kinh doanh. Giao lại con dấu, giao lại sổ đại lý cho chú Tư. Mày muốn ở nhà thùng thì xuống kho đảo cá. Không muốn thì đi đâu thì đi."
+"Từ hôm nay, mày thôi làm phó giám đốc kinh doanh. Giao lại con dấu với danh sách khách sỉ cho chú Tư. Mày muốn ở nhà thùng thì xuống kho đảo cá. Không muốn thì đi đâu thì đi."
 
 Không ai nói gì. Chỉ có tiếng nước mắm nhỉ tựng giọt từ vòi thùng xuống cái lu sành.
 
@@ -251,7 +251,7 @@ Trưa, ông Bảo gọi tôi ra bờ kè sau nhà thùng. Gió biển thổi mù
 
 Tôi biết câu đó sẽ tới. Tôi đã chờ nó suốt buổi sáng.
 
-"Anh Bảo, ba tôi bốn mươi năm làm ăn chưa giấu ai cái gì. Năm lũ lớn, ông mở sổ cho cả ba mươi lăm đại lý coi, cho họ biết nhà thùng lỗ bao nhiêu, rồi mới xin họ gối đầu. Ông không biết làm kiểu khác."
+"Anh Bảo, ba tôi gần sáu chục năm làm ăn chưa giấu ai cái gì. Năm lũ lớn, ông mở sổ cho cả ba mươi lăm đại lý coi, cho họ biết nhà thùng lỗ bao nhiêu, rồi mới xin họ gối đầu. Ông không biết làm kiểu khác."
 
 Ông Bảo gật đầu chậm. "Có thể." Ông nhìn tôi. "Cũng có thể không. Ông già có nói gì với cậu không?"
 
