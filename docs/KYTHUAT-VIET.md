@@ -80,6 +80,16 @@ Cách xếp dòng thời gian quyết định nhịp, cảm xúc và đẳng c�
 
 Đây là bản đề xuất, chủ kênh chỉnh khi cần.
 
+**Luật cứng (chủ kênh 12/12/2026): truyện nghe không phải phim.**
+
+Phim có hình nên người xem tự hiểu. Truyện nghe thì người nghe chỉ có lời. Câu mở vào giữa mà không có bối cảnh, không giới thiệu nhân vật, thì nghe 10 phút vẫn không hiểu gì.
+
+- **Hồi 1 phải trả lời được:** Ai kể? Ở đâu? Làm nghề gì? Nhà mình thế nào? Đối thủ là ai, muốn gì? Vì sao chuyện này sống còn? Mở bằng một câu móc được, nhưng câu móc đó phải nói rõ người, việc và hậu quả. Không đánh đố.
+- **Mỗi nhân vật khi ra mặt lần đầu:** tên, tuổi, quan hệ với người kể, vai trò, cộng một nét dáng người hoặc tính nết để người nghe hình dung được.
+- **Từ nghề, từ chuyên môn** (nhà thùng, chượp, gia công, thẩm định, phụ lục, điều khoản…): giải nghĩa bằng lời thường ngay lần đầu xuất hiện, lồng vào câu kể. Sau đó mới dùng trơn.
+- **Tả cho người nghe thấy được:** kích thước, màu, mùi, âm thanh, so sánh với vật quen (cao hơn đầu người, rộng cỡ cái giường đôi). Không dùng hình ảnh mơ hồ như "tách tách" mà không nói cái gì kêu, ở đâu, vì sao.
+- **Kỹ thuật giấu thông tin (A1, B6)** chỉ giấu động cơ và bí mật. Không giấu bối cảnh. Người nghe phải luôn biết mình đang ở đâu, với ai.
+
 - **Không chia chương, không đọc tiêu đề.** Truyện đọc liền một mạch. Chuyển cảnh bằng một câu mốc thời gian hoặc âm thanh ("Ba ngày sau…", "Điện thoại rung."), không bằng "Chương 2".
 - **Độ dài theo truyện, không ép phút.** Cảnh nào không đẩy xung đột, không gài chi tiết, không mở hay đóng câu hỏi thì cắt.
 - **30 giây đầu:** dùng hố thông tin (A2), thường kèm khởi đầu giữa cao trào (B6). Câu nhãn "Đây là Ti Ti Audio, truyện số N" đặt ngay sau câu mở.
