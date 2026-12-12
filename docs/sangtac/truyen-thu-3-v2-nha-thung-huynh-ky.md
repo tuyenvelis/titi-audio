@@ -36,6 +36,7 @@ Viết theo docs/KYTHUAT-VIET.md. Phần "Bảng soát" không đọc thành aud
 
 **Số tiền**
 
+- Tiền ký độc quyền: Vạn An đưa đứt một lần cho mỗi đại lý khi ký hợp đồng 3 năm, giống hãng bia trả tiền cho quán để chỉ bán bia của hãng. Đại lý bỏ ngang thì phải trả lại tiền. Chỉ điều 9.3 cho phép bỏ mà giữ tiền và còn được bồi thường.
 - Tiền ký: 35 × 300 triệu = 10,5 tỷ.
 - Phụ lục: 3 nhà ký, mỗi nhà thêm 100 triệu = 300 triệu.
 - 32 nhà còn quyền chấm dứt, bồi thường 32 × 200 triệu = 6,4 tỷ.
@@ -89,11 +90,13 @@ Ba rót ba ly trà, rồi nói thẳng vô chuyện, không vòng vo câu nào.
 
 "Vạn An xuống miền Tây rồi đó."
 
-Tập đoàn Vạn An thì chắc ai cũng từng nghe tên. Họ làm bán lẻ, có cả một chuỗi siêu thị từ Bắc vô Nam. Mấy năm gần đây họ muốn có một loại nước mắm Phan Thiết mang nhãn hiệu của riêng mình để bày lên kệ.
+Tập đoàn Vạn An thì chắc ai cũng từng nghe tên. Họ làm bán lẻ, có cả một chuỗi siêu thị từ Bắc vô Nam. Mấy năm gần đây họ thuê người ta làm nước mắm Phan Thiết, rồi dán nhãn hiệu của riêng mình lên, đặt tên là Vạn An Truyền Thống. Có điều siêu thị của họ chỉ có ở thành phố. Còn người miền Tây thì phần đông vẫn mua nước mắm ở ngoài chợ, ở tiệm tạp hóa đầu xóm, mà mấy chỗ đó lại lấy hàng từ đại lý. Nên Vạn An muốn bán được nước mắm xuống miền Tây thì phải đi qua mấy nhà đại lý, mà đại lý thì đang bán nước mắm nhà tôi.
 
-"Chiều nay đại lý ở Cần Thơ gọi lên cho tao." Ba nói. "Người của Vạn An tới tận nhà người ta, đưa ra ba trăm triệu, kêu ký hợp đồng. Mà ký rồi thì từ đó về sau chỉ được bán nước mắm của Vạn An thôi, không được lấy hàng nhà mình nữa."
+"Chiều nay đại lý ở Cần Thơ gọi lên cho tao." Ba nói. "Người của Vạn An tới tận nhà người ta, đặt lên bàn ba trăm triệu, kêu ký một cái hợp đồng ba năm. Tiền đó đưa đứt một lần, gọi là tiền ký độc quyền. Ký rồi thì trong ba năm chỉ được bán nước mắm của Vạn An thôi, không được lấy hàng nhà mình nữa. Còn ký rồi mà bỏ ngang thì phải trả lại tiền."
 
-Ngân hiểu liền ba muốn nói gì. Tôi thấy cô đặt ly trà xuống bàn.
+Nghe tới đó tôi hiểu liền. Chuyện này đâu có gì lạ. Mấy hãng bia vẫn làm y vậy với quán nhậu. Hãng đưa tiền, tặng thêm cái bảng hiệu, cái tủ lạnh, đổi lại quán chỉ được bán bia của hãng, khách kêu bia hãng khác thì quán nói không có. Vạn An cũng vậy, họ không mua từng thùng nước mắm của đại lý, họ mua cái kệ hàng của người ta. Mà đại lý ở miền Tây phần nhiều là tiệm nhỏ, buôn bán cả đời chưa chắc dư ra được ba trăm triệu. Có người đặt sẵn số tiền đó trước mặt, mấy ai mà không xiêu lòng.
+
+Ngân thì nghĩ xa hơn tôi một bước. Cô đặt ly trà xuống bàn.
 
 "Nếu họ mua được hết ba mươi lăm nhà thì mình hết chỗ bán." Cô nói. "Mắm làm ra chỉ có nước chất trong kho. Chừng một năm là nhà thùng sập. Tới lúc đó Vạn An mới tới hỏi mua lại nhà thùng, mình có muốn hay không cũng phải bán, mà còn phải bán rẻ nữa."
 
