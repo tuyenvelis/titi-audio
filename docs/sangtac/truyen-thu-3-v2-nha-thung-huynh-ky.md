@@ -1,4 +1,4 @@
-# Truyện thử 3 (viết lại) — Nhà thùng Huỳnh Ký
+# Truyện thử 3 (viết lại, bản 12/12) — Nhà thùng Huỳnh Ký
 
 Viết theo docs/KYTHUAT-VIET.md. Phần "Bảng soát" không đọc thành audio; phần "Truyện" đọc liền một mạch, dấu `* * *` là chỗ nghỉ chuyển cảnh, không đọc.
 
@@ -60,53 +60,37 @@ Năm tôi ba mươi hai tuổi, tôi bị chính ba ruột của mình đuổi r
 
 Đây là Ti Ti Audio, truyện số …
 
-Tôi tên là Huỳnh Gia Phúc. Nhà tôi ở Phan Thiết, làm nước mắm tới nay là đời thứ ba.
+Tôi tên là Huỳnh Gia Phúc, con trai thứ của một nhà làm nước mắm ở Phan Thiết. Ở xứ tôi, chỗ làm nước mắm người ta gọi là nhà thùng, vì mắm được ủ trong những cái thùng gỗ to, đứng dưới đất ngó lên còn cao hơn đầu mình. Cá cơm trộn với muối hột, đổ vô thùng, nén chặt, để cả năm trời mới mở vòi dưới đáy cho nước mắm chảy ra. Nhà thùng của nhà tôi tên là Huỳnh Ký, ông nội tôi dựng từ năm bốn mươi lăm với đúng một cái thùng, tới đời ba tôi thì đã có tám chục cái thùng với sáu chục người làm.
 
-Nước mắm ngon ở Phan Thiết không có làm trong nhà máy đâu. Người ta làm trong mấy cái thùng gỗ rất to, đứng dưới đất ngó lên còn cao hơn đầu mình, bề ngang thì cỡ cái giường đôi. Cá cơm vừa đánh lên còn tươi rói, người ta trộn chung với muối hột, đổ vô thùng, nén cho thật chặt, rồi cứ vậy để đó cả năm trời, có thùng để tới mười tám tháng. Cá với muối nằm ủ trong thùng như vậy thì dân trong nghề gọi là chượp. Thỉnh thoảng phải có người leo lên miệng thùng, cầm cây cào cán dài mà trộn cho đều, cái việc đó gọi là đảo chượp. Ủ đủ ngày rồi thì người ta mới mở cái vòi nhỏ ở dưới đáy thùng ra. Mấy giọt đầu tiên chảy ra có màu nâu cánh gián, trong như nước trà đậm, thơm lắm, nếm vô thấy ngọt tới cuống họng. Nước mắm đầu tiên đó gọi là nước mắm nhỉ, là thứ quý nhất, mà cũng đắt nhất.
+Cái thùng đầu tiên của ông nội thì bây giờ không còn ủ mắm nữa. Ba để nó đứng ở góc sân, gỗ đã lên nước đen bóng. Vậy mà ba không chịu khóa hẳn cái vòi, cứ để hở một chút xíu cho chút mắm cũ còn sót lại nhỏ từng giọt xuống cái lu đất kê bên dưới, ngồi gần thì cứ một lúc lại nghe một tiếng tách. Hồi nhỏ tôi hỏi sao không khóa lại cho đỡ phí, ba nói để đó nghe cho biết cái nhà này còn sống. Từ hồi tôi biết nhớ tới giờ, trong nhà hễ có chuyện gì lớn là ba lại ra ngồi bên cái thùng đó.
 
-Còn cái nơi người ta đặt mấy chục cái thùng như vậy, thì người Phan Thiết gọi là nhà thùng.
+Đêm mười hai tháng Ba năm đó, ba kêu tôi với vợ tôi ra ngồi ở đó.
 
-Nhà thùng của gia đình tôi tên là Huỳnh Ký. Ông nội tôi dựng lên từ năm bốn mươi lăm, hồi đó trong nhà chỉ có đúng một cái thùng gỗ. Tới đời ba tôi thì nhà thùng đã có tám chục cái thùng, sáu chục người làm, với một cái sân lát gạch rộng gần bằng cái sân bóng, quanh năm suốt tháng lúc nào cũng nồng mùi cá với mùi muối. Tôi lớn lên trong cái mùi đó. Hồi đi học đại học trên Sài Gòn, mỗi lần nghỉ hè về quê, xe còn chưa tới đầu hẻm mà tôi đã ngửi thấy mùi mắm, là biết sắp về tới nhà rồi.
+Ba tôi tên là Huỳnh Văn Mười, năm đó bảy mươi tuổi, người nhỏ thó, da đen sạm, hai bàn tay chai cứng vì làm mắm từ hồi mới mười hai tuổi. Ba ít nói lắm, nhưng ba đã nói thì trong nhà không ai dám cãi. Vợ tôi tên Ngân, ba mươi tuổi, làm kế toán trưởng của nhà thùng, và là người duy nhất trong nhà dám cầm sổ sách tới trước mặt ba mà nói "ba tính sai rồi".
 
-Nước mắm làm ra, nhà tôi không tự đi bán lẻ cho từng người, mà giao cho ba mươi lăm cửa hàng bán sỉ ở các tỉnh miền Tây, từ Cần Thơ, Sóc Trăng xuống tới tận Cà Mau. Mấy cửa hàng đó người ta gọi là đại lý. Ba mươi lăm đại lý này bán giùm nhà tôi gần bảy phần mười số nước mắm làm ra mỗi năm. Nói cho dễ hiểu, nếu một ngày nào đó họ không lấy hàng của nhà tôi nữa, thì nhà thùng coi như hết đường sống.
+Tối đó ba mới đi thăm mộ ông nội ngoài Hòn Rơm về. Hòn Rơm là một làng chài cách nhà tôi chừng mười cây số, đường vô toàn đất đỏ, mưa xuống là trơn trợt, nên đôi dép của ba còn dính bùn đỏ lem nhem.
 
-Riêng cái thùng gỗ đầu tiên của ông nội thì bây giờ không còn dùng để ủ mắm nữa. Ba tôi để nó đứng ở một góc sân, gỗ đã lên nước đen bóng vì đứng đó mấy chục năm rồi. Vậy mà ba không chịu khóa hẳn cái vòi dưới đáy, cứ để hở ra một chút xíu, cho chút nước mắm cũ còn sót lại nhỏ từng giọt xuống cái lu đất kê ở bên dưới. Ngồi gần đó thì cứ một lúc lại nghe một tiếng tách nhỏ. Hồi nhỏ tôi hỏi ba sao không khóa vòi lại cho đỡ phí, ba nói để đó nghe cho biết là cái nhà này còn sống.
-
-Từ hồi tôi biết nhớ tới giờ, hễ trong nhà có chuyện gì lớn cần phải tính, là ba tôi lại ra ngồi bên cái thùng đó.
-
-* * *
-
-Đêm mười hai tháng Ba năm đó, ba kêu tôi với vợ tôi ra ngồi bên cái thùng của ông nội.
-
-Ba tôi tên là Huỳnh Văn Mười, năm đó đã bảy mươi tuổi. Ba người nhỏ thó, da đen sạm, hai bàn tay chai cứng vì làm mắm từ hồi mới mười hai tuổi. Ba ít nói lắm, nhưng một khi ba đã nói thì trong nhà không ai dám cãi.
-
-Vợ tôi tên Ngân, năm đó ba mươi tuổi, đang làm kế toán trưởng của nhà thùng. Cả nhà có mỗi mình Ngân là dám cầm sổ sách tới trước mặt ba mà nói "ba tính sai rồi".
-
-Tối hôm đó ba mới đi thăm mộ ông nội ngoài Hòn Rơm về. Hòn Rơm là một làng chài cách nhà tôi chừng mười cây số, đường vô toàn là đất đỏ, trời mưa xuống thì trơn trợt. Đôi dép của ba lúc đó vẫn còn dính bùn đỏ.
-
-Ba rót ba ly trà, rồi nói thẳng vô chuyện, không vòng vo câu nào.
+Ba rót ba ly trà, rồi nói thẳng vô chuyện.
 
 "Vạn An xuống miền Tây rồi đó."
 
-Tập đoàn Vạn An thì chắc ai cũng từng nghe tên. Họ làm bán lẻ, có cả một chuỗi siêu thị từ Bắc vô Nam. Mấy năm gần đây họ thuê người ta làm nước mắm Phan Thiết, rồi dán nhãn hiệu của riêng mình lên, đặt tên là Vạn An Truyền Thống. Có điều siêu thị của họ chỉ có ở thành phố. Còn người miền Tây thì phần đông vẫn mua nước mắm ở ngoài chợ, ở tiệm tạp hóa đầu xóm, mà mấy chỗ đó lại lấy hàng từ đại lý. Nên Vạn An muốn bán được nước mắm xuống miền Tây thì phải đi qua mấy nhà đại lý, mà đại lý thì đang bán nước mắm nhà tôi.
+Tập đoàn Vạn An thì ai cũng biết, họ có cả một chuỗi siêu thị từ Bắc vô Nam. Mấy năm nay họ thuê người ta làm nước mắm Phan Thiết rồi dán nhãn của mình lên, đặt tên là Vạn An Truyền Thống. Có điều siêu thị của họ chỉ có ở thành phố, còn người miền Tây thì vẫn quen mua nước mắm ngoài chợ, ở tiệm tạp hóa đầu xóm, mà mấy chỗ đó lại lấy hàng từ các nhà đại lý. Nhà tôi thì có ba mươi lăm nhà đại lý như vậy, rải từ Cần Thơ xuống tới Cà Mau, bán giùm nhà tôi gần bảy phần mười số mắm làm ra mỗi năm.
 
-"Chiều nay đại lý ở Cần Thơ gọi lên cho tao." Ba nói. "Người của Vạn An tới tận nhà người ta, đặt lên bàn ba trăm triệu, kêu ký một cái hợp đồng ba năm. Tiền đó đưa đứt một lần, gọi là tiền ký độc quyền. Ký rồi thì trong ba năm chỉ được bán nước mắm của Vạn An thôi, không được lấy hàng nhà mình nữa. Còn ký rồi mà bỏ ngang thì phải trả lại tiền."
+"Chiều nay đại lý ở Cần Thơ gọi lên cho tao." Ba nói. "Người của Vạn An tới tận nhà người ta, đặt lên bàn ba trăm triệu, kêu ký một cái hợp đồng ba năm. Ký rồi thì trong ba năm chỉ được bán nước mắm của Vạn An, không được lấy hàng nhà mình nữa. Còn ký rồi mà bỏ ngang thì phải trả lại tiền."
 
-Mấy hãng bia vẫn làm y vậy với quán nhậu. Hãng đưa tiền, tặng thêm cái bảng hiệu, cái tủ lạnh, đổi lại quán chỉ được bán bia của hãng, khách kêu bia hãng khác thì quán nói không có. Vạn An cũng vậy, họ không mua từng thùng nước mắm của đại lý, họ mua cái kệ hàng của người ta. Mà đại lý ở miền Tây phần nhiều là tiệm nhỏ, buôn bán cả đời chưa chắc dư ra được ba trăm triệu. Có người đặt sẵn số tiền đó trước mặt, mấy ai mà không xiêu lòng.
+Mấy hãng bia vẫn làm y vậy với quán nhậu. Hãng đưa tiền, tặng thêm cái bảng hiệu với cái tủ lạnh, đổi lại quán chỉ được bán bia của hãng, khách kêu bia hãng khác thì quán nói không có. Mà đại lý ở miền Tây phần nhiều là tiệm nhỏ, buôn bán cả đời chưa chắc dư ra được ba trăm triệu, có người đặt sẵn số tiền đó trước mặt thì mấy ai mà không xiêu lòng.
 
-Ngân thì nghĩ xa hơn tôi một bước. Cô đặt ly trà xuống bàn.
+Ngân đặt ly trà xuống bàn.
 
-"Nếu họ mua được hết ba mươi lăm nhà thì mình hết chỗ bán." Cô nói. "Mắm làm ra chỉ có nước chất trong kho. Chừng một năm là nhà thùng sập. Tới lúc đó Vạn An mới tới hỏi mua lại nhà thùng, mình có muốn hay không cũng phải bán, mà còn phải bán rẻ nữa."
+"Họ mua được hết ba mươi lăm nhà thì mình hết chỗ bán. Mắm làm ra chỉ có nước chất trong kho, chừng một năm là nhà thùng sập. Tới lúc đó Vạn An mới tới hỏi mua lại nhà thùng, mình có muốn hay không cũng phải bán, mà còn phải bán rẻ."
 
-Ba gật đầu.
+Ba gật đầu, rồi nhìn xuống cái lu đất đúng lúc một giọt mắm rơi xuống.
 
-"Còn một chuyện nữa." Ba nhìn xuống cái lu đất, đúng lúc một giọt mắm rơi xuống. "Thằng Tư nó ngồi cà phê với người của Vạn An ngoài Mũi Né ba lần rồi. Có người bán cá ngoài đó thấy, về kể lại cho tao."
+"Còn chuyện này nữa. Thằng Tư nó ngồi cà phê với người của Vạn An ngoài Mũi Né ba lần rồi. Người bán cá ngoài đó thấy, về kể lại cho tao."
 
-Chú Tư là em ruột của ba, năm đó sáu mươi ba tuổi. Ba chục năm nay, mọi việc giao dịch với đại lý đều một tay chú lo. Đại lý nào ở đâu, nhà nào còn nợ bao nhiêu, nhà nào đám giỗ ngày nào, chú thuộc hết. Hồi tôi còn nhỏ, chú hay chở tôi trên chiếc xe Dream đi khắp miền Tây, ghé nhà đại lý nào tôi cũng được người ta cho kẹo.
+Chú Tư là em ruột của ba, năm đó sáu mươi ba tuổi, ba chục năm nay một tay lo hết chuyện với đại lý. Nhà nào ở đâu, còn nợ bao nhiêu, đám giỗ ngày nào, chú thuộc làu. Hồi tôi nhỏ, chú hay chở tôi trên chiếc xe Dream đi khắp miền Tây, ghé nhà đại lý nào tôi cũng được người ta cho kẹo. Vậy mà bây giờ, chính chú lại đang đem nhà mình đi bán cho người ngoài.
 
-Vậy mà bây giờ, chính chú lại đang bán nhà mình cho người ngoài.
-
-Tôi định mở miệng nói gì đó, mà rồi lại thôi.
+Tôi định mở miệng nói gì đó, rồi lại thôi.
 
 "Vậy ba tính sao?"
 
@@ -114,25 +98,25 @@ Tôi định mở miệng nói gì đó, mà rồi lại thôi.
 
 Tôi cứ tưởng mình nghe lộn.
 
-"Mày giả bộ bỏ nhà, đi theo Vạn An." Ba nói chậm rãi, giọng bình thường như đang dặn tôi đi chợ. "Người lo vụ này bên Vạn An tên là Bảo. Tao nghe người ta kể về nó nhiều rồi. Nó đa nghi lắm, không tin ai hết. Mà cái thứ người đa nghi thì chỉ tin những gì tự tay nó moi ra được thôi. Thằng Tư bây giờ đang cần một món quà để đem dâng cho Vạn An, thì tao cho nó món quà đó. Món quà đó là mày. Mày phải vô được bên trong thì mới biết tụi nó tính làm gì."
+"Mày giả bộ bỏ nhà, đi theo Vạn An." Ba nói chậm rãi, giọng bình thường như đang dặn tôi đi chợ. "Người lo vụ này bên Vạn An tên là Bảo. Tao nghe người ta kể về nó nhiều rồi, nó đa nghi lắm, không tin ai hết. Mà cái thứ người đa nghi thì chỉ tin những gì tự tay nó moi ra được thôi. Thằng Tư đang cần một món quà để đem dâng cho Vạn An, thì tao cho nó món quà đó. Món quà đó là mày. Mày phải lọt vô được bên trong thì mới biết tụi nó tính làm gì."
 
-Ngân nắm lấy tay tôi ở dưới gầm bàn. Tay cô lạnh ngắt.
+Ngân nắm lấy tay tôi dưới gầm bàn, tay cô lạnh ngắt.
 
 "Vậy là con mất mặt với cả cái Phan Thiết này đó ba."
 
-"Mất mặt thì sau này còn lấy lại được. Chứ mất nhà là mất luôn." Ba quay sang Ngân. "Còn con thì giữ sổ sách cho ba. Sổ phải ghi cho thiệt, từng trang một. Để tới ngày người ta tới coi, có lật trang nào ra thì cũng là sự thật. Với lại, nếu đại lý có ngưng lấy hàng, thì nhà thùng mình vẫn cứ làm đủ như cũ, không được bớt một thùng nào."
+"Mất mặt thì sau này còn lấy lại được, chứ mất nhà là mất luôn." Ba quay qua Ngân. "Còn con thì giữ sổ sách cho ba. Sổ phải ghi cho thiệt, từng trang một, để tới ngày người ta tới coi, lật trang nào ra cũng là sự thật. Với lại, đại lý có ngưng lấy hàng thì nhà thùng mình vẫn cứ làm đủ như cũ, không được bớt một thùng nào."
 
-"Đại lý không lấy hàng nữa thì mình làm ra để đâu hả ba?"
+"Đại lý không lấy hàng thì mình làm ra để đâu hả ba?"
 
 "Thì chất trong kho."
 
-"Nhưng tiền trong quỹ chỉ đủ trả lương công nhân với mua cá, mua muối thêm hai tháng nữa thôi ba."
+"Nhưng tiền trong quỹ chỉ đủ trả lương với mua cá, mua muối thêm hai tháng nữa thôi ba."
 
 "Vậy thì mình làm hai tháng."
 
-Tôi hỏi ba thêm một câu cuối.
+Tôi hỏi thêm một câu.
 
-"Nước mắm mang nhãn Vạn An đâu phải tự họ làm. Họ thuê một cơ sở ngoài Hòn Rơm làm giùm, của chị Liên. Hay là mình thử nói chuyện với chị Liên coi được không ba?"
+"Nước mắm nhãn Vạn An đâu phải tự họ làm. Họ thuê cơ sở của chị Liên ngoài Hòn Rơm làm giùm. Hay mình thử nói chuyện với chị Liên coi được không ba?"
 
 Ba lắc đầu.
 
@@ -142,11 +126,11 @@ Một giọt mắm lại rơi xuống lu. Ba đứng dậy đi vô nhà, đôi d
 
 * * *
 
-Ngày hai tháng Tư, nhà tôi họp gia tộc. Năm nào cũng vậy, cả nhà họp một lần, ngồi quanh cái bàn gỗ dài trong văn phòng nhà thùng để chia tiền lời và bàn chuyện làm ăn cho năm tới.
+Ngày hai tháng Tư, nhà tôi họp gia tộc. Năm nào cũng vậy, cả nhà ngồi quanh cái bàn gỗ dài trong văn phòng nhà thùng để chia tiền lời và bàn chuyện làm ăn cho năm tới.
 
-Ba ngồi ở đầu bàn. Má tôi, bà Huệ, năm đó sáu mươi bảy tuổi, ngồi cạnh ba như mọi năm, vừa rót trà vừa canh coi đứa nào ăn nói hỗn hào thì nhéo. Anh Hai tôi tên là Huỳnh Gia Thành, ba mươi tám tuổi, đang làm giám đốc sản xuất. Anh to con, tóc húi cua, cả đời chỉ quan tâm tới cá cơm, muối hột với ngày nào mở vòi. Chú Tư ngồi bên tay phải của ba. Còn Ngân thì ngồi ở cuối bàn, trước mặt là một chồng sổ sách.
+Ba ngồi đầu bàn. Má tôi, bà Huệ, sáu mươi bảy tuổi, ngồi cạnh ba như mọi năm, vừa rót trà vừa canh coi đứa nào ăn nói hỗn hào thì nhéo. Anh Hai tôi, Huỳnh Gia Thành, ba mươi tám tuổi, đang làm giám đốc sản xuất, người to con, tóc húi cua, cả đời chỉ quan tâm tới cá cơm, muối hột với ngày nào mở vòi. Chú Tư ngồi bên tay phải ba. Ngân ngồi ở cuối bàn, trước mặt là một chồng sổ sách.
 
-Má tôi không hay biết gì hết. Anh Hai cũng vậy. Ba không cho ai biết chuyện.
+Má tôi không hay biết gì hết, anh Hai cũng vậy. Ba không cho ai biết.
 
 Tôi đứng dậy, nói cái câu mà ba đã bắt tôi tập đi tập lại suốt một tuần trời.
 
@@ -158,59 +142,53 @@ Anh Hai đứng bật dậy, cái ghế sau lưng đổ cái rầm.
 
 Má tôi buông cái bình trà xuống, nhìn tôi như nhìn một người xa lạ.
 
-"Thôi, thôi." Chú Tư giơ tay lên, giọng nhỏ nhẹ. "Thằng Phúc còn trẻ, nó nghĩ theo sách vở vậy thôi. Mà anh Mười nè, chuyện mua bán lớn như vậy mà đem ra bàn giữa gia tộc, nói oang oang lên vậy, để người ngoài nghe được thì kỳ lắm."
+"Thôi, thôi." Chú Tư giơ tay lên, giọng nhỏ nhẹ. "Thằng Phúc còn trẻ, nó nghĩ theo sách vở vậy thôi. Mà anh Mười nè, chuyện mua bán lớn vậy mà đem ra bàn giữa gia tộc, nói oang oang lên, để người ngoài nghe được thì kỳ lắm."
 
 Chú nói "người ngoài". Tôi nhìn chú, mà chú không nhìn lại tôi.
 
-Ba không nói tiếng nào. Ba cầm cuốn sổ bìa xanh để trên bàn lên, là cuốn sổ ba ghi chép mấy chục năm nay, không cho ai đụng tới, rồi ném thẳng về phía tôi. Cuốn sổ bay sượt qua mặt tôi, đập vô vách rồi rớt xuống nền gạch.
+Ba không nói tiếng nào. Ba cầm cuốn sổ bìa xanh trên bàn lên, cuốn sổ ba ghi chép mấy chục năm nay mà không cho ai đụng tới, rồi ném thẳng về phía tôi. Cuốn sổ bay sượt qua mặt tôi, đập vô vách rồi rớt xuống nền gạch.
 
-"Kể từ hôm nay, mày thôi làm phó giám đốc kinh doanh. Đưa con dấu với danh sách khách sỉ lại cho chú Tư. Mày muốn ở lại thì xuống kho mà khiêng cá. Còn không muốn thì muốn đi đâu thì đi."
+"Kể từ hôm nay, mày thôi làm phó giám đốc kinh doanh. Đưa con dấu với danh sách khách sỉ lại cho chú Tư. Mày muốn ở lại thì xuống kho mà khiêng cá, còn không muốn thì muốn đi đâu thì đi."
 
-Tôi móc con dấu công ty trong túi ra, đặt lên bàn, ngay trước mặt chú Tư. Ngân ngồi ở cuối bàn cứ cúi gằm mặt xuống sổ sách, từ đầu tới cuối không ngẩng lên nhìn tôi lần nào.
+Tôi móc con dấu công ty trong túi ra, đặt lên bàn, ngay trước mặt chú Tư. Ngân ngồi ở cuối bàn cứ cúi gằm mặt xuống sổ sách, từ đầu tới cuối không ngẩng lên nhìn tôi lần nào. Cuốn sổ bìa xanh vẫn nằm dưới nền gạch, không ai lượm lên.
 
-Cuốn sổ bìa xanh vẫn nằm dưới nền gạch, không ai lượm lên.
-
-Tôi đi ra khỏi nhà thùng lúc giữa trưa. Nắng tháng Tư ở Phan Thiết trắng lóa, cát nóng tới mức xuyên qua đế dép. Sau lưng tôi, anh Hai nói lớn, cố ý cho cả sân nghe thấy:
+Tôi đi ra khỏi nhà thùng lúc giữa trưa, nắng tháng Tư trắng lóa, cát nóng tới mức xuyên qua đế dép. Sau lưng tôi, anh Hai nói lớn, cố ý cho cả sân nghe thấy:
 
 "Đi luôn đi!"
 
 * * *
 
-Tối hôm đó tôi dọn ra ở một phòng trọ gần chợ. Ngân cũng dọn về ở bên nhà ba má ruột của cô. Người ta bắt đầu đồn là vợ chồng tôi cũng đang lục đục. Ba muốn người ta đồn như vậy.
+Tối hôm đó tôi dọn ra ở một phòng trọ gần chợ, còn Ngân thì dọn về nhà ba má ruột của cô. Người ta bắt đầu đồn là vợ chồng tôi cũng đang lục đục. Ba muốn người ta đồn như vậy.
 
-Chín giờ tối, có người gõ cửa phòng. Má tôi đứng ở ngoài, tay xách cái cà mèn, là cái hộp đựng cơm bằng nhôm có ba ngăn mà hồi nhỏ má hay đựng cơm cho tôi đem theo đi học.
+Chín giờ tối có người gõ cửa. Má tôi đứng ở ngoài, tay xách cái cà mèn, cái hộp đựng cơm bằng nhôm ba ngăn mà hồi nhỏ má hay đựng cơm cho tôi đem theo đi học.
 
 "Cái thằng phản Phúc." Má nói, nhất định không chịu bước vô. "Tao đặt tên cho mày là Phúc, chứ có phải đặt là Phản đâu."
 
-Má để cái cà mèn xuống bậc cửa rồi quay lưng đi về.
+Má để cái cà mèn xuống bậc cửa rồi quay lưng đi về. Trong cà mèn là cá kho tiêu, má bỏ tiêu nhiều tới cay xé lưỡi, đúng y cái kiểu tôi thích từ hồi còn nhỏ. Tôi ngồi một mình ăn hết sạch, không chừa lại miếng nào.
 
-Trong cà mèn là cá kho tiêu, má bỏ tiêu nhiều tới cay xé lưỡi, đúng y cái kiểu tôi thích ăn từ hồi còn nhỏ. Tôi ngồi một mình ăn hết sạch, không chừa lại miếng nào.
+Tới mười giờ thì chú Tư nhắn tin: "Ra quán đầu hẻm đi, chú đang chờ."
 
-Tới mười giờ thì chú Tư nhắn tin cho tôi: "Ra quán đầu hẻm đi, chú đang chờ."
-
-Chú ngồi ở đó với hai chai bia. Chú vỗ vai tôi, nói ba tôi già rồi, quen giữ cái cũ rồi. Chú nói tôi giỏi, chỉ có điều sinh ra không đúng thời. Rồi chú hạ giọng xuống:
+Chú ngồi đó với hai chai bia, vỗ vai tôi, nói ba tôi già rồi, quen giữ cái cũ rồi, nói tôi giỏi, chỉ có điều sinh ra không đúng thời. Rồi chú hạ giọng xuống:
 
 "Mai chú dẫn con đi gặp một người. Người này biết dùng người."
 
 * * *
 
-Người mà chú Tư dẫn tôi đi gặp tên là Lâm Quốc Bảo, năm đó bốn mươi sáu tuổi, là giám đốc phụ trách tìm nguồn hàng của Vạn An. Chính ông là người đang đi mua từng đại lý của nhà tôi.
+Người mà chú Tư dẫn tôi đi gặp là ông Lâm Quốc Bảo, bốn mươi sáu tuổi, giám đốc phụ trách tìm nguồn hàng của Vạn An. Chính ông là người đang đi mua từng nhà đại lý của nhà tôi.
 
-Ông hẹn gặp ở một khu nghỉ dưỡng ngoài Mũi Né, ngồi ở hiên nhìn thẳng ra biển. Ông mặc áo sơ mi trắng xắn tay, đeo cái đồng hồ không có hiệu gì, còn đôi giày da thì sáng bóng, không dính hạt cát nào dù ông vừa đi bộ băng qua bãi biển. Về sau tôi mới hiểu, ông là kiểu người đi ngang qua cát mà không để cho cát dính vô mình.
+Ông hẹn ở một khu nghỉ dưỡng ngoài Mũi Né, ngồi ở hiên nhìn thẳng ra biển. Ông mặc áo sơ mi trắng xắn tay, đeo cái đồng hồ không có hiệu gì, còn đôi giày da thì sáng bóng, không dính hạt cát nào dù ông vừa đi bộ băng qua bãi biển. Về sau tôi mới hiểu, ông là kiểu người đi ngang qua cát mà không để cho cát dính vô mình.
 
-Ông không hỏi thăm tôi câu nào. Ông chỉ đẩy qua cho tôi một tờ giấy.
+Ông không hỏi thăm câu nào, chỉ đẩy qua cho tôi một tờ giấy.
 
 "Đây là danh sách đại lý của nhà cậu, ba mươi lăm nhà. Cậu coi giùm tôi có đúng không."
 
-Tôi biết tờ giấy đó ở đâu ra. Trước đó chừng một tháng, Ngân đi ngang qua phòng chú Tư lúc gần tối, thấy chú đang cầm điện thoại chụp từng trang sổ đại lý. Ông Bảo đã có danh sách từ lâu rồi, ông đâu có cần tôi đưa. Ông chỉ đang thử coi tôi có nói thật với ông hay không.
+Tôi biết tờ giấy đó ở đâu ra. Trước đó chừng một tháng, Ngân đi ngang phòng chú Tư lúc gần tối, thấy chú đang cầm điện thoại chụp từng trang sổ đại lý. Ông Bảo đã có danh sách từ lâu rồi, ông đâu có cần tôi đưa. Ông chỉ đang thử coi tôi có nói thật với ông hay không, mà chỉ cần tôi nói sai một chữ thôi là coi như tôi đi về luôn.
 
-Chỉ cần tôi nói sai một chữ thôi, là coi như tôi đi về luôn.
-
-Tôi cầm bút lên, sửa ba chỗ. Một nhà mới đổi số điện thoại. Một nhà đã dời cửa hàng qua chợ mới. Còn một nhà ở Bạc Liêu thì tôi gạch tên ông chủ, ghi tên con gái ông vô.
+Tôi cầm bút lên sửa ba chỗ. Một nhà mới đổi số điện thoại, một nhà đã dời cửa hàng qua chợ mới, còn một nhà ở Bạc Liêu thì tôi gạch tên ông chủ, ghi tên con gái ông vô.
 
 "Ông Sáu mất hồi tháng trước rồi anh. Bây giờ cô Hạnh, con gái ổng, đứng tên. Hồi ông Sáu còn thì ổng cứng lắm, chứ cô Hạnh mới lên, còn đang lo, anh nói chuyện với cô dễ hơn."
 
-Ông Bảo nhìn tờ giấy một lúc lâu. Rồi lần đầu tiên, tôi thấy ông cười.
+Ông Bảo nhìn tờ giấy một lúc lâu, rồi lần đầu tiên tôi thấy ông cười.
 
 "Cậu muốn gì?"
 
@@ -220,7 +198,7 @@ Tôi cầm bút lên, sửa ba chỗ. Một nhà mới đổi số điện tho�
 
 "Tôi cũng đâu có đòi."
 
-Ngồi kế bên ông là một cậu trai trẻ chừng hai mươi mấy tuổi, tóc vuốt dựng đứng, tai đeo tai nghe không dây, tay gõ máy tính lia lịa. Ông Bảo hất hàm về phía cậu ta.
+Ngồi kế bên ông là một cậu trai chừng hai mươi mấy tuổi, tóc vuốt dựng đứng, tai đeo tai nghe không dây, tay gõ máy tính lia lịa. Ông Bảo hất hàm về phía cậu ta.
 
 "Đây là Tuấn, trợ lý của tôi. Có việc gì thì cậu làm việc với nó."
 
@@ -228,7 +206,7 @@ Ngồi kế bên ông là một cậu trai trẻ chừng hai mươi mấy tuổi
 
 Ông Bảo đứng dậy, nhìn ra biển.
 
-"Cuối tháng Chín này, hội đồng quản trị của Vạn An sẽ họp. Tới lúc đó, tôi phải có một dòng nước mắm Phan Thiết bày sẵn trên kệ. Mua được nhà thùng của cậu thì tôi có. Còn không mua được thì tôi tự làm lấy. Cậu hiểu ý tôi chứ?"
+"Cuối tháng Chín này hội đồng quản trị của Vạn An họp. Tới lúc đó tôi phải có một dòng nước mắm Phan Thiết bày sẵn trên kệ. Mua được nhà thùng của cậu thì tôi có, còn không mua được thì tôi tự làm lấy. Cậu hiểu ý tôi chứ?"
 
 Ông nói câu đó nhẹ như không, mà tôi nghe ra là ông cũng đang bị người ta hối.
 
@@ -236,7 +214,7 @@ Ngồi kế bên ông là một cậu trai trẻ chừng hai mươi mấy tuổi
 
 Ngày tám tháng Tư, tôi lén chạy ra Hòn Rơm.
 
-Cơ sở của chị Liên nhỏ hơn nhà tôi nhiều lắm, chỉ chừng hai chục cái thùng, với một cái sân phơi cá trải đầy những cái nong tròn đan bằng tre. Mắm chị làm ra thì bảy phần mười là làm thuê cho Vạn An. Vạn An lấy về rồi dán nhãn "Vạn An Truyền Thống", dưới góc nhãn có ghi thêm một dòng chữ nhỏ: sản xuất tại Hòn Rơm, Phan Thiết.
+Cơ sở của chị Liên nhỏ hơn nhà tôi nhiều, chỉ chừng hai chục cái thùng với một cái sân phơi cá trải đầy những cái nong tròn đan bằng tre. Mắm chị làm ra thì bảy phần mười là làm thuê cho Vạn An, Vạn An lấy về dán nhãn Vạn An Truyền Thống, dưới góc nhãn ghi thêm một dòng chữ nhỏ: sản xuất tại Hòn Rơm, Phan Thiết.
 
 Chị Liên ra tiếp tôi ngay ngoài sân, không mời vô nhà. Năm đó chị bốn mươi tám tuổi, người ốm mà rắn rỏi, da đen bóng vì nắng biển, đầu đội cái nón lá đã rách vành. Chồng chị mất được mấy năm rồi, một mình chị gồng gánh cái cơ sở, nuôi thằng con trai đang học đại học trên Sài Gòn.
 
@@ -248,47 +226,47 @@ Chị nhìn tôi từ đầu tới chân, rồi hỏi một câu mà lúc đó t
 
 "Vậy mày ra đây chi?"
 
-Tôi đưa chị coi tờ giấy ghi giá tiền Vạn An trả cho chị trong ba năm qua. Năm đầu là ba mươi tám nghìn một lít. Năm sau xuống còn ba mươi ba. Tới năm nay chỉ còn hai mươi chín.
+Tôi đưa chị coi tờ giấy ghi giá Vạn An trả cho chị trong ba năm qua. Năm đầu là ba mươi tám nghìn một lít, năm sau xuống ba mươi ba, tới năm nay chỉ còn hai mươi chín.
 
-"Sang năm là hai mươi lăm, chị cũng biết mà. Năm nào họ cũng ép chị thêm một chút. Thiệt ra họ đâu có cần mắm của chị. Cái họ cần là hai chữ Hòn Rơm in trên nhãn. Tới khi cái tên đó đủ nổi rồi, họ sẽ đi kiếm chỗ khác làm rẻ hơn, lúc đó chị thành người thừa." Tôi nói. "Nhà em muốn đặt chị làm một dòng nước mắm giá vừa phải. Ba mươi sáu nghìn một lít, ký hợp đồng ba năm, giá chỉ có lên chứ không có xuống."
+"Sang năm là hai mươi lăm, chị cũng biết mà. Năm nào họ cũng ép chị thêm một chút. Cái họ cần đâu phải mắm của chị, mà là hai chữ Hòn Rơm in trên nhãn. Tới khi cái tên đó đủ nổi rồi, họ sẽ đi kiếm chỗ khác làm rẻ hơn, lúc đó chị thành người thừa." Tôi nói. "Nhà em muốn đặt chị làm một dòng nước mắm giá vừa phải, ba mươi sáu nghìn một lít, ký hợp đồng ba năm, giá chỉ có lên chứ không có xuống."
 
-Chị Liên cầm cái vòi nước đang tưới sân, xịt một đường ngay trước mũi giày của tôi.
+Chị Liên cầm cái vòi nước đang tưới sân, xịt một đường ngay trước mũi giày tôi.
 
 "Nhà mày hai chục năm nay ép giá tao còn ác hơn Vạn An bây giờ. Về đi."
 
 * * *
 
-Ngày mười hai tháng Tư, tôi ngồi trong văn phòng của ông Bảo ở tầng hai mươi hai, trụ sở của Vạn An trên Sài Gòn, cửa kính nhìn xuống sông. Bữa đó ông không vui.
+Ngày mười hai tháng Tư, tôi ngồi trong văn phòng của ông Bảo ở tầng hai mươi hai, trụ sở Vạn An trên Sài Gòn, cửa kính nhìn xuống sông. Bữa đó ông không vui.
 
-"Chín trên ba mươi lăm." Ông gõ ngón tay lên tờ giấy theo dõi. "Ba tuần rồi mà mới có chín đại lý chịu ký. Tôi trả ba trăm triệu một nhà, cao hơn bất kỳ ai từng trả. Vậy mà mấy ông bà chủ đại lý dưới miền Tây cứ gãi đầu gãi tai, rồi nói đúng một câu: để tui suy nghĩ đã."
+"Chín trên ba mươi lăm." Ông gõ ngón tay lên tờ giấy theo dõi. "Ba tuần rồi mà mới có chín nhà chịu ký. Tôi trả ba trăm triệu một nhà, cao hơn bất kỳ ai từng trả, vậy mà mấy ông bà chủ đại lý dưới miền Tây cứ gãi đầu gãi tai, rồi nói đúng một câu: để tui suy nghĩ đã."
 
-"Họ đâu có sợ anh trả ít." Tôi nói. "Cái họ sợ là bị bỏ rơi. Họ bỏ nhà tôi để theo Vạn An, lỡ một mai Vạn An đổi ý không giao hàng nữa, thì họ đứng bơ vơ giữa chợ. Mà muốn quay về với nhà tôi thì cũng không còn mặt mũi nào."
+"Họ đâu có sợ anh trả ít." Tôi nói. "Cái họ sợ là bị bỏ rơi. Họ bỏ nhà tôi để theo Vạn An, lỡ một mai Vạn An đổi ý không giao hàng nữa thì họ đứng bơ vơ giữa chợ, mà muốn quay về với nhà tôi thì cũng không còn mặt mũi nào."
 
 "Trong hợp đồng tôi có ghi cam kết giao hàng rồi."
 
-"Anh cam kết với từng nhà riêng lẻ. Nhà nào cầm hợp đồng của nhà nấy, thấy mình thì nhỏ mà Vạn An thì lớn. Lỡ mà có chuyện gì, họ có muốn kiện cũng kiện không nổi."
+"Anh cam kết với từng nhà riêng lẻ. Nhà nào cầm hợp đồng nhà nấy, thấy mình thì nhỏ mà Vạn An thì lớn. Lỡ có chuyện gì, họ có muốn kiện cũng kiện không nổi."
 
-Tôi cầm cây bút trên bàn ông, viết mấy dòng ra mặt sau tờ giấy theo dõi, rồi đẩy qua cho ông. Ông Bảo đọc to lên, chậm rãi, giống như đang nhẩm lại cho nhớ:
+Tôi cầm cây bút trên bàn ông, viết mấy dòng ra mặt sau tờ giấy theo dõi rồi đẩy qua. Ông Bảo đọc to lên, chậm rãi, giống như đang nhẩm lại cho nhớ:
 
-"Nếu Vạn An ngưng giao hàng cho bất kỳ đại lý nào trong hệ thống quá mười ngày liên tục, thì tất cả các đại lý trong hệ thống đều được quyền bỏ hợp đồng, và mỗi nhà được Vạn An bồi thường hai trăm triệu đồng."
+"Nếu Vạn An ngưng giao hàng cho bất kỳ đại lý nào trong hệ thống quá mười ngày liên tục, thì tất cả các đại lý trong hệ thống đều được quyền bỏ hợp đồng mà không phải trả lại tiền, và mỗi nhà còn được Vạn An bồi thường thêm hai trăm triệu đồng."
 
 Ông nhíu mày. "Cột cả ba mươi lăm nhà vô chung một điều khoản?"
 
-"Đúng vậy. Vạn An mà bỏ rơi một nhà, thì cả ba mươi lăm nhà đều có quyền. Anh cứ nói với đại lý như vầy: từ nay về sau các anh chị không còn đứng một mình nữa, mà là cùng ngồi chung trên một chiếc thuyền. Người miền Tây tin cái cảnh đông người với nhau hơn là tin một tờ giấy."
+"Đúng vậy. Vạn An bỏ rơi một nhà thì cả ba mươi lăm nhà đều có quyền. Anh cứ nói với đại lý như vầy: từ nay các anh chị không còn đứng một mình nữa, mà là ngồi chung trên một chiếc thuyền. Người miền Tây tin cái cảnh đông người với nhau hơn là tin một tờ giấy."
 
 "Cậu làm vậy thì cậu được gì?"
 
 "Đại lý ký càng nhanh thì nhà tôi càng sớm hết chỗ bán, anh càng sớm mua được nhà thùng, mà tôi thì càng sớm có ghế ngồi." Tôi nhìn thẳng vô mắt ông. "Với lại, điều khoản này chỉ bất lợi cho anh khi nào anh ngưng giao hàng thôi. Mà anh có định ngưng đâu, phải không?"
 
-Ông Bảo bật cười. Ông gõ ngón tay lên đúng chữ "mười ngày".
+Ông Bảo bật cười, gõ ngón tay lên đúng chữ "mười ngày".
 
-"Hàng của tôi là do bà Liên ngoài Hòn Rơm làm. Bà Liên cứng đầu thì có cứng đầu thiệt, nhưng bảy phần mười số mắm bà làm ra là làm cho tôi. Bà mà bỏ tôi thì bà đóng cửa." Ông lắc đầu. "Mười ngày hả? Một ngày cũng không có đâu."
+"Hàng của tôi là do bà Liên ngoài Hòn Rơm làm. Bà Liên cứng đầu thì có cứng đầu thiệt, nhưng bảy phần mười số mắm bà làm ra là làm cho tôi, bà mà bỏ tôi thì bà đóng cửa." Ông lắc đầu. "Mười ngày hả? Một ngày cũng không có đâu."
 
-Rồi ông kêu Tuấn đem điều khoản đó đi in vô hợp đồng, gửi cho đủ ba mươi lăm đại lý. Trong hợp đồng, nó nằm ở điều chín, khoản ba. Mấy tháng sau, cả miền Tây ai cũng nhớ cái tên đó.
+Rồi ông kêu Tuấn đem điều khoản đó đi in vô hợp đồng, gửi cho đủ ba mươi lăm nhà đại lý. Trong hợp đồng, nó nằm ở điều chín, khoản ba.
 
 * * *
 
-Đêm đó tôi chạy xe về lại Phan Thiết, vòng ra cổng sau của nhà thùng, cái cổng mà chỉ người trong nhà mới biết mã khóa. Ba đang ngồi bên cái thùng gỗ của ông nội, như thể biết trước thế nào tôi cũng về.
+Đêm đó tôi chạy xe về lại Phan Thiết, vòng ra cổng sau nhà thùng, cái cổng mà chỉ người trong nhà mới biết mã khóa. Ba đang ngồi bên cái thùng gỗ của ông nội, như thể biết trước thế nào tôi cũng về.
 
 Tôi kể cho ba nghe chuyện cái điều khoản. Ba ngồi nghe hết, rồi đập tay xuống mặt thùng, mạnh tới mức cái lu đất bên dưới cũng rung lên.
 
@@ -296,607 +274,577 @@ Tôi kể cho ba nghe chuyện cái điều khoản. Ba ngồi nghe hết, rồi
 
 "Con cột dây vô cổ Vạn An mà ba."
 
-"Sợi dây nào mà chẳng có hai đầu!" Ba gằn từng tiếng. "Mày tính cái gì, tao biết. Mày muốn bà Liên thôi làm hàng cho Vạn An. Vạn An hết hàng quá mười ngày, thì đại lý được quyền bỏ Vạn An, được đền tiền, rồi quay về với nhà mình. Phải vậy không?"
+"Sợi dây nào mà chẳng có hai đầu!" Ba gằn từng tiếng. "Mày tính cái gì, tao biết. Mày muốn bà Liên thôi làm hàng cho Vạn An. Vạn An hết hàng quá mười ngày thì đại lý được quyền bỏ Vạn An, được giữ tiền, được đền thêm tiền, rồi quay về với nhà mình. Phải vậy không?"
 
 "Dạ."
 
 "Rồi lỡ bà Liên không chịu thì sao? Vạn An vẫn có hàng đều đều, cái điều khoản đó nằm im ru, còn đại lý nhà mình thì bị cột vô Vạn An chặt thêm một vòng nữa, cả đời gỡ không ra. Ai cho mày làm vậy?"
 
-"Không ai cho hết. Con tự làm." Tôi đứng thẳng người lên. "Chính ba nói với con, người đa nghi chỉ tin những gì tự tay nó moi ra. Ông Bảo tự tay đọc to cái điều khoản đó lên, tự tay kêu người đem đi in. Ổng tin nó rồi ba. Muốn người mạnh tự trói mình, thì cứ đưa dây cho họ, rồi khen họ buộc khéo."
+"Không ai cho hết, con tự làm." Tôi đứng thẳng người lên. "Chính ba nói với con, người đa nghi chỉ tin những gì tự tay nó moi ra. Ông Bảo tự tay đọc to cái điều khoản đó, tự tay kêu người đem đi in, ổng tin nó rồi ba. Muốn người mạnh tự trói mình thì cứ đưa dây cho họ, rồi khen họ buộc khéo."
 
 Ba nhìn tôi một hồi lâu. Một giọt mắm lại rơi xuống lu.
 
-"Bà Liên mà không gật đầu, thì mày khỏi về cái nhà này nữa." Ba nói. "Lần này là tao nói thiệt, không phải diễn đâu."
+"Bà Liên mà không gật đầu thì mày khỏi về cái nhà này nữa." Ba nói. "Lần này là tao nói thiệt, không phải diễn đâu."
 
 * * *
 
-Lần thứ hai ra Hòn Rơm, chị Liên không thèm ra sân. Tôi đứng chờ từ trưa tới chiều, rồi về.
+Lần thứ hai tôi ra Hòn Rơm, chị Liên không thèm bước ra sân. Tôi đứng chờ ở cổng từ trưa tới chiều rồi đành đi về.
 
-Lần thứ ba, tôi không xin gặp nữa. Tôi xắn quần, xuống sân phơi khiêng nong cá với mấy chị công nhân. Một con cá nục còn sống quẫy một cái, đập trúng ngay mắt tôi. Cả sân cười rần. Con chó vàng của chị Liên ngoạm ống quần tôi kéo ra tận cổng. Tôi phải bỏ lại một khúc quần mới thoát.
+Lần thứ ba, tôi không xin gặp nữa. Tôi xắn quần lội xuống sân, phụ mấy chị công nhân khiêng nong cá ra phơi. Đang khiêng thì một con cá nục còn sống quẫy một cái, quất cái đuôi trúng ngay con mắt tôi, cả sân cười rần lên. Chưa hết, con chó vàng của chị Liên ở đâu chạy tới ngoạm ống quần tôi, kéo một mạch ra tới tận cổng, tôi phải bỏ lại nguyên một khúc quần mới thoát được.
 
-Lần thứ tư, chị Liên đứng dưới mái hiên, nhìn tôi phơi cá suốt một buổi. Tới chiều chị mới lên tiếng.
+Lần thứ tư, chị Liên đứng dưới mái hiên nhìn tôi phơi cá suốt một buổi. Tới chiều chị mới chịu lên tiếng.
 
 "Mày tính ép Vạn An bằng cách nào? Nói thiệt tao nghe."
 
-Tôi kể cho chị nghe cái điều khoản mười ngày, điều chín, khoản ba. Kể hết. Mười ngày. Ba mươi lăm nhà. Hai trăm triệu.
+Tôi kể cho chị nghe cái điều khoản mười ngày, kể hết từ đầu tới cuối: ba mươi lăm nhà đại lý, mười ngày, hai trăm triệu.
 
-Chị Liên im một lúc lâu. "Mày kể tao nghe chuyện này. Tao đem nói lại với ông Bảo là nhà mày tiêu."
+Chị Liên im một lúc lâu.
+
+"Mày kể tao nghe chuyện này, lỡ tao đem nói lại với ông Bảo là nhà mày tiêu."
 
 "Em biết."
 
-"Vậy sao mày kể?"
+"Biết mà sao mày còn kể?"
 
-"Vì em đang xin chị đứng chung với nhà em. Đứng chung mà em giấu chị thì đứng chung cái gì." Tôi nhìn ra mấy nong cá đang khô dần trong nắng. "Hai nhà nhỏ đứng riêng là hai miếng mồi. Đứng chung thì thành cái giá."
+"Vì em đang xin chị đứng chung với nhà em. Đứng chung mà em còn giấu chị thì đứng chung cái gì." Tôi nhìn ra mấy cái nong cá đang khô dần dưới nắng. "Hai nhà nhỏ mà đứng riêng thì là hai miếng mồi. Đứng chung với nhau thì thành cái giá."
 
 "Giá gì?"
 
-"Cái giá để người ta phải trả đúng tiền."
+"Cái giá để người ta phải trả cho đúng tiền."
 
-Chị Liên không gật, cũng không lắc. Chị quay vô nhà, nói vọng ra một câu:
+Chị Liên không gật mà cũng không lắc. Chị quay lưng đi vô nhà, nói vọng ra đúng một câu:
 
 "Để tao coi."
 
-Hai tháng sau đó, chị không gọi tôi lần nào.
+Ít bữa sau tôi ra thêm một lần nữa, chị cũng chỉ nói đúng câu đó rồi đuổi về. Từ đó tới gần hai tháng sau, chị không gọi cho tôi lần nào.
 
 * * *
 
-Giữa tháng Năm, Tuấn gửi vô nhóm làm việc một tấm ảnh chụp bảng theo dõi phủ kín màu xanh.
+Giữa tháng Năm, Tuấn gửi vô nhóm làm việc của Vạn An một tấm ảnh chụp tờ theo dõi đã tô xanh kín hết các ô, kèm một dòng:
 
 "Ba mươi lăm trên ba mươi lăm, chốt đơn mượt luôn anh Bảo ơi!"
 
-Cùng tuần đó, nhà thùng Huỳnh Ký nhận ba mươi lăm cái thư ngưng nhập hàng. Xe tải nằm im ngoài sân. Nhà thùng vẫn chạy đủ công suất như ba dặn, nhưng công nhân giao hàng thì không còn việc. Anh Hai phải cho nghỉ luân phiên.
+Cũng trong tuần đó, nhà thùng Huỳnh Ký nhận được ba mươi lăm lá thư báo ngưng nhập hàng. Mấy chiếc xe tải chở hàng đi miền Tây nằm im ngoài sân. Nhà thùng vẫn làm đủ như ba dặn, nhưng mấy người chuyên bốc hàng, giao hàng thì không còn việc gì để làm, anh Hai phải cho nghỉ luân phiên.
 
-Người đầu tiên trong danh sách nghỉ là chú Bảy, sáu mươi mốt tuổi. Chú gặp tôi ở chợ, tôi đi mua gói thuốc, chú đi mua mớ rau.
+Người đầu tiên có tên trong danh sách nghỉ là chú Bảy, sáu mươi mốt tuổi. Tôi gặp chú ngoài chợ, tôi đi mua gói thuốc, chú đi mua mớ rau.
 
-"Tao đảo chượp cho ông nội mày từ hồi mười lăm tuổi." Chú nói, không giận, chỉ mệt. "Mày học cao, mày tính giỏi. Mà mày tính cái gì vậy Phúc?"
+"Tao trộn mắm cho ông nội mày từ hồi mới mười lăm tuổi." Chú nói, giọng không giận mà chỉ mệt. "Mày học cao, mày tính giỏi. Mà mày tính cái gì vậy Phúc?"
 
-Tôi không trả lời được. Chú đi rồi, tôi đứng đó một lúc lâu, quên trả tiền gói thuốc.
+Tôi không trả lời được câu nào. Chú đi rồi mà tôi còn đứng đó một hồi lâu, quên luôn trả tiền gói thuốc.
 
-Chiều đó tôi về kho lấy mấy bộ đồ cũ. Anh Hai đi ngang, thấy tôi, nhổ nước bọt xuống đất ngay cạnh chân tôi. Không nói một lời.
+Chiều đó tôi ghé kho lấy mấy bộ đồ cũ. Anh Hai đi ngang thấy tôi, nhổ một bãi nước bọt xuống đất ngay cạnh chân tôi rồi đi thẳng, không nói một lời.
 
 * * *
 
-Tôi gặp vợ tôi ba lần trong hai tháng, lần nào cũng lén như đi ngoại tình. Lần thứ ba là trong chiếc xe hơi cũ đậu sau chợ cá, mười một giờ đêm.
+Hai tháng đó, tôi gặp vợ mình đúng ba lần, lần nào cũng phải lén lút như người ta đi ngoại tình. Lần thứ ba là trong chiếc xe hơi cũ đậu ở bãi đất trống sau chợ cá, lúc mười một giờ đêm.
 
-Ngân xanh xao, hai mắt thâm.
+Ngân xanh xao, hai mắt thâm quầng.
 
-"Quỹ còn ba tuần." Cô nói. "Kho gần đầy. Ba vẫn bắt chạy đủ công suất."
+"Quỹ còn đủ xài ba tuần nữa thôi anh. Kho thì gần đầy rồi, mà ba vẫn bắt làm đủ."
 
 "Em mệt lắm hả?"
 
-"Dạo này em ngửi mùi mắm là muốn ói." Cô cười, cái cười méo xệch. "Kế toán trưởng nhà thùng nước mắm mà ngửi mắm muốn ói. Anh thấy coi được không?"
+"Dạo này em ngửi mùi mắm là muốn ói." Cô cười, mà cái cười méo xệch. "Kế toán trưởng của một nhà thùng nước mắm mà ngửi mắm là muốn ói, anh thấy có coi được không?"
 
-Tôi nắm tay cô. Tay cô vẫn lạnh như cái đêm tháng Ba.
+Tôi nắm tay cô, tay cô vẫn còn lạnh như cái đêm tháng Ba.
 
-"Hai tháng nữa thôi em."
+"Ráng thêm hai tháng nữa thôi em."
 
-"Anh nói câu đó hai tháng trước rồi."
+"Hai tháng trước anh cũng nói y câu đó."
 
 * * *
 
-Ngày hai mươi tám tháng Năm, ông Bảo gọi tôi lên tầng hai mươi hai.
+Ngày hai mươi tám tháng Năm, ông Bảo gọi tôi lên văn phòng ở tầng hai mươi hai.
 
-Trên mặt bàn có một tấm ảnh in khổ lớn. Một chiếc xe máy đậu trước cổng cơ sở Hòn Rơm. Biển số rõ từng chữ. Xe của tôi.
+Trên mặt bàn có để sẵn một tấm ảnh in khổ lớn. Trong ảnh là một chiếc xe máy đậu trước cổng cơ sở Hòn Rơm, biển số rõ từng con số. Là xe của tôi.
 
-"Tuấn đi kiểm hàng ngoài đó, chụp giùm tôi." Ông Bảo nói. Rồi ông im.
+"Tuấn đi kiểm hàng ngoài đó, tiện tay chụp giùm tôi." Ông Bảo nói, rồi ông im luôn.
 
-Ông không hỏi. Ông ngồi đó, hai tay đan trên bụng, nhìn tôi. Tuấn đứng ở góc phòng, mắt dán vô điện thoại, nhưng ngón tay không lướt.
+Ông không hỏi gì hết. Ông ngồi đó, hai tay đan lại để trên bụng, nhìn tôi. Tuấn đứng ở góc phòng, mắt dán vô cái điện thoại, nhưng ngón tay thì không lướt.
 
-Mười giây. Hai mươi giây.
+Mười giây trôi qua, rồi hai mươi giây. Ngoài cửa kính có một chiếc sà lan chạy ngang qua sông.
 
-Ngoài cửa kính, một chiếc sà lan chạy ngang sông.
+Tôi biết ông đang chờ gì. Ông đã tự tay moi ra được tấm ảnh này, giờ ông chờ coi tôi sẽ nói dối kiểu gì. Nên tôi quyết định không nói dối.
 
-Người đa nghi chỉ tin cái gì tự tay họ moi ra. Ông đã moi ra tấm ảnh này. Giờ ông chờ coi tôi nói dối kiểu gì.
+"Tôi ra Hòn Rơm năm lần rồi." Tôi nói. "Lần nào cũng bị đuổi về."
 
-Nên tôi không nói dối.
+"Ra đó làm gì?"
 
-"Tôi ra Hòn Rơm năm lần." Tôi nói. "Lần nào cũng bị đuổi."
+"Xin bà Liên làm một dòng nước mắm nhỏ cho nhà tôi." Tôi nhìn xuống tấm ảnh. "Anh mua xong nhà thùng rồi thì ba tôi bảy mươi tuổi đầu, không còn gì hết. Tôi tính chừa lại cho ổng một dòng hàng nhỏ mà sống qua ngày. Tôi bỏ nhà thì bỏ, chứ tôi không muốn ba tôi chết đói."
 
-"Ra làm gì?"
+Ông Bảo không nói gì. Ông cầm điện thoại lên bấm số, bật loa ngoài, rồi đặt cái điện thoại xuống ngay giữa bàn, giữa tôi với ông.
 
-"Xin bà Liên làm một dòng mắm cho nhà tôi." Tôi nhìn xuống tấm ảnh. "Anh mua nhà thùng xong, ba tôi bảy mươi tuổi, không còn gì hết. Tôi tính chừa cho ổng một dòng hàng nhỏ mà sống. Tôi bỏ nhà, chứ tôi không muốn ba tôi chết đói."
+Tiếng chuông đổ một hồi, rồi lại một hồi.
 
-Ông Bảo không nói gì. Ông cầm điện thoại lên, bấm số, bật loa ngoài, rồi đặt điện thoại giữa bàn, giữa tôi với ông.
+Tôi không biết chị Liên sẽ nói gì. Cả tháng nay chị không gọi cho tôi lần nào. Chỉ cần chị nói ra một câu về cái điều khoản mười ngày, thì mọi thứ coi như xong.
 
-Tút. Tút.
-
-Tôi không biết chị Liên sẽ nói gì. Hai tháng nay chị không gọi tôi một lần.
-
-"Alo?"
+"A lô?"
 
 "Bà Liên, Bảo đây. Thằng con ông Mười ra chỗ bà làm gì vậy?"
 
-Đầu dây im một nhịp. Tôi nghe được tiếng tim mình.
+Đầu dây bên kia im mất một nhịp, lâu tới mức tôi nghe được tiếng tim mình đập.
 
-"Thằng đó hả? Nó ra năn nỉ tui làm mắm cho nhà nó. Tui đuổi về năm lần rồi. Lần nào nó cũng phơi cá giùm tui không công, nên tui mới cho con chó cắn có cái ống quần." Chị khịt mũi. "Ông Bảo còn chuyện gì không, tui đang phơi cá."
+"Thằng đó hả? Nó ra năn nỉ tui làm mắm cho nhà nó. Tui đuổi về năm lần rồi. Lần nào nó cũng xắn quần phơi cá giùm tui không công, nên tui mới cho con chó cắn có cái ống quần thôi đó." Chị khịt mũi một cái. "Ông Bảo còn chuyện gì nữa không, tui đang phơi cá."
 
-Cạch. Chị cúp máy.
+Rồi chị cúp máy cái rụp.
 
-Ông Bảo ngả người ra ghế, bật cười. Lần đầu tiên tôi thấy ông cười lâu như vậy.
+Ông Bảo ngả người ra ghế, bật cười. Đó là lần đầu tiên tôi thấy ông cười lâu như vậy.
 
 "Cậu thương ba cậu."
 
-"Ổng vẫn là ba tôi."
+"Dù gì ổng cũng là ba tôi."
 
-"Tốt. Người còn thương nhà là người không bán rẻ cái ghế." Ông cầm tấm ảnh lên, xé đôi, bỏ vô sọt rác. "Mùng năm tháng Sáu, tôi gửi đề nghị mua."
+"Vậy là tốt. Người còn thương nhà là người không bán rẻ cái ghế của mình." Ông cầm tấm ảnh lên, xé làm đôi, bỏ vô sọt rác. "Mùng năm tháng Sáu, tôi gửi đề nghị mua nhà thùng."
 
-Tôi đi ra thang máy. Cửa vừa đóng, hai đầu gối tôi mới bắt đầu run.
+Tôi đi ra thang máy. Cửa thang máy vừa đóng lại thì hai đầu gối tôi mới bắt đầu run.
 
 * * *
 
-Sáng mùng năm tháng Sáu, ba tôi nhận một phong bì dán tem đỏ.
+Sáng mùng năm tháng Sáu, ba tôi nhận được một phong bì dán tem đỏ của Vạn An. Họ đề nghị mua lại toàn bộ nhà thùng Huỳnh Ký với giá bốn mươi tỷ đồng, và báo trước tám giờ sáng hôm sau sẽ cho người tới kiểm tra sổ sách, kho bãi, để coi nhà thùng còn giá trị bao nhiêu trước khi chốt mua.
 
-Tập đoàn Vạn An đề nghị mua lại toàn bộ nhà thùng Huỳnh Ký, giá bốn mươi tỷ đồng. Đoàn thẩm định, tức những người tới kiểm tra sổ sách, kho bãi trước khi mua, sẽ đến lúc tám giờ sáng ngày sáu tháng Sáu.
+Bốn mươi tỷ. Hồi trước ba từng nói cái nhà thùng này, tính luôn cái tên tám chục năm, không dưới một trăm tỷ.
 
-Bốn mươi tỷ. Ba tôi từng nói nhà thùng này, tính cả cái tên tám mươi năm, không dưới một trăm tỷ.
+Tám giờ kém năm sáng hôm sau, ba chiếc xe hơi chạy vô sân nhà thùng. Ông Bảo dẫn theo Tuấn, hai người kiểm toán chuyên coi sổ sách, với một ông luật sư. Tôi ngồi chung xe với ông Bảo.
 
-Tám giờ kém năm sáng hôm sau, ba chiếc xe dừng ở sân. Ông Bảo, Tuấn, hai người kiểm toán, một luật sư. Tôi ngồi xe ông Bảo.
+Ba tôi đứng chờ sẵn ở cửa văn phòng. Đứng sau lưng ba là Ngân, tay ôm một chồng sổ cao tới ngực, mặt trắng bệch. Cô không nhìn tôi.
 
-Ba tôi đứng chờ ở cửa văn phòng. Ngân đứng sau ba, ôm một chồng sổ cao tới ngực, mặt trắng bệch. Cô không nhìn tôi.
+"Mấy anh muốn coi gì thì cứ coi hết." Ba nói. "Sổ thu chi, hợp đồng mua cá, hợp đồng đại lý, giấy tờ thuế, sổ nợ ngân hàng. Ngân, mở kho giấy tờ ra cho mấy anh coi."
 
-"Mấy anh muốn coi gì thì coi hết." Ba nói. "Sổ thu chi, hợp đồng mua cá, hợp đồng đại lý, tờ khai thuế, sổ nợ ngân hàng. Ngân, mở kho lưu trữ cho mấy anh."
+Nói xong ba đi ra sân, đứng coi công nhân leo lên miệng thùng trộn mắm, như thể bữa đó chỉ là một ngày bình thường.
 
-Rồi ba đi ra sân đứng coi công nhân đảo chượp, như thể hôm đó chỉ là một ngày thường.
-
-Luật sư của Vạn An ghé tai ông Bảo, nói nhỏ một chữ.
+Ông luật sư của Vạn An ghé sát tai ông Bảo, nói nhỏ đúng một chữ:
 
 "Lạ."
 
-Cả buổi sáng, kiểm toán lật sổ. Con số nào cũng xấu, và con số nào cũng rõ. Doanh thu tháng Năm giảm sáu mươi phần trăm. Nợ ngân hàng mười hai tỷ, đáo hạn tháng Chín. Quỹ gần cạn. Kho tồn bốn trăm ngàn lít.
+Suốt buổi sáng, hai người kiểm toán lật từng cuốn sổ. Con số nào cũng xấu, mà con số nào cũng rõ ràng. Doanh thu tháng Năm giảm hơn một nửa. Nhà thùng đang nợ ngân hàng mười hai tỷ, tới tháng Chín là phải trả. Tiền trong quỹ gần cạn. Còn trong kho thì đang chất bốn trăm ngàn lít mắm không có chỗ bán.
 
-Ông Bảo đi một vòng trong kho. Bốn trăm ngàn lít, can chồng lên can, cao tới mái tôn. Ông gõ ngón tay lên một cái can, nghe tiếng mắm sóng sánh bên trong.
+Ông Bảo đi một vòng trong kho. Mấy can nhựa hai chục lít chồng lên nhau cao tới tận mái tôn. Ông gõ ngón tay lên một cái can, nghe tiếng mắm sóng sánh bên trong.
 
-"Chượp ngon." Ông nói. "Tiếc."
+"Mắm ngon." Ông nói. "Tiếc."
 
 * * *
 
-Trưa, ông Bảo gọi tôi ra bờ kè sau nhà thùng. Gió biển thổi mùi mắm qua, ông nhăn mặt.
+Tới trưa, ông Bảo kêu tôi ra bờ kè phía sau nhà thùng. Gió biển thổi mùi mắm tạt qua, ông nhăn mặt.
 
-"Đúng như tôi tính." Ông nói. "Đó là chỗ tôi không thích."
+"Mọi thứ đúng y như tôi tính." Ông nói. "Mà chính cái đó làm tôi không thích."
 
-Ông châm thuốc.
+Ông châm điếu thuốc.
 
-"Hai mươi năm đi mua lại công ty, tôi gặp đủ kiểu chủ. Người sắp chết thì giấu. Giấu nợ, giấu tồn kho, giấu cái hợp đồng xấu nhất dưới đáy hộp. Mình phải moi từng trang." Ông búng tàn thuốc xuống nước. "Người hết đường thì giấu. Người mở hết là người có đường khác."
+"Hai chục năm đi mua lại công ty của người ta, tôi gặp đủ kiểu chủ rồi. Người sắp sập thì giấu. Giấu nợ, giấu hàng tồn, giấu cái hợp đồng xấu nhất dưới đáy hộc tủ, mình phải moi ra từng trang." Ông búng tàn thuốc xuống nước. "Người hết đường thì mới giấu. Còn người dám mở hết ra cho mình coi, là người còn đường khác."
 
-"Anh Bảo, ba tôi gần sáu chục năm làm ăn, chưa giấu ai cái gì. Năm lũ lớn, ông mở sổ cho cả ba mươi lăm đại lý coi, cho họ biết nhà thùng lỗ bao nhiêu, rồi mới xin họ gối đầu. Ông không biết làm kiểu khác."
+"Anh Bảo, ba tôi gần sáu chục năm làm ăn, chưa từng giấu ai cái gì. Năm lũ lớn, ổng mở sổ cho cả ba mươi lăm nhà đại lý coi, cho họ biết nhà thùng lỗ bao nhiêu, rồi mới xin họ cho nợ tiền hàng. Ổng không biết làm ăn kiểu nào khác."
 
-"Có thể." Ông nhìn tôi. "Cũng có thể không."
+"Có thể." Ông nhìn tôi. "Mà cũng có thể không."
 
-Hai giờ chiều, đoàn kiểm toán đang chụp hợp đồng đại lý thì anh Hai tôi từ dưới xưởng đi lên. Anh đứng ở cửa văn phòng, nhìn tôi, nhìn ông Bảo, nhìn chồng sổ trên bàn.
+Hai giờ chiều, lúc người của Vạn An đang chụp lại mấy cái hợp đồng đại lý, thì anh Hai tôi từ dưới xưởng đi lên. Anh đứng ở cửa văn phòng, nhìn tôi, nhìn ông Bảo, rồi nhìn chồng sổ trên bàn.
 
-"Mày dẫn người ta về coi sổ nhà mình."
+"Mày dẫn người ta về coi sổ sách nhà mình."
 
-Anh bước tới. Một cú đấm. Tôi nghe tiếng xương hàm mình kêu trước khi thấy đau. Tôi ngã vô cái tủ hồ sơ, miệng mặn chát.
+Anh bước tới, đấm một cú. Tôi nghe tiếng xương hàm mình kêu trước khi kịp thấy đau, rồi ngã dựa vô cái tủ hồ sơ, trong miệng mặn chát mùi máu.
 
-"Ông nội mà còn sống, mày không dám bước vô cái cửa này."
+"Ông nội mà còn sống thì mày đừng hòng bước vô được cái cửa này."
 
-Hai người công nhân chạy vô kéo anh ra. Tuấn đứng nép vô góc tường, ôm cái máy tính trước ngực như ôm tấm khiên. Ông Bảo đứng khoanh tay coi, không nhúc nhích.
+Hai người công nhân chạy vô kéo anh ra. Tuấn nép sát vô góc tường, ôm cái máy tính trước ngực như ôm một tấm khiên. Còn ông Bảo thì đứng khoanh tay coi, không nhúc nhích.
 
 Năm giờ chiều, ông Bảo vô gặp ba tôi.
 
-"Chú Mười, số liệu rõ ràng. Cảm ơn chú." Ông cười. "Nhưng quyết định bốn mươi tỷ thì Vạn An cần thêm thời gian. Đề nghị của tụi tôi xin giữ tới mùng năm tháng Bảy."
+"Chú Mười, sổ sách rõ ràng lắm, cảm ơn chú." Ông cười. "Có điều một quyết định bốn mươi tỷ thì Vạn An cần thêm chút thời gian. Đề nghị của tụi tôi xin giữ nguyên tới mùng năm tháng Bảy."
 
-"Tùy anh." Ba nói, rồi quay lại với cuốn sổ cá.
+"Tùy anh." Ba nói, rồi quay lại với cuốn sổ ghi cá.
 
-Trên xe về, ông Bảo ngả lưng ra ghế, đưa tôi chai nước suối để chườm cái hàm.
+Trên đường về, ông Bảo ngả lưng ra ghế, đưa cho tôi chai nước suối lạnh để chườm cái hàm.
 
 "Anh cậu đánh thiệt."
 
-"Ảnh không biết diễn."
+"Ổng đâu có biết diễn."
 
-"Tôi thấy." Ông nhắm mắt. "Một tháng nữa họ chảy máu thêm. Đáo hạn tới gần. Ông già sẽ mềm. Giá sẽ khác."
+"Tôi thấy rồi." Ông nhắm mắt lại. "Một tháng nữa nhà cậu còn lỗ thêm. Ngày trả nợ ngân hàng tới gần, ông già sẽ mềm ra, lúc đó giá sẽ khác."
 
-Ông nói như người đang giải thích cho chính mình. Tôi biết ông không chờ vì giá. Ông chờ vì có một cánh cửa ông chưa mở được, và ông không chịu ký khi còn một cánh cửa như vậy.
+Ông nói như đang giải thích cho chính mình nghe. Tôi biết ông không chờ vì giá. Ông chờ vì vẫn còn một cánh cửa mà ông chưa mở ra được, mà ông thì không bao giờ chịu ký khi còn một cánh cửa như vậy.
 
-Tôi cần đúng một tháng đó.
+Còn nhà tôi thì đang cần đúng một tháng đó.
 
 * * *
 
-Mười một giờ đêm, có tiếng gõ cửa phòng trọ.
-
-Anh Hai đứng ngoài, tay xách hai ổ bánh mì với một chai dầu gió. Mặt anh đỏ, không phải vì rượu.
+Mười một giờ đêm, có người gõ cửa phòng trọ. Anh Hai đứng ở ngoài, tay xách hai ổ bánh mì với một chai dầu gió, mặt đỏ gay mà không phải vì rượu.
 
 "Ba kể tao nghe hết rồi."
 
-Anh vô, ngồi xuống mép giường, mở chai dầu gió, xoa lên cái hàm sưng của tôi. Tay anh thô như cái bàn chải, xoa mạnh tới nỗi tôi phải nghiến răng.
+Anh bước vô, ngồi xuống mép giường, mở chai dầu gió ra xoa lên cái hàm sưng vù của tôi. Bàn tay anh thô như cái bàn chải, xoa mạnh tới mức tôi phải nghiến răng.
 
-"Tao đấm thiệt đó." Anh nói.
+"Tao đấm thiệt đó."
 
 "Nhờ anh đấm thiệt nên ổng mới tin."
 
-"Biết vậy tao đấm nhẹ chút."
+"Biết vậy tao đấm nhẹ tay chút."
 
 "Biết vậy thì anh đâu có đấm."
 
-Anh Hai bật cười, rồi cười không được nữa. Anh cúi mặt xuống chai dầu gió.
+Anh Hai bật cười, rồi cười không nổi nữa, cúi mặt xuống nhìn chai dầu gió.
 
 "Hai tháng nay tao chửi mày trước mặt công nhân. Tao nhổ nước bọt dưới chân mày."
 
-"Em biết."
+"Em biết mà."
 
-"Mày biết mà mày chịu."
+"Mày biết mà mày vẫn chịu."
 
-Tôi không nói gì. Anh Hai đưa tôi một ổ bánh mì. Hai anh em ngồi ăn trong căn phòng trọ, không ai nói thêm câu nào.
+Tôi không nói gì. Anh Hai đưa cho tôi một ổ bánh mì, hai anh em ngồi ăn trong căn phòng trọ, không ai nói thêm câu nào.
 
-Gần một giờ sáng, điện thoại tôi rung. Tin nhắn của Tuấn.
+Gần một giờ sáng thì điện thoại tôi rung lên. Là tin nhắn của Tuấn.
 
-"Anh Phúc ơi, thứ Năm anh Bảo xuống Hòn Rơm, anh đi cùng hông? Ảnh nói có anh thì bà Liên dễ nói chuyện hơn á."
+"Anh Phúc ơi, thứ Năm này anh Bảo xuống Hòn Rơm, anh đi chung hông? Ảnh nói có anh đi thì bà Liên dễ nói chuyện hơn á."
 
 * * *
 
-Thứ Năm, mười một tháng Sáu. Tôi ngồi băng sau chiếc xe đen, cạnh Tuấn, chạy ra Hòn Rơm.
+Thứ Năm, ngày mười một tháng Sáu, tôi ngồi ở băng ghế sau của chiếc xe đen, cạnh Tuấn, chạy ra Hòn Rơm.
 
-Chị Liên tiếp ông Bảo trong nhà, lần đầu tiên tôi thấy chị mời ai vô nhà. Bộ bàn gỗ cũ, bình trà sứt vòi, tấm ảnh thờ người chồng trên vách. Tôi ngồi ở cái ghế sát cửa. Chị Liên không nhìn tôi lấy một lần.
+Lần này chị Liên mời ông Bảo vô nhà, cũng là lần đầu tôi thấy chị mời ai vô. Trong nhà có bộ bàn ghế gỗ cũ, cái bình trà sứt vòi, trên vách treo tấm ảnh thờ người chồng. Tôi ngồi ở cái ghế sát cửa, chị Liên không nhìn qua tôi lần nào.
 
 Ông Bảo vô thẳng vấn đề.
 
-"Chị Liên, hợp đồng chị làm hàng cho Vạn An hết hạn cuối tháng này. Tôi muốn gia hạn luôn hôm nay. Ba năm. Bốn mươi nghìn một lít."
+"Chị Liên, hợp đồng chị làm hàng cho Vạn An hết hạn vào cuối tháng này. Tôi muốn gia hạn luôn hôm nay, ba năm, giá bốn mươi nghìn một lít."
 
-Bốn mươi. Cao hơn cả cái giá ba năm trước. Cao hơn ba mươi sáu nghìn tôi đã hứa.
+Bốn mươi, cao hơn cả cái giá ba năm trước, cao hơn ba mươi sáu nghìn mà tôi đã hứa với chị.
 
-"Còn một chuyện." Ông Bảo nói tiếp, giọng nhẹ như nói chuyện thời tiết. "Nếu chị lỡ hứa hẹn gì với ai rồi, có giấy tờ gì rồi, tiền phạt tôi trả hết."
+"Còn chuyện này nữa." Ông Bảo nói tiếp, giọng nhẹ nhàng như đang nói chuyện thời tiết. "Nếu chị lỡ hứa hẹn gì với ai, có ký giấy tờ gì với ai rồi, thì tiền phạt hủy hợp đồng tôi trả hết cho chị."
 
-Chị Liên đặt ly trà xuống.
+Chị Liên đặt ly trà xuống. Chị nhìn ông Bảo, rồi lần đầu tiên trong buổi đó, chị quay sang nhìn tôi.
 
-Chị nhìn ông Bảo. Rồi lần đầu tiên trong buổi đó, chị nhìn qua tôi.
+Tôi không được phép nhúc nhích, không được gật mà cũng không được lắc. Ông Bảo ngồi cách tôi chưa tới hai thước, mà ông là người đọc ra được cả cái biển số xe trong một tấm ảnh.
 
-Tôi không được nhúc nhích. Không được gật. Không được lắc. Ông Bảo ngồi cách tôi hai thước, và ông là người đã đọc được cả cái biển số xe trong một tấm ảnh.
-
-Ngoài sân, con chó vàng sủa hai tiếng rồi im.
+Ngoài sân, con chó vàng sủa lên hai tiếng rồi im.
 
 "Để tui tính." Chị Liên nói.
 
-Trên xe về, ông Bảo khoan khoái như người vừa ăn một bữa ngon.
+Trên đường về, ông Bảo khoan khoái như người vừa ăn xong một bữa ngon.
 
-"Bà ấy sẽ ký. Không ai ở cái xứ này từ chối bốn mươi nghìn."
+"Bà ấy sẽ ký thôi. Ở cái xứ này không ai từ chối nổi bốn mươi nghìn đâu."
 
-Tuấn gõ điện thoại lia lịa, chắc đang soạn báo cáo. Tôi nhìn ra cửa kính. Hàng dương chạy ngược về phía sau.
+Tuấn ngồi gõ điện thoại lia lịa, chắc đang soạn báo cáo. Tôi nhìn ra cửa kính, hàng dương ven đường cứ chạy ngược về phía sau.
 
 * * *
 
-Ngày thứ nhất, chị Liên không nghe máy.
+Ngày đầu tiên sau bữa đó, chị Liên không bắt máy.
 
-Ngày thứ hai, tôi nhắn tin. Đã xem. Không trả lời.
+Qua ngày thứ hai, tôi nhắn tin, điện thoại báo đã xem, mà không có trả lời.
 
-Chiều ngày thứ hai, thứ Sáu, mười hai tháng Sáu, anh Hai gọi.
+Chiều hôm đó, thứ Sáu, mười hai tháng Sáu, anh Hai gọi cho tôi.
 
-"Ngân xỉu ở văn phòng. Đang ở bệnh viện tỉnh."
+"Ngân xỉu ở văn phòng rồi. Đang nằm ở bệnh viện tỉnh."
 
-Tôi không được tới. Cả Phan Thiết đang tin vợ chồng tôi bỏ nhau. Ông Bảo còn tin. Tôi ngồi trong phòng trọ, nhìn cái điện thoại, chờ tới khi trời tối hẳn.
+Tôi không được tới. Cả Phan Thiết đang tin vợ chồng tôi đã bỏ nhau, ông Bảo cũng đang tin như vậy. Tôi ngồi trong phòng trọ nhìn chằm chằm cái điện thoại, chờ cho tới khi trời tối hẳn.
 
-Mười giờ đêm, tôi đội nón bảo hiểm, đeo khẩu trang, đi cầu thang thoát hiểm lên tầng ba. Phòng Ngân nằm cuối hành lang.
+Mười giờ đêm, tôi đội nón bảo hiểm, đeo khẩu trang, đi lên bằng cầu thang thoát hiểm tới tầng ba. Phòng của Ngân nằm ở cuối hành lang.
 
-Má tôi ngồi trên cái ghế nhựa cạnh giường.
+Má tôi đang ngồi trên cái ghế nhựa cạnh giường.
 
-Má thấy tôi. Má đứng dậy, đi thẳng tới, tát một cái. Không mạnh, nhưng rát.
+Má thấy tôi thì đứng dậy, đi thẳng tới tát tôi một cái. Không mạnh, nhưng rát.
 
-"Vợ mày có bầu." Má nói, giọng run. "Vợ mày có bầu hai tháng, xỉu giữa văn phòng, mà mày đi theo người ta."
+"Vợ mày có bầu." Má nói, giọng run run. "Vợ mày có bầu được hai tháng, xỉu ngay giữa văn phòng, mà mày đi theo người ta."
 
-Tôi đứng đó, má tát xong vẫn còn nắm tay áo tôi. Tôi không chịu được nữa. Tôi kể hết cho má nghe. Đêm mười hai tháng Ba. Cái điều khoản. Hòn Rơm. Cú đấm của anh Hai.
+Má tát xong mà tay vẫn còn nắm chặt vạt áo tôi. Tôi chịu không nổi nữa, kể hết cho má nghe: cái đêm tháng Ba bên cái thùng của ông nội, cái điều khoản mười ngày, những lần ra Hòn Rơm, cú đấm của anh Hai.
 
-Má nghe xong, ngồi phịch xuống cái ghế nhựa.
+Má nghe xong ngồi phịch xuống cái ghế nhựa, rồi khóc. Khóc không ra tiếng, chỉ có hai vai cứ rung lên.
 
-Rồi má khóc. Khóc không ra tiếng, chỉ có hai vai rung.
+"Vậy mà tao chửi mày suốt hai tháng." Má lấy vạt áo bà ba lau nước mắt. "Cái ông già đó, giấu luôn cả tao."
 
-"Vậy mà tao chửi mày hai tháng." Má lau nước mắt bằng vạt áo bà ba. "Ông Mười cái ông già đó. Giấu luôn tao."
+Má mở cái túi ni lông dưới chân, lấy ra cái cà mèn.
 
-Má mở cái túi nylon dưới chân, lấy ra một cái cà mèn.
+"Ăn đi. Cá kho đó. Tao kho cho con Ngân mà nó ngửi mùi là ói."
 
-"Ăn đi. Cá kho. Tao kho cho con Ngân mà nó ngửi mùi là ói."
+Ngân mở mắt từ lúc nào không hay, nằm nhìn hai má con tôi.
 
-Ngân mở mắt từ lúc nào, nằm nhìn hai má con tôi.
-
-"Anh thấy chưa." Cô nói, giọng còn yếu mà vẫn có ý cười. "Em ngửi mắm muốn ói là có lý do đàng hoàng."
+"Anh thấy chưa." Cô nói, giọng còn yếu mà vẫn ráng cười. "Em ngửi mắm muốn ói là có lý do đàng hoàng đó."
 
 Tôi ngồi xuống mép giường, nắm tay cô. Lần này tay cô ấm.
 
 * * *
 
-Năm giờ sáng thứ Bảy, có người đứng ở cửa phòng bệnh. Ba tôi.
+Năm giờ sáng thứ Bảy, có người đứng ở cửa phòng bệnh. Là ba tôi.
 
-Ba nhìn Ngân, nhìn má, nhìn cái cà mèn đã hết sạch. Rồi nhìn tôi.
+Ba nhìn Ngân, nhìn má, nhìn cái cà mèn đã hết sạch, rồi nhìn tôi.
 
 "Đi với tao ra Hòn Rơm."
 
-Hai cha con chạy chiếc Cub cũ trong sương sớm. Ba ngồi sau, im lặng suốt đường. Tới con đường đất đỏ, ba vỗ vai tôi.
+Hai cha con chạy chiếc xe Cub cũ trong sương sớm, ba ngồi phía sau, im lặng suốt dọc đường. Tới khúc đường đất đỏ, ba vỗ vai tôi.
 
-"Chạy chậm. Đường này trơn."
+"Chạy chậm thôi, khúc này trơn lắm."
 
-Lúc đó tôi không nghĩ gì. Sau này tôi mới nhớ lại câu đó.
+Lúc đó tôi không nghĩ gì. Phải tới mãi sau này tôi mới nhớ lại câu đó.
 
-Chị Liên ngồi chờ ở sân phơi, như biết trước chúng tôi sẽ tới. Trên cái bàn nhựa có một bộ hợp đồng, chưa ký.
+Chị Liên ngồi chờ ngoài sân phơi, như biết trước thế nào hai cha con tôi cũng tới. Trên cái bàn nhựa trước mặt chị có để sẵn một bộ hợp đồng, chưa ai ký.
 
-"Ông Mười." Chị không đứng dậy. "Ông Bảo trả tui bốn mươi. Thằng con ông hứa ba mươi sáu. Ông nói tui nghe đi, sao tui phải theo nhà ông?"
+"Ông Mười." Chị không đứng dậy. "Ông Bảo trả tui bốn mươi nghìn. Thằng con ông hứa có ba mươi sáu. Ông nói tui nghe coi, sao tui phải theo nhà ông?"
 
 Ba tôi không trả lời liền. Ba gỡ cái nón trên đầu xuống, cầm trước ngực.
 
-"Hai chục năm, nhà tui ép giá chị, ép giá chồng chị. Lúc chị cần người mua, nhà tui trả rẻ vì biết chị không có chỗ bán. Tui sai. Tui xin lỗi."
+"Hai chục năm nay nhà tui ép giá chị, ép giá cả chồng chị. Lúc chị cần người mua, nhà tui trả rẻ vì biết chị không có chỗ nào khác để bán. Tui sai. Tui xin lỗi chị."
 
-Ba tôi, bảy mươi tuổi, đứng cúi đầu giữa sân phơi cá của người ta.
+Ba tôi, bảy mươi tuổi đầu, đứng cúi đầu giữa sân phơi cá của người ta.
 
-Chị Liên nhìn ba một lúc lâu.
+Chị Liên nhìn ba một hồi lâu.
 
 "Lần này ông xin lỗi coi bộ thiệt." Chị nói.
 
-Tôi tưởng chị nói tới những năm xưa. Tôi không hỏi.
+Tôi tưởng chị đang nhắc chuyện mấy chục năm trước, nên không hỏi gì.
 
-Chị Liên kéo bộ hợp đồng lại gần, cầm bút lên.
+Chị Liên kéo bộ hợp đồng lại gần, cầm cây bút lên.
 
-"Ông Bảo trả bốn mươi vì đang cần tui. Ông trả ba mươi sáu cho ba năm, hồi không ai cần ai." Chị lật tới trang cuối. "Với lại, thằng con ông ra đây năm lần, bị cá đập vô mắt, bị chó cắn rách quần, mà chưa nói láo với tui câu nào."
+"Ông Bảo trả bốn mươi là vì bây giờ ổng đang cần tui. Còn ông chịu trả ba mươi sáu cho cả ba năm, lúc mà chưa ai cần ai." Chị lật tới trang cuối. "Với lại, thằng con ông ra đây năm lần, bị cá quất vô mắt, bị chó cắn rách quần, mà chưa nói láo với tui câu nào."
 
-Chị ký. Ba mươi sáu nghìn một lít. Ba năm. Bắt đầu từ ngày một tháng Bảy.
-
-* * *
-
-Sáng thứ Hai, mười lăm tháng Sáu, Vạn An nhận một lá thư ngắn.
-
-"Căn cứ điều mười hai hợp đồng làm hàng, cơ sở Hòn Rơm thông báo không gia hạn hợp đồng khi hết hạn ngày ba mươi tháng Sáu. Cơ sở sẽ giao đủ hàng theo đơn đã đặt tới hết ngày ba mươi tháng Sáu. Trân trọng."
-
-Mười giờ, điện thoại tôi reo.
-
-Ông Bảo không la. Giọng ông rất bình thường, đó mới là cái đáng sợ.
-
-"Ngày đầu gặp, tôi hỏi cậu được gì." Ông nói. "Giờ tôi hỏi lại."
-
-"Tôi được cái nhà, anh Bảo." Tôi nói. "Ngay từ đầu tôi chỉ muốn cái đó."
-
-Ông im một lúc. Rồi ông cúp máy.
-
-Tôi ngồi lặng trong phòng trọ. Tôi tưởng mình sẽ vui. Tôi không vui. Ông Bảo chưa từng nói dối tôi câu nào. Ông chỉ tin tôi.
+Chị ký. Ba mươi sáu nghìn một lít, ba năm, bắt đầu từ ngày một tháng Bảy.
 
 * * *
 
-Tối đó, lần đầu tiên sau hai tháng rưỡi, tôi đi cổng trước về nhà.
+Sáng thứ Hai, mười lăm tháng Sáu, Vạn An nhận được một lá thư ngắn của cơ sở Hòn Rơm. Trong thư ghi: theo điều mười hai của hợp đồng làm hàng, cơ sở Hòn Rơm báo trước rằng sẽ không gia hạn hợp đồng khi hết hạn vào ngày ba mươi tháng Sáu, và sẽ giao đủ số hàng đã đặt cho tới hết ngày đó.
 
-Má nấu canh chua cá bông lau. Anh Hai ngồi đầu bàn, Ngân ngồi cạnh tôi, ba ngồi chỗ cũ. Không ai nói gì về Vạn An. Má gắp cá cho Ngân, Ngân lén gắp trả qua chén tôi, má thấy, má trừng mắt, cả bàn cười.
+Mười giờ sáng, điện thoại tôi reo.
 
-Có một cái ghế trống. Chỗ của chú Tư.
+Ông Bảo không la lối gì hết. Giọng ông bình thường, mà chính vì bình thường nên mới đáng sợ.
 
-Anh Hai nhìn cái ghế. "Ba, còn chú Tư…"
+"Bữa đầu gặp nhau, tôi hỏi cậu làm vậy thì cậu được gì." Ông nói. "Giờ tôi hỏi lại."
+
+"Tôi được cái nhà, anh Bảo." Tôi nói. "Ngay từ đầu tôi chỉ muốn có cái đó thôi."
+
+Ông im một lúc, rồi cúp máy.
+
+Tôi ngồi lặng trong phòng trọ. Tôi cứ tưởng tới lúc này mình sẽ vui lắm, mà tôi lại không vui. Suốt mấy tháng đó ông Bảo chưa nói dối tôi câu nào. Ông chỉ tin tôi thôi.
+
+* * *
+
+Tối hôm đó, lần đầu tiên sau hai tháng rưỡi, tôi đi bằng cổng trước để về nhà.
+
+Má nấu nồi canh chua cá bông lau. Anh Hai ngồi đầu bàn, Ngân ngồi cạnh tôi, ba ngồi đúng chỗ cũ. Không ai nhắc gì tới Vạn An. Má gắp cá bỏ vô chén Ngân, Ngân lén gắp trả qua chén tôi, má thấy được trừng mắt, cả bàn bật cười.
+
+Trên bàn có một cái ghế trống. Là chỗ của chú Tư.
+
+Anh Hai nhìn cái ghế. "Ba, còn chú Tư thì sao…"
 
 "Để đó." Ba nói, rồi gắp thêm miếng cá.
 
 * * *
 
-Ông Bảo không phải người ngồi chờ. Trong một tuần, ông ra ba đòn.
+Ông Bảo đâu phải người chịu ngồi yên chờ thua. Trong vòng một tuần, ông ra liền ba đòn.
 
-Đòn thứ nhất, ngày mười tám tháng Sáu. Ông gọi thẳng cho ba tôi, không qua tôi, không qua chú Tư.
+Đòn thứ nhất là vào ngày mười tám tháng Sáu. Ông gọi thẳng cho ba tôi, không qua tôi, cũng không qua chú Tư.
 
-"Chú Mười, Vạn An đồng ý ký mua ngay tuần này. Bốn mươi tỷ, như đề nghị."
+"Chú Mười, Vạn An đồng ý ký mua nhà thùng ngay trong tuần này, bốn mươi tỷ, đúng như đề nghị."
 
-Mua được nhà thùng là có ngay bốn trăm ngàn lít trong kho, có ngay một chỗ sản xuất, có ngay hàng cấp cho đại lý. Mọi lỗ hổng vá bằng một chữ ký. Tới lúc đó ông đã hiểu vì sao kho nhà tôi đầy.
+Tới lúc đó ông đã hiểu ra vì sao kho nhà tôi đầy ắp. Mua được nhà thùng là ông có ngay bốn trăm ngàn lít mắm trong kho, có ngay chỗ để làm hàng, có ngay mắm để giao cho đại lý. Mọi lỗ hổng chỉ cần một chữ ký là vá xong hết.
 
 "Hồi trước bốn mươi tỷ tui còn không bán." Ba nói. "Giờ tui bán chi?"
 
-Đòn thứ hai, ông tìm chỗ khác làm hàng. Nhưng cái nhãn Vạn An Truyền Thống đã đăng ký với cơ quan quản lý thực phẩm là sản xuất tại Hòn Rơm. Đổi chỗ làm phải công bố lại, in nhãn mới, kiểm nghiệm lại mẫu. Một cơ sở ở Cà Ná nhận làm, giấy tờ xong sớm nhất ngày hai mươi tháng Bảy.
+Đòn thứ hai là đi tìm chỗ khác làm hàng thay cho Hòn Rơm. Nhưng cái nhãn Vạn An Truyền Thống đã đăng ký với cơ quan quản lý thực phẩm là sản xuất tại Hòn Rơm. Giờ đổi qua chỗ khác làm thì phải đăng ký lại, in nhãn mới, đem mẫu đi kiểm nghiệm lại từ đầu. Cuối cùng cũng có một cơ sở ở Cà Ná nhận làm, nhưng giấy tờ thì sớm nhất cũng phải tới ngày hai mươi tháng Bảy mới xong.
 
-Tuấn gửi vô nhóm làm việc, lần này tôi không còn trong nhóm, nhưng sau này cậu cho tôi coi:
+Sau này Tuấn cho tôi coi tin nhắn cậu gửi vô nhóm làm việc bữa đó:
 
-"Anh ơi, toang rồi. Hòn Rơm giao lô cuối ngày ba mươi. Kho mình đủ bán tới mùng năm tháng Bảy. Hai mươi mới có hàng Cà Ná."
+"Anh ơi, toang rồi. Hòn Rơm giao lô cuối vào ngày ba mươi. Kho mình chỉ đủ bán tới mùng năm tháng Bảy. Hàng Cà Ná thì hai mươi mới có."
 
-Từ mùng năm tới hai mươi là mười lăm ngày. Điều chín, khoản ba cho phép mười.
+Từ mùng năm tới hai mươi là mười lăm ngày, mà cái điều khoản trong hợp đồng chỉ cho phép mười.
 
-Đòn thứ ba là đòn hiểm nhất. Ngày hai mươi hai tháng Sáu, Vạn An gửi cho ba mươi lăm đại lý một bản phụ lục, tức một tờ giấy ký thêm vào hợp đồng. Ai ký từ bỏ quyền chấm dứt hợp đồng theo điều chín, khoản ba thì được trả thêm một trăm triệu, tiền mặt, trong ngày.
+Đòn thứ ba là đòn hiểm nhất. Ngày hai mươi hai tháng Sáu, Vạn An gửi cho ba mươi lăm nhà đại lý một tờ giấy để ký thêm vào hợp đồng. Nhà nào chịu ký bỏ cái quyền được rút đi theo điều khoản mười ngày, thì được trả thêm một trăm triệu tiền mặt, nhận ngay trong ngày.
 
-Một trăm triệu, ngay lập tức, cho một cái quyền mà người ta còn chưa chắc sẽ dùng tới. Người làm ăn nhỏ ai mà không động lòng.
+Một trăm triệu cầm liền trong tay, đổi lấy một cái quyền mà người ta còn chưa chắc có ngày được dùng tới. Người buôn bán nhỏ ai mà không động lòng.
 
-Và người ông Bảo sai đi đưa bản phụ lục, là chú Tư.
-
-* * *
-
-Chú Tư không có đường lui. Thằng Khoa, con trai chú, nợ ba tỷ vì một lô đất ở Hàm Tiến. Vạn An hứa sau khi mua xong nhà thùng sẽ lo khoản đó. Giờ nhà thùng không mua được, ông Bảo gọi cho chú, nói đúng một câu, sau này chú kể lại cho tôi:
-
-"Ông dắt nó tới tôi. Giờ ông dắt đại lý về cho tôi."
-
-Mười giờ đêm hai mươi lăm tháng Sáu, điện thoại nhà tôi reo. Cô Ba ở Sóc Trăng, bảy mươi tuổi, đại lý lâu năm nhất của Huỳnh Ký.
-
-"Anh Mười. Thằng Tư nó ngồi ở nhà tui, khóc từ chiều tới giờ."
-
-Ba với tôi chạy xe hơi sáu tiếng trong đêm.
-
-Bốn giờ sáng, chú Tư ngồi trên bậc thềm nhà cô Ba, dưới cái bóng đèn vàng. Trên đùi chú là xấp phụ lục, chưa ai ký tờ nào.
-
-Chú thấy ba, đứng dậy không nổi.
-
-"Tui tới đây để dụ chị Ba ký." Chú nói. "Ngồi xuống rồi tui nói không ra. Ba mươi năm tui ăn cơm nhà chỉ."
-
-Ba ngồi xuống bậc thềm, cạnh chú.
-
-"Tao biết từ tháng Ba, Tư."
-
-Chú Tư quay sang nhìn ba, như nhìn một người lạ.
-
-"Anh biết… sao anh không đuổi tui?"
-
-"Đuổi rồi ai dắt thằng Phúc đi?"
-
-Chú Tư sững một giây, rồi bật ra một tiếng, nửa cười nửa nấc.
-
-Ba nói tiếp, lần này nhỏ hơn: "Với lại, mày là em tao."
-
-Chú Tư gục đầu xuống đầu gối. Tôi đứng ngoài sân, quay mặt đi. Ba lấy tay đặt lên lưng chú, giữ ở đó, không vỗ.
-
-"Nợ thằng Khoa, anh em mình tính." Ba nói.
-
-Cô Ba bưng ra ba ly cà phê. Cô cầm xấp phụ lục trên đùi chú Tư, xếp lại cho ngay ngắn, bỏ vô túi áo.
-
-"Cái này để tui giữ." Cô nói. "Sáng mai tui gọi mấy đứa đại lý kia, kể cho tụi nó nghe chuyện đêm nay. Ký hay không là chuyện của tụi nó."
-
-Cô không xé. Cô chỉ kể. Một tuần sau, ba mươi lăm nhà, chỉ có ba nhà ký phụ lục.
+Mà người được ông Bảo sai đi đưa tờ giấy đó tới từng nhà đại lý, lại chính là chú Tư.
 
 * * *
 
-Mùng năm tháng Bảy, chiếc can cuối cùng của Vạn An Truyền Thống rời kho.
+Chú Tư không còn đường lui. Thằng Khoa, con trai chú, đang nợ người ta ba tỷ vì mua một lô đất ở Hàm Tiến rồi bị kẹt. Vạn An từng hứa với chú, mua xong nhà thùng sẽ lo trả khoản nợ đó. Giờ nhà thùng không mua được, ông Bảo gọi cho chú, nói đúng một câu, mà sau này chính chú kể lại cho tôi nghe:
 
-Ba tôi gọi cả nhà ra sân. Hai chục chiếc xe tải chất đầy hàng đứng thành hàng. Tài xế ngồi chồm hổm dưới bóng cây, hút thuốc, chờ lệnh.
+"Ông dắt nó tới tôi. Giờ ông dắt đại lý về lại cho tôi."
+
+Mười giờ đêm hai mươi lăm tháng Sáu, điện thoại nhà tôi reo. Đầu dây là cô Ba ở Sóc Trăng, bảy mươi tuổi, nhà đại lý lấy hàng của Huỳnh Ký lâu năm nhất.
+
+"Anh Mười hả. Thằng Tư nó ngồi ở nhà tui, khóc từ chiều tới giờ."
+
+Ba với tôi lái xe chạy suốt sáu tiếng trong đêm.
+
+Bốn giờ sáng, chú Tư vẫn ngồi trên bậc thềm nhà cô Ba, dưới cái bóng đèn vàng vọt. Trên đùi chú là xấp giấy Vạn An đưa, chưa nhà nào ký tờ nào.
+
+Chú thấy ba thì định đứng dậy, mà đứng không nổi.
+
+"Tui xuống đây để dụ chị Ba ký." Chú nói. "Mà ngồi xuống rồi tui nói không ra. Ba chục năm nay tui ăn cơm nhà chỉ."
+
+Ba ngồi xuống bậc thềm, ngay cạnh chú.
+
+"Tao biết từ hồi tháng Ba rồi, Tư."
+
+Chú Tư quay sang nhìn ba, như đang nhìn một người lạ.
+
+"Anh biết… vậy sao anh không đuổi tui?"
+
+"Đuổi mày rồi lấy ai dắt thằng Phúc đi?"
+
+Chú Tư sững người mất một giây, rồi bật ra một tiếng, nửa giống cười, nửa giống nấc.
+
+Ba nói tiếp, lần này nhỏ giọng hơn: "Với lại, mày là em tao."
+
+Chú Tư gục đầu xuống hai đầu gối. Tôi đứng ngoài sân, quay mặt đi chỗ khác. Ba đặt tay lên lưng chú, cứ để yên ở đó, không vỗ.
+
+"Nợ của thằng Khoa, anh em mình tính." Ba nói.
+
+Cô Ba bưng ra ba ly cà phê. Cô cầm xấp giấy trên đùi chú Tư lên, xếp lại cho ngay ngắn rồi bỏ vô túi áo.
+
+"Cái này để tui giữ." Cô nói. "Sáng mai tui gọi cho mấy đứa đại lý kia, kể cho tụi nó nghe chuyện đêm nay. Còn ký hay không là chuyện của tụi nó."
+
+Cô không xé, cô chỉ kể. Một tuần sau, trong ba mươi lăm nhà, chỉ có ba nhà ký vào tờ giấy đó.
+
+* * *
+
+Ngày mùng năm tháng Bảy, can mắm cuối cùng mang nhãn Vạn An Truyền Thống được chở ra khỏi kho của Vạn An.
+
+Ba tôi gọi cả nhà ra sân. Hai chục chiếc xe tải chất đầy mắm đã đậu thành hàng, tài xế ngồi chồm hổm dưới bóng cây hút thuốc, chờ lệnh.
 
 "Ba, cho xe chạy chưa?" Anh Hai hỏi.
 
-"Chưa." Ba nói. "Không ai được gọi cho đại lý. Không ai được rủ ai bỏ hợp đồng. Hợp đồng của người ta là chuyện của người ta. Mình chỉ đứng đây, có hàng, chờ."
+"Chưa." Ba nói. "Không đứa nào được gọi điện cho đại lý, không đứa nào được rủ ai bỏ hợp đồng. Hợp đồng của người ta là chuyện của người ta. Mình chỉ đứng đây, có sẵn hàng, rồi chờ."
 
-"Lỡ tụi nó không bỏ thì sao ba?"
+"Lỡ người ta không bỏ thì sao ba?"
 
 Ba nhìn ra hàng xe.
 
-"Họ buộc ba mươi lăm chiếc thuyền lại với nhau cho khỏi lắc. Giờ chỉ cần một chiếc cháy."
+"Tụi nó cột ba mươi lăm chiếc thuyền lại với nhau cho khỏi lắc. Giờ chỉ cần một chiếc bốc cháy thôi."
 
-Mười ngày đó là mười ngày dài nhất đời tôi.
+Mười ngày sau đó là mười ngày dài nhất trong đời tôi.
 
-Ngày thứ nhất, không có gì.
+Ngày thứ nhất, không có chuyện gì. Ngày thứ hai cũng không có chuyện gì, má nấu cơm cho hai chục ông tài xế ăn.
 
-Ngày thứ hai, không có gì. Má nấu cơm cho hai chục tài xế.
+Ngày thứ ba, nhà cô Ba ở Sóc Trăng bán hết sạch chai mắm cuối cùng trên kệ.
 
-Ngày thứ ba, cô Ba ở Sóc Trăng hết sạch mắm trên kệ.
+Ngày thứ tư, mấy ông tài xế xin má bớt cá kho lại, đổi qua nấu canh giùm.
 
-Ngày thứ tư, tài xế xin má bớt cá kho, đổi qua canh.
+Ngày thứ năm, đã có mười hai nhà đại lý hết hàng.
 
-Ngày thứ năm, mười hai nhà hết hàng.
+Ngày thứ bảy thì cả ba mươi lăm nhà đều hết. Ba mươi lăm nhà gọi lên Vạn An hỏi hàng, rồi gọi cho nhau, rồi lật hợp đồng ra coi lại cái điều khoản mà hồi tháng Tư chính ông Bảo đã đọc to lên, chậm rãi, như nhẩm cho nhớ.
 
-Ngày thứ bảy, cả ba mươi lăm nhà hết hàng. Ba mươi lăm nhà gọi lên Vạn An, rồi gọi cho nhau, rồi lật hợp đồng ra coi lại cái điều khoản mà ông Bảo từng đọc to, chậm rãi, như nhẩm.
+Ngày thứ chín, Ngân đang nằm nghỉ ở nhà, nhắn cho tôi một tấm hình siêu âm, trong đó có một chấm trắng nhỏ xíu. Tôi coi đi coi lại cho tới khi điện thoại hết pin.
 
-Ngày thứ chín, Ngân nằm nghỉ ở nhà, nhắn cho tôi một tấm hình siêu âm. Một chấm trắng nhỏ xíu. Tôi coi đi coi lại cho tới khi điện thoại hết pin.
+Ngày thứ mười một là ngày mười sáu tháng Bảy. Vạn An đã ngưng giao hàng quá mười ngày liên tục, điều chín, khoản ba có hiệu lực. Trừ ba nhà đã ký bỏ quyền, còn lại ba mươi hai nhà đại lý được quyền bỏ hợp đồng với Vạn An mà không phải trả lại tiền, và mỗi nhà còn được Vạn An bồi thường hai trăm triệu.
 
-Ngày thứ mười một, mười sáu tháng Bảy. Điều chín, khoản ba tự bật. Ba mươi hai nhà có quyền chấm dứt hợp đồng với Vạn An, mỗi nhà được bồi thường hai trăm triệu.
+Bốn giờ chiều hôm đó, cô Ba nhắn cho ba tôi đúng một dòng:
 
-Bốn giờ chiều, cô Ba nhắn cho ba tôi đúng một dòng:
-
-"Anh Mười, tụi tui gửi thư cho Vạn An rồi."
+"Anh Mười, tụi tui gửi thư cho Vạn An hết rồi."
 
 * * *
 
-Chín giờ tối. Đèn pha chiếc xe đen quét một vệt dài qua dãy thùng gỗ. Tách. Tách.
+Chín giờ tối, đèn pha của một chiếc xe hơi màu đen quét một vệt dài qua dãy thùng gỗ. Ba tôi vẫn ngồi bên cái thùng của ông nội, nghe một giọt mắm rơi xuống lu, không quay đầu lại.
 
-"Nó tới rồi. Mày ra mở cổng."
+"Nó tới rồi đó. Mày ra mở cổng đi."
 
-Tôi mở cổng. Ông Bảo bước xuống, một mình. Áo sơ mi trắng, tay xắn, giày vẫn không dính hạt cát nào. Nhưng mắt ông đỏ, như người ba đêm không ngủ.
+Tôi ra mở cổng. Ông Bảo bước xuống xe, đi một mình, vẫn áo sơ mi trắng xắn tay, vẫn đôi giày không dính hạt cát nào. Có điều hai mắt ông đỏ ngầu, như người ba đêm liền không ngủ.
 
-Ba tôi không đứng dậy. Ba chỉ tay về phía tôi.
+Ba tôi không đứng dậy, chỉ đưa tay chỉ về phía tôi.
 
 "Thằng Phúc nói chuyện với anh."
 
-Rồi ba quay lại với cái thùng gỗ, ngồi đó, đủ gần để nghe hết.
+Rồi ba quay lại với cái thùng gỗ, ngồi ở đó, đủ gần để nghe hết mọi chuyện.
 
-Anh Hai đứng sau lưng tôi, hai tay khoanh trước ngực. Tôi biết anh muốn gì. Ba ngày nay anh tính tới tính lui.
+Anh Hai đứng sau lưng tôi, hai tay khoanh trước ngực. Tôi biết anh muốn gì, ba ngày nay anh tính tới tính lui chuyện này hoài.
 
 Ông Bảo không ngồi.
 
-"Ba mươi hai nhà. Sáu tỷ tư tiền bồi thường. Mười tỷ rưỡi tiền ký đã trả. Ba trăm triệu phụ lục. Một cái nhãn không có chỗ làm. Và một hội đồng họp vào cuối tháng Chín." Ông nói đều đều như đọc bảng kê. "Cậu thắng rồi. Tôi tới nghe cậu ra giá."
+"Ba mươi hai nhà đại lý, sáu tỷ tư tiền bồi thường. Mười tỷ rưỡi tiền ký đã đưa ra coi như mất. Ba trăm triệu cho mấy nhà ký thêm giấy. Một cái nhãn không có chỗ làm hàng. Với một cuộc họp hội đồng vào cuối tháng Chín." Ông nói đều đều như đang đọc một bảng kê. "Cậu thắng rồi. Tôi tới đây để nghe cậu ra giá."
 
-"Mười bảy tỷ." Anh Hai nói trước tôi. "Đại lý về hết với nhà tôi. Cái nhãn của ông chết. Vậy là giá."
+"Mười bảy tỷ." Anh Hai nói trước tôi. "Đại lý về hết với nhà tôi, cái nhãn của ông chết luôn. Vậy là giá."
 
-Ông Bảo không nhìn anh Hai. Ông nhìn tôi.
+Ông Bảo không nhìn anh Hai, ông nhìn tôi.
 
-"Cậu cũng muốn vậy?"
+"Cậu cũng muốn vậy hả?"
 
 Tôi quay lại nhìn anh Hai.
 
-"Anh Hai, ổng còn tiền. Vạn An còn nhiều tiền hơn mình tưởng." Tôi nói. "Người còn tiền mà hết đường thì không ngồi yên. Họ đốt. Bán lỗ hai năm cho chết hết mấy nhà thùng nhỏ, có Hòn Rơm. Kiện ba năm cho đại lý sợ. Đốt luôn cái chợ mắm Phan Thiết này. Ổng ở Sài Gòn, đốt xong ổng về. Mình ở đây."
+"Anh Hai, ổng còn tiền. Vạn An còn nhiều tiền hơn mình tưởng nhiều." Tôi nói. "Người còn tiền mà bị dồn hết đường thì không có ngồi yên đâu. Họ sẽ đốt. Họ bán lỗ hai năm liền cho chết hết mấy nhà thùng nhỏ, có cả Hòn Rơm. Họ kiện tụng ba năm cho đại lý sợ. Họ đốt luôn cái chợ mắm Phan Thiết này. Ổng ở trên Sài Gòn, đốt xong thì ổng về, còn mình thì sống ở đây."
 
-"Vậy thả ổng?"
+"Vậy giờ thả ổng đi hả?"
 
-"Không thả. Mình mở cho ổng một cái cửa." Tôi nói. "Đừng dồn người ta vào chỗ không còn gì để mất."
+"Không thả. Mình mở cho ổng một cái cửa." Tôi nói. "Đừng dồn người ta vô chỗ không còn gì để mất."
 
-Anh Hai nhìn tôi rất lâu. Rồi anh lùi ra sau một bước, không nói gì. Đó là cách anh Hai đồng ý.
+Anh Hai nhìn tôi một hồi lâu, rồi lùi ra sau một bước, không nói gì. Đó là cách anh Hai đồng ý.
 
-Tôi quay sang ông Bảo, nói chậm, từng điều một.
+Tôi quay sang ông Bảo, nói chậm từng điều một.
 
-"Một. Vạn An không mua nhà thùng nào hết. Siêu thị của anh bày mắm Huỳnh Ký với mắm Hòn Rơm, ghi rõ tên nhà làm, mua đúng giá, trả đúng hạn. Hội đồng của anh có mắm Phan Thiết trên kệ trước tháng Chín, không tốn bốn mươi tỷ.
+"Một là, Vạn An không mua nhà thùng nào hết. Siêu thị của anh bày nước mắm Huỳnh Ký với nước mắm Hòn Rơm lên kệ, ghi rõ tên nhà làm ra, mua đúng giá, trả tiền đúng hạn. Như vậy trước cuộc họp tháng Chín, hội đồng của anh đã có nước mắm Phan Thiết trên kệ mà anh không tốn bốn mươi tỷ.
 
-Hai. Đại lý nào muốn ở lại với Vạn An thì ở. Nhà nào muốn đi thì hai bên ký thỏa thuận chấm dứt. Ba tôi sẽ đi một vòng miền Tây, nói với từng nhà: ba trăm triệu tiền ký đã nhận là đủ rồi, đừng đòi thêm hai trăm. Nghe hay không là quyền của họ.
+Hai là, đại lý nào muốn ở lại với Vạn An thì cứ ở. Nhà nào muốn đi thì hai bên ký giấy thỏa thuận chia tay. Ba tôi sẽ đi một vòng miền Tây, tới từng nhà nói với họ: ba trăm triệu tiền ký đã nhận là đủ rồi, đừng đòi thêm hai trăm triệu tiền bồi thường nữa. Còn người ta nghe hay không là quyền của người ta.
 
-Ba. Cái nhãn Vạn An Truyền Thống là của anh. Anh muốn đem ra Cà Ná thì đem. Nhà tôi không đụng tới."
+Ba là, cái nhãn Vạn An Truyền Thống là của anh. Anh muốn đem ra Cà Ná làm thì cứ đem, nhà tôi không đụng tới."
 
-Ông Bảo đứng im rất lâu. Gió biển thổi qua, mùi mắm nồng, lần này ông không nhăn mặt.
+Ông Bảo đứng im rất lâu. Gió biển thổi qua, mùi mắm nồng nặc, mà lần này ông không nhăn mặt.
 
-"Cậu làm vậy được gì?"
+"Cậu làm vậy thì được gì?"
 
-"Anh về Sài Gòn với một cái kệ hàng, không phải một bản giải trình. Anh giữ được ghế." Tôi nói. "Ba năm nữa, có ai muốn nuốt một nhà thùng nào ở xứ này, anh là người đầu tiên nói với họ: đừng, tôi thử rồi. Nhà tôi được một người biết đường mà không phải kẻ thù."
+"Anh về Sài Gòn với một kệ hàng chứ không phải với một bản giải trình, anh giữ được cái ghế của anh." Tôi nói. "Rồi ba năm nữa, có ai muốn nuốt một nhà thùng nào ở cái xứ này, anh sẽ là người đầu tiên nói với họ: đừng, tôi thử rồi. Còn nhà tôi thì có được một người biết đường đi nước bước, mà không phải là kẻ thù."
 
 Ông Bảo nhìn qua vai tôi, về phía ba tôi đang ngồi bên cái thùng gỗ.
 
 "Chú Mười, chú dạy con giỏi."
 
-"Tui có dạy gì đâu." Ba nói, không quay lại.
+"Tui có dạy gì nó đâu." Ba nói, không quay lại.
 
-Ông Bảo bắt tay tôi. Tay ông khô và lạnh. Tới cổng, ông dừng lại.
+Ông Bảo bắt tay tôi, bàn tay ông khô và lạnh. Đi tới cổng, ông dừng lại.
 
-"Cái điều khoản mười ngày." Ông nói. "Tôi đọc nó ba lần. Lần nào tôi cũng thấy nó có lợi cho tôi."
+"Cái điều khoản mười ngày đó." Ông nói. "Tôi đọc nó ba lần, lần nào tôi cũng thấy nó có lợi cho tôi."
 
-"Nó có lợi cho anh thiệt." Tôi nói. "Miễn là anh đừng sống nhờ một nhà."
+"Nó có lợi cho anh thiệt mà." Tôi nói. "Miễn là anh đừng sống nhờ vô có một nhà."
 
-Ông gật đầu, như người vừa trả xong một khoản học phí đắt.
-
-* * *
-
-Tháng Tám, ba đi một vòng miền Tây. Hai mươi tám nhà ký thỏa thuận chấm dứt, không đòi đồng bồi thường nào. Bốn nhà đòi đủ hai trăm triệu. Đó là quyền của họ, ba không nói gì. Ba nhà ký phụ lục thì ở lại với Vạn An, ba cũng không nói gì.
-
-Đầu tháng Chín, mắm Huỳnh Ký với mắm Hòn Rơm lên kệ siêu thị Vạn An ở Sài Gòn, hai cái nhãn đứng cạnh nhau. Khoản nợ mười hai tỷ đáo hạn, nhà thùng trả đủ bằng tiền bán bốn trăm ngàn lít hàng tồn.
-
-Chú Bảy đi làm lại từ tuần đầu.
-
-Chú Tư thì ba nói chuyện riêng, bên cái thùng gỗ. Tôi chỉ nghe được câu cuối.
-
-"Mày nghỉ điều hành đi. Về làm mắm với tao, như hồi mười tám."
-
-Sáu mươi ba tuổi, đó là lần thứ hai trong năm tôi thấy chú khóc.
-
-Một buổi trưa, Tuấn nhắn cho tôi:
-
-"Anh Phúc ơi, kệ Huỳnh Ký ở quận Bảy hết hàng rồi, chốt đơn mượt luôn! À mà em hỏi thiệt, nhà anh còn tuyển người hông?"
+Ông gật đầu, giống như người vừa đóng xong một khoản học phí đắt.
 
 * * *
 
-Tối đó ba gọi tôi ra cái thùng gỗ của ông nội.
+Tháng Tám, ba đi một vòng miền Tây. Hai mươi tám nhà đại lý ký giấy chia tay với Vạn An mà không đòi đồng bồi thường nào. Có bốn nhà đòi đủ hai trăm triệu, đó là quyền của họ, ba không nói gì. Ba nhà đã ký bỏ quyền thì ở lại với Vạn An, ba cũng không nói gì.
 
-Ba đưa tôi một cuốn sổ bìa xanh, mép sờn, một góc bìa còn móp vì đập vô vách.
+Đầu tháng Chín, nước mắm Huỳnh Ký với nước mắm Hòn Rơm được bày lên kệ siêu thị Vạn An trên Sài Gòn, hai cái nhãn đứng cạnh nhau. Khoản nợ mười hai tỷ tới hạn, nhà thùng trả đủ bằng tiền bán bốn trăm ngàn lít mắm trong kho.
 
-"Cuốn sổ bữa họp tao ném mày. Mày chưa lượm."
+Chú Bảy được gọi đi làm lại ngay từ tuần đầu tiên.
 
-Tôi mở ra. Chữ ba nghiêng, nét mạnh, mực bút bi xanh.
+Còn chú Tư thì ba nói chuyện riêng với chú, ngồi bên cái thùng gỗ. Tôi không nghe được hết, chỉ nghe được câu cuối cùng.
 
-"Mười hai tháng Ba. Ra Hòn Rơm. Xin lỗi Liên chuyện giá hai chục năm. Liên chưa tin. Dặn Liên: thằng Phúc sẽ tới. Cứ đuổi. Thấy nó đáng thì gật."
+"Mày thôi lo đại lý đi. Về làm mắm với tao, như hồi mày mới mười tám tuổi theo tao ra nhà thùng."
 
-Trang sau.
+Chú Tư sáu mươi ba tuổi, đó là lần thứ hai trong năm tôi thấy chú khóc.
 
-"Hai tháng Tư. Họp. Ném sổ. Nhớ ném trật."
+Một buổi trưa, Tuấn nhắn tin cho tôi:
 
-Trang sau nữa.
+"Anh Phúc ơi, kệ nước mắm Huỳnh Ký ở siêu thị quận Bảy bán hết sạch rồi, chốt đơn mượt luôn! À mà em hỏi thiệt nha, nhà anh còn tuyển người hông?"
 
-"Đại lý sợ bị bỏ. Ai buộc được tụi nó lại với nhau thì người đó cầm dây. Thằng Phúc sẽ thấy chỗ này. Tao sẽ cản. Nó dám cãi tao thì giao nhà thùng cho nó."
+* * *
+
+Tối hôm đó, ba kêu tôi ra cái thùng gỗ của ông nội.
+
+Ba đưa cho tôi cuốn sổ bìa xanh. Mép sổ đã sờn, một góc bìa còn móp méo vì bữa đó đập vô vách.
+
+"Cuốn sổ bữa họp tao ném mày đó. Mày chưa lượm."
+
+Tôi mở ra. Chữ ba viết nghiêng nghiêng, nét mạnh, bằng mực bút bi xanh.
+
+"Mười hai tháng Ba. Ra Hòn Rơm, xin lỗi Liên chuyện ép giá hai chục năm. Liên chưa tin. Dặn Liên: thằng Phúc sẽ tới, cứ đuổi nó về, khi nào thấy nó đáng thì gật."
+
+Tôi lật qua trang sau.
+
+"Hai tháng Tư. Họp gia tộc. Ném sổ. Nhớ ném trật."
+
+Tôi lật thêm trang nữa.
+
+"Đại lý sợ bị bỏ rơi. Ai cột được tụi nó lại với nhau thì người đó nắm dây. Thằng Phúc sẽ thấy ra chỗ này. Tao sẽ cản nó. Nó dám cãi lại tao thì giao nhà thùng cho nó."
 
 Tôi lật qua trang kế tiếp.
 
-Trang đó còn trắng.
+Trang đó vẫn còn trắng.
 
-Tách. Giọt mắm rơi xuống cái lu đất.
+Một giọt mắm rơi xuống cái lu đất.
+
+
 ## Ghi chú (không đọc)
 
-- **Độ dài:** khoảng 9.134 âm tiết, đọc ra khoảng 45–52 phút. Không ép số phút. Cảnh nào không đẩy xung đột hoặc không gài chi tiết thì đã cắt.
-- **Kỹ thuật dùng** (docs/KYTHUAT-VIET.md):
-  - **Mạch:** mở giữa cao trào, Phúc kể lại, kết quay về đúng cảnh đêm 16/7.
-  - **3 nấc thử của Bảo:** danh sách đại lý, tấm ảnh, buổi thẩm định.
-  - **3 đòn của Bảo:** đòi mua ngay, tìm chỗ khác làm hàng, phụ lục từ bỏ quyền.
-  - **Đồng hồ đếm ngược:** hội đồng tháng 9, hạn 10 ngày, nợ đáo hạn tháng 9, quỹ còn 2 tháng.
-  - **Motif:** giọt nhỉ rơi xuống lu sành.
-  - **Súng Chekhov:** cuốn sổ bìa xanh.
-  - **Cú lật:** ba đã gặp chị Liên từ 12/3, việc ba cản là phép thử. Manh mối nằm ở bảng soát.
-  - **Tài liệu giả:** tin nhắn của Tuấn, điều khoản, thư của Hòn Rơm, cuốn sổ.
-  - **Kết mở:** trang sổ còn trắng, không lời bình.
-- **Mưu** (không gọi tên trong truyện):
-  - phản gián: chú Tư;
-  - khổ nhục: cách chức, cú đấm thật;
-  - liên hoàn: điều khoản;
-  - không thành: mở sổ;
-  - phủ để trừu tân: Hòn Rơm;
-  - dĩ dật đãi lao: kho 400.000 lít;
-  - Tam Quốc: liên Tôn kháng Tào, Xích Bích, Hoa Dung đạo.
-- **"Điều dùng được" đưa vào mô tả video:**
+- **Bản 12/12:** viết lại toàn bộ trong một mạch theo docs/KYTHUAT-VIET.md (luật truyện nghe, văn phong, không câu độn). Giọng kể văn nói Nam Bộ. Phần giải thích chỉ lồng vào lời thoại hoặc một hai câu kể, không có đoạn giảng nghề riêng.
+- **Độ dài:** khoảng 9.761 âm tiết, đọc ra khoảng 48–55 phút.
+- **Mạch:** câu móc → giới thiệu người kể và nhà thùng → đêm 12/3 → họp gia tộc → gặp Bảo → Hòn Rơm → điều khoản → ba con cãi → những lần ở Hòn Rơm → nhà thùng ngưng việc → tấm ảnh → thẩm định → cú đấm → Bảo xuống Hòn Rơm → Ngân ngất → ba xin lỗi chị Liên → thư 15/6 → ba đòn của Bảo → Sóc Trăng → mười ngày → đêm 16/7 → lối ra → cuốn sổ.
+- **Mưu** (không gọi tên): phản gián, khổ nhục, liên hoàn, không thành, phủ để trừu tân, dĩ dật đãi lao. Tam Quốc: liên Tôn kháng Tào, Xích Bích, Hoa Dung đạo.
+- **"Điều dùng được" cho mô tả video:**
   - Trước khi ký điều khoản ràng buộc, hỏi nó đổ lên đầu mình bao nhiêu nếu người sai là mình.
-  - Đừng sống nhờ một nhà cung cấp.
+  - Đừng sống nhờ vào một nhà cung cấp.
   - Với người đa nghi, đưa sự thật thì hơn đưa lời giải thích.
-  - Hai bên nhỏ đứng chung để không bị ép giá.
+  - Hai bên nhỏ đứng chung thì không bị ép giá.
   - Thắng rồi thì chừa đường lui cho đối thủ.
-- **Câu trend:** đều do Tuấn nói, gồm "note liền", "chốt đơn mượt luôn" (2 lần), "toang rồi".
-- **Sửa 12/12:** viết lại hồi 1 cho người ngoài nghề nghe hiểu. Mở bằng việc giới thiệu người kể, nhà, nghề và tình thế; giải nghĩa từ nghề ngay lần đầu xuất hiện; mỗi nhân vật có tên, tuổi, vai, dáng người, tính nết khi ra mặt.
-- **Sửa 12/12 lần 2:** hồi 1 viết lại theo giọng kể chuyện (văn nói Nam Bộ, câu đủ ý, có từ nối), bỏ lối chặt câu cụt và câu sượng. Các phần sau chưa đổi giọng.
 - **Chờ chủ kênh:** số truyện ở câu nhãn.
