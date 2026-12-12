@@ -90,12 +90,12 @@ Phim có hình nên người xem tự hiểu. Truyện nghe thì người nghe c
 - **Tả cho người nghe thấy được:** kích thước, màu, mùi, âm thanh, so sánh với vật quen (cao hơn đầu người, rộng cỡ cái giường đôi). Không dùng hình ảnh mơ hồ như "tách tách" mà không nói cái gì kêu, ở đâu, vì sao.
 - **Kỹ thuật giấu thông tin (A1, B6)** chỉ giấu động cơ và bí mật. Không giấu bối cảnh. Người nghe phải luôn biết mình đang ở đâu, với ai.
 
-**Văn phong (chủ kênh 12/12/2026): giọng kể chuyện, không phải văn dịch.**
+**Văn phong (chủ kênh 12/12/2026): giọng kể chuyện bằng văn nói, không cụt, không sượng.**
 
 - **Viết như một người ngồi kể cho người khác nghe.** Văn nói, đúng phương ngữ của người kể (truyện Nam Bộ thì dùng thiệt, hông, mấy, vô, ổng/bả…). Câu đủ chủ ngữ, vị ngữ. Có từ nối (thì, mà, nên, rồi, vậy mà, hồi đó, tới lúc) để đoạn này trôi sang đoạn kia.
 - **Không chặt câu thành mẩu** kiểu "Để một năm. Có thùng để mười tám tháng." trong lời kể thường. Câu ngắn chỉ dùng ở cao trào hoặc trong lời thoại gấp (A7), không dùng làm giọng mặc định.
-- **Không dùng hình ảnh, cách nói dịch từ văn Tây,** như "đen bóng vì tuổi", "mất họ thì nhà thùng chết", "về tới đầu đường là nhận ra nhà". Nói theo cách người Việt nói: "gỗ đã lên nước đen bóng vì đứng đó mấy chục năm", "nếu họ không lấy hàng nữa thì nhà thùng coi như hết đường sống", "xe chưa tới đầu hẻm mà đã ngửi thấy mùi mắm, là biết sắp về tới nhà".
-- **Thử bằng tai:** đọc to từng đoạn. Chỗ nào nghe như sách dịch, như bản tin, hay như đọc gạch đầu dòng thì viết lại.
+- **Không dùng câu sượng, nói tắt, nghe như văn viết cứng,** như "đen bóng vì tuổi", "mất họ thì nhà thùng chết", "về tới đầu đường là nhận ra nhà". Nói theo cách người Việt nói: "gỗ đã lên nước đen bóng vì đứng đó mấy chục năm", "nếu họ không lấy hàng nữa thì nhà thùng coi như hết đường sống", "xe chưa tới đầu hẻm mà đã ngửi thấy mùi mắm, là biết sắp về tới nhà".
+- **Thử bằng tai:** đọc to từng đoạn. Chỗ nào nghe cụt, sượng, như bản tin hay như đọc gạch đầu dòng thì viết lại.
 
 - **Không chia chương, không đọc tiêu đề.** Truyện đọc liền một mạch. Chuyển cảnh bằng một câu mốc thời gian hoặc âm thanh ("Ba ngày sau…", "Điện thoại rung."), không bằng "Chương 2".
 - **Độ dài theo truyện, không ép phút.** Cảnh nào không đẩy xung đột, không gài chi tiết, không mở hay đóng câu hỏi thì cắt.
