@@ -60,11 +60,9 @@ Năm tôi ba mươi hai tuổi, tôi bị chính ba ruột của mình đuổi r
 
 Đây là Ti Ti Audio, truyện số …
 
-Chuyện này nói ra thì dài, nên để tôi kể từ đầu.
-
 Tôi tên là Huỳnh Gia Phúc. Nhà tôi ở Phan Thiết, làm nước mắm tới nay là đời thứ ba.
 
-Chắc nhiều người cũng giống tôi hồi nhỏ, ăn nước mắm hằng ngày mà không biết người ta làm ra nó kiểu gì, nên tôi kể sơ một chút. Nước mắm ngon ở Phan Thiết không có làm trong nhà máy đâu. Người ta làm trong mấy cái thùng gỗ rất to, đứng dưới đất ngó lên còn cao hơn đầu mình, bề ngang thì cỡ cái giường đôi. Cá cơm vừa đánh lên còn tươi rói, người ta trộn chung với muối hột, đổ vô thùng, nén cho thật chặt, rồi cứ vậy để đó cả năm trời, có thùng để tới mười tám tháng. Cá với muối nằm ủ trong thùng như vậy thì dân trong nghề gọi là chượp. Thỉnh thoảng phải có người leo lên miệng thùng, cầm cây cào cán dài mà trộn cho đều, cái việc đó gọi là đảo chượp. Ủ đủ ngày rồi thì người ta mới mở cái vòi nhỏ ở dưới đáy thùng ra. Mấy giọt đầu tiên chảy ra có màu nâu cánh gián, trong như nước trà đậm, thơm lắm, nếm vô thấy ngọt tới cuống họng. Nước mắm đầu tiên đó gọi là nước mắm nhỉ, là thứ quý nhất, mà cũng đắt nhất.
+Nước mắm ngon ở Phan Thiết không có làm trong nhà máy đâu. Người ta làm trong mấy cái thùng gỗ rất to, đứng dưới đất ngó lên còn cao hơn đầu mình, bề ngang thì cỡ cái giường đôi. Cá cơm vừa đánh lên còn tươi rói, người ta trộn chung với muối hột, đổ vô thùng, nén cho thật chặt, rồi cứ vậy để đó cả năm trời, có thùng để tới mười tám tháng. Cá với muối nằm ủ trong thùng như vậy thì dân trong nghề gọi là chượp. Thỉnh thoảng phải có người leo lên miệng thùng, cầm cây cào cán dài mà trộn cho đều, cái việc đó gọi là đảo chượp. Ủ đủ ngày rồi thì người ta mới mở cái vòi nhỏ ở dưới đáy thùng ra. Mấy giọt đầu tiên chảy ra có màu nâu cánh gián, trong như nước trà đậm, thơm lắm, nếm vô thấy ngọt tới cuống họng. Nước mắm đầu tiên đó gọi là nước mắm nhỉ, là thứ quý nhất, mà cũng đắt nhất.
 
 Còn cái nơi người ta đặt mấy chục cái thùng như vậy, thì người Phan Thiết gọi là nhà thùng.
 
@@ -94,7 +92,7 @@ Tập đoàn Vạn An thì chắc ai cũng từng nghe tên. Họ làm bán lẻ
 
 "Chiều nay đại lý ở Cần Thơ gọi lên cho tao." Ba nói. "Người của Vạn An tới tận nhà người ta, đặt lên bàn ba trăm triệu, kêu ký một cái hợp đồng ba năm. Tiền đó đưa đứt một lần, gọi là tiền ký độc quyền. Ký rồi thì trong ba năm chỉ được bán nước mắm của Vạn An thôi, không được lấy hàng nhà mình nữa. Còn ký rồi mà bỏ ngang thì phải trả lại tiền."
 
-Nghe tới đó tôi hiểu liền. Chuyện này đâu có gì lạ. Mấy hãng bia vẫn làm y vậy với quán nhậu. Hãng đưa tiền, tặng thêm cái bảng hiệu, cái tủ lạnh, đổi lại quán chỉ được bán bia của hãng, khách kêu bia hãng khác thì quán nói không có. Vạn An cũng vậy, họ không mua từng thùng nước mắm của đại lý, họ mua cái kệ hàng của người ta. Mà đại lý ở miền Tây phần nhiều là tiệm nhỏ, buôn bán cả đời chưa chắc dư ra được ba trăm triệu. Có người đặt sẵn số tiền đó trước mặt, mấy ai mà không xiêu lòng.
+Mấy hãng bia vẫn làm y vậy với quán nhậu. Hãng đưa tiền, tặng thêm cái bảng hiệu, cái tủ lạnh, đổi lại quán chỉ được bán bia của hãng, khách kêu bia hãng khác thì quán nói không có. Vạn An cũng vậy, họ không mua từng thùng nước mắm của đại lý, họ mua cái kệ hàng của người ta. Mà đại lý ở miền Tây phần nhiều là tiệm nhỏ, buôn bán cả đời chưa chắc dư ra được ba trăm triệu. Có người đặt sẵn số tiền đó trước mặt, mấy ai mà không xiêu lòng.
 
 Ngân thì nghĩ xa hơn tôi một bước. Cô đặt ly trà xuống bàn.
 
@@ -232,7 +230,7 @@ Ngồi kế bên ông là một cậu trai trẻ chừng hai mươi mấy tuổi
 
 "Cuối tháng Chín này, hội đồng quản trị của Vạn An sẽ họp. Tới lúc đó, tôi phải có một dòng nước mắm Phan Thiết bày sẵn trên kệ. Mua được nhà thùng của cậu thì tôi có. Còn không mua được thì tôi tự làm lấy. Cậu hiểu ý tôi chứ?"
 
-Tôi hiểu. Hóa ra ông cũng đang chạy đua với thời gian.
+Ông nói câu đó nhẹ như không, mà tôi nghe ra là ông cũng đang bị người ta hối.
 
 * * *
 
