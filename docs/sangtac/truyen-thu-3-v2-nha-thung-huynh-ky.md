@@ -900,5 +900,5 @@ Tách. Giọt mắm rơi xuống cái lu đất.
   - Thắng rồi thì chừa đường lui cho đối thủ.
 - **Câu trend:** đều do Tuấn nói, gồm "note liền", "chốt đơn mượt luôn" (2 lần), "toang rồi".
 - **Sửa 12/12:** viết lại hồi 1 cho người ngoài nghề nghe hiểu. Mở bằng việc giới thiệu người kể, nhà, nghề và tình thế; giải nghĩa từ nghề ngay lần đầu xuất hiện; mỗi nhân vật có tên, tuổi, vai, dáng người, tính nết khi ra mặt.
-- **Sửa 12/12 lần 2:** hồi 1 viết lại theo giọng kể chuyện (văn nói Nam Bộ, câu đủ ý, có từ nối), bỏ lối chặt câu và hình ảnh dịch kiểu văn Tây. Các phần sau chưa đổi giọng.
+- **Sửa 12/12 lần 2:** hồi 1 viết lại theo giọng kể chuyện (văn nói Nam Bộ, câu đủ ý, có từ nối), bỏ lối chặt câu cụt và câu sượng. Các phần sau chưa đổi giọng.
 - **Chờ chủ kênh:** số truyện ở câu nhãn.
