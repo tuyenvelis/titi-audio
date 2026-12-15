@@ -247,7 +247,10 @@ Sau phần móc là câu nhãn kênh, rồi vào thẳng cảnh đầu tiên, c�
 - **Ngoại hình chỉ 1–2 chi tiết, chọn chi tiết lộ tính cách.** Ví dụ: "Chị Diễm lúc nào cũng mặc áo dài lụa đi chợ, tay đeo ba chiếc vòng vàng, cười một cái là vòng kêu leng keng."
 - **Phản diện dán nhãn ngay bằng ví von dân dã** ("miệng ngọt như mía lùi", "cái loa phường", "camera chạy bằng cơm") để người nghe khỏi phải đoán ai đáng ghét. Phản diện vẫn phải có động cơ hợp lý (luật D: logic, nhân vật).
 - **Nhân vật chính có một "chế độ" cố định, lặp lại như thương hiệu:** tính lời lỗ, hay dạ, lạc quan, soi số… Cái chế độ đó vừa gây cười vừa là vũ khí.
-- **Giới thiệu cả nhà một lượt theo danh sách** (mỗi người một câu: nghề + tật) là cách nhanh, rõ cho truyện nghe.
+- **Nhân vật xuất hiện lúc nào thì giới thiệu lúc đó** (chủ kênh 15/12/2026). Đầu truyện chỉ giới thiệu người kể, cùng lắm thêm 1–2 người ra trận ngay cảnh đầu tiên. Giới thiệu một lèo cả nhà thì tới lúc nhân vật phụ xuất hiện, người nghe đã quên ai là ai.
+- **Ngoại lệ duy nhất:** nhóm tối đa 4 người, tất cả là vai chính, và cả nhóm đều hành động ngay trong cảnh đầu tiên (kiểu "gia đình mỏ hỗn", nhà họ Trịnh). Ngoài trường hợp đó, không giới thiệu theo danh sách.
+- **Tật, nghề dùng làm súng Chekhov** phải cài lúc nhân vật ra mặt lần đầu, và lần ra mặt đó phải nằm trước cảnh cái tật được dùng tới.
+- **Nhân vật quay lại sau một quãng dài vắng mặt:** nhắc lại một chi tiết nhận diện cho người nghe nhớ ("chị Diễm, ba chiếc vòng leng keng").
 
 ### E3. Mạch theo màn
 

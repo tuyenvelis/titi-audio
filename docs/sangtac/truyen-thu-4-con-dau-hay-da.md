@@ -83,25 +83,15 @@ Còn cái tật hay dạ thì có từ hồi nhỏ. Má tôi ở Long An, một 
 
 Tháng Ba năm đó tôi lấy chồng. Chồng tôi tên Lâm Minh Khang, ba mươi mốt tuổi, kỹ sư cầu đường, người hiền khô, cái gì cũng được, chỉ sợ đúng một chuyện là thấy người ta cãi nhau.
 
-Nhà chồng tôi ở Biên Hòa, có ba cái tiệm vật liệu xây dựng tên là Phát Đạt, chuyên bán sắt thép, xi măng, gạch đá cho mấy ông thầu xây nhà. Nghề này nhìn thì bề bộn, nhưng tiền lời nằm gọn ở một chỗ: mua vô được giá bao nhiêu. Mua mắc một chút thôi, nhân lên cả ngàn tấn là thành chuyện lớn.
-
-Ba chồng tôi, ông Lâm Văn Phát, sáu mươi sáu tuổi, tay trắng gây dựng ba cái tiệm. Câu cửa miệng của ông là "để ba tính". Ông có một cuốn sổ tay bìa đỏ, cái gì cũng ghi vô đó, không cho ai coi.
-
-Mẹ chồng tôi, bà Trần Thị Lụa, sáu mươi hai tuổi. Bà đếm tiền mà thấm nước miếng từng tờ, đếm hai lần, rồi nhìn người đưa tiền một cái như coi họ có giấu tờ nào không. Hồi tôi mới về, bà nhìn tôi cũng bằng đúng ánh mắt đó.
-
-Anh Hai chồng tôi, Lâm Minh Tài, ba mươi tám tuổi, quản cái tiệm lớn nhất. Ảnh to con, nói lớn, thương con, có điều mắc một cái tật: giấy tờ gì đưa tới cũng ký mà không đọc. Ảnh nói người nhà với nhau, đọc chi cho mất lòng.
-
-Vợ anh Hai là chị Ngô Thị Diễm, ba mươi sáu tuổi. Chị đi chợ cũng mặc áo dài lụa, tay đeo ba chiếc vòng vàng, cười một cái là vòng kêu leng keng. Miệng chị ngọt như mía lùi, mà câu nào đụng tới tiền là chị mở đầu bằng đúng một câu: "Người trong nhà mà."
-
-Em gái út của chồng tôi là con bé Ngọc, hai mươi hai tuổi, sinh viên năm cuối. Nó là đứa nhanh nhạy nhất nhà, chuyện gì trong nhà nó cũng biết trước người khác, và nói chuyện thì toàn chữ trên mạng mà mẹ chồng tôi nghe không hiểu.
-
-Còn có bé Bin, con anh Hai, bảy tuổi, người lớn nói gì nó cũng lặp lại y chang, nên trong nhà ai muốn nói xấu ai thì phải canh coi thằng Bin có ở gần không.
+Nhà chồng tôi ở Biên Hòa, có ba cái tiệm vật liệu xây dựng tên là Phát Đạt, chuyên bán sắt thép, xi măng, gạch đá cho mấy ông thầu xây nhà. Ba cái tiệm đó do ba chồng tôi tay trắng gây dựng. Nghề này nhìn thì bề bộn, nhưng tiền lời nằm gọn ở một chỗ: mua vô được giá bao nhiêu. Mua mắc một chút thôi, nhân lên cả ngàn tấn là thành chuyện lớn.
 
 * * *
 
 Chuyện bắt đầu ngay trong ngày đám cưới.
 
-Tiệc vừa tàn, khách khứa về gần hết, tôi đang ngồi trong phòng tân hôn gỡ mấy cây kẹp tóc thì chị Diễm gõ cửa bước vô, đóng cửa lại, ngồi xuống cạnh tôi, ba chiếc vòng kêu leng keng.
+Tiệc vừa tàn, khách khứa về gần hết, tôi đang ngồi trong phòng tân hôn gỡ mấy cây kẹp tóc thì có người gõ cửa. Là chị Ngô Thị Diễm, vợ anh Hai chồng tôi, ba mươi sáu tuổi. Ngay cả ngày thường đi chợ chị cũng mặc áo dài lụa, tay đeo ba chiếc vòng vàng, cười một cái là vòng kêu leng keng. Miệng chị ngọt như mía lùi, mà câu nào đụng tới tiền là chị mở đầu bằng đúng một câu: "Người trong nhà mà."
+
+Chị bước vô, đóng cửa lại, ngồi xuống cạnh tôi.
 
 "Hân nè, chị nói chuyện này em đừng buồn nha." Chị cầm tay tôi, giọng ngọt xớt. "Thằng Tuấn, em trai chị, đang làm ăn, kẹt chút vốn. Em cho chị mượn năm chục triệu trong tiền mừng cưới, Tết chị trả. Người trong nhà mà, giấy tờ chi cho mất tình."
 
@@ -119,7 +109,7 @@ Chị Diễm liếc màn hình, mặt hơi sượng một chút, rồi lại cư
 
 "Dạ, em hay quên lắm chị. Ghi vô cho em nhớ mà nhắc chị." Tôi cười.
 
-Chị đi rồi, con bé Ngọc từ ngoài hành lang thò đầu vô, mắt tròn xoe.
+Chị đi rồi, từ ngoài hành lang có một cái đầu thò vô, mắt tròn xoe. Đó là con bé Ngọc, em gái út của chồng tôi, hai mươi hai tuổi, sinh viên năm cuối. Chuyện gì trong nhà nó cũng biết trước người khác, và nói chuyện toàn chữ trên mạng.
 
 "Chị Út ơi, chị bị dắt mũi rồi khum? Năm chục triệu đó, Tết năm nào chị Hai cũng hứa trả mà Tết năm nào cũng có lý do."
 
@@ -129,7 +119,9 @@ Cái file ghi âm hôm đó dài gần hai chục phút. Tôi lưu lại rồi q
 
 * * *
 
-Một tháng sau đám cưới, mẹ chồng gọi tôi vô phòng, đặt lên bàn chín triệu đồng.
+Một tháng sau đám cưới, mẹ chồng gọi tôi vô phòng.
+
+Mẹ chồng tôi, bà Trần Thị Lụa, sáu mươi hai tuổi. Bà đếm tiền mà thấm nước miếng từng tờ, đếm hai lần, rồi nhìn người đưa tiền một cái như coi họ có giấu tờ nào không. Hồi tôi mới về, bà nhìn tôi cũng bằng đúng ánh mắt đó. Hôm đó bà đếm chín triệu đồng theo đúng kiểu ấy, rồi đặt lên bàn.
 
 "Từ tháng này con giữ quỹ đi chợ cho cả nhà." Bà nói. "Nhà mình tám người ăn, chín triệu một tháng. Hết tháng đưa mẹ coi sổ."
 
@@ -167,11 +159,11 @@ Bà không nói gì. Bà chỉ ngẩng lên, nhìn qua chị Diễm.
 
 Chị Diễm đang gắp miếng cá, đũa khựng lại giữa chừng. Mặt chị đỏ lên từ cổ, đỏ lần lên tới tai.
 
-Bé Bin ngồi cạnh mẹ nó, ngước lên, nói to:
+Bé Bin, con trai anh chị Hai, bảy tuổi, cái thằng nhỏ mà người lớn nói gì nó cũng lặp lại y chang, đang ngồi cạnh mẹ nó. Nó ngước lên, nói to:
 
 "Mẹ lấy tiền trong hộp mua đồ chơi cho con mà!"
 
-Cả bàn im. Anh Hai đang húp canh, sặc một cái. Con bé Ngọc cúi gằm mặt xuống chén, vai rung rung, không biết là nhịn cười hay sợ.
+Cả bàn im. Anh Hai chồng tôi, cái ông to con nói lớn nhất nhà, đang húp canh, sặc một cái. Con bé Ngọc cúi gằm mặt xuống chén, vai rung rung, không biết là nhịn cười hay sợ.
 
 Mẹ chồng tôi gấp cuốn sổ lại, đặt xuống cạnh chén cơm của tôi.
 
@@ -197,7 +189,9 @@ Khang im một lúc, rồi bật cười, lắc đầu.
 
 * * *
 
-Tháng Năm, ba chồng tôi bắt đầu hay mệt. Ông đi đứng chậm hẳn, có bữa đang ngồi tính sổ thì gục đầu xuống bàn ngủ quên. Ông giao cho anh Hai lo hết chuyện nhập hàng, từ sắt thép tới xi măng, còn ông chỉ ra tiệm buổi sáng cho có mặt.
+Ba chồng tôi, ông Lâm Văn Phát, năm đó sáu mươi sáu tuổi. Ông ít nói, câu cửa miệng là "để ba tính", và có một cuốn sổ tay bìa đỏ, chuyện gì cũng ghi vô đó, không cho ai coi.
+
+Tháng Năm, ông bắt đầu hay mệt. Ông đi đứng chậm hẳn, có bữa đang ngồi tính sổ thì gục đầu xuống bàn ngủ quên. Ông giao cho anh Hai lo hết chuyện nhập hàng, từ sắt thép tới xi măng, còn ông chỉ ra tiệm buổi sáng cho có mặt.
 
 Giữa tháng Sáu, một đêm mưa, tôi đang ngồi coi phim trong phòng thì nghe tiếng mẹ chồng la thất thanh dưới nhà. Tôi chạy xuống thì thấy ba nằm nghiêng trên nền gạch phòng khách, miệng méo qua một bên, tay trái co quắp, cuốn sổ bìa đỏ rớt bên cạnh.
 
@@ -221,7 +215,9 @@ Ba nằm viện được hai tuần thì nhà họp. Người mở lời là ch�
 
 "Mẹ à, ba bệnh vậy, tiệm không thể không có người đứng ra." Chị nói, giọng nghẹn nghẹn như sắp khóc. "Anh Tài là con trưởng, mấy năm nay theo ba ra tiệm, cái gì cũng biết. Con nghĩ mẹ nên làm giấy ủy quyền cho ảnh quản hết ba tiệm, ký cái gì cũng được, khỏi mỗi lần phải chạy vô viện hỏi ba. Người trong nhà mà."
 
-Mẹ chồng tôi nhìn anh Hai, rồi nhìn qua Khang, rồi nhìn tôi. Bà đang lưỡng lự. Ai cũng biết anh Hai thật thà mà không giỏi tính toán.
+Anh Hai chồng tôi, Lâm Minh Tài, ba mươi tám tuổi, là con trưởng, theo ba ra tiệm từ năm mười lăm tuổi. Ảnh to con, nói lớn, thương con, thật thà, có điều mắc một cái tật: giấy tờ gì đưa tới cũng ký mà không đọc. Ảnh nói người nhà với nhau, đọc chi cho mất lòng.
+
+Mẹ chồng tôi nhìn anh Hai, rồi nhìn qua Khang, rồi nhìn tôi. Bà đang lưỡng lự.
 
 Cả nhà chờ coi vợ chồng thằng Út có phản đối không. Khang cúi mặt, tay bấu đầu gối, tôi biết ảnh không muốn cãi với anh mình.
 
@@ -517,12 +513,11 @@ Tôi kéo mền lên tới cằm, nhắm mắt.
 
 "Dạ."
 
-
 ## Ghi chú (không đọc)
 
 - **Độ dài:** khoảng 5.715 âm tiết, đọc ra khoảng 28–32 phút.
 - **Kỹ thuật** (KYTHUAT-VIET A–E):
-  - **Mở đầu:** kiểu văn án; giới thiệu cả nhà theo danh sách, mỗi người một tật.
+  - **Mở đầu:** kiểu văn án; đầu truyện chỉ giới thiệu Hân và Khang, nhân vật nào xuất hiện thì giới thiệu lúc đó (sửa 15/12).
   - **Chế độ của nhân vật chính:** con Dạ.
   - **Mạch theo màn:** đám cưới mượn tiền → quỹ chợ → ba đột quỵ → giao quyền → đối chiếu công nợ → phát hiện → anh Hai tâm sự → Diễm phản đòn → họp gia đình → Tết.
   - **Đồng hồ đếm ngược:** buổi họp rằm tháng Chạp và hẹn vay ngày 20 tháng Chạp.
