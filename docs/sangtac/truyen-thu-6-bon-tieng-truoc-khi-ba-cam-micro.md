@@ -14,7 +14,7 @@ Tin nhắn trong nhóm "Nhà mình", nhóm có năm người: ba, chị Hai, anh
 
 Tôi còn chưa kịp chùi tay vô quần thì dòng chữ biến mất, chỉ còn một hàng xám: "Tin nhắn đã được thu hồi." Cái tin nằm trên màn hình chưa tới mười giây. Ba thì không biết xài Zalo, chị Hai đang lo nồi lẩu dưới bếp, thằng cháu đi học thêm. Chắc chỉ có mình tôi kịp đọc.
 
-Anh Khang gửi lộn nhóm. Cái tin đó là để gửi cho người bên Kim Thành.
+Anh Khang gửi lộn nhóm. Tin đó viết "bên anh nhớ đem lẵng hoa", lại có tên Kim Thành trên băng rôn, thì người nhận phải là người bên Kim Thành.
 
 Tôi đặt cái ly xuống, nhìn đồng hồ. Còn đúng bốn tiếng.
 
@@ -22,7 +22,7 @@ Tôi đặt cái ly xuống, nhìn đồng hồ. Còn đúng bốn tiếng.
 
 Nhà tôi chạy xe khách. Nhà xe Ba Lành, mười bốn chiếc xe giường nằm, chạy Cần Thơ lên Sài Gòn ba chục năm nay. Ba tôi tên Lành, thứ Ba, nên người ta gọi ông Ba Lành, gọi riết thành tên nhà xe. Kim Thành là công ty vận tải lớn nhất miền Tây bây giờ, xe mới, văn phòng kính, quảng cáo trên tivi. Họ hỏi mua nhà xe của ba hai lần rồi, lần nào ba cũng lắc đầu.
 
-Vậy mà tám giờ tối nay, theo cái tin nhắn kia, ba sẽ cầm micro trước ba trăm khách mà nói chữ "bán".
+Vậy mà tối nay có băng rôn "hợp tác". Mà hợp tác cái gì, sao lại phải đợi ba cầm micro rồi mới "xong", thì tin nhắn không nói. Tôi chỉ biết một công ty hỏi mua nhà mình hai lần, giờ đặt sẵn băng rôn chúc mừng, thì tôi không nghĩ ra được chữ nào khác ngoài chữ "bán". Tôi phải hỏi ba.
 
 Tôi bỏ thau ly đó, đi ra phía trước. Văn phòng nhà xe nằm ngay mặt tiền nhà, một cái bàn gỗ, cái quạt trần, và tấm bảng đen to bằng cánh cửa treo trên tường. Ba chục năm nay, tấm bảng đó ghi giờ xe chạy bằng phấn trắng. Năm giờ mười lăm, sáu giờ, sáu giờ bốn mươi, bảy giờ rưỡi… hai mươi hai giờ chạy mỗi ngày. Hồi nhỏ tôi học thuộc cái bảng đó trước cả bảng cửu chương.
 
@@ -336,13 +336,15 @@ Chữ ba còn xấu hơn chữ tôi.
 | 8 | Sau cảnh anh Phúc | Câu chữ: câu giảng lại điều người nghe vừa nghe | Cắt còn "Không phải ngân hàng không cho. Là không ai đi hỏi." |
 | 9 | Khang xông vô văn phòng | Câu chữ: "mặt đổi màu" không hình dung được | Đổi thành "mặt tái đi". |
 
+| 10 | Đoạn sau câu nhãn (chủ kênh bắt lỗi, bảng soát của tao đã bỏ sót) | Logic, ai biết gì: tin nhắn chỉ nói "cầm micro là xong" và băng rôn "hợp tác", không có chữ "bán". Người kể đã khẳng định như sự thật điều mình đoán. Câu "cái tin là để gửi cho người bên Kim Thành" cũng là đoán mà viết như chắc | Viết lại: người kể nói rõ tin nhắn không nói hợp tác cái gì; từ hai lần hỏi mua cộng tấm băng rôn chúc mừng, cô nghi chữ "bán", rồi đi hỏi ba. Ba xác nhận ở cảnh sau. Câu người nhận tin cũng ghi rõ căn cứ ("bên anh", tên Kim Thành trên băng rôn). |
+
 Lỗi gõ đã sửa: "Ba ba trăm khách" thành "Ba trăm khách". Câu "Ông không đi một mình" bỏ vì thừa.
 
 **Bảng soát sau khi viết lại:**
 
 1. Logic
 - [x] Hành động nào cũng có lý do: Khang gửi lộn nhóm; lẵng hoa tới sớm vì sợ kẹt xe; ba tin Khang vì Khang làm quản lý 8 năm.
-- [x] Ai biết gì, biết lúc nào: chỉ Nhi đọc kịp tin nhắn; Nhi biết Kim Thành gạ cả hai nhà là nhờ bà Tư im lặng thừa nhận; ba biết sự thật lúc 7:40.
+- [x] Ai biết gì, biết lúc nào: chỉ Nhi đọc kịp tin nhắn; tin nhắn không có chữ "bán", Nhi nghi rồi hỏi ba, ba mới xác nhận; Nhi biết Kim Thành gạ cả hai nhà là nhờ bà Tư im lặng thừa nhận; ba biết sự thật lúc 7:40.
 - [x] Tuổi, số năm: Nhi 28, ra trường 22, đi 6 năm. Chú Sáu 60, lái 28 năm. Nhà xe 30 năm, ba 70. Chị Hai 38, lấy chồng 12 năm. Khang 41, làm quản lý 8 năm. Ngân hàng: anh Phúc nói "trả lãi đều 15 năm", khớp với "vay mười mấy năm".
 - [x] Con số (đã bấm máy): 30 chuyến × 30 khách × 60.000 = 54 triệu/ngày; × 30 = 1,62 tỷ/tháng; × 6 = 9,72 tỷ, tức "gần mười tỷ". 9 tỷ + 3 tỷ nợ = 12 tỷ. 12 + gần 10 = khoảng 22 tỷ.
 - [x] Quy định ngoài đời: giờ xuất bến của tuyến cố định là suất đăng ký, giờ đẹp khan hiếm; truyện chỉ nói ở mức đó, không bịa điều luật. Gia hạn nợ phải có phương án gửi ngân hàng trình duyệt, không có chuyện duyệt ngay tại tiệc.
