@@ -42,7 +42,7 @@ Ba uống một hớp trà, không nhìn tôi.
 
 — Ba bán thiệt hả?
 
-— Kim Thành chạy giá rẻ sáu tháng nay rồi, con. Vé mình hai trăm hai, vé người ta một trăm sáu. Khách đi bên người ta hết. Nhà mình còn nợ ngân hàng ba tỷ, tháng sau tới hạn. Thằng Khang lên hỏi rồi, ngân hàng không cho gia hạn. Kim Thành chịu ôm luôn cục nợ đó, đưa thêm ba chín tỷ. Ba bảy chục tuổi rồi, Nhi.
+— Kim Thành chạy giá rẻ sáu tháng nay rồi, con. Vé mình hai trăm hai, vé người ta một trăm sáu. Khách đi bên người ta hết. Nhà mình còn nợ ngân hàng ba tỷ, tháng sau tới hạn. Thằng Khang lên hỏi rồi, ngân hàng không cho gia hạn. Kim Thành chịu ôm luôn cục nợ đó, đưa thêm ba chín tỷ. Thằng Khang nói nhà bà Tư Huệ cũng sắp bán cho người ta, còn mình ên nhà mình chọi sao nổi. Ba bảy chục tuổi rồi, Nhi.
 
 Giọng ba bình thường như đang đọc giá vé. Chính cái bình thường đó làm tôi sợ.
 
@@ -337,6 +337,8 @@ Chữ ba còn xấu hơn chữ tôi.
 | 9 | Khang xông vô văn phòng | Câu chữ: "mặt đổi màu" không hình dung được | Đổi thành "mặt tái đi". |
 
 | 10 | Đoạn sau câu nhãn (chủ kênh bắt lỗi, bảng soát của tao đã bỏ sót) | Logic, ai biết gì: tin nhắn chỉ nói "cầm micro là xong" và băng rôn "hợp tác", không có chữ "bán". Người kể đã khẳng định như sự thật điều mình đoán. Câu "cái tin là để gửi cho người bên Kim Thành" cũng là đoán mà viết như chắc | Viết lại: người kể nói rõ tin nhắn không nói hợp tác cái gì; từ hai lần hỏi mua cộng tấm băng rôn chúc mừng, cô nghi chữ "bán", rồi đi hỏi ba. Ba xác nhận ở cảnh sau. Câu người nhận tin cũng ghi rõ căn cứ ("bên anh", tên Kim Thành trên băng rôn). |
+
+| 11 | Cảnh ba nói chuyện lúc 4:00 (tao tự soát lại sau lỗi số 10) | Ai biết gì: ở nhà bà Tư, Nhi nói "anh rể con về nói với ba hoài là nhà cô sắp bán", nhưng trước đó không cảnh nào cho Nhi biết chuyện này | Thêm vào lời ba lúc 4:00: "Thằng Khang nói nhà bà Tư Huệ cũng sắp bán cho người ta, còn mình ên nhà mình chọi sao nổi." |
 
 Lỗi gõ đã sửa: "Ba ba trăm khách" thành "Ba trăm khách". Câu "Ông không đi một mình" bỏ vì thừa.
 
