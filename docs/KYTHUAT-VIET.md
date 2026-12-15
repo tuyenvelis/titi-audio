@@ -223,3 +223,53 @@ Phần Tam Quốc gồm:
 - Liên Tôn kháng Tào: hai nhà nhỏ đứng chung.
 - Xích Bích: "một chiếc thuyền cháy".
 - Hoa Dung đạo: chừa lối ra.
+
+---
+
+## E. Học từ truyện mẫu của các kênh audio đang chạy tốt (chủ kênh đưa 15/12/2026)
+
+Tổng kết 10 truyện mẫu (Dứa Audio, Mèo Lười, Tuyết Lộc, Mộng Lạc, Cô Ta Review). Đây là phần CHỮ NGHĨA, GIỌNG, GIỚI THIỆU NHÂN VẬT. Phần nhịp, mạch, mưu vẫn theo mục A–D. Không chép nguyên văn truyện mẫu. Các ví dụ dưới đây là câu tự viết theo lối đó.
+
+### E1. Mở đầu (30–60 giây đầu)
+
+Chọn một trong hai kiểu:
+
+- **Kiểu "văn án":** 3–5 câu tóm tình huống và hé cú vả, để người nghe biết trước sẽ sướng ở đâu. Họ ở lại để xem *diễn ra thế nào*, không phải để đoán *cái gì*.
+  Ví dụ: "Về làm dâu ba tháng, cả nhà gọi tôi là con Dạ. Chị dâu mượn tiền, tôi dạ. Anh chồng đòi giao hết ba cái tiệm, tôi cũng dạ. Tới buổi họp cuối năm, tôi dạ thêm một tiếng, rồi bật cái đoạn ghi âm từ ngày đám cưới."
+- **Kiểu tự giới thiệu kèm nghịch lý:** câu đầu là tên, tuổi và một nét lệch chuẩn. Câu sau theo dạng "người ta tưởng… họ đâu có biết…".
+
+Sau phần móc là câu nhãn kênh, rồi vào thẳng cảnh đầu tiên, có ngày giờ cụ thể.
+
+### E2. Giới thiệu nhân vật
+
+- **Ra mặt lần đầu phải đủ bốn thứ:** tên, quan hệ với người kể, nghề, và **một cái tật hay thói nghề sẽ thành vũ khí hoặc thành điểm yếu về sau**. Đây là cách cài súng Chekhov qua nghề.
+  Ví dụ: "Anh Hai tôi có cái tật ký mà không đọc. Ảnh nói người nhà với nhau, đọc chi cho mất lòng."
+- **Ngoại hình chỉ 1–2 chi tiết, chọn chi tiết lộ tính cách.** Ví dụ: "Chị Diễm lúc nào cũng mặc áo dài lụa đi chợ, tay đeo ba chiếc vòng vàng, cười một cái là vòng kêu leng keng."
+- **Phản diện dán nhãn ngay bằng ví von dân dã** ("miệng ngọt như mía lùi", "cái loa phường", "camera chạy bằng cơm") để người nghe khỏi phải đoán ai đáng ghét. Phản diện vẫn phải có động cơ hợp lý (luật D: logic, nhân vật).
+- **Nhân vật chính có một "chế độ" cố định, lặp lại như thương hiệu:** tính lời lỗ, hay dạ, lạc quan, soi số… Cái chế độ đó vừa gây cười vừa là vũ khí.
+- **Giới thiệu cả nhà một lượt theo danh sách** (mỗi người một câu: nghề + tật) là cách nhanh, rõ cho truyện nghe.
+
+### E3. Mạch theo màn
+
+- **Truyện là chuỗi màn ngắn, mỗi màn 3–6 phút,** màn nào cũng có một cú vả hoặc một chỗ nghẹn.
+- **Khuôn một màn:** đối thủ ra chiêu → nhân vật chính "nhảy số", tính lời lỗ thành tiếng → đáp trả bằng chính cái tật, cái nghề của mình → đối thủ đổi sắc mặt, cứng họng → một người đứng ngoài nhận xét → câu chuyển màn ("Nhưng bà ta đâu dễ bỏ cuộc. Ba ngày sau…").
+- **Leo thang theo phạm vi:** trong nhà → họ hàng → nơi làm việc → hàng xóm → mạng xã hội hay báo chí. Đối thủ mạnh dần, người chứng kiến đông dần.
+- **Truyện cảm xúc vẫn chia màn,** nhưng thay cú vả bằng một chi tiết đắt (nửa cái bánh bao để dành trong túi áo; cái cục wifi ấm cho con mèo già).
+- **Không lặp khuôn y chang giữa các truyện** (rủi ro "templated" theo chính sách YouTube). Mỗi truyện đổi kiểu móc, kiểu chế độ của nhân vật chính, và kế xương sống (luật D7).
+
+### E4. Chữ nghĩa, giọng
+
+- **Giọng người kể có thái độ** (cà khịa, tự trào, lạc quan, lười…) và nói như đang kể cho bạn nghe.
+- **Con số cụ thể làm chỗ cười và làm bằng chứng:** 6,23 đồng; 25,6 nghìn một giờ; "mất đúng 2 phút, tiêu hao 5 calo".
+- **Câu cụt chỉ đặt ở chỗ cười hoặc chỗ căng** ("Cúp máy.", "Rẹt. Rẹt.", "Bốp."). Đoạn kể bình thường vẫn theo luật văn phong ở mục C: câu đủ ý, có từ nối.
+- **Tiếng động làm nhịp:** bốp, cạch, phụt, rẹt, tiếng cắn hạt dưa tách tách.
+- **Phản ứng của đối thủ tả bằng mặt và tay,** không bằng tính từ cảm xúc: "mặt đỏ sang tím", "trắng bệch như tờ giấy", "miệng há ra rồi ngậm lại", "ngón tay sơn đỏ run lẩy bẩy".
+- **Thoại:** đối thủ nói dài, ngọt mà có dao. Nhân vật chính đáp gọn trước, rồi tung một tràng chốt hạ có lập luận. Thoại nào cũng kèm động tác nhỏ: nhấp trà, vuốt nếp áo, đặt chén xuống "cạch".
+- **Từ chuyên môn giải bằng lời dân dã ngay trong thoại,** sao cho người không biết gì cũng hình dung được. Ví dụ: "mỗi tấn thép mình trả mắc hơn chợ một triệu hai, tính ra mỗi ngày mình đốt một chiếc xe Wave".
+- **Từ mạng và câu trend đặt vào miệng nhân vật hợp tuổi:** cá mặn, trà xanh, mỏ hỗn, nhảy số, flex, khum, ét o ét, tới công chuyện, chốt đơn, toang.
+- **Ví von đời thường cường điệu:** trở mặt "nhanh hơn lật bánh tráng", "lòng tham vắt ra nước nấu được ba nồi canh".
+
+### E5. Kết
+
+- **Màn thu hoạch** (tình cảm, được công nhận, đối thủ trả giá), rồi **một hình ảnh hoặc một câu thoại khép lại** (kết vòng tròn hoặc một câu đùa lửng). Cắt ở đó.
+- **Không giảng đạo lý chung chung** (luật A16). Truyện mẫu hay có đoạn này, mình không theo. "Điều dùng được" đưa vào mô tả video.
