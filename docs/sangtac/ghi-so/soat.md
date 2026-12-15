@@ -26,3 +26,27 @@ Lỗi chủ kênh bắt sau khi gửi (bước 7 của tao bỏ sót), đã vi�
 - "Hai ngày sau": chưa rõ là ngày nào. Đổi thành "mùng sáu, mùng bảy".
 
 Độ dài: khoảng 3.550 âm tiết, đọc tầm 15 phút. Câu nhãn kênh để trống, chờ chủ kênh chốt số.
+
+## Bước 8: người đọc độc lập (4 vòng, mỗi vòng một tác tử mới, chưa thấy dàn, chỉ đọc file truyện)
+
+- **Vòng 1: 32 mục, 2 nặng.**
+  - Tuấn chở xe tải tới đúng lúc, do chính cô Hạnh gọi tới giữa buổi khui.
+  - Cô Hạnh tự khai khi đang thắng thế.
+  - Sửa từ dàn: má cố ý hẹn Tuấn tới. Thứ làm cô Hạnh hết chối là mốc tháng hốt của ba chân gởi trùng với những tháng chính Tuấn nhận tiền.
+- **Vòng 2: 33 mục, 3 nặng.**
+  - Số kỳ lệch tháng.
+  - Khoản cô Hạnh đóng bù cho bốn chân không có nguồn.
+  - Thủy bị bỏ lửng.
+  - Sửa dàn: kỳ một khui tháng Mười năm ngoái. Cô Hạnh chia tiền hốt, nửa đưa Tuấn, nửa đóng bù, cộng tiền lời tạp hóa, nên giờ hết sạch. Cuối truyện Thủy nhắn xin lỗi.
+- **Vòng 3: 27 mục, 3 nặng.**
+  - Cô Hạnh biết má đã nghe cuộc gọi của Thủy.
+  - Chuyện phường, công an tự mâu thuẫn.
+  - Tuấn khai và chịu trả quá trơn tru.
+  - Đã sửa cả ba. Sửa thêm: má chỉ bán buổi sáng; Vy mở tiệm riêng sáu năm; Tuấn ghi sổ bánh canh hồi ba mới mất.
+- **Vòng 4: không còn mục nặng.**
+  - Sửa các mục vừa: lần gọi Thủy thứ hai có lý do (Vy biết có thể Thủy đã được dặn nhưng hết cách); bỏ lý do "chồng đi làm" vì hôm đó là Chủ nhật; chữ "đưa hết" trái với con số 160 triệu; nói rõ lý do Tuấn nghe lời dì Liên; "còn sáu kỳ, tính luôn kỳ tối nay"; thêm cái giá cho cả hẻm.
+  - Sửa luôn vài mục nhẹ: "tám giờ kém năm" thành "gần tám giờ"; "trăm rưỡi" thành "trăm rưỡi ngàn"; bỏ câu kể lại.
+- **Còn để lại, chưa sửa:**
+  - Bằng chứng tin rao nhà đến từ một lần Vy tự đi tìm và tìm trúng.
+  - Kết còn nhẹ so với tội.
+  - Hai chỗ này giữ lại có chủ ý: người kể tự đi tìm, không phải trùng hợp; kết cho cô Hạnh một lối ra có trả giá.
