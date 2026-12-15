@@ -246,11 +246,12 @@ Sau phần móc là câu nhãn kênh, rồi vào thẳng cảnh đầu tiên, c�
 
 ### E2. Giới thiệu nhân vật
 
-- **Ra mặt lần đầu phải đủ bốn thứ:** tên, quan hệ với người kể, nghề, và **một cái tật hay thói nghề sẽ thành vũ khí hoặc thành điểm yếu về sau**. Đây là cách cài súng Chekhov qua nghề.
-  Ví dụ: "Anh Hai tôi có cái tật ký mà không đọc. Ảnh nói người nhà với nhau, đọc chi cho mất lòng."
+- **Ra mặt lần đầu:** tên, quan hệ với người kể, vai trò hoặc nghề, cộng một chi tiết để hình dung (ngoại hình hoặc một hành động trong cảnh). Tính cách lộ qua việc nhân vật làm, không cần gắn nhãn.
+- **KHÔNG gắn tật cho mọi nhân vật** (chủ kênh 15/12/2026; truyện mẫu cũng không làm vậy). Chỉ gắn tật hay câu cửa miệng khi cái tật đó được dùng tới trong chuyện (thành vũ khí, điểm yếu, hoặc cú lật). Mỗi truyện tối đa 2 nhân vật phụ có tật, tối đa 1 nhân vật có câu cửa miệng. Tật chỉ để trang trí thì bỏ.
+  Ví dụ có dùng tới: "Anh Hai tôi có cái tật ký mà không đọc." (về sau chính tật này bị lợi dụng)
 - **Ngoại hình chỉ 1–2 chi tiết, chọn chi tiết lộ tính cách.** Ví dụ: "Chị Diễm lúc nào cũng mặc áo dài lụa đi chợ, tay đeo ba chiếc vòng vàng, cười một cái là vòng kêu leng keng."
 - **Phản diện dán nhãn ngay bằng ví von dân dã** ("miệng ngọt như mía lùi", "cái loa phường", "camera chạy bằng cơm") để người nghe khỏi phải đoán ai đáng ghét. Phản diện vẫn phải có động cơ hợp lý (luật D: logic, nhân vật).
-- **Nhân vật chính có một "chế độ" cố định, lặp lại như thương hiệu:** tính lời lỗ, hay dạ, lạc quan, soi số… Cái chế độ đó vừa gây cười vừa là vũ khí.
+- **Nhân vật chính CÓ THỂ có một "chế độ"** (lười, lạc quan, soi số…) khi truyện dựng lên từ nét đó. Không bắt buộc. Nhiều truyện mẫu hay có nhân vật chính là người bình thường gặp chuyện (dì Mai, 6,23 tệ). Xen kẽ hai kiểu giữa các truyện để không rập khuôn.
 - **Nhân vật xuất hiện lúc nào thì giới thiệu lúc đó** (chủ kênh 15/12/2026). Đầu truyện chỉ giới thiệu người kể, cùng lắm thêm 1–2 người ra trận ngay cảnh đầu tiên. Giới thiệu một lèo cả nhà thì tới lúc nhân vật phụ xuất hiện, người nghe đã quên ai là ai.
 - **Ngoại lệ duy nhất:** nhóm tối đa 4 người, tất cả là vai chính, và cả nhóm đều hành động ngay trong cảnh đầu tiên (kiểu "gia đình mỏ hỗn", nhà họ Trịnh). Ngoài trường hợp đó, không giới thiệu theo danh sách.
 - **Tật, nghề dùng làm súng Chekhov** phải cài lúc nhân vật ra mặt lần đầu, và lần ra mặt đó phải nằm trước cảnh cái tật được dùng tới.
@@ -299,7 +300,8 @@ Bảng này gom mọi luật ở mục A–E. Viết xong truyện thì đọc s
 **2. Người nghe hiểu được**
 
 - [ ] 60 giây đầu nói rõ ai kể, ở đâu, chuyện gì, vì sao đáng nghe. Không đánh đố.
-- [ ] Nhân vật xuất hiện lúc nào thì giới thiệu lúc đó: tên, quan hệ, một nét để hình dung, và cái tật nếu sau này cần dùng.
+- [ ] Nhân vật xuất hiện lúc nào thì giới thiệu lúc đó: tên, quan hệ, một chi tiết để hình dung.
+- [ ] Tật và câu cửa miệng chỉ có ở nhân vật cần nó cho chuyện (tối đa 2 nhân vật phụ có tật, tối đa 1 câu cửa miệng). Không có tật nào chỉ để trang trí.
 - [ ] Từ nghề, từ chuyên môn được giải bằng lời thường ngay lần đầu, lồng trong thoại hoặc trong một câu kể.
 - [ ] Đi theo dòng thời gian. Không chen câu nhảy tới tương lai giữa cảnh.
 - [ ] Đọc như người ngoài nghề: đoạn nào phải đọc lại mới hiểu thì viết lại.
