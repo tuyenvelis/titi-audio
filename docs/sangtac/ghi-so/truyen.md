@@ -12,7 +12,7 @@ Chiều thứ Sáu, mùng ba tháng đó, chị Diệu tới làm móng trước
 
 — Dây cũ chưa xong mà mở dây mới hả chị?
 
-— Thì vậy đó. Mà dây cũ cũng lạ. Có con nhỏ tên Thủy, cháu bả ở Bình Dương, chơi gởi, hốt rồi, mà hai chục người trong dây chưa ai thấy mặt nó lần nào. — Chị Diệu hạ giọng. — Còn thằng Tuấn con bả, nghe nói chơi tiền ảo cháy sạch, người ta tới đòi nợ hoài. Chị nói vậy thôi nha, chị không có nói gì hết.
+— Thì vậy đó. Mà dây cũ cũng lạ. Có con nhỏ tên Thủy, cháu bả ở Bình Dương, chơi gởi, hốt rồi, mà cả dây chưa ai thấy mặt nó lần nào. — Chị Diệu hạ giọng. — Còn thằng Tuấn con bả, nghe nói chơi tiền ảo cháy sạch, người ta tới đòi nợ hoài. Chị nói vậy thôi nha, chị không có nói gì hết.
 
 Tôi vừa sơn xong lớp bóng cho chị thì cô Hạnh bước vô. Chị Diệu chào cô ngọt xớt, trả tiền rồi về.
 
@@ -114,17 +114,17 @@ Cô về rồi, má tôi nói, không lớn tiếng:
 
 Tôi ra ngoài đứng ở đầu hẻm tới khuya.
 
-Sáng mùng năm, má nói với tôi một câu làm tôi đứng tim:
+Trưa mùng năm, má bán bánh canh về, nói với tôi một câu làm tôi đứng tim:
 
 — Hồi sáng má qua đóng trước cho cô Hạnh hai chục triệu dây mới rồi. Để bả thấy nhà mình không có nghi.
 
 Tôi không nói gì được. Tôi chỉ nghĩ, phải có cái gì cho má nghe tận tai. Tôi điện thẳng cho Thủy qua Messenger.
 
-Thủy bắt máy. Lần này giọng chị khác hẳn hôm qua, lễ phép, chậm rãi:
+Thủy bắt máy. Lần này chị nói khác hẳn tin nhắn hôm qua, giọng lễ phép, chậm rãi:
 
 — Dạ có, chị có chơi chỗ cô, chị gởi tiền cô đóng giùm. Hôm qua chị lỡ nói vậy, em đừng nói gì nghen.
 
-Tôi cúp máy. Hôm qua chị không biết hụi là gì, hôm nay chị biết rõ mình gởi tiền cô. Ở giữa hai câu đó là một cuộc điện thoại của cô Hạnh. Mà tôi không có cách nào chứng minh cuộc điện thoại đó.
+Tôi cúp máy. Hôm qua chị không chơi hụi. Hôm nay chị có chơi, còn gởi tiền cô đóng giùm. Ở giữa hai câu đó là một cuộc điện thoại của cô Hạnh. Mà tôi không có cách nào chứng minh cuộc điện thoại đó.
 
 Chiều mùng năm, chị Diệu ghé tiệm sửa cái móng bị mẻ. Tôi kể hết cho chị nghe. Tôi đưa chị coi cuốn sổ của má mà tôi chụp lại từng trang, đưa chị coi phép tính bốn chục triệu, tin nhắn hôm qua, rồi kể cuộc điện thoại sáng nay.
 
@@ -138,7 +138,7 @@ Rồi chị nhìn phép tính lần nữa. Chị không cười nữa. Chị có
 
 Câu đó làm tôi khựng lại. Cô Hạnh mà đi thì phải tính chuyện căn nhà.
 
-Tôi mở mấy nhóm rao nhà đất trên Facebook, gõ tên hẻm với số nhà của cô. Không có. Tôi gõ "nhà hẻm Gò Vấp bán gấp", lướt tới bài thứ hai mươi mấy thì thấy cái cửa xếp màu xanh của tạp hóa cô Hạnh. Tấm hình kế là phòng khách phía sau, cái bàn thờ có tấm hình chồng cô, chú Hai, đội nón bảo hiểm cười. Dưới hình ghi: "Bán gấp nhà một trệt một lầu, chủ cần tiền đi xa, giá thương lượng, giao nhà ngày 12."
+Tôi mở mấy nhóm rao nhà đất trên Facebook, gõ tên hẻm với số nhà của cô. Không có. Tôi gõ "nhà hẻm Gò Vấp bán gấp", lướt tới bài thứ hai mươi mấy thì thấy cái cửa xếp màu xanh của tạp hóa cô Hạnh. Tấm hình kế là phòng khách phía sau, cái bàn thờ có tấm hình chồng cô, chú Hai, mặc áo sơ mi trắng. Dưới hình ghi: "Bán gấp nhà một trệt một lầu, chủ cần tiền đi xa, giá thương lượng, giao nhà ngày 12."
 
 Chị Diệu giành điện thoại, bấm gọi số trên bài, mở loa ngoài, bấm luôn nút ghi âm. Giọng chị đổi một cái thành giọng khách sộp:
 
@@ -174,7 +174,7 @@ Má không đứng dậy. Má nói chậm từng câu như bày bánh ra mâm:
 
 — Lên phường bây giờ, sáng mai cả hẻm biết. Bả hoảng, đi luôn trong đêm. Nhà thì đứng tên thằng Tuấn, người ta cọc rồi là người ta đưa tiền cho thằng Tuấn. Bả đi rồi, mình đứng trước cửa nhà người khác mà đòi ai? — Má nhìn tôi. — Phải để bả ở lại tới tối mùng tám, đủ mặt mọi người, tiền chưa đưa. Lúc đó mới nói.
 
-Hai ngày sau, má đi bán bánh canh như thường. Nhưng mỗi người trong dây chưa hốt, má đều ghé riêng, nói một câu y nhau: "Tối mùng tám đem tiền theo, nhưng để trong túi, chờ tôi." Chú Tư xe ôm, cô Ngân, bà Sáu, chị Diệu. Không ai hỏi tại sao. Hai chục năm ăn bánh canh của má, người ta tin má.
+Mùng sáu, mùng bảy, má đi bán bánh canh như thường. Nhưng mỗi người trong dây chưa hốt, má đều ghé riêng, nói một câu y nhau: "Tối mùng tám đem tiền theo, nhưng để trong túi, chờ tôi." Chú Tư xe ôm, cô Ngân, bà Sáu, chị Diệu. Không ai hỏi tại sao. Hai chục năm ăn bánh canh của má, người ta tin má.
 
 Bà Sáu bảy mươi tuổi, chơi một chân để dành tiền hậu sự, nói thêm một câu:
 
@@ -288,9 +288,9 @@ Trên đường về, tôi hỏi má sao không hốt.
 
 — Hồi chiều má hỏi rồi, cái mặt bằng đó người ta sang cho người khác rồi, — má nói. — Từ từ. Tiền còn nằm đó, có mất đâu.
 
-Hai tuần sau, chiều thứ Sáu, ngày cuối cùng trước khi hai mẹ con cô Hạnh về quê, cô ghé tiệm tôi.
+Chiều thứ Sáu tuần sau, mùng mười, hai ngày trước khi giao nhà, cô Hạnh ghé tiệm tôi. Mùng mười là cái ngày cô tính khui hụi rồi đi.
 
-Cô ngồi ghế số một, chìa mười ngón tay ra. Mười cái móng đã tróc gần hết, chỗ còn chỗ mất.
+Cô ngồi ghế số một, chìa mười ngón tay ra. Bộ móng đỏ đô tuần trước, cô cạy tróc gần hết, chỗ còn chỗ mất.
 
 — Làm cho cô bộ như cũ đi Vy. Màu đỏ đô.
 
@@ -308,4 +308,4 @@ Cô nhìn tôi một hồi. Rồi cô cười, lần đầu tiên từ tối mù
 
 — Gãy thì cô lên. Con làm lại cho.
 
-Cô đi rồi, tôi mở cuốn sổ nợ. Dòng hai tuần trước vẫn còn: "Cô Hạnh, 150.000." Tôi ghi thêm một dòng y vậy ở dưới, rồi gập sổ lại, để vô hộc tủ. Tôi không gạch dòng nào hết.
+Cô đi rồi, tôi mở cuốn sổ nợ. Dòng tuần trước vẫn còn: "Cô Hạnh, 150.000." Tôi ghi thêm một dòng y vậy ở dưới, rồi gập sổ lại, để vô hộc tủ. Tôi không gạch dòng nào hết.

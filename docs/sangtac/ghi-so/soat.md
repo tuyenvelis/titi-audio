@@ -16,4 +16,13 @@ Lỗi chủ kênh bắt sau khi gửi (bước 7 của tao bỏ sót), đã vi�
 - Nhân vật biết rồi mà hỏi lại: Vy mười năm nghe khách kể chuyện hụi, ngồi nói chuyện hụi với chị Diệu, vậy mà tối về lại hỏi má "hụi là sao". Gốc lỗi là tao cần chỗ để giải thích luật hụi cho người nghe nên bắt nhân vật hỏi. Đã sửa: Vy tự kể luật hụi bằng giọng người mười năm nghe khách kể, ngay trong cảnh chị Diệu. Tối đó Vy chỉ hỏi má chơi mấy chân, đóng bao lâu.
 - Tự rà sau hai lỗi trên, thấy thêm một chỗ mâu thuẫn: trong sổ của má, chú Tư và cô Ngân được ghi là đã hốt, nhưng cuối truyện hai người này lại là hụi sống. Đã đổi tên người hốt trong sổ thành anh Hải, chị Lan, ông Chín.
 
+Đọc lại cả truyện từ đầu tới cuối như người nghe lần đầu (sau khi chủ kênh nhắc), bắt thêm:
+- Mâu thuẫn ngày: hợp đồng giao nhà ngày 12, vậy mà "hai tuần sau" cô Hạnh vẫn còn ở hẻm. Đổi cảnh kết thành thứ Sáu mùng 10, hai ngày trước khi giao nhà. Mùng 10 cũng là ngày cô từng tính khui hụi rồi đi. Bộ móng một tuần mà tróc là do cô cạy.
+- "Giọng chị khác hẳn hôm qua": hôm qua chị Thủy nhắn tin, Vy chưa nghe giọng chị. Đổi thành "nói khác hẳn tin nhắn hôm qua".
+- "Hôm qua chị không biết hụi là gì": chị Thủy chỉ nói không chơi hụi, không nói là không biết hụi. Sửa lại cho đúng lời chị.
+- "Sáng mùng năm… hồi sáng má qua đóng": lặp chữ "sáng". Đổi thành "Trưa mùng năm, má bán bánh canh về".
+- Hình thờ mà đội nón bảo hiểm cười: không ai để hình thờ như vậy. Đổi thành áo sơ mi trắng.
+- "Hai chục người trong dây": dây có 20 chân, không phải 20 người. Đổi thành "cả dây".
+- "Hai ngày sau": chưa rõ là ngày nào. Đổi thành "mùng sáu, mùng bảy".
+
 Độ dài: khoảng 3.550 âm tiết, đọc tầm 15 phút. Câu nhãn kênh để trống, chờ chủ kênh chốt số.
