@@ -280,3 +280,44 @@ Sau phần móc là câu nhãn kênh, rồi vào thẳng cảnh đầu tiên, c�
 
 - **Màn thu hoạch** (tình cảm, được công nhận, đối thủ trả giá), rồi **một hình ảnh hoặc một câu thoại khép lại** (kết vòng tròn hoặc một câu đùa lửng). Cắt ở đó.
 - **Không giảng đạo lý chung chung** (luật A16). Truyện mẫu hay có đoạn này, mình không theo. "Điều dùng được" đưa vào mô tả video.
+
+---
+
+## F. BẢNG SOÁT TRƯỚC KHI GỬI (chủ kênh 15/12/2026)
+
+Bảng này gom mọi luật ở mục A–E. Viết xong truyện thì đọc soát từng đoạn theo bảng, mỗi câu trả lời CÓ hoặc KHÔNG. Đoạn nào trượt thì viết lại cả đoạn, không chêm câu vá. Gửi truyện kèm kết quả soát. Mục A–E vẫn giữ làm tài liệu tham khảo.
+
+**1. Logic**
+
+- [ ] Hành động nào cũng có lý do thật và làm được ngoài đời (không có chuyển khoản mà đi lấy thẻ).
+- [ ] Ai biết gì, biết từ lúc nào, khớp từ đầu tới cuối với bảng nhân vật.
+- [ ] Tuổi, nghề, học vấn, số năm, chức vụ khớp thực tế và khớp nhau.
+- [ ] Ngày tháng và số tiền cộng trừ đúng (bấm máy, không nhẩm).
+- [ ] Quy định, thủ tục ngoài đời mô tả đúng (giấy tờ, nhà đất, hợp đồng…), không bịa.
+- [ ] Phe chính không phạm pháp, không lừa đảo, không phá hợp đồng.
+
+**2. Người nghe hiểu được**
+
+- [ ] 60 giây đầu nói rõ ai kể, ở đâu, chuyện gì, vì sao đáng nghe. Không đánh đố.
+- [ ] Nhân vật xuất hiện lúc nào thì giới thiệu lúc đó: tên, quan hệ, một nét để hình dung, và cái tật nếu sau này cần dùng.
+- [ ] Từ nghề, từ chuyên môn được giải bằng lời thường ngay lần đầu, lồng trong thoại hoặc trong một câu kể.
+- [ ] Đi theo dòng thời gian. Không chen câu nhảy tới tương lai giữa cảnh.
+- [ ] Đọc như người ngoài nghề: đoạn nào phải đọc lại mới hiểu thì viết lại.
+
+**3. Chuyện**
+
+- [ ] Mỗi màn có một cú vả, một chỗ cười, hoặc một chỗ nghẹn. Không có màn chỉ để kể cho có.
+- [ ] Đối thủ có động cơ hợp lý và ít nhất một lần suýt thắng.
+- [ ] Mưu có giá phải trả. Mưu không gọi tên kế, không nhắc Tam Quốc hay điển tích.
+- [ ] Kế xương sống và chế độ của nhân vật chính không trùng 3 truyện gần nhất.
+- [ ] Có hài, có bi, có tình.
+- [ ] Súng Chekhov được cài trước, và được bắn.
+- [ ] Kết bằng hình ảnh hoặc câu thoại, không giảng đạo lý.
+
+**4. Câu chữ**
+
+- [ ] Giọng kể văn nói, câu đủ ý, có từ nối. Câu cụt chỉ dùng ở chỗ cười hoặc chỗ căng.
+- [ ] Không câu độn, không câu giảng lại điều người nghe vừa nghe.
+- [ ] Câu cửa miệng và câu trend đặt đúng ngữ cảnh, đúng miệng nhân vật hợp tuổi.
+- [ ] Không câu sượng, không hình ảnh khó hình dung.
+- [ ] Phản ứng của đối thủ tả bằng mặt, tay, giọng, không bằng tính từ cảm xúc.
