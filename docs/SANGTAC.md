@@ -38,8 +38,9 @@ chưa viết câu văn nào.
    tình hình xấu đi hoặc đổi hướng không; phe chính có lúc thua thật không; cú lật đã cài từ trước chưa, người nghe có tự đoán
    ra quá sớm không; có cảm xúc thật (hài, bi, tình) gắn với nhân vật không; có chỗ mới so với truyện trước không. Yếu thì sửa
    ở đây.
-5. **Chủ kênh duyệt dàn** (bước 1–4). Chưa duyệt chưa viết. (Khi code: đề xuất thành một điểm duyệt trước bước viết, chủ kênh
-   chốt.)
+5. **Tự kiểm dàn** (chủ kênh 15/12/2026: không gửi dàn, agent tự theo dõi, tự kiểm). Rà lại bước 1–4 từ đầu tới cuối: mọi
+   bước có "biết từ đâu", kế hoạch phản diện chạy được, không thắng nhờ trùng hợp, câu hỏi bước 4 đều trả lời được. Còn chỗ
+   chưa thông thì sửa dàn, chưa viết. Thông hết mới viết. Dàn lưu kèm truyện để chủ kênh tra khi cần.
 6. **Viết văn theo dàn đã duyệt** — từng cảnh viết bằng mắt người kể, chỉ dùng điều người kể đã biết tới cảnh đó. Không thêm
    sự kiện, nhân vật, thông tin ngoài dàn; thấy cần thì quay lại sửa dàn.
 7. **Soát bảng F** (docs/KYTHUAT-VIET.md) — bắt lỗi câu chữ và lỗi sót. Không phải chỗ đi tìm logic; logic đã chốt ở 1–4.
