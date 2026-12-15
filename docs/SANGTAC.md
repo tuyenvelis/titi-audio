@@ -18,11 +18,41 @@ kênh 07/12/2026.
 - Kỹ thuật viết (chủ kênh 09/12/2026): đọc docs/KYTHUAT-VIET.md trước mọi bước viết dàn ý / viết truyện. Không chia chương,
   không ép số phút, không giảng bài học trong truyện.
 
+## LÕI QUY TRÌNH VIẾT (chủ kênh 15/12/2026) — áp cho cả truyện viết tay lẫn khi code
+
+Bài học từ 4 truyện thử hỏng (3–6, đã bỏ): viết thẳng ra văn từ một cái cốt lờ mờ rồi mới soát thì truyện nào cũng thiếu logic,
+mâu thuẫn và nhạt. Lý do: phản diện không có kế hoạch thật, nhân vật biết và làm theo cảnh cần chứ không theo cái họ đã thấy,
+phe chính thắng nhờ trùng hợp, và bước dàn ý bị bỏ qua. Từ nay **thiết kế trước, viết văn sau cùng.** Chưa xong bước 1–4 thì
+chưa viết câu văn nào.
+
+1. **Hồ sơ sự thật** — chuyện thật đã và đang xảy ra theo dòng thời gian, KỂ CẢ phần người kể không thấy. Phản diện làm gì,
+   khi nào, vì sao, bằng cách nào. Kế hoạch của phản diện phải tự chạy được tới đích nếu không ai cản. Tiền, giấy tờ, luật,
+   thủ tục chạy được ngoài đời Việt Nam (không chắc thì tra, không bịa).
+2. **Nhân vật** — mỗi người có tên: muốn gì, sợ gì, lúc truyện mở biết gì, không biết gì; nếu không ai can thiệp thì họ sẽ
+   làm gì. Tuổi, nghề, quan hệ khớp nhau.
+3. **Cho chuyện tự chạy** — thả người kể vào hồ sơ. Mỗi bước người kể làm phải dựa trên điều đã thấy, đã nghe ở bước trước
+   (ghi rõ "biết từ đâu"). Điều đoán thì nhân vật tự biết là đoán và đi kiểm. Mỗi bước của phe chính, đối thủ phản ứng theo mục
+   tiêu của họ, không đứng yên chờ thua. Chỗ nào phe chính được lợi nhờ trùng hợp (người cần tới tự dưng có mặt, nói đúng câu
+   cần nói) thì bỏ, hoặc bắt phe chính phải tự tạo ra nó và trả giá.
+4. **Kiểm hấp dẫn trên chuỗi sự kiện** (chưa có văn): câu hỏi giữ người nghe là gì và tới đâu mới trả lời; mỗi bước có làm
+   tình hình xấu đi hoặc đổi hướng không; phe chính có lúc thua thật không; cú lật đã cài từ trước chưa, người nghe có tự đoán
+   ra quá sớm không; có cảm xúc thật (hài, bi, tình) gắn với nhân vật không; có chỗ mới so với truyện trước không. Yếu thì sửa
+   ở đây.
+5. **Chủ kênh duyệt dàn** (bước 1–4). Chưa duyệt chưa viết. (Khi code: đề xuất thành một điểm duyệt trước bước viết, chủ kênh
+   chốt.)
+6. **Viết văn theo dàn đã duyệt** — từng cảnh viết bằng mắt người kể, chỉ dùng điều người kể đã biết tới cảnh đó. Không thêm
+   sự kiện, nhân vật, thông tin ngoài dàn; thấy cần thì quay lại sửa dàn.
+7. **Soát bảng F** (docs/KYTHUAT-VIET.md) — bắt lỗi câu chữ và lỗi sót. Không phải chỗ đi tìm logic; logic đã chốt ở 1–4.
+
+Dạng file dàn (truyện viết tay để ở `docs/sangtac/<tên>/dan.md`): Hồ sơ sự thật (mốc giờ/ngày) → Bảng nhân vật → Chuỗi bước
+(mỗi bước: người kể biết gì trước bước, biết từ đâu, làm gì, đối thủ phản ứng gì, kết quả) → Kiểm hấp dẫn (trả lời từng câu
+ở bước 4) → Mưu dùng ở đâu (không gọi tên trong truyện).
+
 ## Luồng `titi go <nguồn>` (thay remake)
 | # | Bước | Ai làm | File (stories/<id>/write/) |
 |---|---|---|---|
 | 1 | **Rút cốt**: tiền đề, xung đột lõi, cú lật chính, kết nguồn (để biết mà ĐỔI), motif — từ nguồn bất kỳ ngôn ngữ | 1 lượt model | `cot.json` |
-| 2 | **Dàn ý**: bảng nhân vật (tên Việt do code bốc `config/names.yaml`, tuổi, giới, vai, nghề, quan hệ → cây gia phả + `ties`), bối cảnh (nơi, thời đại = đương thời), 3–4 hồi → cảnh (mục tiêu cảnh, ai có mặt, ai biết gì sau cảnh, cú lật), tuyến phụ, kết, độ dài mục tiêu theo phút | 1 lượt model | `outline.json` |
+| 2 | **Dàn ý** theo LÕI QUY TRÌNH bước 1–4 (hồ sơ sự thật, nhân vật muốn/sợ/biết, chuỗi bước có "biết từ đâu", kiểm hấp dẫn) + bảng nhân vật (tên Việt do code bốc `config/names.yaml`, tuổi, giới, vai, nghề, quan hệ → cây gia phả + `ties`), bối cảnh (nơi, thời đại = đương thời), 3–4 hồi → cảnh (mục tiêu cảnh, ai có mặt, ai biết gì sau cảnh, cú lật), tuyến phụ, kết, độ dài mục tiêu theo phút | 1 lượt model | `outline.json` |
 | 3 | **Kiểm dàn ý** (xem dưới) → sửa dàn ý MỘT vòng | code + 1 lượt model kiểm + 1 lượt sửa | `outline_check.json` |
 | 4 | **Viết** theo cảnh (song song), cú pháp tag kịch bản hiện có (`prompts/adapt_translate.md` ↔ `titi/script.py`), câu hot trend từ danh sách | 1 lượt / 1–3 cảnh | `scenes/*.json` → `script.txt` |
 | 5 | **Kiểm kịch bản** (code + 1 lượt model đọc cả truyện) → SỬA CÂU NÀO SỬA CÂU ĐÓ theo id câu của chính kịch bản, một vòng | code + model | `report.md`, `verdict.json` |
@@ -37,7 +67,7 @@ kênh 07/12/2026.
 - Ai biết bí mật gì từ cảnh nào: không ai dùng một thông tin trước cảnh họ biết nó.
 - Mỗi nhân vật có mặt trong cảnh phải có trong bảng; nhân vật có tên phải có vai trong ít nhất một cảnh.
 
-**Logic truyện — MODEL (1 lượt, trả danh sách lỗi có chỗ):** động cơ hụt, nhân quả gãy, cú lật không được gieo trước, tình
+**Logic truyện — MODEL (1 lượt, trả danh sách lỗi có chỗ):** kế hoạch phản diện không tự chạy được, bước nào của người kể dựa trên điều chưa biết, phe chính thắng nhờ trùng hợp, đối thủ đứng yên không phản ứng, động cơ hụt, nhân quả gãy, cú lật không được gieo trước, tình
 tiết thừa không dẫn đến đâu, nhân vật hành xử trái tính cách đã dựng, kết không giải quyết xung đột chính, chi tiết phi lý với
 bối cảnh Việt đương thời (thủ tục, luật, tiền — `config/vn_context.yaml`).
 

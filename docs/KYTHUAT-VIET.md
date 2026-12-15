@@ -325,7 +325,7 @@ Luật rút ra:
 
 ## F. BẢNG SOÁT TRƯỚC KHI GỬI (chủ kênh 15/12/2026)
 
-Bảng này gom mọi luật ở mục A–E. Nhóm 1, 2, 4 là luật cứng. Nhóm 3 (Chuyện) soát để tránh lỗi và tránh lặp khuôn, không phải để ép truyện vào một hình dạng. Viết xong truyện thì đọc soát từng đoạn theo bảng, mỗi câu trả lời CÓ hoặc KHÔNG. Đoạn nào trượt thì viết lại cả đoạn, không chêm câu vá. Gửi truyện kèm kết quả soát. Mục A–E vẫn giữ làm tài liệu tham khảo.
+Bảng này là bước 7 của LÕI QUY TRÌNH VIẾT (docs/SANGTAC.md): chỉ soát SAU khi dàn đã thiết kế và được chủ kênh duyệt. Logic phải chốt ở dàn, không trông vào bảng này để tìm. Bảng gom mọi luật ở mục A–E. Nhóm 1, 2, 4 là luật cứng. Nhóm 3 (Chuyện) soát để tránh lỗi và tránh lặp khuôn, không phải để ép truyện vào một hình dạng. Viết xong truyện thì đọc soát từng đoạn theo bảng, mỗi câu trả lời CÓ hoặc KHÔNG. Đoạn nào trượt thì viết lại cả đoạn, không chêm câu vá. Gửi truyện kèm kết quả soát. Mục A–E vẫn giữ làm tài liệu tham khảo.
 
 **1. Logic**
 
