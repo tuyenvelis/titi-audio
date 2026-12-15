@@ -11,4 +11,9 @@ Lỗi bắt được ở bước 7, đã viết lại:
 - Xưng gọi: chồng cô Hạnh được gọi là "chú Hai" cho khớp với cách má gọi "anh Hai", không gọi theo tên vợ.
 - Câu kết "ghi thêm một dòng" chưa rõ ghi gì. Đổi thành "ghi thêm một dòng y vậy".
 
+Lỗi chủ kênh bắt sau khi gửi (bước 7 của tao bỏ sót), đã viết lại:
+- Cảnh mở nhảy thời gian: mở bằng câu "ghi sổ", rồi lùi về đầu buổi chiều kể chị Diệu, rồi viết "rồi cô nói câu ghi sổ", tức là kể câu đó hai lần. Đã viết lại cảnh mở đi thẳng theo thứ tự: chị Diệu làm móng và kể chuyện, chị về, cô Hạnh vô, rủ dây mới, rồi câu "ghi sổ" ở cuối cảnh, sau đó mới tới câu nhãn.
+- Nhân vật biết rồi mà hỏi lại: Vy mười năm nghe khách kể chuyện hụi, ngồi nói chuyện hụi với chị Diệu, vậy mà tối về lại hỏi má "hụi là sao". Gốc lỗi là tao cần chỗ để giải thích luật hụi cho người nghe nên bắt nhân vật hỏi. Đã sửa: Vy tự kể luật hụi bằng giọng người mười năm nghe khách kể, ngay trong cảnh chị Diệu. Tối đó Vy chỉ hỏi má chơi mấy chân, đóng bao lâu.
+- Tự rà sau hai lỗi trên, thấy thêm một chỗ mâu thuẫn: trong sổ của má, chú Tư và cô Ngân được ghi là đã hốt, nhưng cuối truyện hai người này lại là hụi sống. Đã đổi tên người hốt trong sổ thành anh Hải, chị Lan, ông Chín.
+
 Độ dài: khoảng 3.550 âm tiết, đọc tầm 15 phút. Câu nhãn kênh để trống, chờ chủ kênh chốt số.

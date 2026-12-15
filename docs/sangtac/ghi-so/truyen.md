@@ -4,25 +4,19 @@
 
 Tôi tên Vy, hai mươi bảy tuổi, làm móng mười năm, tiệm có hai cái ghế. Khách ruột nhất của tôi là cô Hạnh bán tạp hóa giữa hẻm. Từ ngày tôi mới mở tiệm, chiều thứ Sáu nào cô cũng ngồi ghế số một, làm bộ móng gel dài màu đỏ đô, xong móc bóp trả tiền mặt, chưa thiếu tôi một đồng.
 
-Chiều thứ Sáu, mùng ba tháng đó, làm xong, cô Hạnh xòe mười ngón tay ra ngắm, rồi nói:
-
-— Ghi sổ giùm cô nghen Vy.
-
-Mười năm, lần đầu tiên cô Hạnh ghi sổ.
-
-[câu nhãn kênh — chờ chủ kênh chốt số]
-
-Chiều đó tiệm có thêm chị Diệu ngồi ghế chờ. Chị Diệu bốn mươi tuổi, bán quần áo trên mạng, tối nào cũng livestream, nên nói chuyện ngoài đời cũng y như đang chốt đơn. Cô Hạnh chưa tới thì chị đã kể cho tôi nghe một tràng.
+Chiều thứ Sáu, mùng ba tháng đó, chị Diệu tới làm móng trước. Chị Diệu bốn mươi tuổi, bán quần áo trên mạng, tối nào cũng livestream, nên nói chuyện ngoài đời cũng y như đang chốt đơn. Tôi vừa ngâm tay chị vô thau nước ấm là chị kể một tràng.
 
 — Vy biết chưa, bà Hạnh mở thêm dây hụi mới rồi đó. Hai chục triệu một chân nha, không phải mười đâu. Kỳ đầu khui mùng mười, trùng ngày khui kỳ mười lăm của dây cũ luôn. Bả đi rủ từng nhà, rủ dữ lắm.
+
+Ở hẻm này không nhà nào không chơi hụi. Tôi không chơi, nhưng mười năm ngồi nghe khách kể thì luật hụi tôi thuộc lòng. Một dây có nhiều chân, mỗi tháng khui một lần, chân nào cũng đóng một số tiền như nhau. Mỗi lần khui chỉ một người được lấy hết số tiền cả dây đóng, gọi là hốt. Ai cần tiền gấp thì bỏ thăm, tức là chịu bớt cho cả dây một khoản, ai chịu bớt nhiều nhất thì hốt. Người chưa hốt gọi là hụi sống, mỗi kỳ được đóng ít đi đúng khoản bớt đó. Người hốt rồi gọi là hụi chết, phải đóng đủ tới kỳ cuối. Ai chịu chờ càng lâu thì cuối cùng hốt càng nhiều.
 
 — Dây cũ chưa xong mà mở dây mới hả chị?
 
 — Thì vậy đó. Mà dây cũ cũng lạ. Có con nhỏ tên Thủy, cháu bả ở Bình Dương, chơi gởi, hốt rồi, mà hai chục người trong dây chưa ai thấy mặt nó lần nào. — Chị Diệu hạ giọng. — Còn thằng Tuấn con bả, nghe nói chơi tiền ảo cháy sạch, người ta tới đòi nợ hoài. Chị nói vậy thôi nha, chị không có nói gì hết.
 
-Tôi đang dũa móng cho chị thì cô Hạnh bước vô. Hai chị em im re, chuyển qua chuyện thời tiết.
+Tôi vừa sơn xong lớp bóng cho chị thì cô Hạnh bước vô. Chị Diệu chào cô ngọt xớt, trả tiền rồi về.
 
-Lúc tôi sơn lớp gel thứ hai, cô Hạnh nói:
+Cô Hạnh ngồi xuống ghế số một. Lúc tôi sơn lớp gel thứ hai, cô nói:
 
 — Vy, vô cái dây mới với cô một chân đi. Cô cho con hốt kỳ hai, không lấy lãi. Có cục tiền đó mà sửa tiệm.
 
@@ -30,9 +24,15 @@ Lúc tôi sơn lớp gel thứ hai, cô Hạnh nói:
 
 — Thì ráng. Con gái phải có của để dành.
 
-Rồi cô ngắm móng, rồi cô nói câu ghi sổ.
+Làm xong, cô xòe mười ngón tay ra ngắm, rồi nói:
 
-Tôi ghi vô cuốn sổ nợ của tiệm, cuốn sổ mười năm nay chỉ có tên mấy đứa học sinh làm móng đi đám cưới chị. Tôi thấy lạ, nhưng nghĩ chắc bữa đó cô quên mang bóp.
+— Ghi sổ giùm cô nghen Vy.
+
+Mười năm, lần đầu tiên cô Hạnh ghi sổ.
+
+[câu nhãn kênh — chờ chủ kênh chốt số]
+
+Tôi ghi vô cuốn sổ nợ của tiệm, cuốn sổ mười năm nay chỉ có tên mấy đứa nhỏ trong hẻm làm móng đi đám cưới, hẹn đầu tháng trả. Tôi thấy lạ, nhưng nghĩ chắc bữa đó cô quên mang bóp.
 
 Tối, má tôi dọn cơm. Má năm mươi sáu tuổi, sáng nào cũng bán bánh canh ở đầu hẻm, hai chục năm nay rồi. Ăn được nửa chén, má nói:
 
@@ -42,17 +42,15 @@ Tối, má tôi dọn cơm. Má năm mươi sáu tuổi, sáng nào cũng bán b
 
 — Má có việc.
 
-Má nói vậy là không muốn nói thêm. Tôi đổi qua hỏi chuyện khác:
+Má nói vậy là không muốn nói thêm. Tôi hỏi vòng qua:
 
-— Mà hụi là sao má? Con nghe hoài mà không hiểu.
+— Má chơi mấy chân? Đóng bao lâu rồi má?
 
-Má gác đũa, giải thích. Dây hụi của cô Hạnh có hai chục chân. Mỗi tháng khui một lần, ai cũng đóng mười triệu một chân. Mỗi lần khui, chỉ một người được lấy hết số tiền cả dây đóng, gọi là hốt. Ai cần tiền gấp thì bỏ thăm, tức là chịu bớt một khoản cho cả dây. Ai chịu bớt nhiều nhất thì được hốt. Người chưa hốt gọi là hụi sống, mỗi tháng đóng mười triệu trừ đi khoản bớt đó. Người hốt rồi gọi là hụi chết, phải đóng đủ mười triệu tới cuối dây. Ai càng chịu chờ thì cuối cùng càng hốt được nhiều.
-
-— Má chờ mười bốn tháng rồi, — má nói. — Hai chân. Má mà hốt mùng mười, một chân được chừng trăm tám mươi mấy triệu.
+— Hai chân, dây mười triệu của cô Hạnh. Má chờ mười bốn tháng rồi. Má mà hốt mùng mười, một chân được chừng trăm tám mươi mấy triệu.
 
 Má lấy trong tủ ra một cuốn sổ học trò bìa xanh, cuốn má ghi kết quả từng kỳ khui, rồi ngồi bấm máy tính. Má tính xong đi rửa chén, để cuốn sổ lại trên bàn. Tôi lật coi chơi.
 
-Mười bốn kỳ, mười bốn cái tên người hốt, kế bên là số tiền bỏ thăm. Kỳ một là cô Hạnh, má nói chủ hụi được hốt đầu, lệ là vậy. Phần lớn là tên người trong hẻm tôi biết mặt: chú Tư xe ôm, cô Ngân dạy cấp một, anh Hải sửa xe. Nhưng có ba cái tên, má ghi thêm chữ "gởi" trong ngoặc: kỳ hai, Thủy; kỳ năm, chị Bảy, Long An; kỳ chín, anh Hùng, quận tám. Ba người đó bỏ thăm cao nhất trong mười bốn kỳ, gấp đôi người khác.
+Mười bốn kỳ, mười bốn cái tên người hốt, kế bên là số tiền bỏ thăm. Kỳ một là cô Hạnh, chủ hụi hốt đầu, lệ là vậy. Phần lớn là tên người trong hẻm tôi biết mặt: anh Hải sửa xe, chị Lan bán cà phê, ông Chín thợ hồ. Nhưng có ba cái tên, má ghi thêm chữ "gởi" trong ngoặc: kỳ hai, Thủy; kỳ năm, chị Bảy, Long An; kỳ chín, anh Hùng, quận tám. Ba người đó bỏ thăm cao nhất trong mười bốn kỳ, gấp đôi người khác.
 
 — Má, ba người gởi này là ai vậy?
 
@@ -60,9 +58,9 @@ Má nói vọng ra từ chỗ rửa chén:
 
 — Người quen cô Hạnh. Ở xa nên gởi tiền qua cổ, cổ đóng giùm. Hồi nào tới giờ chơi hụi cũng có người gởi.
 
-Tôi lấy điện thoại chụp lại từng trang, không hiểu sao tôi làm vậy. Đêm đó tôi nằm tính.
+Tôi lấy điện thoại chụp lại từng trang để lát nằm tính cho kỹ. Đêm đó tôi nằm tính.
 
-Theo lời má, người hốt rồi phải đóng đủ mười triệu mỗi tháng tới cuối dây. Ba người gởi đã hốt rồi, cô Hạnh đóng giùm. Chính cô cũng hốt rồi. Vậy tháng nào cô cũng phải đưa ra bốn mươi triệu cho bốn chân.
+Luật hụi thì người hốt rồi phải đóng đủ mười triệu mỗi tháng tới kỳ cuối. Ba người gởi đã hốt rồi, cô Hạnh đóng giùm. Chính cô cũng hốt rồi. Vậy tháng nào cô cũng phải đưa ra bốn mươi triệu cho bốn chân.
 
 Nếu ba người kia gởi tiền thật cho cô thì không có gì. Còn nếu không có ba người đó, thì một cái tạp hóa trong hẻm phải gánh bốn mươi triệu một tháng. Tôi không biết tạp hóa của cô lời bao nhiêu. Nhưng tôi biết một người có bốn chục triệu một tháng để đóng hụi thì không phải ghi sổ một trăm rưỡi tiền làm móng.
 
