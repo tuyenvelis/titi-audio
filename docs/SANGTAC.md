@@ -44,6 +44,10 @@ chưa viết câu văn nào.
 6. **Viết văn theo dàn đã duyệt** — từng cảnh viết bằng mắt người kể, chỉ dùng điều người kể đã biết tới cảnh đó. Không thêm
    sự kiện, nhân vật, thông tin ngoài dàn; thấy cần thì quay lại sửa dàn.
 7. **Soát bảng F** (docs/KYTHUAT-VIET.md) — bắt lỗi câu chữ và lỗi sót. Không phải chỗ đi tìm logic; logic đã chốt ở 1–4.
+8. **Người đọc độc lập** (chủ kênh duyệt 15/12/2026). Một tác tử chưa thấy dàn chỉ đọc file truyện như người nghe lần đầu,
+   liệt kê mọi chỗ: nhảy thời gian, ai biết gì vô lý, mâu thuẫn chi tiết và số, hành động phi lý, thắng nhờ trùng hợp, câu
+   sượng, chỗ nhạt. Agent sửa theo danh sách (lỗi logic thì sửa dàn trước nếu cần), ghi vào file soát, rồi mới gửi chủ kênh.
+   Chạy tuần tự, chỉ đọc một file bản sao ngoài repo, không sửa gì.
 
 Dạng file dàn (truyện viết tay để ở `docs/sangtac/<tên>/dan.md`): Hồ sơ sự thật (mốc giờ/ngày) → Bảng nhân vật → Chuỗi bước
 (mỗi bước: người kể biết gì trước bước, biết từ đâu, làm gì, đối thủ phản ứng gì, kết quả) → Kiểm hấp dẫn (trả lời từng câu
