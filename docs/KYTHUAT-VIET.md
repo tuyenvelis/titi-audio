@@ -234,6 +234,8 @@ Phần Tam Quốc gồm:
 
 Rút từ việc ĐỌC TRỌN cả 10 truyện mẫu (Dứa Audio, Mèo Lười, Tuyết Lộc, Mộng Lạc, Cô Ta Review), mỗi luật ghi rõ bao nhiêu trên 10 truyện làm vậy. Bản trước rút từ 4 truyện đọc trọn và 6 truyện đọc lướt nên có luật sai, đã bỏ. Mục này lo CHỮ NGHĨA, GIỌNG, GIỚI THIỆU NHÂN VẬT. Nhịp, mạch, mưu vẫn theo mục A–D. Không chép nguyên văn truyện mẫu; ví dụ dưới đây là câu tự viết.
 
+**MỤC E LÀ HƯỚNG THAM KHẢO, KHÔNG PHẢI CÔNG THỨC** (chủ kênh 15/12/2026). Số đếm cho biết truyện mẫu đã làm gì, không phải tỉ lệ phải theo. Truyện phải sáng tạo, đổi mới, có lối nghĩ khác lạ và cái móc khiến người nghe không dứt ra được. Viết theo khuôn thì YouTube xếp vào nội dung lặp khuôn ("templated"), kênh bị gõ. Chỉ phần "lỗi của truyện mẫu" và các luật logic, người nghe hiểu được là bắt buộc; còn lại lấy làm vốn rồi phá, trộn, đảo theo từng truyện.
+
 10 truyện, đánh số để tra:
 1 hợp đồng hôn nhân, cô vợ lười · 2 nhà họ Trịnh mỏ hỗn · 3 cô gái bị tưởng thất nghiệp · 4 tiệm thú cưng nghe tiếng lòng · 5 cậu bé lạc quan lớn lên · 6 minh tinh bị ghét đi show sinh tồn · 7 dì Mai, mẹ kế · 8 thiên kim thật giả, nhà có camera · 9 bị sa thải đền 6,23 tệ · 10 cô vợ võ sĩ dạy thiếu gia.
 
@@ -323,7 +325,7 @@ Luật rút ra:
 
 ## F. BẢNG SOÁT TRƯỚC KHI GỬI (chủ kênh 15/12/2026)
 
-Bảng này gom mọi luật ở mục A–E. Viết xong truyện thì đọc soát từng đoạn theo bảng, mỗi câu trả lời CÓ hoặc KHÔNG. Đoạn nào trượt thì viết lại cả đoạn, không chêm câu vá. Gửi truyện kèm kết quả soát. Mục A–E vẫn giữ làm tài liệu tham khảo.
+Bảng này gom mọi luật ở mục A–E. Nhóm 1, 2, 4 là luật cứng. Nhóm 3 (Chuyện) soát để tránh lỗi và tránh lặp khuôn, không phải để ép truyện vào một hình dạng. Viết xong truyện thì đọc soát từng đoạn theo bảng, mỗi câu trả lời CÓ hoặc KHÔNG. Đoạn nào trượt thì viết lại cả đoạn, không chêm câu vá. Gửi truyện kèm kết quả soát. Mục A–E vẫn giữ làm tài liệu tham khảo.
 
 **1. Logic**
 
@@ -351,8 +353,8 @@ Bảng này gom mọi luật ở mục A–E. Viết xong truyện thì đọc s
 - [ ] Mưu có giá phải trả. Mưu không gọi tên kế, không nhắc Tam Quốc hay điển tích.
 - [ ] Kế xương sống, kiểu mở, kiểu mạch và chế độ của nhân vật chính không trùng 3 truyện gần nhất.
 - [ ] Có hài, có bi, có tình.
+- [ ] Truyện có ít nhất một chỗ mới mà các truyện trước của kênh chưa làm (cách mở, cách kể, cú lật, góc nhìn, hay cách dùng mưu).
 - [ ] Súng Chekhov được cài trước, và được bắn.
-- [ ] Có một chi tiết cài ở đầu và được gọi lại ở cuối.
 - [ ] Kết bằng hình ảnh hoặc câu thoại, không giảng đạo lý (tối đa một câu rút ý bằng giọng nhân vật).
 
 **4. Câu chữ**
