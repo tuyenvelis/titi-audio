@@ -93,15 +93,17 @@ Tiệc vừa tàn, khách khứa về gần hết, tôi đang ngồi trong phòn
 
 Chị bước vô, đóng cửa lại, ngồi xuống cạnh tôi.
 
-"Hân nè, chị nói chuyện này em đừng buồn nha." Chị cầm tay tôi, giọng ngọt xớt. "Thằng Tuấn, em trai chị, đang làm ăn, kẹt chút vốn. Em cho chị mượn năm chục triệu trong tiền mừng cưới, Tết chị trả. Người trong nhà mà, giấy tờ chi cho mất tình."
+"Hân nè, chị nói chuyện này em đừng buồn nha." Chị cầm tay tôi, giọng ngọt xớt. "Thằng Tuấn, em trai chị, đang làm ăn, kẹt chút vốn. Em cho chị mượn năm chục triệu trong tiền mừng cưới, Tết chị trả. Người trong nhà mà, em đừng kể với thằng Khang nha, chị ngại."
 
 Tôi nhìn chị. Rồi tôi dạ.
 
-"Dạ, chị đợi em chút, em đi lấy cái thẻ."
+Lúc chị vừa mở miệng nói tới tiền, tay tôi đã theo thói quen bấm ghi âm trên điện thoại. Tôi chưa kịp chuyển khoản thì dưới nhà mẹ chồng gọi vọng lên, kêu tôi xuống tiễn mấy cô chú bên nội về lại Đồng Tháp.
 
-Tay tôi cầm điện thoại, theo thói quen bấm ghi âm từ lúc chị mở miệng nói tới tiền. Tôi đặt cái điện thoại xuống bàn trang điểm, đi qua phòng bên cạnh lục cái giỏ xách. Cái thẻ nằm lẫn trong đống phong bì mừng cưới, tôi tìm cũng hơi lâu. Lúc quay lại, chị Diễm đang đứng sát cửa sổ, vừa cất điện thoại vô túi áo, thấy tôi thì cười.
+"Dạ, chị ngồi chơi chút, em xuống tiễn khách rồi lên chuyển cho chị liền."
 
-Tôi chuyển khoản cho chị năm chục triệu, ngay trước mặt chị. Ở ô nội dung, tôi gõ đàng hoàng: "Chi Diem muon, hen tra Tet."
+Tôi để điện thoại trên bàn trang điểm rồi chạy xuống. Khách đông, người nào cũng nắm tay tôi dặn dò, tôi đứng dưới sân gần mười lăm phút mới lên lại được. Lúc tôi mở cửa phòng, chị Diễm đang đứng sát cửa sổ, vừa cất điện thoại vô túi áo, thấy tôi thì cười.
+
+Tôi cầm điện thoại lên, tắt ghi âm, rồi chuyển khoản cho chị năm chục triệu ngay trước mặt chị. Ở ô nội dung, tôi gõ đàng hoàng: "Chi Diem muon, hen tra Tet."
 
 Chị Diễm liếc màn hình, mặt hơi sượng một chút, rồi lại cười leng keng.
 
@@ -109,13 +111,13 @@ Chị Diễm liếc màn hình, mặt hơi sượng một chút, rồi lại cư
 
 "Dạ, em hay quên lắm chị. Ghi vô cho em nhớ mà nhắc chị." Tôi cười.
 
-Chị đi rồi, từ ngoài hành lang có một cái đầu thò vô, mắt tròn xoe. Đó là con bé Ngọc, em gái út của chồng tôi, hai mươi hai tuổi, sinh viên năm cuối. Chuyện gì trong nhà nó cũng biết trước người khác, và nói chuyện toàn chữ trên mạng.
+Chị đi rồi, từ ngoài hành lang có một cái đầu thò vô, mắt tròn xoe. Đó là con bé Ngọc, em gái út của chồng tôi, hai mươi hai tuổi, vừa học xong đại học, đang chờ ngày lấy bằng. Chuyện gì trong nhà nó cũng biết trước người khác, và nói chuyện toàn chữ trên mạng.
 
-"Chị Út ơi, chị bị dắt mũi rồi khum? Năm chục triệu đó, Tết năm nào chị Hai cũng hứa trả mà Tết năm nào cũng có lý do."
+"Chị Út ơi, chị Hai mượn tiền ai trong nhà cũng nói Tết trả á. Mà Tết nào chỉ cũng có lý do. Chị bị dắt mũi rồi khum?"
 
 "Dạ, để chị coi." Tôi nói.
 
-Cái file ghi âm hôm đó dài gần hai chục phút. Tôi lưu lại rồi quên mất tiêu. Phải tới gần mười tháng sau, tôi mới mở ra nghe.
+Tối đó tôi lưu cái file ghi âm vô máy, đặt tên là "Chị Hai mượn tiền". Rồi bao nhiêu chuyện sau đám cưới kéo tới, tôi quên luôn là trong máy có nó.
 
 * * *
 
@@ -361,7 +363,7 @@ Chị đi rồi, tôi ngồi nhìn bịch mứt gừng, trong đầu cứ lặp 
 
 Tôi chợt nhớ ra cái file ghi âm.
 
-Tôi lục điện thoại, tìm lại file ghi âm ngày cưới. Gần hai chục phút. Mấy phút đầu là tiếng chị mượn tiền, tiếng tôi dạ, tiếng tôi đi ra khỏi phòng. Rồi tới một khoảng im lặng, rồi có tiếng bấm điện thoại.
+Tôi lục điện thoại, tìm lại cái file tên "Chị Hai mượn tiền". Gần hai chục phút. Mấy phút đầu là tiếng chị mượn tiền, tiếng tôi dạ, tiếng mẹ chồng gọi vọng lên, tiếng tôi đi ra khỏi phòng. Rồi tới một khoảng im lặng, rồi có tiếng bấm điện thoại.
 
 Tôi đeo tai nghe vô, nghe tới đoạn đó thì ngồi thẳng lưng dậy.
 

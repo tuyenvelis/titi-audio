@@ -96,6 +96,10 @@ Phim có hình nên người xem tự hiểu. Truyện nghe thì người nghe c
 - **Không chặt câu thành mẩu** kiểu "Để một năm. Có thùng để mười tám tháng." trong lời kể thường. Câu ngắn chỉ dùng ở cao trào hoặc trong lời thoại gấp (A7), không dùng làm giọng mặc định.
 - **Không dùng câu sượng, nói tắt, nghe như văn viết cứng,** như "đen bóng vì tuổi", "mất họ thì nhà thùng chết", "về tới đầu đường là nhận ra nhà". Nói theo cách người Việt nói: "gỗ đã lên nước đen bóng vì đứng đó mấy chục năm", "nếu họ không lấy hàng nữa thì nhà thùng coi như hết đường sống", "xe chưa tới đầu hẻm mà đã ngửi thấy mùi mắm, là biết sắp về tới nhà".
 - **Không câu độn.** Câu nào không đẩy truyện tới, không cho người nghe thấy thêm cảnh hay người, không lộ thêm tính nhân vật thì bỏ. Ví dụ phải bỏ: "Chuyện này nói ra thì dài, nên để tôi kể từ đầu", "tôi kể sơ một chút", "Tôi hiểu. Hóa ra…" (giảng lại điều người nghe vừa thấy). Chuyển cảnh bằng chính nội dung của cảnh mới.
+- **Không chen câu nhảy tới tương lai giữa cảnh** (kiểu "Phải tới mười tháng sau tôi mới mở ra nghe"). Truyện nghe đi theo dòng thời gian. Muốn gài chi tiết cho sau này thì chỉ cần cho nó xuất hiện tự nhiên ("tôi lưu file lại rồi quên luôn"), không báo trước.
+- **Soát logic hành động:** hành động nào cũng phải có lý do thật. Chuyển khoản thì không cần đi lấy thẻ. Nhân vật rời khỏi phòng thì phải có việc khiến họ rời đi.
+- **Câu cửa miệng phải hợp ngữ cảnh,** không chêm máy móc. Câu "người trong nhà mà" chỉ đặt ở chỗ nhân vật đang lấy tình thân ra để né hay để ép. Đừng ghép nó với một vế không ai nhắc tới (như "giấy tờ chi" trong khi chẳng ai đòi giấy).
+- **Tuổi, nghề, học vấn phải khớp thực tế** (ví dụ vào đại học năm 18 tuổi, học 4 năm). Chỗ nào dễ gây thắc mắc thì nói cụ thể ("vừa học xong, chờ lấy bằng").
 - **Thử bằng tai:** đọc to từng đoạn. Chỗ nào nghe cụt, sượng, như bản tin hay như đọc gạch đầu dòng thì viết lại.
 
 - **Không chia chương, không đọc tiêu đề.** Truyện đọc liền một mạch. Chuyển cảnh bằng một câu mốc thời gian hoặc âm thanh ("Ba ngày sau…", "Điện thoại rung."), không bằng "Chương 2".
