@@ -232,55 +232,92 @@ Phần Tam Quốc gồm:
 
 ## E. Học từ truyện mẫu của các kênh audio đang chạy tốt (chủ kênh đưa 15/12/2026)
 
-Tổng kết 10 truyện mẫu (Dứa Audio, Mèo Lười, Tuyết Lộc, Mộng Lạc, Cô Ta Review). Đây là phần CHỮ NGHĨA, GIỌNG, GIỚI THIỆU NHÂN VẬT. Phần nhịp, mạch, mưu vẫn theo mục A–D. Không chép nguyên văn truyện mẫu. Các ví dụ dưới đây là câu tự viết theo lối đó.
+Rút từ việc ĐỌC TRỌN cả 10 truyện mẫu (Dứa Audio, Mèo Lười, Tuyết Lộc, Mộng Lạc, Cô Ta Review), mỗi luật ghi rõ bao nhiêu trên 10 truyện làm vậy. Bản trước rút từ 4 truyện đọc trọn và 6 truyện đọc lướt nên có luật sai, đã bỏ. Mục này lo CHỮ NGHĨA, GIỌNG, GIỚI THIỆU NHÂN VẬT. Nhịp, mạch, mưu vẫn theo mục A–D. Không chép nguyên văn truyện mẫu; ví dụ dưới đây là câu tự viết.
 
-### E1. Mở đầu (30–60 giây đầu)
+10 truyện, đánh số để tra:
+1 hợp đồng hôn nhân, cô vợ lười · 2 nhà họ Trịnh mỏ hỗn · 3 cô gái bị tưởng thất nghiệp · 4 tiệm thú cưng nghe tiếng lòng · 5 cậu bé lạc quan lớn lên · 6 minh tinh bị ghét đi show sinh tồn · 7 dì Mai, mẹ kế · 8 thiên kim thật giả, nhà có camera · 9 bị sa thải đền 6,23 tệ · 10 cô vợ võ sĩ dạy thiếu gia.
 
-Chọn một trong hai kiểu:
+### E1. Mở đầu
 
-- **Kiểu "văn án":** 3–5 câu tóm tình huống và hé cú vả, để người nghe biết trước sẽ sướng ở đâu. Họ ở lại để xem *diễn ra thế nào*, không phải để đoán *cái gì*.
-  Ví dụ: "Về làm dâu ba tháng, cả nhà gọi tôi là con Dạ. Chị dâu mượn tiền, tôi dạ. Anh chồng đòi giao hết ba cái tiệm, tôi cũng dạ. Tới buổi họp cuối năm, tôi dạ thêm một tiếng, rồi bật cái đoạn ghi âm từ ngày đám cưới."
-- **Kiểu tự giới thiệu kèm nghịch lý:** câu đầu là tên, tuổi và một nét lệch chuẩn. Câu sau theo dạng "người ta tưởng… họ đâu có biết…".
+| Kiểu mở | Số truyện | Truyện |
+|---|---|---|
+| Văn án: vài câu nén tình huống, thường hé luôn kết quả | 5/10 | 1, 6, 8, 9, 10 |
+| Tự giới thiệu "Tôi tên…" kèm thân phận hoặc nghịch lý | 3/10 | 3, 5, 7 |
+| Vào thẳng tình huống (bị đuổi việc) | 1/10 | 4 |
+| Giới thiệu một lèo cả nhà | 1/10 | 2 |
 
-Sau phần móc là câu nhãn kênh, rồi vào thẳng cảnh đầu tiên, có ngày giờ cụ thể.
+- Ít nhất 4/10 (7, 8, 9, 10) cho người nghe biết trước kết quả hoặc biết trước bí mật mà phản diện không biết (8: nhà có camera). Người nghe ở lại để xem *diễn ra thế nào*, không phải để đoán *cái gì*.
+- Sau phần mở, truyện vào một cảnh cụ thể có người, có chỗ, có việc đang xảy ra (quán vỉa hè, phòng họp, phòng trọ). Không truyện nào mở bằng tả cảnh suông.
+- Đổi kiểu mở giữa các truyện. Không trùng kiểu mở với 3 truyện gần nhất (xem F).
 
 ### E2. Giới thiệu nhân vật
 
-- **Ra mặt lần đầu:** tên, quan hệ với người kể, vai trò hoặc nghề, cộng một chi tiết để hình dung (ngoại hình hoặc một hành động trong cảnh). Tính cách lộ qua việc nhân vật làm, không cần gắn nhãn.
-- **KHÔNG gắn tật cho mọi nhân vật** (chủ kênh 15/12/2026; truyện mẫu cũng không làm vậy). Chỉ gắn tật hay câu cửa miệng khi cái tật đó được dùng tới trong chuyện (thành vũ khí, điểm yếu, hoặc cú lật). Mỗi truyện tối đa 2 nhân vật phụ có tật, tối đa 1 nhân vật có câu cửa miệng. Tật chỉ để trang trí thì bỏ.
-  Ví dụ có dùng tới: "Anh Hai tôi có cái tật ký mà không đọc." (về sau chính tật này bị lợi dụng)
-- **Ngoại hình chỉ 1–2 chi tiết, chọn chi tiết lộ tính cách.** Ví dụ: "Chị Diễm lúc nào cũng mặc áo dài lụa đi chợ, tay đeo ba chiếc vòng vàng, cười một cái là vòng kêu leng keng."
-- **Phản diện dán nhãn ngay bằng ví von dân dã** ("miệng ngọt như mía lùi", "cái loa phường", "camera chạy bằng cơm") để người nghe khỏi phải đoán ai đáng ghét. Phản diện vẫn phải có động cơ hợp lý (luật D: logic, nhân vật).
-- **Nhân vật chính CÓ THỂ có một "chế độ"** (lười, lạc quan, soi số…) khi truyện dựng lên từ nét đó. Không bắt buộc. Nhiều truyện mẫu hay có nhân vật chính là người bình thường gặp chuyện (dì Mai, 6,23 tệ). Xen kẽ hai kiểu giữa các truyện để không rập khuôn.
-- **Nhân vật xuất hiện lúc nào thì giới thiệu lúc đó** (chủ kênh 15/12/2026). Đầu truyện chỉ giới thiệu người kể, cùng lắm thêm 1–2 người ra trận ngay cảnh đầu tiên. Giới thiệu một lèo cả nhà thì tới lúc nhân vật phụ xuất hiện, người nghe đã quên ai là ai.
-- **Ngoại lệ duy nhất:** nhóm tối đa 4 người, tất cả là vai chính, và cả nhóm đều hành động ngay trong cảnh đầu tiên (kiểu "gia đình mỏ hỗn", nhà họ Trịnh). Ngoài trường hợp đó, không giới thiệu theo danh sách.
-- **Tật, nghề dùng làm súng Chekhov** phải cài lúc nhân vật ra mặt lần đầu, và lần ra mặt đó phải nằm trước cảnh cái tật được dùng tới.
-- **Nhân vật quay lại sau một quãng dài vắng mặt:** nhắc lại một chi tiết nhận diện cho người nghe nhớ ("chị Diễm, ba chiếc vòng leng keng").
+| Điều đếm được | Số truyện |
+|---|---|
+| Nhân vật phụ được giới thiệu lúc họ ra mặt lần đầu | 10/10 (truyện 2 có 4 vai chính giới thiệu đầu truyện, nhân vật phụ vẫn ra mặt mới giới thiệu) |
+| Nhân vật phụ có tật dùng làm vũ khí hay trang trí | 0/10 |
+| Nhân vật phụ có một nét hành vi, và nét đó chính là xung đột của màn họ xuất hiện | 2/10 rõ (5: đại ca chặn đường, bạn tự ép điểm, bạn giả chưa ôn; 10: bọn bắt cóc ngu là chỗ hài của màn) |
+| Nhân vật phụ có nhãn ví von ("loa phường", "ăng ten hóng hớt") | 3/10 (1, 3, 6) |
+| Nhân vật chính có "chế độ" (lười, lạc quan, đói, mê tiền…) | 5/10 (1, 2, 5, 6, 10) |
+| Nhân vật chính có thân phận hoặc năng lực ngầm thay cho chế độ | 2/10 (3, 4) |
+| Nhân vật chính là người bình thường gặp chuyện, không chế độ | 3/10 (7, 8, 9) |
 
-### E3. Mạch theo màn
+Luật rút ra:
 
-- **Truyện là chuỗi màn ngắn, mỗi màn 3–6 phút,** màn nào cũng có một cú vả hoặc một chỗ nghẹn.
-- **Khuôn một màn:** đối thủ ra chiêu → nhân vật chính "nhảy số", tính lời lỗ thành tiếng → đáp trả bằng chính cái tật, cái nghề của mình → đối thủ đổi sắc mặt, cứng họng → một người đứng ngoài nhận xét → câu chuyển màn ("Nhưng bà ta đâu dễ bỏ cuộc. Ba ngày sau…").
-- **Leo thang theo phạm vi:** trong nhà → họ hàng → nơi làm việc → hàng xóm → mạng xã hội hay báo chí. Đối thủ mạnh dần, người chứng kiến đông dần.
-- **Truyện cảm xúc vẫn chia màn,** nhưng thay cú vả bằng một chi tiết đắt (nửa cái bánh bao để dành trong túi áo; cái cục wifi ấm cho con mèo già).
-- **Không lặp khuôn y chang giữa các truyện** (rủi ro "templated" theo chính sách YouTube). Mỗi truyện đổi kiểu móc, kiểu chế độ của nhân vật chính, và kế xương sống (luật D7).
+- **Nhân vật ra mặt lúc nào giới thiệu lúc đó.** Một hai câu: vai hoặc quan hệ với người kể, cộng một chi tiết để hình dung (trang phục, dáng, tuổi, giọng, hoặc một hành động đang làm trong cảnh). Ví dụ tự viết: "Ông Tư chủ vựa, ngoài sáu mươi, nói câu nào cũng ngắn như cắt."
+- **Nhân vật phụ không có tật.** Tính cách lộ qua việc họ làm và câu họ nói trong cảnh. Chỉ cho nhân vật phụ một nét riêng khi nét đó là chuyện của màn họ xuất hiện (cái nét gây ra xung đột, hoặc là chỗ cười của màn đó). Hết màn thì thôi, không kéo nét đó theo suốt truyện cho có.
+- **Nhãn ví von cho phản diện là tùy chọn** (3/10), không bắt buộc. Có dùng thì một nhãn, đặt lúc họ ra mặt.
+- **Chế độ của nhân vật chính không bắt buộc** (5/10 có, 5/10 không). Xen kẽ giữa các truyện của kênh.
+- **Lý lịch nhân vật chính có thể nhỏ giọt** (truyện 10: nghề bán cá, vô địch võ, huấn luyện viên, từng dạy trường cảnh sát; mỗi chi tiết lộ ra đúng lúc nó giải quyết hoặc tạo ra tình huống). Điều kiện: chi tiết lộ trước hoặc ngay lúc được dùng, và các chi tiết không mâu thuẫn nhau (truyện 10 vừa "bán cá 10 năm" vừa "huấn luyện viên đội tuyển": lỗi, mình tránh).
+- **Giới thiệu một lèo** chỉ 1/10 làm (truyện 2): nhóm tối đa 4 người, cả 4 là vai chính và cùng hành động ngay cảnh đầu. Ngoài trường hợp đó không giới thiệu theo danh sách.
+- **Nhân vật quay lại sau quãng dài vắng mặt:** nhắc một chi tiết nhận diện cho người nghe nhớ.
+- **Một nhân vật làm "đường dây tin"** (truyện 9: đồng nghiệp cũ nhắn tin kể chuyện công ty cũ sụp; truyện 6: bình luận livestream) giúp kể tuyến bên kia mà không phải nhảy cảnh. Dùng khi truyện có hai tuyến.
+
+### E3. Mạch
+
+| Điều đếm được | Số truyện |
+|---|---|
+| Truyện là chuỗi màn, mỗi màn một tình huống | 10/10 |
+| Trục thời gian rõ (theo tuổi, theo ngày) | 4/10 (5, 6, 7, 9) |
+| Phản diện quay lại nhiều lần, lần sau nặng hơn hoặc thấp hèn hơn | 3/10 (3, 7, 8) |
+| Chi tiết hoặc câu thoại đầu truyện được gọi lại ở cuối | 6/10 (3, 5, 6, 7, 9, 10) |
+| Không có phản diện ra tay, chỉ có kẻ hèn tự sụp hoặc hoàn cảnh | 2/10 (5, 9) |
+
+Màn được dựng theo ba kiểu, tùy truyện:
+
+- **Phản diện ra chiêu, phe chính hóa giải** (1, 2, 3, 6, 8). Truyện 8 dùng quy tắc ba nấc: ba chiêu tăng dần, lật mặt, rồi một nấc cuối nguy hiểm nhất.
+- **Mỗi màn một người hoặc một việc mới tới** (4: mỗi màn một khách và một con vật; 9: mỗi màn một hợp đồng khó, song song tin công ty cũ đi xuống; 5: mỗi màn một năm học).
+- **Mỗi màn một lần thử tình cảm,** đáp lại bằng một chi tiết nghẹn hoặc một lần bênh vực (7: cái chăn dày, áo len hồng, bao lì xì dưới gối).
+
+Luật rút ra:
+
+- Màn nào cũng phải có một cú vả, một chỗ cười, hoặc một chỗ nghẹn.
+- Cài một chi tiết ở đầu để gọi lại ở cuối (6/10 làm). Nó là cái khóa cho kết.
+- Kiến thức nghề đặt vào màn thì cho người nghe thấy nhân vật làm, không giảng (truyện 9: hỏi giới hạn tạm ứng trước khi báo giá, ký được hợp đồng kẹt bốn tháng). Đúng với luật D "học được cách xử lý".
+- Không trùng kiểu mạch với 3 truyện gần nhất (rủi ro "templated", xem F).
 
 ### E4. Chữ nghĩa, giọng
 
-- **Giọng người kể có thái độ** (cà khịa, tự trào, lạc quan, lười…) và nói như đang kể cho bạn nghe.
-- **Con số cụ thể làm chỗ cười và làm bằng chứng:** 6,23 đồng; 25,6 nghìn một giờ; "mất đúng 2 phút, tiêu hao 5 calo".
-- **Câu cụt chỉ đặt ở chỗ cười hoặc chỗ căng** ("Cúp máy.", "Rẹt. Rẹt.", "Bốp."). Đoạn kể bình thường vẫn theo luật văn phong ở mục C: câu đủ ý, có từ nối.
-- **Tiếng động làm nhịp:** bốp, cạch, phụt, rẹt, tiếng cắn hạt dưa tách tách.
-- **Phản ứng của đối thủ tả bằng mặt và tay,** không bằng tính từ cảm xúc: "mặt đỏ sang tím", "trắng bệch như tờ giấy", "miệng há ra rồi ngậm lại", "ngón tay sơn đỏ run lẩy bẩy".
-- **Thoại:** đối thủ nói dài, ngọt mà có dao. Nhân vật chính đáp gọn trước, rồi tung một tràng chốt hạ có lập luận. Thoại nào cũng kèm động tác nhỏ: nhấp trà, vuốt nếp áo, đặt chén xuống "cạch".
-- **Từ chuyên môn giải bằng lời dân dã ngay trong thoại,** sao cho người không biết gì cũng hình dung được. Ví dụ: "mỗi tấn thép mình trả mắc hơn chợ một triệu hai, tính ra mỗi ngày mình đốt một chiếc xe Wave".
-- **Từ mạng và câu trend đặt vào miệng nhân vật hợp tuổi:** cá mặn, trà xanh, mỏ hỗn, nhảy số, flex, khum, ét o ét, tới công chuyện, chốt đơn, toang.
-- **Ví von đời thường cường điệu:** trở mặt "nhanh hơn lật bánh tráng", "lòng tham vắt ra nước nấu được ba nồi canh".
+- **Giọng người kể có thái độ** và nói như kể cho bạn nghe. Truyện hài cà khịa (1, 2, 6, 10), truyện nghẹn giản dị, câu ngắn, ít tính từ (7), truyện nghề lạnh và kiệm lời (9).
+- **Con số cụ thể** làm chỗ cười và làm bằng chứng (9 lấy con số làm tên truyện).
+- **Câu cụt chỉ đặt ở chỗ cười hoặc chỗ căng.** Đoạn kể thường vẫn theo luật văn phong mục C.
+- **Tiếng động làm nhịp:** bốp, rầm, cạch, xoảng.
+- **Phản ứng tả bằng mặt, tay, giọng,** không bằng tính từ cảm xúc.
+- **Câu lặp làm thương hiệu** chỉ một câu, của người kể, gọi lại 2–3 lần ở chỗ đắt (10: "…có đấy, nhưng mà không nhiều"). Lặp dày thành lỗi (9 lặp "nhìn 3 giây" và con số hàng chục lần: tránh).
+- **Từ chuyên môn giải bằng lời dân dã ngay trong thoại.**
+- **Từ mạng, câu trend** đặt vào miệng nhân vật hợp tuổi, hợp cảnh. Dày đặc như truyện 10 chỉ hợp truyện hài.
+- **Lỗi của truyện mẫu, mình không theo:** người kể đứng ra giảng động cơ của nhân vật khác thay vì cho thấy (8); chen đoạn ngôi thứ ba về phản diện ở cuối (9); chèn quảng cáo kênh giữa truyện (10).
 
 ### E5. Kết
 
-- **Màn thu hoạch** (tình cảm, được công nhận, đối thủ trả giá), rồi **một hình ảnh hoặc một câu thoại khép lại** (kết vòng tròn hoặc một câu đùa lửng). Cắt ở đó.
-- **Không giảng đạo lý chung chung** (luật A16). Truyện mẫu hay có đoạn này, mình không theo. "Điều dùng được" đưa vào mô tả video.
+| Kiểu kết | Số truyện |
+|---|---|
+| Không đạo lý: câu đùa, hình ảnh, vòng lặp | 3/10 (1, 2, 10) |
+| Một câu đạo lý hay ẩn dụ ngắn | 5/10 (3, 4, 5, 6, 7) |
+| Giảng đạo lý một tràng | 2/10 (8, 9) |
+
+- 7/10 truyện mẫu có đạo lý, nhưng luật kênh vẫn là **không giảng** (A16, chủ kênh). Kết bằng hình ảnh, câu thoại, hoặc chi tiết đầu truyện được gọi lại (10 kết bằng chính cảnh mở đầu lặp lại ở thế hệ sau; 9 kết bằng tờ giấy giữ trong ví; 7 kết bằng ngày cưới, người mẹ ruột bị chặn ngoài cửa).
+- Tối đa một câu rút ý, nói bằng giọng nhân vật và gắn vào hình ảnh cuối (kiểu "tình cảm như ống heo, không bỏ vô thì lấy đâu ra mà rút"). Không viết đoạn giảng.
 
 ---
 
@@ -301,7 +338,8 @@ Bảng này gom mọi luật ở mục A–E. Viết xong truyện thì đọc s
 
 - [ ] 60 giây đầu nói rõ ai kể, ở đâu, chuyện gì, vì sao đáng nghe. Không đánh đố.
 - [ ] Nhân vật xuất hiện lúc nào thì giới thiệu lúc đó: tên, quan hệ, một chi tiết để hình dung.
-- [ ] Tật và câu cửa miệng chỉ có ở nhân vật cần nó cho chuyện (tối đa 2 nhân vật phụ có tật, tối đa 1 câu cửa miệng). Không có tật nào chỉ để trang trí.
+- [ ] Nhân vật phụ không có tật. Nét riêng của nhân vật phụ chỉ có khi nét đó là chuyện của màn họ xuất hiện. Câu lặp thương hiệu tối đa một câu, của người kể.
+- [ ] Chi tiết lý lịch nhân vật chính lộ trước hoặc ngay lúc được dùng, và không mâu thuẫn nhau.
 - [ ] Từ nghề, từ chuyên môn được giải bằng lời thường ngay lần đầu, lồng trong thoại hoặc trong một câu kể.
 - [ ] Đi theo dòng thời gian. Không chen câu nhảy tới tương lai giữa cảnh.
 - [ ] Đọc như người ngoài nghề: đoạn nào phải đọc lại mới hiểu thì viết lại.
@@ -311,10 +349,11 @@ Bảng này gom mọi luật ở mục A–E. Viết xong truyện thì đọc s
 - [ ] Mỗi màn có một cú vả, một chỗ cười, hoặc một chỗ nghẹn. Không có màn chỉ để kể cho có.
 - [ ] Đối thủ có động cơ hợp lý và ít nhất một lần suýt thắng.
 - [ ] Mưu có giá phải trả. Mưu không gọi tên kế, không nhắc Tam Quốc hay điển tích.
-- [ ] Kế xương sống và chế độ của nhân vật chính không trùng 3 truyện gần nhất.
+- [ ] Kế xương sống, kiểu mở, kiểu mạch và chế độ của nhân vật chính không trùng 3 truyện gần nhất.
 - [ ] Có hài, có bi, có tình.
 - [ ] Súng Chekhov được cài trước, và được bắn.
-- [ ] Kết bằng hình ảnh hoặc câu thoại, không giảng đạo lý.
+- [ ] Có một chi tiết cài ở đầu và được gọi lại ở cuối.
+- [ ] Kết bằng hình ảnh hoặc câu thoại, không giảng đạo lý (tối đa một câu rút ý bằng giọng nhân vật).
 
 **4. Câu chữ**
 
