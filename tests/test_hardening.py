@@ -56,7 +56,7 @@ class OOMEngine:
 class AdaptiveBatch(unittest.TestCase):
     def test_ladder(self):
         eng = OOMEngine(4)
-        v = T.Voice("x", "preset:Trúc Ly")
+        v = T.Voice("x", "mau.wav")
         with mock.patch.object(T, "free_cuda"):
             out, bs = T.infer_adaptive(eng, [f"c{i}" for i in range(10)], v, 16, [16, 8, 4, 1])
         self.assertEqual(len(out), 10)
@@ -66,14 +66,14 @@ class AdaptiveBatch(unittest.TestCase):
     def test_gives_up_at_one(self):
         eng = OOMEngine(0)
         with mock.patch.object(T, "free_cuda"), self.assertRaises(TitiError):
-            T.infer_adaptive(eng, ["a", "b"], T.Voice("x", "preset:Trúc Ly"), 2, [16, 8, 4, 1])
+            T.infer_adaptive(eng, ["a", "b"], T.Voice("x", "mau.wav"), 2, [16, 8, 4, 1])
 
     def test_other_errors_propagate(self):
         class Bad(OOMEngine):
             def infer_batch(self, texts, v):
                 raise RuntimeError("shape mismatch")
         with self.assertRaises(RuntimeError):
-            T.infer_adaptive(Bad(9), ["a"], T.Voice("x", "preset:Trúc Ly"), 4, [4, 1])
+            T.infer_adaptive(Bad(9), ["a"], T.Voice("x", "mau.wav"), 4, [4, 1])
 
 
 class Retry429(unittest.TestCase):
