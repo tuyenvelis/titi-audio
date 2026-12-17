@@ -57,7 +57,7 @@ def load() -> Config:
     if local.exists():
         _merge(pipeline, read_yaml(local))
     hf = (pipeline.get("paths") or {}).get("hf_home")
-    if hf:  # model VieNeu/Whisper tải về trong repo thay vì ~/.cache (ổ C:)
+    if hf:  # model Whisper (HF) tải về trong repo thay vì ~/.cache (ổ C:)
         hp = Path(os.path.expandvars(os.path.expanduser(hf)))
         os.environ.setdefault("HF_HOME", str(hp if hp.is_absolute() else ROOT / hp))
         os.environ.setdefault("HF_HUB_DISABLE_SYMLINKS_WARNING", "1")
