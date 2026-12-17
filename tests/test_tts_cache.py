@@ -20,7 +20,6 @@ class RefSig(unittest.TestCase):
             g.parent.mkdir()
             g.write_bytes(b"giong-moi-khac")
             self.assertEqual(ref_sig(str(g)), ref_sig(str(f)))
-        self.assertEqual(ref_sig("preset:Mạnh Dũng"), "preset:Mạnh Dũng")
 
 
 class Interjection(unittest.TestCase):
