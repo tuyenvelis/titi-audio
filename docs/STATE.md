@@ -60,7 +60,7 @@ Công cụ rời: `python -m titi.brand.mascot` (đo benchmark/thumbnail: legacy
 - Câu móc dịch tiêu đề gốc bị giới hạn ~56 ký tự (100 − tiền tố − nhãn) → bản dịch mất sắc thái "白月光" (người thầm thương).
 - Chuyển thể: G1 của truyện bài tập không đạt khi chạy đầy đủ (14 lỗi chặn, đã sửa theo câu ở chế độ nhanh; 1 lỗi S2 còn lại dòng 998
   nghi là báo nhầm); bước nâng kịch tính (nay đã bỏ) hay gây lỗi G2 (84 → 61 → 48 lỗi chặn qua các vòng) — đang để tối thiểu.
-- Giấy phép thương mại VieNeu và điều khoản dịch vụ đã tạo giọng mẫu AI phải xác minh trước khi bật kiếm tiền (`docs/LICENSES.md`).
+- Giấy phép thương mại OmniVoice và điều khoản dịch vụ đã tạo giọng mẫu AI phải xác minh trước khi bật kiếm tiền (`docs/LICENSES.md`).
 - Kết quả test của commit này: xem mục 6.
 
 ## 6. Kết quả test (commit WIP 53efe94, `python -m unittest discover tests`, 195 s)
