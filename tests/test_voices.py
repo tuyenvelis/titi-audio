@@ -1,4 +1,4 @@
-"""Một giọng narrator + giọng dự phòng + ánh xạ cảm xúc → tín hiệu/tốc độ/độ lớn (không cần GPU)."""
+"""Một giọng narrator (clip giọng mẫu, OmniVoice) + ánh xạ cảm xúc → tín hiệu/tốc độ/độ lớn (không cần GPU)."""
 import contextlib
 import copy
 import io
@@ -26,7 +26,6 @@ SCRIPT = """[PART:1]
 [NAM:Khang|giận] Em im đi!
 [NAM:Khang|vui] Thật sao?
 """
-CATALOG = {"Ngọc Huyền": {"gender": "female"}, "Trúc Ly": {"gender": "female"}}
 
 
 def cfg_with(voices: dict, tmp: Path | None = None):
@@ -46,12 +45,14 @@ def events():
 
 class DefaultConfig(unittest.TestCase):
     def test_single_voice_default(self):
-        """12/2026: một giọng narrator (clone hoặc preset) cho mọi tag + đúng một preset dự phòng."""
+        """12/2026: một giọng narrator (clip giọng mẫu + ref_text) cho mọi tag; 17/12/2026 bỏ VieNeu → không preset, không dự phòng."""
         cfg = C.load()
         for k in ("mode", "slots", "spare_voices", "pitch_variants", "narrator_male", "style_on_clips", "whospeaks"):
             self.assertNotIn(k, cfg.voices)
         self.assertTrue(voice_ref(cfg.voices["narrator"]))
-        self.assertTrue(voice_ref(cfg.voices["narrator_fallback"]).startswith("preset:"))   # đường lui
+        self.assertFalse(voice_ref(cfg.voices["narrator"]).startswith("preset:"))
+        self.assertTrue(cfg.voices["narrator"].get("ref_text"))
+        self.assertNotIn("narrator_fallback", cfg.voices)
 
     def test_every_emotion_has_style(self):
         cfg = C.load()
@@ -71,22 +72,17 @@ class DefaultConfig(unittest.TestCase):
             self.assertFalse(x.get("cue_start") or x.get("cue_end"), e)
         self.assertGreater(st["khóc"].get("pause_s", 0), 0)
 
-    def test_doctor_passes_with_catalog(self):
-        cfg = C.load()
-        from titi.tts import preset_catalog
-        cat = preset_catalog()
-        if not cat:
-            self.skipTest("chưa cài vieneu")
-        bad = [x for x in check_voice_config(cfg, cat) if not x[1]]
-        self.assertEqual(bad, [])
-
 
 class Mapping(unittest.TestCase):
     def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.tmp, True)
+        (self.tmp / "private").mkdir()
+        A.save_wav(self.tmp / "private" / "narrator_ref.wav", np.zeros(4800, np.float32))
+        self.clip = str(self.tmp / "private" / "narrator_ref.wav")
         self.voices = {
             "emotions": ["bình_thường", "giận", "khóc", "thì_thầm", "vui"],
-            "narrator": {"voice": "preset:Trúc Ly"},
-            "narrator_fallback": {"voice": "preset:Ngọc Huyền"},
+            "narrator": {"voice": "private/narrator_ref.wav", "ref_text": "Lời mẫu."},
             "single": {"style_scale": 1.0, "cues": True},       # thử cơ chế; cấu hình thật tắt (voices.yaml)
             "emotion_style": {
                 "bình_thường": {"speed": 1.0, "gain_db": 0},
@@ -100,12 +96,12 @@ class Mapping(unittest.TestCase):
     def vm(self, voices=None, tmp=None):
         out = io.StringIO()
         with contextlib.redirect_stdout(out):
-            vm = VoiceMap(cfg_with(voices or self.voices, tmp))
+            vm = VoiceMap(cfg_with(voices or self.voices, tmp or self.tmp))
         return vm, out.getvalue()
 
     def test_every_tag_one_voice(self):
         (vm, log), ev = self.vm(), events()
-        self.assertEqual({vm.for_event(e).ref for e in ev.values()}, {"preset:Trúc Ly"})   # không cần bible
+        self.assertEqual({vm.for_event(e).ref for e in ev.values()}, {self.clip})   # không cần bible
         self.assertEqual(log, "")
 
     def test_emotion_style(self):
@@ -121,10 +117,10 @@ class Mapping(unittest.TestCase):
         whisper = vm.for_event(ev[("Mai", "thì_thầm")])
         self.assertLess(whisper.gain_db, angry.gain_db)
         nar = vm.for_event(ev[("DẪN", "bình_thường")])
-        self.assertEqual((nar.ref, nar.speed, nar.gain_db, nar.cue_start), ("preset:Trúc Ly", 1.0, 0.0, ""))
+        self.assertEqual((nar.ref, nar.speed, nar.gain_db, nar.cue_start), (self.clip, 1.0, 0.0, ""))
 
     def test_cue_every_is_stable_and_sparse(self):
-        v = Voice("narrator#0:khóc", "preset:Trúc Ly", cue_start="[thở dài]", cue_every=3)
+        v = Voice("narrator#0:khóc", "mau.wav", cue_start="[thở dài]", cue_every=3)
         texts = [f"Câu số {i} của cô ấy." for i in range(60)]
         got = [v.text_for_engine(t) for t in texts]
         self.assertEqual(got, [v.text_for_engine(t) for t in texts])   # ổn định → cache giữ được
@@ -134,53 +130,34 @@ class Mapping(unittest.TestCase):
         self.assertEqual(strip_cues("[thở dài] Mẹ ơi [cười]."), "Mẹ ơi .")
 
     def test_clone_clip_used_when_readable(self):
+        (vm, log), ev = self.vm(), events()
+        self.assertEqual(log, "")
+        self.assertEqual({Path(vm.for_event(e).ref) for e in ev.values()}, {Path(self.clip)})
+        self.assertEqual([x for x in check_voice_config(cfg_with(self.voices, self.tmp)) if not x[1]], [])
+
+    def test_missing_or_broken_clip_is_error(self):
+        """Bỏ VieNeu → không còn giọng dự phòng preset: clip thiếu / hỏng là lỗi (không đọc bằng giọng khác)."""
         tmp = Path(tempfile.mkdtemp())
-        try:
-            v = copy.deepcopy(self.voices)
-            v["narrator"] = {"voice": "private/narrator_ref.wav"}
+        self.addCleanup(shutil.rmtree, tmp, True)
+
+        def broken():
             (tmp / "private").mkdir()
-            A.save_wav(tmp / "private" / "narrator_ref.wav", np.zeros(4800, np.float32))
-            (vm, log), ev = self.vm(v, tmp), events()
-            self.assertEqual(log, "")
-            self.assertEqual({Path(vm.for_event(e).ref) for e in ev.values()}, {tmp / "private" / "narrator_ref.wav"})
-            self.assertEqual([x for x in check_voice_config(cfg_with(v, tmp), CATALOG) if not x[1]], [])
-        finally:
-            shutil.rmtree(tmp, ignore_errors=True)
+            (tmp / "private" / "narrator_ref.wav").write_bytes(b"hong")
 
-    def test_missing_or_broken_clip_falls_back_with_warning(self):
-        tmp = Path(tempfile.mkdtemp())
-        try:
-            v = copy.deepcopy(self.voices)
-            v["narrator"] = {"voice": "private/narrator_ref.wav"}
+        for setup, why in ((lambda: None, "không thấy file"), (broken, "không phải file WAV")):
+            setup()
+            with self.assertRaises(TitiError) as cm:
+                self.vm(self.voices, tmp)
+            self.assertIn(why, str(cm.exception))
+            bad = [x for x in check_voice_config(cfg_with(self.voices, tmp)) if not x[1]]
+            self.assertEqual([x[0] for x in bad], ["giọng narrator: private/narrator_ref.wav"])
 
-            def broken():
-                (tmp / "private").mkdir()
-                (tmp / "private" / "narrator_ref.wav").write_bytes(b"hong")
-
-            for setup, why in ((lambda: None, "không thấy file"), (broken, "không phải file WAV")):
-                setup()
-                (vm, log), ev = self.vm(v, tmp), events()
-                self.assertEqual({vm.for_event(e).ref for e in ev.values()}, {"preset:Ngọc Huyền"})
-                self.assertIn("⚠ đang dùng giọng dự phòng preset:Ngọc Huyền", log)
-                self.assertIn(why, log)
-                self.assertIn(why, vm.fallback_reason)
-                bad = [x for x in check_voice_config(cfg_with(v, tmp), CATALOG) if not x[1]]
-                self.assertEqual([x[0] for x in bad], ["giọng narrator: private/narrator_ref.wav"])
-                self.assertIn("narrator_fallback", bad[0][2])
-            self.assertIn("⚠", self.vm(v, tmp)[1])                       # cảnh báo mỗi lần chạy, không chỉ lần đầu
-            v["narrator_fallback"] = {"voice": "khac.wav"}               # dự phòng phải là preset
-            with self.assertRaises(TitiError):
-                self.vm(v, tmp)
-        finally:
-            shutil.rmtree(tmp, ignore_errors=True)
-
-    def test_doctor_flags_unknown_preset_and_missing_style(self):
+    def test_doctor_flags_missing_ref_text_and_style(self):
         v = copy.deepcopy(self.voices)
-        v["narrator"] = {"voice": "preset:Không Có"}
-        bad = {x[0] for x in check_voice_config(cfg_with(v), CATALOG) if not x[1]}
-        self.assertIn("giọng narrator: preset:Không Có", bad)
+        v["narrator"].pop("ref_text")
+        self.assertIn("ref_text của giọng narrator", {x[0] for x in check_voice_config(cfg_with(v, self.tmp)) if not x[1]})
         v["emotion_style"].pop("giận")
-        self.assertIn("emotion_style: giận", {x[0] for x in check_voice_config(cfg_with(v), CATALOG) if not x[1]})
+        self.assertIn("emotion_style: giận", {x[0] for x in check_voice_config(cfg_with(v, self.tmp)) if not x[1]})
 
 
 class AsrCompare(unittest.TestCase):
