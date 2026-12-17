@@ -1,6 +1,6 @@
-# Từ điển phát âm cho TTS: chữ trong kịch bản → cách đọc kiểu Việt để VieNeu không đọc lơ lớ/đánh vần sai.
+# Từ điển phát âm cho TTS: chữ trong kịch bản → cách đọc kiểu Việt để TTS không đọc lơ lớ/đánh vần sai.
 #
-# - Áp ở titi/textnorm.py → normalize_for_tts(), CHỈ cho chữ gửi VieNeu (và quy đổi bản Whisper chép lại khi chấm CER).
+# - Áp ở titi/textnorm.py → normalize_for_tts(), CHỈ cho chữ gửi engine TTS (và quy đổi bản Whisper chép lại khi chấm CER).
 #   Kịch bản, phụ đề, SEO, hình giữ nguyên chữ gốc ("email", "Zalo"…).
 # - Khớp cả từ, không phân biệt hoa thường, mục dài thay trước, thay một lượt (chữ đã thay không bị thay tiếp).
 # - Viết tắt TOÀN PHỤ ÂM 2–5 chữ in hoa (HCM, TV, BMW, GĐ…) tự đánh vần theo tên chữ cái Việt (textnorm.LETTERS),
