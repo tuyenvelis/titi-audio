@@ -1,4 +1,4 @@
-"""Giọng đọc chồng (chủ kênh 05/12/2026): VieNeu nạp MỘT lần, đọc theo lô; Whisper CPU kiểm lô vừa đọc ở luồng riêng; câu nghi
+"""Giọng đọc chồng (chủ kênh 05/12/2026): engine nạp MỘT lần, đọc theo lô; Whisper CPU kiểm lô vừa đọc ở luồng riêng; câu nghi
 sai gom lại đọc lại theo lô, tối đa `max_retakes` vòng. Không GPU / Whisper thật."""
 from __future__ import annotations
 
@@ -45,7 +45,7 @@ class Chk:
 
 
 def jobs(texts):
-    v = tts.Voice("narrator#0:bình_thường", "preset:x")
+    v = tts.Voice("narrator#0:bình_thường", "mau.wav")
     return [{"hash": f"h{k}", "text": t, "norm": t, "say": t, "parts": [t], "voice": v, "lineno": k} for k, t in enumerate(texts)]
 
 
@@ -53,7 +53,7 @@ class Overlap(unittest.TestCase):
     def setUp(self):
         self.cfg = copy.deepcopy(CFG)
         T = self.cfg.pipeline["tts"]
-        T.update(engine="vieneu", asr_check=True, asr_device="cpu", max_retakes=2, batch_size=4, max_cer=0.12, overlap=True)
+        T.update(engine="omnivoice", asr_check=True, asr_device="cpu", max_retakes=2, batch_size=4, max_cer=0.12, overlap=True)
         self.d = Path(tempfile.mkdtemp())
         Eng.loads = 0
 
@@ -85,7 +85,7 @@ class Overlap(unittest.TestCase):
     def test_one_load_batches_and_retake_by_batch(self):
         texts = [f"câu số {k}" for k in range(9)] + ["câu khó đọc", "câu khó nữa"]
         js, res, made = self.run_(texts)
-        self.assertEqual(len(made), 1)                         # nạp VieNeu một lần cho cả bước (cả vòng đọc lại)
+        self.assertEqual(len(made), 1)                         # nạp engine một lần cho cả bước (cả vòng đọc lại)
         self.assertEqual(made[0].calls, [4, 4, 3, 2])          # lô 4 · vòng 2 đọc lại 2 câu khó trong MỘT lô
         self.assertEqual(res["h9"]["cer"], 0.0)
         m = res["_meta"]                                       # số đo ghi vào lines.json để so giữa các truyện
@@ -129,7 +129,7 @@ class ReuseUnchanged(unittest.TestCase):
     def test_only_changed_line_read(self):
         import numpy as np
         d = Path(tempfile.mkdtemp())
-        v = tts.Voice("narrator#0:bình_thường", "preset:x")
+        v = tts.Voice("narrator#0:bình_thường", "mau.wav")
         old = [{"file": f"lines/o{k}.wav", "say": t, "ref": v.ref, "pitch": v.pitch, "speed": v.speed, "gain_db": v.gain_db,
                 "mode": "group", "joined": True, "cer": 0.0} for k, t in enumerate(["một", "hai", "ba"])]
         for k in range(3):
