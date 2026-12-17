@@ -101,7 +101,7 @@ def has_filter(name: str) -> bool:
 
 
 # Rubber Band cho giọng nói (chỉ dùng khi phải đổi cao độ): giữ formant, cao độ chất lượng cao, khung ngắn — đo trên
-# 18 câu VieNeu thật, khung ngắn méo khứ hồi ×1,1→÷1,1 thấp nhất (3,02 dB log-mel; mixed/soft 3,81; smooth 6,63).
+# 18 câu TTS thật (đo thời VieNeu), khung ngắn méo khứ hồi ×1,1→÷1,1 thấp nhất (3,02 dB log-mel; mixed/soft 3,81; smooth 6,63).
 RUBBERBAND_SPEECH = "formant=preserved:pitchq=quality:channels=together:window=short"
 
 
