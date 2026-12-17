@@ -132,6 +132,95 @@ def align_cuts(lines: list[str], words: list[tuple[float, float, str]], fold, *,
     return cuts
 
 
+def silence_gaps(x, sr: int, *, db: float = -45.0, min_gap: float = 0.06, win: float = 0.01) -> list[tuple[float, float]]:
+    """Khoảng lặng bên trong (không tính lặng đầu/cuối file): [(bắt đầu, kết thúc) giây], ngưỡng RMS `db` mỗi cửa sổ `win`."""
+    import numpy as np
+    w = max(1, int(win * sr))
+    n = len(x) // w
+    if n == 0:
+        return []
+    rms = np.sqrt((np.asarray(x[: n * w], dtype=np.float64).reshape(n, w) ** 2).mean(1))
+    quiet = 20 * np.log10(np.maximum(rms, 1e-9)) < db
+    out, s = [], None
+    for i, q in enumerate(quiet):
+        if q and s is None:
+            s = i
+        if not q and s is not None:
+            if s > 0 and (i - s) * win >= min_gap:
+                out.append((s * win, i * win))
+            s = None
+    return out
+
+
+def _pause_points(lines: list[str]) -> list[tuple[float, str]]:
+    """Chỗ dấu câu trong cả đoạn gom: [(tỉ lệ âm tiết đứng trước, loại)] — loại 'cut' (ranh giới hai câu kịch bản),
+    'stop' (. ? ! … : ; giữa một câu), 'comma'. Không tính dấu cuối câu chót."""
+    words = [(w, k) for k, t in enumerate(lines) for w in t.split()]
+    n = len(words)
+    out = []
+    for i, (w, k) in enumerate(words[:-1]):
+        if words[i + 1][1] != k:
+            out.append(((i + 1) / n, "cut"))
+        elif re.search(r"[.?!…:;]$", w):
+            out.append(((i + 1) / n, "stop"))
+        elif w.endswith(","):
+            out.append(((i + 1) / n, "comma"))
+    return out
+
+
+def silence_cuts(x, sr: int, lines: list[str], *, db: float = -45.0, min_gap: float = 0.06, tol: float = 0.1,
+                 min_win: float = 0.35) -> list[float] | None:
+    """Mốc cắt giữa các câu của một đoạn gom KHÔNG cần Whisper (engine OmniVoice, tts.asr_check tắt).
+
+    Khớp theo thứ tự (quy hoạch động) dãy DẤU CÂU của chữ với dãy KHOẢNG LẶNG của tiếng, cả hai đặt trên trục thời gian
+    CÓ TIẾNG (đã trừ các khoảng lặng, nên chỗ nghỉ dài không đẩy lệch vị trí ước theo âm tiết). Khoảng lặng được bỏ qua khi
+    mô hình ngừng giữa câu ("Ai… vừa nói vậy?"); dấu câu được bỏ qua khi mô hình đọc liền (dấu phẩy hay gặp). Mỗi ranh giới
+    câu kịch bản PHẢI khớp một khoảng lặng lệch ≤ max(min_win, tol × thời gian có tiếng), không thì None (đoạn lùi về đọc
+    từng câu — không cắt nhầm giữa câu). Đo 17/12/2026: mốc đúng lệch ≤ 0,15 s."""
+    if len(lines) < 2:
+        return []
+    gaps = silence_gaps(x, sr, db=db, min_gap=min_gap)
+    total = len(x) / sr
+    speech = total - sum(b - a for a, b in gaps)
+    if speech <= 0:
+        return None
+    pos, acc = [], 0.0                                  # vị trí khoảng lặng trên trục có tiếng
+    for a, b in gaps:
+        pos.append(a - acc)
+        acc += b - a
+    pts = _pause_points(lines)
+    win = max(min_win, tol * speech)
+    skip_pt = {"comma": 0.05, "stop": 0.25, "cut": float("inf")}
+    skip_gap = lambda k: 0.15 + (gaps[k][1] - gaps[k][0])        # bỏ một khoảng lặng dài thì tốn hơn
+    INF = float("inf")
+    m, n = len(pts), len(gaps)
+    D = [[INF] * (n + 1) for _ in range(m + 1)]
+    W = [[None] * (n + 1) for _ in range(m + 1)]
+    D[0][0] = 0.0
+    for i in range(m + 1):
+        for k in range(n + 1):
+            if D[i][k] == INF:
+                continue
+            if i < m and D[i][k] + skip_pt[pts[i][1]] < D[i + 1][k]:
+                D[i + 1][k], W[i + 1][k] = D[i][k] + skip_pt[pts[i][1]], (i, k, None)
+            if k < n and D[i][k] + skip_gap(k) < D[i][k + 1]:
+                D[i][k + 1], W[i][k + 1] = D[i][k] + skip_gap(k), (i, k, None)
+            if i < m and k < n:
+                err = abs(pos[k] - pts[i][0] * speech)
+                if err <= win and D[i][k] + err < D[i + 1][k + 1]:
+                    D[i + 1][k + 1], W[i + 1][k + 1] = D[i][k] + err, (i, k, k)
+    if D[m][n] == INF:
+        return None
+    cuts, i, k = [], m, n
+    while (i, k) != (0, 0):
+        pi, pk, g = W[i][k]
+        if g is not None and pts[pi][1] == "cut":
+            cuts.append(round((gaps[g][0] + gaps[g][1]) / 2, 3))
+        i, k = pi, pk
+    cuts.reverse()
+    return cuts if len(cuts) == len(lines) - 1 else None
+
+
 def plausible(cuts: list[float], total: float, lines: list[str], *, lo: float = 0.33, hi: float = 3.0, min_s: float = 0.2) -> bool:
     """Độ dài từng câu sau khi cắt hợp với tỉ lệ âm tiết (lệch quá → coi là không xác định được)."""
     edges = [0.0, *cuts, total]
