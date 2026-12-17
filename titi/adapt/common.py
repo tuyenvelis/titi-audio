@@ -158,11 +158,13 @@ class Ctx:
                 log(f"  [{step}] JSON chưa hợp lệ ({last}), gọi lại")
         raise TitiError(f"[{step}] LLM không trả kết quả hợp lệ sau {tries + 1} lần: {last}")
 
-    def set_passes(self, n: int, scenes: int = 0) -> None:
-        """Trần bước dịch chuyển thể = base + per_pass × số lượt dịch (+ per_scene × số cảnh viết lại khi chuyển thể hai bước)."""
+    def set_passes(self, n: int, scenes: int = 0, rounds: int = 0) -> None:
+        """Trần bước = base + per_pass × số lượt dịch (+ per_scene × số cảnh viết lại / lượt viết cảnh) (+ per_outline_round × số
+        vòng sửa / dựng lại dàn của luồng sáng tác)."""
         B = (acfg().get("budget") or {}).get(self.group)
         if isinstance(B, dict):
-            _RUN_EXTRA[self.group] = int(B.get("per_pass", 0)) * int(n) + int(B.get("per_scene", 0)) * int(scenes)
+            _RUN_EXTRA[self.group] = (int(B.get("per_pass", 0)) * int(n) + int(B.get("per_scene", 0)) * int(scenes)
+                                      + int(B.get("per_outline_round", 0)) * int(rounds))
 
     def calls(self) -> list[dict]:
         f = self.p("calls.jsonl")
