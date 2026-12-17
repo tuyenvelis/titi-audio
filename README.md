@@ -5,7 +5,7 @@ Máy làm hết các bước; người chỉ duyệt ở **2 điểm**: kịch b
 
 ```
 ingest → remake (G0 làm sạch + bảng Việt hóa → G2 dịch theo cảnh + kiểm + sửa theo câu) → hook → seo → ✅ DUYỆT 1
-→ voice (VieNeu, kiểm tra Whisper) → audio (timeline + trộn)
+→ voice (OmniVoice, gom câu ngắn theo khe lặng) → audio (timeline + trộn)
 → visual (tranh tô màu do code vẽ: sổ lò xo, bút dạ tô chậm, nhãn "Ti Ti Audio · Số N", chữ trôi chống reup — titi/art) → shorts → seo → thumb → qa → ✅ DUYỆT 2
 → bạn tự đăng
 ```
@@ -24,9 +24,8 @@ Giấy phép model: [`docs/LICENSES.md`](docs/LICENSES.md) · Chỉnh Windows ch
    pip install -r requirements.txt
    pip install -e .
    ```
-3. **VieNeu-TTS** (giọng đọc, chạy trên máy): cài PyTorch bản CUDA hợp với GPU, rồi cài VieNeu theo hướng dẫn ở
-   https://github.com/pnnbao97/VieNeu-TTS (hoặc `pip install vieneu`). Kiểm tra: `python -c "from vieneu import Vieneu"`.
-   Chưa cài được thì đặt `tts: {engine: dummy}` trong `config/pipeline.local.yaml` để chạy thử toàn pipeline với tiếng giả.
+3. **OmniVoice** (giọng đọc, chạy trên máy, venv RIÊNG vì cần torch 2.8): làm theo [`docs/VOICE.md`](docs/VOICE.md)
+   §OmniVoice mục Cài đặt, khai `tts.omnivoice.python`. Chưa cài được thì đặt `tts: {engine: dummy}` trong `config/pipeline.local.yaml` để chạy thử toàn pipeline với tiếng giả.
 4. **Lớp dựng hình**: không cần cài thêm — tranh tô màu dựng bằng Python (numpy/OpenCV/Pillow) + ffmpeg; thumbnail dựng bằng
    Pillow (không còn HyperFrames/Node).
 5. **LLM = Claude Code** (mặc định `llm.provider: claude_code`, dùng gói Claude đã đăng nhập, **không cần API key**):
@@ -46,8 +45,8 @@ Giấy phép model: [`docs/LICENSES.md`](docs/LICENSES.md) · Chỉnh Windows ch
 titi tts-calibrate                                # đo âm tiết/phút của giọng dẫn → ghi vào pipeline.local.yaml
 ```
 
-Giọng: một giọng `narrator` (clone bằng `titi voices clone`, nghe thử `titi voices test`) cho mọi tag; thiếu clip thì dùng
-preset `narrator_fallback` kèm cảnh báo — [`docs/VOICE.md`](docs/VOICE.md). Danh sách preset: `titi voices list`.
+Giọng: một giọng `narrator` (clip giọng mẫu + `ref_text`, clone bằng `titi voices clone`, nghe thử `titi voices test`) cho
+mọi tag; thiếu clip thì bước giọng báo lỗi — [`docs/VOICE.md`](docs/VOICE.md).
 
 ## Chọn truyện trên Bilibili
 
