@@ -4,7 +4,7 @@ paths:
   stories: stories            # mỗi truyện một thư mục stories/<NNN-slug>/
   voices: assets/voices       # file giọng mẫu để clone
   cache: .cache               # cache chuyển đổi âm thanh, render cảnh
-  hf_home: .cache/huggingface # model VieNeu/Whisper (HF_HOME) — để trong repo, không tải vào ổ C:
+  hf_home: .cache/huggingface # model Whisper (HF_HOME) — để trong repo, không tải vào ổ C:
   registry: data/registry.json
 
 llm:
@@ -59,20 +59,22 @@ ingest:
   min_duration_ratio: 0.97    # audio tải về ngắn hơn video gốc quá mức này → lỗi (Bilibili cắt bản chưa đăng nhập)
 
 tts:
-  engine: vieneu              # vieneu | dummy (dummy: sinh tiếng giả để chạy thử pipeline không cần GPU)
-  vieneu_mode: v3turbo
+  engine: omnivoice           # omnivoice | dummy (dummy: tiếng giả chạy thử không GPU). Chủ kênh 17/12/2026: OmniVoice "đọc oke", bỏ VieNeu
+  omnivoice:                  # docs/VOICE.md §OmniVoice — venv RIÊNG (torch 2.8), titi/omni_worker.py chạy trong venv đó
+    python: ../tts-thu/omnivoice/.venv/Scripts/python.exe   # tương đối từ thư mục repo
+    model: k2-fsa/OmniVoice
+    speed: 0.9                # 1.0: OmniVoice ước độ dài hụt → nén câu, bỏ chữ ("phủi nước", "con dấu khỏi túi")
   batch_size: 32              # đọc chồng (chủ kênh 06/12/2026 bật; docs/VOICE.md §Rút thời gian)
   batch_ladder: [32, 16, 8, 4, 1]  # CUDA hết bộ nhớ → tự giảm batch theo thứ tự này thay vì dừng
-  max_syllables_tts: 40       # câu dài hơn → tách tại dấu phẩy/liên từ, đọc từng mảnh rồi ghép (VieNeu: trần ~24 s/đoạn)
+  max_syllables_tts: 40       # câu dài hơn → tách tại dấu phẩy/liên từ, đọc từng mảnh rồi ghép (giữ câu đọc ổn định)
   split_gap_s: 0.18           # khoảng nghỉ giữa các mảnh của một câu đã tách
-  infer_kwargs: {}            # tham số thêm cho Vieneu.infer (temperature, ...)
   syllables_per_minute: 230   # ĐO LẠI bằng `titi tts calibrate` rồi sửa số này
   trim_db: -45                # cắt lặng đầu/cuối mỗi câu
   line_target_rms_db: -20     # MỌI câu cùng mức này (chuẩn lại lúc trộn video dài + Shorts; không theo cảm xúc — chủ kênh 03/12/2026)
   line_level_tol_db: 2        # qa: câu lệch quá ±N dB so với mức chuẩn → cảnh báo kèm số câu
   asr_check: false            # chủ kênh 09/12/2026: KHÔNG soát Whisper sau TTS (giọng đã chuẩn) → không đọc lại, không gom đoạn, không đọc chồng
   asr_model: large-v3
-  asr_device: cuda           # cpu = Whisper int8 trên CPU (dự phòng khi GPU 6 GB chật); Whisper chỉ nạp sau khi VieNeu rời GPU
+  asr_device: cuda           # cpu = Whisper int8 trên CPU (dự phòng khi GPU 6 GB chật); Whisper chỉ nạp sau khi engine rời GPU
   asr_cpu_threads: 8
   max_cer: 0.12               # tỉ lệ sai ký tự tối đa giữa câu đọc và kịch bản
   asr_aliases:                # Whisper viết khác chữ trong kịch bản nhưng đọc đúng → quy về một dạng trước khi so
@@ -81,13 +83,13 @@ tts:
     "tt": "ti ti"
   asr_fold_initials: [[tr, ch], [gi, d], [r, d], [s, x]]   # giọng Bắc: phụ âm đầu đọc như nhau, Whisper chép lệch
   max_retakes: 3              # gồm vòng đầu — giữ 3 vòng cả khi đọc chồng (chủ kênh 06/12/2026; 2 vòng còn 12 câu nghi lỗi so với 9)
-  overlap: true               # đọc chồng (VieNeu + Whisper nạp một lần, Whisper kiểm lô vừa đọc lúc VieNeu đọc lô sau): p005 904 → 699 s
+  overlap: true               # đọc chồng (engine + Whisper nạp một lần, Whisper kiểm lô vừa đọc lúc engine đọc lô sau): p005 904 → 699 s
   overlap_max_vram_mib: 5900  # VRAM đỉnh (cả máy) vượt → tắt đọc chồng cho truyện đó, đọc tuần tự, cảnh báo; lỗi GPU cũng vậy
   flagged_keep_timing: {max_pad_s: 0.6, max_speedup: 1.10}   # `titi voice --flagged`: câu đọc lại nắn về đúng độ dài cũ (thêm lặng / tăng tốc) → mốc thời gian không đổi, không dựng lại hình
   asr_skip_interjections: [a, á, à, ả, ạ, ã, ô, ồ, ố, ôi, ối, ơ, ờ, ớ, ừ, ư, ê, ế, ề, hả, hử, hừ, hự, ha, hà, há, hơ, ui, ái, ây, ấy, oa, ồ, ơi, ủa, ưm, hm, ừm]
                               # câu CHỈ toàn thán từ ("A a a a!" — tiếng hét) không đo CER: Whisper không có chữ để so (p001 05/12/2026)
   stretch: atempo             # đổi tốc độ giọng: atempo (WSOLA, CER Whisper 0,017 = bản gốc) | rubberband (0,033)
-  subprocess: true            # đọc VieNeu + chấm Whisper trong tiến trình con → tiến trình chính 0 MiB VRAM sau bước giọng
+  subprocess: true            # đọc giọng + chấm Whisper trong tiến trình con → tiến trình chính 0 MiB VRAM sau bước giọng
   line_peak_db: -1.0          # đỉnh câu vượt mức này → hạ cả câu (không kẹp đỉnh)
 
 voice_group:                  # GOM ĐOẠN ĐỌC (chủ kênh 02/12/2026, docs/VOICE.md §Gom đoạn) — câu liền nhau cùng người nói + cùng cảm xúc,
@@ -137,7 +139,7 @@ visual:                       # titi visual — tranh tô màu (titi/art, thông
     margin: 28                # khoảng cách tối thiểu tới thẻ nhân vật / thẻ mốc thời gian
   card_hold_s: 3.5
   parallel_renders: 4         # số tiến trình render (mỗi khung trang chia ĐOẠN THỜI GIAN song song; 4 ≈ bão hòa máy 20 luồng, ~150 khung/s)
-  gpu_encode: false           # libx264 (0 VRAM — chừa GPU cho VieNeu/ComfyUI); true = h264_nvenc
+  gpu_encode: false           # libx264 (0 VRAM — chừa GPU cho OmniVoice/ComfyUI); true = h264_nvenc
   audio_kbps: 128             # AAC của final.mp4/Shorts (giọng đọc). Trước: 192
 
 shorts:                       # chọn SAU giọng (titi/shorts_plan.py, docs/RULES.md §7); một bản dùng chung YouTube Shorts + TikTok.
