@@ -36,11 +36,11 @@ def fake_outline():
 
 
 class FakeLLM:
-    def __init__(self, fix_reply=None, recheck_sev="S2", fixed_outline=None):
+    def __init__(self, fix_reply=None, check_sevs=(), fixed_outline=None):
         self.steps = []
         self.fix_reply = fix_reply
-        self.recheck_sev = recheck_sev          # mức lỗi lượt kiểm model SAU khi sửa dàn
-        self.fixed_outline = fixed_outline      # dàn trả về khi sửa (mặc định: dàn sạch)
+        self.check_sevs = list(check_sevs)      # mức lỗi của lượt kiểm model thứ 1, 2, 3… (hết danh sách → S2)
+        self.fixed_outline = fixed_outline      # dàn trả về khi SỬA (mặc định: dàn sạch); dựng lại luôn trả dàn sạch
         self.keys, self.names = {}, {}
 
     def __call__(self, cfg, prompt, system, model):
@@ -52,13 +52,19 @@ class FakeLLM:
             self.steps.append("outline")
             return json.dumps(fake_outline(), ensure_ascii=False)
         if p.startswith("Bạn KIỂM LOGIC"):
-            sev = self.recheck_sev if "fix_outline" in self.steps else "S2"
+            n = self.steps.count("check")
+            sev = self.check_sevs[n] if n < len(self.check_sevs) else "S2"
             self.steps.append("check")
             return json.dumps({"findings": [{"type": "trùng_hợp", "severity": sev, "where": "steps.3", "msg": "m", "fix": "f"}]})
         if p.startswith("Bạn SỬA DÀN"):
             self.steps.append("fix_outline")
             O = self.fixed_outline or fake_outline()
             O["logline"] += " (đã sửa)"          # dàn sửa khác dàn gốc → lượt kiểm lại không trúng cache
+            return json.dumps(O, ensure_ascii=False)
+        if p.startswith("Bạn DỰNG LẠI"):
+            self.steps.append("rebuild" + re.search(r"từ mắt xích số (\d+)", p)[1])
+            O = fake_outline()
+            O["logline"] += " (dựng lại)"
             return json.dumps(O, ensure_ascii=False)
         if p.startswith("Bạn VIẾT một đoạn"):
             ns = [int(x) for x in re.findall(r"^- Cảnh (\d+) ", p, re.M)]
@@ -151,29 +157,55 @@ class Flow(unittest.TestCase):
             self.assertEqual(loc["flow"], "sáng_tác")
             self.assertEqual({p["entity"] for p in loc["persons"]}, {"p1", "p2", "p3"})
 
-    def test_s1_after_outline_fix_blocks_writing(self):
-        """RULES 2.8 bước 3: sửa dàn một vòng rồi kiểm lại; model còn S1 logic → G0 chưa đạt, không viết cảnh nào."""
-        fake = FakeLLM(recheck_sev="S1")
+    def test_s1_stuck_rebuilds_chain_then_passes(self):
+        """RULES 2.8 bước 3: vòng 1 sửa, kiểm lại CẢ code lẫn model; S1 còn nguyên ở cùng chỗ → vòng 2 không vá nữa mà dựng lại
+        chuỗi mưu từ mắt xích dính lỗi (steps.3 → bước 3), kiểm lại, hết S1 → G0 đạt và viết."""
+        fake = FakeLLM(check_sevs=["S1", "S1"])
         tmp, st, v = run_flow(fake)
         with tmp:
-            self.assertEqual((v["stage"], v["pass"]), ("G0", False))
-            self.assertEqual(fake.steps, ["cot", "outline", "check", "fix_outline", "check"])
-            self.assertFalse(st.p("script.txt").exists())
+            self.assertEqual(fake.steps[:7], ["cot", "outline", "check", "fix_outline", "check", "rebuild3", "check"])
+            self.assertEqual(v["stage"], "G2")
             rep = json.loads(st.p("write", "outline_check.json").read_text(encoding="utf-8"))
-            self.assertEqual([f["severity"] for f in rep["model_after"]], ["S1"])
-            self.assertFalse(rep["pass"])
-            self.assertIn("Model — logic, sau khi sửa dàn: 1 lỗi", st.p("write", "outline_check.md").read_text(encoding="utf-8"))
+            self.assertEqual([(r["kind"], r["from_step"], r["before"], r["after"]) for r in rep["rounds"]],
+                             [("sửa", 0, 1, 1), ("dựng lại", 3, 1, 0)])
+            self.assertTrue(rep["pass"])
+            md = st.p("write", "outline_check.md").read_text(encoding="utf-8")
+            self.assertIn("## Vòng 1 — sửa · lỗi chặn + S1: 1 → 1", md)
+            self.assertIn("## Vòng 2 — dựng lại từ bước 3 · lỗi chặn + S1: 1 → 0", md)
 
-    def test_code_error_after_outline_fix_blocks_writing(self):
-        """Dàn đã sửa còn lỗi chặn đo bằng code (phép tính tiền sai) → G0 chưa đạt dù model không còn S1."""
+    def test_code_error_persisting_triggers_rebuild(self):
+        """Sửa dàn sinh lỗi chặn code (tiền bấm sai); vòng 2 vá vẫn y lỗi đó → vòng 3 dựng lại; chỉ đưa lỗi còn lại từ vòng 2."""
         bad = fake_outline()
         bad["money"][2]["value"] = 170000000
         fake = FakeLLM(fixed_outline=bad)
         tmp, st, v = run_flow(fake)
         with tmp:
+            self.assertEqual(fake.steps[:9], ["cot", "outline", "check", "fix_outline", "check", "fix_outline", "check",
+                                              "rebuild1", "check"])
+            rep = json.loads(st.p("write", "outline_check.json").read_text(encoding="utf-8"))
+            self.assertEqual([r["kind"] for r in rep["rounds"]], ["sửa", "sửa", "dựng lại"])
+            self.assertEqual(rep["rebuilt"], ["vòng 3 từ bước 1"])
+            self.assertEqual(v["stage"], "G2")
+
+    def test_time_cap_stops_g0_without_dropping_story(self):
+        """Chạm trần thời gian → dừng, G0 chưa đạt, báo lỗi còn lại; không viết, không bỏ truyện."""
+        fake = FakeLLM(check_sevs=["S1"] * 9)
+        with mock.patch("titi.write.outline.loop_cap_s", return_value=-1):
+            tmp, st, v = run_flow(fake)
+        with tmp:
             self.assertEqual((v["stage"], v["pass"]), ("G0", False))
-            self.assertNotIn("scene", " ".join(fake.steps))
-            self.assertTrue(any(f["check"] == "tiền" for f in v["failures"]))
+            self.assertEqual(fake.steps, ["cot", "outline", "check"])
+            self.assertFalse(st.p("script.txt").exists())
+            self.assertIn("Dừng: chạm trần", st.p("write", "outline_check.md").read_text(encoding="utf-8"))
+
+    def test_step_of_maps_where_to_chain_link(self):
+        from titi.write.outline import step_of
+        O = {"steps": [{"n": 1, "scene": 1}, {"n": 2, "scene": 2}, {"n": 3, "scene": 3}],
+             "scenes": [{"n": 1, "date": "2026-12-01"}, {"n": 2, "date": "2026-12-05"}, {"n": 3, "date": "2026-12-09"}],
+             "schemes": [{"scene": 2}], "knowledge": [{"id": "k4", "scene": 3}]}
+        for w, n in (("steps.3", 3), ("scenes.2", 2), ("schemes.1", 2), ("truth.2026-12-04", 2), ("knowledge.k4", 3),
+                     ("persons.p9", 1), ("", 1)):
+            self.assertEqual(step_of(O, w), n, w)
 
     def test_fix_outside_list_is_rejected(self):
         def reply(ids):
