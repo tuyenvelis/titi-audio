@@ -36,9 +36,11 @@ def fake_outline():
 
 
 class FakeLLM:
-    def __init__(self, fix_reply=None):
+    def __init__(self, fix_reply=None, recheck_sev="S2", fixed_outline=None):
         self.steps = []
         self.fix_reply = fix_reply
+        self.recheck_sev = recheck_sev          # mức lỗi lượt kiểm model SAU khi sửa dàn
+        self.fixed_outline = fixed_outline      # dàn trả về khi sửa (mặc định: dàn sạch)
         self.keys, self.names = {}, {}
 
     def __call__(self, cfg, prompt, system, model):
@@ -50,11 +52,14 @@ class FakeLLM:
             self.steps.append("outline")
             return json.dumps(fake_outline(), ensure_ascii=False)
         if p.startswith("Bạn KIỂM LOGIC"):
+            sev = self.recheck_sev if "fix_outline" in self.steps else "S2"
             self.steps.append("check")
-            return json.dumps({"findings": [{"type": "trùng_hợp", "severity": "S2", "where": "steps.3", "msg": "m", "fix": "f"}]})
+            return json.dumps({"findings": [{"type": "trùng_hợp", "severity": sev, "where": "steps.3", "msg": "m", "fix": "f"}]})
         if p.startswith("Bạn SỬA DÀN"):
             self.steps.append("fix_outline")
-            return json.dumps(fake_outline(), ensure_ascii=False)
+            O = self.fixed_outline or fake_outline()
+            O["logline"] += " (đã sửa)"          # dàn sửa khác dàn gốc → lượt kiểm lại không trúng cache
+            return json.dumps(O, ensure_ascii=False)
         if p.startswith("Bạn VIẾT một đoạn"):
             ns = [int(x) for x in re.findall(r"^- Cảnh (\d+) ", p, re.M)]
             self.steps.append(f"scene{ns}")
@@ -126,7 +131,7 @@ class Flow(unittest.TestCase):
             for f in ("adapt/localization.json", "adapt/report.md", "adapt/verdict.json", "bible.json", "script.txt"):
                 self.assertTrue(st.p(f).exists(), f)
             self.assertEqual(v["stage"], "G2")
-            self.assertEqual(fake.steps[:4], ["cot", "outline", "check", "fix_outline"])
+            self.assertEqual(fake.steps[:5], ["cot", "outline", "check", "fix_outline", "check"])   # sửa dàn → kiểm lại model
             self.assertIn("read", fake.steps)
             self.assertIn("fixline", fake.steps)
             lines = st.p("script.txt").read_text(encoding="utf-8").splitlines()
@@ -145,6 +150,30 @@ class Flow(unittest.TestCase):
             loc = json.loads(st.p("adapt", "localization.json").read_text(encoding="utf-8"))
             self.assertEqual(loc["flow"], "sáng_tác")
             self.assertEqual({p["entity"] for p in loc["persons"]}, {"p1", "p2", "p3"})
+
+    def test_s1_after_outline_fix_blocks_writing(self):
+        """RULES 2.8 bước 3: sửa dàn một vòng rồi kiểm lại; model còn S1 logic → G0 chưa đạt, không viết cảnh nào."""
+        fake = FakeLLM(recheck_sev="S1")
+        tmp, st, v = run_flow(fake)
+        with tmp:
+            self.assertEqual((v["stage"], v["pass"]), ("G0", False))
+            self.assertEqual(fake.steps, ["cot", "outline", "check", "fix_outline", "check"])
+            self.assertFalse(st.p("script.txt").exists())
+            rep = json.loads(st.p("write", "outline_check.json").read_text(encoding="utf-8"))
+            self.assertEqual([f["severity"] for f in rep["model_after"]], ["S1"])
+            self.assertFalse(rep["pass"])
+            self.assertIn("Model — logic, sau khi sửa dàn: 1 lỗi", st.p("write", "outline_check.md").read_text(encoding="utf-8"))
+
+    def test_code_error_after_outline_fix_blocks_writing(self):
+        """Dàn đã sửa còn lỗi chặn đo bằng code (phép tính tiền sai) → G0 chưa đạt dù model không còn S1."""
+        bad = fake_outline()
+        bad["money"][2]["value"] = 170000000
+        fake = FakeLLM(fixed_outline=bad)
+        tmp, st, v = run_flow(fake)
+        with tmp:
+            self.assertEqual((v["stage"], v["pass"]), ("G0", False))
+            self.assertNotIn("scene", " ".join(fake.steps))
+            self.assertTrue(any(f["check"] == "tiền" for f in v["failures"]))
 
     def test_fix_outside_list_is_rejected(self):
         def reply(ids):
