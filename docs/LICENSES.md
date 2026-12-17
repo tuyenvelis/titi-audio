@@ -5,8 +5,7 @@ Tóm tắt điều kiện dùng cho kênh YouTube kiếm tiền. Đây là ghi c
 
 | Thành phần | Dùng ở | Giấy phép | Dùng thương mại / ghi chú |
 |---|---|---|---|
-| VieNeu-TTS v3 Turbo + giọng preset | giọng đọc | Apache-2.0 (model card) | Được, kể cả nội dung kiếm tiền; đồng ý của người đọc chỉ bảo đảm cho giọng preset. Clone giọng khác phải có quyền. |
-| MOSS-Audio-Tokenizer-Nano | codec của VieNeu | Apache-2.0 | Được |
+| OmniVoice (k2-fsa/OmniVoice) | giọng đọc (từ 17/12/2026; bỏ VieNeu) | xem model card | Chưa xác minh — kiểm trước khi bật kiếm tiền. Clone giọng phải có quyền. |
 | faster-whisper large-v3-turbo | kiểm tra giọng, nhận diện tiếng Trung | MIT (Whisper) | Được |
 | **Z-Image Turbo GGUF** (`z_image_turbo-Q5_K_M.gguf`, jayn7, lượng tử từ Tongyi-MAI/Z-Image-Turbo) | **ảnh thumbnail** (`titi thumb`) | Apache-2.0 | Được |
 | **Qwen3-4B GGUF** (`Qwen3-4B-Q5_K_M.gguf`, unsloth) | bộ mã hóa chữ của Z-Image (qua `CLIPLoaderGGUF`, type `lumina2`) | Apache-2.0 | Được |
@@ -53,5 +52,5 @@ Mục này do `titi voices clone` tự ghi — không sửa tay (chạy lại l�
 
 Nhắc trước khi bật kiếm tiền:
 - (a) Điều khoản của dịch vụ đã tạo giọng mẫu (giọng AI) phải cho phép dùng và clone giọng cho mục đích thương mại — kiểm và lưu bản điều khoản vào assets/voices/private/.
-- (b) Giấy phép thương mại của VieNeu-TTS (model + giọng clone) phải được XÁC MINH lại trên model card trước khi bật kiếm tiền.
+- (b) Giấy phép thương mại của OmniVoice (model + giọng clone) phải được XÁC MINH lại trên model card trước khi bật kiếm tiền.
 <!-- titi:voice-clone:end -->
