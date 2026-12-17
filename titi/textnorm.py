@@ -202,7 +202,7 @@ def apply_lexicon(text: str, lexicon: dict[str, str]) -> str:
 
 
 def changed_vn_words(text: str, norm: str) -> list[str]:
-    """Chữ tiếng Việt (âm tiết Việt, không viết HOA toàn bộ) của `text` bị đổi / mất / chèn thêm chữ đứng trước trong chữ gửi VieNeu
+    """Chữ tiếng Việt (âm tiết Việt, không viết HOA toàn bộ) của `text` bị đổi / mất / chèn thêm chữ đứng trước trong chữ gửi engine TTS
     `norm` — dấu hiệu từ điển phát âm đổi nhầm chữ Việt ("ai cũng" → "ây ai cũng"). Số, viết tắt, từ ngoại lai được phép đổi."""
     import difflib
     a = re.findall(r"\w+", nfc(text))
@@ -235,7 +235,7 @@ def spell_abbreviations(text: str) -> str:
 
 
 def normalize_for_tts(text: str, lexicon: dict[str, str] | None = None) -> str:
-    """Chữ gửi VieNeu: từ điển phát âm (từ mượn/viết tắt → cách đọc Việt) → đánh vần viết tắt còn lại → số thành chữ.
+    """Chữ gửi engine TTS: từ điển phát âm (từ mượn/viết tắt → cách đọc Việt) → đánh vần viết tắt còn lại → số thành chữ.
     Chỉ dùng cho TTS/ASR; chữ kịch bản hiển thị (phụ đề, SEO, hình) giữ nguyên."""
     t = nfc(text)
     t = t.replace("…", "...").replace("“", '"').replace("”", '"').replace("–", ", ").replace("—", ", ")
