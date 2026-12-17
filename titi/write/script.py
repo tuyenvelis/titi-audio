@@ -80,7 +80,7 @@ def write_scenes(ctx, N: dict, loc: dict) -> list[str]:
     """N: dàn đã thay id → key. → kịch bản thân truyện (có [BEAT:n] do code đặt)."""
     scenes = sorted(N.get("scenes") or [], key=lambda s: int(s.get("n") or 0))
     G = _groups(scenes)
-    ctx.set_passes(0, len(G))
+    ctx.set_passes(0, len(G), getattr(ctx, "outline_rounds", 0))
     body: list[str] = []
     lab = label_line(ctx.cfg, ctx.st)
     dan = json.dumps({k: N.get(k) for k in ("logline", "today", "persons", "truth", "money", "knowledge", "steps", "schemes", "scenes", "trends")},
