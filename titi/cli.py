@@ -40,14 +40,19 @@ def _scope(x):
 
 
 def cmd_remake(cfg, a):
-    """Chuyển thể (titi/adapt: cổng máy G0 → G2, chạy lại đi tiếp theo mã băm)."""
+    """Mặc định: SÁNG TÁC TỪ CỐT (titi/write, docs/RULES.md §2.8: cốt → dàn → kiểm dàn → viết theo cảnh → kiểm → sửa theo câu →
+    lời bình / nhãn / AD_BREAK; verdict G2 như cũ). `--chuyen-the`: luồng chuyển thể 1-1 cũ (titi/adapt, docs/ADAPT.md)."""
     st = _story(cfg, a.id)
     if getattr(a, "practice", False) and not st.practice:
         st.set_practice(True)
         log(f"  {st.id}: đánh dấu BÀI TẬP (không Số N, không ghi sổ thật)")
-    from .adapt import run
-    upto = getattr(a, "upto", None) or "G2"
-    v = run(cfg, st, upto=upto, practice=st.practice, scope=_scope(getattr(a, "scope", None))) or {}
+    if getattr(a, "chuyen_the", False):
+        from .adapt import run
+        upto = getattr(a, "upto", None) or "G2"
+        v = run(cfg, st, upto=upto, practice=st.practice, scope=_scope(getattr(a, "scope", None))) or {}
+    else:
+        from .write import run as write_run
+        v = write_run(cfg, st, practice=st.practice) or {}
     st = _story(cfg, a.id)
     log(f"  verdict {v.get('stage', '?')}: {'ĐẠT' if v.get('pass') else 'CHƯA ĐẠT'}"
         + "".join(f"\n    ✘ [{f.get('severity', '')}] {f.get('msg', '')}" for f in (v.get("failures") or [])[:8]))
@@ -285,13 +290,14 @@ def cmd_go(cfg, a):
         Registry(cfg).set(st.index, source_bvid=v.bvid)   # titi discover bỏ BV đã làm
     log(f"✔ tạo {st.id} ({'bài tập ' + st.ref if practice else f'số {st.index}'})")
     ingest(cfg, st, a.link)
-    cmd_remake(cfg, argparse.Namespace(id=str(st.dir), practice=practice, upto="G2", scope=None))
+    cmd_remake(cfg, argparse.Namespace(id=str(st.dir), practice=practice, upto="G2", scope=None,
+                                       chuyen_the=bool(getattr(a, "chuyen_the", False))))
     log(f"→ dừng ở DUYỆT 1: đọc {st.p('script.txt')} rồi `titi run {st.ref}` (đóng băng chữ) và `titi approve {st.ref} 1`")
 
 
 def _go_text(cfg, a):
-    """titi go <link Reddit>: tạo truyện + source.txt (tiếng Anh). Chuyển thể G0/G2 hiện viết cho nguồn tiếng Trung →
-    DỪNG ở đây (không chạy remake trên nguồn tiếng Anh) cho tới khi chuyển thể nhận nguồn tiếng Anh (docs/DISCOVER.md)."""
+    """titi go <link Reddit>: tạo truyện + source.txt (tiếng Anh) → sáng tác từ cốt (rút cốt nhận nguồn mọi ngôn ngữ). Chuyển thể
+    1-1 cũ chỉ nhận nguồn tiếng Trung → với `--chuyen-the` thì dừng sau khi lấy chữ."""
     from .discover_reddit import post_id
     from .ingest import ingest
     from .util import write_json
@@ -300,8 +306,12 @@ def _go_text(cfg, a):
     write_json(st.p("scout.json"), {"reddit": post_id(a.link), "link": a.link})
     log(f"✔ tạo {st.id} ({'bài tập ' + st.ref if practice else f'số {st.index}'})")
     ingest(cfg, st, a.link)
-    log("⚠ nguồn tiếng Anh: chuyển thể (G0→G2) hiện chỉ nhận nguồn tiếng Trung — đã lấy chữ vào source.txt, CHƯA chạy remake "
-        "(docs/DISCOVER.md mục Truyện chữ)")
+    if getattr(a, "chuyen_the", False):
+        log("⚠ nguồn tiếng Anh: chuyển thể 1-1 (G0→G2) chỉ nhận nguồn tiếng Trung — đã lấy chữ vào source.txt, CHƯA chạy remake "
+            "(docs/DISCOVER.md mục Truyện chữ)")
+        return
+    cmd_remake(cfg, argparse.Namespace(id=str(st.dir), practice=practice, upto="G2", scope=None, chuyen_the=False))
+    log(f"→ dừng ở DUYỆT 1: đọc {st.p('script.txt')} rồi `titi run {st.ref}` (đóng băng chữ) và `titi approve {st.ref} 1`")
 
 
 def cmd_discover(cfg, a):
@@ -350,7 +360,8 @@ def cmd_run(cfg, a):
     st = _story(cfg, a.id)
     if not st.done("remake"):
         with run_log(st, "remake"):
-            cmd_remake(cfg, argparse.Namespace(id=a.id, upto="G2", scope=None, practice=st.practice))
+            cmd_remake(cfg, argparse.Namespace(id=a.id, upto="G2", scope=None, practice=st.practice,
+                                               chuyen_the=st.p("adapt", "verdict.json").exists() and not st.p("write").exists()))
         st = _story(cfg, a.id)
         if not st.done("remake"):
             log("→ dừng: chuyển thể chưa tới G2")
@@ -458,16 +469,7 @@ def cmd_tts(cfg, a):
 
 
 def cmd_voices(cfg, a):
-    from .tts import preset_catalog, voice_ref
-    if a.action == "list":
-        cat = preset_catalog()
-        if not cat:
-            raise TitiError("Chưa cài vieneu (README mục Cài đặt)")
-        used = {r.split(":", 1)[1]: k for k in ("narrator", "narrator_fallback")
-                if (r := voice_ref(cfg.voices.get(k))).startswith("preset:")}
-        for name, info in cat.items():
-            print(f"  {name:<16} {info.get('description', '')}" + (f"   ← {used[name]}" if name in used else ""))
-    elif a.action == "clone":
+    if a.action == "clone":
         from .voice_clone import clone
         e = clone(cfg, a.sample, a.consent, name=a.name or "narrator", owner=a.owner or "", ai_generated=a.ai_generated,
                   asr=False if a.no_asr else None)
@@ -595,14 +597,18 @@ def cmd_doctor(cfg, a):
         ok &= bool(cond)
 
     chk("ffmpeg", shutil.which("ffmpeg"), "cài ffmpeg và thêm vào PATH")
-    for mod, hint in (("vieneu", "cài VieNeu-TTS (README)"), ("faster_whisper", "pip install faster-whisper"), ("yaml", "pip install pyyaml"), ("numpy", "pip install numpy")):
+    for mod, hint in (("faster_whisper", "pip install faster-whisper"), ("yaml", "pip install pyyaml"), ("numpy", "pip install numpy")):
         try:
             __import__(mod)
             have = True
         except ImportError:
             have = False
-        optional = mod == "vieneu" and cfg.pipeline["tts"]["engine"] == "dummy"
-        chk(f"python: {mod}" + (" (bỏ qua: tts.engine = dummy)" if optional and not have else ""), have or optional, hint)
+        chk(f"python: {mod}", have, hint)
+    if cfg.pipeline["tts"]["engine"] == "omnivoice":
+        from .util import ROOT
+        py = Path(str((cfg.pipeline["tts"].get("omnivoice") or {}).get("python") or ""))
+        py = py if py.is_absolute() else ROOT / py
+        chk(f"OmniVoice venv: {py}", py.is_file(), "cài venv OmniVoice (docs/VOICE.md §OmniVoice mục Cài đặt)")
     from .tts import check_voice_config
     for name, cond, hint in check_voice_config(cfg):
         chk(name, cond, hint)
@@ -619,15 +625,15 @@ def main(argv=None):
     sp = p.add_subparsers(dest="cmd", required=True)
     s = sp.add_parser("new", help="tạo truyện mới (cấp số Ti Ti Audio; --practice = bài tập, không số)"); s.add_argument("title"); s.add_argument("--source"); s.add_argument("--practice", action="store_true", help="truyện bài tập: không Số N, không ghi registry/sổ chống trùng"); s.set_defaults(fn=cmd_new)
     s = sp.add_parser("scout", help="chấm điểm độ win link Bilibili (nhiều link → xếp hạng)"); s.add_argument("links", nargs="+"); s.set_defaults(fn=cmd_scout)
-    s = sp.add_parser("go", help="tạo truyện → lấy phụ đề → remake (dừng ở DUYỆT 1); không link = truyện điểm cao nhất chưa dùng trong báo cáo discover mới nhất"); s.add_argument("link", nargs="?"); s.add_argument("--title"); s.add_argument("--practice", action="store_true", help="truyện bài tập"); s.set_defaults(fn=cmd_go)
+    s = sp.add_parser("go", help="tạo truyện → lấy phụ đề → remake (dừng ở DUYỆT 1); không link = truyện điểm cao nhất chưa dùng trong báo cáo discover mới nhất"); s.add_argument("link", nargs="?"); s.add_argument("--title"); s.add_argument("--practice", action="store_true", help="truyện bài tập"); s.add_argument("--chuyen-the", action="store_true", help="luồng chuyển thể 1-1 cũ (docs/ADAPT.md) thay cho sáng tác từ cốt"); s.set_defaults(fn=cmd_go)
     s = sp.add_parser("discover", help="săn truyện MỚI ĐĂNG đã nổ trên Bilibili (chỉ dựa vào Bilibili) → data/discover/<ngày_giờ>.md; used | unuse <BV> (docs/DISCOVER.md)"); s.add_argument("action", nargs="?", default="run", choices=["run", "reddit", "used", "unuse"]); s.add_argument("bv", nargs="?"); s.add_argument("--keywords", help="danh sách từ khóa, phân cách bằng dấu phẩy (mặc định discover.keywords)"); s.add_argument("--window-days", type=int, help="chỉ video đăng trong N ngày (3–5, mặc định discover.window_days)"); s.add_argument("--auto", type=int, default=0, help="chạy titi go cho N truyện điểm cao nhất (dừng ở DUYỆT 1)"); s.add_argument("--no-llm", action="store_true", help="bỏ gắn key/kiểm thể loại/đã kết/chữ ký bằng Claude (ghi 'chưa kiểm')"); s.add_argument("--vn", action="store_true", help="tham khảo bản Việt trên YouTube cho top 5 SAU khi xếp hạng (tốn hạn mức YouTube, không đổi điểm)"); s.set_defaults(fn=cmd_discover)
     s = sp.add_parser("ingest", help="lấy truyện gốc từ link Bilibili hoặc file text"); s.add_argument("id"); s.add_argument("source"); s.set_defaults(fn=cmd_ingest)
-    s = sp.add_parser("remake", help="chuyển thể (titi/adapt): cổng máy G0 → G2; chạy lại đi tiếp theo mã băm"); s.add_argument("id"); s.add_argument("--upto", choices=["G0", "G2"], default="G2"); s.add_argument("--scope", help="0..1 (vd. 0.68) hoặc ep1/ep2 — chỉ chuyển thể một phần"); s.add_argument("--practice", action="store_true", help="đánh dấu truyện bài tập"); s.set_defaults(fn=cmd_remake)
+    s = sp.add_parser("remake", help="sáng tác từ cốt (titi/write, RULES 2.8) → verdict G2; --chuyen-the: chuyển thể 1-1 cũ (titi/adapt)"); s.add_argument("id"); s.add_argument("--chuyen-the", action="store_true", help="luồng chuyển thể 1-1 cũ (--upto/--scope chỉ dùng ở luồng này)"); s.add_argument("--upto", choices=["G0", "G2"], default="G2"); s.add_argument("--scope", help="0..1 (vd. 0.68) hoặc ep1/ep2 — chỉ chuyển thể một phần"); s.add_argument("--practice", action="store_true", help="đánh dấu truyện bài tập"); s.set_defaults(fn=cmd_remake)
     s = sp.add_parser("fixlines", help='sửa theo câu do người soát chỉ ra (trước DUYỆT 1): --line N "lý do" (lặp lại được); chỉ các dòng đó, một vòng, rồi kiểm lại G2'); s.add_argument("id"); s.add_argument("--line", nargs=2, action="append", metavar=("N", "LÝ_DO")); s.set_defaults(fn=cmd_fixlines)
     s = sp.add_parser("lint", help="kiểm tra kịch bản (không gọi LLM)"); s.add_argument("id"); s.set_defaults(fn=cmd_lint)
     s = sp.add_parser("kinship", help="cây gia phả + bảng xưng hô (bible.family) → family.md"); s.add_argument("id"); s.set_defaults(fn=cmd_kinship)
     s = sp.add_parser("approve", help="duyệt (1: kịch bản + chữ đóng băng, 2: thành phẩm) — terminal (gõ lại số truyện) hoặc --chat \"duyệt <1|2> số <N>\""); s.add_argument("id"); s.add_argument("gate", choices=["1", "2"]); s.add_argument("--note"); s.add_argument("--force", metavar="LÝ_DO", default=None, help="DUYỆT 2: chấp nhận QA kỹ thuật chưa đạt (ghi lý do); không bỏ qua được cổng nội dung"); s.add_argument("--chat", metavar="CÂU", default=None, help='duyệt trong chat: nguyên văn câu chủ kênh, dạng "duyệt <1|2> số <N>"'); s.set_defaults(fn=cmd_approve)
-    s = sp.add_parser("voice", help="đọc giọng từng câu (VieNeu)"); s.add_argument("id"); s.add_argument("--flagged", action="store_true", help="chỉ đọc lại câu nghi lỗi"); s.add_argument("--out", metavar="THƯ_MỤC", help="chạy thử để đo: đọc vào thư mục này, không đụng voice/ của truyện"); s.set_defaults(fn=cmd_voice)
+    s = sp.add_parser("voice", help="đọc giọng từng câu (OmniVoice)"); s.add_argument("id"); s.add_argument("--flagged", action="store_true", help="chỉ đọc lại câu nghi lỗi"); s.add_argument("--out", metavar="THƯ_MỤC", help="chạy thử để đo: đọc vào thư mục này, không đụng voice/ của truyện"); s.set_defaults(fn=cmd_voice)
     s = sp.add_parser("audio", help="dựng timeline + trộn âm"); s.add_argument("id"); s.set_defaults(fn=cmd_audio)
     s = sp.add_parser("visual", help="dựng hình + ghép final.mp4"); s.add_argument("id"); s.set_defaults(fn=cmd_visual)
     s = sp.add_parser("shorts", help="chọn Short sau giọng (shorts/plan.json) rồi dựng Shorts/TikTok"); s.add_argument("id"); s.add_argument("--plan-only", action="store_true", help="chỉ chọn đoạn, ghi shorts/plan.md để duyệt chữ (không dựng)"); s.set_defaults(fn=cmd_shorts)
@@ -638,7 +644,7 @@ def main(argv=None):
     s = sp.add_parser("run", help="chạy tiếp tới điểm duyệt kế tiếp"); s.add_argument("id"); s.add_argument("--skip-check", action="store_true", help="bỏ kiểm tra trước khi chạy"); s.set_defaults(fn=cmd_run)
     s = sp.add_parser("status", help="trạng thái"); s.add_argument("id", nargs="?"); s.set_defaults(fn=cmd_status)
     s = sp.add_parser("tts-calibrate", help="đo âm tiết/phút của giọng dẫn"); s.add_argument("--text"); s.set_defaults(fn=cmd_tts)
-    s = sp.add_parser("voices", help="giọng: list (preset VieNeu) | clone --sample <f> --consent <f> (hoặc --ai-generated) | test (đoạn kiểm tra cố định + CER) — docs/VOICE.md"); s.add_argument("action", choices=["list", "clone", "test"]); s.add_argument("--out", help="test: thư mục ghi (mặc định .cache/voice_test)"); s.add_argument("--sample", help="clone: file giọng mẫu"); s.add_argument("--consent", help="clone: file đồng ý của người có giọng (bắt buộc, trừ --ai-generated)"); s.add_argument("--ai-generated", action="store_true", help="clone: mẫu là giọng AI tổng hợp do chủ kênh cung cấp → không cần --consent"); s.add_argument("--owner", help="clone: người đồng ý (ghi manifest + LICENSES)"); s.add_argument("--name", help="clone/test: tên giọng (mặc định narrator)"); s.add_argument("--no-asr", action="store_true", help="clone: không lấy lời tham chiếu bằng Whisper"); s.set_defaults(fn=cmd_voices)
+    s = sp.add_parser("voices", help="giọng: clone --sample <f> --consent <f> (hoặc --ai-generated) | test (đoạn kiểm tra cố định + CER) — docs/VOICE.md"); s.add_argument("action", choices=["clone", "test"]); s.add_argument("--out", help="test: thư mục ghi (mặc định .cache/voice_test)"); s.add_argument("--sample", help="clone: file giọng mẫu"); s.add_argument("--consent", help="clone: file đồng ý của người có giọng (bắt buộc, trừ --ai-generated)"); s.add_argument("--ai-generated", action="store_true", help="clone: mẫu là giọng AI tổng hợp do chủ kênh cung cấp → không cần --consent"); s.add_argument("--owner", help="clone: người đồng ý (ghi manifest + LICENSES)"); s.add_argument("--name", help="clone/test: tên giọng (mặc định narrator)"); s.add_argument("--no-asr", action="store_true", help="clone: không lấy lời tham chiếu bằng Whisper"); s.set_defaults(fn=cmd_voices)
     s = sp.add_parser("doctor", help="kiểm tra cài đặt"); s.set_defaults(fn=cmd_doctor)
     s = sp.add_parser("iq", help="SEO kiểu vidIQ: keywords \"<từ khóa>\" | rivals [list] (đối thủ = channelId trong video top, chỉ báo cáo) | track <video|truyện> | audit | daily | titlekb (kho kiến thức tiêu đề, docs/TITLE.md) | ab <video|truyện> <gói thắng>")
     s.add_argument("action", choices=["keywords", "rivals", "track", "audit", "daily", "titlekb", "ab"]); s.add_argument("args", nargs="*")
