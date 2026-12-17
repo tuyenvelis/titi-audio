@@ -1,0 +1,15 @@
+# Câu trend (docs/RULES.md §2.5 "Câu trend") — chủ kênh điền. Chỉ dùng khi hợp nhân vật và cảnh, KHÔNG định mức.
+# Dàn chỉ được dùng câu có trong danh sách này và còn hạn (prompts/write_outline.md nhận các câu còn hạn).
+# CODE chặn (titi/write/check.py): câu trend không có trong danh sách, đã hết hạn, hoặc đặt vào miệng nhân vật sai kiểu
+# (ngoài khoảng tuổi / giới / vai khai ở fits), cả ở dàn lẫn ở kịch bản cuối.
+#
+# Mỗi mục:
+#   - phrase: "câu nguyên văn"            # khớp không phân biệt hoa thường, gộp khoảng trắng
+#     meaning: "nghĩa / lúc nào người ta nói câu này"
+#     fits:                                # kiểu nhân vật hợp (bỏ trống mục nào = không giới hạn mục đó)
+#       age: [16, 35]                      # khoảng tuổi người nói
+#       gender: [nam, nữ]
+#       roles: ["nhân viên", "sinh viên"]  # chữ có trong vai / nghề của người nói
+#     context: "hoàn cảnh hợp (vd. trêu nhau, khoe, mỉa)"
+#     expires: 2027-03-31                  # sau ngày này code coi là hết hạn
+trends: []
