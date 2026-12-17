@@ -1,28 +1,23 @@
-# Giọng VieNeu-TTS v3 Turbo — MỘT GIỌNG cho cả dẫn và thoại (chủ kênh 12/2026, docs/VOICE.md).
+# Giọng (engine OmniVoice, tts.engine; từ 17/12/2026 bỏ VieNeu) — MỘT GIỌNG cho cả dẫn và thoại (chủ kênh 12/2026, docs/VOICE.md).
 # Mọi tag [DẪN] / [NAM:…] / [NỮ:…] đọc bằng giọng `narrator`. Tag thoại vẫn điều cảm xúc + nhịp (tốc độ, độ lớn, tín hiệu,
 # khoảng nghỉ) theo `emotion_style`, nhưng biến thiên NHẸ (nhân `single.style_scale`) trên cùng một giọng.
 #
-# Giọng `narrator` = giọng clone của chủ kênh khi đã chạy `titi voices clone --sample … --consent …` (lệnh tự ghi khối
-# narrator bên dưới, trỏ assets/voices/private/narrator_ref.wav — không commit). Chưa clone → preset VieNeu.
-# Clip clone thiếu/không đọc được → bước giọng dùng `narrator_fallback` (một preset) và in cảnh báo ⚠ mỗi lần chạy.
-# Nghe thử đoạn kiểm tra cố định: `titi voices test` → .cache/voice_test/. Danh sách preset: `titi voices list`.
+# Giọng `narrator` = clip giọng mẫu (assets/voices/private/, không commit) + `ref_text` đúng từng chữ của clip (OmniVoice bắt
+# buộc). `titi voices clone --sample … --consent …` cắt clip sạch nhất và ghi khối narrator bên dưới. Clip thiếu/hỏng → bước
+# giọng báo lỗi (không còn giọng dự phòng). Nghe thử đoạn kiểm tra cố định: `titi voices test` → .cache/voice_test/.
 #
-# Cú pháp một giọng: "preset:Tên" hoặc đường dẫn clip WAV (tương đối từ paths.voices). Clip tham chiếu VieNeu v3 Turbo:
-# đọc ≤ ref_seconds giây đầu (mã gói: _MAX_REF_SECONDS), không cần lời mẫu (ref_text chỉ để kiểm/ghi chép).
+# Cú pháp một giọng: đường dẫn clip WAV (tương đối từ paths.voices).
 
 emotions: [bình_thường, giận, khóc, sợ, mỉa_mai, thì_thầm, vui, lạnh_lùng]
 
 # Tốc độ chung của MỌI câu, nhân với emotion_style.speed. Chủ kênh 11/2026: "nhanh hơn 0,1" → 1.10. Đổi tốc độ bằng
-# tts.stretch (atempo/WSOLA: đo trên câu VieNeu thật CER Whisper 0,017 = bản gốc). VieNeu v3 Turbo không có tham số tốc độ gốc.
+# tts.stretch (atempo/WSOLA: CER Whisper 0,017 = bản gốc). Tốc độ gốc của OmniVoice: tts.omnivoice.speed.
 # Chủ kênh 09/12/2026: giọng mẫu voice-mau-2 đã nhanh sẵn ×1,1 → bỏ kéo nhanh sau khi đọc.
 speed: 1.00
 
 narrator:
-  voice: "private/narrator_ref.wav"   # clone 2026-12-09, giọng AI tổng hợp, do chủ kênh cung cấp, sha1 mẫu 0d98d316950e
-  ref_text: "Đèn pha chiếc xe đen quét một vệt dài qua dãy thùng gỗ. Ba tôi ngồi trên cái ghế đầu cạnh cái thùng của ông nội. Cái thùng đóng 545, giờ không ủ nữa."   # lời Whisper của đoạn tham chiếu (v3 Turbo không cần)
-
-narrator_fallback:                     # preset dự phòng khi clip narrator thiếu/hỏng (bắt buộc là "preset:Tên")
-  voice: "preset:Ngọc Huyền"
+  voice: "private/giong_mau1_ref.wav"   # 17/12/2026: 8,6 s cắt từ giong-mau-1.m4a (phút 38:37), hai mép lặng tuyệt đối; sha1 5d69787514d8
+  ref_text: "Tôi bật bếp, tiếng lửa bùng lên mạnh mẽ. Dùng chiếc súng đo nhiệt độ hồng ngoại của thầy giáo Thẩm nhắm thẳng vào lòng chảo. Tôi cẩn thận quan sát. Màn hình điện tử nhảy số liên tục."   # OmniVoice BẮT BUỘC: lời đúng từng chữ của clip (lệch → nuốt chữ đầu câu)
 
 # Một giọng: tag thoại chỉ làm biến thiên nhẹ quanh giọng dẫn.
 single:
@@ -39,7 +34,7 @@ single:
 #   gain_db:  LUÔN 0 (chủ kênh 03/12/2026 sau p004: câu thì thầm / sợ tụt âm lượng nghe không rõ). Mọi câu cùng mức
 #             tts.line_target_rms_db — bước trộn và Shorts chuẩn lại từng câu về mức này, nên số khác 0 ở đây cũng không có tác dụng.
 #   pause_s:  (tùy chọn) lặng thêm sau câu, cộng vào khoảng nghỉ của timeline — chỗ ngắt nhịp theo cảm xúc.
-#   cue_start / cue_end: tín hiệu phi ngôn ngữ VieNeu chèn đầu/cuối câu — KHÔNG dùng [thở dài]/[cười] (lint báo lỗi; xem single.cues).
+#   cue_start / cue_end: tín hiệu phi ngôn ngữ chèn đầu/cuối câu — KHÔNG dùng [thở dài]/[cười] (lint báo lỗi; xem single.cues).
 #   cue_every: chỉ chèn ở 1/N câu cùng cảm xúc (chọn theo băm câu, ổn định giữa các lần chạy). 1 = mọi câu.
 emotion_style:
   bình_thường: {speed: 1.00, gain_db: 0}
@@ -54,9 +49,8 @@ emotion_style:
 # ---------------- Clone giọng (`titi voices clone`, titi/voice_clone.py) ----------------
 clone:
   private_dir: private                 # tương đối từ paths.voices → assets/voices/private/ (git ignore)
-  sample_rate: 48000                   # VieNeu v3 Turbo: codec MOSS + đầu ra 48 kHz (mã gói: SAMPLE_RATE = 48000)
-  # Độ dài đoạn tham chiếu (giây). Trần = _MAX_REF_SECONDS của VieNeu (8.0, prepare_reference cắt phần sau);
-  # sàn: hướng dẫn cũ "clip 3–8 s" của repo. Chờ benchmark data/style/benchmark.json để chỉnh.
+  sample_rate: 48000                   # clip tham chiếu ghi 48 kHz (OmniVoice tự đổi tần số khi nạp)
+  # Độ dài đoạn tham chiếu (giây). Giọng mẫu 1 đang dùng 8,6 s (docs/VOICE.md §OmniVoice); mẫu dài quá thì OmniVoice chậm.
   ref_seconds: [3.0, 8.0]
   silence_db: -50                      # ngưỡng cắt lặng đầu/cuối (ffmpeg silenceremove) — người vận hành chọn
   target_rms_db: -20                   # chuẩn âm lượng (RMS phần có tiếng), cùng mức tts.line_target_rms_db
@@ -67,7 +61,7 @@ clone:
   max_clip_ratio: 0.0                  # tỉ lệ mẫu clipping tối đa cho phép trong đoạn tham chiếu
   # điểm = snr·w − CV năng lượng·w + tỉ lệ khung có tiếng·w + (độ dài / trần)·w. Người vận hành chọn; chờ benchmark data/style/benchmark.json
   score_weights: {snr: 1.0, stability: 10.0, voiced: 5.0, length: 20.0}
-  transcribe: true                     # lấy lời đoạn tham chiếu bằng faster-whisper (ghi ref_text; v3 Turbo không bắt buộc)
+  transcribe: true                     # lấy lời đoạn tham chiếu bằng faster-whisper (ghi ref_text — OmniVoice bắt buộc, soát tay)
 
 # ---------------- Đoạn kiểm tra cố định (`titi voices test`) — chung cho mọi giọng ----------------
 # Có dẫn, đối đáp nam/nữ, câu hỏi, số viết bằng chữ số (textnorm đọc thành chữ), cảnh căng.
