@@ -4,28 +4,61 @@ Chủ kênh 12/2026: cả truyện đọc bằng **một giọng** (`config/voic
 chế độ nhiều giọng, slot nhân vật, clip theo cảm xúc hay `voices preview`). Mọi tag `[DẪN]` / `[NAM:…]` / `[NỮ:…]` đọc
 bằng giọng đó. Kịch bản không đổi cú pháp; tag thoại vẫn điều cảm xúc và nhịp.
 
-**Giọng dự phòng:** `narrator.voice` là clip WAV thiếu hoặc không đọc được → bước giọng dùng `narrator_fallback` (đúng một
-preset, `"preset:Tên"`) và in `⚠ đang dùng giọng dự phòng preset:… vì giọng narrator lỗi: …` **mỗi lần chạy**. `titi doctor`
-báo mục `giọng narrator` chưa đạt. Mã băm cache câu theo nội dung clip (`ref_sig`), nên khi có lại clip thì câu đọc lại.
+**Không còn giọng dự phòng** (17/12/2026 bỏ VieNeu): `narrator.voice` là clip WAV thiếu hoặc không đọc được → bước giọng
+báo lỗi, `titi doctor` báo mục `giọng narrator` (và `ref_text`) chưa đạt. Mã băm cache câu theo nội dung clip (`ref_sig`).
 
 ## TẮT soát Whisper sau TTS (chủ kênh 09/12/2026)
 
 `tts.asr_check: false`: giọng đọc đã chuẩn sau nhiều lần thử nên bỏ bước Whisper nghe lại từng câu. Hệ quả: không đo CER, không
 đọc lại câu nghi lỗi, không gom đoạn (gom cần Whisper tách mốc), không đọc chồng; mỗi câu đọc một lần theo lô `batch_size`.
-Các mục Gom đoạn / Đọc lại câu nghi lỗi / Đọc chồng dưới đây chỉ còn hiệu lực khi bật lại `asr_check`.
+Các mục Gom đoạn / Đọc lại câu nghi lỗi / Đọc chồng dưới đây chỉ còn hiệu lực khi bật lại `asr_check`. Ngoại lệ: engine
+OmniVoice vẫn gom đoạn, tách câu ở khoảng lặng (mục OmniVoice).
 
-## VieNeu-TTS v3 Turbo cần gì ở giọng tham chiếu (đọc mã gói `vieneu` trong .venv)
+## OmniVoice — engine mặc định từ 17/12/2026 (`tts.engine: omnivoice`)
 
-| Mục | Giá trị | Nguồn trong gói |
+Chủ kênh nghe Chương 1 truyện thử 3 đọc bằng OmniVoice (k2-fsa) clone **giọng mẫu 1** (`D:\TI TI AUDIO\giong-mau-1.m4a`) →
+"đọc oke", rồi bỏ hẳn VieNeu (gỡ gói, model, code): `tts.engine` chỉ còn `omnivoice` | `dummy`.
+
+**Cài đặt** (venv RIÊNG vì OmniVoice cần torch 2.8, khác venv titi):
+```
+py -3.12 -m venv ../tts-thu/omnivoice/.venv
+../tts-thu/omnivoice/.venv/Scripts/python -m pip install torch==2.8.0+cu128 torchaudio==2.8.0+cu128 --extra-index-url https://download.pytorch.org/whl/cu128
+../tts-thu/omnivoice/.venv/Scripts/python -m pip install omnivoice soundfile
+```
+Đường dẫn Python khai ở `tts.omnivoice.python`. `titi doctor` kiểm có file. Lần chạy đầu tự tải mô hình (~4 phút).
+
+**Cách chạy:** `OmniEngine` mở `titi/omni_worker.py` bằng Python của venv đó, chỉ một lần cho mỗi bước giọng: nạp mô hình một
+lần, gửi chữ qua stdin, nhận `.npy`. Worker tắt toàn bộ hậu kỳ của OmniVoice; titi tự cắt lặng và chuẩn mức ở `_post`.
+
+**Bẫy đã gặp (đừng bật lại):**
+
+| Mặc định / cách làm | Hậu quả | Cách xử lý |
 |---|---|---|
-| Độ dài | chỉ dùng **8 s đầu** (phần sau bị cắt) | `_v3_turbo_engine/inference_v3_turbo.py: _MAX_REF_SECONDS = 8.0`, `prepare_reference` |
-| Tần số | đọc mọi tần số (soundfile), tự lấy mẫu lại: codec MOSS **48 kHz** (3840 mẫu/khung), speaker embedding fbank 16 kHz, khử ồn 44,1 kHz | `SAMPLE_RATE = 48000`, `speaker/fbank.py`, `onnx_denoiser.py` |
-| Kênh | trộn về mono | `_load_mono`, `_preclean_reference_audio` |
-| Tiền xử lý của gói | cắt lặng mép (librosa `top_db=30`) + khử ồn ONNX khi `add_voice` | `v3turbo.py` |
-| Lời mẫu | **không cần** (`ref_phonemes` không dùng ở v3 Turbo) | `prompt_v3_turbo.build_prompt_2d` |
+| Đọc cả bài một lượt (~144 s) | tiếng lảm nhảm, không thành chữ (mô hình học câu ngắn) | đọc theo câu / đoạn gom ≤ ~15 s |
+| Tự chia khúc khi văn bản ước dài > 30 s (`audio_chunk_threshold`), khúc ~15 s, cắt ở cả dấu phẩy | cắt giữa câu | mỗi lượt gửi đúng một câu / đoạn, ngưỡng đặt rất lớn |
+| `cross_fade_chunks` giảm âm 0,1 s cuối khúc trước và tăng âm 0,1 s đầu khúc sau, đè lên tiếng nói | mất tiếng ở chỗ nối | không để OmniVoice tự chia |
+| `remove_silence`, `fade_and_pad_audio` | rút chỗ nghỉ > 1 s, fade đè lên tiếng nói | `postprocess_output=False`, fade/pad = 0 |
+| `transformers` tự tải `liger-kernels` từ HuggingFace | lỗi thiếu triton trên Windows | `use_kernels=False` + `USE_HUB_KERNELS=0` |
+| Clip mẫu cụt đuôi (còn tiếng ở mẫu cuối) hoặc `ref_text` lệch tiếng | nuốt chữ đầu câu; tiếng chớp 35–120 ms ở đầu MỌI câu | cắt clip trong khe lặng thật, `ref_text` đúng từng chữ |
+| `speed` 1.0 | ước độ dài hụt → nén câu, bỏ chữ | `tts.omnivoice.speed: 0.9` |
 
-Nên ta giao: WAV 48 kHz mono, đã cắt lặng đầu/cuối, chuẩn mức, dài trong `clone.ref_seconds` (trần 8 s), là đoạn sạch nhất
-của mẫu. Lời Whisper của đoạn chỉ ghi lại (`narrator.ref_text`) để kiểm.
+**Gom câu ngắn liền nhau (không cần Whisper):** với OmniVoice, bước giọng gom như mục Gom đoạn bên dưới (`voice_group`: cùng
+người nói, cùng cảm xúc, tối đa 3 câu / 12 giây) kể cả khi `asr_check` tắt. Câu ngắn sát nhau vì vậy đọc chung một luồng, không
+đọc rời. Mốc cắt giữa các câu (`voice_group.silence_cuts`): khớp theo thứ tự dãy dấu câu của chữ (phẩy, chấm, ranh giới
+câu) với dãy khoảng lặng của tiếng, cả hai trên trục thời gian có tiếng (đã trừ chỗ lặng). Mô hình ngừng giữa câu thì khoảng
+lặng đó bị bỏ qua; đọc liền qua dấu phẩy thì dấu đó bị bỏ qua. Ranh giới câu nào không khớp được khoảng lặng lệch ≤ max(0,35 s,
+10%) thì đoạn lùi về đọc từng câu, không cắt nhầm giữa câu. Đo 17/12/2026: 27/27 đoạn tách đúng; Whisper tách mốc chỉ 22/27, nên
+khi bật `asr_check` Whisper chỉ là dự phòng cho mốc cắt và dùng để đo CER từng câu.
+
+**Bỏ câu ngẫu nhiên (đo 17/12/2026):** OmniVoice thỉnh thoảng bỏ trọn một câu, khoảng 1–3% số câu. Không do câu ngắn hay do chia:
+đọc lại đúng đoạn đó nhiều lần thì có lần đủ, có lần thiếu. Đoạn "Tôi kê lại cẩn thận. Trong đầu vang lên…" bỏ câu giữa 3/10 lần
+với mặc định. `position_temperature: 0` (điền tiếng theo thứ tự chắc nhất) đưa đoạn đó về 0/30, nhưng cả 157 câu thì mất 4–5 câu
+ở chỗ khác (mặc định mất 1), nên không dùng. Không tham số nào hết được lỗi này; chỉ có nghe lại rồi đọc lại đúng câu thiếu
+(`asr_check`) mới chặn được: 157 câu → 0 câu thiếu sau một vòng đọc lại 4 câu, đổi lại thời gian máy ×1,75 (615 s so với 351 s).
+
+**Giọng mẫu 1** (đo 17/12/2026): 40 phút giọng nữ kể truyện, cao độ trung vị 214 Hz. Nói 352 âm tiết/phút khi có tiếng. Chỗ
+nghỉ là lặng tuyệt đối chèn theo dấu câu: phẩy ~0,15 s, ?/! ~0,35 s, chấm ~0,53 s. Clip dùng là 8,6 s ở phút 38:37, bốn câu
+trọn, hai mép lặng tuyệt đối (`narrator` trong `config/voices.yaml`).
 
 ## Clone — `titi voices clone`
 
@@ -37,14 +70,14 @@ titi voices clone --sample <file mẫu> --ai-generated [--name narrator]     # g
 - Giọng người thật: thiếu `--consent`, file không có hoặc rỗng → lỗi, không làm gì. `--ai-generated` bỏ yêu cầu này.
 - Chép mẫu (+ file đồng ý) vào `assets/voices/private/` (git ignore), ghi `private/manifest.json`: nguồn, `source_kind`
   (`ai_generated` | `human_consented`), sha1 mẫu/đồng ý/tham chiếu, ngày, người đồng ý, đoạn đã chọn.
+- Clip phải kết thúc trong khe lặng thật và `ref_text` khớp từng chữ (OmniVoice: lệch lời → nuốt chữ đầu câu; mẫu cụt đuôi →
+  tiếng chớp đầu mọi khúc) — soát lại lời Whisper bằng tai.
 - Xử lý (ffmpeg): mono, `clone.sample_rate`, cắt lặng đầu/cuối (`clone.silence_db`), chuẩn RMS (`clone.target_rms_db`, đỉnh ≤ `clone.peak_db`).
 - Chọn đoạn tham chiếu: cắt tại chỗ nghỉ, dài trong `clone.ref_seconds`, loại đoạn clipping; điểm = SNR so nền ồn − độ dao
   động năng lượng + tỉ lệ khung có tiếng + độ dài (`clone.score_weights`). Lời bằng faster-whisper (`tts.asr_model`).
 - Ghi khối `narrator:` trong `config/voices.yaml` (trỏ `private/<name>_ref.wav` + `ref_text`) và mục **Giọng clone** trong
   `docs/LICENSES.md` (giữa hai dấu `titi:voice-clone`, không sửa tay): nguồn mẫu, sha1, đồng ý/quyền dùng, ngày, và nhắc
-  xác minh giấy phép thương mại VieNeu (với giọng AI: thêm nhắc điều khoản dịch vụ đã tạo giọng mẫu) trước khi bật kiếm tiền.
-
-Dùng preset thay clone: đặt `narrator.voice: "preset:Tên"` (danh sách: `titi voices list`).
+  xác minh giấy phép thương mại OmniVoice (với giọng AI: thêm nhắc điều khoản dịch vụ đã tạo giọng mẫu) trước khi bật kiếm tiền.
 
 ## Nghe thử — `titi voices test [--name narrator]`
 
@@ -118,7 +151,7 @@ tự). Sửa một câu → chỉ đoạn chứa câu đó đổi băm và đư�
   trang + độ dài + chữ phủ + bìa + mã dựng (`shorts/short_N.cover.key`).
 
 ## Rút thời gian — đọc chồng (chủ kênh 05/12/2026; BẬT 06/12/2026 từ truyện kế tiếp, giữ 3 vòng đọc lại)
-`tts.overlap: true`: VieNeu + Whisper nạp MỘT lần cho cả bước; VieNeu đọc theo lô (`batch_size`, tự hạ theo
+`tts.overlap: true` (chỉ có tác dụng khi bật `asr_check`): engine + Whisper nạp MỘT lần cho cả bước; engine đọc theo lô (`batch_size`, tự hạ theo
 `batch_ladder` khi hết VRAM), Whisper ở luồng riêng kiểm lô vừa đọc; câu nghi sai gom lại đọc lại theo lô tối đa `max_retakes` vòng
 (gồm vòng đầu). Hai model thay phiên dùng GPU (`tts.GPU_TURN`): gọi CUDA cùng lúc từ hai luồng làm tiến trình chết native
 (0xC0000409, p005 lô 32 đoạn gom) — phần CPU (nạp/cắt/hậu kỳ/CER) vẫn chạy chồng. Whisper chạy GPU chứ không CPU: CPU int8 chậm
