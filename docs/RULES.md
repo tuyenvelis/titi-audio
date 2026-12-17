@@ -203,7 +203,7 @@ dàn; bảng này bắt lỗi sót. Ghi kết quả vào soat.md, kèm danh sác
 - [ ] Câu trend, câu cửa miệng đúng miệng nhân vật, đúng cảnh.
 - [ ] Phản ứng tả bằng mặt, tay, giọng.
 
-### 2.8 Luồng `titi go` sáng tác (để code; code hiện vẫn chạy chuyển thể cũ, docs/ADAPT.md)
+### 2.8 Luồng `titi go` sáng tác (code: `titi/write/`, mặc định của `titi go` / `titi remake`; chuyển thể cũ: `--chuyen-the`)
 `titi discover` chọn truyện đang nổ → `titi go` chạy quy trình 2.2 bằng model, code kiểm ở từng bước → DUYỆT 1 → giọng → audio →
 hình → Short → QA → DUYỆT 2 → kho đăng (phần sau DUYỆT 1 giữ nguyên).
 
@@ -220,12 +220,12 @@ Câu trend: danh sách `config/trends.yaml` (câu, nghĩa, kiểu nhân vật h�
 khi hợp; code bắt câu hết hạn và câu đặt sai kiểu nhân vật. Không định mức.
 
 ## 3. Giọng
-- VieNeu-TTS v3 Turbo chạy trên máy. **Một giọng** `narrator` (clone, `titi voices clone`) cho mọi tag dẫn và thoại
-  (docs/VOICE.md). Clip clone thiếu/không đọc được → preset `narrator_fallback` + cảnh báo ⚠ mỗi lần chạy bước giọng.
+- OmniVoice (k2-fsa) chạy trên máy, venv riêng (từ 17/12/2026; bỏ VieNeu). **Một giọng** `narrator` (clip giọng mẫu +
+  `ref_text` đúng từng chữ) cho mọi tag dẫn và thoại (docs/VOICE.md). Clip thiếu/không đọc được → bước giọng báo lỗi.
 - Cảm xúc → cách đọc theo `voices.yaml → emotion_style`: tốc độ (khóc/sợ chậm ~7%, giận nhanh ~5%), nghỉ (`pause_s`),
   KHÔNG đổi độ lớn (chủ kênh 03/12/2026: mọi `gain_db` = 0; mọi câu chuẩn về `tts.line_target_rms_db` khi trộn); trên một giọng độ lệch nhân `single.style_scale`. KHÔNG dùng thẻ `[cười]`/`[thở dài]` khi đọc
   (chủ kênh 02/12/2026 — làm méo chữ, review/voice/BAO-CAO-GIONG.md); lint báo lỗi `thẻ_cảm_xúc` nếu kịch bản còn hai thẻ này.
-- Chỉ dùng giọng có quyền dùng; không clone giọng người nổi tiếng. Mô tả video ghi "Giọng đọc AI (VieNeu-TTS)".
+- Chỉ dùng giọng có quyền dùng; không clone giọng người nổi tiếng. Mô tả video ghi giọng đọc là AI.
 - Từ điển phát âm `config/lexicon.yaml`; số/ngày/giờ/% tự đổi ra chữ. Mục VIẾT HOA (AI, CEO…) chỉ khớp đúng hoa thường; không bao giờ thay một chữ thường / viết hoa đầu mà dạng thường là âm tiết Việt (đại từ "ai" ≠ "AI"); mục G0 sinh trùng âm tiết Việt chỉ nhận dạng VIẾT HOA. Câu nào bản đọc đổi một chữ Việt so với câu gốc → lỗi chặn TRƯỚC khi đọc giọng; CER so Whisper với câu GỐC (chủ kênh 03/12/2026).
 - Kiểm tra từng câu bằng Whisper: sai > 12% ký tự thì đọc lại tối đa 3 lần, vẫn sai thì gắn cờ cho DUYỆT 2. *(máy)*
 
@@ -400,7 +400,7 @@ tên "repetitious content" thành "inauthentic content"), 10/3/2025, 3/3/2022. T
 
 | Chính sách | Trang nói | Kênh làm gì | Máy kiểm |
 |---|---|---|---|
-| **Nội dung được sử dụng lại** (reused content) | "we allow reused content if viewers can tell that there's a meaningful difference between the original video" — áp dụng cả khi có phép của tác giả gốc. Không được kiếm tiền: "Content that exclusively features readings of other materials you did not originally create" | Sáng tác từ cốt (§2): nguồn chỉ là cốt, nhân vật, quan hệ, tuyến phụ, cú lật, kết là của kênh; không đọc bản dịch nào; lời bình riêng cuối truyện | luồng sáng tác (§2.8, chưa code); luồng cũ còn G2 `chép_bản_dịch` |
+| **Nội dung được sử dụng lại** (reused content) | "we allow reused content if viewers can tell that there's a meaningful difference between the original video" — áp dụng cả khi có phép của tác giả gốc. Không được kiếm tiền: "Content that exclusively features readings of other materials you did not originally create" | Sáng tác từ cốt (§2): nguồn chỉ là cốt, nhân vật, quan hệ, tuyến phụ, cú lật, kết là của kênh; không đọc bản dịch nào; lời bình riêng cuối truyện | luồng sáng tác (§2.8, `titi/write/`); luồng cũ còn G2 `chép_bản_dịch` |
 | **Nội dung không chân thực** (inauthentic, trước là repetitious) | Phải "Not be mass-produced, generic, repetitive, or manipulative"; vi phạm: nội dung "made with a template", "AI-generated content made with generic or unoriginal templates giving the impression of mass production" | Mỗi truyện một bảng Việt hóa, gói thể loại, lời bình riêng (dán được cho truyện khác → loại); tiêu đề không lặp khuôn của các video gần nhất (docs/TITLE.md) | lời bình: code (tên nhân vật) + model rẻ "dán được cho truyện khác không"; tiêu đề: `title.write.own_recent` |
 | **AI / giọng tổng hợp** | Trang không có luật riêng cho giọng AI hay đọc bằng máy. Vi phạm: "Image slideshows, templated storylines, or scrolling text with minimal or no narrative, commentary, or educational value"; được phép khi sản phẩm có giá trị sáng tạo riêng | Có lời kể riêng + lời bình; mô tả video ghi "Giọng đọc AI (VieNeu-TTS)" (§3) | — |
 | **Nhân vật AI về chủ đề nhạy cảm** | Không được kiếm tiền: "AI personas giving legal advice or interpreting laws" | Lời bình KHÔNG nhắc điều luật (chủ kênh 02/12/2026, bỏ `config/laws.yaml`), chỉ nói về nhân vật và câu chuyện | code: câu khớp `comment.law_markers` → bỏ; G2 `lời_bình_luật` |
