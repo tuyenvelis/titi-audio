@@ -185,13 +185,13 @@ class CloneEndToEnd(unittest.TestCase):
         self.assertEqual(v["narrator"]["voice"], "private/narrator_ref.wav")
         self.assertIn("ref_text", v["narrator"])
         orig = yaml.safe_load((ROOT / "config" / "voices.yaml").read_text(encoding="utf-8"))
-        for k in ("emotion_style", "single", "clone", "test_passage", "narrator_fallback", "speed"):
+        for k in ("emotion_style", "single", "clone", "test_passage", "speed"):
             self.assertEqual(v[k], orig[k], k)
         self.assertNotIn(b"\r\n", self.vy.read_bytes())
         lic = self.lic.read_text(encoding="utf-8")
         self.assertIn("## Giọng clone", lic)
         self.assertIn(man["sample_sha1"], lic)
-        self.assertIn("VieNeu", lic)
+        self.assertIn("OmniVoice", lic)
         self.assertIn("| a | b |", lic)                                # phần cũ giữ nguyên
         # chạy lại: cập nhật đúng một mục, không nhân đôi
         self.run_clone(consent=consent)
@@ -213,7 +213,7 @@ class CloneEndToEnd(unittest.TestCase):
         lic = self.lic.read_text(encoding="utf-8")
         self.assertIn("giọng AI tổng hợp, do chủ kênh cung cấp", lic)
         self.assertIn("(a)", lic)                                      # điều khoản dịch vụ tạo giọng mẫu
-        self.assertIn("(b)", lic)                                      # giấy phép thương mại VieNeu
+        self.assertIn("(b)", lic)                                      # giấy phép thương mại OmniVoice
         self.assertIn(man["sample_sha1"], lic)
 
 
@@ -235,7 +235,9 @@ class VoiceTestPassage(unittest.TestCase):
         try:
             base = C.load()
             v = copy.deepcopy(base.voices)
-            v["narrator"] = {"voice": "preset:Ngọc Huyền"}
+            (tmp / "voices").mkdir()
+            A.save_wav(tmp / "voices" / "mau.wav", np.zeros(4800, np.float32))
+            v["narrator"] = {"voice": "mau.wav", "ref_text": "Lời mẫu."}
             cfg = cfg_with(tmp, v, engine="dummy")
             r = VC.voice_test(cfg, "narrator", tmp / "vt")
             self.assertTrue(Path(r["wav"]).exists() and Path(r["mp3"]).exists())
@@ -250,13 +252,16 @@ class VoiceTestPassage(unittest.TestCase):
 class SingleVoice(unittest.TestCase):
     def voices(self, **single):
         v = copy.deepcopy(C.load().voices)
-        v["narrator"] = {"voice": "preset:Ngọc Huyền"}
+        v["narrator"] = {"voice": "mau.wav", "ref_text": "Lời mẫu."}
         v["single"] = {"style_scale": 0.5, "cues": True, "dialogue": {"speed": 1.0, "gain_db": 0.0, "pause_s": 0.0}, **single}
         return v
 
     def vm(self, v, script):
         tmp = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, tmp, True)
+        (tmp / "voices").mkdir()
+        A.save_wav(tmp / "voices" / "mau.wav", np.zeros(4800, np.float32))
+        self.clip = str(tmp / "voices" / "mau.wav")
         sc = parse(script)
         self.assertFalse(sc.errors)
         return VoiceMap(cfg_with(tmp, v)), [e for e in sc.events if e.is_speech]
@@ -266,7 +271,7 @@ class SingleVoice(unittest.TestCase):
         vm, ev = self.vm(v, "[PART:1]\n[BEAT:1]\n[DẪN] Mưa.\n[NỮ:Lan|khóc] Mẹ ơi.\n[NAM:Khang|giận] Im đi!\n"
                             "[NỮ:Mai|thì_thầm] Khẽ thôi.\n[NAM:NgườiLạ|bình_thường] Chào.\n")
         vs = [vm.for_event(e) for e in ev]
-        self.assertEqual({x.ref for x in vs}, {"preset:Ngọc Huyền"})      # một giọng, không cần bible
+        self.assertEqual({x.ref for x in vs}, {self.clip})      # một giọng, không cần bible
         self.assertTrue(all(x.pitch == 1.0 for x in vs))
         st, base = v["emotion_style"], float(v["speed"])
         k = v["single"]["style_scale"]
@@ -293,9 +298,9 @@ class SingleVoice(unittest.TestCase):
         tmp = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, tmp, True)
         cfg = C.load()
-        a = DummyEngine().infer_batch(["một hai ba bốn"], Voice("x", "preset:X"))[0]
-        _post(cfg, a, DummyEngine.sample_rate, Voice("x", "preset:X"), tmp / "a.wav")
-        _post(cfg, a, DummyEngine.sample_rate, Voice("x", "preset:X", pause_s=0.3), tmp / "b.wav")
+        a = DummyEngine().infer_batch(["một hai ba bốn"], Voice("x", "mau.wav"))[0]
+        _post(cfg, a, DummyEngine.sample_rate, Voice("x", "mau.wav"), tmp / "a.wav")
+        _post(cfg, a, DummyEngine.sample_rate, Voice("x", "mau.wav", pause_s=0.3), tmp / "b.wav")
         self.assertAlmostEqual((len(A.load(tmp / "b.wav")) - len(A.load(tmp / "a.wav"))) / A.SR, 0.3, delta=0.01)
 
 
