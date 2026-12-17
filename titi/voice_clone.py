@@ -1,11 +1,8 @@
-"""Clone giọng narrator cho VieNeu-TTS v3 Turbo + đoạn kiểm tra cố định (docs/VOICE.md).
+"""Clone giọng narrator cho OmniVoice (k2-fsa) + đoạn kiểm tra cố định (docs/VOICE.md §OmniVoice).
 
-VieNeu v3 Turbo nhận giọng tham chiếu thế nào (đọc mã gói vieneu trong .venv):
-- `Vieneu.add_voice(name, wav)` → `_preclean_reference_audio` (librosa trim top_db=30, trộn mono) →
-  `engine.prepare_reference(max_seconds=_MAX_REF_SECONDS=8.0)`: chỉ lấy 8 s ĐẦU, khử ồn (ONNX, 44,1 kHz), speaker embedding
-  (fbank 16 kHz) + mã tham chiếu MOSS (48 kHz, 3840 mẫu/khung).
-- KHÔNG cần lời mẫu: `ref_phonemes` không dùng ở v3 Turbo (prompt_v3_turbo.build_prompt_2d). Lời Whisper chỉ để ghi/kiểm.
-→ Ta giao một clip 48 kHz mono, đã cắt lặng, chuẩn mức, dài trong clone.ref_seconds (trần = 8 s), chọn đoạn sạch nhất.
+OmniVoice clone theo clip tham chiếu + LỜI đúng từng chữ của clip (`ref_text`; lệch lời → nuốt chữ đầu câu). Clip phải kết thúc
+trong khe lặng thật (mẫu cụt đuôi → tiếng chớp đầu mọi khúc). → Ta giao một clip mono, đã cắt lặng, chuẩn mức, dài trong
+clone.ref_seconds, chọn đoạn sạch nhất, và lấy lời bằng Whisper (sửa tay nếu sai).
 
 Mọi ngưỡng ở config/voices.yaml → clone. Mẫu + giấy đồng ý nằm ở assets/voices/private/ (git ignore).
 """
@@ -122,7 +119,7 @@ def choose_segment(x: np.ndarray, raw: np.ndarray, sr: int, cfg: Config) -> dict
         lv = lin[a:b][v]
         cv = float(np.std(lv) / max(np.mean(lv), 1e-9))
         vr = float(v.mean())
-        ln = (b - a) / max(1, hi_f)                    # độ dài so với trần (VieNeu dùng tới hi giây)
+        ln = (b - a) / max(1, hi_f)                    # độ dài so với trần
         sc = (float(W.get("snr", 1.0)) * snr - float(W.get("stability", 1.0)) * cv + float(W.get("voiced", 1.0)) * vr
               + float(W.get("length", 0.0)) * ln)
         return {"score": round(sc, 3), "snr_db": round(snr, 2), "cv": round(cv, 3), "voiced": round(vr, 3), "clip": clip,
@@ -165,7 +162,7 @@ def choose_segment(x: np.ndarray, raw: np.ndarray, sr: int, cfg: Config) -> dict
 
 
 def transcribe(cfg: Config, wav: Path) -> str:
-    """Lời đoạn tham chiếu bằng faster-whisper (như titi.tts.Checker). Lỗi/thiếu gói → "" (v3 Turbo không cần lời)."""
+    """Lời đoạn tham chiếu bằng faster-whisper (như titi.tts.Checker). Lỗi/thiếu gói → "" (OmniVoice CẦN lời: điền tay)."""
     T = cfg.pipeline["tts"]
     try:
         from .util import cuda_dlls, whisper_model
@@ -179,7 +176,7 @@ def transcribe(cfg: Config, wav: Path) -> str:
         del m
         return txt
     except Exception as e:  # noqa: BLE001
-        log(f"  ⚠ không lấy được lời tham chiếu bằng Whisper ({e}) — bỏ qua (VieNeu v3 Turbo không cần)")
+        log(f"  ⚠ không lấy được lời tham chiếu bằng Whisper ({e}) — OmniVoice CẦN lời mẫu: điền tay narrator.ref_text trong config/voices.yaml")
         return ""
     finally:
         from .tts import free_cuda
@@ -198,7 +195,7 @@ def update_voices_yaml(path: Path, name: str, ref_rel: str, ref_text: str, note:
     s = path.read_text(encoding="utf-8")
     block = (f"{name}:\n"
              f"  voice: {json.dumps(ref_rel, ensure_ascii=False)}   # {note}\n"
-             f"  ref_text: {json.dumps(ref_text, ensure_ascii=False)}   # lời Whisper của đoạn tham chiếu (v3 Turbo không cần)\n")
+             f"  ref_text: {json.dumps(ref_text, ensure_ascii=False)}   # lời Whisper của đoạn tham chiếu — OmniVoice cần đúng từng chữ, soát tay\n")
     pat = re.compile(rf"^{re.escape(name)}:[^\n]*\n(?:(?:[ \t]+[^\n]*|[ \t]*)\n)*?(?=^\S|\Z)", re.M)
     if pat.search(s):
         s = pat.sub(lambda _: block + "\n", s, count=1)
@@ -225,7 +222,7 @@ def licenses_section(entries: list[dict]) -> str:
     if ai:
         L.append("- (a) Điều khoản của dịch vụ đã tạo giọng mẫu (giọng AI) phải cho phép dùng và clone giọng cho mục đích thương mại — "
                  "kiểm và lưu bản điều khoản vào assets/voices/private/.")
-    L.append(("- (b) " if ai else "- ") + "Giấy phép thương mại của VieNeu-TTS (model + giọng clone) phải được XÁC MINH lại trên model card "
+    L.append(("- (b) " if ai else "- ") + "Giấy phép thương mại của OmniVoice (model + giọng clone) phải được XÁC MINH lại trên model card "
              "trước khi bật kiếm tiền.")
     if any(e.get("source_kind") != "ai_generated" for e in entries):
         L.append("- Giọng người thật: giữ bản gốc giấy đồng ý trong assets/voices/private/ (không commit); không clone giọng người nổi tiếng.")
@@ -296,7 +293,7 @@ def clone(cfg: Config, sample: str | Path | None, consent: str | Path | None = N
              "owner": owner, "date": time.strftime("%Y-%m-%d"), "datetime": time.strftime("%Y-%m-%dT%H:%M:%S"),
              "clean_file": clean.name, "ref_file": ref_path.name, "ref_sha1": file_sha1(ref_path), "ref_text": ref_text,
              "segment": {k: v for k, v in seg.items() if k not in ("start", "end")}, "sample_rate": sr,
-             "engine": f"VieNeu-TTS {cfg.pipeline['tts'].get('vieneu_mode', 'v3turbo')}"}
+             "engine": f"OmniVoice {(cfg.pipeline['tts'].get('omnivoice') or {}).get('model', 'k2-fsa/OmniVoice')}"}
     man_p = pdir / "manifest.json"
     man = read_json(man_p, default={}) or {}
     man.setdefault("voices", {})[name] = entry
