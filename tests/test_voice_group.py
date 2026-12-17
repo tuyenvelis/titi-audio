@@ -103,7 +103,7 @@ class Fallback(unittest.TestCase):
     def setUp(self):
         self.d = Path(tempfile.mkdtemp())
         (self.d / "groups").mkdir()
-        self.v = tts.Voice("narrator#0:bình_thường", "preset:x")
+        self.v = tts.Voice("narrator#0:bình_thường", "mau.wav")
         self.ms = [{"hash": f"m{k}", "norm": t, "say": t, "parts": [t], "voice": self.v, "group": "g1"}
                    for k, t in enumerate(["tôi bước vào", "anh ấy ngẩng lên", "rồi cười"])]
         self.g = {"hash": "groups/g1", "gh": "g1", "members": self.ms, "voice": self.v, "parts": ["x"],
@@ -190,7 +190,7 @@ class SynthGroups(unittest.TestCase):
         self.tmp = Path(tempfile.mkdtemp())
         pipe = copy.deepcopy(CFG.pipeline)
         pipe["paths"].update({"stories": str(self.tmp / "s"), "registry": str(self.tmp / "r.json"), "cache": str(self.tmp / "c")})
-        pipe["tts"].update(engine="vieneu", asr_check=True)
+        pipe["tts"].update(engine="omnivoice", asr_check=True)
         self.cfg = C.Config(**{**CFG.__dict__, "pipeline": pipe})
         self.st = Story.create(self.cfg, "x", practice=True)
         self.st.p("script.txt").write_text("\n".join([
