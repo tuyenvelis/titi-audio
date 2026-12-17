@@ -26,7 +26,6 @@ Truyện viết theo luật này để tham khảo: `docs/sangtac/ghi-so/` (dàn
   của kênh. Kiểu mở, kiểu mạch, mưu xương sống, kiểu nhân vật chính không trùng 3 truyện gần nhất.
 - **Độ dài theo truyện.** Không ép phút, không độn. Không chia chương, đọc liền một mạch.
 - **Không giảng.** Người nghe học qua việc nhân vật làm, không qua lời giảng.
-- **Số truyện:** truyện sáng tác đầu tiên là Số 1 (chủ kênh 17/12/2026).
 
 ### 2.2 Quy trình
 Thiết kế trước, viết sau. Chưa qua bước 5 thì chưa viết câu văn nào.
@@ -128,7 +127,7 @@ hỏi kiểm hấp dẫn trả lời không được, có con số chưa bấm m
 - Con số cụ thể dùng được làm chỗ cười và làm bằng chứng. Số viết bằng chữ.
 - Câu lặp thương hiệu tối đa một câu, của người kể, gọi lại 2–3 lần ở chỗ đắt. Câu cửa miệng chỉ đặt đúng ngữ cảnh.
 - **Câu trend:** có thì đặt vào thoại khi hợp nhân vật (tuổi, vai) và hợp cảnh; không hợp thì thôi. Không định mức, không chêm
-  cho có (chủ kênh 17/12/2026).
+  cho có.
 - Thử bằng tai: đọc to từng đoạn, chỗ nào cụt, sượng, như gạch đầu dòng thì viết lại.
 
 **Mạch và nhịp.**
