@@ -28,7 +28,7 @@ khởi động lại trong khung giờ đó.
 ## 3. GPU 6 GB: không chạy chồng
 - Trước `titi run`, đóng game, trình duyệt nhiều tab video, phần mềm dựng phim. `titi run` tự bảo ComfyUI nhả VRAM và
   kiểm ổ đĩa/thư viện trước khi chạy (`--skip-check` để bỏ qua).
-- Bước giọng đọc hết bằng VieNeu, giải phóng GPU rồi mới nạp Whisper để kiểm tra. Hết VRAM thì tự giảm batch 16 → 8 → 4 → 1.
+- Bước giọng đọc bằng OmniVoice (venv riêng), xong mới nạp Whisper nếu bật kiểm (`tts.asr_check`). Hết VRAM thì tự giảm batch theo `tts.batch_ladder`.
   Vẫn chật: đặt `tts: {asr_device: cpu}` trong `config/pipeline.local.yaml` (Whisper chạy CPU, chậm hơn).
 - Không chạy `titi thumb` (ComfyUI, mẫu B) cùng lúc với `titi voice`.
 
