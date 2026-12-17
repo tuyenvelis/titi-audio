@@ -385,8 +385,10 @@ def run_outline(ctx, source: str) -> tuple[dict, dict, dict]:
     (RULES 2.8 bước 3, CEO 17/12/2026)."""
     today = date.today()
     C = ctx.read("cot.json") or cot(ctx, source)
-    O = outline(ctx, C, today)
-    ctx.write("outline_v1.json", O)
+    O = ctx.read("outline_v1.json")         # dàn đã dựng thì giữ (như cốt): sửa luật / prompt không dựng lại dàn từ đầu;
+    if not O:                               # muốn dựng lại dàn từ cốt thì xóa write/outline_v1.json
+        O = outline(ctx, C, today)
+        ctx.write("outline_v1.json", O)
     rec = [r for r in recent_outlines() if r.get("story") != ctx.st.id]
 
     def check(O, step):
