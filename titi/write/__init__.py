@@ -63,14 +63,14 @@ def run(cfg, st, *, practice: bool | None = None) -> dict:
     write_json(st.p("bible.json"), bible_view(loc))
     from ..kinship import family_md                 # DUYỆT 1 đọc adapt/localization.md: dàn + cây gia phả
     write_text(st.p("adapt", "localization.md"), read_text(ctx.p("dan.md")) + "\n" + family_md(bible_view(loc), "Gia phả"))
-    blocking_outline = [f for f in orep["code_after"] if f["severity"] == "chặn"]
+    blocking_outline = OL.outline_blocking(orep)
     log(f"  dàn: {len(O.get('scenes') or [])} cảnh · {len(O.get('persons') or [])} nhân vật · kiểm dàn sau sửa còn "
         f"{len(blocking_outline)} lỗi chặn · {time.time() - t0:.0f}s")
     if blocking_outline:
-        v = gates.write_verdict(st, "G0", [{**f, "line": 0} for f in orep["code_after"]], [], practice=practice,
+        v = gates.write_verdict(st, "G0", [{**f, "line": 0} for f in orep["code_after"] + orep["model_after"]], [], practice=practice,
                                 inputs={"flow": "sáng_tác", "outline_sha": file_sha(ctx.p("outline.json"))}, counts=_counts(ctx))
         _report(ctx, v, orep, [], {}, {})
-        log("G0 (dàn) · CHƯA ĐẠT — không viết khi dàn còn lỗi chặn (write/outline_check.md)")
+        log("G0 (dàn) · CHƯA ĐẠT — không viết khi dàn còn lỗi chặn code hoặc S1 logic (write/outline_check.md)")
         return v
     # 4 viết
     N = OL.named(O, loc["keys"])
@@ -156,7 +156,7 @@ def _report(ctx: WCtx, v: dict, orep: dict, R: list[dict], fx: dict, frep: dict)
     L = [f"# Báo cáo sáng tác — {st.id}{' (BÀI TẬP)' if ctx.practice else ''}", "",
          f"- Cổng: **{v['stage']} · {'ĐẠT' if v['pass'] else 'CHƯA ĐẠT'}** · mã băm {str(v.get('script_sha'))[:12]}",
          f"- Dàn: write/dan.md · kiểm dàn: write/outline_check.md (code {len(orep.get('code_before') or [])} lỗi → sau sửa "
-         f"{len(orep.get('code_after') or [])}; model {len(orep.get('model') or [])} lỗi)",
+         f"{len(orep.get('code_after') or [])}; model {len(orep.get('model') or [])} lỗi → sau sửa {len(orep.get('model_after') or [])})",
          f"- Lượt gọi model: **{c['llm_calls']}**, {c['llm_seconds']:.0f} s" + "".join(f" · {k} {r['calls']}" for k, r in sorted(c["by_step"].items())), ""]
     if fx:
         L += [f"- Sửa theo câu (một vòng): {len(fx.get('ids') or [])} câu" + (f" · hủy: {fx['reason']}" if fx.get("reason") else "")
