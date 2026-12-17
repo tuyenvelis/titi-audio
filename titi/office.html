@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Văn phòng Ti Ti Audio</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root{--bg:#0f1115;--panel:#161a21;--line:#262c36;--text:#e6e8eb;--mute:#8a93a3;
+        --idle:#8a8f98;--working:#3fb950;--waiting:#d29922;--blocked:#f0883e;--error:#f85149;--done:#58a6ff}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  #app{display:grid;grid-template-columns:1fr 380px;height:100vh}
+  #stage{position:relative;overflow:hidden}
+  #stage canvas{display:block}
+  #panel{background:var(--panel);border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0;overflow:auto}
+  header{padding:14px 16px 10px;border-bottom:1px solid var(--line)}
+  header h1{font-size:16px;margin:0 0 2px;font-weight:650;letter-spacing:.2px}
+  header .sub{color:var(--mute);font-size:12px}
+  .badge{display:inline-block;padding:1px 7px;border-radius:9px;font-size:11px;margin-left:6px;background:#3a2a12;color:#f0b35a}
+  section{padding:12px 16px;border-bottom:1px solid var(--line)}
+  section h2{font-size:12px;text-transform:uppercase;letter-spacing:.8px;color:var(--mute);margin:0 0 8px;font-weight:600}
+  .agents{display:grid;gap:4px}
+  .ag{display:grid;grid-template-columns:10px 1fr auto;gap:8px;align-items:center;padding:3px 6px;border-radius:6px;cursor:pointer}
+  .ag:hover{background:#1d222b}
+  .dot{width:10px;height:10px;border-radius:50%}
+  .ag .n{font-weight:600;font-size:13px}
+  .ag .m{color:var(--mute);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:240px}
+  .ag .c{color:var(--mute);font-size:11px;text-align:right}
+  form{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  select,input,button{font:inherit;color:var(--text);background:#0f1217;border:1px solid var(--line);border-radius:6px;padding:7px 8px}
+  input{grid-column:1/3}
+  button{cursor:pointer;font-weight:600}
+  .go{background:#1f6f3f;border-color:#2a8a50}
+  .stop{background:#7a1f1f;border-color:#a33}
+  .note{color:var(--mute);font-size:12px;margin-top:8px}
+  .scroll{overflow:auto;min-height:0}
+  #tasks{font-size:12px;width:100%;border-collapse:collapse}
+  #tasks td{padding:3px 4px;border-top:1px solid var(--line);vertical-align:top}
+  #log{flex:1;min-height:220px;font:12px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;padding:10px 16px}
+  #log div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #log .t{color:var(--mute)}
+  .lbl{pointer-events:none;transform:translateY(-6px);text-align:center}
+  .lbl .nm{font:600 12px system-ui;background:rgba(15,17,21,.85);padding:2px 7px;border-radius:7px;border:1px solid #2b313b;white-space:nowrap}
+  .lbl .ms{font:11px system-ui;color:#cfd4dc;background:rgba(15,17,21,.7);padding:2px 6px;border-radius:6px;margin-top:3px;max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:inline-block}
+  #help{position:absolute;left:12px;bottom:10px;color:var(--mute);font-size:12px;background:rgba(15,17,21,.6);padding:4px 8px;border-radius:6px}
+  #err{position:absolute;left:12px;top:10px;color:#fff;background:#7a1f1f;padding:6px 10px;border-radius:6px;display:none}
+</style>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+            "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+</head>
+<body>
+<div id="app">
+  <div id="stage"><div id="help">Kéo để xoay · cuộn để phóng · bấm tên agent để nhìn gần</div><div id="err"></div></div>
+  <aside id="panel">
+    <header><h1>Văn phòng Ti Ti Audio <span id="demo" class="badge" hidden>DEMO</span></h1>
+      <div class="sub" id="clock">—</div></header>
+    <section><h2>Agent</h2><div class="agents" id="agents"></div></section>
+    <section><h2>Giao việc</h2>
+      <form id="f">
+        <select id="kind"></select><button class="go" type="submit">Giao</button>
+        <input id="arg" placeholder="số truyện / link (nếu lệnh cần)">
+      </form>
+      <div style="display:flex;gap:6px;margin-top:6px"><button class="stop" id="stop" style="flex:1">DỪNG tất cả</button></div>
+      <div class="note">Văn phòng không duyệt, không đăng, không xóa. DUYỆT 1/2: gõ trong chat "duyệt &lt;1|2&gt; số &lt;N&gt;". Việc chạy lần lượt từng việc một.</div>
+    </section>
+    <section class="scroll" style="max-height:170px"><h2>Hàng việc</h2><table id="tasks"></table></section>
+    <div class="scroll" id="log"></div>
+  </aside>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {CSS2DRenderer, CSS2DObject} from 'three/addons/renderers/CSS2DRenderer.js';
+
+const STATE_COLOR={idle:0x8a8f98,working:0x3fb950,waiting:0xd29922,blocked:0xf0883e,error:0xf85149,done:0x58a6ff};
+const STATE_VI={idle:'rảnh',working:'đang làm',waiting:'chờ bàn giao',blocked:'chờ duyệt',error:'lỗi',done:'xong'};
+const AG_COLOR={CK:0xe0b25a,A0:0x9b8cff,A1:0x4fb6c9,A2:0xe07a5f,A3:0xc9a227,A4:0x81b29a,A5:0xd16ba5,A6:0x5f8fe0,CC:0x7d8590};
+// vị trí bàn (x, z, hướng mặt)
+const SEAT={CK:[0,-10,0],A0:[0,-3.5,0],A1:[-10,1,0.9],A2:[-6,4.5,0.45],A3:[-2,6,0.1],A4:[2,6,-0.1],A5:[6,4.5,-0.45],A6:[10,1,-0.9],CC:[11,-8,-0.6]};
+
+const stage=document.getElementById('stage');
+const scene=new THREE.Scene(); scene.background=new THREE.Color(0x0f1115); scene.fog=new THREE.Fog(0x0f1115,38,70);
+const camera=new THREE.PerspectiveCamera(45,1,0.1,200); camera.position.set(0,18,24);
+const renderer=new THREE.WebGLRenderer({antialias:true}); renderer.setPixelRatio(Math.min(devicePixelRatio,2)); renderer.shadowMap.enabled=true;
+stage.appendChild(renderer.domElement);
+const labels=new CSS2DRenderer(); labels.domElement.style.position='absolute'; labels.domElement.style.top='0'; labels.domElement.style.pointerEvents='none';
+stage.appendChild(labels.domElement);
+const controls=new OrbitControls(camera,renderer.domElement); controls.target.set(0,0,0); controls.enableDamping=true; controls.maxPolarAngle=Math.PI*0.47; controls.minDistance=6; controls.maxDistance=50;
+
+scene.add(new THREE.HemisphereLight(0xdfe7ff,0x1a1d22,0.9));
+const sun=new THREE.DirectionalLight(0xffffff,0.9); sun.position.set(8,20,10); sun.castShadow=true; sun.shadow.mapSize.set(2048,2048);
+Object.assign(sun.shadow.camera,{left:-25,right:25,top:25,bottom:-25}); scene.add(sun);
+
+const mat=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:.8,metalness:.05,...o});
+// sàn, thảm, tường
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(44,34),mat(0x232830)); floor.rotation.x=-Math.PI/2; floor.receiveShadow=true; scene.add(floor);
+const rug=new THREE.Mesh(new THREE.CircleGeometry(9,48),mat(0x2b3240)); rug.rotation.x=-Math.PI/2; rug.position.set(0,0.01,3); rug.receiveShadow=true; scene.add(rug);
+function wall(w,h,x,z,ry=0,c=0x1b1f26){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,0.3),mat(c)); m.position.set(x,h/2,z); m.rotation.y=ry; m.receiveShadow=true; scene.add(m);}
+wall(44,4,0,-17); wall(34,4,-22,0,Math.PI/2); wall(34,4,22,0,Math.PI/2);
+// phòng kính chủ kênh
+const glass=mat(0x88aacc,{transparent:true,opacity:.18,metalness:.3,roughness:.1});
+[[8,3,0,-6.5,0],[5,3,-4,-9,Math.PI/2],[5,3,4,-9,Math.PI/2]].forEach(([w,h,x,z,r])=>{const g=new THREE.Mesh(new THREE.BoxGeometry(w,h,0.08),glass); g.position.set(x,h/2,z); g.rotation.y=r; scene.add(g);});
+// phòng máy (công cụ)
+for(let i=0;i<4;i++){const r=new THREE.Mesh(new THREE.BoxGeometry(1,2.6,1.2),mat(0x15181d)); r.position.set(14+i*1.3,1.3,-11); r.castShadow=true; scene.add(r);
+  for(let k=0;k<6;k++){const led=new THREE.Mesh(new THREE.BoxGeometry(0.08,0.08,0.02),new THREE.MeshBasicMaterial({color:0x3fb950})); led.position.set(14+i*1.3-0.3,0.6+k*0.35,-10.39); scene.add(led);}}
+// cây
+function plant(x,z){const p=new THREE.Mesh(new THREE.CylinderGeometry(.35,.28,.6,16),mat(0x6b4f3a)); p.position.set(x,.3,z); scene.add(p);
+  const l=new THREE.Mesh(new THREE.IcosahedronGeometry(.7,1),mat(0x2f6b3f)); l.position.set(x,1.2,z); l.castShadow=true; scene.add(l);}
+[[-18,-13],[18,13],[-18,13],[6,-13]].forEach(p=>plant(...p));
+
+const desks={};
+function makeDesk(id){
+  const [x,z,ry]=SEAT[id]; const g=new THREE.Group(); g.position.set(x,0,z); g.rotation.y=ry; scene.add(g);
+  const top=new THREE.Mesh(new THREE.BoxGeometry(2.6,0.12,1.3),mat(0x3a3f48)); top.position.y=0.95; top.castShadow=true; top.receiveShadow=true; g.add(top);
+  [[-1.2,-.55],[1.2,-.55],[-1.2,.55],[1.2,.55]].forEach(([a,b])=>{const l=new THREE.Mesh(new THREE.BoxGeometry(.08,.95,.08),mat(0x2a2e35)); l.position.set(a,.47,b); g.add(l);});
+  const scrMat=new THREE.MeshStandardMaterial({color:0x111111,emissive:STATE_COLOR.idle,emissiveIntensity:.25});
+  const scr=new THREE.Mesh(new THREE.BoxGeometry(1.2,.7,.05),scrMat); scr.position.set(0,1.45,-.35); g.add(scr);
+  const st=new THREE.Mesh(new THREE.BoxGeometry(.1,.3,.1),mat(0x2a2e35)); st.position.set(0,1.1,-.35); g.add(st);
+  const chair=new THREE.Mesh(new THREE.BoxGeometry(.8,.12,.8),mat(0x23272e)); chair.position.set(0,.55,.95); g.add(chair);
+  const back=new THREE.Mesh(new THREE.BoxGeometry(.8,.8,.1),mat(0x23272e)); back.position.set(0,.95,1.35); g.add(back);
+  // người
+  const person=new THREE.Group(); person.position.set(0,.6,.95); g.add(person);
+  const body=new THREE.Mesh(new THREE.CapsuleGeometry(.28,.5,6,12),mat(AG_COLOR[id])); body.position.y=.55; body.castShadow=true; person.add(body);
+  const head=new THREE.Mesh(new THREE.SphereGeometry(.22,20,16),mat(0xf1d3b3)); head.position.y=1.15; head.castShadow=true; person.add(head);
+  const ring=new THREE.Mesh(new THREE.RingGeometry(1.5,1.7,40),new THREE.MeshBasicMaterial({color:STATE_COLOR.idle,transparent:true,opacity:.55,side:THREE.DoubleSide}));
+  ring.rotation.x=-Math.PI/2; ring.position.y=.02; g.add(ring);
+  const light=new THREE.PointLight(STATE_COLOR.error,0,4); light.position.set(0,2.2,0); g.add(light);
+  const div=document.createElement('div'); div.className='lbl'; div.innerHTML=`<div class="nm"></div><div class="ms"></div>`;
+  const lab=new CSS2DObject(div); lab.position.set(0,2.6,0); g.add(lab);
+  desks[id]={g,scrMat,person,ring,light,div,state:'idle'};
+}
+Object.keys(SEAT).forEach(makeDesk);
+
+function worldPos(id){const d=desks[id]; const v=new THREE.Vector3(0,1.3,0); return d.g.localToWorld(v);}
+const flights=[];
+function handoff(from,to){
+  if(!desks[from]||!desks[to]||from===to)return;
+  const p=new THREE.Mesh(new THREE.BoxGeometry(.45,.06,.6),new THREE.MeshStandardMaterial({color:0xf5f1e6,emissive:0x443c20,emissiveIntensity:.4}));
+  p.castShadow=true; scene.add(p); flights.push({p,a:worldPos(from),b:worldPos(to),t:0});
+}
+
+let focusId=null;
+function focus(id){focusId=id; const v=worldPos(id); controls.target.copy(v); camera.position.set(v.x+4,v.y+5,v.z+7);}
+
+function resize(){const w=stage.clientWidth,h=stage.clientHeight; renderer.setSize(w,h); labels.setSize(w,h); camera.aspect=w/h; camera.updateProjectionMatrix();}
+addEventListener('resize',resize); resize();
+
+const clock=new THREE.Clock();
+function tick(){
+  const t=clock.getElapsedTime(), dt=clock.getDelta();
+  for(const id in desks){const d=desks[id];
+    if(d.state==='working'){d.person.position.y=.6+Math.sin(t*6+id.charCodeAt(1||0))*.03; d.scrMat.emissiveIntensity=.55+Math.sin(t*9)*.15;}
+    else{d.person.position.y=.6; d.scrMat.emissiveIntensity=d.state==='idle'?.2:.6;}
+    d.light.intensity=d.state==='error'?(1.5+Math.sin(t*6)*1.2):0;
+    d.ring.material.opacity=(d.state==='blocked'||d.state==='error')?(.45+Math.sin(t*5)*.35):.5;
+  }
+  for(let i=flights.length-1;i>=0;i--){const f=flights[i]; f.t+=0.012;
+    const k=Math.min(f.t,1); const pos=f.a.clone().lerp(f.b,k); pos.y+=Math.sin(Math.PI*k)*3; f.p.position.copy(pos); f.p.rotation.y+=0.15;
+    if(f.t>=1){scene.remove(f.p); flights.splice(i,1);}}
+  controls.update(); renderer.render(scene,camera); labels.render(scene,camera); requestAnimationFrame(tick);
+}
+tick();
+
+// ---------- dữ liệu ----------
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const hex=n=>'#'+n.toString(16).padStart(6,'0');
+let seen=0, allowedLoaded=false, lastTs='';
+
+function applyAgents(ag){
+  const box=$('#agents'); box.innerHTML='';
+  for(const id of Object.keys(SEAT)){const a=ag[id]; if(!a)continue; const d=desks[id];
+    d.state=a.state; const col=STATE_COLOR[a.state]??STATE_COLOR.idle;
+    d.scrMat.emissive.setHex(col); d.ring.material.color.setHex(col);
+    d.div.querySelector('.nm').innerHTML=`${esc(a.name)} <span style="color:${hex(col)}">● ${STATE_VI[a.state]||a.state}</span>`;
+    d.div.querySelector('.ms').textContent=a.msg||'';
+    d.div.querySelector('.ms').style.display=a.msg?'inline-block':'none';
+    const row=document.createElement('div'); row.className='ag'; row.onclick=()=>focus(id);
+    row.innerHTML=`<span class="dot" style="background:${hex(col)}"></span>
+      <div><div class="n">${esc(id)} · ${esc(a.name)}</div><div class="m">${esc(a.msg||STATE_VI[a.state])}</div></div>
+      <div class="c">${a.story?esc(a.story)+'<br>':''}${a.calls_today?a.calls_today+' lượt':''}</div>`;
+    box.appendChild(row);
+  }
+}
+function applyEvents(evs){
+  const log=$('#log');
+  const fresh=evs.filter(e=>e.ts>lastTs || (e.ts===lastTs && false));
+  if(seen===0){ evs.forEach(addLog); } else { fresh.forEach(e=>{addLog(e); if(e.to)handoff(e.agent,e.to);}); }
+  if(evs.length) lastTs=evs[evs.length-1].ts; seen++;
+  function addLog(e){const d=document.createElement('div'); const col=STATE_COLOR[e.state]??0x8a93a3;
+    d.innerHTML=`<span class="t">${esc((e.ts||'').slice(11,19))}</span> <b style="color:${hex(AG_COLOR[e.agent]||0xffffff)}">${esc(e.agent)}</b> <span style="color:${hex(col)}">${esc(STATE_VI[e.state]||e.state)}</span> ${esc(e.story?'['+e.story+'] ':'')}${esc(e.msg)}`;
+    log.prepend(d); while(log.children.length>200)log.lastChild.remove();}
+}
+function applyTasks(ts){
+  $('#tasks').innerHTML=ts.slice().reverse().map(t=>`<tr><td>${esc((t.created||'').slice(11,16))}</td><td>${esc(t.cmd)}</td><td>${esc(t.status)}</td></tr>`).join('')||'<tr><td>Chưa có việc</td></tr>';
+}
+async function poll(){
+  try{const r=await fetch('/api/state',{cache:'no-store'}); const s=await r.json();
+    $('#err').style.display='none'; $('#clock').textContent='Giờ máy: '+s.now.replace('T',' ').slice(0,19); $('#demo').hidden=!s.demo;
+    if(!allowedLoaded){$('#kind').innerHTML=Object.entries(s.allowed).map(([k,v])=>`<option value="${k}">${esc(v.cmd)}${v.needs_arg?' …':''}</option>`).join(''); allowedLoaded=true;}
+    applyAgents(s.agents); applyEvents(s.events); applyTasks(s.tasks);
+  }catch(e){$('#err').textContent='Mất kết nối với titi office'; $('#err').style.display='block';}
+}
+setInterval(poll,1500); poll();
+
+$('#f').onsubmit=async ev=>{ev.preventDefault();
+  const r=await fetch('/api/task',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind:$('#kind').value,arg:$('#arg').value})});
+  const j=await r.json(); if(!r.ok)alert(j.error); else $('#arg').value=''; poll();};
+$('#stop').onclick=async()=>{if(!confirm('Dừng việc đang chạy và hủy hàng chờ?'))return; await fetch('/api/stop',{method:'POST',body:'{}'}); poll();};
+</script>
+</body>
+</html>

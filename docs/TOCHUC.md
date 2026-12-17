@@ -120,3 +120,33 @@ Không thêm cơ chế ngoài lệnh, không mở phiên song song.
 1. Dùng bản gọn này làm chuẩn không.
 2. Mỗi agent một tệp prompt `prompts/agents/<mã>.md` (vai, đầu vào, đầu ra, luật phải nạp, cấm) để `titi go` gọi theo bảng 5.1:
    đồng ý thì giao Kỹ thuật làm cùng lúc với luồng sáng tác (RULES 2.8).
+
+## 9. Văn phòng ảo — `titi office`
+
+Trang 3D chạy trên máy (`http://127.0.0.1:8770`), mở bằng `titi office` (`--demo` để xem với sự kiện giả khi agent chưa có).
+Mã: `titi/office.py`, `titi/office.html` (three.js), test `tests/test_office.py`.
+
+- **Xem:** mỗi agent một bàn: Chủ kênh trong phòng kính, Điều phối ở giữa, sáu chuyên viên xếp vòng cung, phòng máy cho công cụ
+  code. Màu vòng dưới bàn và màn hình theo trạng thái: xám rảnh, xanh lá đang làm, vàng chờ bàn giao, cam chờ chủ kênh duyệt,
+  đỏ lỗi (nhấp nháy), xanh dương xong. Trên đầu mỗi người là tên, trạng thái, việc đang làm. Bàn giao giữa hai agent hiện thành
+  tập hồ sơ bay từ bàn này sang bàn kia. Bảng bên phải: danh sách agent (bấm để nhìn gần), số lượt gọi trong ngày, nhật ký trực tiếp.
+- **Giao việc:** chọn lệnh trong danh sách cho phép (`discover`, `discover reddit`, `iq daily`, `go --practice`, `run`, `status`,
+  `lint`, `doctor`), nhập số truyện hoặc link nếu cần, bấm Giao. Việc chạy lần lượt từng việc một; tiến độ của lệnh hiện trên bàn
+  agent làm việc đó.
+- **DỪNG tất cả:** dừng lệnh đang chạy, hủy hàng chờ.
+- **Không có:** duyệt, đăng, xóa. DUYỆT 1/2 vẫn gõ trong chat; văn phòng chỉ hiện bàn Chủ kênh màu cam "chờ duyệt".
+- **Nguồn dữ liệu duy nhất:** sổ `data/office/events.jsonl`. Agent, điều phối, công cụ ghi vào bằng
+  `titi.office.emit(agent, state, msg, story=, step=, calls=, to=)`: một dòng khi bắt đầu việc, một dòng mỗi lượt gọi model (kèm số
+  lượt), một dòng khi xong hoặc lỗi (`to=` = agent nhận bàn giao). Văn phòng chỉ đọc sổ này, không suy luận, không chấm đạt.
+
+## 10. Cách tạo agent (việc của Kỹ thuật)
+
+1. **Mỗi agent một tệp prompt** `prompts/agents/<mã>.md`: vai; đầu vào; đầu ra (định dạng JSON / markdown cố định); phần luật phải
+   nạp (trích đúng các mục RULES ở bảng 4, nạp từ docs/RULES.md lúc chạy, không chép tay vào prompt để khỏi lệch luật); điều cấm.
+2. **Một hàm chạy chung** `titi/agents.py`: `run_agent(mã, story, inputs) -> output` = ghép prompt + luật + đầu vào → `claude -p`
+   (gói đã đăng nhập, theo cách gọi hiện có ở `titi/llm.py`) → kiểm định dạng đầu ra bằng code → ghi file vào
+   `stories/<id>/write/` → `office.emit` đầu, cuối, mỗi lượt gọi. Cache theo mã băm (prompt + luật + đầu vào) như các bước hiện có.
+   A5 Đọc độc lập: mỗi vòng một lượt mới, CHỈ đưa `script.txt`.
+3. **A0 Điều phối là code** trong `titi go` / `titi run`: gọi agent theo bảng 5.1, chặn khi công cụ báo còn lỗi nặng, giới hạn số
+   vòng, hết hạn mức thì chờ rồi chạy tiếp. Chỉ phần viết báo cáo ngày mới gọi model.
+4. **Công cụ code** (lint, cổng, giọng, âm, hình, Shorts, QA) giữ nguyên; thêm `office.emit` ở đầu và cuối mỗi bước để văn phòng thấy.

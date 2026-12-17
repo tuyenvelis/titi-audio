@@ -648,6 +648,8 @@ def main(argv=None):
     publish_parser(sp)
     from .kho import add_parser as kho_parser           # titi kho: giao diện kho đăng (hàng chờ, giờ đăng, lịch Short)
     kho_parser(sp)
+    from .office import add_parser as office_parser     # titi office: văn phòng ảo 3D (xem agent, giao việc, DỪNG)
+    office_parser(sp)
     from .studio import add_parser as studio_parser   # YouTube Studio tự động: A/B tiêu đề+thumbnail, Video liên quan cho Short
     studio_parser(sp)
     try:   # lệnh `titi art …` của bộ dựng tranh tô màu (titi/art, đang xây) — chưa có thì bỏ qua
