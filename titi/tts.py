@@ -1,11 +1,13 @@
-"""Tạo giọng từng câu bằng VieNeu-TTS v3 Turbo (chạy trên máy, GPU), có cache và kiểm tra lại bằng Whisper.
+"""Tạo giọng từng câu bằng OmniVoice (k2-fsa, chạy trên máy, GPU, venv riêng — titi/omni_worker.py), có cache; nghe lại bằng
+Whisper khi bật tts.asr_check.
 
 Mỗi câu → voice/lines/<băm>.wav (48 kHz mono, tốc độ ×voices.speed bằng atempo, cắt lặng, chuẩn mức). Băm gồm chữ đã
 chuẩn hóa (từ điển phát âm config/lexicon.yaml) + giọng + cảm xúc + tốc độ + phiên bản hậu kỳ, nên sửa một câu trong
-kịch bản chỉ đọc lại đúng câu đó. VieNeu + Whisper chạy trong tiến trình con (`_gpu_rounds`) → xong là trả VRAM.
+kịch bản chỉ đọc lại đúng câu đó. Engine + Whisper chạy trong tiến trình con (`_gpu_rounds`) → xong là trả VRAM.
 
 Gom đoạn (docs/VOICE.md §Gom đoạn, từ video kế tiếp): câu liền nhau cùng người nói/cảm xúc đọc một lượt
-(voice/lines/groups/<băm đoạn>.wav), Whisper kiểm cả đoạn, mốc từ cắt ra WAV từng câu; đoạn trượt → đọc lại từng câu.
+(voice/lines/groups/<băm đoạn>.wav), cắt ra WAV từng câu theo khe lặng (voice_group.silence_cuts; Whisper nếu bật kiểm);
+đoạn trượt → đọc lại từng câu.
 """
 from __future__ import annotations
 
@@ -29,18 +31,14 @@ from .util import TitiError, cuda_dlls, ffmpeg, log, nfc, read_json, read_text, 
 @dataclass
 class Voice:
     name: str              # khóa giọng trong engine/batch ("narrator#0:khóc~thoại", "narrator#0:bình_thường")
-    ref: str               # "preset:Tên" hoặc đường dẫn clip mẫu
+    ref: str               # đường dẫn clip giọng mẫu
     pitch: float = 1.0     # hệ số cao độ (VoiceMap luôn 1.0; _post chỉ đổi cao độ khi ≠ 1)
     speed: float = 1.0     # hệ số tốc độ (atempo, giữ cao độ)
     gain_db: float = 0.0   # cộng vào mức chuẩn từng câu
-    cue_start: str = ""    # tín hiệu VieNeu chèn đầu câu ("[thở dài]")
+    cue_start: str = ""    # tín hiệu phi ngôn ngữ chèn đầu câu ("[thở dài]"; voices.yaml single.cues — đang tắt)
     cue_end: str = ""      # … cuối câu ("[cười]")
     cue_every: int = 1     # chèn ở ~1/N câu (chọn theo băm câu)
     pause_s: float = 0.0   # lặng thêm sau câu (nhịp theo cảm xúc)
-
-    @property
-    def is_preset(self) -> bool:
-        return self.ref.startswith("preset:")
 
     @property
     def group(self) -> str:
@@ -65,30 +63,8 @@ def strip_cues(text: str) -> str:
 
 
 def voice_ref(raw) -> str:
-    """Mục giọng trong voices.yaml ({voice: "preset:Tên" | "đường/dẫn.wav"}) → chuỗi giọng ("" nếu thiếu)."""
+    """Mục giọng trong voices.yaml ({voice: "đường/dẫn.wav"}) → chuỗi giọng ("" nếu thiếu)."""
     return str((raw or {}).get("voice") or "").strip() if isinstance(raw, dict) else ""
-
-
-def preset_catalog() -> dict[str, dict]:
-    """Danh sách giọng preset đi kèm gói vieneu (đọc JSON, không nạp model). Rỗng nếu chưa cài vieneu."""
-    try:
-        import importlib.util
-        spec = importlib.util.find_spec("vieneu")
-    except (ImportError, ValueError):
-        spec = None
-    if not spec or not spec.origin:
-        return {}
-    p = Path(spec.origin).parent / "assets" / "voices_v3_turbo.json"
-    if not p.exists():
-        return {}
-    data = read_json(p, default={}) or {}
-    out: dict[str, dict] = {}
-    for name, v in (data.get("presets") or {}).items():
-        info = {k: v.get(k, "") for k in ("description", "gender", "region")}
-        out[name] = info
-        for al in v.get("aliases") or []:
-            out.setdefault(al, info)
-    return out
 
 
 def _clip_path(cfg: Config, ref: str) -> Path:
@@ -110,35 +86,24 @@ def clip_problem(p: Path) -> str:
     return ""
 
 
-def narrator_ref(cfg: Config, voice: str = "narrator") -> tuple[str, str]:
-    """Giọng đọc mọi tag → (ref, lý do dùng dự phòng). ref = "preset:Tên" hoặc đường dẫn tuyệt đối tới clip clone.
-    Clip của `voice` thiếu/không đọc được → `narrator_fallback` (một preset) + lý do (người gọi ghi cảnh báo)."""
+def narrator_ref(cfg: Config, voice: str = "narrator") -> str:
+    """Giọng đọc mọi tag → đường dẫn tuyệt đối tới clip giọng mẫu (OmniVoice clone theo clip + ref_text). Thiếu / hỏng → lỗi."""
     ref = voice_ref(cfg.voices.get(voice))
-    if ref.startswith("preset:"):
-        return ref, ""
     why = f"chưa khai {voice}.voice" if not ref else clip_problem(_clip_path(cfg, ref))
-    if not why:
-        return str(_clip_path(cfg, ref)), ""
-    fb = voice_ref(cfg.voices.get("narrator_fallback"))
-    if not fb.startswith("preset:"):
-        raise TitiError(f"Giọng {voice} không dùng được ({why}) và narrator_fallback trong config/voices.yaml "
-                        f"không phải preset (\"preset:Tên\")")
-    return fb, why
+    if why:
+        raise TitiError(f"Giọng {voice} không dùng được ({why}) — sửa config/voices.yaml")
+    return str(_clip_path(cfg, ref))
 
 
 class VoiceMap:
-    """Một giọng cho mọi tag ([DẪN]/[NAM:…]/[NỮ:…]): giọng `narrator` (clip clone hoặc preset). Cảm xúc của tag thoại chỉ
-    làm biến thiên nhẹ (emotion_style × single.style_scale, + single.dialogue). Clip clone thiếu/hỏng → narrator_fallback
-    kèm cảnh báo mỗi lần tạo VoiceMap (mỗi lần chạy bước giọng)."""
+    """Một giọng cho mọi tag ([DẪN]/[NAM:…]/[NỮ:…]): giọng `narrator` (clip giọng mẫu). Cảm xúc của tag thoại chỉ
+    làm biến thiên nhẹ (emotion_style × single.style_scale, + single.dialogue). Clip thiếu/hỏng → lỗi."""
 
     def __init__(self, cfg: Config, voice: str = "narrator"):
         self.cfg, self.V = cfg, cfg.voices
         self.styles: dict = self.V.get("emotion_style") or {}
         self.base_speed = float(self.V.get("speed", 1.0))   # tốc độ chung (× emotion_style.speed)
-        self.ref, self.fallback_reason = narrator_ref(cfg, voice)
-        if self.fallback_reason:
-            log(f"  ⚠ đang dùng giọng dự phòng {self.ref} (narrator_fallback) vì giọng {voice} lỗi: {self.fallback_reason}"
-                " — chạy `titi voices clone` hoặc sửa config/voices.yaml")
+        self.ref = narrator_ref(cfg, voice)
 
     def style(self, emotion: str) -> dict:
         return dict(self.styles.get(emotion) or self.styles.get("bình_thường") or {})
@@ -177,24 +142,18 @@ class VoiceMap:
         return self.narrator() if e.speaker == "DẪN" else self.single_pick(e.emotion, True)
 
 
-def check_voice_config(cfg: Config, catalog: dict[str, dict] | None = None) -> list[tuple[str, bool, str]]:
+def check_voice_config(cfg: Config) -> list[tuple[str, bool, str]]:
     """Kiểm tra voices.yaml cho `titi doctor` → [(mục, đạt, gợi ý)]."""
-    cat = preset_catalog() if catalog is None else catalog
     out: list[tuple[str, bool, str]] = []
-    for key in ("narrator", "narrator_fallback"):
-        ref = voice_ref(cfg.voices.get(key))
-        if not ref:
-            out.append((f"giọng {key}", False, f"thêm {key}.voice vào config/voices.yaml"))
-        elif ref.startswith("preset:"):
-            if cat:
-                ok = ref.split(":", 1)[1] in cat
-                out.append((f"giọng {key}: {ref}", ok, "không có trong danh sách preset (titi voices list)"))
-        elif key == "narrator_fallback":
-            out.append((f"giọng {key}: {ref}", False, "narrator_fallback phải là preset (\"preset:Tên\")"))
-        else:
-            why = clip_problem(_clip_path(cfg, ref))
-            out.append((f"giọng {key}: {ref}", not why, f"{why} → bước giọng sẽ dùng narrator_fallback; "
-                                                        "chạy `titi voices clone` hoặc đặt clip tham chiếu đúng chỗ"))
+    ref = voice_ref(cfg.voices.get("narrator"))
+    if not ref:
+        out.append(("giọng narrator", False, "thêm narrator.voice (clip giọng mẫu) vào config/voices.yaml"))
+    else:
+        why = clip_problem(_clip_path(cfg, ref))
+        out.append((f"giọng narrator: {ref}", not why, f"{why} → đặt clip giọng mẫu đúng chỗ (docs/VOICE.md §OmniVoice)"))
+        if not why:
+            ok = bool(ref_texts(cfg).get(str(_clip_path(cfg, ref))))
+            out.append(("ref_text của giọng narrator", ok, "thêm narrator.ref_text (lời đúng từng chữ của clip) vào config/voices.yaml"))
     styles = cfg.voices.get("emotion_style") or {}
     for emo in cfg.emotions:
         if emo not in styles:
@@ -204,7 +163,7 @@ def check_voice_config(cfg: Config, catalog: dict[str, dict] | None = None) -> l
 
 # ---------------- Engine ----------------
 class DummyEngine:
-    """Tiếng giả (nhịp âm tiết) để chạy thử toàn pipeline khi chưa có GPU/VieNeu."""
+    """Tiếng giả (nhịp âm tiết) để chạy thử toàn pipeline khi chưa có GPU / OmniVoice."""
     sample_rate = 24000
 
     def register(self, v: Voice) -> None:
@@ -223,56 +182,104 @@ class DummyEngine:
         return out
 
 
-class VieneuEngine:
+def ref_texts(cfg: Config) -> dict[str, str]:
+    """Clip giọng mẫu (đường dẫn tuyệt đối) → lời mẫu `ref_text` khai trong config/voices.yaml (OmniVoice cần lời khớp mẫu)."""
+    out = {}
+    for v in (cfg.voices or {}).values():
+        if isinstance(v, dict) and v.get("ref_text") and voice_ref(v):
+            out[str(_clip_path(cfg, voice_ref(v)))] = str(v["ref_text"])
+    return out
+
+
+class OmniEngine:
+    """OmniVoice (k2-fsa) trong venv RIÊNG (`tts.omnivoice.python`): mở `titi/omni_worker.py` một lần, nạp mô hình một lần,
+    gửi chữ theo lô qua stdin/stdout (JSON), nhận .npy. docs/VOICE.md §OmniVoice."""
+
     def __init__(self, cfg: Config):
-        try:
-            from vieneu import Vieneu
-        except ImportError:
-            raise TitiError("Chưa cài VieNeu-TTS (xem README mục Cài đặt, hoặc đặt tts.engine: dummy để chạy thử)") from None
+        import subprocess
+        import os
+        from .util import ROOT
         T = cfg.pipeline["tts"]
-        self.tts = Vieneu(mode=T.get("vieneu_mode", "v3turbo"))
-        self.sample_rate = self.tts.sample_rate
-        self.kw = T.get("infer_kwargs") or {}
+        self.O = dict(T.get("omnivoice") or {})
+        py = Path(str(self.O.get("python") or ""))
+        py = py if py.is_absolute() else (ROOT / py)
+        if not str(self.O.get("python") or "") or not py.is_file():
+            raise TitiError(f"Không thấy Python của venv OmniVoice: {py} (tts.omnivoice.python trong config/pipeline.yaml "
+                            "— xem docs/VOICE.md §OmniVoice mục Cài đặt)")
+        self.refs = ref_texts(cfg)
+        env = dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONUTF8="1", USE_HUB_KERNELS="0")
+        self.p = subprocess.Popen([str(py), "-I", str(ROOT / "titi" / "omni_worker.py"), str(self.O.get("model", "k2-fsa/OmniVoice"))],
+                                  stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, encoding="utf-8", env=env, cwd=str(ROOT))
+        hello = self._recv()
+        if not hello.get("ready"):
+            self.close()
+            raise TitiError(f"OmniVoice không khởi động được: {hello.get('error', hello)}")
+        self.sample_rate = int(hello["sr"])
         self.registered: set[str] = set()
 
-    @staticmethod
-    def _clip_name(v: Voice) -> str:
-        return "clip:" + sha1(v.ref)[:12]   # một clip đăng ký một lần, dù dùng cho nhiều cảm xúc
+    def _recv(self) -> dict:
+        import json
+        line = self.p.stdout.readline() if self.p and self.p.stdout else ""
+        if not line:
+            raise TitiError(f"Tiến trình OmniVoice thoát (mã {self.p.poll() if self.p else '?'}) — xem log phía trên")
+        return json.loads(line)
 
     def register(self, v: Voice) -> None:
-        if v.is_preset or self._clip_name(v) in self.registered:
+        if v.ref in self.registered:
             return
         if not Path(v.ref).exists():
             raise TitiError(f"Không thấy clip giọng mẫu: {v.ref} (xem config/voices.yaml)")
-        self.tts.add_voice(self._clip_name(v), v.ref)
-        self.registered.add(self._clip_name(v))
-
-    def close(self) -> None:
-        """Giải phóng VieNeu khỏi GPU (để Whisper/ComfyUI dùng VRAM). Đường chính chạy giọng trong tiến trình con
-        (`_gpu_rounds`) nên VRAM chắc chắn về 0 khi tiến trình con thoát; đây là dọn trong tiến trình."""
-        tts, self.tts = self.tts, None
-        try:
-            if tts is not None and hasattr(tts, "close"):
-                tts.close()
-        except Exception:  # noqa: BLE001 — dọn dẹp, không để lỗi đóng che lỗi chính
-            pass
-        del tts
-        free_cuda()
-
-    def _voice_arg(self, v: Voice) -> str:
-        return v.ref.split(":", 1)[1] if v.is_preset else self._clip_name(v)
+        if not self.refs.get(v.ref):
+            raise TitiError(f"Clip {v.ref} chưa có ref_text (lời đúng từng chữ của clip) trong config/voices.yaml — OmniVoice cần "
+                            "lời khớp mẫu, lệch thì nuốt chữ đầu câu")
+        self.registered.add(v.ref)
 
     def infer_batch(self, texts: list[str], voice: Voice) -> list[np.ndarray]:
-        return [np.asarray(a, dtype=np.float32) for a in self.tts.infer_batch(texts, voice=self._voice_arg(voice), **self.kw)]
+        import json
+        import tempfile
+        self.register(voice)
+        opt = {k: self.O[k] for k in ("speed", "position_temperature", "num_step") if self.O.get(k) is not None}
+        with tempfile.TemporaryDirectory(prefix="titi_omni_") as td:
+            self.p.stdin.write(json.dumps({"texts": list(texts), "ref": voice.ref, "ref_text": self.refs[voice.ref],
+                                           "out": td, "opt": opt}) + "\n")   # JSON thuần ASCII: không phụ thuộc bảng mã ống dẫn
+            self.p.stdin.flush()
+            r = self._recv()
+            if "error" in r:
+                raise TitiError(f"OmniVoice lỗi: {r['error']}")
+            return [np.load(f).astype(np.float32) for f in r["files"]]
+
+    def close(self) -> None:
+        p, self.p = getattr(self, "p", None), None
+        if p is None:
+            return
+        try:
+            p.stdin.close()
+            p.wait(timeout=30)
+        except Exception:  # noqa: BLE001 — dọn dẹp
+            p.kill()
+
+
+def engine_sig(cfg: Config, ref: str) -> list:
+    """Phần băm cache riêng của engine: tham số đọc OmniVoice + lời mẫu — đổi là đọc lại. dummy: rỗng."""
+    T = cfg.pipeline["tts"]
+    if T.get("engine") != "omnivoice":
+        return []
+    O = T.get("omnivoice") or {}
+    return [str(O.get("model", "k2-fsa/OmniVoice")), O.get("speed"), O.get("position_temperature"), O.get("num_step"),
+            ref_texts(cfg).get(ref, "")]
 
 
 def make_engine(cfg: Config):
     eng = cfg.pipeline["tts"]["engine"]
-    return DummyEngine() if eng == "dummy" else VieneuEngine(cfg)
+    if eng == "dummy":
+        return DummyEngine()
+    if eng == "omnivoice":
+        return OmniEngine(cfg)
+    raise TitiError(f"tts.engine «{eng}» không có — chỉ omnivoice | dummy (config/pipeline.yaml)")
 
 
 # ---------------- ASR kiểm tra ----------------
-# VieNeu (torch) và Whisper (ctranslate2) cùng tiến trình, hai luồng: gọi CUDA cùng lúc thì tiến trình chết native (0xC0000409,
+# Engine TTS (torch) và Whisper (ctranslate2) cùng tiến trình, hai luồng: gọi CUDA cùng lúc thì tiến trình chết native (0xC0000409,
 # p005 06/12/2026, lô 32 đoạn gom) → thay phiên dùng GPU; phần CPU (nạp/cắt/hậu kỳ/CER) vẫn chạy chồng
 GPU_TURN = threading.Lock()
 
@@ -423,7 +430,7 @@ def infer_adaptive(eng, texts: list[str], v: Voice, bs: int, ladder: list[int]) 
 
 
 def _read_round(cfg: Config, jobs: list[dict], d: Path, eng=None, on_batch=None) -> None:
-    """Pha 1: VieNeu đọc các câu (theo giọng) THEO LÔ, ghép mảnh của câu dài, hậu kỳ → wav. `eng` truyền vào = model nạp một lần
+    """Pha 1: engine đọc các câu (theo giọng) THEO LÔ, ghép mảnh của câu dài, hậu kỳ → wav. `eng` truyền vào = model nạp một lần
     cho cả bước (không nạp lại mỗi vòng); `on_batch(jobs)` gọi ngay khi một lô ghi xong (Whisper CPU kiểm song song)."""
     import time as _t
     T = cfg.pipeline["tts"]
@@ -483,7 +490,7 @@ def _check_one(chk: "Checker", j: dict, d: Path, max_cer: float) -> bool:
 
 
 def _check_round(cfg: Config, jobs: list[dict], d: Path, lex: dict | None = None) -> list[dict]:
-    """Pha 2: Whisper kiểm từng câu (VieNeu đã rời GPU). Giữ bản tốt nhất; trả các câu còn vượt max_cer."""
+    """Pha 2: Whisper kiểm từng câu (engine đã rời GPU). Giữ bản tốt nhất; trả các câu còn vượt max_cer."""
     T = cfg.pipeline["tts"]
     chk = Checker(cfg, lex)
     try:
@@ -500,19 +507,24 @@ def _check_round(cfg: Config, jobs: list[dict], d: Path, lex: dict | None = None
 
 
 def _cut_group(cfg: Config, g: dict, d: Path, chk: "Checker") -> bool:
-    """Một đoạn gom đã đọc: Whisper mốc từ → mốc cắt giữa các câu (voice_group.align_cuts + plausible) → CER từng câu trên các từ
+    """Một đoạn gom đã đọc: mốc cắt giữa các câu (OmniVoice: voice_group.silence_cuts trước; Whisper align_cuts; + plausible) → CER từng câu trên các từ
     của câu đó. Đạt hết → cắt file đoạn thành wav từng câu (fade 5 ms ở mép cắt), ghi cer/mode/joined vào câu. Trả False khi
     lỗi / không tách được (đoạn lùi về đọc từng câu)."""
     from . import voice_group as VG
     T = cfg.pipeline["tts"]
     wav = d / f"{g['hash']}.wav"
-    words = chk.words(wav)
-    if not words:
-        return False
     norms = [m["norm"] for m in g["members"]]
-    cuts = VG.align_cuts(norms, words, chk.fold)
     x = A.load(wav, A.SR, 1)
     total = len(x) / A.SR
+    words = chk.words(wav) if chk.on else []
+    if chk.on and not words:
+        return False
+    cuts = None
+    if T.get("engine") == "omnivoice":   # khớp dấu câu ↔ khoảng lặng (đo 17/12: 27/27 đoạn, Whisper tách mốc chỉ 22/27)
+        cuts = VG.silence_cuts(x, A.SR, norms, db=float(T.get("trim_db", -45)))
+        cuts = cuts if cuts is not None and VG.plausible(cuts, total, norms) else None
+    if cuts is None and words:
+        cuts = VG.align_cuts(norms, words, chk.fold)
     if cuts is None or not VG.plausible(cuts, total, norms):
         g["why"] = "không tách được mốc từng câu"
         return False
@@ -520,8 +532,8 @@ def _cut_group(cfg: Config, g: dict, d: Path, chk: "Checker") -> bool:
     cers = []
     for k, m in enumerate(g["members"]):
         ws = [w for a, b, w in words if edges[k] <= (a + b) / 2 < edges[k + 1]]
-        cers.append(chk.cer_words(m.get("text") or m["norm"], ws))
-    if max(cers) > float(T["max_cer"]):
+        cers.append(chk.cer_words(m.get("text") or m["norm"], ws) if chk.on else None)
+    if chk.on and max(cers) > float(T["max_cer"]):
         g["why"] = f"CER câu {max(cers):.2f} > {T['max_cer']}"
         return False
     for k, m in enumerate(g["members"]):
@@ -533,7 +545,7 @@ def _cut_group(cfg: Config, g: dict, d: Path, chk: "Checker") -> bool:
 
 
 def _group_rounds(cfg: Config, groups: list[dict], d: Path, lex: dict | None = None) -> list[dict]:
-    """Pha đoạn gom: VieNeu đọc mọi đoạn một lần → Whisper kiểm + tách. Trả các câu của đoạn lỗi (lùi về đọc từng câu)."""
+    """Pha đoạn gom: engine đọc mọi đoạn một lần → Whisper kiểm + tách. Trả các câu của đoạn lỗi (lùi về đọc từng câu)."""
     if not groups:
         return []
     (d / "groups").mkdir(parents=True, exist_ok=True)
@@ -592,7 +604,7 @@ class _VramPeak:
 def _all_rounds(cfg: Config, todo: list[dict], groups: list[dict], d: Path, lex: dict | None = None,
                 no_overlap: str = "") -> dict:
     """Đoạn gom trước, câu lẻ + câu của đoạn lỗi sau. → {băm câu: {cer, best, mode, joined}, "_meta": số đo lần đọc}.
-    `tts.overlap` → đọc CHỒNG: VieNeu + Whisper nạp một lần, Whisper kiểm lô vừa đọc trong lúc VieNeu đọc lô sau. VRAM đỉnh vượt
+    `tts.overlap` → đọc CHỒNG: engine + Whisper nạp một lần, Whisper kiểm lô vừa đọc trong lúc engine đọc lô sau. VRAM đỉnh vượt
     `tts.overlap_max_vram_mib` → dừng đọc chồng, đọc lại tuần tự, cảnh báo (chủ kênh 06/12/2026). `no_overlap` = lý do đã tắt sẵn."""
     import copy
     import time as _t
@@ -630,8 +642,8 @@ def _overlap_on(T: dict, no_overlap: str = "") -> bool:
 
 def _overlap_rounds(cfg: Config, todo: list[dict], groups: list[dict], d: Path, lex: dict | None = None,
                     over: threading.Event | None = None, meta: dict | None = None) -> list[dict]:
-    """VieNeu đọc lô k+1 trong lúc Whisper (luồng riêng — ctranslate2 nhả GIL) kiểm lô k. VieNeu và Whisper nạp MỘT lần cho cả
-    bước, cùng nằm trên GPU (đo RTX 2060: VieNeu lô 32 ≈ 1,7 GB + Whisper turbo fp16 ≈ 1,6 GB; Whisper CPU int8 chậm hơn ~20×). Câu nghi sai gom lại đọc lại theo lô, tối đa `max_retakes` vòng (gồm vòng đầu). Trả các câu lẻ đã đọc."""
+    """Engine đọc lô k+1 trong lúc Whisper (luồng riêng — ctranslate2 nhả GIL) kiểm lô k. Engine và Whisper nạp MỘT lần cho cả
+    bước, cùng nằm trên GPU (Whisper turbo fp16 ≈ 1,6 GB; Whisper CPU int8 chậm hơn ~20×). Câu nghi sai gom lại đọc lại theo lô, tối đa `max_retakes` vòng (gồm vòng đầu). Trả các câu lẻ đã đọc."""
     import queue
     import threading
     import time as _t
@@ -640,7 +652,7 @@ def _overlap_rounds(cfg: Config, todo: list[dict], groups: list[dict], d: Path, 
     t0 = _t.time()
     eng = make_engine(cfg)
     chk = Checker(cfg, lex)
-    log(f"  nạp VieNeu + Whisper ({T.get('asr_model')} · {T.get('asr_device', 'cuda')}) {_t.time() - t0:.0f} s — đọc chồng kiểm")
+    log(f"  nạp engine + Whisper ({T.get('asr_model')} · {T.get('asr_device', 'cuda')}) {_t.time() - t0:.0f} s — đọc chồng kiểm")
     q: queue.Queue = queue.Queue()
     back: list[dict] = []
     errs: list[BaseException] = []
@@ -739,7 +751,7 @@ def _rounds(cfg: Config, todo: list[dict], d: Path, lex: dict | None = None, met
 
 def _gpu_rounds(cfg: Config, todo: list[dict], d: Path, groups: list[dict] | None = None, lex: dict | None = None,
                 no_overlap: str = "") -> dict:
-    """Chạy `_rounds` trong TIẾN TRÌNH CON (tts.subprocess, mặc định bật với VieNeu): torch/VieNeu/Whisper chỉ sống
+    """Chạy `_rounds` trong TIẾN TRÌNH CON (tts.subprocess, mặc định bật): torch/engine/Whisper chỉ sống
     trong tiến trình con, nên khi bước giọng xong tiến trình chính giữ 0 MiB VRAM (ComfyUI/visual dùng được trọn 6 GB).
     Đo trên RTX 2060: xem legacy/sfx/SFX.md §Giọng (bản chụp tài liệu cũ)."""
     T = cfg.pipeline["tts"]
@@ -780,9 +792,9 @@ def _worker(inp: Path, out: Path) -> None:
 
 def ref_sig(ref: str) -> str:
     """Dấu của giọng mẫu cho mã băm cache câu: NỘI DUNG file clip (sha1), không phải đường dẫn — clone lại giọng vào cùng
-    đường dẫn thì mọi câu đọc lại; dời repo/đổi ổ thì không. Preset: giữ chuỗi preset."""
+    đường dẫn thì mọi câu đọc lại; dời repo/đổi ổ thì không."""
     p = Path(ref)
-    if ref.startswith("preset:") or not p.is_file():
+    if not p.is_file():
         return ref
     return _file_sha1(str(p), p.stat().st_mtime_ns, p.stat().st_size)
 
@@ -887,7 +899,10 @@ def synth(cfg: Config, st: Story, *, only_flagged: bool = False, out_dir: Path |
     max_syl = int(T.get("max_syllables_tts", 40))
     # gom đoạn (docs/VOICE.md §Gom đoạn): áp cho truyện chưa có giọng; truyện đã đọc từng câu giữ nguyên (không đọc lại).
     # Không kiểm được bằng Whisper (dummy / tắt asr_check) thì không tách được mốc → đọc từng câu.
-    grouping = (T["engine"] != "dummy" and bool(T.get("asr_check")) and not (prev_doc["lines"] and prev_doc.get("mode") != "group"))
+    # OmniVoice: gom kể cả khi tắt Whisper — tách câu ở khoảng lặng (voice_group.silence_cuts); câu ngắn liền nhau đọc một luồng
+    grouping = (T["engine"] != "dummy" and (bool(T.get("asr_check")) or T["engine"] == "omnivoice")
+                and not (prev_doc["lines"] and prev_doc.get("mode") != "group"))
+    esig = engine_sig(cfg, vm.ref)
 
     jobs = []
     for i, e in enumerate(sc.events):
@@ -902,7 +917,7 @@ def synth(cfg: Config, st: Story, *, only_flagged: bool = False, out_dir: Path |
                 parts[0] = f"{v.cue_start} {parts[0]}"
             if v.cue_end and say.endswith(v.cue_end):
                 parts[-1] = f"{parts[-1]} {v.cue_end}"
-        h = sha1(say, ref_sig(v.ref), v.pitch, v.speed, v.gain_db, T.get("engine"), T.get("vieneu_mode"),
+        h = sha1(say, ref_sig(v.ref), v.pitch, v.speed, v.gain_db, T.get("engine"), *esig,
                  parts if len(parts) > 1 else "", POST_VERSION, T.get("stretch", "atempo"),
                  *([v.pause_s] if v.pause_s else []))   # pause_s chỉ vào băm khi khác 0 → cache cũ còn dùng được
         jobs.append({"i": i, "lineno": e.lineno, "speaker": e.speaker, "key": e.key, "emotion": e.emotion, "text": e.text,
@@ -926,8 +941,8 @@ def synth(cfg: Config, st: Story, *, only_flagged: bool = False, out_dir: Path |
                 continue
             ms = [by_i[i] for i in idx]
             v = max(ms, key=lambda m: syllables(m["norm"]))["voice"]       # giọng của câu dài nhất (cùng người nói)
-            gh = sha1("group", GROUP_VERSION, [m["say"] for m in ms], ref_sig(v.ref), v.pitch, v.speed, v.gain_db, v.pause_s,
-                      T.get("engine"), T.get("vieneu_mode"), POST_VERSION, T.get("stretch", "atempo"))
+            gh = sha1("group", GROUP_VERSION, [m["say"] for m in ms], ref_sig(v.ref), v.pitch, v.speed, v.gain_db, v.pause_s, *esig,
+                      T.get("engine"), POST_VERSION, T.get("stretch", "atempo"))
             for k, m in enumerate(ms):                  # sửa một câu → băm đoạn đổi → đọc lại đúng đoạn chứa câu đó
                 m.update(hash=sha1(gh, k), group=gh, mode="group", file=f"lines/{sha1(gh, k)}.wav")
             groups.append({"hash": f"groups/{gh}", "gh": gh, "members": ms, "voice": v, "parts": [" ".join(m["say"] for m in ms)],
