@@ -9,6 +9,6 @@ pillow>=10
 faster-whisper>=1.1
 # Tải audio Bilibili
 yt-dlp
-# VieNeu-TTS cài riêng theo README (cần PyTorch bản CUDA hợp với GPU)
+# OmniVoice cài venv RIÊNG theo docs/VOICE.md §OmniVoice (torch 2.8 CUDA)
 # Lấy âm CC0 tự động (titi sfx fetch) — beta, cài từ git, ghim commit
 soundfetch @ git+https://github.com/Losera/soundfetch@ea25a1483b4ca386b1c2b65f4208db1ce2f96034
