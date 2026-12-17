@@ -80,11 +80,11 @@ def _val_outline(d):
 
 
 # ---------------- bước 3: kiểm dàn ----------------
-def model_check(ctx, O: dict) -> list[dict]:
+def model_check(ctx, O: dict, step: str = "3 kiểm dàn (model)") -> list[dict]:
     def val(d):
         assert isinstance(d.get("findings"), list), "findings phải là list"
     d = ctx.llm(tpl("write_outline_check", RULES=rules_text("2.3", "2.4"), OUTLINE=json.dumps(O, ensure_ascii=False)),
-                role="write_check", step="3 kiểm dàn (model)", as_json=True, validate=val)
+                role="write_check", step=step, as_json=True, validate=val)
     out = []
     for f in d.get("findings") or []:
         sev = str(f.get("severity") or "S2").upper()
@@ -285,15 +285,23 @@ def dan_md(O: dict, loc: dict) -> str:
 
 def check_md(rep: dict) -> str:
     L = ["# Kiểm dàn", ""]
-    for name, k in (("Code — lần đầu", "code_before"), ("Model — logic", "model"), ("Code — sau khi sửa dàn", "code_after")):
+    for name, k in (("Code — lần đầu", "code_before"), ("Model — logic, lần đầu", "model"), ("Code — sau khi sửa dàn", "code_after"),
+                    ("Model — logic, sau khi sửa dàn", "model_after")):
         F = rep.get(k) or []
         L += [f"## {name}: {len(F)} lỗi", ""] + [f"- [{f['severity']}] {f['check']} @ {f.get('where', '')}: {f['msg']}" for f in F] + [""]
-    L.append(f"Kết quả: **{'ĐẠT' if rep.get('pass') else 'CHƯA ĐẠT'}**")
+    L.append(f"Kết quả: **{'ĐẠT' if rep.get('pass') else 'CHƯA ĐẠT'}** (chặn khi sau sửa còn lỗi chặn code hoặc S1 logic)")
     return "\n".join(L) + "\n"
 
 
+def outline_blocking(rep: dict) -> list[dict]:
+    """Lỗi chặn của dàn sau một vòng sửa: lỗi chặn code + S1 logic của lượt model kiểm lại."""
+    return [f for f in rep.get("code_after") or [] if f["severity"] == "chặn"] + \
+        [f for f in rep.get("model_after") or [] if f["severity"] == "S1"]
+
+
 def run_outline(ctx, source: str) -> tuple[dict, dict, dict]:
-    """Bước 1–3 (cache theo prompt). → (dàn cuối, loc, báo cáo kiểm dàn). Code còn lỗi chặn sau một vòng sửa → pass False."""
+    """Bước 1–3 (cache theo prompt). → (dàn cuối, loc, báo cáo kiểm dàn). Sửa dàn MỘT vòng rồi kiểm lại CẢ code VÀ model
+    (RULES 2.8 bước 3); còn lỗi chặn code hoặc S1 logic → pass False (G0 chưa đạt, không viết)."""
     today = date.today()
     C = ctx.read("cot.json") or cot(ctx, source)
     O = outline(ctx, C, today)
@@ -309,9 +317,13 @@ def run_outline(ctx, source: str) -> tuple[dict, dict, dict]:
         O = fix_outline(ctx, O, code1 + M, today)
         rep["fixed"] = True
         loc, fam_err = to_loc(ctx, O)
-    code2 = CK.code_checks(O, recent=rec, trends=trends(), today=today) + fam_err
-    rep["code_after"] = code2
-    rep["pass"] = not [f for f in code2 if f["severity"] == "chặn"]
+        code2 = CK.code_checks(O, recent=rec, trends=trends(), today=today) + fam_err
+        M2 = model_check(ctx, O, step="3 kiểm lại dàn (model)")
+        log(f"  kiểm lại dàn: code {len(code2)} lỗi · model {len(M2)} lỗi ({sum(1 for f in M2 if f['severity'] == 'S1')} S1)")
+    else:
+        code2, M2 = code1, M
+    rep["code_after"], rep["model_after"] = code2, M2
+    rep["pass"] = not outline_blocking(rep)
     ctx.write("outline.json", O)
     ctx.write("outline_check.json", rep)
     write_text(ctx.p("dan.md"), dan_md(O, loc))
