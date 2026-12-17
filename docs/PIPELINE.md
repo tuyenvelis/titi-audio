@@ -4,10 +4,10 @@
 |---|---|---|---|---|
 | scout | `titi scout <link…>` | link Bilibili | in điểm độ win (tham khảo, không ghi file) | `titi/bilibili.py` |
 | ingest | `titi ingest N <link/file>` | link Bilibili hoặc .txt | `source.txt`, `scout.json`, `source_subtitles.json` (+ `source_asr.json`) | `titi/ingest.py`, `titi/bilibili.py` |
-| remake | `titi remake N [--upto G0\|G1\|G2] [--scope 0.68\|ep1\|ep2] [--practice]` | `source.txt` | `adapt/` (verdict.json, content_facts.json, report.md), `bible.json`, `script.txt`, `seo_draft.json` | `titi/adapt/` (chưa có thì `titi/remake.py`) |
+| remake | `titi remake N [--practice]` (sáng tác từ cốt, RULES 2.8) · `--chuyen-the [--upto G0\|G2] [--scope …]` (luồng cũ) | `source.txt` | `write/` (cot, outline, dan.md, outline_check, report.md, verdict.json), `adapt/` (localization.json, verdict.json, content_facts.json, report.md), `bible.json`, `script.txt`, `seo_draft.json` | `titi/write/` (cũ: `titi/adapt/`) |
 | seo (đóng băng chữ) | `titi seo N` | `seo_draft.json`, bible, `adapt/content_facts.json`, kịch bản | `upload/plan.json` (tiêu đề, từ khóa, mô tả ngắn, chữ thumbnail, nhãn sổ, hashtag, tag + băm đầu vào) | `titi/seo.py` (`plan`) |
 | ✅ 1 | chat "duyệt 1 số N" → `titi approve N 1 --chat "…"` (hoặc terminal, gõ lại số) | verdict G2 đạt + chữ đã đóng băng | | |
-| voice | `titi voice N [--flagged]` | `script.txt`, `bible.json`, `config/voices.yaml` | `voice/lines/*.wav`, `voice/lines.json` | `titi/tts.py` |
+| voice | `titi voice N [--flagged]` | `script.txt`, `bible.json`, `config/voices.yaml` | `voice/lines/*.wav`, `voice/lines.json` | `titi/tts.py`, `titi/omni_worker.py` |
 | audio | `titi audio N` | voice | `timeline.json`, `transcript.json`, `audio/mix.wav`, `audio/mix.json` | `titi/timeline.py`, `titi/mix.py` |
 | seo (gói đăng) | `titi seo N` (tự chạy trong `titi run`) | `plan.json`, timeline | `upload/metadata.{md,json}`, `captions.srt`, `chapters.txt`, `ad_breaks.txt`, `chapters.json` | `titi/seo.py` (`pack`) |
 | visual | `titi visual N` | timeline, mix.wav, bible, tiêu đề đóng băng | `visual/art.json`, `visual/art/<k>/plan.json`, `visual/video.mp4`, `final.mp4`, sổ `data/visual/used_art.json` | `titi/visual.py`, `titi/art/` |
@@ -39,8 +39,22 @@ Kiểm cứng: tiêu đề/từ khóa không được có thực thể truyện 
 
 `titi approve`: trong chat — `--chat "<nguyên văn câu chủ kênh>"`, câu phải có "duyệt <1|2> … số <N>" đúng điểm duyệt + số truyện (--force thì câu có "bỏ qua QA"), ghi nguyên văn vào sổ duyệt (chủ kênh 05/12/2026); hoặc terminal tương tác, gõ lại số truyện.
 
-## Remake = dịch chuyển thể (`titi/adapt`, chi tiết docs/ADAPT.md)
-`titi remake <id> [--practice] [--upto G0|G1|G2] [--scope 0.68|ep1|ep2]` → `adapt.run` (`epN` = đúng tập N theo bảng Việt hóa;
+## Remake = sáng tác từ cốt (`titi/write`, docs/RULES.md §2.8) — mặc định
+`titi remake <id> [--practice]` / `titi go [link] [--practice]` → `write.run`: 1 rút cốt (`cot.json`) → 2 dàn (`outline.json`, `dan.md`;
+nhân vật là id p1…, CODE bốc tên + dựng cây gia phả + bảng xưng hô như bảng Việt hóa cũ → `adapt/localization.json`, `bible.json`)
+→ 3 kiểm dàn: code (`titi/write/check.py`: cấu trúc, tuổi/số năm, mốc thời gian, ai biết gì từ cảnh nào, có mặt, phép tính tiền,
+dấu dàn so 3 truyện gần nhất ở `data/write/outlines.json`, câu trend theo `config/trends.yaml`; gia phả + xưng hô qua `titi/kinship.py`)
++ một lượt model kiểm logic → sửa dàn MỘT vòng (`outline_check.json/.md`); dàn còn lỗi chặn → verdict G0 chưa đạt, không viết
+→ 4 viết theo cảnh, 2 cảnh / lượt, cú pháp tag của `prompts/adapt_translate.md` (`[BEAT]` do code đặt) → 5 kiểm: lint + dấu vết +
+tên + số + tiền + Việt hóa + câu trend (bỏ kiểm riêng của chuyển thể: phủ câu nguồn, thiếu sự kiện, chép bản dịch, trung thành) +
+MỘT lượt model đọc độc lập (không đưa dàn, bảng 2.7) → sai câu nào sửa câu đó, một vòng → 6 `review.finalize` như cũ (làm sắc mở
+đầu, câu treo, AD_BREAK, câu nhắc kênh, lời bình, câu nhãn cuối, câu kết cố định); câu nhãn sau câu móc do bước viết đặt, câu hỏi
+bình luận chuyển xuống sau lời bình → cổng G2 (`review.final_checks` + lỗi người đọc chưa sửa) → `adapt/verdict.json` như cũ, mọi
+bước sau DUYỆT 1 không đổi. Model + trần lượt gọi: `config/adapt.yaml` (`write_*`, `budget.write`). Ghi dấu dàn + tên đã dùng chỉ
+khi truyện thật đạt G2.
+
+## Remake cũ = dịch chuyển thể (`titi/adapt`, chi tiết docs/ADAPT.md) — chỉ khi gõ `--chuyen-the`
+`titi remake <id> --chuyen-the [--practice] [--upto G0|G1|G2] [--scope 0.68|ep1|ep2]` → `adapt.run` (`epN` = đúng tập N theo bảng Việt hóa;
 tập ≥ 2 dịch từ cảnh đầu của tập, cùng bảng Việt hóa; quyết định tách tập/giới tính của chủ kênh: `adapt/decisions.json`). Mọi file ở `stories/<id>/adapt/`; chạy lại đi
 tiếp từ chỗ dừng (cache theo mã băm); hết hạn mức Claude → báo giờ có lại, tự chờ rồi chạy tiếp (CLAUDE.md §VẬN HÀNH).
 Luồng rút gọn 12/2026 (~50 lượt gọi model / truyện thay vì ~400; sai câu nào sửa câu đó, không viết lại cả khối):
@@ -92,8 +106,8 @@ khung YUV 4:2:0 qua ống), 4 tiến trình ~150–160 khung/s (CPU ~70 %, thêm
 Dung lượng thật: video libx264 CRF 24 ~220–340 kb/s (tranh tô thật ~330 kb/s) + AAC. Âm thanh giờ **AAC 128 kb/s**
 (`visual.audio_kbps`, trước 192 kb/s ≈ 86 MB/giờ riêng phần tiếng; YouTube phát lại ~128 kb/s) → ~200–210 MB/giờ (đo: remake5
 206,7 MB/giờ = video 327 + tiếng 128 kb/s; trước 214–270 MB/giờ). Video 43 phút ≈ 150 MB.
-`visual.gpu_encode` mặc định false (libx264 — dùng 0 VRAM, chừa GPU cho VieNeu/ComfyUI); true → NVENC.
-Giọng: VieNeu ~3× thời gian thực (gồm nạp model + Whisper ~20 s). ComfyUI chỉ còn dùng cho thumbnail mẫu B (gói A/B số 2).
+`visual.gpu_encode` mặc định false (libx264 — dùng 0 VRAM, chừa GPU cho OmniVoice/ComfyUI); true → NVENC.
+Giọng: OmniVoice (từ 17/12/2026, venv riêng — docs/VOICE.md §OmniVoice) đọc 386 s tiếng trong 351 s máy (không nghe lại) / 615 s (có nghe lại `asr_check`). ComfyUI chỉ còn dùng cho thumbnail mẫu B (gói A/B số 2).
 
 ## Bilibili
 - API: `x/web-interface/view` (thông tin + chỉ số + danh sách P), `x/relation/stat` (người theo dõi),
