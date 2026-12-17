@@ -41,17 +41,23 @@ class Lexicon(unittest.TestCase):
         self.assertEqual(spell_abbreviations("ĐỨNG LẠI NGAY CHO TÔI"), "ĐỨNG LẠI NGAY CHO TÔI")  # câu hét
 
 
-def preset_cfg():
+def clip_cfg(tmp: Path):
+    """Config thật, giọng narrator = một clip WAV tạm (không phụ thuộc giọng mẫu riêng của máy)."""
     base = C.load()
     v = copy.deepcopy(base.voices)
-    v["narrator"] = {"voice": "preset:Ngọc Huyền"}
-    return C.Config(channel=base.channel, pipeline=base.pipeline, voices=v, scenes=base.scenes,
+    A.save_wav(tmp / "mau.wav", np.zeros(4800, np.float32))
+    v["narrator"] = {"voice": "mau.wav", "ref_text": "Lời mẫu."}
+    pipe = copy.deepcopy(base.pipeline)
+    pipe["paths"]["voices"] = str(tmp)
+    return C.Config(channel=base.channel, pipeline=pipe, voices=v, scenes=base.scenes,
                     lexicon=base.lexicon, banned=base.banned)
 
 
 class Voices(unittest.TestCase):
     def test_speed_one_voice_no_pitch(self):
-        cfg = preset_cfg()
+        tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, tmp, True)
+        cfg = clip_cfg(tmp)
         base = 1.0   # chủ kênh 09/12/2026: giọng mẫu đã nhanh sẵn → bỏ kéo nhanh ×1,1 sau khi đọc
         self.assertAlmostEqual(float(cfg.voices["speed"]), base)
         sc = parse("[PART:1]\n[BEAT:1]\n[NAM:A|giận] Một.\n[NAM:B|bình_thường] Hai.\n[NỮ:C|bình_thường] Ba.\n[DẪN] Bốn.\n")
@@ -61,7 +67,7 @@ class Voices(unittest.TestCase):
         st = cfg.voices["emotion_style"]["giận"]["speed"]
         self.assertAlmostEqual(vs[0].speed, round(base * (1 + (st - 1) * k), 4))
         self.assertAlmostEqual(vs[3].speed, base)                         # dẫn truyện cùng tốc độ chung
-        self.assertEqual({v.ref for v in vs}, {"preset:Ngọc Huyền"})       # một giọng cho mọi tag
+        self.assertEqual({v.ref for v in vs}, {str(tmp / "mau.wav")})       # một giọng cho mọi tag
         self.assertTrue(all(v.pitch == 1.0 for v in vs))                  # không đổi cao độ
 
     def test_stretch_chain(self):
@@ -106,7 +112,7 @@ class MixRules(unittest.TestCase):
         for i, e in enumerate(sc.events):
             if not e.is_speech:
                 continue
-            a = eng.infer_batch([e.text], Voice("x", "preset:x"))[0]
+            a = eng.infer_batch([e.text], Voice("x", "mau.wav"))[0]
             x = np.interp(np.arange(int(len(a) * sr / eng.sample_rate)) * eng.sample_rate / sr, np.arange(len(a)), a)
             x = (x * A.gain(-20) / A.rms_active(x)).astype(np.float32)
             f = f"lines/l{i}.wav"
