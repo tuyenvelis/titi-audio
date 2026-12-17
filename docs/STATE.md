@@ -2,7 +2,7 @@
 
 Ti Ti Audio: truyện Trung (Bilibili) → truyện audio tiếng Việt cho YouTube (video tranh tô màu + giọng đọc + Shorts + thumbnail).
 Máy: Windows, RTX 2060 6 GB. LLM qua `claude -p` (gói đã đăng nhập, không key). Mọi bước khác chạy trên máy.
-Luật đã chốt: `docs/RULES.md`; luồng: `docs/PIPELINE.md`; chuyển thể: `docs/ADAPT.md`; hướng dẫn agent: `CLAUDE.md`.
+Luật đã chốt (cả luật viết truyện, §2): `docs/RULES.md`; luồng: `docs/PIPELINE.md`; chuyển thể (luồng cũ): `docs/ADAPT.md`; hướng dẫn agent: `CLAUDE.md`.
 
 Commit này là ảnh chụp "WIP: trạng thái trước khi review" — có phần đang làm dở (mục 4).
 

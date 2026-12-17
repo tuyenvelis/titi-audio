@@ -1,10 +1,12 @@
 # Ti Ti Audio — hướng dẫn cho Claude Code
 
-- Đọc `docs/RULES.md` (luật đã chốt) và `docs/PIPELINE.md` trước khi sửa gì.
+- Đọc `docs/RULES.md` (luật đã chốt) và `docs/PIPELINE.md` trước khi sửa gì. LUẬT VIẾT TRUYỆN chỉ nằm ở `docs/RULES.md` §2 + Phụ lục
+  (sáng tác từ cốt, lõi quy trình, văn phong, mưu, bảng soát) — không tạo tệp luật viết riêng.
 - Ngưỡng luật nằm ở `config/pipeline.yaml` → `rules`; mã cảnh/âm/giọng/nguyên mẫu ở `config/*.yaml`. Đổi config, không hard-code.
 - Prompt LLM ở `prompts/`. Cú pháp tag kịch bản ở `prompts/adapt_translate.md`, parser ở `titi/script.py` — sửa cái này phải
   sửa cái kia. `[BEAT]` do code đặt theo cảnh nguồn.
-- Remake = dịch chuyển thể (`titi/adapt`, docs/ADAPT.md): G0 (bảng Việt hóa) → G2 (kịch bản), pass/fail do code; bước sau cổng tự từ chối.
+- Remake = dịch chuyển thể (`titi/adapt`, docs/ADAPT.md) là LUỒNG CŨ, ngừng cho truyện mới (RULES §2.1); luồng sáng tác §2.7 chưa code.
+  Code cũ: G0 (bảng Việt hóa) → G2 (kịch bản), pass/fail do code; bước sau cổng tự từ chối.
 - Mọi bước chạy trên máy (VieNeu, Whisper, ComfyUI cho thumbnail, titi/art cho hình). Ngoại lệ duy nhất: gọi LLM — mặc định qua Claude Code
   (`claude -p`, gói đã đăng nhập, không key); provider API dự phòng thì key trong `.env` (không commit, không in ra).
 - Sau khi sửa code: `python -m unittest discover tests`. Sửa template hình: build một cảnh, chụp vài khung kiểm tra trước khi render cả video.

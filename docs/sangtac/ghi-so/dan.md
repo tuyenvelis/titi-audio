@@ -1,4 +1,4 @@
-# Dàn: "Ghi sổ" (truyện chạy theo LÕI QUY TRÌNH VIẾT, docs/SANGTAC.md)
+# Dàn: "Ghi sổ" (truyện chạy theo LÕI QUY TRÌNH VIẾT, docs/RULES.md §2)
 
 ## 1. Hồ sơ sự thật (chuyện thật, kể cả phần người kể không thấy)
 

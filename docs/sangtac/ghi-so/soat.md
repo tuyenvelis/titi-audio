@@ -1,6 +1,6 @@
 # Soát "Ghi sổ"
 
-Quy trình đã chạy theo docs/SANGTAC.md (lõi quy trình viết). Bước 1–4 nằm trong dan.md. Bước 5 tự kiểm dàn: đạt (xem cuối dan.md). Bước 6 viết văn theo dàn. Bước 7 soát theo bảng F.
+Quy trình đã chạy theo docs/RULES.md §2 (lõi quy trình viết). Bước 1–4 nằm trong dan.md. Bước 5 tự kiểm dàn: đạt (xem cuối dan.md). Bước 6 viết văn theo dàn. Bước 7 soát theo bảng F.
 
 Lỗi bắt được ở bước 7, đã viết lại:
 - Sai thứ trong tuần: mùng 3 là thứ Sáu, nên câu của má "hôm thứ Năm… qua thứ Sáu" sai. Đổi thành "bữa mùng bốn… qua mùng năm". Thêm "mùng ba tháng đó" vào cảnh mở để người nghe có mốc ngày.
