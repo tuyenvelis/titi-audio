@@ -57,7 +57,7 @@ def comfy_ensure(cfg: Config) -> None:
 
 
 def comfy_free(cfg: Config) -> bool:
-    """Bảo ComfyUI (nếu đang chạy) nhả model khỏi VRAM — trước khi nạp VieNeu/Whisper trên GPU nhỏ. Không chạy thì bỏ qua."""
+    """Bảo ComfyUI (nếu đang chạy) nhả model khỏi VRAM — trước khi nạp TTS/Whisper trên GPU nhỏ. Không chạy thì bỏ qua."""
     try:
         _req(cfg.pipeline["comfy"]["url"].rstrip("/") + "/free", {"unload_models": True, "free_memory": True}, timeout=3)
         return True
