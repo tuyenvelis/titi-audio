@@ -32,9 +32,9 @@ TASKS = DIR / "tasks.json"
 HTML = Path(__file__).with_name("office.html")
 DEFAULT_PORT = 8770
 
-# Vai theo docs/TOCHUC.md (bản gọn). "CK" = chủ kênh (chỉ hiện điểm chờ duyệt), "CC" = công cụ code.
+# Vai theo docs/TOCHUC.md (bản gọn). "CK" = CEO, tức chủ kênh (chỉ hiện điểm chờ duyệt), "CC" = công cụ code.
 AGENTS = {
-    "CK": "Chủ kênh",
+    "CK": "CEO",
     "A0": "Điều phối",
     "A1": "Dữ liệu",
     "A2": "Biên kịch",
@@ -45,6 +45,7 @@ AGENTS = {
     "CC": "Công cụ (giọng · âm · hình · QA)",
 }
 STATES = {"idle", "working", "waiting", "blocked", "error", "done"}
+ROOMS = {"meeting"}
 
 # Lệnh được giao từ văn phòng → (mẫu lệnh titi, agent chính làm việc đó). {arg} = ô nhập thêm.
 ALLOWED = {
@@ -68,15 +69,19 @@ _lock = threading.Lock()
 
 
 def emit(agent: str, state: str, msg: str = "", *, story: str = "", step: str = "", calls: int | None = None,
-         to: str = "") -> dict:
+         to: str = "", room: str = "") -> dict:
     """Ghi một sự kiện vào sổ văn phòng. Agent / điều phối / công cụ gọi hàm này ở đầu và cuối mỗi việc.
-    to = agent nhận bàn giao (văn phòng vẽ tập hồ sơ bay sang bàn đó)."""
+    to = agent nhận việc / bàn giao: nếu người giao là A0 (Điều phối), người nhận đi tới bàn Điều phối nhận việc rồi về bàn;
+    giữa hai chuyên viên thì vẽ tập hồ sơ bay. room = "meeting" khi agent đang họp (đi sang phòng họp; sự kiện kế không có
+    room thì về bàn)."""
     if agent not in AGENTS:
         raise TitiError(f"office.emit: agent lạ {agent!r} (có: {', '.join(AGENTS)})")
     if state not in STATES:
         raise TitiError(f"office.emit: trạng thái lạ {state!r} (có: {', '.join(sorted(STATES))})")
     ev = {"ts": now(), "agent": agent, "state": state, "msg": msg[:300]}
-    for k, v in (("story", story), ("step", step), ("to", to)):
+    if room and room not in ROOMS:
+        raise TitiError(f"office.emit: phòng lạ {room!r} (có: {', '.join(ROOMS)})")
+    for k, v in (("story", story), ("step", step), ("to", to), ("room", room)):
         if v:
             ev[k] = v
     if calls is not None:
@@ -228,36 +233,46 @@ def _run_real(t: dict, agent: str) -> int:
 
 
 # ---------------- chế độ demo ----------------
+# (agent, trạng thái, việc, bước, lượt gọi, to, room)
 DEMO_FLOW = [
-    ("A1", "Săn truyện Bilibili: 214 video, 9 truyện nóng", "discover", 2, "A0"),
-    ("A0", "Chủ kênh chọn truyện p007 — giao Biên kịch", "giao việc", 0, "A2"),
-    ("A2", "Rút cốt từ nguồn", "cốt", 1, ""),
-    ("A2", "Dựng hồ sơ sự thật + kế hoạch phản diện", "dàn", 1, ""),
-    ("A2", "Bảng nhân vật, chuỗi bước có 'biết từ đâu', mưu", "dàn", 1, "A3"),
-    ("A3", "Kiểm dàn: 2 lỗi nặng (trùng hợp ở bước 6, tiền lệch 40 triệu)", "kiểm dàn", 1, "A2"),
-    ("A2", "Sửa dàn theo 2 lỗi", "dàn", 1, "A3"),
-    ("A3", "Kiểm dàn lại: không còn lỗi nặng", "kiểm dàn", 1, "A4"),
-    ("A4", "Viết cảnh 1–4", "viết", 2, ""),
-    ("A4", "Viết cảnh 5–9, câu móc, lời bình", "viết", 2, "CC"),
-    ("CC", "Lint + cổng nội dung: 3 cảnh báo, 0 lỗi chặn", "lint", 0, "A5"),
-    ("A5", "Đọc độc lập vòng 1: 1 nặng, 4 vừa", "đọc độc lập", 1, "A4"),
-    ("A4", "Sửa theo câu: 5 câu", "sửa câu", 1, "A5"),
-    ("A5", "Đọc độc lập vòng 2 (agent mới): 0 nặng", "đọc độc lập", 1, "A6"),
-    ("A6", "Tiêu đề, từ khóa, chữ thumbnail (đóng băng chữ)", "seo", 1, "CK"),
-    ("CK", "CHỜ DUYỆT 1 — gõ trong chat: duyệt 1 số p7", "duyệt 1", 0, ""),
+    ("A0", "working", "Giao Dữ liệu: săn truyện sáng nay", "giao việc", 0, "A1", ""),
+    ("A1", "working", "Săn truyện Bilibili: 214 video, 9 truyện nóng", "discover", 2, "", ""),
+    ("A1", "done", "Đề xuất 3 truyện tuần", "discover", 0, "", ""),
+    ("CK", "blocked", "Chờ CEO chọn truyện trong 3 đề xuất", "chọn truyện", 0, "", ""),
+    ("CK", "done", "CEO chọn truyện p7", "chọn truyện", 0, "", ""),
+    ("A0", "working", "Giao Biên kịch: truyện p7", "giao việc", 0, "A2", ""),
+    ("A2", "working", "Rút cốt từ nguồn", "cốt", 1, "", ""),
+    ("A2", "working", "Hồ sơ sự thật, kế hoạch phản diện, bảng nhân vật", "dàn", 2, "", ""),
+    ("A2", "done", "Dàn xong, chuyển Kiểm dàn", "dàn", 0, "A3", ""),
+    ("A3", "working", "Kiểm dàn: 2 lỗi nặng (trùng hợp bước 6, tiền lệch 40 triệu)", "kiểm dàn", 1, "", ""),
+    ("A0", "working", "Gọi họp soát dàn: Biên kịch + Kiểm dàn", "điều phối", 0, "", ""),
+    ("A2", "working", "Họp soát dàn", "họp", 0, "", "meeting"),
+    ("A3", "working", "Họp soát dàn", "họp", 0, "", "meeting"),
+    ("A2", "working", "Sửa dàn theo 2 lỗi", "dàn", 1, "", ""),
+    ("A3", "done", "Kiểm lại: không còn lỗi nặng", "kiểm dàn", 1, "", ""),
+    ("A0", "working", "Giao Nhà văn: viết theo dàn", "giao việc", 0, "A4", ""),
+    ("A4", "working", "Viết cảnh 1–9, câu móc, lời bình", "viết", 3, "", ""),
+    ("A4", "done", "Xong bản viết", "viết", 0, "CC", ""),
+    ("CC", "working", "Lint + cổng nội dung: 0 lỗi chặn", "lint", 0, "", ""),
+    ("CC", "done", "Chuyển Đọc độc lập", "lint", 0, "A5", ""),
+    ("A5", "working", "Đọc độc lập vòng 1: 1 nặng, 4 vừa", "đọc độc lập", 1, "", ""),
+    ("A5", "done", "Trả danh sách lỗi", "đọc độc lập", 0, "A4", ""),
+    ("A4", "working", "Sửa đúng 5 câu", "sửa câu", 1, "", ""),
+    ("A5", "working", "Đọc độc lập vòng 2 (agent mới): 0 nặng", "đọc độc lập", 1, "", ""),
+    ("A0", "working", "Giao Phát hành: chữ đăng", "giao việc", 0, "A6", ""),
+    ("A6", "working", "Tiêu đề, từ khóa, chữ thumbnail", "seo", 1, "", ""),
+    ("A6", "done", "Đóng băng chữ xong", "seo", 0, "", ""),
+    ("CK", "blocked", "CHỜ CEO DUYỆT 1 — gõ trong chat: duyệt 1 số p7", "duyệt 1", 0, "", ""),
+    ("A0", "idle", "Chờ CEO duyệt 1", "điều phối", 0, "", ""),
 ]
 
 
 def _run_demo(t: dict) -> int:
-    story = "p7"
-    for agent, msg, step, calls, to in DEMO_FLOW:
+    for agent, state, msg, step, calls, to, room in DEMO_FLOW:
         if Queue.cur == "stop":
             return 130
-        state = "blocked" if agent == "CK" else "working"
-        emit(agent, state, msg, story=story, step=step, calls=calls or None)
-        time.sleep(random.uniform(2.5, 4.5))
-        if agent != "CK":
-            emit(agent, "done", msg, story=story, step=step, to=to)
+        emit(agent, state, msg, story="p7", step=step, calls=calls or None, to=to, room=room)
+        time.sleep(15.0 if room else random.uniform(5.0, 6.0) if to else random.uniform(2.2, 3.2))
     return 0
 
 

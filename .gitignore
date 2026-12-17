@@ -63,3 +63,6 @@ assets/models/
 # thư viện SFX (gồm gói thương mại lấy từ edit-bds — giấy phép không cho phát tán) và giọng mẫu
 assets/sfx/
 assets/voices/
+
+# văn phòng ảo: sổ sự kiện + hàng việc chạy trên máy
+data/office/

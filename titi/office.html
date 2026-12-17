@@ -5,45 +5,47 @@
 <title>Văn phòng Ti Ti Audio</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
-  :root{--bg:#0f1115;--panel:#161a21;--line:#262c36;--text:#e6e8eb;--mute:#8a93a3;
-        --idle:#8a8f98;--working:#3fb950;--waiting:#d29922;--blocked:#f0883e;--error:#f85149;--done:#58a6ff}
+  :root{--bg:#f4f6f9;--panel:#ffffff;--line:#e3e8ef;--text:#1c2430;--mute:#6b7686;--accent:#2563eb;--teal:#0ea5a4;
+        --idle:#9aa4b2;--working:#16a34a;--waiting:#d97706;--blocked:#ea580c;--error:#dc2626;--done:#2563eb}
   *{box-sizing:border-box}
-  html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-  #app{display:grid;grid-template-columns:1fr 380px;height:100vh}
-  #stage{position:relative;overflow:hidden}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:14px/1.45 "Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  #app{display:grid;grid-template-columns:1fr 360px;height:100vh}
+  #stage{position:relative;overflow:hidden;background:linear-gradient(#f7f9fc,#e9eef5)}
   #stage canvas{display:block}
   #panel{background:var(--panel);border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0;overflow:auto}
-  header{padding:14px 16px 10px;border-bottom:1px solid var(--line)}
-  header h1{font-size:16px;margin:0 0 2px;font-weight:650;letter-spacing:.2px}
-  header .sub{color:var(--mute);font-size:12px}
-  .badge{display:inline-block;padding:1px 7px;border-radius:9px;font-size:11px;margin-left:6px;background:#3a2a12;color:#f0b35a}
-  section{padding:12px 16px;border-bottom:1px solid var(--line)}
-  section h2{font-size:12px;text-transform:uppercase;letter-spacing:.8px;color:var(--mute);margin:0 0 8px;font-weight:600}
-  .agents{display:grid;gap:4px}
-  .ag{display:grid;grid-template-columns:10px 1fr auto;gap:8px;align-items:center;padding:3px 6px;border-radius:6px;cursor:pointer}
-  .ag:hover{background:#1d222b}
-  .dot{width:10px;height:10px;border-radius:50%}
-  .ag .n{font-weight:600;font-size:13px}
-  .ag .m{color:var(--mute);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:240px}
-  .ag .c{color:var(--mute);font-size:11px;text-align:right}
-  form{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-  select,input,button{font:inherit;color:var(--text);background:#0f1217;border:1px solid var(--line);border-radius:6px;padding:7px 8px}
+  header{padding:16px 18px 12px;border-bottom:1px solid var(--line)}
+  header h1{font-size:16px;margin:0;font-weight:700;letter-spacing:.2px}
+  header .sub{color:var(--mute);font-size:12px;margin-top:2px}
+  .badge{display:inline-block;padding:1px 8px;border-radius:9px;font-size:11px;margin-left:6px;background:#fff1e0;color:#b45309;font-weight:600}
+  section{padding:12px 18px;border-bottom:1px solid var(--line)}
+  section h2{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--mute);margin:0 0 8px;font-weight:700}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{display:flex;align-items:center;gap:6px;padding:4px 9px;border:1px solid var(--line);border-radius:14px;font-size:12px;cursor:pointer;background:#fafbfd}
+  .chip:hover{border-color:#c7d2e0}
+  .dot{width:8px;height:8px;border-radius:50%;flex:none}
+  form{display:grid;grid-template-columns:1fr auto;gap:6px}
+  select,input,button{font:inherit;color:var(--text);background:#fff;border:1px solid var(--line);border-radius:8px;padding:7px 9px}
   input{grid-column:1/3}
   button{cursor:pointer;font-weight:600}
-  .go{background:#1f6f3f;border-color:#2a8a50}
-  .stop{background:#7a1f1f;border-color:#a33}
+  .go{background:var(--accent);border-color:var(--accent);color:#fff;padding:7px 16px}
+  .stop{background:#fff;border-color:#f3b4b4;color:var(--error);width:100%;margin-top:6px}
   .note{color:var(--mute);font-size:12px;margin-top:8px}
-  .scroll{overflow:auto;min-height:0}
-  #tasks{font-size:12px;width:100%;border-collapse:collapse}
-  #tasks td{padding:3px 4px;border-top:1px solid var(--line);vertical-align:top}
-  #log{flex:1;min-height:220px;font:12px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;padding:10px 16px}
-  #log div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  #log .t{color:var(--mute)}
-  .lbl{pointer-events:none;transform:translateY(-6px);text-align:center}
-  .lbl .nm{font:600 12px system-ui;background:rgba(15,17,21,.85);padding:2px 7px;border-radius:7px;border:1px solid #2b313b;white-space:nowrap}
-  .lbl .ms{font:11px system-ui;color:#cfd4dc;background:rgba(15,17,21,.7);padding:2px 6px;border-radius:6px;margin-top:3px;max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:inline-block}
-  #help{position:absolute;left:12px;bottom:10px;color:var(--mute);font-size:12px;background:rgba(15,17,21,.6);padding:4px 8px;border-radius:6px}
-  #err{position:absolute;left:12px;top:10px;color:#fff;background:#7a1f1f;padding:6px 10px;border-radius:6px;display:none}
+  .kan{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .col{background:#f6f8fb;border-radius:8px;padding:6px;min-height:70px}
+  .col h3{margin:0 0 5px;font-size:10.5px;color:var(--mute);text-transform:uppercase;letter-spacing:.6px}
+  .card{background:#fff;border:1px solid var(--line);border-left:3px solid var(--idle);border-radius:6px;padding:4px 6px;font-size:11px;margin-bottom:4px;line-height:1.3}
+  .card b{font-weight:600}
+  #log{padding:10px 18px;font-size:12px}
+  #log div{padding:3px 0;border-bottom:1px dashed #edf0f4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #log .t{color:var(--mute);font-variant-numeric:tabular-nums}
+  .lbl{pointer-events:none;text-align:center;transform:translateY(-4px)}
+  .lbl .nm{font:600 11.5px "Inter",system-ui;background:#fff;color:#1c2430;padding:3px 8px;border-radius:10px;box-shadow:0 2px 8px rgba(20,40,80,.12);white-space:nowrap}
+  .lbl .ms{font:11px system-ui;color:#3d4756;background:rgba(255,255,255,.9);padding:2px 7px;border-radius:7px;margin-top:3px;max-width:210px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:inline-block;box-shadow:0 1px 4px rgba(20,40,80,.08)}
+  .room{pointer-events:none;font:700 11px "Inter",system-ui;letter-spacing:1.4px;text-transform:uppercase;color:#4b5b72;background:rgba(255,255,255,.75);padding:3px 9px;border-radius:6px}
+  #help{position:absolute;left:14px;bottom:12px;color:var(--mute);font-size:12px;background:rgba(255,255,255,.8);padding:5px 9px;border-radius:7px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+  #legend{position:absolute;left:14px;top:12px;display:flex;gap:10px;font-size:12px;background:rgba(255,255,255,.85);padding:6px 10px;border-radius:8px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+  #legend span{display:flex;align-items:center;gap:5px}
+  #err{position:absolute;right:14px;top:12px;color:#fff;background:var(--error);padding:6px 10px;border-radius:7px;display:none}
 </style>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
@@ -52,159 +54,303 @@
 </head>
 <body>
 <div id="app">
-  <div id="stage"><div id="help">Kéo để xoay · cuộn để phóng · bấm tên agent để nhìn gần</div><div id="err"></div></div>
+  <div id="stage">
+    <div id="legend"></div>
+    <div id="help">Kéo để xoay · cuộn để phóng · bấm tên agent ở bảng bên phải để nhìn gần</div>
+    <div id="err"></div>
+  </div>
   <aside id="panel">
     <header><h1>Văn phòng Ti Ti Audio <span id="demo" class="badge" hidden>DEMO</span></h1>
       <div class="sub" id="clock">—</div></header>
-    <section><h2>Agent</h2><div class="agents" id="agents"></div></section>
+    <section><h2>Agent</h2><div class="chips" id="chips"></div></section>
     <section><h2>Giao việc</h2>
       <form id="f">
         <select id="kind"></select><button class="go" type="submit">Giao</button>
         <input id="arg" placeholder="số truyện / link (nếu lệnh cần)">
       </form>
-      <div style="display:flex;gap:6px;margin-top:6px"><button class="stop" id="stop" style="flex:1">DỪNG tất cả</button></div>
-      <div class="note">Văn phòng không duyệt, không đăng, không xóa. DUYỆT 1/2: gõ trong chat "duyệt &lt;1|2&gt; số &lt;N&gt;". Việc chạy lần lượt từng việc một.</div>
+      <button class="stop" id="stop">DỪNG tất cả</button>
+      <div class="note">Văn phòng không duyệt, không đăng, không xóa. DUYỆT 1/2: CEO gõ trong chat "duyệt &lt;1|2&gt; số &lt;N&gt;". Việc chạy lần lượt từng việc một.</div>
     </section>
-    <section class="scroll" style="max-height:170px"><h2>Hàng việc</h2><table id="tasks"></table></section>
-    <div class="scroll" id="log"></div>
+    <section><h2>Bảng nhiệm vụ</h2><div class="kan" id="kan"></div></section>
+    <section style="border-bottom:0;padding-bottom:0"><h2>Bảng hoạt động</h2></section>
+    <div id="log"></div>
   </aside>
 </div>
 <script type="module">
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {CSS2DRenderer, CSS2DObject} from 'three/addons/renderers/CSS2DRenderer.js';
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 
-const STATE_COLOR={idle:0x8a8f98,working:0x3fb950,waiting:0xd29922,blocked:0xf0883e,error:0xf85149,done:0x58a6ff};
+// ---------- hằng số ----------
+const STATE_COLOR={idle:0x9aa4b2,working:0x16a34a,waiting:0xd97706,blocked:0xea580c,error:0xdc2626,done:0x2563eb};
 const STATE_VI={idle:'rảnh',working:'đang làm',waiting:'chờ bàn giao',blocked:'chờ duyệt',error:'lỗi',done:'xong'};
-const AG_COLOR={CK:0xe0b25a,A0:0x9b8cff,A1:0x4fb6c9,A2:0xe07a5f,A3:0xc9a227,A4:0x81b29a,A5:0xd16ba5,A6:0x5f8fe0,CC:0x7d8590};
-// vị trí bàn (x, z, hướng mặt)
-const SEAT={CK:[0,-10,0],A0:[0,-3.5,0],A1:[-10,1,0.9],A2:[-6,4.5,0.45],A3:[-2,6,0.1],A4:[2,6,-0.1],A5:[6,4.5,-0.45],A6:[10,1,-0.9],CC:[11,-8,-0.6]};
+const AG_COLOR={CK:0x1f2937,A0:0x7c3aed,A1:0x0891b2,A2:0xea580c,A3:0xca8a04,A4:0x059669,A5:0xdb2777,A6:0x2563eb,CC:0x64748b};
+const hex=n=>'#'+n.toString(16).padStart(6,'0');
 
+// Mặt bằng: x -30..30, z -20..20. Hàng phòng trên z -20..-8, hàng dưới z 8..20, giữa là sảnh + khu Điều phối.
+// lane = đường đi trước cửa phòng (z), door = điểm cửa.
+const ROOMS={
+  CEO:   {name:'CEO',               x0:-30,x1:-18,z0:-20,z1:-8, door:[-24,-8], lane:-6, tint:0xeef4ff},
+  DATA:  {name:'Phòng Dữ liệu',     x0:-18,x1:-6, z0:-20,z1:-8, door:[-12,-8], lane:-6, tint:0xeefbfb},
+  MEET:  {name:'Phòng họp',         x0:-6, x1:12, z0:-20,z1:-8, door:[3,-8],   lane:-6, tint:0xf5f3ff},
+  TECH:  {name:'Phòng máy',         x0:12, x1:30, z0:-20,z1:-8, door:[21,-8],  lane:-6, tint:0xf1f5f9},
+  EDIT:  {name:'Phòng Biên tập',    x0:-30,x1:-8, z0:8,  z1:20, door:[-19,8],  lane:6.5,tint:0xfff7ed},
+  QC:    {name:'Phòng Kiểm định',   x0:-8, x1:12, z0:8,  z1:20, door:[2,8],    lane:6.5,tint:0xfefce8},
+  PUB:   {name:'Phòng Phát hành',   x0:12, x1:30, z0:8,  z1:20, door:[21,8],   lane:6.5,tint:0xeff6ff},
+  HUB:   {name:'Điều phối',         x0:-7, x1:7,  z0:-3, z1:5,  door:[0,5.8],  lane:6.5,tint:0xf8fafc, open:true},
+};
+// chỗ ngồi: [phòng, x, z, hướng (rad)]
+const SEAT={CK:['CEO',-24,-15,0],A1:['DATA',-12,-15,0],CC:['TECH',16,-13,0],
+  A2:['EDIT',-24,14,Math.PI],A4:['EDIT',-14,14,Math.PI],A3:['QC',-3,14,Math.PI],A5:['QC',7,14,Math.PI],A6:['PUB',21,14,Math.PI],
+  A0:['HUB',0,2.6,Math.PI]};
+const MEET_SEATS=[[-1,-15.6,0],[7,-11.4,Math.PI],[7,-15.6,0],[-1,-11.4,Math.PI],[3,-15.6,0],[3,-11.4,Math.PI]];  // xen kẽ hai bên bàn cho nhãn khỏi chồng
+const A0_DESK_FRONT=[0,4.9];
+
+// ---------- cảnh ----------
 const stage=document.getElementById('stage');
-const scene=new THREE.Scene(); scene.background=new THREE.Color(0x0f1115); scene.fog=new THREE.Fog(0x0f1115,38,70);
-const camera=new THREE.PerspectiveCamera(45,1,0.1,200); camera.position.set(0,18,24);
-const renderer=new THREE.WebGLRenderer({antialias:true}); renderer.setPixelRatio(Math.min(devicePixelRatio,2)); renderer.shadowMap.enabled=true;
+const scene=new THREE.Scene(); scene.background=null;
+const camera=new THREE.PerspectiveCamera(40,1,0.1,300); camera.position.set(0,33,34);
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true}); renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap; renderer.outputColorSpace=THREE.SRGBColorSpace;
 stage.appendChild(renderer.domElement);
-const labels=new CSS2DRenderer(); labels.domElement.style.position='absolute'; labels.domElement.style.top='0'; labels.domElement.style.pointerEvents='none';
-stage.appendChild(labels.domElement);
-const controls=new OrbitControls(camera,renderer.domElement); controls.target.set(0,0,0); controls.enableDamping=true; controls.maxPolarAngle=Math.PI*0.47; controls.minDistance=6; controls.maxDistance=50;
+const labels=new CSS2DRenderer(); Object.assign(labels.domElement.style,{position:'absolute',top:'0',pointerEvents:'none'}); stage.appendChild(labels.domElement);
+const controls=new OrbitControls(camera,renderer.domElement); controls.target.set(0,0,0); controls.enableDamping=true;
+controls.maxPolarAngle=Math.PI*0.44; controls.minDistance=8; controls.maxDistance=90;
 
-scene.add(new THREE.HemisphereLight(0xdfe7ff,0x1a1d22,0.9));
-const sun=new THREE.DirectionalLight(0xffffff,0.9); sun.position.set(8,20,10); sun.castShadow=true; sun.shadow.mapSize.set(2048,2048);
-Object.assign(sun.shadow.camera,{left:-25,right:25,top:25,bottom:-25}); scene.add(sun);
+scene.add(new THREE.HemisphereLight(0xffffff,0xdfe6ef,1.25));
+const sun=new THREE.DirectionalLight(0xffffff,1.3); sun.position.set(-20,40,25); sun.castShadow=true; sun.shadow.mapSize.set(2048,2048);
+Object.assign(sun.shadow.camera,{left:-36,right:36,top:28,bottom:-28}); sun.shadow.bias=-0.0004; sun.shadow.radius=4; scene.add(sun);
 
-const mat=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:.8,metalness:.05,...o});
-// sàn, thảm, tường
-const floor=new THREE.Mesh(new THREE.PlaneGeometry(44,34),mat(0x232830)); floor.rotation.x=-Math.PI/2; floor.receiveShadow=true; scene.add(floor);
-const rug=new THREE.Mesh(new THREE.CircleGeometry(9,48),mat(0x2b3240)); rug.rotation.x=-Math.PI/2; rug.position.set(0,0.01,3); rug.receiveShadow=true; scene.add(rug);
-function wall(w,h,x,z,ry=0,c=0x1b1f26){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,0.3),mat(c)); m.position.set(x,h/2,z); m.rotation.y=ry; m.receiveShadow=true; scene.add(m);}
-wall(44,4,0,-17); wall(34,4,-22,0,Math.PI/2); wall(34,4,22,0,Math.PI/2);
-// phòng kính chủ kênh
-const glass=mat(0x88aacc,{transparent:true,opacity:.18,metalness:.3,roughness:.1});
-[[8,3,0,-6.5,0],[5,3,-4,-9,Math.PI/2],[5,3,4,-9,Math.PI/2]].forEach(([w,h,x,z,r])=>{const g=new THREE.Mesh(new THREE.BoxGeometry(w,h,0.08),glass); g.position.set(x,h/2,z); g.rotation.y=r; scene.add(g);});
-// phòng máy (công cụ)
-for(let i=0;i<4;i++){const r=new THREE.Mesh(new THREE.BoxGeometry(1,2.6,1.2),mat(0x15181d)); r.position.set(14+i*1.3,1.3,-11); r.castShadow=true; scene.add(r);
-  for(let k=0;k<6;k++){const led=new THREE.Mesh(new THREE.BoxGeometry(0.08,0.08,0.02),new THREE.MeshBasicMaterial({color:0x3fb950})); led.position.set(14+i*1.3-0.3,0.6+k*0.35,-10.39); scene.add(led);}}
-// cây
-function plant(x,z){const p=new THREE.Mesh(new THREE.CylinderGeometry(.35,.28,.6,16),mat(0x6b4f3a)); p.position.set(x,.3,z); scene.add(p);
-  const l=new THREE.Mesh(new THREE.IcosahedronGeometry(.7,1),mat(0x2f6b3f)); l.position.set(x,1.2,z); l.castShadow=true; scene.add(l);}
-[[-18,-13],[18,13],[-18,13],[6,-13]].forEach(p=>plant(...p));
+const M=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:.65,metalness:.05,...o});
+const mWhite=M(0xffffff), mFloor=M(0xeef1f5,{roughness:.9}), mGlass=M(0xcfe3ff,{transparent:true,opacity:.28,roughness:.05,metalness:.2});
+const mFrame=M(0xc9d3df,{metalness:.5,roughness:.35}), mDark=M(0x1e293b,{roughness:.4}), mWood=M(0xd9c3a5,{roughness:.7});
+function box(w,h,d,mat,x,y,z,parent=scene,cast=true){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat); m.position.set(x,y,z); m.castShadow=cast; m.receiveShadow=true; parent.add(m); return m;}
+function label(html,cls,x,y,z,parent=scene){const d=document.createElement('div'); d.className=cls; d.innerHTML=html; const o=new CSS2DObject(d); o.position.set(x,y,z); parent.add(o); return d;}
 
-const desks={};
-function makeDesk(id){
-  const [x,z,ry]=SEAT[id]; const g=new THREE.Group(); g.position.set(x,0,z); g.rotation.y=ry; scene.add(g);
-  const top=new THREE.Mesh(new THREE.BoxGeometry(2.6,0.12,1.3),mat(0x3a3f48)); top.position.y=0.95; top.castShadow=true; top.receiveShadow=true; g.add(top);
-  [[-1.2,-.55],[1.2,-.55],[-1.2,.55],[1.2,.55]].forEach(([a,b])=>{const l=new THREE.Mesh(new THREE.BoxGeometry(.08,.95,.08),mat(0x2a2e35)); l.position.set(a,.47,b); g.add(l);});
-  const scrMat=new THREE.MeshStandardMaterial({color:0x111111,emissive:STATE_COLOR.idle,emissiveIntensity:.25});
-  const scr=new THREE.Mesh(new THREE.BoxGeometry(1.2,.7,.05),scrMat); scr.position.set(0,1.45,-.35); g.add(scr);
-  const st=new THREE.Mesh(new THREE.BoxGeometry(.1,.3,.1),mat(0x2a2e35)); st.position.set(0,1.1,-.35); g.add(st);
-  const chair=new THREE.Mesh(new THREE.BoxGeometry(.8,.12,.8),mat(0x23272e)); chair.position.set(0,.55,.95); g.add(chair);
-  const back=new THREE.Mesh(new THREE.BoxGeometry(.8,.8,.1),mat(0x23272e)); back.position.set(0,.95,1.35); g.add(back);
-  // người
-  const person=new THREE.Group(); person.position.set(0,.6,.95); g.add(person);
-  const body=new THREE.Mesh(new THREE.CapsuleGeometry(.28,.5,6,12),mat(AG_COLOR[id])); body.position.y=.55; body.castShadow=true; person.add(body);
-  const head=new THREE.Mesh(new THREE.SphereGeometry(.22,20,16),mat(0xf1d3b3)); head.position.y=1.15; head.castShadow=true; person.add(head);
-  const ring=new THREE.Mesh(new THREE.RingGeometry(1.5,1.7,40),new THREE.MeshBasicMaterial({color:STATE_COLOR.idle,transparent:true,opacity:.55,side:THREE.DoubleSide}));
-  ring.rotation.x=-Math.PI/2; ring.position.y=.02; g.add(ring);
-  const light=new THREE.PointLight(STATE_COLOR.error,0,4); light.position.set(0,2.2,0); g.add(light);
-  const div=document.createElement('div'); div.className='lbl'; div.innerHTML=`<div class="nm"></div><div class="ms"></div>`;
-  const lab=new CSS2DObject(div); lab.position.set(0,2.6,0); g.add(lab);
-  desks[id]={g,scrMat,person,ring,light,div,state:'idle'};
+// sàn + lưới mảnh
+const fl=new THREE.Mesh(new THREE.PlaneGeometry(61,41),mFloor); fl.rotation.x=-Math.PI/2; fl.receiveShadow=true; scene.add(fl);
+const grid=new THREE.GridHelper(60,30,0xdde3ea,0xe6eaf0); grid.position.y=0.005; scene.add(grid);
+// tường ngoài thấp (để nhìn vào)
+box(60.8,1.2,0.4,mWhite,0,0.6,-20.2); box(0.4,1.2,40.4,mWhite,-30.2,0.6,0); box(0.4,1.2,40.4,mWhite,30.2,0.6,0);
+
+const H=2.6;
+function glassWall(x0,z0,x1,z1,doorAt=null){
+  const len=Math.hypot(x1-x0,z1-z0), ang=Math.atan2(z1-z0,x1-x0);
+  const seg=(a,b)=>{const L=b-a; if(L<=0.05)return; const cx=x0+Math.cos(ang)*(a+L/2), cz=z0+Math.sin(ang)*(a+L/2);
+    const g=new THREE.Mesh(new THREE.BoxGeometry(L,H,0.06),mGlass); g.position.set(cx,H/2,cz); g.rotation.y=-ang; scene.add(g);
+    const top=new THREE.Mesh(new THREE.BoxGeometry(L,0.08,0.12),mFrame); top.position.set(cx,H,cz); top.rotation.y=-ang; scene.add(top);
+    const bot=new THREE.Mesh(new THREE.BoxGeometry(L,0.1,0.12),mFrame); bot.position.set(cx,0.05,cz); bot.rotation.y=-ang; scene.add(bot);};
+  if(doorAt==null){seg(0,len);} else {seg(0,doorAt-1.1); seg(doorAt+1.1,len);}
 }
-Object.keys(SEAT).forEach(makeDesk);
+for(const [k,r] of Object.entries(ROOMS)){
+  if(r.open){ // khu điều phối: thảm tròn + vạch sáng
+    const rug=new THREE.Mesh(new THREE.CircleGeometry(7.2,64),M(0xe4ecfb,{roughness:.95})); rug.rotation.x=-Math.PI/2; rug.position.set(0,0.012,1); rug.receiveShadow=true; scene.add(rug);
+    const ring=new THREE.Mesh(new THREE.RingGeometry(7.1,7.35,96),new THREE.MeshBasicMaterial({color:0x60a5fa})); ring.rotation.x=-Math.PI/2; ring.position.set(0,0.015,1); scene.add(ring);
+    label(r.name,'room',0,0.1,-3.6); continue;}
+  const fl2=new THREE.Mesh(new THREE.PlaneGeometry(r.x1-r.x0-0.2,r.z1-r.z0-0.2),M(r.tint,{roughness:.95})); fl2.rotation.x=-Math.PI/2;
+  fl2.position.set((r.x0+r.x1)/2,0.01,(r.z0+r.z1)/2); fl2.receiveShadow=true; scene.add(fl2);
+  const front = r.z0<0 ? r.z1 : r.z0;               // tường phía sảnh có cửa
+  glassWall(r.x0,front,r.x1,front,r.door[0]-r.x0);
+  glassWall(r.x0,r.z0,r.x0,r.z1); glassWall(r.x1,r.z0,r.x1,r.z1);
+  label(r.name,'room',(r.x0+r.x1)/2,0.1,front+(r.z0<0?-1.1:1.1));
+}
+// vách ngăn trong Phòng Kiểm định: Kiểm dàn và Đọc độc lập ngồi tách nhau (người đọc độc lập không thấy dàn)
+glassWall(2,8.1,2,20);
 
-function worldPos(id){const d=desks[id]; const v=new THREE.Vector3(0,1.3,0); return d.g.localToWorld(v);}
+// ---------- nội thất ----------
+const deskTop=new RoundedBoxGeometry(2.8,0.1,1.4,3,0.04);
+function desk(x,z,ry,parent=scene){
+  const g=new THREE.Group(); g.position.set(x,0,z); g.rotation.y=ry; parent.add(g);
+  const t=new THREE.Mesh(deskTop,mWhite); t.position.y=0.95; t.castShadow=true; t.receiveShadow=true; g.add(t);
+  [[-1.25],[1.25]].forEach(([a])=>box(0.08,0.95,1.2,mFrame,a,0.47,0,g));
+  const scrMat=new THREE.MeshStandardMaterial({color:0x0f172a,emissive:STATE_COLOR.idle,emissiveIntensity:.35,roughness:.3});
+  const scr=new THREE.Mesh(new RoundedBoxGeometry(1.25,0.72,0.05,2,0.02),scrMat); scr.position.set(0,1.5,-0.38); scr.castShadow=true; g.add(scr);
+  box(0.08,0.3,0.08,mFrame,0,1.13,-0.38,g); box(0.5,0.02,0.18,mDark,0,1.01,0.15,g);
+  const ch=new THREE.Group(); ch.position.set(0,0,1.0); g.add(ch);
+  box(0.75,0.1,0.75,M(0x334155),0,0.55,0,ch); box(0.75,0.75,0.08,M(0x334155),0,0.95,0.37,ch); box(0.06,0.5,0.06,mFrame,0,0.27,0,ch);
+  return {g,scrMat,seat:new THREE.Vector3(0,0,1.0)};
+}
+function plant(x,z,s=1){const p=new THREE.Mesh(new THREE.CylinderGeometry(.32*s,.26*s,.55*s,20),mWhite); p.position.set(x,.28*s,z); p.castShadow=true; scene.add(p);
+  const l=new THREE.Mesh(new THREE.IcosahedronGeometry(.62*s,1),M(0x4ade80,{roughness:.8})); l.position.set(x,1.05*s,z); l.castShadow=true; scene.add(l);}
+[[-29,-19],[-17,-9.2],[11,-9.2],[29,19],[-29,19],[11.2,9.2],[-7.4,9.2],[29,-9.2],[-9,-1],[9,-1]].forEach(p=>plant(...p));
+// sofa sảnh
+function sofa(x,z,ry){const g=new THREE.Group(); g.position.set(x,0,z); g.rotation.y=ry; scene.add(g);
+  box(3,0.45,1,M(0x93c5fd),0,0.3,0,g); box(3,0.7,0.25,M(0x93c5fd),0,0.65,-0.4,g);}
+sofa(-20,0,Math.PI/2); sofa(20,0,-Math.PI/2);
+// phòng họp: bàn dài + màn hình
+box(10,0.12,3.2,mWood,3,0.95,-13.5); [[-1.2],[7.2]].forEach(([a])=>box(0.3,0.9,1.4,mFrame,a,0.45,-13.5));
+MEET_SEATS.forEach(([x,z,r])=>{const c=new THREE.Group(); c.position.set(x,0,z+(r?0.4:-0.4)); scene.add(c); box(0.7,0.1,0.7,M(0x475569),0,0.55,0,c); box(0.7,0.7,0.08,M(0x475569),0,0.95,(r?0.35:-0.35),c);});
+const meetScr=box(6,2.2,0.12,mDark,3,2.0,-19.6); meetScr.material=new THREE.MeshStandardMaterial({color:0x0f172a,emissive:0x1e3a8a,emissiveIntensity:.5});
+// phòng máy: tủ máy chủ có đèn
+const leds=[];
+for(let i=0;i<6;i++){const x=20+i*1.4; box(1.1,2.4,1.1,M(0x0f172a,{roughness:.35}),x,1.2,-18.5);
+  for(let k=0;k<5;k++){const l=new THREE.Mesh(new THREE.BoxGeometry(0.7,0.05,0.02),new THREE.MeshBasicMaterial({color:0x22d3ee})); l.position.set(x,0.5+k*0.4,-17.94); scene.add(l); leds.push(l);}}
+
+// ---------- bảng hoạt động + bảng nhiệm vụ (màn hình lớn trong khu Điều phối) ----------
+function makeBoard(x,z,ry,title){
+  const cv=document.createElement('canvas'); cv.width=1024; cv.height=600; const ctx=cv.getContext('2d');
+  const tex=new THREE.CanvasTexture(cv); tex.colorSpace=THREE.SRGBColorSpace; tex.anisotropy=8;
+  const g=new THREE.Group(); g.position.set(x,0,z); g.rotation.y=ry; scene.add(g);
+  const fr=new THREE.Mesh(new RoundedBoxGeometry(7.4,4.5,0.16,3,0.06),M(0x1e293b,{roughness:.3})); fr.position.y=3.05; fr.castShadow=true; g.add(fr);
+  const sc=new THREE.Mesh(new THREE.PlaneGeometry(7.1,4.2),new THREE.MeshBasicMaterial({map:tex,toneMapped:false})); sc.position.set(0,3.05,0.09); g.add(sc);
+  box(0.16,0.85,0.16,mFrame,0,0.42,0,g); box(1.4,0.06,0.6,mFrame,0,0.03,0,g);
+  return {cv,ctx,tex,title};
+}
+const taskBoard=makeBoard(-4.1,-1.8,0.14,'BẢNG NHIỆM VỤ');
+const actBoard=makeBoard(4.1,-1.8,-0.14,'BẢNG HOẠT ĐỘNG');
+function rr(ctx,x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r);}
+function drawHeader(b){const c=b.ctx; c.fillStyle='#0b1220'; c.fillRect(0,0,1024,600);
+  c.fillStyle='#e2e8f0'; c.font='700 34px Inter, system-ui, sans-serif'; c.fillText(b.title,32,54);
+  c.fillStyle='#38bdf8'; c.fillRect(32,68,90,4);}
+function drawTaskBoard(cols){const b=taskBoard,c=b.ctx; drawHeader(b);
+  const names=[['hang','HÀNG CHỜ','#94a3b8'],['lam','ĐANG LÀM','#22c55e'],['ceo','CHỜ CEO','#f97316'],['xong','XONG','#60a5fa']];
+  names.forEach(([k,t,col],i)=>{const x=32+i*246; c.fillStyle='#111a2e'; rr(c,x,92,232,488,14); c.fill();
+    c.fillStyle=col; c.font='700 20px Inter, system-ui'; c.fillText(t+'  '+cols[k].length,x+14,124);
+    cols[k].slice(0,6).forEach((it,j)=>{const y=140+j*72; c.fillStyle='#1b2740'; rr(c,x+10,y,212,62,10); c.fill();
+      c.fillStyle=col; c.fillRect(x+10,y+8,4,46);
+      c.fillStyle='#e2e8f0'; c.font='600 17px Inter, system-ui'; c.fillText(clip(c,it.a,190),x+22,y+26);
+      c.fillStyle='#94a3b8'; c.font='15px Inter, system-ui'; c.fillText(clip(c,it.b,190),x+22,y+50);});});
+  b.tex.needsUpdate=true;}
+function drawActBoard(evs){const b=actBoard,c=b.ctx; drawHeader(b);
+  evs.slice(-11).reverse().forEach((e,i)=>{const y=118+i*44; const col=hex(STATE_COLOR[e.state]??0x94a3b8);
+    c.fillStyle='#64748b'; c.font='16px ui-monospace, monospace'; c.fillText((e.ts||'').slice(11,19),32,y);
+    c.fillStyle=hex(AG_COLOR[e.agent]||0xffffff); c.beginPath(); c.arc(140,y-6,7,0,7); c.fill();
+    c.fillStyle='#e2e8f0'; c.font='600 18px Inter, system-ui'; c.fillText(AGN[e.agent]||e.agent,156,y);
+    c.fillStyle=col; c.font='16px Inter, system-ui'; c.fillText(STATE_VI[e.state]||e.state,300,y);
+    c.fillStyle='#cbd5e1'; c.font='17px Inter, system-ui'; c.fillText(clip(c,(e.story?'['+e.story+'] ':'')+e.msg,600),400,y);});
+  b.tex.needsUpdate=true;}
+function clip(c,s,w){s=String(s||''); if(c.measureText(s).width<=w)return s; while(s.length&&c.measureText(s+'…').width>w)s=s.slice(0,-1); return s+'…';}
+
+// ---------- người ----------
+const AGN={CK:'CEO',A0:'Điều phối',A1:'Dữ liệu',A2:'Biên kịch',A3:'Kiểm dàn',A4:'Nhà văn',A5:'Đọc độc lập',A6:'Phát hành',CC:'Công cụ'};
+const people={};
+function makePerson(id){
+  const [room,x,z,ry]=SEAT[id];
+  const d = id==='CC' ? null : desk(x,z,ry);
+  const p=new THREE.Group(); scene.add(p);
+  const cloth=M(AG_COLOR[id]), skin=M(0xf3d2b5), pants=M(0x334155);
+  const torso=new THREE.Mesh(new THREE.CapsuleGeometry(0.27,0.48,6,14),cloth); torso.position.y=1.12; torso.castShadow=true; p.add(torso);
+  const head=new THREE.Mesh(new THREE.SphereGeometry(0.21,24,18),skin); head.position.y=1.68; head.castShadow=true; p.add(head);
+  const hair=new THREE.Mesh(new THREE.SphereGeometry(0.215,24,18,0,Math.PI*2,0,Math.PI/2.1),M(0x2b2522)); hair.position.y=1.7; p.add(hair);
+  const legs=[], arms=[];
+  [-0.12,0.12].forEach(o=>{const lg=new THREE.Group(); lg.position.set(o,0.8,0); p.add(lg);
+    const m=new THREE.Mesh(new THREE.CapsuleGeometry(0.09,0.55,4,8),pants); m.position.y=-0.38; m.castShadow=true; lg.add(m); legs.push(lg);
+    const ag=new THREE.Group(); ag.position.set(o*2.6,1.38,0); p.add(ag);
+    const a=new THREE.Mesh(new THREE.CapsuleGeometry(0.07,0.42,4,8),cloth); a.position.y=-0.25; a.castShadow=true; ag.add(a); arms.push(ag);});
+  const ring=new THREE.Mesh(new THREE.RingGeometry(0.55,0.68,40),new THREE.MeshBasicMaterial({color:STATE_COLOR.idle,transparent:true,opacity:.9,side:THREE.DoubleSide}));
+  ring.rotation.x=-Math.PI/2; ring.position.y=0.03; p.add(ring);
+  const lab=document.createElement('div'); lab.className='lbl'; lab.innerHTML='<div class="nm"></div><div class="ms"></div>';
+  const lo=new CSS2DObject(lab); lo.position.set(0,2.35,0); p.add(lo);
+  // chỗ ngồi
+  const home = d ? d.g.localToWorld(d.seat.clone()) : new THREE.Vector3(x,0,z);
+  p.position.copy(home); p.rotation.y=ry;
+  people[id]={id,p,legs,arms,torso,ring,lab,scr:d?d.scrMat:null,home,homeRy:ry,room,state:'idle',path:[],wait:0,seated:true,in:null};
+}
+Object.keys(SEAT).forEach(makePerson);
+
+// ---------- đi lại ----------
+function roomOf(id){return ROOMS[SEAT[id][0]];}
+function route(from,fromRoom,to,toRoom){        // điểm → cửa → lối đi → (băng qua sảnh hai bên) → cửa → điểm
+  const pts=[]; const v=(x,z)=>new THREE.Vector3(x,0,z);
+  const A=fromRoom, B=toRoom;
+  if(A===B){pts.push(to.clone()); return pts;}
+  pts.push(v(A.door[0], A.door[1]+(A.z0<0?-0.8:0.8)*(A.open?0:1))); pts.push(v(A.door[0],A.lane));
+  if(A.lane!==B.lane){const cx=(Math.abs(A.door[0])>=9?A.door[0]:(A.door[0]<0?-10:10)); pts.push(v(cx,A.lane)); pts.push(v(cx,B.lane));}
+  pts.push(v(B.door[0],B.lane)); pts.push(v(B.door[0], B.door[1]+(B.z0<0?-0.8:0.8)*(B.open?0:1))); pts.push(to.clone());
+  return pts;
+}
+function walkTo(person,target,targetRoom,face,after){
+  const fromRoom=person.in||roomOf(person.id);
+  person.path=route(person.p.position.clone(),fromRoom,target,targetRoom); person.face=face; person.after=after; person.seated=false; person.in=targetRoom;
+}
+function goHome(person){walkTo(person,person.home,roomOf(person.id),person.homeRy,()=>{person.seated=true;});}
+function goToA0(person){
+  const t=new THREE.Vector3(A0_DESK_FRONT[0]+(Math.random()-.5)*1.2,0,A0_DESK_FRONT[1]);
+  walkTo(person,t,ROOMS.HUB,0,()=>{person.wait=1.6; person.afterWait=()=>goHome(person);});
+}
+let meetSlot=0; const inMeeting=new Set();
+function goMeeting(person){
+  if(inMeeting.has(person.id))return; inMeeting.add(person.id);
+  const [x,z,r]=MEET_SEATS[meetSlot++%MEET_SEATS.length]; const t=new THREE.Vector3(x,0,z+(r?0.4:-0.4));
+  walkTo(person,t,ROOMS.MEET,r?0:Math.PI,()=>{person.seated=true;});
+}
+function leaveMeeting(person){if(!inMeeting.has(person.id))return; inMeeting.delete(person.id); if(!inMeeting.size)meetSlot=0; goHome(person);}
+
+// ---------- vòng vẽ ----------
 const flights=[];
-function handoff(from,to){
-  if(!desks[from]||!desks[to]||from===to)return;
-  const p=new THREE.Mesh(new THREE.BoxGeometry(.45,.06,.6),new THREE.MeshStandardMaterial({color:0xf5f1e6,emissive:0x443c20,emissiveIntensity:.4}));
-  p.castShadow=true; scene.add(p); flights.push({p,a:worldPos(from),b:worldPos(to),t:0});
-}
-
-let focusId=null;
-function focus(id){focusId=id; const v=worldPos(id); controls.target.copy(v); camera.position.set(v.x+4,v.y+5,v.z+7);}
-
-function resize(){const w=stage.clientWidth,h=stage.clientHeight; renderer.setSize(w,h); labels.setSize(w,h); camera.aspect=w/h; camera.updateProjectionMatrix();}
-addEventListener('resize',resize); resize();
-
-const clock=new THREE.Clock();
+function paper(from,to){const a=people[from],b=people[to]; if(!a||!b||from===to)return;
+  const m=new THREE.Mesh(new THREE.BoxGeometry(.5,.05,.65),M(0xffffff,{emissive:0x93c5fd,emissiveIntensity:.35})); m.castShadow=true; scene.add(m);
+  flights.push({m,a:a.p.position.clone().setY(1.6),b:b.p.position.clone().setY(1.6),t:0});}
+const clk=new THREE.Clock();
 function tick(){
-  const t=clock.getElapsedTime(), dt=clock.getDelta();
-  for(const id in desks){const d=desks[id];
-    if(d.state==='working'){d.person.position.y=.6+Math.sin(t*6+id.charCodeAt(1||0))*.03; d.scrMat.emissiveIntensity=.55+Math.sin(t*9)*.15;}
-    else{d.person.position.y=.6; d.scrMat.emissiveIntensity=d.state==='idle'?.2:.6;}
-    d.light.intensity=d.state==='error'?(1.5+Math.sin(t*6)*1.2):0;
-    d.ring.material.opacity=(d.state==='blocked'||d.state==='error')?(.45+Math.sin(t*5)*.35):.5;
+  const dt=Math.min(clk.getDelta(),0.25), t=clk.elapsedTime;
+  for(const id in people){const P=people[id];
+    // di chuyển
+    if(P.path.length){const tgt=P.path[0]; const d=tgt.clone().sub(P.p.position); d.y=0; const dist=d.length(); const step=7*dt;
+      if(dist<=step){P.p.position.copy(tgt); P.path.shift(); if(!P.path.length){P.p.rotation.y=P.face??P.p.rotation.y; P.after&&P.after();}}
+      else{d.normalize(); P.p.position.addScaledVector(d,step); P.p.rotation.y=Math.atan2(d.x,d.z)+Math.PI;}
+      const sw=Math.sin(t*10)*0.6; P.legs[0].rotation.x=sw; P.legs[1].rotation.x=-sw; P.arms[0].rotation.x=-sw*.8; P.arms[1].rotation.x=sw*.8; P.p.position.y=Math.abs(Math.sin(t*10))*0.05;
+    } else if(P.wait>0){P.wait-=dt; P.legs.forEach(l=>l.rotation.x=0); P.arms.forEach(a=>a.rotation.x=0); P.p.position.y=0; if(P.wait<=0&&P.afterWait){const f=P.afterWait; P.afterWait=null; f();}}
+    else{ // ngồi
+      const sit=P.seated; P.legs.forEach(l=>l.rotation.x=sit?1.45:0); P.p.position.y=sit?-0.27:0;
+      const typing=P.state==='working'&&sit; P.arms.forEach((a,i)=>a.rotation.x=typing?(1.15+Math.sin(t*14+i*2)*0.12):(sit?0.5:0));
+    }
+    if(P.scr) P.scr.emissiveIntensity = P.state==='working' ? .75+Math.sin(t*8)*.12 : (P.state==='idle'?.3:.65);
+    P.ring.material.opacity=(P.state==='blocked'||P.state==='error')?(.55+Math.sin(t*6)*.4):.9;
   }
-  for(let i=flights.length-1;i>=0;i--){const f=flights[i]; f.t+=0.012;
-    const k=Math.min(f.t,1); const pos=f.a.clone().lerp(f.b,k); pos.y+=Math.sin(Math.PI*k)*3; f.p.position.copy(pos); f.p.rotation.y+=0.15;
-    if(f.t>=1){scene.remove(f.p); flights.splice(i,1);}}
+  for(let i=flights.length-1;i>=0;i--){const f=flights[i]; f.t+=dt*0.7; const k=Math.min(f.t,1);
+    const pos=f.a.clone().lerp(f.b,k); pos.y+=Math.sin(Math.PI*k)*4; f.m.position.copy(pos); f.m.rotation.y+=dt*6;
+    if(f.t>=1){scene.remove(f.m); flights.splice(i,1);}}
+  leds.forEach((l,i)=>l.material.color.setHSL(0.53,0.9,0.45+0.2*Math.sin(t*3+i)));
   controls.update(); renderer.render(scene,camera); labels.render(scene,camera); requestAnimationFrame(tick);
 }
-tick();
+function resize(){const w=stage.clientWidth,h=stage.clientHeight; renderer.setSize(w,h); labels.setSize(w,h); camera.aspect=w/h; camera.updateProjectionMatrix();}
+addEventListener('resize',resize); resize(); tick();
 
 // ---------- dữ liệu ----------
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const hex=n=>'#'+n.toString(16).padStart(6,'0');
-let seen=0, allowedLoaded=false, lastTs='';
+let lastKey=null, allowedLoaded=false;
+$('#legend').innerHTML=Object.entries(STATE_VI).map(([k,v])=>`<span><i class="dot" style="background:${hex(STATE_COLOR[k])}"></i>${v}</span>`).join('');
 
+function focus(id){const P=people[id]; const v=P.p.position.clone(); controls.target.copy(v); camera.position.set(v.x+6,v.y+9,v.z+(v.z<0?10:-10)+ (v.z<0?0:20));}
 function applyAgents(ag){
-  const box=$('#agents'); box.innerHTML='';
-  for(const id of Object.keys(SEAT)){const a=ag[id]; if(!a)continue; const d=desks[id];
-    d.state=a.state; const col=STATE_COLOR[a.state]??STATE_COLOR.idle;
-    d.scrMat.emissive.setHex(col); d.ring.material.color.setHex(col);
-    d.div.querySelector('.nm').innerHTML=`${esc(a.name)} <span style="color:${hex(col)}">● ${STATE_VI[a.state]||a.state}</span>`;
-    d.div.querySelector('.ms').textContent=a.msg||'';
-    d.div.querySelector('.ms').style.display=a.msg?'inline-block':'none';
-    const row=document.createElement('div'); row.className='ag'; row.onclick=()=>focus(id);
-    row.innerHTML=`<span class="dot" style="background:${hex(col)}"></span>
-      <div><div class="n">${esc(id)} · ${esc(a.name)}</div><div class="m">${esc(a.msg||STATE_VI[a.state])}</div></div>
-      <div class="c">${a.story?esc(a.story)+'<br>':''}${a.calls_today?a.calls_today+' lượt':''}</div>`;
-    box.appendChild(row);
-  }
+  const chips=$('#chips'); chips.innerHTML='';
+  for(const id of Object.keys(SEAT)){const a=ag[id]; if(!a)continue; const P=people[id]; P.state=a.state; const col=STATE_COLOR[a.state]??STATE_COLOR.idle;
+    if(P.scr)P.scr.emissive.setHex(col); P.ring.material.color.setHex(col);
+    P.lab.querySelector('.nm').innerHTML=`${esc(AGN[id])} <span style="color:${hex(col)}">●</span> <span style="color:#6b7686;font-weight:500">${STATE_VI[a.state]||a.state}</span>`;
+    const ms=P.lab.querySelector('.ms'); ms.textContent=a.msg||''; ms.style.display=a.msg?'inline-block':'none';
+    const c=document.createElement('div'); c.className='chip'; c.title=a.msg||''; c.onclick=()=>focus(id);
+    c.innerHTML=`<i class="dot" style="background:${hex(col)}"></i>${esc(AGN[id])}${a.calls_today?` <span style="color:#6b7686">· ${a.calls_today}</span>`:''}`; chips.appendChild(c);}
 }
-function applyEvents(evs){
-  const log=$('#log');
-  const fresh=evs.filter(e=>e.ts>lastTs || (e.ts===lastTs && false));
-  if(seen===0){ evs.forEach(addLog); } else { fresh.forEach(e=>{addLog(e); if(e.to)handoff(e.agent,e.to);}); }
-  if(evs.length) lastTs=evs[evs.length-1].ts; seen++;
-  function addLog(e){const d=document.createElement('div'); const col=STATE_COLOR[e.state]??0x8a93a3;
-    d.innerHTML=`<span class="t">${esc((e.ts||'').slice(11,19))}</span> <b style="color:${hex(AG_COLOR[e.agent]||0xffffff)}">${esc(e.agent)}</b> <span style="color:${hex(col)}">${esc(STATE_VI[e.state]||e.state)}</span> ${esc(e.story?'['+e.story+'] ':'')}${esc(e.msg)}`;
-    log.prepend(d); while(log.children.length>200)log.lastChild.remove();}
+function react(e){                     // sự kiện mới → đi lại / bàn giao
+  const P=people[e.agent]; if(!P)return;
+  if(e.room==='meeting') goMeeting(P); else if(inMeeting.has(e.agent)) leaveMeeting(P);
+  if(e.to && people[e.to]){ if(e.agent==='A0' && e.to!=='CK') goToA0(people[e.to]); else paper(e.agent,e.to); }
 }
-function applyTasks(ts){
-  $('#tasks').innerHTML=ts.slice().reverse().map(t=>`<tr><td>${esc((t.created||'').slice(11,16))}</td><td>${esc(t.cmd)}</td><td>${esc(t.status)}</td></tr>`).join('')||'<tr><td>Chưa có việc</td></tr>';
+function boards(s){
+  const ag=s.agents, cols={hang:[],lam:[],ceo:[],xong:[]};
+  (s.tasks||[]).filter(t=>t.status==='chờ').forEach(t=>cols.hang.push({a:t.cmd,b:'giao lúc '+(t.created||'').slice(11,16)}));
+  for(const id of Object.keys(SEAT)){const a=ag[id]; if(!a)continue; const it={a:AGN[id]+(a.story?' · '+a.story:''),b:a.msg||a.step};
+    if(a.state==='working')cols.lam.push(it); else if(a.state==='blocked')cols.ceo.push(it); else if(a.state==='waiting')cols.hang.push(it);}
+  s.events.filter(e=>e.state==='done').slice(-6).reverse().forEach(e=>cols.xong.push({a:AGN[e.agent]+(e.story?' · '+e.story:''),b:e.msg}));
+  drawTaskBoard(cols); drawActBoard(s.events);
+  const colsVi={hang:'Hàng chờ',lam:'Đang làm',ceo:'Chờ CEO',xong:'Xong'}, colC={hang:'#9aa4b2',lam:'#16a34a',ceo:'#ea580c',xong:'#2563eb'};
+  $('#kan').innerHTML=Object.keys(colsVi).map(k=>`<div class="col"><h3>${colsVi[k]} · ${cols[k].length}</h3>${cols[k].slice(0,5).map(it=>`<div class="card" style="border-left-color:${colC[k]}"><b>${esc(it.a)}</b><br>${esc(it.b)}</div>`).join('')}</div>`).join('');
+  $('#log').innerHTML=s.events.slice(-80).reverse().map(e=>`<div><span class="t">${esc((e.ts||'').slice(11,19))}</span> <b style="color:${hex(AG_COLOR[e.agent]||0)}">${esc(AGN[e.agent]||e.agent)}</b> <span style="color:${hex(STATE_COLOR[e.state]??0x6b7686)}">${esc(STATE_VI[e.state]||e.state)}</span> ${esc(e.story?'['+e.story+'] ':'')}${esc(e.msg)}</div>`).join('');
 }
 async function poll(){
-  try{const r=await fetch('/api/state',{cache:'no-store'}); const s=await r.json();
-    $('#err').style.display='none'; $('#clock').textContent='Giờ máy: '+s.now.replace('T',' ').slice(0,19); $('#demo').hidden=!s.demo;
+  try{const r=await fetch('/api/state',{cache:'no-store'}); const s=await r.json(); $('#err').style.display='none';
+    $('#clock').textContent='Giờ máy '+s.now.replace('T',' ').slice(0,19); $('#demo').hidden=!s.demo;
     if(!allowedLoaded){$('#kind').innerHTML=Object.entries(s.allowed).map(([k,v])=>`<option value="${k}">${esc(v.cmd)}${v.needs_arg?' …':''}</option>`).join(''); allowedLoaded=true;}
-    applyAgents(s.agents); applyEvents(s.events); applyTasks(s.tasks);
+    const evs=s.events, key=e=>e.ts+'|'+e.agent+'|'+e.msg;
+    if(lastKey!==null){const i=evs.findIndex(e=>key(e)===lastKey); evs.slice(i+1).forEach(react);}
+    if(evs.length)lastKey=key(evs[evs.length-1]);
+    applyAgents(s.agents); boards(s);
   }catch(e){$('#err').textContent='Mất kết nối với titi office'; $('#err').style.display='block';}
 }
-setInterval(poll,1500); poll();
-
+setInterval(poll,1200); poll();
 $('#f').onsubmit=async ev=>{ev.preventDefault();
   const r=await fetch('/api/task',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind:$('#kind').value,arg:$('#arg').value})});
   const j=await r.json(); if(!r.ok)alert(j.error); else $('#arg').value=''; poll();};
