@@ -36,7 +36,7 @@ Thiết kế trước, viết sau. Chưa qua bước 5 thì chưa viết câu v�
 | 2 | Nhân vật | Mỗi người muốn gì, sợ gì, biết gì, không ai cản thì làm gì | 2.3 |
 | 3 | Cho chuyện tự chạy | Chuỗi bước của người kể và phản ứng của đối thủ, có mưu | 2.3, 2.4 |
 | 4 | Kiểm hấp dẫn | Kiểm trên chuỗi sự kiện, chưa có văn | 2.3 |
-| 5 | Tự kiểm dàn | Rà 1–4 từ đầu tới cuối; chỗ nào chưa thông thì sửa dàn | 2.3 |
+| 5 | Tự kiểm dàn | Rà 1–4 từ đầu tới cuối; chỗ nào chưa thông thì sửa dàn, lặp tới khi thông; vá không được thì dựng lại mắt xích hỏng và các bước sau nó (2.8 bước 3) | 2.3 |
 | 6 | Viết | Theo dàn, từng cảnh bằng mắt người kể | 2.5 |
 | 7 | Soát | Theo bảng 2.7, đoạn trượt thì viết lại cả đoạn | 2.7 |
 | 8 | Người đọc độc lập | MỘT lượt: một tác tử chưa thấy dàn đọc truyện như người nghe lần đầu, liệt kê mọi chỗ vô lý, khó hiểu, mâu thuẫn, nhạt. Sai câu nào sửa câu đó, một vòng; lỗi còn lại ghi cảnh báo cho DUYỆT 1 (CEO chốt 17/12/2026) | 2.7 |
@@ -211,7 +211,7 @@ hình → Short → QA → DUYỆT 2 → kho đăng (phần sau DUYỆT 1 giữ 
 |---|---|---|---|
 | 1 | Rút cốt từ nguồn bất kỳ ngôn ngữ: tiền đề, xung đột lõi, cú lật và kết của nguồn (để ĐỔI) | 1 lượt model | `cot.json` |
 | 2 | Dàn theo 2.3–2.4: hồ sơ sự thật, bảng nhân vật (tên do code bốc, cây gia phả, xưng hô), chuỗi bước có "biết từ đâu", mưu, kiểm hấp dẫn, cảnh | 1 lượt model | `outline.json`, `dan.md` |
-| 3 | Kiểm dàn: CODE kiểm cây gia phả, xưng hô, tuổi, mốc thời gian, ai biết gì từ cảnh nào, nhân vật có mặt, phép tính tiền; MODEL kiểm logic (kế hoạch phản diện chạy được, biết từ đâu, trùng hợp, đối thủ phản ứng, cú lật đã cài, thủ tục Việt) và so dấu dàn với 3 truyện gần nhất (`data/write/outlines.json`) → sửa dàn một vòng → kiểm lại CẢ code VÀ model; còn lỗi chặn code hoặc S1 logic → G0 chưa đạt, không viết | code + 3 lượt model | `outline_check.json` |
+| 3 | Kiểm dàn: CODE kiểm cây gia phả, xưng hô, tuổi, mốc thời gian, ai biết gì từ cảnh nào, nhân vật có mặt, phép tính tiền; MODEL kiểm logic (kế hoạch phản diện chạy được, biết từ đâu, trùng hợp, đối thủ phản ứng, cú lật đã cài, thủ tục Việt) và so dấu dàn với 3 truyện gần nhất (`data/write/outlines.json`) → SỬA DÀN LẶP TỚI KHI THÔNG, không giới hạn số vòng (CEO 17/12/2026): vòng 1 sửa theo mọi lỗi, các vòng sau chỉ đưa lỗi còn lại (chặn code + S1 model); sửa phải truy hệ quả lên các bước sau, không chỉ vá câu bị báo; sau mỗi vòng kiểm lại CẢ dàn bằng code lẫn model. Vá không được (một lỗi còn nguyên sau một vòng, hoặc vòng không làm giảm tổng lỗi chặn + S1) → không vá tiếp mà quay về chuỗi mưu, DỰNG LẠI mắt xích dính lỗi và các bước sau nó (truy ai biết gì, từ đâu, có mặt không), rồi kiểm lại cả dàn. Hết lỗi chặn + S1 → G0 đạt. Trần an toàn theo CLAUDE.md VẬN HÀNH 4 (`config/adapt.yaml → write_outline_loop`); chạm trần → dừng, G0 chưa đạt, báo lỗi còn lại và những gì đã dựng lại, không bỏ truyện (chạy lại làm tiếp từ cache). Mỗi vòng in: vòng mấy, sửa hay dựng lại, lỗi trước/sau, thời gian, lượt gọi. (Kịch bản vẫn giữ SAI CÂU NÀO SỬA CÂU ĐÓ, một vòng — bước 5.) | code + 2 lượt model mỗi vòng | `outline_check.json` |
 | 4 | Viết theo cảnh bằng cú pháp tag kịch bản, theo 2.5 | 1 lượt / 1–3 cảnh | `script.txt` |
 | 5 | Kiểm kịch bản: lint + cổng (2.6) + một lượt model đọc độc lập cả truyện (không đưa dàn) theo bảng 2.7 → sai câu nào sửa câu đó, một vòng; lỗi còn lại ghi cảnh báo cho DUYỆT 1 | code + model | `report.md`, `verdict.json` |
 | 6 | Lời bình cuối truyện, câu nhãn, câu nhắc kênh, AD_BREAK | như hiện tại | |
