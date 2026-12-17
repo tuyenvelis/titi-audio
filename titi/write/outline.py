@@ -1,4 +1,4 @@
-"""Bước 1–3 của luồng sáng tác (docs/RULES.md §2.8): rút cốt → dàn → kiểm dàn (code + model) → sửa dàn một vòng.
+"""Bước 1–3 của luồng sáng tác (docs/RULES.md §2.8): rút cốt → dàn → kiểm dàn (code + model) → sửa / dựng lại dàn tới khi thông.
 
 Dàn model viết gọi nhân vật bằng id (p1, p2…). CODE bốc tên (config/names.yaml, như bảng Việt hóa cũ: theo thế hệ + vùng, không
 tên AI hay dùng, không tên đã dùng, con theo họ bố, vợ khác họ chồng), dựng cây gia phả + bảng xưng hô (titi/kinship.py) và ghi
@@ -8,9 +8,11 @@ from __future__ import annotations
 
 import json
 import re
+import time
 from datetime import date
 
 from ..kinship import TIE_KINDS, Family, _norm_kind
+from ..adapt.common import acfg
 from ..util import ROOT, log, nfc, read_json, read_yaml, seeded, write_json, write_text
 from ..adapt.common import tpl
 from ..adapt.localize import PAIR_OK, _age_first, address_problems, banned_names, pick_name, used_names
@@ -93,13 +95,64 @@ def model_check(ctx, O: dict, step: str = "3 kiểm dàn (model)") -> list[dict]
     return out
 
 
-def fix_outline(ctx, O: dict, findings: list[dict], today: date) -> dict:
+def _items(findings: list[dict]) -> str:
+    return "\n".join(f"- [{f['severity']}] {f['check']} @ {f.get('where', '')}: {f['msg']}" + (f" → {f['fix']}" if f.get("fix") else "")
+                     for f in findings)
+
+
+def fix_outline(ctx, O: dict, findings: list[dict], today: date, rnd: int = 1) -> dict:
     T = live_trends(today)
-    items = "\n".join(f"- [{f['severity']}] {f['check']} @ {f.get('where', '')}: {f['msg']}" + (f" → {f['fix']}" if f.get("fix") else "")
-                      for f in findings)
-    return ctx.llm(tpl("write_outline_fix", RULES=rules_text("2.3", "2.4"), OUTLINE=json.dumps(O, ensure_ascii=False), FINDINGS=items,
+    return ctx.llm(tpl("write_outline_fix", RULES=rules_text("2.3", "2.4"), OUTLINE=json.dumps(O, ensure_ascii=False),
+                       FINDINGS=_items(findings), ROUND=str(rnd),
                        TRENDS=json.dumps([t.get("phrase") for t in T], ensure_ascii=False) if T else "(trống)"),
-                   role="write_outline", step="3 sửa dàn", as_json=True, validate=_val_outline)
+                   role="write_outline", step=f"3 vòng {rnd}: sửa dàn", as_json=True, validate=_val_outline)
+
+
+def rebuild_outline(ctx, O: dict, findings: list[dict], from_step: int, today: date, rnd: int) -> dict:
+    """Vá không được: quay về chuỗi mưu, dựng lại từ mắt xích `from_step` trở về sau (kèm sự thật, cảnh, điều biết, tiền dính theo)."""
+    T = live_trends(today)
+    return ctx.llm(tpl("write_outline_rebuild", RULES=rules_text("2.3", "2.4"), OUTLINE=json.dumps(O, ensure_ascii=False),
+                       FINDINGS=_items(findings), FROM_STEP=str(from_step), ROUND=str(rnd),
+                       TRENDS=json.dumps([t.get("phrase") for t in T], ensure_ascii=False) if T else "(trống)"),
+                   role="write_outline", step=f"3 vòng {rnd}: dựng lại dàn từ bước {from_step}", as_json=True, validate=_val_outline)
+
+
+def step_of(O: dict, where: str) -> int:
+    """Mắt xích (số bước trong chuỗi mưu) mà một lỗi dính vào, từ chỗ lỗi `where` (steps.N / scenes.N / schemes.N / truth.NGÀY /
+    knowledge.kN / money…). Không xác định được → bước 1 (dựng lại cả chuỗi)."""
+    steps = sorted(O.get("steps") or [], key=lambda s: int(s.get("n") or 0))
+    if not steps:
+        return 1
+    first = int(steps[0].get("n") or 1)
+
+    def by_scene(n) -> int | None:
+        for s in steps:
+            if str(s.get("scene")) == str(n):
+                return int(s.get("n") or first)
+        later = [s for s in steps if str(s.get("scene") or "").isdigit() and str(n).isdigit() and int(s["scene"]) >= int(n)]
+        return int(later[0].get("n") or first) if later else None
+    w = str(where or "")
+    m = re.match(r"\s*(\w+)[.\[\s]*([\w-]+)?", w)
+    kind, arg = (m.group(1), m.group(2) or "") if m else ("", "")
+    got = None
+    if kind == "steps" and arg.isdigit():
+        got = int(arg)
+    elif kind == "scenes" and arg.isdigit():
+        got = by_scene(arg)
+    elif kind == "schemes" and arg.isdigit():
+        S = O.get("schemes") or []
+        i = int(arg)
+        sc = (S[i - 1] if 0 < i <= len(S) else S[i] if i < len(S) else {}).get("scene") if S else None
+        got = by_scene(sc) if sc is not None else None
+    elif kind == "truth" and re.match(r"\d{4}-\d{2}-\d{2}", arg):
+        for sc in sorted(O.get("scenes") or [], key=lambda x: int(x.get("n") or 0)):
+            if str(sc.get("date") or "") >= arg and not sc.get("flashback"):
+                got = by_scene(sc.get("n"))
+                break
+    elif kind == "knowledge":
+        k = next((x for x in O.get("knowledge") or [] if str(x.get("id")) == arg), None)
+        got = by_scene(k.get("scene")) if k else None
+    return max(first, got) if got else first
 
 
 # ---------------- tên + cây gia phả + xưng hô (khuôn bảng Việt hóa) ----------------
@@ -283,50 +336,108 @@ def dan_md(O: dict, loc: dict) -> str:
     return "\n".join(L) + "\n"
 
 
+def _fl(F: list[dict]) -> list[str]:
+    return [f"- [{f['severity']}] {f['check']} @ {f.get('where', '')}: {f['msg']}" for f in F]
+
+
 def check_md(rep: dict) -> str:
-    L = ["# Kiểm dàn", ""]
-    for name, k in (("Code — lần đầu", "code_before"), ("Model — logic, lần đầu", "model"), ("Code — sau khi sửa dàn", "code_after"),
-                    ("Model — logic, sau khi sửa dàn", "model_after")):
-        F = rep.get(k) or []
-        L += [f"## {name}: {len(F)} lỗi", ""] + [f"- [{f['severity']}] {f['check']} @ {f.get('where', '')}: {f['msg']}" for f in F] + [""]
-    L.append(f"Kết quả: **{'ĐẠT' if rep.get('pass') else 'CHƯA ĐẠT'}** (chặn khi sau sửa còn lỗi chặn code hoặc S1 logic)")
+    L = ["# Kiểm dàn", "", f"## Lần đầu — code {len(rep.get('code_before') or [])} lỗi · model {len(rep.get('model') or [])} lỗi", "",
+         "### Code", ""] + _fl(rep.get("code_before") or []) + ["", "### Model — logic", ""] + _fl(rep.get("model") or []) + [""]
+    for r in rep.get("rounds") or []:
+        how = "sửa" if r["kind"] == "sửa" else f"dựng lại từ bước {r['from_step']}"
+        L += [f"## Vòng {r['n']} — {how} · lỗi chặn + S1: {r['before']} → {r['after']} · {r['seconds']:.0f}s · {r['calls']} lượt gọi", ""]
+        if r.get("why"):
+            L += [f"Lý do: {r['why']}", ""]
+        L += ["### Code", ""] + _fl(r.get("code") or []) + ["", "### Model — logic", ""] + _fl(r.get("model") or []) + [""]
+    if rep.get("stopped"):
+        L += [f"**Dừng: {rep['stopped']}**", ""]
+    L.append(f"Kết quả: **{'ĐẠT' if rep.get('pass') else 'CHƯA ĐẠT'}** (đạt khi hết lỗi chặn code và S1 logic)")
     return "\n".join(L) + "\n"
 
 
+def blocking(code: list[dict], model: list[dict]) -> list[dict]:
+    return [f for f in code if f["severity"] == "chặn"] + [f for f in model if f["severity"] == "S1"]
+
+
 def outline_blocking(rep: dict) -> list[dict]:
-    """Lỗi chặn của dàn sau một vòng sửa: lỗi chặn code + S1 logic của lượt model kiểm lại."""
-    return [f for f in rep.get("code_after") or [] if f["severity"] == "chặn"] + \
-        [f for f in rep.get("model_after") or [] if f["severity"] == "S1"]
+    """Lỗi chặn của dàn cuối: lỗi chặn code + S1 logic của lượt kiểm cuối."""
+    return blocking(rep.get("code_after") or [], rep.get("model_after") or [])
+
+
+def _key(f: dict) -> tuple:
+    """Nhận ra cùng một lỗi qua hai vòng: lỗi code theo nội dung; lỗi model (lời mỗi lượt khác) theo loại + chỗ."""
+    return (f["check"], f.get("where", ""), f["msg"]) if not f["check"].startswith("logic:") else (f["check"], f.get("where", ""))
+
+
+def loop_cap_s() -> float:
+    """Trần an toàn của vòng sửa dàn (CLAUDE.md VẬN HÀNH 4): 2 × ước tính, tối thiểu 15 phút."""
+    L = acfg().get("write_outline_loop") or {}
+    est = float(L.get("round_minutes", 6)) * float(L.get("est_rounds", 3))
+    return max(15.0, 2 * est) * 60
 
 
 def run_outline(ctx, source: str) -> tuple[dict, dict, dict]:
-    """Bước 1–3 (cache theo prompt). → (dàn cuối, loc, báo cáo kiểm dàn). Sửa dàn MỘT vòng rồi kiểm lại CẢ code VÀ model
-    (RULES 2.8 bước 3); còn lỗi chặn code hoặc S1 logic → pass False (G0 chưa đạt, không viết)."""
+    """Bước 1–3 (cache theo prompt). → (dàn cuối, loc, báo cáo kiểm dàn).
+
+    Vòng 1 sửa theo mọi lỗi lần đầu; các vòng sau chỉ đưa lỗi còn lại (chặn code + S1 model). Sau mỗi vòng kiểm lại CẢ dàn bằng
+    code lẫn model. Một lỗi còn nguyên sau một vòng, hoặc vòng không làm giảm tổng lỗi chặn + S1 → vòng sau DỰNG LẠI chuỗi mưu từ
+    mắt xích dính lỗi (sớm nhất) trở về sau. Lặp tới khi hết lỗi chặn + S1 (G0 đạt) hoặc chạm trần thời gian → dừng, pass False
+    (RULES 2.8 bước 3, CEO 17/12/2026)."""
     today = date.today()
     C = ctx.read("cot.json") or cot(ctx, source)
     O = outline(ctx, C, today)
     ctx.write("outline_v1.json", O)
     rec = [r for r in recent_outlines() if r.get("story") != ctx.st.id]
-    loc, fam_err = to_loc(ctx, O)
-    code1 = CK.code_checks(O, recent=rec, trends=trends(), today=today) + fam_err
-    log(f"  kiểm dàn (code): {len(code1)} lỗi")
-    M = model_check(ctx, O)
-    log(f"  kiểm dàn (model): {len(M)} lỗi ({sum(1 for f in M if f['severity'] == 'S1')} S1)")
-    rep = {"code_before": code1, "model": M, "fixed": False}
-    if code1 or M:
-        O = fix_outline(ctx, O, code1 + M, today)
-        rep["fixed"] = True
+
+    def check(O, step):
         loc, fam_err = to_loc(ctx, O)
-        code2 = CK.code_checks(O, recent=rec, trends=trends(), today=today) + fam_err
-        M2 = model_check(ctx, O, step="3 kiểm lại dàn (model)")
-        log(f"  kiểm lại dàn: code {len(code2)} lỗi · model {len(M2)} lỗi ({sum(1 for f in M2 if f['severity'] == 'S1')} S1)")
-    else:
-        code2, M2 = code1, M
-    rep["code_after"], rep["model_after"] = code2, M2
+        code = CK.code_checks(O, recent=rec, trends=trends(), today=today) + fam_err
+        return loc, code, model_check(ctx, O, step=step)
+    loc, code, M = check(O, "3 kiểm dàn (model)")
+    log(f"  kiểm dàn lần đầu: code {len(code)} lỗi · model {len(M)} lỗi ({sum(1 for f in M if f['severity'] == 'S1')} S1)")
+    rep = {"code_before": code, "model": M, "rounds": [], "fixed": False}
+    cap, t_start = loop_cap_s(), time.time()
+    B = blocking(code, M)
+    todo = code + M                        # vòng 1: sửa mọi lỗi lần đầu (cả S2); sau đó chỉ lỗi chặn + S1 còn lại
+    stuck, rnd, rebuilt = [], 0, []
+    while todo:
+        if time.time() - t_start > cap:
+            rep["stopped"] = (f"chạm trần {cap / 60:.0f} phút (CLAUDE.md VẬN HÀNH 4) sau {rnd} vòng; còn {len(B)} lỗi chặn + S1; "
+                              f"đã dựng lại: {', '.join(rebuilt) or 'chưa'}")
+            log(f"  ✘ {rep['stopped']}")
+            break
+        rnd += 1
+        ctx.outline_rounds = rnd
+        ctx.set_passes(0, 0, rnd)                       # trần lượt gọi nới theo số vòng (budget.write.per_outline_round)
+        n0, t0 = len(ctx.calls()), time.time()
+        if stuck:
+            frm = min(step_of(O, f.get("where", "")) for f in stuck)
+            kind, why = "dựng lại", "; ".join(sorted({f"{f['check']} @ {f.get('where', '')}" for f in stuck}))[:400]
+            log(f"  ▶ vòng {rnd}: DỰNG LẠI chuỗi mưu từ bước {frm} (vá không được: {why}) · trước {len(B)} lỗi chặn + S1")
+            O = rebuild_outline(ctx, O, todo, frm, today, rnd)
+            rebuilt.append(f"vòng {rnd} từ bước {frm}")
+        else:
+            frm, kind, why = 0, "sửa", ""
+            log(f"  ▶ vòng {rnd}: sửa dàn theo {len(todo)} lỗi · trước {len(B)} lỗi chặn + S1")
+            O = fix_outline(ctx, O, todo, today, rnd)
+        loc, code, M = check(O, f"3 vòng {rnd}: kiểm lại dàn (model)")
+        B2 = blocking(code, M)
+        prev = {_key(f) for f in B}
+        same = [f for f in B2 if _key(f) in prev]
+        stuck = same or (B2 if B and len(B2) >= len(B) else [])
+        r = {"n": rnd, "kind": kind, "from_step": frm, "why": why, "before": len(B), "after": len(B2), "code": code, "model": M,
+             "seconds": round(time.time() - t0, 1), "calls": len(ctx.calls()) - n0}
+        rep["rounds"].append(r)
+        rep["fixed"] = True
+        log(f"  ◀ vòng {rnd} ({kind}): lỗi chặn + S1 {len(B)} → {len(B2)} · code {len(code)} · model {len(M)} "
+            f"({sum(1 for f in M if f['severity'] == 'S1')} S1) · {r['seconds']:.0f}s · {r['calls']} lượt gọi")
+        write_text(ctx.p("outline_check.md"), check_md({**rep, "code_after": code, "model_after": M}))
+        B, todo = B2, B2
+    rep["code_after"], rep["model_after"] = code, M
+    rep["rebuilt"] = rebuilt
     rep["pass"] = not outline_blocking(rep)
     ctx.write("outline.json", O)
     ctx.write("outline_check.json", rep)
     write_text(ctx.p("dan.md"), dan_md(O, loc))
     write_text(ctx.p("outline_check.md"), check_md(rep))
     return O, loc, rep
-
