@@ -39,7 +39,7 @@ Thiết kế trước, viết sau. Chưa qua bước 5 thì chưa viết câu v�
 | 5 | Tự kiểm dàn | Rà 1–4 từ đầu tới cuối; chỗ nào chưa thông thì sửa dàn | 2.3 |
 | 6 | Viết | Theo dàn, từng cảnh bằng mắt người kể | 2.5 |
 | 7 | Soát | Theo bảng 2.7, đoạn trượt thì viết lại cả đoạn | 2.7 |
-| 8 | Người đọc độc lập | Một tác tử chưa thấy dàn đọc truyện như người nghe lần đầu, liệt kê mọi chỗ vô lý, khó hiểu, mâu thuẫn, nhạt. Sửa theo danh sách (lỗi logic thì sửa dàn trước), đọc lại tới khi không còn lỗi nặng rồi mới gửi | 2.7 |
+| 8 | Người đọc độc lập | MỘT lượt: một tác tử chưa thấy dàn đọc truyện như người nghe lần đầu, liệt kê mọi chỗ vô lý, khó hiểu, mâu thuẫn, nhạt. Sai câu nào sửa câu đó, một vòng; lỗi còn lại ghi cảnh báo cho DUYỆT 1 (CEO chốt 17/12/2026) | 2.7 |
 
 Dàn lưu kèm truyện. Truyện viết tay để ở `docs/sangtac/<tên>/` (dan.md, truyen.md, soat.md). Chủ kênh không duyệt dàn; agent tự
 kiểm (chủ kênh 15/12/2026).
@@ -211,9 +211,9 @@ hình → Short → QA → DUYỆT 2 → kho đăng (phần sau DUYỆT 1 giữ 
 |---|---|---|---|
 | 1 | Rút cốt từ nguồn bất kỳ ngôn ngữ: tiền đề, xung đột lõi, cú lật và kết của nguồn (để ĐỔI) | 1 lượt model | `cot.json` |
 | 2 | Dàn theo 2.3–2.4: hồ sơ sự thật, bảng nhân vật (tên do code bốc, cây gia phả, xưng hô), chuỗi bước có "biết từ đâu", mưu, kiểm hấp dẫn, cảnh | 1 lượt model | `outline.json`, `dan.md` |
-| 3 | Kiểm dàn: CODE kiểm cây gia phả, xưng hô, tuổi, mốc thời gian, ai biết gì từ cảnh nào, nhân vật có mặt, phép tính tiền; MODEL kiểm logic (kế hoạch phản diện chạy được, biết từ đâu, trùng hợp, đối thủ phản ứng, cú lật đã cài, thủ tục Việt) và so dấu dàn với 3 truyện gần nhất (`data/write/outlines.json`) → sửa dàn một vòng | code + 2 lượt model | `outline_check.json` |
+| 3 | Kiểm dàn: CODE kiểm cây gia phả, xưng hô, tuổi, mốc thời gian, ai biết gì từ cảnh nào, nhân vật có mặt, phép tính tiền; MODEL kiểm logic (kế hoạch phản diện chạy được, biết từ đâu, trùng hợp, đối thủ phản ứng, cú lật đã cài, thủ tục Việt) và so dấu dàn với 3 truyện gần nhất (`data/write/outlines.json`) → sửa dàn một vòng → kiểm lại CẢ code VÀ model; còn lỗi chặn code hoặc S1 logic → G0 chưa đạt, không viết | code + 3 lượt model | `outline_check.json` |
 | 4 | Viết theo cảnh bằng cú pháp tag kịch bản, theo 2.5 | 1 lượt / 1–3 cảnh | `script.txt` |
-| 5 | Kiểm kịch bản: lint + cổng (2.6) + một lượt model đọc độc lập cả truyện (không đưa dàn) theo bảng 2.7 → sai câu nào sửa câu đó, một vòng | code + model | `report.md`, `verdict.json` |
+| 5 | Kiểm kịch bản: lint + cổng (2.6) + một lượt model đọc độc lập cả truyện (không đưa dàn) theo bảng 2.7 → sai câu nào sửa câu đó, một vòng; lỗi còn lại ghi cảnh báo cho DUYỆT 1 | code + model | `report.md`, `verdict.json` |
 | 6 | Lời bình cuối truyện, câu nhãn, câu nhắc kênh, AD_BREAK | như hiện tại | |
 
 Câu trend: danh sách `config/trends.yaml` (câu, nghĩa, kiểu nhân vật hợp, hoàn cảnh hợp, ngày hết hạn). Model chỉ dùng câu còn hạn,
@@ -402,7 +402,7 @@ tên "repetitious content" thành "inauthentic content"), 10/3/2025, 3/3/2022. T
 |---|---|---|---|
 | **Nội dung được sử dụng lại** (reused content) | "we allow reused content if viewers can tell that there's a meaningful difference between the original video" — áp dụng cả khi có phép của tác giả gốc. Không được kiếm tiền: "Content that exclusively features readings of other materials you did not originally create" | Sáng tác từ cốt (§2): nguồn chỉ là cốt, nhân vật, quan hệ, tuyến phụ, cú lật, kết là của kênh; không đọc bản dịch nào; lời bình riêng cuối truyện | luồng sáng tác (§2.8, `titi/write/`); luồng cũ còn G2 `chép_bản_dịch` |
 | **Nội dung không chân thực** (inauthentic, trước là repetitious) | Phải "Not be mass-produced, generic, repetitive, or manipulative"; vi phạm: nội dung "made with a template", "AI-generated content made with generic or unoriginal templates giving the impression of mass production" | Mỗi truyện một bảng Việt hóa, gói thể loại, lời bình riêng (dán được cho truyện khác → loại); tiêu đề không lặp khuôn của các video gần nhất (docs/TITLE.md) | lời bình: code (tên nhân vật) + model rẻ "dán được cho truyện khác không"; tiêu đề: `title.write.own_recent` |
-| **AI / giọng tổng hợp** | Trang không có luật riêng cho giọng AI hay đọc bằng máy. Vi phạm: "Image slideshows, templated storylines, or scrolling text with minimal or no narrative, commentary, or educational value"; được phép khi sản phẩm có giá trị sáng tạo riêng | Có lời kể riêng + lời bình; mô tả video ghi "Giọng đọc AI (VieNeu-TTS)" (§3) | — |
+| **AI / giọng tổng hợp** | Trang không có luật riêng cho giọng AI hay đọc bằng máy. Vi phạm: "Image slideshows, templated storylines, or scrolling text with minimal or no narrative, commentary, or educational value"; được phép khi sản phẩm có giá trị sáng tạo riêng | Có lời kể riêng + lời bình; mô tả video ghi "giọng đọc là AI" (§3) | — |
 | **Nhân vật AI về chủ đề nhạy cảm** | Không được kiếm tiền: "AI personas giving legal advice or interpreting laws" | Lời bình KHÔNG nhắc điều luật (chủ kênh 02/12/2026, bỏ `config/laws.yaml`), chỉ nói về nhân vật và câu chuyện | code: câu khớp `comment.law_markers` → bỏ; G2 `lời_bình_luật` |
 | **Biến đổi đáng kể** | Ví dụ được phép: phê bình, bình luận bằng giọng, "Edited footage from other creators where you add a storyline and commentary", "A scene from a movie where you've rewritten the dialog and changed the voiceover" | Viết lại thoại + lời kể bằng giọng của kênh, thêm lời bình; giữ gói bằng chứng quy trình (bản dịch chuẩn → bản viết lại → lời bình, `stories/<id>/proof/`, ngoài git) để trình khi bị xét lại | QA đạt → `titi/proof.py` (không chặn luồng) |
 
