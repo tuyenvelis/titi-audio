@@ -54,13 +54,16 @@ def main() -> None:
             for i, t in enumerate(job["texts"]):
                 t0 = time.time()
                 cur = t
-                kw = {"speed": float(opt.get("speed", 0.9))}
-                if opt.get("position_temperature") is not None:
-                    kw["position_temperature"] = float(opt["position_temperature"])
-                if opt.get("num_step"):
-                    kw["num_step"] = int(opt["num_step"])
-                w = model.generate(text=t, voice_clone_prompt=prompts[key], postprocess_output=False, fade_duration=0.0,
-                                   pad_duration=0.0, audio_chunk_threshold=1e5, **kw)[0]
+                if opt.get("raw"):       # chủ kênh 18/12/2026: cấu hình MẶC ĐỊNH của OmniVoice, clone giọng mẫu, đọc — không chỉnh gì
+                    w = model.generate(text=t, voice_clone_prompt=prompts[key])[0]
+                else:
+                    kw = {"speed": float(opt.get("speed", 0.9))}
+                    if opt.get("position_temperature") is not None:
+                        kw["position_temperature"] = float(opt["position_temperature"])
+                    if opt.get("num_step"):
+                        kw["num_step"] = int(opt["num_step"])
+                    w = model.generate(text=t, voice_clone_prompt=prompts[key], postprocess_output=False, fade_duration=0.0,
+                                       pad_duration=0.0, audio_chunk_threshold=1e5, **kw)[0]
                 f = d / f"{i:03d}.npy"
                 np.save(f, np.asarray(w, np.float32).reshape(-1))
                 files.append(str(f))
