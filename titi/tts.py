@@ -95,6 +95,14 @@ def narrator_ref(cfg: Config, voice: str = "narrator") -> str:
     return str(_clip_path(cfg, ref))
 
 
+def raw(cfg: Config) -> bool:
+    """ĐỌC THÔ (chủ kênh 18/12/2026: "quay lại cấu hình đọc mặc định của omni voice, clone đúng giọng mẫu và đọc thôi, đừng can
+    thiệp thứ gì hết"): mỗi câu kịch bản = MỘT lượt OmniVoice mặc định (chỉ giọng mẫu + lời mẫu), không gom đoạn, không tách câu,
+    không tốc độ/độ lớn theo cảm xúc, không cắt lặng/chuẩn mức/fade từng câu (titi chỉ đổi sang 48 kHz mono để nối), Short không
+    tăng tốc. Còn lại: đọc rồi nối theo timeline + master cả bản (một độ lợi tĩnh)."""
+    return bool(cfg.pipeline["tts"].get("raw"))
+
+
 class VoiceMap:
     """Một giọng cho mọi tag ([DẪN]/[NAM:…]/[NỮ:…]): giọng `narrator` (clip giọng mẫu). Cảm xúc của tag thoại chỉ
     làm biến thiên nhẹ (emotion_style × single.style_scale, + single.dialogue). Clip thiếu/hỏng → lỗi."""
@@ -139,6 +147,8 @@ class VoiceMap:
         return self.single_pick("bình_thường", False)
 
     def for_event(self, e: Event) -> Voice:
+        if raw(self.cfg):                # đọc thô: không tốc độ / độ lớn / nghỉ / tín hiệu theo cảm xúc
+            return Voice("narrator#0:thô", self.ref, 1.0, 1.0, 0.0, "", "", 1, 0.0)
         return self.narrator() if e.speaker == "DẪN" else self.single_pick(e.emotion, True)
 
 
@@ -201,6 +211,7 @@ class OmniEngine:
         from .util import ROOT
         T = cfg.pipeline["tts"]
         self.O = dict(T.get("omnivoice") or {})
+        self.raw = bool(T.get("raw"))
         py = Path(str(self.O.get("python") or ""))
         py = py if py.is_absolute() else (ROOT / py)
         if not str(self.O.get("python") or "") or not py.is_file():
@@ -238,7 +249,8 @@ class OmniEngine:
         import json
         import tempfile
         self.register(voice)
-        opt = {k: self.O[k] for k in ("speed", "position_temperature", "num_step") if self.O.get(k) is not None}
+        opt = ({"raw": True} if self.raw else
+               {k: self.O[k] for k in ("speed", "position_temperature", "num_step") if self.O.get(k) is not None})
         with tempfile.TemporaryDirectory(prefix="titi_omni_") as td:
             self.p.stdin.write(json.dumps({"texts": list(texts), "ref": voice.ref, "ref_text": self.refs[voice.ref],
                                            "out": td, "opt": opt}) + "\n")   # JSON thuần ASCII: không phụ thuộc bảng mã ống dẫn
@@ -265,6 +277,8 @@ def engine_sig(cfg: Config, ref: str) -> list:
     if T.get("engine") != "omnivoice":
         return []
     O = T.get("omnivoice") or {}
+    if T.get("raw"):
+        return [str(O.get("model", "k2-fsa/OmniVoice")), "thô", ref_texts(cfg).get(ref, "")]
     return [str(O.get("model", "k2-fsa/OmniVoice")), O.get("speed"), O.get("position_temperature"), O.get("num_step"),
             ref_texts(cfg).get(ref, "")]
 
@@ -896,11 +910,11 @@ def synth(cfg: Config, st: Story, *, only_flagged: bool = False, out_dir: Path |
     d.mkdir(parents=True, exist_ok=True)
     prev_doc = read_json(vdir / "lines.json", default={"lines": []})
     prev = {x["hash"]: x for x in prev_doc["lines"]}
-    max_syl = int(T.get("max_syllables_tts", 40))
+    max_syl = 10 ** 6 if raw(cfg) else int(T.get("max_syllables_tts", 40))     # đọc thô: không tách câu
     # gom đoạn (docs/VOICE.md §Gom đoạn): áp cho truyện chưa có giọng; truyện đã đọc từng câu giữ nguyên (không đọc lại).
     # Không kiểm được bằng Whisper (dummy / tắt asr_check) thì không tách được mốc → đọc từng câu.
     # OmniVoice: gom kể cả khi tắt Whisper — tách câu ở khoảng lặng (voice_group.silence_cuts); câu ngắn liền nhau đọc một luồng
-    grouping = (T["engine"] != "dummy" and (bool(T.get("asr_check")) or T["engine"] == "omnivoice")
+    grouping = (not raw(cfg) and T["engine"] != "dummy" and (bool(T.get("asr_check")) or T["engine"] == "omnivoice")
                 and not (prev_doc["lines"] and prev_doc.get("mode") != "group"))
     esig = engine_sig(cfg, vm.ref)
 
@@ -1023,6 +1037,12 @@ def _post(cfg: Config, a: np.ndarray, sr: int, v: Voice, out: Path) -> None:
     rubberband giữ formant) → 48 kHz mono → cắt lặng → chuẩn mức RMS (+ gain_db cảm xúc) → nếu đỉnh vượt
     tts.line_peak_db thì hạ CẢ câu (không kẹp/cắt đỉnh như bản cũ np.clip)."""
     T = cfg.pipeline["tts"]
+    if raw(cfg):                          # đọc thô: chỉ đổi sang 48 kHz mono để nối — không cắt, không chuẩn mức, không fade
+        tmp = out.with_suffix(".raw.wav")
+        A.save_wav(tmp, a, sr)
+        A.save_wav(out, A.load(tmp, A.SR, 1).astype(np.float32))
+        tmp.unlink(missing_ok=True)
+        return
     tmp = out.with_suffix(".raw.wav")
     A.save_wav(tmp, a, sr)
     src = tmp
