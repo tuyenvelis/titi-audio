@@ -102,4 +102,6 @@ era_markers:
 capital_ok: [Ti Ti Audio, Việt Nam, Hà Nội, Sài Gòn, TP.HCM, Hồ Chí Minh, Đà Nẵng, Hải Phòng, Cần Thơ, Tết, Trung thu, Nguyên đán,
              Zalo, Facebook, TikTok, Shopee, Grab, MoMo, Messenger, Google, iPhone, Samsung, Excel, Word, Valentine, Noel, Giáng sinh,
              Chúa, Phật, Trời, Ông Trời, Tòa án, Công an, Viện kiểm sát, Nhà nước, Bộ luật, Luật, Điều, Thông tư, Nghị định,
-             Mỹ, Pháp, Nhật, Hàn Quốc, Singapore, Thái Lan, Anh, Úc, Bạn, Ngân hàng, Vietcombank, Techcombank, Agribank, Sổ hồng]
+             Mỹ, Pháp, Nhật, Hàn Quốc, Singapore, Thái Lan, Anh, Úc, Bạn, Ngân hàng, Vietcombank, Techcombank, Agribank, Sổ hồng,
+             Ông Táo, Táo Quân, Thần Tài, Ông Địa, Thổ Địa, Bà Chúa Xứ, Quan Âm, Phật Bà, Rằm, Vu Lan, Đoan Ngọ, Phây, Ri]   # văn hóa,
+             # lễ, giống cây quen gọi (sầu riêng Ri sáu); địa danh ở config/vn_places.yaml
