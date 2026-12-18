@@ -58,7 +58,9 @@ def render(cfg: Config, st: Story) -> dict:
     tol = float(T.get("line_level_tol_db", 2.0))
     off = []
     raw_v = bool(T.get("raw"))          # đọc thô (chủ kênh 18/12/2026): câu giữ nguyên như OmniVoice đọc, không chuẩn mức từng câu
-    for l in tl["lines"]:
+    for c in tl.get("clips") or []:     # đọc cả cảnh: nguyên file cảnh nối nhau
+        clips.append(Clip(c["start"], _load_stereo(str(st.p("voice", c["file"])))))
+    for l in ([] if tl.get("clips") else tl["lines"]):
         y = _load_stereo(str(st.p("voice", l["file"])))
         if raw_v:
             clips.append(Clip(l["start"], y))
