@@ -236,3 +236,18 @@ class ScriptTerms(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SouthernOrdinals(unittest.TestCase):
+    """Chủ kênh 18/12/2026: thứ trong nhà theo vợ / chồng, gọi theo con, nhắc người thứ ba theo vai người nói."""
+
+    def test_wife_takes_husband_ordinal(self):
+        self.assertEqual(kin_errors("[NỮ:Vy|bình_thường @Mai] Má ơi, thím Ba Hoa mới gọi con."), [])
+        self.assertTrue(kin_errors("[NỮ:Vy|bình_thường @Mai] Má ơi, thím Tư gọi con."))      # không ai mang thứ Tư phía chú
+
+    def test_call_by_child(self):
+        self.assertEqual(kin_errors("[NỮ:Mai|bình_thường @Khải] Anh, chú Ba nói mai qua."), [])     # vợ gọi em chồng theo con
+        self.assertEqual(kin_errors("[NAM:Khải|bình_thường @Mai] Em, chú Ba nói mai qua."), [])     # anh gọi em trai theo con
+
+    def test_third_person_by_speaker_role(self):
+        self.assertEqual(kin_errors("[NỮ:Vy|bình_thường @Khải] Ba để chú lo chuyện đó đi ba."), [])
