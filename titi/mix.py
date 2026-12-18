@@ -57,8 +57,13 @@ def render(cfg: Config, st: Story) -> dict:
     target, ceil = float(T.get("line_target_rms_db", -20)), float(T.get("line_peak_db", -1.0))
     tol = float(T.get("line_level_tol_db", 2.0))
     off = []
+    raw_v = bool(T.get("raw"))          # đọc thô (chủ kênh 18/12/2026): câu giữ nguyên như OmniVoice đọc, không chuẩn mức từng câu
     for l in tl["lines"]:
-        y, lv = A.level_line(_load_stereo(str(st.p("voice", l["file"]))), target, ceil)
+        y = _load_stereo(str(st.p("voice", l["file"])))
+        if raw_v:
+            clips.append(Clip(l["start"], y))
+            continue
+        y, lv = A.level_line(y, target, ceil)
         clips.append(Clip(l["start"], y))
         if abs(lv - target) > tol:
             off.append({"lineno": l.get("lineno"), "db": lv})
@@ -93,11 +98,12 @@ def render(cfg: Config, st: Story) -> dict:
     raw.unlink(missing_ok=True)
     info = {"duration": total, "pre_peak_db": round(A.db(peak), 2), "input_lufs": meas["input_i"],
             "master": {**meas, "limited_pct": limited},
-            "line_level": {"target_db": target, "tol_db": tol, "lines": len(tl["lines"]), "off": off}}
+            "line_level": {"target_db": None if raw_v else target, "tol_db": tol, "lines": len(tl["lines"]), "off": off,
+                           **({"raw": True} if raw_v else {})}}
     write_json(st.p("audio", "mix.json"), info)
     log(f"✔ audio/mix.wav · {total / 60:.1f} phút · chỉ giọng · "
         f"{meas['lufs']} LUFS, đỉnh thật {meas['true_peak']} dBTP, bộ giới hạn chạm {limited}% mẫu · "
-        f"mức câu {target:g} dB, lệch > ±{tol:g} dB: {len(off)} câu")
+        + ("câu giữ nguyên như OmniVoice đọc (đọc thô)" if raw_v else f"mức câu {target:g} dB, lệch > ±{tol:g} dB: {len(off)} câu"))
     st.mark("audio", duration=total)
     return info
 
