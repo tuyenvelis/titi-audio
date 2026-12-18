@@ -90,12 +90,23 @@ def known_caps(loc: dict) -> set[str]:
         ok |= set(re.findall(r"[^\W\d_]+", nfc(str(t.get("vn") or ""))))
     for c in (_guard().get("capital_ok") or []):
         ok |= set(nfc(c).split())
+    ok |= vn_place_words()
     ok |= {w for k in base_lexicon() for w in k.split()}
     ok |= {k for k in (loc.get("lexicon") or {})}
     return {w.lower() for w in ok}
 
 
-_CAL_WORDS = {"hai", "ba", "tư", "năm", "sáu", "bảy", "nhật", "giêng", "chạp", "một", "mười"}
+@lru_cache(maxsize=1)
+def vn_place_words() -> frozenset[str]:
+    """Chữ của địa danh Việt Nam quen thuộc (config/vn_places.yaml) — viết hoa giữa câu không phải tên lạ."""
+    d = read_yaml(ROOT / "config" / "vn_places.yaml") or {}
+    return frozenset(w for v in d.values() if isinstance(v, list) for x in v for w in re.findall(r"[^\W\d_]+", nfc(str(x))))
+
+
+_CAL_WORDS = {"hai", "ba", "tư", "năm", "sáu", "bảy", "tám", "chín", "nhật", "giêng", "chạp", "một", "mười"}
+# thứ trong nhà (miền Nam con cả là Hai): "chú Ba", "anh Hai", "cô Út" — đúng / sai do lint danh_xưng xét theo cây gia phả
+ORDINALS = {"cả", "hai", "ba", "tư", "năm", "sáu", "bảy", "tám", "chín", "mười", "út"}
+_KIN_BEFORE = re.compile(r"(?<!\w)(anh|chị|em|chú|cô|cậu|dì|bác|thím|thiếm|mợ|dượng|ông|bà|con|thằng|bé|út|má|ba|tía|mẹ)\s+$", re.I)
 _SENT_START = re.compile(r"(^|[.!?…:;\"“”(\-–—]\s*)$")
 
 
@@ -114,8 +125,10 @@ def strange_names(lines: list[tuple[int, str]], loc: dict) -> list[dict]:
                 if w.lower() in sur_ban and re.match(r"\s+[A-ZĐÀ-Ỹ]", t[m.end():]):
                     out.append({"check": "tên_lạ", "severity": "chặn", "msg": f"họ kiểu phiên âm Trung '{w}'", "line": n, "quote": t[:80]})
                 continue
-            if re.search(r"(?<!\w)(thứ|chủ|tháng|mùng|Rằm|rằm)\s+$", t[: m.start()], re.I) and w.lower() in _CAL_WORDS:
-                continue        # "thứ Hai", "Chủ nhật", "tháng Giêng"
+            if re.search(r"(?<!\w)(thứ|chủ|tháng|mùng|Rằm|rằm)(\s+Mười)?\s+$", t[: m.start()], re.I) and w.lower() in _CAL_WORDS:
+                continue        # "thứ Hai", "Chủ nhật", "tháng Giêng", "tháng Tám", "tháng Mười Một"
+            if w.lower() in ORDINALS and _KIN_BEFORE.search(t[: m.start()]):
+                continue        # "chú Ba", "anh Hai" — thứ trong nhà, không phải tên
             out.append({"check": "tên_lạ", "severity": "chặn", "msg": f"'{w}' viết hoa mà không có trong bảng Việt hóa (tên/địa danh/thuật ngữ)",
                         "line": n, "quote": t[:80], "fix": "dùng tên trong bảng Việt hóa, hoặc gọi chung (bệnh viện, công ty, quán…) — "
                         "không phiên âm Hán-Việt tên Trung"})
