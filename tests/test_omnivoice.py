@@ -123,10 +123,10 @@ if __name__ == "__main__":
 
 class RawSig(unittest.TestCase):
     def test_raw_sends_only_raw_flag(self):
-        """Đọc thô (chủ kênh 18/12/2026): worker chỉ nhận {"raw": True} — OmniVoice mặc định; băm cache khác bản có chỉnh."""
+        """Đọc thô (chủ kênh 18/12/2026): worker nhận {"raw": True, "speed"} — OmniVoice mặc định + tốc độ; băm cache khác bản có chỉnh."""
         from titi.tts import engine_sig
         a = omni_cfg()
         b = omni_cfg()
         b.pipeline["tts"]["raw"] = True
         self.assertNotEqual(engine_sig(a, "x"), engine_sig(b, "x"))
-        self.assertNotIn(0.9, engine_sig(b, "x"))
+        self.assertIn(0.9, engine_sig(b, "x"))           # 18/12/2026: đọc thô vẫn giữ tốc độ 0,9 (1,0 đọc nhanh, nuốt chữ)
