@@ -32,6 +32,8 @@
 5. Quyền: agent không tự approve (chỉ chạy `--chat` khi chủ kênh vừa gõ "duyệt <1|2> số <N>", hoặc "duyệt <1|2>" khi chỉ một truyện chờ); không commit thay chủ kênh những gì chủ kênh chưa duyệt khi lệnh yêu cầu duyệt; push lên GitHub
    sau mỗi lần commit để chủ kênh kiểm được.
 6. Không tự thêm cơ chế, cổng, cấu hình hay bước mới ngoài lệnh. Thấy cần thì đề xuất, chờ chủ kênh duyệt.
-7. Không tự mở phiên/tác tử chạy song song trên cùng thư mục repo. Việc phát sinh thì làm tuần tự trong phiên hiện tại, hoặc báo
-   lại chủ kênh. Chủ kênh chủ động mở nhiều phiên cùng lúc thì mỗi phiên làm trong git worktree riêng (nhánh riêng), xong mới merge
-   vào main; tuyệt đối không commit tệp mà phiên mình không sửa (git add theo từng tệp, không `git add -A` / `commit -a`).
+7. SONG SONG khi vẫn giữ chất lượng (chủ kênh 18/12/2026: "cho nhiều agent làm việc liên tục"): việc chỉ gọi model của các
+   truyện KHÁC NHAU (discover, go/remake tới DUYỆT 1) chạy song song; việc dùng GPU (giọng, ComfyUI) và các cảnh trong CÙNG một
+   truyện (cảnh sau nối đuôi cảnh trước) giữ tuần tự. Agent sửa CODE song song thì mỗi agent một git worktree (nhánh riêng), không
+   hai agent sửa cùng tệp, xong mới merge vào main; tuyệt đối không commit tệp mà phiên mình không sửa (git add theo từng tệp,
+   không `git add -A` / `commit -a`). Mỗi lần báo cáo liệt kê mọi agent / tác vụ đang chạy (mục 4).
