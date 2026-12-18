@@ -64,6 +64,7 @@ def omni_cfg(**over):
     cfg = copy.deepcopy(CFG)
     cfg.pipeline["tts"]["engine"] = "omnivoice"
     cfg.pipeline["tts"]["omnivoice"] = {"python": "khong/co/python.exe", "model": "k2-fsa/OmniVoice", "speed": 0.9, **over}
+    cfg.pipeline["tts"]["raw"] = False            # kiểm tham số đọc có chỉnh; đọc thô: test RawSig
     return cfg
 
 
@@ -118,3 +119,14 @@ class Grouping(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class RawSig(unittest.TestCase):
+    def test_raw_sends_only_raw_flag(self):
+        """Đọc thô (chủ kênh 18/12/2026): worker chỉ nhận {"raw": True} — OmniVoice mặc định; băm cache khác bản có chỉnh."""
+        from titi.tts import engine_sig
+        a = omni_cfg()
+        b = omni_cfg()
+        b.pipeline["tts"]["raw"] = True
+        self.assertNotEqual(engine_sig(a, "x"), engine_sig(b, "x"))
+        self.assertNotIn(0.9, engine_sig(b, "x"))
