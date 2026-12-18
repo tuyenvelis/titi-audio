@@ -31,9 +31,19 @@ SCRIPT = """[PART:1]
 def cfg_with(voices: dict, tmp: Path | None = None):
     base = C.load()
     pipe = copy.deepcopy(base.pipeline)
+    pipe["tts"]["raw"] = False      # các test này kiểm luồng đọc CÓ hậu kỳ (tts.raw tắt); đọc thô có test riêng (RawRead)
     if tmp is not None:
         pipe["paths"]["voices"] = str(tmp)
     return C.Config(channel=base.channel, pipeline=pipe, voices=voices, scenes=base.scenes,
+                    lexicon=base.lexicon, banned=base.banned)
+
+
+def legacy():
+    """Config thật nhưng tắt đọc thô — kiểm hậu kỳ cũ (tốc độ / độ lớn / cắt lặng)."""
+    base = C.load()
+    pipe = copy.deepcopy(base.pipeline)
+    pipe["tts"]["raw"] = False
+    return C.Config(channel=base.channel, pipeline=pipe, voices=base.voices, scenes=base.scenes,
                     lexicon=base.lexicon, banned=base.banned)
 
 
@@ -178,7 +188,7 @@ class PostProcess(unittest.TestCase):
     def test_speed_and_gain(self):
         if not shutil.which("ffmpeg"):
             self.skipTest("thiếu ffmpeg")
-        cfg = C.load()
+        cfg = legacy()
         eng = DummyEngine()
         tmp = Path(tempfile.mkdtemp())
         try:
@@ -203,3 +213,27 @@ class PostProcess(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class RawRead(unittest.TestCase):
+    """ĐỌC THÔ (chủ kênh 18/12/2026): OmniVoice mặc định + giọng mẫu, không can thiệp — câu nào cũng giọng trung tính, hậu kỳ
+    chỉ đổi sang 48 kHz mono (không cắt lặng, không chuẩn mức, không fade)."""
+
+    def test_config_raw_on_and_neutral_voice(self):
+        cfg = C.load()
+        self.assertTrue(cfg.pipeline["tts"].get("raw"))
+        vm = VoiceMap(cfg)
+        for e in events().values():
+            v = vm.for_event(e)
+            self.assertEqual((v.pitch, v.speed, v.gain_db, v.pause_s, v.cue_start, v.cue_end), (1.0, 1.0, 0.0, 0.0, "", ""))
+
+    def test_post_keeps_audio(self):
+        cfg = C.load()
+        sr = A.SR
+        a = np.concatenate([np.zeros(sr // 2), 0.05 * np.sin(np.arange(sr) * 2 * np.pi * 220 / sr), np.zeros(sr // 2)]).astype(np.float32)
+        with tempfile.TemporaryDirectory() as td:
+            f = Path(td) / "x.wav"
+            _post(cfg, a, sr, Voice("n", "r", 1.0, 1.0, 0.0, "", "", 1, 0.0), f)
+            y = A.load(f, sr, 1)
+        self.assertEqual(len(y), len(a))                         # không cắt lặng đầu/cuối
+        self.assertAlmostEqual(float(np.abs(y).max()), 0.05, places=2)   # không chuẩn mức
