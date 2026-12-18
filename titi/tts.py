@@ -944,6 +944,10 @@ def synth(cfg: Config, st: Story, *, only_flagged: bool = False, out_dir: Path |
                         f"{'…' if len(rows) > 15 else ''}: {', '.join(sorted({w for _, w in bad})[:8])}) — sửa mục phát âm "
                         "(config/lexicon.yaml, adapt/localization.json → lexicon) rồi chạy lại")
 
+    from . import voice_scene as VS
+    if VS.on(cfg) and not only_flagged:     # đọc CẢ CẢNH một lượt (chủ kênh 18/12/2026), không cắt — titi/voice_scene.py
+        return VS.synth_scenes(cfg, st, sc, jobs, vdir, vm, esig, t_start, out_dir)
+
     groups = []
     if grouping:
         from .voice_group import group_runs
