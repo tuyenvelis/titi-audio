@@ -64,7 +64,7 @@ def speech(cfg: Config, st: Story) -> list[dict]:
 
 def gaps(cfg: Config) -> float:
     from .voice_scene import on
-    if on(cfg):        # đọc cả cảnh: mốc câu nối liền nhau trong file cảnh, nghỉ đã nằm trong tiếng
+    if on(cfg):        # đọc theo khúc: mốc câu nối liền trong file khúc, nghỉ đã nằm trong tiếng (giữa khúc còn gaps.line)
         return 0.0
     return float(((cfg.pipeline.get("timeline") or {}).get("gaps") or {}).get("line", 0.28))
 
