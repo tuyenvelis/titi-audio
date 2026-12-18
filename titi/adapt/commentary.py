@@ -5,7 +5,7 @@
   docs/RULES.md §11). CODE dò câu nhắc luật (`comment.law_markers`) → bỏ câu đó (cảnh báo).
 - Riêng từng truyện: CODE — phải gọi ít nhất `comment.min_names` tên nhân vật; MỘT lượt model rẻ (`comment_check`) — "thay tên thì
   dán được cho truyện khác không" (đưa logline vài truyện khác của kênh). Chung chung → LOẠI cả lời bình (truyện vẫn đi tiếp).
-- Câu có chữ số / chữ Hán / dấu vết Trung → bỏ câu đó. Độ dài ngoài `comment.syllables` → cảnh báo.
+- Câu có chữ số / chữ Hán / dấu vết Trung / từ ngoại lai chưa có cách đọc → bỏ câu đó. Độ dài ngoài `comment.syllables` → cảnh báo.
 Không chặn luồng: lỗi → không có lời bình + cảnh báo trong adapt/report.md. Kết quả: adapt/commentary.json.
 """
 from __future__ import annotations
@@ -76,7 +76,8 @@ def make(ctx: Ctx, loc: dict, sofar: str, body: list[str]) -> dict:
         if not s:
             continue
         line = f"[DẪN] {s}"
-        why = law_problem(s) or "; ".join(f["msg"] for f in hard.digits([(1, line)]) + hard.han_traces([(1, line)]) + hard.cn_traces([(1, line)]))
+        why = law_problem(s) or "; ".join(f["msg"] for f in hard.digits([(1, line)]) + hard.han_traces([(1, line)]) + hard.cn_traces([(1, line)])
+                                          + hard.latin_readings([(1, line)], loc))     # từ ngoại lai chưa có cách đọc → bỏ câu
         if why:
             rep["dropped"].append({"line": s, "why": why})
             continue
