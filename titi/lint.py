@@ -334,6 +334,17 @@ def kin_check(rep: Report, script: Script, bible: dict, cfg: Config) -> None:
         a = "thím" if r.address in ("thím", "thiếm") else r.address
         return a == ("thím" if base(t) in ("thím", "thiếm") else base(t))
 
+    def has_thu(k: str, w: str) -> bool:
+        """k mang thứ w: thứ của chính k, hoặc thứ của vợ / chồng (thím Ba là vợ chú Ba, mợ Hai là vợ cậu Hai, dượng Tư là chồng dì Tư)."""
+        return fam.persons[k]["thu"] == w or any(fam.persons.get(s, {}).get("thu") == w for s in fam.spouses.get(k, ()))
+
+    def calls_ok(x: str, k: str, term: str) -> bool:
+        """x gọi k bằng `term` đúng cây — trực tiếp, hoặc GỌI THEO CON (miền Nam phổ biến: vợ gọi em chồng "chú Ba", anh gọi em
+        trai "chú Ba" theo cách con mình gọi; chủ kênh 18/12/2026)."""
+        if (r := fam.relation(x, k)) and addr_ok(r, term):
+            return True
+        return any((r := fam.relation(c, k)) and addr_ok(r, term) for c in fam.children(x) if c != k)
+
     def anyone_calls(y: str, term: str) -> bool:
         return any((r := fam.relation(a, y)) and addr_ok(r, term) for a in fam.persons)
 
@@ -363,12 +374,12 @@ def kin_check(rep: Report, script: Script, bible: dict, cfg: Config) -> None:
             shown = f"{term} {w}".strip()
             if w in thus:                                             # "cậu Hai", "dì Út"
                 if x:
-                    ok = [k for k, p in fam.persons.items() if p["thu"] == w and (r := fam.relation(x, k)) and addr_ok(r, term)]
+                    ok = [k for k in fam.persons if has_thu(k, w) and calls_ok(x, k, term)]
                     if not ok:
-                        rel = [(k, fam.relation(x, k)) for k, p in fam.persons.items() if p["thu"] == w and fam.relation(x, k)]
+                        rel = [(k, fam.relation(x, k)) for k in fam.persons if has_thu(k, w) and fam.relation(x, k)]
                         hint = "; ".join(f"{k} là {r.label} của {x} → \"{r.address} {w}\"" for k, r in rel) or "không ai trong cây khớp"
                         rep.add("error", "danh_xưng", f"\"{shown}\": {x} không có {term.lower()} thứ {w} ({hint})", e)
-                elif not any(p["thu"] == w and anyone_calls(k, term) for k, p in fam.persons.items()):
+                elif not any(has_thu(k, w) and anyone_calls(k, term) for k in fam.persons):
                     rep.add("error", "danh_xưng", f"\"{shown}\": không ai trong cây là {term.lower()} có thứ {w}", e)
                 continue
             if w[:1].isupper():                                          # danh xưng + tên (viết hoa)
@@ -409,8 +420,10 @@ def kin_check(rep: Report, script: Script, bible: dict, cfg: Config) -> None:
             r = fam.relation(x, e.listener)
             lk = fam.key(e.listener)
             vocative = not prev or re.search(r"[.!?…,:;]\s*$", text[:m.start()]) or w.lower() == "ơi"
-            if not vocative and any(y != lk and (q := fam.relation(lk, y)) and addr_ok(q, term) for y in fam.persons):
+            if not vocative and any(y != lk and ((q := fam.relation(lk, y)) and addr_ok(q, term) or calls_ok(x, y, term))
+                                    for y in fam.persons):
                 continue          # nhắc người thứ ba theo vai người nghe: bố nói với con "về thăm bà nội" (bà nội của người nghe);
+                                  # hoặc theo vai người nói: con nói với ba "ba để chú rút" (chú của người nói);
                                   # lời gọi (đầu câu / sau dấu câu / "… ơi") vẫn phải đúng quan hệ người nói – người nghe
             if r and not addr_ok(r, term) and (r.self_term or "").lower() != base(term):
                 rep.add("error", "danh_xưng", f"{x} gọi {fam.key(e.listener)} là \"{r.address}\" ({fam.key(e.listener)} là {r.label} "
@@ -659,8 +672,9 @@ def _narr_check(rep: Report, e: Event, fam, shown: dict, after_no: set, window: 
 
         def ok(z, q):    # vợ/chồng của bố mẹ (mẹ kế, vợ của bố…): chỉ danh xưng cây ("dì"), không "bà"/"ông" (chủ kênh 06/12/2026)
             sw = fam.switch_of(pov, z)
-            return {q.address.split()[0]} | ({sw["goi"].split()[0]} if sw else set()) | (
+            w = {q.address.split()[0]} | ({sw["goi"].split()[0]} if sw else set()) | (
                 {"ông" if fam.male(z) else "bà"} if q.gen >= 1 and q.label not in STEP_LABELS else set())
+            return w | {"thím", "thiếm"} if w & {"thím", "thiếm"} else w     # thím ~ thiếm (cùng phép so với danh_xưng)
         # người được chỉ đoán theo giới trong vài câu gần nhất (danh xưng "bố/mẹ" không vào cửa sổ) → chỉ bắt khi đại từ không hợp
         # với BẤT KỲ họ hàng cùng giới nào của người kể ("cô" khi người kể không có cô ruột), tránh bắt oan "ông" = bố
         if any(lw in ok(z, q) for z in fam.persons if z != pov and fam.male(z) == fam.male(y) and (q := fam.relation(pov, z))):
