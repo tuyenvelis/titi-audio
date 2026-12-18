@@ -48,6 +48,7 @@ def clip_cfg(tmp: Path):
     A.save_wav(tmp / "mau.wav", np.zeros(4800, np.float32))
     v["narrator"] = {"voice": "mau.wav", "ref_text": "Lời mẫu."}
     pipe = copy.deepcopy(base.pipeline)
+    pipe["tts"]["raw"] = False      # các test này kiểm luồng đọc CÓ hậu kỳ (tts.raw tắt); đọc thô có test riêng (RawRead)
     pipe["paths"]["voices"] = str(tmp)
     return C.Config(channel=base.channel, pipeline=pipe, voices=v, scenes=base.scenes,
                     lexicon=base.lexicon, banned=base.banned)
