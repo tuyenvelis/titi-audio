@@ -6,7 +6,8 @@ bỏ qua đoạn ở giữa). Bạn KHÔNG viết chữ mới, chỉ chọn đi�
 NHÂN VẬT (bảng Việt hóa):
 {{PEOPLE}}
 
-KỊCH BẢN (id · giây · dòng) — chỉ các câu có giọng, đúng thứ tự:
+KỊCH BẢN (id · giây · dòng) — chỉ các câu có giọng, đúng thứ tự. Câu có dấu ★ ở đầu là câu ĐẠT luật cứng câu mở (code đã
+kiểm: lời dẫn, gọi rõ vai, không đại từ trần, không ẩn dụ, có hành động / xung đột cụ thể trong 3 giây đầu):
 <script>
 {{SCRIPT}}
 </script>
@@ -17,6 +18,8 @@ LUẬT (chủ kênh 06/12/2026, rút từ số liệu thật Số 1: Short mở 
   tiếp (ai đang bị làm gì / sắp mất gì / bị đối xử bất công thế nào). KHÔNG mở bằng câu dẫn bối cảnh, tả cảnh, giới thiệu nhân vật,
   câu thoại mà người nghe chưa biết ai nói với ai ("Ăn xong anh đưa nó đi ngay…"), hay câu ẩn dụ cần biết chuyện trước mới hiểu.
   Gặp đoạn hay mà câu đầu là bối cảnh → dời điểm bắt đầu tới câu xung đột GẦN NHẤT mà người nghe vẫn đủ hiểu chuyện.
+  BẮT BUỘC: "start" của MỌI phương án là một câu có dấu ★ (câu không ★ thì code dời điểm bắt đầu tới câu ★ kế tiếp
+  trong đoạn; đoạn không có câu ★ nào thì Short bị loại).
 - GIỮ CHÂN: trong Short không có khúc chùng — không quá ~15 giây lời dẫn liền chỉ tả cảnh / giải thích / hồi tưởng / kể lể cảm xúc
   mà không có thoại hoặc sự việc mới (hành động, biến cố, tiết lộ, quyết định). Đoạn có khúc chùng → chọn đoạn khác, không cắt câu.
 - ĐỦ HIỂU + KẾT TREO: người chưa nghe gì vẫn hiểu ai – chuyện gì; câu cuối trọn vẹn và dừng NGAY TRƯỚC kết quả (câu hỏi chưa trả lời,
