@@ -97,5 +97,15 @@ class NextStep(unittest.TestCase):
             self.assertNotIn("script.txt", g0)
 
 
+
+
+class MoreFalsePositives(unittest.TestCase):
+    def test_chuc_and_unaccented_names(self):
+        self.assertEqual(find_amounts("Số tiền: hai triệu năm trăm năm chục ngàn. Tên"), [("hai triệu năm trăm năm chục ngàn", 2_550_000)])
+        self.assertEqual(words_to_amount("ba chục triệu"), 30_000_000)
+        self.assertEqual(strange_names([(1, "[DẪN] Tên người nhận: Nguyen Khanh Ngan.")], {"persons": [{"name": "Nguyễn Khánh Ngân"}]}), [])
+        self.assertTrue(strange_names([(1, "[DẪN] Tên người nhận: Zhang Wei.")], {"persons": [{"name": "Nguyễn Khánh Ngân"}]}))
+
+
 if __name__ == "__main__":
     unittest.main()
