@@ -359,8 +359,12 @@ def kin_check(rep: Report, script: Script, bible: dict, cfg: Config) -> None:
             x = fam.key(e.key)
         text = nfc(e.text)
         seen = set()
+        quoted = [q.span() for q in re.finditer(r'"[^"]*"|“[^”]*”', text)]   # lời người khác được trích nguyên văn
+        third: set[str] = set()      # danh xưng đã dùng trong câu để nhắc người thứ ba ("Chú Ba lo…, chú đi hỏi…")
         for m in rx.finditer(text):
             term = m.group(1)
+            if any(a <= m.start() < b for a, b in quoted):
+                continue             # "Để chú lo" ba đọc lại tin nhắn của chú: danh xưng của người viết, không của người nói
             prev = _TOK.findall(text[:m.start()])
             nxt = _TOK.findall(text[m.end():])
             mm = re.match(r"[ \t]+(\w+)", text[m.end():])       # chỉ từ liền sau (không qua dấu câu)
@@ -375,6 +379,8 @@ def kin_check(rep: Report, script: Script, bible: dict, cfg: Config) -> None:
             if w in thus:                                             # "cậu Hai", "dì Út"
                 if x:
                     ok = [k for k in fam.persons if has_thu(k, w) and calls_ok(x, k, term)]
+                    if any(k != fam.key(e.listener or "") for k in ok):
+                        third.add(base(term))
                     if not ok:
                         rel = [(k, fam.relation(x, k)) for k in fam.persons if has_thu(k, w) and fam.relation(x, k)]
                         hint = "; ".join(f"{k} là {r.label} của {x} → \"{r.address} {w}\"" for k, r in rel) or "không ai trong cây khớp"
@@ -413,6 +419,8 @@ def kin_check(rep: Report, script: Script, bible: dict, cfg: Config) -> None:
                         for y in fam.persons):     # ngoài gia đình: "chú Tân" theo bảng xưng hô (family.ties) là hợp lệ
                     rep.add("error", "danh_xưng", f"lời dẫn (ngôi thứ nhất: {x}) gọi \"{term}\" nhưng {x} không có {term.lower()} trong cây", e)
                 continue
+            if base(term) in third and w.lower() != "ơi":
+                continue             # nhắc lại người thứ ba vừa gọi đủ trong câu
             if not e.listener:
                 rep.add("error", "danh_xưng", f"câu có danh xưng \"{term}\" không kèm tên — thêm người nghe vào tag, "
                         f"dạng [{e.speaker}:{e.key}|{e.emotion} @key]", e)
