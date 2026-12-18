@@ -54,8 +54,9 @@ def main() -> None:
             for i, t in enumerate(job["texts"]):
                 t0 = time.time()
                 cur = t
-                if opt.get("raw"):       # chủ kênh 18/12/2026: cấu hình MẶC ĐỊNH của OmniVoice, clone giọng mẫu, đọc — không chỉnh gì
-                    w = model.generate(text=t, voice_clone_prompt=prompts[key])[0]
+                if opt.get("raw"):       # chủ kênh 18/12/2026: cấu hình MẶC ĐỊNH của OmniVoice + giọng mẫu (+ tốc độ 0,9 nếu đặt)
+                    kw = {"speed": float(opt["speed"])} if opt.get("speed") is not None else {}
+                    w = model.generate(text=t, voice_clone_prompt=prompts[key], **kw)[0]
                 else:
                     kw = {"speed": float(opt.get("speed", 0.9))}
                     if opt.get("position_temperature") is not None:
