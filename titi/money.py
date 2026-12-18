@@ -63,24 +63,30 @@ def words_to_amount(text: str) -> int | None:
     ws = [w for w in ws if w != "đồng"]
     if not ws or not any(w in _SCALE for w in ws):
         return None
-    total, chunk, last_scale = 0, [], None
+    terms: list[tuple[int, int]] = []    # (số đồng, đơn vị) đã đọc; đơn vị LỚN hơn đến sau thì nhân cả cụm nhỏ trước nó:
+    chunk, last_scale = [], None         # "một ngàn hai trăm bốn mươi tỷ" = (1.000 + 240) × 1 tỷ, không phải 1.000 + 240 tỷ
     for w in ws:
         if w in _SCALE:
             s = _SCALE[w]
             if chunk == ["nửa"]:
-                total += s // 2
+                terms.append((s // 2, s))
             else:
                 v = _below_1000(chunk) if chunk else 1
                 if v is None:
                     return None
-                total += v * s
+                small = sum(x for x, sc in terms if sc < s)
+                if small:
+                    terms = [(x, sc) for x, sc in terms if sc >= s]
+                    v = small + (v if chunk else 0)
+                terms.append((v * s, s))
             chunk, last_scale = [], s
         elif w == "rưỡi":
             if last_scale is None or chunk:
                 return None
-            total += last_scale // 2
+            terms.append((last_scale // 2, last_scale))
         else:
             chunk.append(w)
+    total = sum(x for x, _ in terms)
     if chunk:   # phần đuôi không có đơn vị sau một đơn vị: "hai tỷ ba" = 2 tỷ 300 triệu; "một triệu hai trăm" = 1,2 triệu
         v = _below_1000(chunk)
         if v is None or last_scale is None:
@@ -120,6 +126,10 @@ def find_amounts(text: str) -> list[tuple[str, int]]:
             nxt = run.pop()
         while run and run[0] not in _DIG and run[0] not in ("mười", "nửa"):
             run.pop(0)
+        for k in range(len(run) - 2, 0, -1):    # "một năm một tỷ" / "hai năm ba trăm triệu": "năm" giữa hai chữ số là NĂM (thời
+            if run[k] == "năm" and run[k - 1] in _DIG and run[k + 1] in _DIG and run[k - 1] != "không":   # gian), tiền là phần sau
+                run = run[k + 1:]
+                break
         if run and (any(w in ("tỷ", "tỉ", "triệu") for w in run) or (any(w in ("nghìn", "ngàn") for w in run) and dong)):
             v = words_to_amount(" ".join(run))
             while v is None and len(run) > 1 and run[-1] not in _SCALE:
