@@ -66,8 +66,9 @@ def pick_name(gender: str, age: int, region: str, rng, taken_given: set, taken_f
     cands = list(pool.get("chung") or []) + list(pool.get(region) or [])
     from ..lint import guard
     pron = {nfc(h).lower() for h in guard().get("honorifics", [])}   # tên gọi trùng đại từ/danh xưng (Anh, Em, Chị…) → nghe lẫn
+    from .hard import ORDINALS            # tên gọi KHÔNG được là số / thứ trong nhà ("Ba", "Năm", "Út") — chủ kênh 18/12/2026
     cands = [nfc(x) for x in cands if nfc(x) not in given_ban and nfc(x) not in taken_given
-             and nfc(x).split()[-1].lower() not in pron]
+             and nfc(x).split()[-1].lower() not in pron and not set(nfc(x).lower().split()) & (ORDINALS | {"một", "bốn", "mốt", "lăm"})]
     rng.shuffle(cands)
     sur = [(nfc(s), float(w)) for s, w in N["surnames"]["common"] if nfc(s) not in sur_ban]
     boost = dict((nfc(s), float(w)) for s, w in (N["surnames"].get("region_boost") or {}).get(region, []))
