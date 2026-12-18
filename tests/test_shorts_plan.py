@@ -38,8 +38,20 @@ class CodeFix(unittest.TestCase):
         self.assertEqual(sh["answer"], 25)
         self.assertTrue(any("dời điểm cắt" in n for n in notes))
 
+    def test_raw_voice_no_speedup(self):
+        """Đọc thô (chủ kênh 18/12/2026): Short không tăng tốc giọng — quá trần thì báo cắt sớm hơn."""
+        sh, err, _ = self.fix({"end": 7 + 62, "answer": 70, "title": "Dài vừa"})
+        self.assertEqual(sh["speed"], 1.0)
+        self.assertTrue(any("cắt sớm hơn" in e for e in err))
+
     def test_speed_up_to_fit_179_and_hard_cap(self):
-        sh, err, _ = self.fix({"end": 7 + 62, "answer": 70, "title": "Dài vừa"})   # 63 câu × 3 s + nghỉ ≈ 206 s
+        import copy
+        from titi.config import Config
+        pipe = copy.deepcopy(CFG.pipeline)
+        pipe["tts"]["raw"] = False          # tăng tốc chỉ có khi tắt đọc thô
+        cfg = Config(channel=CFG.channel, pipeline=pipe, voices=CFG.voices, scenes=CFG.scenes, lexicon=CFG.lexicon, banned=CFG.banned)
+        by = BY()
+        sh, err, _ = SP.code_fix({"end": 7 + 62, "answer": 70, "title": "Dài vừa"}, 7, sorted(by), by, cfg)   # 63 câu × 3 s ≈ 206 s
         self.assertEqual(err, [])
         self.assertGreater(sh["speed"], 1.0)
         self.assertLessEqual(sh["speed"], 1.3)
@@ -85,6 +97,19 @@ class OpenRules(unittest.TestCase):
         self.assertEqual(SP.open_problems([1], ok, self.R), [])
         by = self.by("[DẪN] Hắn tát tôi ngay giữa sân.")
         self.assertTrue(any("«hắn»" in x for x in SP.open_problems([1], by, self.R)))
+
+    def test_southern_roles_family_conflict_and_star(self):
+        """18/12/2026 (p6: 15/276 câu dẫn đạt, 3/4 Short trượt): vai + thứ (anh Hai, thím Ba), má/tía là vai; nghi/giấu/nợ là xung
+        đột; "ba tiếng" không phải vai; kịch bản đưa model có dấu ★ ở câu đạt luật mở."""
+        ok = self.by("[DẪN] Anh Hai đẩy qua cho tôi một tờ giấy vay nợ.", "[DẪN] Thím Ba nghi tôi giấu tiền.",
+                     "[DẪN] Má tôi cãi một trận với cả họ.", "[DẪN] Có ba tiếng gõ cửa, người ta đòi nợ.")
+        for i in (1, 2, 3):
+            self.assertEqual(SP.open_problems([i], ok, self.R), [], ok[i]["text"])
+        self.assertTrue(any("vai" in x for x in SP.open_problems([4], ok, self.R)))
+        sp = [ok[i] for i in sorted(ok)]
+        v = SP._script_view(sp, self.R).splitlines()
+        self.assertEqual([l.startswith("★") for l in v], [True, True, True, False])
+        self.assertFalse(any(l.startswith("★") for l in SP._script_view(sp).splitlines()))
 
     def test_failing_opening_moves_start_to_nearest_passing(self):
         by = BY(60)
