@@ -58,6 +58,20 @@ def cmd_remake(cfg, a):
         + "".join(f"\n    ✘ [{f.get('severity', '')}] {f.get('msg', '')}" for f in (v.get("failures") or [])[:8]))
     if v.get("stage") == "G2" and not st.done("remake"):
         st.mark("remake", stage="G2", pass_=bool(v.get("pass")))
+    log(next_step(st, v))
+
+
+def next_step(st, v: dict) -> str:
+    """Lời nhắc bước kế theo verdict thật: chỉ chỉ tới DUYỆT 1 khi G2 đạt (có script.txt đã qua cổng)."""
+    rep = "write/report.md" if st.p("write").exists() else "adapt/report.md"
+    if v.get("stage") == "G2" and v.get("pass"):
+        return (f"→ dừng ở DUYỆT 1: đọc {st.p('script.txt')} rồi `titi run {st.ref}` (đóng băng chữ) và `titi approve {st.ref} 1`")
+    if v.get("stage") == "G2":
+        return (f"→ CHƯA tới DUYỆT 1: kịch bản chưa qua cổng G2 — đọc {st.p(*rep.split('/'))} (lỗi còn lại); sửa câu theo lỗi "
+                f"`titi fixlines {st.ref} --line N \"lý do\"` rồi kiểm lại, hoặc chạy lại `titi remake {st.ref}`")
+    where = st.p("write", "outline_check.md") if st.p("write").exists() else st.p(*rep.split("/"))
+    return (f"→ CHƯA tới DUYỆT 1: {v.get('stage') or 'cổng'} chưa đạt, chưa có kịch bản — đọc {where}; chạy lại "
+            f"`titi remake {st.ref}` để làm tiếp từ chỗ dở (cache)")
 
 
 def cmd_fixlines(cfg, a):
@@ -292,7 +306,6 @@ def cmd_go(cfg, a):
     ingest(cfg, st, a.link)
     cmd_remake(cfg, argparse.Namespace(id=str(st.dir), practice=practice, upto="G2", scope=None,
                                        chuyen_the=bool(getattr(a, "chuyen_the", False))))
-    log(f"→ dừng ở DUYỆT 1: đọc {st.p('script.txt')} rồi `titi run {st.ref}` (đóng băng chữ) và `titi approve {st.ref} 1`")
 
 
 def _go_text(cfg, a):
@@ -311,7 +324,6 @@ def _go_text(cfg, a):
             "(docs/DISCOVER.md mục Truyện chữ)")
         return
     cmd_remake(cfg, argparse.Namespace(id=str(st.dir), practice=practice, upto="G2", scope=None, chuyen_the=False))
-    log(f"→ dừng ở DUYỆT 1: đọc {st.p('script.txt')} rồi `titi run {st.ref}` (đóng băng chữ) và `titi approve {st.ref} 1`")
 
 
 def cmd_discover(cfg, a):
