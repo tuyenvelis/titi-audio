@@ -1,5 +1,5 @@
-"""ĐỌC CẢ CẢNH (chủ kênh 18/12/2026 "Làm B"): mỗi cảnh một lượt OmniVoice mặc định, nguyên file cảnh nối nhau, không cắt;
-mốc câu chỉ là ước (phụ đề, Short)."""
+"""ĐỌC THEO KHÚC + SOÁT (chủ kênh 18/12/2026): khúc câu liền nhau ≤ chunk_s, ngắt ở ranh giới câu, mỗi khúc một lượt OmniVoice
+mặc định; file khúc nguyên vẹn nối nhau; Whisper soát từng khúc, khúc sai đọc lại ≤ max_retakes lượt; mốc câu là ước."""
 import copy
 import shutil
 import tempfile
@@ -57,8 +57,8 @@ class SceneRead(unittest.TestCase):
                                       "Tối đó mẹ gọi tôi về nhà. Em im đi!"])
         doc = read_json(st.p("voice", "lines.json"))
         self.assertEqual(doc["mode"], "scene")
-        self.assertEqual(len(doc["scenes"]), 2)
-        for s in doc["scenes"]:                                   # file cảnh nguyên vẹn = đúng độ dài tiếng engine đọc
+        self.assertEqual(len(doc["units"]), 2)
+        for s in doc["units"]:                                   # file cảnh nguyên vẹn = đúng độ dài tiếng engine đọc
             self.assertAlmostEqual(len(A.load(st.p("voice", s["file"]))) / A.SR, s["duration"], places=2)
         L = doc["lines"]
         self.assertEqual([l["offset"] for l in L if l["scene"] == L[0]["scene"]][0], 0.0)
@@ -74,7 +74,7 @@ class SceneRead(unittest.TestCase):
         st = self.synth()
         tl = timeline.build(self.cfg, st)
         doc = read_json(st.p("voice", "lines.json"))
-        self.assertEqual([c["file"] for c in tl["clips"]], [s["file"] for s in doc["scenes"]])
+        self.assertEqual([c["file"] for c in tl["clips"]], [s["file"] for s in doc["units"]])
         self.assertGreater(tl["clips"][1]["start"], tl["clips"][0]["end"])      # cảnh sau sau hết cảnh trước
         self.assertEqual(tl["pauses"], [])                                        # [NGẮT] giữa cảnh không chèn lặng
         self.assertEqual(len(tl["ad_breaks"]), 1)
@@ -82,6 +82,30 @@ class SceneRead(unittest.TestCase):
         self.assertTrue(c0["start"] <= tl["ad_breaks"][0] <= c0["end"])          # mốc quảng cáo nằm trong cảnh, không lùi tiếng
         self.assertEqual(len(tl["lines"]), 5)
         self.assertEqual(sorted(l["start"] for l in tl["lines"]), [l["start"] for l in tl["lines"]])
+
+    def test_chunks_break_only_between_lines(self):
+        T = {"syllables_per_minute": 240, "omnivoice": {"speed": 1.0}, "chunk_s": 10}
+        ms = [{"norm": " ".join(["a"] * 16)} for _ in range(5)]          # mỗi câu 4 s → khúc 2 câu (8 s), câu thứ 3 sang khúc mới
+        self.assertEqual([len(c) for c in VS.chunk(ms, T)], [2, 2, 1])
+        self.assertEqual([len(c) for c in VS.chunk([{"norm": " ".join(["a"] * 80)}], T)], [1])   # câu dài hơn trần: đứng riêng
+
+    def test_retake_bad_chunk_keeps_best(self):
+        """Khúc CER vượt → đọc lại đúng khúc đó; giữ bản CER thấp nhất; hết lượt vẫn vượt → cờ trên mọi câu của khúc."""
+        seq = iter([0.5, 0.0, 0.3, 0.4])   # lượt 1: khúc 1 sai, khúc 2 đạt; lượt 2: khúc 1 0,3; lượt 3: 0,4 (tệ hơn → giữ 0,3)
+
+        class FakeChk:
+            on = True
+            def __init__(self, *a, **k): pass
+            def cer(self, wav, text): return next(seq)
+            def close(self): pass
+        with mock.patch.object(tts, "Checker", FakeChk):
+            st = self.synth()
+        doc = read_json(st.p("voice", "lines.json"))
+        self.assertEqual([u["tries"] for u in doc["units"]], [3, 1])
+        self.assertEqual([u["cer"] for u in doc["units"]], [0.3, 0.0])
+        self.assertEqual([l["flag"] for l in doc["lines"]], [True, True, True, False, False])
+        self.assertEqual(len(self.texts), 4)                               # 2 khúc + 2 lần đọc lại khúc 1
+        self.assertEqual(list((st.p("voice", "scenes")).glob("*.try.wav")), [])
 
     def test_marks_snap_to_quiet(self):
         sr = A.SR
