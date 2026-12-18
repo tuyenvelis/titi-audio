@@ -190,11 +190,14 @@ Số 2: nhanh hơn ~21 % so với tuần tự (RTF 0,30 so với 0,38 p005); VRA
 không tự tắt. Câu nghi lỗi còn 10 (Số 1 còn 1) — nghe đúng mốc ở REVIEW.md khi duyệt 2.
 
 
-## Đọc cả cảnh, không can thiệp (chủ kênh 18/12/2026)
-`tts.raw: true` + `tts.unit: scene` (mặc định từ 18/12/2026, `titi/voice_scene.py`):
-- Mỗi cảnh `[SCENE:…]` = MỘT lượt OmniVoice **cấu hình mặc định** (chỉ giọng mẫu + lời mẫu; không speed, không tắt hậu kỳ của
-  OmniVoice, không chia khúc riêng). Lời các câu trong cảnh nối thành một đoạn.
-- File cảnh giữ nguyên (chỉ đổi sang 48 kHz mono). Video dài = các file cảnh nối nhau + nghỉ đổi cảnh; không cắt câu, không chuẩn
-  mức từng câu, không fade, không cảm xúc. Tag giữa cảnh (`[NGẮT]`, `[AD_BREAK]`) chỉ còn là mốc.
-- Mốc từng câu là ước (âm tiết + chỗ lặng gần nhất) cho phụ đề / Short / QA. Short = khúc liền của file cảnh, không tăng tốc.
+## Đọc theo khúc + soát (chủ kênh 18/12/2026)
+`tts.raw: true` + `tts.unit: scene` + `tts.asr_check: true` (`titi/voice_scene.py`):
+- Đã thử "đọc cả cảnh một lượt" (sáng 18/12): OmniVoice tự chia văn bản > 30 s thành khúc ~15 s, cắt cả ở dấu phẩy, nối bằng lặng
+  0,3 s + cross-fade → giật cục, âm lạ; tốc độ mặc định 1,0 → nhanh, nuốt chữ; không soát → lọt lỗi. Bỏ.
+- Mỗi cảnh chia thành KHÚC câu liền nhau ≤ `tts.chunk_s` (25 s ước), chỉ ngắt ở ranh giới câu. Mỗi khúc = MỘT lượt OmniVoice mặc
+  định + giọng mẫu + tốc độ `tts.omnivoice.speed` (0,9). File khúc giữ nguyên (48 kHz mono), nối nhau (nghỉ `gaps.line`, đổi
+  cảnh `gaps.scene`); không cắt câu, không chuẩn mức, không fade, không cảm xúc.
+- Soát: Whisper nghe từng khúc, CER so chữ kịch bản; khúc > `tts.max_cer` đọc lại đúng khúc đó, tối đa `tts.max_retakes` lượt,
+  giữ bản tốt nhất; còn vượt → cờ trên các câu của khúc (REVIEW.md liệt kê kèm mốc).
+- Mốc từng câu là ước (âm tiết + chỗ lặng gần nhất) cho phụ đề / Short / QA. Short = phần liền của các file khúc, không tăng tốc.
 - Chỉ còn master cả bản trộn về −14 LUFS (một độ lợi tĩnh + giới hạn đỉnh thật).
