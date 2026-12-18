@@ -16,7 +16,8 @@ DẤU DÀN 3 TRUYỆN GẦN NHẤT CỦA KÊNH (kiểu mở, kiểu mạch, mưu
 CÂU TREND CÒN HẠN (chỉ dùng khi hợp nhân vật và cảnh; không hợp thì để "trends": []):
 {{TRENDS}}
 
-Hôm nay: {{TODAY}}. Thành phố / khu được dùng (chọn một làm bối cảnh chính): {{CITIES}}.
+Hôm nay: {{TODAY}}. Bối cảnh: bất kỳ nơi nào ở Việt Nam hợp truyện — thành phố, quận, huyện, xã, chợ, vùng quê, miền Tây… —
+ghi tên thật, quen gọi như người dân nói hằng ngày (gợi ý, không bắt buộc: {{CITIES}}).
 Mã cảnh được dùng cho [SCENE:…]: {{SCENES}}.
 
 CÁCH GHI
@@ -28,19 +29,25 @@ CÁCH GHI
   điện thoại / tin nhắn), nghe từ ai. Cảnh và bước nào dùng điều gì thì ghi id điều đó.
 - "present": ai có mặt trong cảnh; người chỉ nghe qua điện thoại / video ghi ở "remote". Người kể ngôi thứ nhất có mặt mọi cảnh.
 - "ties": mọi cặp KHÔNG phải họ hàng mà nói chuyện với nhau; quan_he trong {{TIE_KINDS}}; a_goi_b / b_goi_a là đề xuất (code chọn
-  cuối). Họ hàng khai ở "family" (code tính xưng hô).
+  cuối). Họ hàng khai ở "family" (code tính xưng hô): cha mẹ ruột ở "parents", người nuôi (con nuôi, bế nhầm, nuôi từ nhỏ) ở
+  "nhan_nuoi" — người được nuôi gọi họ hàng nhà nuôi như con ruột.
+- THỨ TRONG NHÀ: mọi người có anh chị em ruột trong truyện, hoặc được gọi theo thứ (chú Ba, anh Hai, cô Út), ghi "thu"
+  (miền Nam: con cả là Hai, rồi Ba, Tư, Năm, Sáu…, con út là Út; miền Bắc: cả, hai, ba…) VÀ ghi thứ vào "role_vn" (vd "chú Ba, em
+  ruột của p2"). Anh chị em ruột: thứ khớp tuổi (lớn hơn thì thứ nhỏ hơn). Vợ / chồng được gọi theo thứ của người kia (thím Ba là
+  vợ chú Ba) — không ghi "thu" cho người làm dâu / rể theo thứ nhà chồng / vợ. Thứ KHÔNG phải tên: tên do code bốc, không bao giờ là số.
 - "years": số năm nhân vật đã làm / ở / quen (bắt đầu lúc mấy tuổi, bao nhiêu năm) — để code kiểm với tuổi.
 - Cảnh hồi tưởng (lùi ngày) ghi "flashback": true; còn lại ngày cảnh đi tới.
 
 XUẤT DUY NHẤT MỘT JSON:
-{"title_idea": "…", "logline": "2–3 câu, có tên vai, không tên riêng", "region": "nam|bac", "setting_city": "một mục trong danh sách",
+{"title_idea": "…", "logline": "2–3 câu, có tên vai, không tên riêng", "region": "nam|bac", "setting_city": "nơi diễn ra chính (tên quen gọi)",
  "today": "YYYY-MM-DD (ngày truyện mở)", "pov": "ngôi thứ nhất", "changes_from_source": ["đổi gì so với cốt: nhân vật, cú lật, kết…"],
  "motifs": ["…"], "companies": ["tên công ty kiểu Việt nếu cần"],
- "persons": [{"id": "p1", "narrator": true, "gender": "nam|nữ", "age": 32, "role_vn": "vai / quan hệ", "role_short": "2–4 chữ",
+ "persons": [{"id": "p1", "narrator": true, "gender": "nam|nữ", "age": 32, "thu": "Hai (thứ trong nhà, nếu có)", "role_vn": "vai / quan hệ, kèm thứ nếu có", "role_short": "2–4 chữ",
               "job": "…", "appearance": "một chi tiết để hình dung", "wants": "…", "fears": "…", "knows": "lúc mở biết gì",
               "not_knows": "lúc mở chưa biết gì", "if_unstopped": "không ai cản thì làm gì",
               "years": [{"what": "làm kế toán", "from_age": 22, "n": 10}]}],
- "family": {"parents": [{"con": "p3", "bo": "p2", "me": "p1"}], "marriages": [{"chong": "p2", "vo": "p1"}]},
+ "family": {"parents": [{"con": "p3", "bo": "p2", "me": "p1"}], "marriages": [{"chong": "p2", "vo": "p1"}],
+            "nhan_nuoi": [{"con": "p5", "nguoi_nuoi": ["p2", "p1"], "can_cu": "con nuôi / bế nhầm, nuôi từ nhỏ"}]},
  "ties": [{"a": "p1", "b": "p4", "quan_he": ["đối_đầu"], "a_goi_b": "chị", "b_goi_a": "em"}],
  "truth": [{"t": "YYYY-MM-DD", "who": ["p4"], "what": "chuyện thật xảy ra (kể cả phần người kể không thấy)", "narrator_sees": false}],
  "money": [{"id": "m1", "what": "…", "value": 450000000, "unit": "đồng", "words": "bốn trăm năm mươi triệu", "calc": "450000000"}],
