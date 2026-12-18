@@ -189,3 +189,12 @@ bảng trên (RTF 0,381, VRAM 4,0 GB). Truyện kế tiếp chạy xong thì ghi
 Số 2: nhanh hơn ~21 % so với tuần tự (RTF 0,30 so với 0,38 p005); VRAM đỉnh 5,8 GB — sát trần 5,9 GB nhưng chưa vượt nên
 không tự tắt. Câu nghi lỗi còn 10 (Số 1 còn 1) — nghe đúng mốc ở REVIEW.md khi duyệt 2.
 
+
+## Đọc cả cảnh, không can thiệp (chủ kênh 18/12/2026)
+`tts.raw: true` + `tts.unit: scene` (mặc định từ 18/12/2026, `titi/voice_scene.py`):
+- Mỗi cảnh `[SCENE:…]` = MỘT lượt OmniVoice **cấu hình mặc định** (chỉ giọng mẫu + lời mẫu; không speed, không tắt hậu kỳ của
+  OmniVoice, không chia khúc riêng). Lời các câu trong cảnh nối thành một đoạn.
+- File cảnh giữ nguyên (chỉ đổi sang 48 kHz mono). Video dài = các file cảnh nối nhau + nghỉ đổi cảnh; không cắt câu, không chuẩn
+  mức từng câu, không fade, không cảm xúc. Tag giữa cảnh (`[NGẮT]`, `[AD_BREAK]`) chỉ còn là mốc.
+- Mốc từng câu là ước (âm tiết + chỗ lặng gần nhất) cho phụ đề / Short / QA. Short = khúc liền của file cảnh, không tăng tốc.
+- Chỉ còn master cả bản trộn về −14 LUFS (một độ lợi tĩnh + giới hạn đỉnh thật).
