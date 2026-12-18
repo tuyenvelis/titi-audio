@@ -30,7 +30,13 @@ def pause_after(text: str, *, dialogue: bool, next_text: str | None, P: dict, tw
 
 def build(cfg: Config, st: Story) -> dict:
     sc = parse(read_text(st.p("script.txt")))
-    lines = {l["i"]: l for l in read_json(st.p("voice", "lines.json"))["lines"]}
+    vdoc = read_json(st.p("voice", "lines.json"))
+    lines = {l["i"]: l for l in vdoc["lines"]}
+    scene_mode = vdoc.get("mode") == "scene"     # đọc cả cảnh (chủ kênh 18/12/2026): nguyên file cảnh nối nhau, mốc câu là ước
+    last_of = {}
+    for l in vdoc["lines"]:
+        last_of[l["file"]] = l["i"]
+    unit = {"file": None, "start": 0.0}
     G = cfg.pipeline["timeline"]["gaps"]
     P = cfg.pipeline["timeline"].get("pause") or {}
     twist = list((cfg.pipeline.get("voice_group") or {}).get("emphasis_words") or [])
@@ -44,7 +50,7 @@ def build(cfg: Config, st: Story) -> dict:
     prev_spk = None
     energy = "VỪA"
     cur_scene: dict | None = None
-    out: dict = {"lines": [], "scenes": [], "silences": [], "rehooks": [],
+    out: dict = {"lines": [], "clips": [], "scenes": [], "silences": [], "rehooks": [],
                  "pauses": [], "loops": [], "ad_breaks": [], "shorts": {}, "beats": [], "parts": [], "energy": [],
                  "time_cards": []}
 
@@ -60,6 +66,23 @@ def build(cfg: Config, st: Story) -> dict:
             if not l:
                 raise TitiError(f"Câu dòng {e.lineno} chưa có giọng — chạy lại `titi voice {st.index}`")
             spk = e.key or e.speaker
+            if scene_mode:
+                if unit["file"] != l["file"]:              # câu đầu cảnh: đặt nguyên file cảnh ở đây
+                    unit = {"file": l["file"], "start": t}
+                    out["clips"].append({"start": round(t, 3), "file": l["file"], "end": round(t + float(l["scene_duration"]), 3)})
+                s0 = unit["start"] + float(l["offset"])
+                out["lines"].append({"i": i, "lineno": e.lineno, "start": round(s0, 3), "end": round(s0 + l["duration"], 3),
+                                     "speaker": e.speaker, "key": e.key, "emotion": e.emotion, "text": e.text, "file": l["file"],
+                                     "flag": False})
+                if e.speaker == "DẪN" and re.match(TIME_CARD, e.text.strip().lower()):
+                    phrase = re.match(TIME_CARD, e.text.strip().lower()).group(0)
+                    out["time_cards"].append({"at": round(s0, 3), "text": phrase[:1].upper() + phrase[1:]})
+                t = s0 + l["duration"]
+                if last_of.get(l["file"]) == i:            # hết cảnh: thời gian = đầu cảnh + độ dài file cảnh + nghỉ chung
+                    t = unit["start"] + float(l["scene_duration"]) + G["line"]
+                    unit = {"file": None, "start": t}
+                prev_spk = spk
+                continue
             if prev_spk is not None and spk != prev_spk:
                 t += G["speaker_change"]
             out["lines"].append({"i": i, "lineno": e.lineno, "start": round(t, 3), "end": round(t + l["duration"], 3), "speaker": e.speaker, "key": e.key,
@@ -92,9 +115,13 @@ def build(cfg: Config, st: Story) -> dict:
             energy = e.value
             out["energy"].append({"at": round(t, 3), "level": e.value})
         elif k == "NGẮT":
+            if unit["file"]:                          # giữa cảnh đọc liền: chỉ là mốc, không chèn lặng
+                continue
             out["pauses"].append({"start": round(t, 3), "dur": e.num()})
             t += e.num()
         elif k == "IM_LẶNG":
+            if unit["file"]:
+                continue
             out["silences"].append({"start": round(t - G["line"], 3), "end": round(t + e.num(), 3)})
             t += e.num()
         elif k == "REHOOK":
@@ -102,6 +129,9 @@ def build(cfg: Config, st: Story) -> dict:
         elif k in ("LOOP_OPEN", "LOOP_CLOSE"):
             out["loops"].append({"at": round(t, 3), "id": e.value, "op": "open" if k == "LOOP_OPEN" else "close"})
         elif k == "AD_BREAK":
+            if unit["file"]:                          # giữa cảnh: mốc quảng cáo tại cuối câu vừa đọc, không chèn lặng
+                out["ad_breaks"].append(round(t, 3))
+                continue
             t += G["ad_break"]
             out["ad_breaks"].append(round(t - G["ad_break"] / 2, 3))
         elif k in ("SHORT_START", "SHORT_END"):
