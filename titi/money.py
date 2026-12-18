@@ -22,7 +22,7 @@ from .util import nfc
 _DIG = {"không": 0, "một": 1, "mốt": 1, "hai": 2, "ba": 3, "bốn": 4, "tư": 4, "năm": 5, "lăm": 5, "nhăm": 5, "sáu": 6,
         "bảy": 7, "tám": 8, "chín": 9}
 _SCALE = {"nghìn": 10 ** 3, "ngàn": 10 ** 3, "triệu": 10 ** 6, "tỷ": 10 ** 9, "tỉ": 10 ** 9}
-_NUMW = set(_DIG) | {"mười", "mươi", "trăm", "linh", "lẻ", "rưỡi", "nửa"} | set(_SCALE)
+_NUMW = set(_DIG) | {"mười", "mươi", "chục", "trăm", "linh", "lẻ", "rưỡi", "nửa"} | set(_SCALE)
 _TOK = re.compile(r"\w+")
 
 
@@ -43,7 +43,7 @@ def _below_1000(ws: list[str]) -> int | None:
         elif w == "mười":
             n += 10
             cur = None
-        elif w == "mươi":
+        elif w in ("mươi", "chục"):   # "năm chục ngàn" = năm mươi ngàn
             n += (cur if cur is not None else 1) * 10
             cur = None
         elif w in ("linh", "lẻ"):
