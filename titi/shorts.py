@@ -71,10 +71,52 @@ def layout(sh: dict, durs: dict[int, float]) -> tuple[list[dict], float]:
     return seq, round(t + TAIL_S, 3)
 
 
+def _scene_mode(st: Story) -> bool:
+    return (read_json(st.p("voice", "lines.json"), default={}) or {}).get("mode") == "scene"
+
+
+def _scene_audio(cfg: Config, st: Story, sh: dict, out: Path) -> tuple[list[dict], float]:
+    """Đọc cả cảnh: Short = khúc LIỀN của file cảnh từ mốc câu đầu tới mốc câu cuối (mốc đã đặt ở chỗ lặng); Short vắt qua hai
+    cảnh thì nối hai khúc, nghỉ gaps.scene giữa. Không chuẩn mức từng câu, không tăng tốc."""
+    from . import audio as A
+    L = {int(l["lineno"]): l for l in read_json(st.p("voice", "lines.json"))["lines"]}
+    runs: list[list[dict]] = []
+    for i in sh["order"]:
+        l = L[i]
+        if runs and runs[-1][-1]["file"] == l["file"]:
+            runs[-1].append(l)
+        else:
+            runs.append([l])
+    G = (cfg.pipeline.get("timeline") or {}).get("gaps") or {}
+    gap = float(G.get("scene", 1.0))
+    parts, seq, t = [np.zeros(int(PRE_S * A.SR), np.float32)], [], PRE_S
+    for n, r in enumerate(runs):
+        x = A.load(st.p("voice", r[0]["file"]), A.SR, 1)
+        a, b = float(r[0]["offset"]), float(r[-1]["offset"]) + float(r[-1]["duration"])
+        seg = x[int(a * A.SR):int(b * A.SR)]
+        for l in r:
+            s0 = t + float(l["offset"]) - a
+            seq.append({"id": int(l["lineno"]), "start": round(s0, 3), "end": round(s0 + float(l["duration"]), 3)})
+        parts.append(seg)
+        t += len(seg) / A.SR
+        if n + 1 < len(runs):
+            parts.append(np.zeros(int(gap * A.SR), np.float32))
+            t += gap
+    parts.append(np.zeros(int(TAIL_S * A.SR), np.float32))
+    raw = out.with_suffix(".raw.wav")
+    A.save_wav(raw, np.concatenate(parts))
+    M = cfg.pipeline.get("mix") or {}
+    A.master(raw, out, float(M.get("master_lufs", -14)), float(M.get("master_tp", -1.5)))
+    raw.unlink(missing_ok=True)
+    return seq, round(t + TAIL_S, 3)
+
+
 def build_audio(cfg: Config, st: Story, sh: dict, files: dict[int, str], out: Path) -> tuple[list[dict], float]:
     from . import audio as A
     T = cfg.pipeline["tts"]
     lv = (float(T.get("line_target_rms_db", -20)), float(T.get("line_peak_db", -1.0)))
+    if _scene_mode(st):                  # đọc cả cảnh (chủ kênh 18/12/2026): khúc liền của file cảnh
+        return _scene_audio(cfg, st, sh, out)
     segs = {i: (A.load(st.p("voice", files[i])) if T.get("raw") else A.level_line(A.load(st.p("voice", files[i])), *lv)[0])
             for i in set(sh["order"])}   # mọi câu cùng mức như video dài; đọc thô: giữ nguyên câu
     durs = {i: len(a) / A.SR for i, a in segs.items()}
