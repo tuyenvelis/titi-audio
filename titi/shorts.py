@@ -76,8 +76,8 @@ def _scene_mode(st: Story) -> bool:
 
 
 def _scene_audio(cfg: Config, st: Story, sh: dict, out: Path) -> tuple[list[dict], float]:
-    """Đọc cả cảnh: Short = khúc LIỀN của file cảnh từ mốc câu đầu tới mốc câu cuối (mốc đã đặt ở chỗ lặng); Short vắt qua hai
-    cảnh thì nối hai khúc, nghỉ gaps.scene giữa. Không chuẩn mức từng câu, không tăng tốc."""
+    """Đọc theo khúc: Short = phần LIỀN của từng file khúc từ mốc câu đầu tới mốc câu cuối (mốc đã đặt ở chỗ lặng), các khúc nối
+    với nghỉ như video dài. Không chuẩn mức từng câu, không tăng tốc."""
     from . import audio as A
     L = {int(l["lineno"]): l for l in read_json(st.p("voice", "lines.json"))["lines"]}
     runs: list[list[dict]] = []
@@ -88,7 +88,6 @@ def _scene_audio(cfg: Config, st: Story, sh: dict, out: Path) -> tuple[list[dict
         else:
             runs.append([l])
     G = (cfg.pipeline.get("timeline") or {}).get("gaps") or {}
-    gap = float(G.get("scene", 1.0))
     parts, seq, t = [np.zeros(int(PRE_S * A.SR), np.float32)], [], PRE_S
     for n, r in enumerate(runs):
         x = A.load(st.p("voice", r[0]["file"]), A.SR, 1)
@@ -99,7 +98,8 @@ def _scene_audio(cfg: Config, st: Story, sh: dict, out: Path) -> tuple[list[dict
             seq.append({"id": int(l["lineno"]), "start": round(s0, 3), "end": round(s0 + float(l["duration"]), 3)})
         parts.append(seg)
         t += len(seg) / A.SR
-        if n + 1 < len(runs):
+        if n + 1 < len(runs):            # khúc kế cùng cảnh: nghỉ như video dài (gaps.line); đổi cảnh: gaps.scene
+            gap = float(G.get("line", 0.28) if runs[n + 1][0].get("scene") == r[-1].get("scene") else G.get("scene", 1.0))
             parts.append(np.zeros(int(gap * A.SR), np.float32))
             t += gap
     parts.append(np.zeros(int(TAIL_S * A.SR), np.float32))
