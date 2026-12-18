@@ -1,0 +1,29 @@
+# Địa danh Việt Nam quen thuộc — mọi chữ ở đây được viết hoa giữa câu mà không bị bắt "tên_lạ" (titi/adapt/hard.py known_caps).
+# Chủ kênh 18/12/2026: địa danh không gò bó, truyện dùng tên quen gọi như người dân nói hằng ngày (tên cũ trước/sau sáp nhập
+# 2025 đều được). Ngoài danh sách này, mọi địa danh model ghi trong DÀN (bối cảnh, nơi diễn ra cảnh, sự thật…) cũng được dùng
+# (titi/write/outline.py to_loc). Kiểm "tên_lạ" chỉ còn nhắm tên phiên âm Hán-Việt / nhân vật bịa ngoài bảng.
+regions: [Việt Nam, miền Bắc, miền Trung, miền Nam, miền Tây, miền Đông, miền Tây Nam Bộ, Nam Bộ, Bắc Bộ, Trung Bộ, Tây Nguyên,
+          Tây Bắc, Đông Bắc, Đông Nam Bộ, Bắc Trung Bộ, Nam Trung Bộ, Đồng bằng sông Cửu Long, Đồng bằng sông Hồng, Cửu Long,
+          sông Tiền, sông Hậu, sông Hồng, sông Đà, sông Hương, sông Sài Gòn, Mê Kông, Mekong, Trường Sơn, Biển Đông, Hoàng Sa,
+          Trường Sa, Côn Đảo, Phú Quốc, Cát Bà, Lý Sơn, Cù Lao Chàm, Hạ Long, Sa Pa, Tam Đảo, Ba Vì, Bà Nà, Núi Bà Đen, Mũi Né]
+provinces: [Hà Nội, Hồ Chí Minh, TP.HCM, Sài Gòn, Hải Phòng, Đà Nẵng, Cần Thơ, Huế, An Giang, Bà Rịa, Vũng Tàu, Bắc Giang, Bắc Kạn,
+            Bạc Liêu, Bắc Ninh, Bến Tre, Bình Định, Bình Dương, Bình Phước, Bình Thuận, Cà Mau, Cao Bằng, Đắk Lắk, Đắk Nông,
+            Điện Biên, Đồng Nai, Đồng Tháp, Gia Lai, Hà Giang, Hà Nam, Hà Tĩnh, Hải Dương, Hậu Giang, Hòa Bình, Hưng Yên, Khánh Hòa,
+            Kiên Giang, Kon Tum, Lai Châu, Lâm Đồng, Lạng Sơn, Lào Cai, Long An, Nam Định, Nghệ An, Ninh Bình, Ninh Thuận, Phú Thọ,
+            Phú Yên, Quảng Bình, Quảng Nam, Quảng Ngãi, Quảng Ninh, Quảng Trị, Sóc Trăng, Sơn La, Tây Ninh, Thái Bình, Thái Nguyên,
+            Thanh Hóa, Thừa Thiên Huế, Tiền Giang, Trà Vinh, Tuyên Quang, Vĩnh Long, Vĩnh Phúc, Yên Bái]
+cities: [Thủ Đức, Biên Hòa, Thủ Dầu Một, Mỹ Tho, Cao Lãnh, Sa Đéc, Long Xuyên, Châu Đốc, Rạch Giá, Hà Tiên, Sóc Trăng, Vị Thanh,
+         Tân An, Bến Lức, Nha Trang, Cam Ranh, Đà Lạt, Bảo Lộc, Buôn Ma Thuột, Pleiku, Quy Nhơn, Tuy Hòa, Phan Thiết, Phan Rang,
+         Hội An, Tam Kỳ, Đông Hà, Đồng Hới, Vinh, Cửa Lò, Sầm Sơn, Hạ Long, Móng Cái, Uông Bí, Cẩm Phả, Việt Trì, Hà Đông, Sơn Tây,
+         Thái Nguyên, Nam Định, Phủ Lý, Hưng Yên, Hải Dương, Bắc Ninh, Từ Sơn, Vĩnh Yên, Đồ Sơn]
+# quận / huyện / phường / chợ / khu quen gọi
+localities: [Chợ Lớn, Quận Nhất, Bình Thạnh, Phú Nhuận, Gò Vấp, Tân Bình, Tân Phú, Bình Tân, Bình Chánh, Hóc Môn, Củ Chi, Nhà Bè,
+             Cần Giờ, Thủ Thiêm, Thảo Điền, An Phú, Phú Mỹ Hưng, Bến Thành, Bến Nghé, Đa Kao, Tân Định, Chợ Bến Thành, Chợ Bình Tây,
+             Chợ An Đông, Chợ Bà Chiểu, Chợ Tân Định, Nguyễn Huệ, Lê Lợi, Đồng Khởi, Hàm Nghi, Nguyễn Trãi, Trần Hưng Đạo, Hải Thượng
+             Lãn Ông, Châu Văn Liêm, Lương Nhữ Học, Phú Lâm, Bình Đông, Cầu Ông Lãnh, Khánh Hội, Hoàn Kiếm, Ba Đình, Đống Đa, Hai Bà
+             Trưng, Cầu Giấy, Thanh Xuân, Hoàng Mai, Long Biên, Tây Hồ, Nam Từ Liêm, Bắc Từ Liêm, Gia Lâm, Đông Anh, Sóc Sơn, Hồ Gươm,
+             Hồ Tây, Phố Cổ, Hàng Ngang, Hàng Đào, Hàng Bạc, Đồng Xuân, Ninh Kiều, Cái Răng, Bình Thủy, Ô Môn, Phong Điền, Cái Bè,
+             Cai Lậy, Chợ Gạo, Gò Công, Cái Mơn, Chợ Lách, Mỏ Cày, Ba Tri, Bình Minh, Trà Ôn, Tam Bình, Long Hồ, Ngã Bảy, Ngã Năm,
+             Thốt Nốt, Lai Vung, Lấp Vò, Tháp Mười, Hồng Ngự, Tân Châu, Chợ Mới, Tri Tôn, Tịnh Biên, Núi Sam, U Minh, Năm Căn, Đất Mũi,
+             Cà Mau, Vĩnh Châu, Cù Lao Giêng, Cồn Phụng, Cồn Sơn, Củ Chi, Dĩ An, Thuận An, Bến Cát, Long Thành, Nhơn Trạch, Trảng Bom,
+             Xuân Lộc, Hàm Tân, Lagi, Tân Uyên, Bàu Bàng]
