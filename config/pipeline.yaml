@@ -59,7 +59,8 @@ ingest:
   min_duration_ratio: 0.97    # audio tải về ngắn hơn video gốc quá mức này → lỗi (Bilibili cắt bản chưa đăng nhập)
 
 tts:
-  unit: scene                 # đọc cả cảnh một lượt, nguyên file cảnh, không cắt (chủ kênh 18/12/2026 "Làm B") — titi/voice_scene.py
+  unit: scene                 # đọc theo KHÚC trong cảnh (chủ kênh 18/12/2026) — titi/voice_scene.py: khúc ≤ chunk_s, ngắt ở ranh giới câu
+  chunk_s: 25                 # dưới ngưỡng 30 s OmniVoice tự chia (cắt cả ở dấu phẩy + cross-fade → giật cục, p6 18/12/2026)
   raw: true                   # ĐỌC THÔ (chủ kênh 18/12/2026): OmniVoice mặc định + giọng mẫu, mỗi câu một lượt rồi nối; tắt gom đoạn,
                               # tách câu, speed, cảm xúc, cắt lặng / chuẩn mức / fade từng câu, tăng tốc Short (titi/tts.py raw)
   engine: omnivoice           # omnivoice | dummy (dummy: tiếng giả chạy thử không GPU). Chủ kênh 17/12/2026: OmniVoice "đọc oke", bỏ VieNeu
@@ -75,7 +76,8 @@ tts:
   trim_db: -45                # cắt lặng đầu/cuối mỗi câu
   line_target_rms_db: -20     # MỌI câu cùng mức này (chuẩn lại lúc trộn video dài + Shorts; không theo cảm xúc — chủ kênh 03/12/2026)
   line_level_tol_db: 2        # qa: câu lệch quá ±N dB so với mức chuẩn → cảnh báo kèm số câu
-  asr_check: false            # chủ kênh 09/12/2026: KHÔNG soát Whisper sau TTS (giọng đã chuẩn) → không đọc lại, không gom đoạn, không đọc chồng
+  asr_check: true             # chủ kênh 18/12/2026 ("Oke làm đi"): SOÁT Whisper từng khúc, khúc CER > max_cer đọc lại (≤ max_retakes lượt)
+                              # (09/12/2026 từng tắt; p6 đọc thô lọt lỗi → bật lại)
   asr_model: large-v3
   asr_device: cuda           # cpu = Whisper int8 trên CPU (dự phòng khi GPU 6 GB chật); Whisper chỉ nạp sau khi engine rời GPU
   asr_cpu_threads: 8
