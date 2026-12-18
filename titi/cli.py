@@ -158,14 +158,34 @@ def auto_approve_practice(cfg, st: Story, gate: str) -> bool:
 CHAT_APPROVE = re.compile(r"duyệt\s*(?:gate\s*)?([12])(?!\d).*?số\s*(\w+)", re.I | re.S)
 
 
-def chat_approval(quote: str, st: Story, gate: str, force: str | None) -> str:
+CHAT_APPROVE_BARE = re.compile(r"duyệt\s*(?:gate\s*)?([12])(?!\d)", re.I)
+
+
+def waiting(cfg, gate: str) -> list[Story]:
+    """Truyện đang chờ DUYỆT `gate` (1: remake xong, chưa gate1; 2: qa xong, chưa gate2); bỏ stories/_retired."""
+    out = []
+    for d in sorted(cfg.stories.glob("*")):
+        if not d.is_dir() or d.name.startswith("_") or not (d / "state.json").exists():
+            continue
+        s = Story(cfg, str(d))
+        if s.done("remake" if gate == "1" else "qa") and not s.done(f"gate{gate}"):
+            out.append(s)
+    return out
+
+
+def chat_approval(quote: str, st: Story, gate: str, force: str | None, only: bool = False) -> str:
     """Duyệt trong khung chat (chủ kênh 05/12/2026: "duyệt ở đây"): `--chat` = NGUYÊN VĂN câu chủ kênh gõ, phải có "duyệt <1|2>
     … số <N>" đúng điểm duyệt + đúng số truyện (vd "duyệt 1 số 1"); --force thì câu phải có "bỏ qua QA". Agent chỉ chép câu của
     chủ kênh, không tự viết, không suy ra đồng ý. → ghi chú lưu vào sổ duyệt."""
     q = " ".join(str(quote or "").split())
     m = CHAT_APPROVE.search(q)
+    if not m and only and (b := CHAT_APPROVE_BARE.search(q)) and b.group(1) == gate:
+        # chủ kênh 18/12/2026: chỉ MỘT truyện đang chờ điểm duyệt này thì "duyệt 1" là duyệt truyện đó, khỏi gõ số
+        if force and "bỏ qua qa" not in q.lower():
+            raise TitiError('--force qua chat cần câu của chủ kênh có "bỏ qua QA" — chưa duyệt')
+        return f"duyệt trong chat: «{q}» (truyện duy nhất chờ DUYỆT {gate}: {st.ref})"
     if not m:
-        raise TitiError('câu duyệt phải có dạng "duyệt <1|2> số <N>" — chưa duyệt')
+        raise TitiError('câu duyệt phải có dạng "duyệt <1|2> số <N>" (hoặc "duyệt <1|2>" khi chỉ một truyện đang chờ) — chưa duyệt')
     if m.group(1) != gate or m.group(2).lower() not in (st.ref.lower(), str(st.index)) or (st.practice and m.group(2).lower() != st.ref.lower()):
         raise TitiError(f'câu duyệt "{q}" không khớp điểm duyệt {gate} / số truyện {st.ref} — chưa duyệt')
     if force and "bỏ qua qa" not in q.lower():
@@ -181,7 +201,7 @@ def cmd_approve(cfg, a):
     if force is not None and not str(force).strip():
         raise TitiError('--force cần lý do: --force "lý do"')
     if isinstance(getattr(a, "chat", None), str) and a.chat.strip():
-        how = chat_approval(a.chat, st, a.gate, force)
+        how = chat_approval(a.chat, st, a.gate, force, only=[s.dir for s in waiting(cfg, a.gate)] == [st.dir])
         approve_gate(cfg, st, a.gate, note="; ".join(x for x in (how, a.note or "") if x), force=force, by="chủ kênh (chat)")
         return
     if not _tty():
