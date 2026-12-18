@@ -59,6 +59,7 @@ ingest:
   min_duration_ratio: 0.97    # audio tải về ngắn hơn video gốc quá mức này → lỗi (Bilibili cắt bản chưa đăng nhập)
 
 tts:
+  unit: scene                 # đọc cả cảnh một lượt, nguyên file cảnh, không cắt (chủ kênh 18/12/2026 "Làm B") — titi/voice_scene.py
   raw: true                   # ĐỌC THÔ (chủ kênh 18/12/2026): OmniVoice mặc định + giọng mẫu, mỗi câu một lượt rồi nối; tắt gom đoạn,
                               # tách câu, speed, cảm xúc, cắt lặng / chuẩn mức / fade từng câu, tăng tốc Short (titi/tts.py raw)
   engine: omnivoice           # omnivoice | dummy (dummy: tiếng giả chạy thử không GPU). Chủ kênh 17/12/2026: OmniVoice "đọc oke", bỏ VieNeu
