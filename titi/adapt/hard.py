@@ -6,6 +6,7 @@ Mỗi phát hiện: {"check", "severity": "chặn|S1..S4", "msg", "line" (số d
 from __future__ import annotations
 
 import re
+import unicodedata
 from functools import lru_cache
 
 from ..util import ROOT, nfc, read_yaml
@@ -78,10 +79,17 @@ def cn_traces(lines: list[tuple[int, str]]) -> list[dict]:
     return out
 
 
+def _fold(s: str) -> str:
+    """Bỏ dấu tiếng Việt: "Nguyễn Khánh Ngân" → "Nguyen Khanh Ngan"."""
+    d = unicodedata.normalize("NFD", nfc(s).replace("Đ", "D").replace("đ", "d"))
+    return "".join(c for c in d if unicodedata.category(c) != "Mn")
+
+
 def known_caps(loc: dict) -> set[str]:
     ok = set()
     for p in loc.get("persons") or []:
         ok |= set(nfc(p["name"]).split())
+        ok |= set(_fold(p["name"]).split())         # tên không dấu (nội dung chuyển khoản, tên trên app): "Nguyen Khanh Ngan"
     for c in loc.get("companies") or []:
         ok |= set(nfc(c["vn"]).split())
     for p in loc.get("places") or []:
