@@ -156,6 +156,71 @@ def step_of(O: dict, where: str) -> int:
 
 
 # ---------------- tên + cây gia phả + xưng hô (khuôn bảng Việt hóa) ----------------
+_ORD = {"cả": "Cả", "hai": "Hai", "ba": "Ba", "tư": "Tư", "bốn": "Tư", "năm": "Năm", "sáu": "Sáu", "bảy": "Bảy", "tám": "Tám",
+        "chín": "Chín", "mười": "Mười", "út": "Út"}
+_ORD_RE = re.compile(r"(?<!\w)(?:anh|chị|chú|cô|cậu|dì|bác|em|con)\s+(?:thứ\s+)?(Cả|Hai|Ba|Tư|Năm|Sáu|Bảy|Tám|Chín|Mười|Út)(?!\w)")
+
+
+def thu_of(p: dict) -> str:
+    """Thứ trong nhà của một nhân vật dàn: trường "thu", không có thì đọc từ vai ("chú Ba, em ruột của p2" → Ba). Thứ theo nhà
+    chồng / vợ (thím Ba, mợ Hai) không phải thứ của người đó nên không đọc."""
+    t = nfc(str(p.get("thu") or p.get("thứ") or "")).strip()
+    if t:
+        return _ORD.get(t.lower(), t)
+    m = _ORD_RE.search(nfc(str(p.get("role_vn") or "")))
+    return m.group(1) if m else ""
+
+
+_WORD_RE = re.compile(r"[^\W\d_]+")
+_SENT_END = re.compile(r"(^|[.!?…:;\"“(\-–—]\s*)$")
+
+
+def cap_runs(text: str) -> list[str]:
+    """Cụm chữ viết hoa liền nhau GIỮA câu ("ở Cái Bè, Tiền Giang" → Cái Bè, Tiền Giang); bỏ chữ hoa đầu câu."""
+    t, out, run, end = nfc(text), [], [], -1
+    for m in _WORD_RE.finditer(t):
+        w = m.group(0)
+        if w[0].isupper() and (run and not t[end:m.start()].strip() or not run and not _SENT_END.search(t[:m.start()])):
+            run.append(w)
+            end = m.end()
+            continue
+        if run:
+            out.append(" ".join(run))
+        run, end = [], -1
+        if w[0].isupper() and not _SENT_END.search(t[:m.start()]):
+            run, end = [w], m.end()
+    if run:
+        out.append(" ".join(run))
+    return out
+
+
+def outline_places(O: dict) -> list[dict]:
+    """Địa danh của truyện cho bảng Việt hóa (kiểm "tên_lạ"): bối cảnh, nơi diễn ra từng cảnh và mọi cụm viết hoa giữa câu trong
+    dàn (sự thật, cảnh, vai, nghề…). Chủ kênh 18/12/2026: địa danh không gò bó — dàn dùng nơi nào thì kịch bản được gọi nơi đó;
+    địa danh quen thuộc ngoài dàn ở config/vn_places.yaml."""
+    found: list[str] = []
+
+    def add(x: str) -> None:
+        x = nfc(str(x or "")).strip()
+        if x and x not in found and x.lower() not in _ORD:     # "Ba", "Út" lẻ là thứ trong nhà, không phải địa danh
+            found.append(x)
+    add(O.get("setting_city"))
+    for s in O.get("scenes") or []:
+        add(s.get("place"))
+
+    def walk(v) -> None:
+        if isinstance(v, str):
+            for x in cap_runs(v):
+                add(x)
+        elif isinstance(v, dict):
+            for k, x in v.items():
+                if k not in ("id", "scene_code", "severity", "root"):     # root = điển Tam Quốc gốc của mưu, không phải địa danh
+                    walk(x)
+        elif isinstance(v, list):
+            for x in v:
+                walk(x)
+    walk({k: O.get(k) for k in ("logline", "changes_from_source", "motifs", "persons", "truth", "scenes", "steps", "schemes")})
+    return [{"entity": f"place{i}", "src": x, "variants": [x], "vn": x} for i, x in enumerate(found, 1)]
 def to_loc(ctx, O: dict) -> tuple[dict, list[dict]]:
     """Dàn → bảng (khuôn adapt/localization.json). CODE bốc tên. → (loc, lỗi gia phả / xưng hô)."""
     region = "bac" if str(O.get("region") or "").lower().startswith("b") else "nam"
@@ -195,6 +260,7 @@ def to_loc(ctx, O: dict) -> tuple[dict, list[dict]]:
             key = sur + "_" + key
         keys.add(key)
         P.append({"entity": e, "key": key, "name": full, "surname": sur, "given": given, "gender": g, "gender_src": g, "age": age,
+                  "thu": thu_of(p),
                   "role_vn": nfc(str(p.get("role_vn") or "")), "role_short": nfc(str(p.get("role_short") or "")).strip(),
                   "appearance": nfc(str(p.get("appearance") or "")), "job": nfc(str(p.get("job") or "")), "src": e, "variants": [e],
                   "narrator": bool(p.get("narrator"))})
@@ -203,7 +269,8 @@ def to_loc(ctx, O: dict) -> tuple[dict, list[dict]]:
     third = str(O.get("pov") or "") == "ngôi thứ ba"
     fam = {"vung": region, "goi_bo_me": "ba/má" if region == "nam" else "bố/mẹ",
            "goc_nhin": f"ngôi thứ nhất:{narr['key']}" if narr and not third else "ngôi thứ ba",
-           "persons": [{"key": p["key"], "ho_ten": p["name"], "gioi": p["gender"], "tuoi": p["age"], "ho_khai_sinh": p["surname"]} for p in P],
+           "persons": [{"key": p["key"], "ho_ten": p["name"], "gioi": p["gender"], "tuoi": p["age"], "ho_khai_sinh": p["surname"],
+                        **({"thu": p["thu"]} if p["thu"] else {})} for p in P],
            "parents": [{"con": pk.get(str(r.get("con"))), "bo": pk.get(str(r.get("bo"))), "me": pk.get(str(r.get("me")))}
                        for r in fam_d.get("parents") or [] if pk.get(str(r.get("con")))],
            "marriages": [{"chong": pk.get(str(m.get("chong"))), "vo": pk.get(str(m.get("vo"))), "ly_do": m.get("ly_do") or ""}
@@ -283,7 +350,7 @@ def to_loc(ctx, O: dict) -> tuple[dict, list[dict]]:
            "persons": P, "family": fam, "address": address,
            "companies": [{"entity": f"c{i}", "src": c, "variants": [c], "kind": "công_ty", "vn": nfc(str(c))}
                          for i, c in enumerate(O.get("companies") or [], 1)],
-           "places": [{"entity": "city", "src": city, "variants": [city], "vn": city}] if city else [],
+           "places": outline_places(O),
            "mechanisms": [], "money_factor": 1.0, "money": money, "money_units": ["đồng"], "orgs": [], "terms": [],
            "lexicon": {str(k): str(v) for k, v in (O.get("lexicon") or {}).items()},
            "scene_codes": {str(s.get("n")): s.get("scene_code") or "office_open" for s in O.get("scenes") or []},
