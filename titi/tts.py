@@ -249,7 +249,7 @@ class OmniEngine:
         import json
         import tempfile
         self.register(voice)
-        opt = ({"raw": True} if self.raw else
+        opt = ({"raw": True, **({"speed": self.O["speed"]} if self.O.get("speed") is not None else {})} if self.raw else
                {k: self.O[k] for k in ("speed", "position_temperature", "num_step") if self.O.get(k) is not None})
         with tempfile.TemporaryDirectory(prefix="titi_omni_") as td:
             self.p.stdin.write(json.dumps({"texts": list(texts), "ref": voice.ref, "ref_text": self.refs[voice.ref],
@@ -278,7 +278,7 @@ def engine_sig(cfg: Config, ref: str) -> list:
         return []
     O = T.get("omnivoice") or {}
     if T.get("raw"):
-        return [str(O.get("model", "k2-fsa/OmniVoice")), "thô", ref_texts(cfg).get(ref, "")]
+        return [str(O.get("model", "k2-fsa/OmniVoice")), "thô", O.get("speed"), ref_texts(cfg).get(ref, "")]
     return [str(O.get("model", "k2-fsa/OmniVoice")), O.get("speed"), O.get("position_temperature"), O.get("num_step"),
             ref_texts(cfg).get(ref, "")]
 
@@ -946,7 +946,7 @@ def synth(cfg: Config, st: Story, *, only_flagged: bool = False, out_dir: Path |
 
     from . import voice_scene as VS
     if VS.on(cfg) and not only_flagged:     # đọc CẢ CẢNH một lượt (chủ kênh 18/12/2026), không cắt — titi/voice_scene.py
-        return VS.synth_scenes(cfg, st, sc, jobs, vdir, vm, esig, t_start, out_dir)
+        return VS.synth_scenes(cfg, st, sc, jobs, vdir, vm, esig, t_start, out_dir, lex)
 
     groups = []
     if grouping:
