@@ -32,7 +32,10 @@ TAG = re.compile(r"^\[[^\]]*\]\s*")
 def S(cfg: Config) -> dict:
     d = {"count": [2, 5], "max_s": 179, "max_speed": 1.3, "title_max": 30,
          "violent": ["giết", "chết", "chém", "đâm"]}
-    return d | (cfg.pipeline.get("shorts") or {})
+    d = d | (cfg.pipeline.get("shorts") or {})
+    if (cfg.pipeline.get("tts") or {}).get("raw"):
+        d["max_speed"] = 1.0          # đọc thô (chủ kênh 18/12/2026): Short không tăng tốc giọng — dài quá trần thì cắt sớm hơn
+    return d
 
 
 def speech(cfg: Config, st: Story) -> list[dict]:
@@ -167,8 +170,12 @@ def _people(st: Story) -> str:
     return "\n".join(f"- {p.get('name')} · {p.get('role_short')} · {p.get('gender')}" for p in loc.get("persons") or [])
 
 
-def _script_view(sp: list[dict]) -> str:
-    return "\n".join(f"{x['id']} · {x['dur']:.1f} · {x['line']}" for x in sp)
+def _script_view(sp: list[dict], R: dict | None = None) -> str:
+    """id · giây · dòng; câu đạt LUẬT CỨNG câu mở (code kiểm, như lúc chọn) có dấu ★ — model chỉ được mở Short ở câu ★."""
+    by = {x["id"]: x for x in sp}
+    ids = [x["id"] for x in sp]
+    ok = {i for k, i in enumerate(ids) if R is not None and not open_problems(ids[k:k + 2], by, R)}
+    return "\n".join(f"{'★ ' if x['id'] in ok else ''}{x['id']} · {x['dur']:.1f} · {x['line']}" for x in sp)
 
 
 HOOK_S = 3.0          # "3 giây đầu": câu đầu, thêm câu thứ hai nếu câu đầu ngắn hơn chừng này
@@ -191,7 +198,11 @@ def _find(text: str, words) -> int:
     return _hit(text, words)[0]
 
 
-PLAN_V = 4   # 4: luật cứng câu mở siết (tên trần không đủ, cấm thoại mở — 06/12/2026) → kế hoạch cũ chọn lại
+PLAN_V = 5   # 5: đánh dấu ★ câu đạt luật mở, vai + thứ, xung đột gia đình (18/12/2026); 4: luật cứng câu mở siết (tên trần không đủ, cấm thoại mở — 06/12/2026) → kế hoạch cũ chọn lại
+
+
+_ORDW = "Cả|Hai|Ba|Tư|Năm|Sáu|Bảy|Tám|Chín|Mười|Út"
+KIN_ORD_CASE = re.compile(rf"(?<!\w)(?i:anh|chị|chú|thím|cô|cậu|mợ|dì|bác|em|con|ông|bà)\s+(?:{_ORDW})(?!\w)")
 
 
 def open_problems(ids: list[int], by: dict, R: dict) -> list[str]:
@@ -204,6 +215,9 @@ def open_problems(ids: list[int], by: dict, R: dict) -> list[str]:
     x = by[ids[0]]
     t = x["text"]
     rp, out = _find(t, R.get("roles") or []), []
+    m = KIN_ORD_CASE.search(nfc(t))                      # vai + thứ trong nhà (anh Hai, chú Ba, thím Ba, cô Út) = gọi rõ vai
+    if m and (rp < 0 or m.start() < rp):
+        rp = m.start()
     pp, pw = _hit(t, R.get("pronouns") or [])
     if x["line"].startswith(("[NAM", "[NỮ")):
         out.append("mở bằng câu thoại (người nghe chưa biết ai nói với ai)")
@@ -397,7 +411,7 @@ def plan(cfg: Config, st: Story, name: str = "plan") -> dict:
     by = {x["id"]: x for x in sp}
     n_min, n_max = C["count"]
     gap, slack_s = gaps(cfg), float(C.get("slack_s", 15))
-    base = dict(PEOPLE=_people(st), SCRIPT=_script_view(sp), N_MIN=str(n_min), N_MAX=str(n_max), MAX_S=str(int(C["max_s"])),
+    base = dict(PEOPLE=_people(st), SCRIPT=_script_view(sp, C.get("open_rules") or {}), N_MIN=str(n_min), N_MAX=str(n_max), MAX_S=str(int(C["max_s"])),
                 MAX_SPEED=f"{float(C['max_speed']):.1f}".replace(".", ","), VIOLENT=", ".join(C["violent"]))
 
     def val(d):
