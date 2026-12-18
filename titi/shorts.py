@@ -75,7 +75,8 @@ def build_audio(cfg: Config, st: Story, sh: dict, files: dict[int, str], out: Pa
     from . import audio as A
     T = cfg.pipeline["tts"]
     lv = (float(T.get("line_target_rms_db", -20)), float(T.get("line_peak_db", -1.0)))
-    segs = {i: A.level_line(A.load(st.p("voice", files[i])), *lv)[0] for i in set(sh["order"])}   # mọi câu cùng mức như video dài
+    segs = {i: (A.load(st.p("voice", files[i])) if T.get("raw") else A.level_line(A.load(st.p("voice", files[i])), *lv)[0])
+            for i in set(sh["order"])}   # mọi câu cùng mức như video dài; đọc thô: giữ nguyên câu
     durs = {i: len(a) / A.SR for i, a in segs.items()}
     seq, total = layout(sh, durs)
     buf = np.zeros(int(round(total * A.SR)) + 1, np.float32)
