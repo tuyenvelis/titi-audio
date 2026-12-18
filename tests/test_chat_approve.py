@@ -26,5 +26,15 @@ class ChatApprove(unittest.TestCase):
         self.assertTrue(chat_approval("duyệt 2 số 1, bỏ qua QA", ST, "2", "lý do"))
 
 
+    def test_bare_when_only_one_waiting(self):
+        """Chủ kênh 18/12/2026: chỉ một truyện chờ điểm duyệt đó thì "duyệt 1" là đủ; nhiều truyện chờ thì vẫn phải có số."""
+        self.assertIn("duyệt 1", chat_approval("duyệt 1", ST, "1", None, only=True))
+        for q, g, only in (("duyệt 1", "1", False), ("duyệt 2", "1", True), ("ok làm đi", "1", True)):
+            with self.assertRaises(TitiError, msg=q):
+                chat_approval(q, ST, g, None, only=only)
+        with self.assertRaises(TitiError):
+            chat_approval("duyệt 2", ST, "2", "lý do", only=True)
+
+
 if __name__ == "__main__":
     unittest.main()
