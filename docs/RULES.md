@@ -150,7 +150,7 @@ Code hiện có (viết cho luồng cũ, nối sang luồng sáng tác khi code 
 | Luật | Máy kiểm |
 |---|---|
 | Chỉ truyện hiện đại đương thời; thời tiết theo khí hậu Việt nơi đặt truyện (`config/vn_context.yaml` climate), không tuyết / băng giá trừ vùng núi cao | discover (`allowed_eras`) + cổng |
-| Tên người do code bốc (`config/names.yaml`): không tên AI hay dùng, không họ phiên âm Trung, không tên đã dùng; tên công ty kiểu Việt; địa danh trong danh sách, cặp khu – thành phố nói đủ một lần rồi chỉ nói một vế. Từ 7/2025 Việt Nam bỏ cấp quận / huyện và sáp nhập tỉnh: tên cũ chỉ dùng như cách gọi quen miệng | cổng |
+| Tên người do code bốc (`config/names.yaml`): không tên AI hay dùng, không họ phiên âm Trung, không tên đã dùng, tên gọi không bao giờ là số / thứ (Hai, Ba, Út…); thứ trong nhà ghi vào vai nhân vật (chú Ba, anh Hai; thím Ba là vợ chú Ba; gọi theo con được) (chủ kênh 18/12/2026); tên công ty kiểu Việt; địa danh KHÔNG gò bó: mọi nơi dàn dùng và địa danh Việt quen gọi (`config/vn_places.yaml`) đều được, cặp khu – thành phố nói đủ một lần rồi chỉ nói một vế. Từ 7/2025 Việt Nam bỏ cấp quận / huyện và sáp nhập tỉnh: tên cũ chỉ dùng như cách gọi quen miệng | cổng |
 | Đơn vị tiền chỉ ĐỒNG, CHỈ / CÂY VÀNG (1 cây = 10 chỉ), ĐÔ LA (Mỹ). Số tiền đặt ở dàn, đúng giá trị thật ở Việt Nam, giữ tương quan giữa các khoản | cổng (`tiền`) |
 | Luật / thủ tục Việt tra `config/vn_context.yaml` (có nguồn + ngày); không viết điều `must_not` | cổng (`thủ_tục_vn`) |
 | Không dấu vết Trung (`vn_guard.yaml → cn_traces`), không chữ Hán, không tên viết hoa ngoài bảng, từ Latin có cách đọc (lexicon), số viết bằng chữ | cổng (chặn) |
