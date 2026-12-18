@@ -23,6 +23,7 @@ HAS_FFMPEG = bool(shutil.which("ffmpeg"))
 def cfg_with(tmp: Path, voices: dict | None = None, engine: str | None = None):
     base = C.load()
     pipe = copy.deepcopy(base.pipeline)
+    pipe["tts"]["raw"] = False      # các test này kiểm luồng đọc CÓ hậu kỳ (tts.raw tắt); đọc thô có test riêng (RawRead)
     pipe["paths"]["voices"] = str(tmp / "voices")
     pipe["paths"]["cache"] = str(tmp / "cache")
     if engine:
@@ -297,7 +298,7 @@ class SingleVoice(unittest.TestCase):
         from titi.tts import DummyEngine, Voice, _post
         tmp = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, tmp, True)
-        cfg = C.load()
+        cfg = cfg_with(tmp)
         a = DummyEngine().infer_batch(["một hai ba bốn"], Voice("x", "mau.wav"))[0]
         _post(cfg, a, DummyEngine.sample_rate, Voice("x", "mau.wav"), tmp / "a.wav")
         _post(cfg, a, DummyEngine.sample_rate, Voice("x", "mau.wav", pause_s=0.3), tmp / "b.wav")
