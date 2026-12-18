@@ -59,6 +59,8 @@ ingest:
   min_duration_ratio: 0.97    # audio tải về ngắn hơn video gốc quá mức này → lỗi (Bilibili cắt bản chưa đăng nhập)
 
 tts:
+  raw: true                   # ĐỌC THÔ (chủ kênh 18/12/2026): OmniVoice mặc định + giọng mẫu, mỗi câu một lượt rồi nối; tắt gom đoạn,
+                              # tách câu, speed, cảm xúc, cắt lặng / chuẩn mức / fade từng câu, tăng tốc Short (titi/tts.py raw)
   engine: omnivoice           # omnivoice | dummy (dummy: tiếng giả chạy thử không GPU). Chủ kênh 17/12/2026: OmniVoice "đọc oke", bỏ VieNeu
   omnivoice:                  # docs/VOICE.md §OmniVoice — venv RIÊNG (torch 2.8), titi/omni_worker.py chạy trong venv đó
     python: ../tts-thu/omnivoice/.venv/Scripts/python.exe   # tương đối từ thư mục repo
@@ -161,13 +163,19 @@ shorts:                       # chọn SAU giọng (titi/shorts_plan.py, docs/RU
     roles: [bà nội, ông nội, bà ngoại, ông ngoại, bố, cha, mẹ, vợ, chồng, anh trai, chị gái, em trai, em gái, con gái,
             con trai, con riêng, con rơi, dì, chú, thím, cô ruột, bác, mợ, mẹ kế, cha dượng, bố dượng, mẹ chồng, bố chồng,
             mẹ vợ, bố vợ, con dâu, con rể, chị dâu, em dâu, anh rể, em rể, nhân tình, tiểu tam, người tình, bạn trai, bạn gái,
-            người yêu, sếp, giám đốc, chủ tịch, cô giáo, thầy giáo, hàng xóm, bà chủ, ông chủ]
+            người yêu, sếp, giám đốc, chủ tịch, cô giáo, thầy giáo, hàng xóm, bà chủ, ông chủ,
+            má, tía, ba tôi, ba ruột, má ruột, mẹ ruột, cha ruột, bố ruột, ba nuôi, má nuôi, mẹ nuôi, con nuôi, anh ruột, chị ruột,
+            em ruột, anh họ, chị họ, em họ, cậu ruột, nhà chồng, nhà vợ, bên nội, bên ngoại, mẹ ghẻ, dì ghẻ, cha ghẻ]
+                              # miền Nam (18/12/2026): má, tía; vai + thứ (anh Hai, chú Ba, thím Ba, cô Út) code tự nhận là vai
                               # chủ thể gọi rõ vai — tên trần và "anh/em/chị" trần KHÔNG đủ; câu mở là lời dẫn, không thoại (06/12/2026)
     metaphor: [như, tựa, tựa như, như thể, cứ như, y như, chẳng khác gì, khác nào]
     not_metaphor: [như vậy, như thế, như cũ, cũng như, như thường, như mọi, như lời, như đã, như hẹn, như ý, như trước]
     action: [đuổi, tống, đánh, tát, đẩy, lôi, xô, chửi, mắng, quát, gào, hét, đập, cào, ném, vứt, bỏ rơi, bỏ mặc, bỏ lại, ly hôn,
              ngoại tình, phản bội, lừa, cướp, giết, chết, đòi, dọa, ép, cấm, nhốt, trói, đốt, xé, cắt, đâm, bóp, đuổi việc,
-             ra điều kiện, tranh, giành, vu, bêu, sỉ nhục, bắt nạt, hất, dội, quỳ, khóc, đấm, vung, quăng, túm, giật, kéo, bắt, đuổi đi, hành hạ]
+             ra điều kiện, tranh, giành, vu, bêu, sỉ nhục, bắt nạt, hất, dội, quỳ, khóc, đấm, vung, quăng, túm, giật, kéo, bắt, đuổi đi, hành hạ,
+             nghi, nghi ngờ, giấu, tố, cãi, trộm, ăn cắp, gạt, đổ tội, đổ thừa, từ mặt, cắt đứt, bỏ nhà, chặn, khóa, kiện, xiết nợ,
+             vỡ nợ, mắc nợ, quỵt, cầm cố, siết, bán nhà, bán đất, chiếm, đuổi khỏi, bế nhầm, tráo, khinh, chê, xua, đóng sầm]
+                              # 18/12/2026: xung đột gia đình (nghi, giấu, nợ, tráo con) cũng là xung đột cụ thể, không chỉ bạo lực
                               # 3 giây đầu phải có hành động / xung đột cụ thể (hoặc "bị …")
 
 adapt:
