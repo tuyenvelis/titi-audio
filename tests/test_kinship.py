@@ -251,3 +251,8 @@ class SouthernOrdinals(unittest.TestCase):
 
     def test_third_person_by_speaker_role(self):
         self.assertEqual(kin_errors("[NỮ:Vy|bình_thường @Khải] Ba để chú lo chuyện đó đi ba."), [])
+
+    def test_anaphora_and_quoted_words(self):
+        self.assertEqual(kin_errors("[NỮ:Vy|giận @Khải] Chú Ba lo tiền nhà mình, chú đi hỏi khắp nơi rồi ba."), [])
+        self.assertEqual(kin_errors('[NAM:Khải|lạnh_lùng @Tâm] "Để chú lo, chú quen giám đốc."'), [])
+        self.assertTrue(kin_errors("[NỮ:Vy|giận @Khải] Chú ơi, con xin."))                # gọi người nghe sai vẫn bắt
