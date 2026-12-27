@@ -156,7 +156,7 @@ def _run_stream(cmd: list[str], data: bytes, cwd: Path, stall_s: float, label: s
         pass
     lines: list[str] = []
     t0 = last = shown = time.time()
-    chars = 0
+    chars = think = 0
     while True:
         try:
             x = q.get(timeout=5)
@@ -173,6 +173,8 @@ def _run_stream(cmd: list[str], data: bytes, cwd: Path, stall_s: float, label: s
             if d and d.get("type") == "stream_event":
                 dl = (d.get("event") or {}).get("delta") or {}
                 chars += len(dl.get("text") or dl.get("thinking") or "")
+            elif d and d.get("subtype") == "thinking_tokens":   # opus suy nghĩ: chưa ra chữ nhưng ~1 giây một tín hiệu
+                think += 1
         elif now - last > stall_s:
             subprocess.run(["taskkill", "/PID", str(pr.pid), "/T", "/F"], capture_output=True) if os.name == "nt" else pr.kill()
             pr.wait()
@@ -184,7 +186,8 @@ def _run_stream(cmd: list[str], data: bytes, cwd: Path, stall_s: float, label: s
             return "".join(lines), b"".join(err).decode("utf-8", "replace"), True
         if now - shown >= 120:
             shown = now
-            log(f"    … {label or 'model'} đang trả lời · {chars:,} ký tự · {now - t0:.0f}s")
+            log(f"    … {label or 'model'} " + (f"đang viết · {chars:,} ký tự" if chars else f"đang suy nghĩ ({think} tín hiệu)")
+                + f" · {now - t0:.0f}s")
     pr.wait()
     return "".join(lines), b"".join(err).decode("utf-8", "replace"), False
 
