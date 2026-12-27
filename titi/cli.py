@@ -87,8 +87,13 @@ def cmd_fixlines(cfg, a):
     if not notes:
         raise TitiError('cần ít nhất một --line N "lý do"')
     st = _story(cfg, a.id)
+    from .adapt import gates
     with run_log(st, "remake"):
-        r = fix_operator_lines(cfg, st, notes)
+        if (gates.last_g2(st).get("inputs") or {}).get("flow") == "sáng_tác":
+            from .write import fixlines as write_fixlines
+            r = write_fixlines(cfg, st, notes)
+        else:
+            r = fix_operator_lines(cfg, st, notes)
     v = r["verdict"]
     log(f"  verdict G2: {'ĐẠT' if v.get('pass') else 'CHƯA ĐẠT'} · sửa {len(r['fixed'])}/{len(notes)} câu"
         + (f" · không sửa được dòng {r['missed']}" if r["missed"] else ""))

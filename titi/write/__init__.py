@@ -19,7 +19,7 @@ import time
 
 from ..adapt import gates
 from ..adapt.common import Ctx, file_sha
-from ..util import TitiError, log, read_text, write_json, write_text
+from ..util import TitiError, log, read_json, read_text, write_json, write_text
 
 __all__ = ["run"]
 
@@ -51,7 +51,7 @@ def run(cfg, st, *, practice: bool | None = None) -> dict:
     from . import check as CK
     from . import outline as OL
     from . import script as SC
-    from ..adapt.localize import bible_view, record_used_names
+    from ..adapt.localize import bible_view
     from ..adapt.review import final_checks
     practice = bool(st.practice) if practice is None else bool(practice)
     ctx = WCtx(cfg, st, practice=practice)
@@ -125,13 +125,7 @@ def run(cfg, st, *, practice: bool | None = None) -> dict:
         log(f"  ⚠ seo_draft lỗi: {e}")
     _report(ctx, v, orep, R, fx, frep)
     if v["pass"] and not practice:
-        record_used_names(loc, st.id)
-        OL.record_outline(st.id, O)
-        try:
-            from ..project import Registry
-            Registry(cfg).set(st.index, motifs=loc.get("motifs", []), title_seed=loc.get("logline", ""), flow="sáng_tác")
-        except Exception:  # noqa: BLE001
-            pass
+        record_pass(cfg, st, loc)
     st.mark("remake", pass_=bool(v["pass"]), stage="G2", practice=practice, flow="sáng_tác")
     log(f"sáng tác xong · G2 {'ĐẠT' if v['pass'] else 'CHƯA ĐẠT'} · {len(gates.blocking(F))} lỗi chặn · {time.time() - t0:.0f}s")
     return v
@@ -192,3 +186,87 @@ def _report(ctx: WCtx, v: dict, orep: dict, R: list[dict], fx: dict, frep: dict)
 
 
 _ = json
+
+
+def regate_g2(ctx: WCtx, old: dict, *, practice: bool, inputs: dict | None = None, counts: dict | None = None) -> tuple[dict, list[dict]]:
+    """Chấm lại G2 BẰNG CODE trên script.txt hiện tại (như cuối `run`, không gọi model) + mang theo lỗi model S1/S2 còn mở của
+    verdict cũ. Dùng sau khi script.txt đổi mà không viết lại (titi promote, titi fixlines). → (verdict, lỗi)."""
+    from . import check as CK
+    from . import outline as OL
+    from ..adapt.localize import bible_view
+    from ..adapt.review import final_checks
+    st = ctx.st
+    loc = read_json(st.p("adapt", "localization.json"))
+    bible = bible_view(loc)
+    text = read_text(st.p("script.txt"))
+    F = final_checks(ctx, text, loc, bible)
+    sp = [(i, l) for i, l in enumerate(text.splitlines(), 1) if l.startswith(("[DẪN]", "[NAM", "[NỮ"))]
+    F += CK.trends_in_script(sp, bible, OL.trends(), __import__("datetime").date.today())
+    F += [f for f in old.get("failures") or [] if f.get("id_in") and f.get("severity") in ("S1", "S2")]
+    v = gates.write_verdict(st, "G2", F, [], practice=practice,
+                            inputs={**(old.get("inputs") or {}), **(inputs or {}), "outline_sha": file_sha(ctx.p("outline.json"))},
+                            counts={**(old.get("counts") or {}), **_counts(ctx, counts or {})})
+    ctx.write("verdict.json", v)
+    return v, F
+
+
+def record_pass(cfg, st, loc: dict, **reg) -> None:
+    """G2 đạt (truyện thật): ghi sổ tên, dàn, motif — như cuối `run`."""
+    from . import outline as OL
+    from ..adapt.localize import record_used_names
+    from ..project import Registry
+    record_used_names(loc, st.id)
+    OL.record_outline(st.id, read_json(st.p("write", "outline.json")))
+    try:
+        Registry(cfg).set(st.index, motifs=loc.get("motifs", []), title_seed=loc.get("logline", ""), flow="sáng_tác", **reg)
+    except Exception:  # noqa: BLE001
+        pass
+
+
+def fixlines(cfg, st, notes: dict[int, str]) -> dict:
+    """`titi fixlines` cho luồng sáng tác: SAI CÂU NÀO SỬA CÂU ĐÓ — đúng các dòng script.txt trong danh sách, MỘT vòng (script.fix_lines:
+    code so theo id, đổi câu ngoài danh sách → hủy; câu sửa sinh lỗi chặn mới → giữ câu cũ), rồi chấm lại G2 bằng code (regate_g2).
+    Chỉ trước DUYỆT 1. Danh sách + kết quả ghi write/operator_fixes.jsonl."""
+    from . import script as SC
+    from ..adapt.localize import bible_view
+    if st.done("gate1"):
+        raise TitiError("đã DUYỆT 1 — chữ đã đóng băng, không sửa theo câu được nữa")
+    old = gates.last_g2(st)
+    if old.get("stage") != "G2" or not st.p("script.txt").exists():
+        raise TitiError("chưa có kịch bản qua bước G2 — chạy `titi remake` trước")
+    lines = read_text(st.p("script.txt")).rstrip("\n").split("\n")
+    bad = [n for n in notes if not (1 <= n <= len(lines)) or not lines[n - 1].startswith(SC.SPEECH)]
+    if bad:
+        raise TitiError(f"dòng {bad} không phải câu đọc (DẪN / NAM / NỮ) trong script.txt ({len(lines)} dòng)")
+    if not all(str(r).strip() for r in notes.values()):
+        raise TitiError("mỗi dòng cần lý do: --line N \"lý do\"")
+    practice = bool(st.practice)
+    ctx = WCtx(cfg, st, practice=practice)
+    loc = read_json(st.p("adapt", "localization.json"))
+    bible = bible_view(loc)
+    F = [{"check": "người_soát", "severity": "chặn", "msg": str(r).strip(), "line": n} for n, r in sorted(notes.items())]
+    log(f"Sửa theo câu (người soát, luồng sáng tác): {len(F)} câu, một vòng")
+    t0 = time.time()
+    fx = SC.fix_lines(ctx, loc, lines, F, lambda ls: SC.body_checks(ctx, ls, loc, bible))
+    rows = []
+    for n in sorted(notes):
+        done = n in fx["ids"]
+        new = " / ".join(fx["lines"][x - 1] for x in (fx.get("where") or {}).get(n, [])) if done else ""
+        rows.append({"line": n, "reason": notes[n], "old": lines[n - 1], "new": new, "fixed": done})
+        log(f"  {'✓' if done else '✘ giữ nguyên'} dòng {n}: {lines[n - 1][:110]}" + (f"\n    → {new[:110]}" if done else ""))
+    if fx["reason"]:
+        log(f"  ⚠ {fx['reason']}")
+    if fx["applied"]:
+        write_text(st.p("script.txt"), "\n".join(fx["lines"]) + "\n")
+    import json as _json
+    from datetime import datetime
+    with open(ctx.p("operator_fixes.jsonl"), "a", encoding="utf-8") as fh:
+        fh.write(_json.dumps({"at": datetime.now().isoformat(timespec="seconds"), "rows": rows, "seconds": round(time.time() - t0, 1)},
+                             ensure_ascii=False) + "\n")
+    v, F2 = regate_g2(ctx, old, practice=practice, counts={"operator_fixed": len(fx["ids"])})
+    if v["pass"] and not practice:
+        record_pass(cfg, st, loc)
+    st.mark("remake", pass_=bool(v["pass"]), stage="G2", practice=practice, flow="sáng_tác")
+    for f in gates.blocking(F2)[:20]:
+        log(f"    ✘ dòng {f.get('line')}: {f.get('msg')}")
+    return {"verdict": v, "fixed": fx["ids"], "missed": [r["line"] for r in rows if not r["fixed"]]}

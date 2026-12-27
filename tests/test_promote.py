@@ -71,6 +71,48 @@ class Promote(Base):
             promote(self.cfg, self.story(practice=False))
 
 
+
+class WriteFixlines(Base):
+    """`titi fixlines` cho luồng sáng tác (truyện 2, 27/12/2026): trước đây chỉ chạy luồng chuyển thể → báo «chưa có kịch bản qua G2»."""
+    def story_g2(self):
+        from titi.adapt import gates
+        st = self.story()
+        write_text(st.p("script.txt"), "[BEAT:1]\n[DẪN] Câu một.\n[NAM:Bảo|sợ @Nhung] Mẹ ơi! Có chú lạ!\n[DẪN] Câu ba.\n")
+        write_json(st.p("adapt", "localization.json"), {"motifs": ["a"], "logline": "x", "keys": {}, "persons": [], "family": []})
+        write_json(st.p("write", "outline.json"), {"scenes": []})
+        gates.write_verdict(st, "G2", [{"check": "lint:danh_xưng", "severity": "chặn", "msg": "chú", "line": 3}], [],
+                            practice=False, inputs={"flow": "sáng_tác"})
+        st.mark("remake", pass_=False)
+        return st
+
+    def run_fix(self, st, reply, after=()):
+        from titi.write import fixlines
+        with mock.patch("titi.write.WCtx.llm", return_value=reply), \
+             mock.patch("titi.write.script.body_checks", return_value=[]), \
+             mock.patch("titi.adapt.review.final_checks", return_value=list(after)), \
+             mock.patch("titi.write.check.trends_in_script", return_value=[]), \
+             mock.patch("titi.write.outline.trends", return_value=[]), \
+             mock.patch("titi.write.outline.record_outline"), \
+             mock.patch("titi.adapt.localize.record_used_names"), \
+             mock.patch("titi.adapt.localize.bible_view", return_value={}):
+            return fixlines(self.cfg, st, {3: "bỏ chữ chú"})
+
+    def test_fixes_only_listed_line_and_regates(self):
+        st = self.story_g2()
+        r = self.run_fix(st, {"lines": {"3": "[NAM:Bảo|sợ @Nhung] Mẹ ơi! Có người lạ!"}})
+        self.assertEqual(r["fixed"], [3])
+        self.assertTrue(r["verdict"]["pass"])
+        self.assertEqual(read_text(st.p("script.txt")).splitlines()[2], "[NAM:Bảo|sợ @Nhung] Mẹ ơi! Có người lạ!")
+        self.assertTrue(st.done("remake"))
+
+    def test_line_outside_list_cancels(self):
+        st = self.story_g2()
+        r = self.run_fix(st, {"lines": {"2": "[DẪN] Đổi lén.", "3": "[NAM:Bảo|sợ @Nhung] Mẹ ơi! Có người lạ!"}},
+                         after=[{"check": "lint:danh_xưng", "severity": "chặn", "msg": "chú", "line": 3}])
+        self.assertEqual(r["fixed"], [])
+        self.assertFalse(r["verdict"]["pass"])
+        self.assertIn("Có chú lạ", read_text(st.p("script.txt")))
+
 class ShortsOff(Base):
     def test_short_items_empty_when_off(self):
         from titi.project import short_items, shorts_on

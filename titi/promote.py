@@ -20,12 +20,7 @@ from .util import log, read_json, read_text, write_text
 
 def promote(cfg: Config, st: Story) -> Story:
     from .adapt import gates
-    from .adapt.common import file_sha
-    from .adapt.localize import bible_view, record_used_names
-    from .adapt.review import final_checks
-    from .write import WCtx, _counts
-    from .write import check as CK
-    from .write import outline as OL
+    from .write import WCtx, record_pass, regate_g2
     from .write.script import label_line
 
     if not st.practice:
@@ -60,24 +55,10 @@ def promote(cfg: Config, st: Story) -> Story:
 
     # chấm lại G2 bằng code (như cuối write.run), mang theo lỗi model còn mở
     ctx = WCtx(cfg, st, practice=False)
-    loc = read_json(st.p("adapt", "localization.json"))
-    bible = bible_view(loc)
-    text = read_text(st.p("script.txt"))
-    F = final_checks(ctx, text, loc, bible)
-    sp = [(i, l) for i, l in enumerate(text.splitlines(), 1) if l.startswith(("[DẪN]", "[NAM", "[NỮ"))]
-    F += CK.trends_in_script(sp, bible, OL.trends(), _dt.date.today())
-    F += [f for f in old.get("failures") or [] if f.get("id_in") and f.get("severity") in ("S1", "S2")]
-    v = gates.write_verdict(st, "G2", F, [], practice=False,
-                            inputs={**(old.get("inputs") or {}), "promoted_from": old_ref,
-                                    "outline_sha": file_sha(ctx.p("outline.json"))},
-                            counts={**(old.get("counts") or {}), **_counts(ctx, {})})
-    ctx.write("verdict.json", v)
+    v, F = regate_g2(ctx, old, practice=False, inputs={"promoted_from": old_ref})
     b = gates.blocking(F)
     if v["pass"]:
-        record_used_names(loc, st.id)
-        OL.record_outline(st.id, read_json(ctx.p("outline.json")))
-        Registry(cfg).set(n, motifs=loc.get("motifs", []), title_seed=loc.get("logline", ""), flow="sáng_tác",
-                          title=st.state.get("title", ""))
+        record_pass(cfg, st, read_json(st.p("adapt", "localization.json")), title=st.state.get("title", ""))
     st.mark("remake", pass_=bool(v["pass"]), stage="G2", practice=False, flow="sáng_tác", promoted_from=old_ref)
     for s in AFTER_G2:                       # DUYỆT 1/2 + thành phẩm làm lại theo số thật
         if s in st.state["steps"]:
