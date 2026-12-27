@@ -138,17 +138,67 @@ def fallback_chain(cfg: Config, model: str) -> list[str]:
     return out
 
 
-def _cc_once(cfg: Config, cmd: list[str], prompt: str, cwd: Path, timeout: int) -> tuple[str, str]:
+def _run_stream(cmd: list[str], data: bytes, cwd: Path, stall_s: float, label: str = "") -> tuple[str, str, bool]:
+    """Chạy `claude -p … --output-format stream-json --include-partial-messages`, KHÔNG có thời hạn tổng (chủ kênh 27/12/2026:
+    "gỡ giới hạn thời gian, chỉ soát kẹt"): model còn đẩy dữ liệu (chữ / suy nghĩ / trạng thái) là còn chạy; đứng im quá
+    `stall_s` giây mới là kẹt → dừng tiến trình. Cứ 2 phút in một dòng tiến độ. → (stdout, stderr, kẹt?)."""
+    import queue
+    import threading
+    pr = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, cwd=cwd)
+    q: queue.Queue = queue.Queue()
+    err: list[bytes] = []
+    threading.Thread(target=lambda: [q.put(x) for x in iter(pr.stdout.readline, b"")] + [q.put(None)], daemon=True).start()
+    threading.Thread(target=lambda: err.append(pr.stderr.read()), daemon=True).start()
     try:
-        r = subprocess.run(cmd, input=prompt.encode("utf-8"), capture_output=True, cwd=cwd, timeout=timeout)
-        out, err = r.stdout.decode("utf-8", "replace"), r.stderr.decode("utf-8", "replace")
-    except subprocess.TimeoutExpired:
-        return "transient", f"quá hạn {timeout}s"
-    try:
-        res = json.loads(out) if out.strip() else None
-    except json.JSONDecodeError:
-        res = None
-    kind, text = classify_cc(res, out, err)
+        pr.stdin.write(data)
+        pr.stdin.close()
+    except OSError:
+        pass
+    lines: list[str] = []
+    t0 = last = shown = time.time()
+    chars = 0
+    while True:
+        try:
+            x = q.get(timeout=5)
+        except queue.Empty:
+            x = b""
+        now = time.time()
+        if x is None:
+            break
+        if x:
+            last = now
+            line = x.decode("utf-8", "replace")
+            lines.append(line)
+            d = _jl(line)
+            if d and d.get("type") == "stream_event":
+                dl = (d.get("event") or {}).get("delta") or {}
+                chars += len(dl.get("text") or dl.get("thinking") or "")
+        elif now - last > stall_s:
+            subprocess.run(["taskkill", "/PID", str(pr.pid), "/T", "/F"], capture_output=True) if os.name == "nt" else pr.kill()
+            pr.wait()
+            for f in (pr.stdout, pr.stderr):
+                try:
+                    f.close()
+                except OSError:
+                    pass
+            return "".join(lines), b"".join(err).decode("utf-8", "replace"), True
+        if now - shown >= 120:
+            shown = now
+            log(f"    … {label or 'model'} đang trả lời · {chars:,} ký tự · {now - t0:.0f}s")
+    pr.wait()
+    return "".join(lines), b"".join(err).decode("utf-8", "replace"), False
+
+
+def _stream_result(out: str) -> dict | None:
+    return next((d for d in (_jl(x) for x in reversed(out.splitlines())) if d and d.get("type") == "result"), None)
+
+
+def _cc_once(cfg: Config, cmd: list[str], prompt: str, cwd: Path, stall_s: float, label: str = "") -> tuple[str, str]:
+    out, err, stalled = _run_stream(cmd, prompt.encode("utf-8"), cwd, stall_s, label)
+    if stalled:
+        return "transient", f"kẹt: không có dữ liệu mới {stall_s:.0f}s"
+    res = _stream_result(out)
+    kind, text = classify_cc(res, "" if res else out, err)
     if kind == "ok" and res and res.get("stop_reason") == "max_tokens":
         log("  ⚠ Claude dừng vì chạm giới hạn độ dài; nội dung có thể thiếu")
     return kind, text
@@ -172,9 +222,10 @@ def wait_quota(cfg: Config, text: str, waited_s: float) -> float:
 
 
 def _claude_code(cfg: Config, prompt: str, system: str, *, model: str = "",
-                 timeout_s: int | None = None, tries: int | None = None) -> str:
+                 tries: int | None = None) -> str:
     """`claude -p`, TẮT mọi công cụ (--tools ""), cwd ngoài repo. Tự xử lý lỗi, không dừng chờ người:
-    mỗi lượt có thời hạn (llm.timeout_s); quá hạn / lỗi tạm thời → thử lại, chờ tăng dần, nới thời hạn; vẫn lỗi → model dự phòng
+    KHÔNG có thời hạn tổng — chỉ soát kẹt (llm.stall_s giây không có dữ liệu mới); kẹt / lỗi tạm thời → thử lại, chờ tăng dần;
+    vẫn lỗi → model dự phòng
     (llm.fallback); hết hạn mức → tự chờ rồi gọi lại. In tiến độ ngay (model, giây)."""
     L = cfg.pipeline["llm"]
     exe = claude_bin(cfg)
@@ -183,18 +234,17 @@ def _claude_code(cfg: Config, prompt: str, system: str, *, model: str = "",
     cwd = LLM_CWD                                    # ngoài repo: không nạp CLAUDE.md, không đụng file dự án
     cwd.mkdir(exist_ok=True)
     tries = int(L.get("retries", 3)) if tries is None else tries
-    base_to = int(timeout_s or L.get("timeout_s", 600))
+    stall = float(L.get("stall_s", 300))
     waited = 0.0
     last = ""
     chain = fallback_chain(cfg, model)
     for mi, m in enumerate(chain):
-        cmd = [exe, "-p", "--output-format", "json", "--tools", "", "--strict-mcp-config", "--disable-slash-commands",
+        cmd = [exe, "-p", "--output-format", "stream-json", "--verbose", "--include-partial-messages", "--tools", "", "--strict-mcp-config", "--disable-slash-commands",
                "--no-session-persistence", "--system-prompt", system or CC_SYSTEM] + (["--model", m] if m else [])
         attempt = 0
         while attempt <= tries:
-            to = int(base_to * (1.5 ** attempt))   # nới thời hạn mỗi lần thử lại
             t0 = time.time()
-            kind, text = _cc_once(cfg, cmd, prompt, cwd, to)
+            kind, text = _cc_once(cfg, cmd, prompt, cwd, stall, m)
             dt = time.time() - t0
             if kind == "ok":
                 if attempt or mi:
@@ -211,7 +261,7 @@ def _claude_code(cfg: Config, prompt: str, system: str, *, model: str = "",
                 break
             wait = min(float(L.get("backoff_max_s", 120)), float(L.get("backoff_s", 10)) * 2 ** (attempt - 1))
             log(f"    ⟳ {m or 'model'} {'lỗi tạm thời' if kind == 'transient' else 'lỗi'} ({text[:80]}) sau {dt:.0f}s — "
-                f"thử lại sau {wait:.0f}s, hạn {int(base_to * 1.5 ** attempt)}s ({attempt}/{tries})")
+                f"thử lại sau {wait:.0f}s ({attempt}/{tries})")
             time.sleep(wait)
         if mi + 1 < len(chain):
             from . import resilience
@@ -219,7 +269,7 @@ def _claude_code(cfg: Config, prompt: str, system: str, *, model: str = "",
     raise LLMQuotaError(f"Claude lỗi kéo dài ({', '.join(x or 'mặc định' for x in chain)}): {last[:200]}", "vài phút nữa")
 
 
-def see(cfg: Config, prompt: str, images: list, *, model: str = "sonnet", timeout_s: int = 300) -> str:
+def see(cfg: Config, prompt: str, images: list, *, model: str = "sonnet") -> str:
     """Hỏi Claude về ẢNH: gửi thẳng ảnh (base64, stream-json) cho `claude -p`, vẫn TẮT mọi công cụ. Chỉ provider claude_code."""
     import base64
     exe = claude_bin(cfg)
@@ -236,18 +286,14 @@ def see(cfg: Config, prompt: str, images: list, *, model: str = "sonnet", timeou
     L = cfg.pipeline["llm"]
     tries, last, waited = int(L.get("retries", 3)), "", 0.0
     attempt = 0
-    while attempt <= tries:   # tự thử lại (chờ tăng dần, nới hạn); hết hạn mức → tự chờ; vẫn lỗi → TitiError (bước kiểm phụ tự bỏ qua)
-        to = int(timeout_s * (1.5 ** attempt))
+    cmd.insert(cmd.index("--verbose") + 1, "--include-partial-messages")
+    while attempt <= tries:   # tự thử lại (chờ tăng dần); kẹt = đứng im llm.stall_s; hết hạn mức → tự chờ; vẫn lỗi → TitiError
         t0 = time.time()
-        try:
-            r = subprocess.run(cmd, input=msg.encode("utf-8"), capture_output=True, cwd=cwd, timeout=to)
-            out = r.stdout.decode("utf-8", "replace")
-            res = next((d for d in (_jl(x) for x in out.splitlines()) if d and d.get("type") == "result"), None)
-            if res and res.get("subtype") == "success" and not res.get("is_error"):
-                return str(res.get("result") or "")
-            last = str((res or {}).get("result") or r.stderr.decode("utf-8", "replace")[-200:])
-        except subprocess.TimeoutExpired:
-            last = f"quá hạn {to}s"
+        out, err, stalled = _run_stream(cmd, msg.encode("utf-8"), cwd, float(L.get("stall_s", 300)), f"{model} đọc ảnh")
+        res = None if stalled else _stream_result(out)
+        if res and res.get("subtype") == "success" and not res.get("is_error"):
+            return str(res.get("result") or "")
+        last = "kẹt: không có dữ liệu mới" if stalled else str((res or {}).get("result") or err[-200:])
         if _QUOTA.search(last):
             waited += wait_quota(cfg, last, waited)
             continue

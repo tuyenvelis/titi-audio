@@ -35,7 +35,7 @@ doctor · iq (keywords|rivals|track|audit|daily) · style (bench|genres|pick) ·
 Công cụ rời: `python -m titi.brand.mascot` (đo benchmark/thumbnail: legacy/style/), `tools/yt/`. (SFX: legacy/sfx/.)
 
 ## 3. Cấu hình quan trọng
-- `config/pipeline.yaml` (+ `pipeline.local.yaml` theo máy, không commit): `llm` (claude_code, model, timeout_s, retries, fallback,
+- `config/pipeline.yaml` (+ `pipeline.local.yaml` theo máy, không commit): `llm` (claude_code, model, stall_s — không thời hạn tổng, chỉ soát kẹt —, retries, fallback,
   quota_wait…), `rules` (ngưỡng luật), `mix` (env_level nho/vua/ro, ducking, kẹp đỉnh), `visual`, `shorts`.
 - `config/adapt.yaml` (model theo vai: write=opus, check=haiku, judge=sonnet…), `config/names.yaml`, `config/vn_context.yaml`.
 - `config/thumb.yaml` (mẫu thumbnail, hooks.source_strip, kiểm), `config/channel.yaml` (tiền tố/nhãn tiêu đề, hashtag).

@@ -40,11 +40,11 @@ class Classify(unittest.TestCase):
                                                                                  "claude_bin": "claude", "model": "sonnet"}}})
         seen = {}
 
-        def fake_run(cmd, input=None, **kw):
-            seen["cmd"], seen["input"] = cmd, input
-            return mock.Mock(stdout=json.dumps(res("KẾT QUẢ")).encode(), stderr=b"", returncode=0)
+        def fake_stream(cmd, data, cwd, stall_s, label=""):
+            seen["cmd"], seen["input"] = cmd, data
+            return json.dumps(res("KẾT QUẢ")) + "\n", "", False
 
-        with mock.patch.object(llm.shutil, "which", return_value="claude"), mock.patch.object(llm.subprocess, "run", fake_run):
+        with mock.patch.object(llm.shutil, "which", return_value="claude"), mock.patch.object(llm, "_run_stream", fake_stream):
             self.assertEqual(llm.complete(cfg, "Viết một câu."), "KẾT QUẢ")
         cmd = seen["cmd"]
         self.assertIn("-p", cmd)
@@ -60,10 +60,11 @@ class Classify(unittest.TestCase):
     def _run(self, cfg, outs):
         seen = []
 
-        def fake_run(cmd, input=None, **kw):
+        def fake_stream(cmd, data, cwd, stall_s, label=""):
             seen.append(cmd[cmd.index("--model") + 1] if "--model" in cmd else "")
-            return mock.Mock(stdout=json.dumps(outs.pop(0)).encode(), stderr=b"", returncode=0)
-        with mock.patch.object(llm.shutil, "which", return_value="claude"), mock.patch.object(llm.subprocess, "run", fake_run), \
+            o = outs.pop(0)
+            return ("", "", True) if o == "STALL" else (json.dumps(o) + "\n", "", False)
+        with mock.patch.object(llm.shutil, "which", return_value="claude"), mock.patch.object(llm, "_run_stream", fake_stream), \
                 mock.patch.object(llm.time, "sleep") as sl:
             try:
                 out = llm.complete(cfg, "x")
@@ -78,6 +79,27 @@ class Classify(unittest.TestCase):
         self.assertEqual(out, "KẾT QUẢ")
         self.assertEqual(seen, ["opus", "opus"])
         self.assertEqual(sl.call_count, 1)
+
+    def test_stall_retries_no_deadline(self):
+        """Không có thời hạn tổng: chỉ khi đứng im (kẹt) mới thử lại; lệnh gọi dùng stream-json để soát kẹt."""
+        out, seen, sl = self._run(self._cfg(retries=2, fallback={}), ["STALL", res("KẾT QUẢ")])
+        self.assertEqual(out, "KẾT QUẢ")
+        self.assertEqual(seen, ["opus", "opus"])
+
+    def test_run_stream_long_but_alive_not_killed(self):
+        """Tiến trình chạy lâu hơn stall_s nhưng vẫn đẩy dữ liệu → không bị dừng, lấy được kết quả."""
+        import sys
+        code = ("import sys,time,json\n"
+                "for i in range(4):\n print(json.dumps({'type':'stream_event','event':{'delta':{'text':'ab'}}}),flush=True); time.sleep(0.6)\n"
+                "print(json.dumps({'type':'result','result':'XONG','is_error':False}),flush=True)\n")
+        out, err, stalled = llm._run_stream([sys.executable, "-c", code], b"", Path.cwd(), 1.5)
+        self.assertFalse(stalled)
+        self.assertEqual(llm._stream_result(out)["result"], "XONG")
+
+    def test_run_stream_silent_is_stall(self):
+        import sys
+        out, err, stalled = llm._run_stream([sys.executable, "-c", "import time; time.sleep(30)"], b"", Path.cwd(), 1)
+        self.assertTrue(stalled)
 
     def test_fallback_model_after_retries(self):
         """Hết lượt thử với model chính → model dự phòng (llm.fallback)."""

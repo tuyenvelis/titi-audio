@@ -12,8 +12,8 @@ llm:
   provider: claude_code       # claude_code (mặc định, gói Claude đã đăng nhập, không cần key) | anthropic | openai_compat
   model: sonnet               # claude_code: bí danh (sonnet, opus) hoặc mã model đầy đủ; anthropic: mã model đầy đủ
   claude_bin: ""              # đường dẫn claude.exe; trống = lệnh `claude` trên PATH (CLI bản độc lập, không dùng bản của app desktop)
-  timeout_s: 600              # thời hạn một lượt `claude -p`; mỗi lần thử lại nới ×1,5
-  retries: 3                  # quá hạn / lỗi tạm thời: thử lại, chờ tăng dần backoff_s → backoff_max_s; vẫn lỗi → model dự phòng
+  stall_s: 300                # `claude -p` KHÔNG có thời hạn tổng (chủ kênh 27/12/2026); đứng im (không có dữ liệu mới) quá chừng này giây = kẹt → thử lại
+  retries: 3                  # kẹt / lỗi tạm thời: thử lại, chờ tăng dần backoff_s → backoff_max_s; vẫn lỗi → model dự phòng
   backoff_s: 10
   backoff_max_s: 120
   fallback: {opus: [sonnet, haiku], sonnet: [haiku, opus], haiku: [sonnet]}   # model dự phòng khi model chính lỗi mãi
