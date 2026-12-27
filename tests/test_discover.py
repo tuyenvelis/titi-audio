@@ -443,6 +443,19 @@ class GoFromLatest(unittest.TestCase):
             D.pick_latest(self.cfg, now=NOW)
 
 
+    def test_pick_pools_reports_in_window(self):
+        """Hạng 2 của báo cáo hôm qua (đã bị ẩn khỏi báo cáo mới qua shown.json) vẫn được chọn nếu điểm cao hơn."""
+        mk = lambda bv, sc: {"bvid": bv, "score": sc, "title": "某", "link": D.link(bv)}  # noqa: E731
+        self.rep("2026-11-20_0700", NOW - 10 * DAY, [mk("BVtoooold001", 99)])            # ngoài cửa sổ → bỏ
+        self.rep("2026-11-29_0700", NOW - DAY, [mk("BVusedone001", 100), mk("BVsecond0001", 96)])
+        self.rep("2026-11-30_0700", NOW - HOUR, [mk("BVnewtop0001", 90)])
+        U.record_used(story="001-x", bvid="BVusedone001", title="某", text=zh_text(1), source="stories")
+        c, rep, _ = D.pick_latest(self.cfg, now=NOW)
+        self.assertEqual(c["bvid"], "BVsecond0001")
+        self.assertEqual(rep["stamp"], "2026-11-29_0700")
+        U.record_used(story="002-y", bvid="BVsecond0001", title="某", text=zh_text(2), source="stories")
+        self.assertEqual(D.pick_latest(self.cfg, now=NOW)[0]["bvid"], "BVnewtop0001")
+
 class UsedLedger(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp())

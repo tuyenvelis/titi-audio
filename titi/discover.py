@@ -797,22 +797,32 @@ def reason_kind(r: str) -> str:
 
 # ---------------- lệnh phụ ----------------
 def pick_latest(cfg: Config, now: float | None = None) -> tuple[dict, dict, str]:
-    """`titi go` không link: truyện điểm cao nhất CHƯA DÙNG trong báo cáo discover mới nhất (discover chạy nền mỗi ngày,
-    không nằm trên đường làm video). → (truyện, báo cáo, cảnh báo cũ — '' nếu báo cáo còn mới)."""
+    """`titi go` không link: truyện điểm cao nhất CHƯA DÙNG, gộp mọi báo cáo discover còn trong cửa sổ (`window_days`) —
+    không chỉ báo cáo mới nhất (chủ kênh 27/12/2026: hạng 2–N điểm vẫn cao thì làm tiếp được; lần discover sau ẩn chúng
+    qua shown.json nên chỉ đọc báo cáo mới nhất là mất). Cùng BV ở nhiều báo cáo → lấy bản ở báo cáo mới nhất.
+    discover chạy nền mỗi ngày, không nằm trên đường làm video. → (truyện, báo cáo chứa nó, cảnh báo cũ — '' nếu còn mới)."""
     S = settings(cfg)
     reps = sorted(p for p in data_dir().glob("20*.json"))
     if not reps:
         raise TitiError("Chưa có báo cáo discover (data/discover/<ngày_giờ>.json) — chạy `titi discover` hoặc discover_daily.bat")
-    rep = read_json(reps[-1])
+    t = now or time.time()
+    win = float(S["window_days"]) * 86400
+    loaded = [read_json(p) for p in reps]
+    pool = [r for r in loaded[:-1] if t - float(r.get("now") or 0) <= win] + [loaded[-1]]   # báo cáo mới nhất luôn có
     U.preload_stories(cfg.stories)
     used = U.used_bvids(U.load_used())
-    left = [v for v in rep.get("top") or [] if v["bvid"] not in used]
-    if not left:
-        raise TitiError(f"Báo cáo {reps[-1].name}: mọi truyện trong top đã dùng — chờ lần discover kế tiếp hoặc đưa link")
-    age_h = ((now or time.time()) - float(rep.get("now") or 0)) / 3600
+    best: dict[str, tuple[dict, dict]] = {}
+    for r in pool:                                  # cũ → mới: bản ở báo cáo mới hơn ghi đè
+        for v in r.get("top") or []:
+            if v["bvid"] not in used:
+                best[v["bvid"]] = (v, r)
+    if not best:
+        raise TitiError(f"Các báo cáo discover trong {S['window_days']} ngày: mọi truyện trong top đã dùng — chờ lần discover kế tiếp hoặc đưa link")
+    v, rep = max(best.values(), key=lambda x: (float(x[0].get("score") or 0), float(x[1].get("now") or 0)))
+    age_h = (t - float(loaded[-1].get("now") or 0)) / 3600
     warn = (f"báo cáo {reps[-1].name} đã {age_h:.0f} giờ (> {S['report_stale_hours']} giờ) — discover nền có thể không chạy"
             if age_h > float(S["report_stale_hours"]) else "")
-    return left[0], rep, warn
+    return v, rep, warn
 
 
 def list_used() -> list[dict]:

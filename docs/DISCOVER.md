@@ -18,7 +18,7 @@ titi discover unuse BV1xxxxxxxxx                # gỡ truyện khỏi sổ khi 
 Không qua cài đặt `titi`: `python -m titi discover …` (cùng tham số).
 
 **discover không nằm trên đường làm video** (chủ kênh 02/12/2026): chạy nền mỗi ngày bằng `discover_daily.bat` (Task Scheduler,
-mục cuối). `titi go` **không link** lấy truyện điểm cao nhất **chưa dùng** trong báo cáo `data/discover/*.json` mới nhất; báo cáo
+mục cuối). `titi go` **không link** lấy truyện điểm cao nhất **chưa dùng**, gộp mọi báo cáo `data/discover/*.json` còn trong cửa sổ `window_days` (hạng 2–N của báo cáo trước vẫn làm được dù lần discover sau đã ẩn chúng qua shown.json — chủ kênh 27/12/2026); báo cáo mới nhất
 cũ hơn `report_stale_hours` (48) giờ thì in cảnh báo.
 
 **Mục tiêu một lần discover < 10 phút** (lần 02/12 14:24 mất 47,6 phút vì model gắn motif cho cả 3.238 video: 77/81 lượt gọi).
