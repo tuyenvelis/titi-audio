@@ -478,7 +478,7 @@ def cmd_run(cfg, a):
         if attempt(s) and was:
             resilience.note("xong sau khi thử lại", s)
     st = _story(cfg, a.id)
-    pending = [s for s in AUTO if not st.done(s)]
+    pending = [s for s in AUTO if s not in off and not st.done(s)]
     resilience.report(st, pending=pending, title="titi run")
     if pending:
         log(f"→ còn chưa xong: {', '.join(pending)} — chạy lại `titi run {st.ref}` (đi tiếp từ chỗ dở)")

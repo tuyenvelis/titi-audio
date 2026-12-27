@@ -7,7 +7,7 @@ import shutil
 from pathlib import Path
 
 from .config import Config
-from .project import Story
+from .project import Story, short_items
 from .util import log, mmss, read_json, write_text
 from .publish import short_description      # một nguồn: mô tả Short đăng thật = mô tả trong gói
 
@@ -37,7 +37,7 @@ def build(cfg: Config, st: Story) -> Path:
     out.mkdir(exist_ok=True)
     m = read_json(st.p("upload", "metadata.json"), default={}) or {}
     thumbs = read_json(st.p("upload", "thumbnails.json"), default=[]) or []
-    shorts = read_json(st.p("shorts", "shorts.json"), default=[]) or []
+    shorts = short_items(cfg, st)      # Short tạm ngưng → gói chỉ có video dài
     title = m.get("title") or ""
     files = {"video_dai.mp4": st.p("final.mp4"), "thumbnail.png": st.p("upload", "thumbnail.png"),
              "phu_de.srt": st.p("upload", "captions.srt")}
@@ -86,9 +86,10 @@ def build(cfg: Config, st: Story) -> Path:
                  ab_txt),
             _sec("8. KHAI BÁO YOUTUBE STUDIO",
                  "- Nội dung đã thay đổi/tổng hợp: CÓ — giọng đọc là giọng AI; hình là tranh minh họa, không phải người/cảnh thật.\n"
-                 "- Phụ đề: tải phu_de.srt (không đốt vào hình)."),
-            _sec("9. SHORTS / TIKTOK (một bản dùng chung)", "\n" + "\n".join(sh_txt)
-                 + "\nKhi đăng Short trên YouTube: gắn «Video liên quan» trỏ về video dài.")]
+                 "- Phụ đề: tải phu_de.srt (không đốt vào hình).")]
+    if shorts:   # Short tạm ngưng → không in mục trống
+        body.append(_sec("9. SHORTS / TIKTOK (một bản dùng chung)", "\n" + "\n".join(sh_txt)
+                         + "\nKhi đăng Short trên YouTube: gắn «Video liên quan» trỏ về video dài."))
     write_text(out / "GOI_DANG.txt", "\n".join(body))
     log(f"✔ goi_dang/ · {len(have) + 1} tệp · {out / 'GOI_DANG.txt'}")
     return out

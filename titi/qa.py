@@ -209,6 +209,7 @@ def run_qa(cfg: Config, st: Story) -> dict:
 
 
 def _review_md(cfg: Config, st: Story, tl: dict, flagged: list, res: dict, meta: dict) -> str:
+    from .project import short_items
     D = tl["duration"]
     rng = random.Random(st.id)
     picks = sorted(rng.uniform(180, D - 180) for _ in range(3)) if D > 480 else []
@@ -231,7 +232,7 @@ def _review_md(cfg: Config, st: Story, tl: dict, flagged: list, res: dict, meta:
             t = tmap.get(f["i"], {}).get("start", 0)
             L.append(f"- [ ] {mmss(t)} · CER {f['cer']}{f' · thiếu {f["miss"]} chữ liền' if f.get('miss') else ''} · {f['text'][:70]}")
     L += ["", "## Gói đăng", f"- [ ] Chọn tiêu đề: {meta.get('title', '—')}", "- [ ] Thumbnail: upload/thumbnail.png (kết quả kiểm ở upload/thumbnails.json)",
-          "- [ ] Xem lướt Shorts (shorts/)",
+          *(["- [ ] Xem lướt Shorts (shorts/)"] if short_items(cfg, st) else []),
           "- [ ] Câu hỏi **nội dung đã thay đổi/tổng hợp** khi đăng trên YouTube Studio: trả lời đúng thực tế — giọng đọc là giọng AI; "
           "hình là tranh minh họa do code vẽ (không phải cảnh/người thật, không chân thật). Xem docs/RULES.md §6", "",
           f"Xong thì gõ trong chat: «duyệt 2 số {st.ref}» (hoặc `titi approve {st.ref} 2` ở terminal; nội dung chưa đạt thì không "

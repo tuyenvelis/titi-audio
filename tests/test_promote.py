@@ -83,6 +83,21 @@ class ShortsOff(Base):
         self.assertFalse(shorts_on(self.cfg))
         self.assertEqual(short_items(self.cfg, st), [])
 
+    def test_goi_dang_drops_old_shorts_when_off(self):
+        """Số 1: thư mục shorts/ cũ từ bản bài tập không được lọt vào gói đăng khi Short tạm ngưng."""
+        from titi.goi_dang import build
+        st = self.story()
+        write_text(st.p("final.mp4"), "v")
+        write_json(st.p("shorts", "shorts.json"), [{"k": 1, "file": "short_1.mp4", "title": "t"}])
+        write_text(st.p("shorts", "short_1.mp4"), "x")
+        write_text(st.p("goi_dang", "short_1.mp4"), "cũ")
+        self.cfg.pipeline["shorts"]["enabled"] = False
+        out = build(self.cfg, st)
+        names = {f.name for f in out.iterdir()}
+        self.assertIn("video_dai.mp4", names)
+        self.assertFalse(any(n.startswith("short_") for n in names))
+        self.assertNotIn("SHORTS", read_text(out / "GOI_DANG.txt"))
+
 
 class OneClosingQuestion(unittest.TestCase):
     def test_commentary_question_dropped(self):
