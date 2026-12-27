@@ -40,6 +40,8 @@ NEW_TEST = re.compile(r"^(New test|Thử nghiệm mới)$")
 CONFIRM_NEW = re.compile(r"^(Continue|Tiếp tục)$")
 CANCEL = re.compile(r"^(Cancel|Huỷ|Hủy)$")
 PENDING = re.compile(r"Start a new experiment\?|Bắt đầu thử nghiệm mới\?")
+KIND_AB = re.compile(r"^(Thử nghiệm A/B|A/B [Tt]esting|A/B [Tt]est)$")   # bảng chọn kiểu thử (Studio 12/2026)
+PICK = re.compile(r"^(Chọn|Select|Choose)$")
 CLOSE = '[aria-label="Close"], [aria-label="Đóng"]'
 
 # --- Video liên quan (studio_related.py) ---
@@ -302,6 +304,11 @@ class Studio:
                     return "old-test"
                 ok.first.click()
                 time.sleep(3)
+        kind = pg.get_by_text(KIND_AB).locator("visible=true")
+        if kind.count():                       # Studio mới: "Thử nghiệm" mở bảng chọn (thumbnail thích ứng / A/B) → chọn A/B
+            row = pg.locator("*", has=kind.first).filter(has=pg.get_by_role("button", name=PICK)).last
+            row.get_by_role("button", name=PICK).first.click()
+            time.sleep(3)
         self.vis(pg.get_by_text(DIALOG)).wait_for(timeout=20000)
         self.vis(pg.get_by_text(CHIP_BOTH)).click()
         time.sleep(1.5)
