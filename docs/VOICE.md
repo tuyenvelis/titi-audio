@@ -190,7 +190,17 @@ Số 2: nhanh hơn ~21 % so với tuần tự (RTF 0,30 so với 0,38 p005); VRA
 không tự tắt. Câu nghi lỗi còn 10 (Số 1 còn 1) — nghe đúng mốc ở REVIEW.md khi duyệt 2.
 
 
-## Đọc theo khúc + soát (chủ kênh 18/12/2026)
+## Mỗi dòng một lượt, độ dài theo âm tiết (chủ kênh 27/12/2026) — thay mục "đọc theo khúc" bên dưới
+`tts.raw: true` + `tts.unit: line`:
+- Lỗi gốc của đọc theo khúc: OmniVoice là mô hình khuếch tán, PHẢI chốt độ dài trước khi sinh; bộ ước sẵn đếm chữ cái (dấu phẩy
+  ~25 ms) → hụt với tiếng Việt → nén, nuốt chữ ("Một, hai, ba. Đếm chậm" → "hai bát"; p7 28/153 khúc bỏ ≥ 2 chữ liền).
+- Mỗi dòng kịch bản = MỘT lượt đọc trọn (dòng dài nhất p6/p7 ~22 s), không tự chia khúc, không cắt lặng giữa câu, không fade,
+  không đệm. Độ dài đưa vào (`duration`) = âm tiết × `pace.syllable_s` + dấu phẩy × `comma_s` + dấu kết câu giữa dòng × `stop_s`
+  + `edge_s` (khớp giọng mẫu: 39 âm tiết / 8,35 s).
+- Chữ vào engine chỉ còn chữ + `. , ? ! ...`; `:` `;` ngoặc đơn, gạch ngang → dấu phẩy; ngoặc kép, gạch nối bỏ (`tts_punct`).
+- Tag kịch bản không vào engine (chỉ để chọn hình/Short/lint). Engine ra 24 kHz, đổi 48 kHz để trộn cùng nhạc/SFX 48 kHz.
+
+## Đọc theo khúc + soát (chủ kênh 18/12/2026) — đã thay
 `tts.raw: true` + `tts.unit: scene` + `tts.asr_check: true` (`titi/voice_scene.py`):
 - Đã thử "đọc cả cảnh một lượt" (sáng 18/12): OmniVoice tự chia văn bản > 30 s thành khúc ~15 s, cắt cả ở dấu phẩy, nối bằng lặng
   0,3 s + cross-fade → giật cục, âm lạ; tốc độ mặc định 1,0 → nhanh, nuốt chữ; không soát → lọt lỗi. Bỏ.

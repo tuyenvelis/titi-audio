@@ -59,15 +59,21 @@ ingest:
   min_duration_ratio: 0.97    # audio tải về ngắn hơn video gốc quá mức này → lỗi (Bilibili cắt bản chưa đăng nhập)
 
 tts:
-  unit: scene                 # đọc theo KHÚC trong cảnh (chủ kênh 18/12/2026) — titi/voice_scene.py: khúc ≤ chunk_s, ngắt ở ranh giới câu
-  chunk_s: 25                 # dưới ngưỡng 30 s OmniVoice tự chia (cắt cả ở dấu phẩy + cross-fade → giật cục, p6 18/12/2026)
+  unit: line                  # MỖI DÒNG kịch bản = MỘT lượt đọc trọn (chủ kênh 27/12/2026: "đừng có ngắt câu tầm bậy"); dòng dài nhất
+                              # p6/p7 ~22 s nên không dòng nào phải chia. (scene = khúc ghép nhiều dòng, titi/voice_scene.py — bỏ)
   raw: true                   # ĐỌC THÔ (chủ kênh 18/12/2026): OmniVoice mặc định + giọng mẫu, mỗi câu một lượt rồi nối; tắt gom đoạn,
                               # tách câu, speed, cảm xúc, cắt lặng / chuẩn mức / fade từng câu, tăng tốc Short (titi/tts.py raw)
   engine: omnivoice           # omnivoice | dummy (dummy: tiếng giả chạy thử không GPU). Chủ kênh 17/12/2026: OmniVoice "đọc oke", bỏ VieNeu
   omnivoice:                  # docs/VOICE.md §OmniVoice — venv RIÊNG (torch 2.8), titi/omni_worker.py chạy trong venv đó
     python: ../tts-thu/omnivoice/.venv/Scripts/python.exe   # tương đối từ thư mục repo
     model: k2-fsa/OmniVoice
-    speed: 0.9                # 1.0: OmniVoice ước độ dài hụt → nén câu, bỏ chữ ("phủi nước", "con dấu khỏi túi")
+    speed: 0.9                # chỉ dùng khi tắt đọc thô (raw: false); đọc thô dùng pace bên dưới
+    pace:                     # độ dài đưa OmniVoice (đọc thô) = âm tiết × syllable_s + dấu phẩy/: ; × comma_s + dấu kết câu giữa dòng ×
+                              # stop_s + edge_s. Giọng mẫu: 39 âm tiết / 8,35 s (có 1 phẩy, 3 chấm giữa) → khớp ~8,5 s
+      syllable_s: 0.185
+      comma_s: 0.2
+      stop_s: 0.35
+      edge_s: 0.15
   batch_size: 32              # đọc chồng (chủ kênh 06/12/2026 bật; docs/VOICE.md §Rút thời gian)
   batch_ladder: [32, 16, 8, 4, 1]  # CUDA hết bộ nhớ → tự giảm batch theo thứ tự này thay vì dừng
   max_syllables_tts: 40       # câu dài hơn → tách tại dấu phẩy/liên từ, đọc từng mảnh rồi ghép (giữ câu đọc ổn định)

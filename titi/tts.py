@@ -24,7 +24,7 @@ from . import audio as A
 from .config import Config
 from .project import Story
 from .script import Event, parse
-from .textnorm import changed_vn_words, lexicon_key, normalize_for_tts, plain, syllables
+from .textnorm import changed_vn_words, lexicon_key, normalize_for_tts, plain, syllables, tts_punct
 from .util import TitiError, cuda_dlls, ffmpeg, log, nfc, read_json, read_text, sha1, whisper_model, write_json
 
 
@@ -249,7 +249,7 @@ class OmniEngine:
         import json
         import tempfile
         self.register(voice)
-        opt = ({"raw": True, **({"speed": self.O["speed"]} if self.O.get("speed") is not None else {})} if self.raw else
+        opt = ({"raw": True, "durations": [pace_s(t, self.O) for t in texts]} if self.raw else
                {k: self.O[k] for k in ("speed", "position_temperature", "num_step") if self.O.get(k) is not None})
         with tempfile.TemporaryDirectory(prefix="titi_omni_") as td:
             self.p.stdin.write(json.dumps({"texts": list(texts), "ref": voice.ref, "ref_text": self.refs[voice.ref],
@@ -271,6 +271,18 @@ class OmniEngine:
             p.kill()
 
 
+def pace_s(text: str, O: dict) -> float:
+    """Độ dài đưa OmniVoice (tham số `duration`) — OmniVoice là mô hình khuếch tán, PHẢI chốt độ dài trước khi sinh; bộ ước sẵn
+    của nó đếm chữ cái (dấu phẩy ~25 ms) → hụt với tiếng Việt → nén, nuốt chữ (p7 18/12/2026: 28/153 khúc). Ở đây: âm tiết ×
+    giây/âm tiết của giọng mẫu + nghỉ ở mỗi dấu phẩy và mỗi dấu kết câu giữa dòng (tts.omnivoice.pace)."""
+    P = O.get("pace") or {}
+    t = text.strip()
+    commas = len(re.findall(r",", t))
+    stops = len(re.findall(r"[.?!]+(?=\s+\S)", t))
+    return round(syllables(t) * float(P.get("syllable_s", 0.185)) + commas * float(P.get("comma_s", 0.2))
+                 + stops * float(P.get("stop_s", 0.35)) + float(P.get("edge_s", 0.15)), 2)
+
+
 def engine_sig(cfg: Config, ref: str) -> list:
     """Phần băm cache riêng của engine: tham số đọc OmniVoice + lời mẫu — đổi là đọc lại. dummy: rỗng."""
     T = cfg.pipeline["tts"]
@@ -278,7 +290,7 @@ def engine_sig(cfg: Config, ref: str) -> list:
         return []
     O = T.get("omnivoice") or {}
     if T.get("raw"):
-        return [str(O.get("model", "k2-fsa/OmniVoice")), "thô", O.get("speed"), ref_texts(cfg).get(ref, "")]
+        return [str(O.get("model", "k2-fsa/OmniVoice")), "thô2", sorted((O.get("pace") or {}).items()), ref_texts(cfg).get(ref, "")]
     return [str(O.get("model", "k2-fsa/OmniVoice")), O.get("speed"), O.get("position_temperature"), O.get("num_step"),
             ref_texts(cfg).get(ref, "")]
 
@@ -924,6 +936,8 @@ def synth(cfg: Config, st: Story, *, only_flagged: bool = False, out_dir: Path |
             continue
         v = vm.for_event(e)
         norm = normalize_for_tts(e.text, lex)
+        if raw(cfg):
+            norm = tts_punct(norm)       # chỉ chữ + . , ? ! ... (chủ kênh 27/12/2026)
         say = v.text_for_engine(norm)   # + tín hiệu [thở dài]/[cười] theo cảm xúc
         parts = split_for_tts(norm, max_syl)
         if say != norm:                  # tín hiệu đầu/cuối gắn vào mảnh đầu/cuối

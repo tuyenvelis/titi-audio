@@ -54,9 +54,14 @@ def main() -> None:
             for i, t in enumerate(job["texts"]):
                 t0 = time.time()
                 cur = t
-                if opt.get("raw"):       # chủ kênh 18/12/2026: cấu hình MẶC ĐỊNH của OmniVoice + giọng mẫu (+ tốc độ 0,9 nếu đặt)
-                    kw = {"speed": float(opt["speed"])} if opt.get("speed") is not None else {}
-                    w = model.generate(text=t, voice_clone_prompt=prompts[key], **kw)[0]
+                if opt.get("raw"):
+                    # chủ kênh 27/12/2026: một dòng kịch bản = MỘT lượt, đọc trọn — không tự chia khúc (audio_chunk_threshold),
+                    # không cắt lặng giữa câu / fade / đệm (postprocess_output, fade, pad); độ dài do titi tính theo âm tiết
+                    # (OmniVoice bắt buộc có độ dài; bộ ước sẵn đếm chữ cái → hụt → nuốt chữ)
+                    durs = opt.get("durations") or []
+                    kw = {"duration": float(durs[i])} if i < len(durs) and durs[i] else {}
+                    w = model.generate(text=t, voice_clone_prompt=prompts[key], postprocess_output=False, fade_duration=0.0,
+                                       pad_duration=0.0, audio_chunk_threshold=1e9, **kw)[0]
                 else:
                     kw = {"speed": float(opt.get("speed", 0.9))}
                     if opt.get("position_temperature") is not None:

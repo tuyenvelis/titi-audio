@@ -247,6 +247,20 @@ def normalize_for_tts(text: str, lexicon: dict[str, str] | None = None) -> str:
     return t
 
 
+def tts_punct(text: str) -> str:
+    """Chữ đưa engine (chủ kênh 27/12/2026): chỉ còn chữ + `. , ? ! ...`. Dấu `:` `;` ngắt như dấu phẩy; ngoặc kép, ngoặc đơn,
+    gạch nối, gạch ngang và ký hiệu khác bỏ (gạch nối giữa chữ → dấu cách)."""
+    t = nfc(text).replace("…", "...")
+    t = re.sub(r"\s*[:;()\[\]–—]\s*", ", ", t)          # : ; ngoặc đơn, gạch ngang → ngắt như dấu phẩy
+    t = re.sub(r"(?<=\w)[-‐‑](?=\w)", " ", t)
+    t = re.sub(r"[^\w\s.,?!]", " ", t)
+    t = re.sub(r"\s+([.,?!])", r"\1", t)
+    t = re.sub(r",(\s*,)+", ",", t)
+    t = re.sub(r"([.?!])\s*,", r"\1", t)
+    t = re.sub(r"\s+", " ", t).strip(" ,")
+    return t
+
+
 _WORD = re.compile(r"[^\W\d_]+", re.UNICODE)
 
 

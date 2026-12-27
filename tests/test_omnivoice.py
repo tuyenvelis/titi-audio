@@ -129,4 +129,15 @@ class RawSig(unittest.TestCase):
         b = omni_cfg()
         b.pipeline["tts"]["raw"] = True
         self.assertNotEqual(engine_sig(a, "x"), engine_sig(b, "x"))
-        self.assertIn(0.9, engine_sig(b, "x"))           # 18/12/2026: đọc thô vẫn giữ tốc độ 0,9 (1,0 đọc nhanh, nuốt chữ)
+        self.assertNotIn(0.9, engine_sig(b, "x"))        # 27/12/2026: đọc thô không dùng speed — độ dài theo âm tiết (pace)
+
+    def test_raw_line_text_and_duration(self):
+        """27/12/2026: chữ vào engine chỉ còn chữ + . , ? ! ... (: ; ngoặc, gạch ngang → phẩy; ngoặc kép bỏ); độ dài theo âm tiết +
+        dấu ngắt — "Một, hai, ba." không bị ước hụt như bộ đếm chữ cái của OmniVoice."""
+        from titi.textnorm import tts_punct
+        from titi.tts import pace_s
+        self.assertEqual(tts_punct('Ngay giữa trang ghi: "Tôi cam kết." Rồi ký; xong (rất khẽ) — hết...'),
+                         "Ngay giữa trang ghi, Tôi cam kết. Rồi ký, xong, rất khẽ, hết...")
+        self.assertEqual(tts_punct("ca-mê-ra"), "ca mê ra")
+        P = {"syllable_s": 0.2, "comma_s": 0.2, "stop_s": 0.4, "edge_s": 0.0}
+        self.assertAlmostEqual(pace_s("Một, hai, ba. Đếm chậm.", {"pace": P}), 5 * 0.2 + 2 * 0.2 + 1 * 0.4)
