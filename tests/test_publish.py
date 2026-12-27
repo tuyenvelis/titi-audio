@@ -9,6 +9,7 @@ from titi import publish as P
 from titi.util import TitiError, write_json
 
 CFG = C.load()
+CFG.pipeline.setdefault("shorts", {})["enabled"] = True   # test luồng có Short (config thật đang tạm ngưng Short)
 
 
 class FakeStory:

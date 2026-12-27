@@ -76,6 +76,14 @@ Luồng rút gọn 12/2026 (~50 lượt gọi model / truyện thay vì ~400; sa
 - Mọi bước sau (voice → … → qa) từ chối chạy khi `adapt.gates.ok(st, "G2")` sai (verdict chưa đạt hoặc script đã đổi).
 - `--practice`: không cấp Số N, không ghi registry/used.json/motif/tên đã dùng/used_art/usage log; cổng vẫn chặn.
 
+## Bài tập → truyện thật (`titi promote <pN>`, chủ kênh 27/12/2026)
+Bài tập đã qua G2 → cấp số thật kế tiếp (data/registry.json), thư mục `pNNN-slug` → `NNN-slug`, câu nhãn "bài tập luyện chuyển
+thể" → "truyện số N" (chỉ câu này), chấm lại G2 bằng code (không gọi model), ghi sổ tên/dàn/motif. Mọi bước sau G2 hết hiệu lực:
+`titi run N` làm lại seo_plan → DUYỆT 1 (chủ kênh) → giọng… → DUYỆT 2 (chủ kênh) → gói đăng + Kho.
+
+## Short tạm ngưng (`shorts.enabled: false`, chủ kênh 27/12/2026)
+`titi run` bỏ bước shorts; qa / Kho / đăng / SEO coi truyện không có Short (`project.short_items`). Bật lại: `enabled: true`.
+
 ## Timeline (quy tắc khoảng nghỉ)
 Sau mỗi câu 0,28 s; đổi người nói +0,22 s; đổi cảnh +0,9 s (ranh giới cảnh nằm giữa khoảng này); [SFX]/[ENV] cũ bị bỏ qua (chỉ giọng);
 `[NGẮT:x]` +x; `[IM_LẶNG:x]` +x và tắt ENV; `[AD_BREAK]` +0,8 s; đầu phần +0,6 s. Số ở `pipeline.yaml` → `timeline.gaps`.

@@ -23,6 +23,7 @@ class TmpStory(unittest.TestCase):
         pipe = copy.deepcopy(CFG.pipeline)
         pipe["paths"].update({"stories": str(self.tmp / "stories"), "registry": str(self.tmp / "registry.json"),
                               "cache": str(self.tmp / "cache")})
+        pipe["shorts"]["enabled"] = True   # test có bước shorts
         self.cfg = C.Config(**{**CFG.__dict__, "pipeline": pipe})
         self.st = Story.create(self.cfg, "thử tự xử lý", practice=True)
         resilience._EVENTS.clear()

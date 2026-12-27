@@ -155,7 +155,9 @@ visual:                       # titi visual — tranh tô màu (titi/art, thông
   gpu_encode: false           # libx264 (0 VRAM — chừa GPU cho OmniVoice/ComfyUI); true = h264_nvenc
   audio_kbps: 128             # AAC của final.mp4/Shorts (giọng đọc). Trước: 192
 
-shorts:                       # chọn SAU giọng (titi/shorts_plan.py, docs/RULES.md §7); một bản dùng chung YouTube Shorts + TikTok.
+shorts:
+  enabled: false              # TẠM NGƯNG toàn bộ Short (chủ kênh 27/12/2026) — titi run chỉ ra video dài; true = bật lại
+                              # chọn SAU giọng (titi/shorts_plan.py, docs/RULES.md §7); một bản dùng chung YouTube Shorts + TikTok.
                               # SHORT = MỘT KHÚC TRUYỆN LIỀN (chủ kênh 02/12/2026): nối tiếp từ câu truyện đầu tiên, không cắt ghép
   count: [2, 5]               # số Short mỗi truyện
   max_s: 179                  # trần mỗi Short, tính cả lặng đầu/cuối (chủ kênh 05/12/2026: ≤ 179 s, chừa biên dưới 3 phút) (đủ trọn một tình huống: mở – đẩy căng – treo)

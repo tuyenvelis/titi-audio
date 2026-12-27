@@ -26,6 +26,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
 from .publish import VN, from_iso, parse_at, parse_hhmm, pcfg, spread_shorts
+from .project import short_items
 from .util import ROOT, TitiError, log, read_json, write_json
 
 KHO = ROOT / "data" / "kho.json"
@@ -66,7 +67,7 @@ def story_rows(cfg, now: datetime | None = None) -> list[dict]:
         if st.practice or (not st.done("qa") and not (pub.get("long") or {}).get("id")):
             continue
         meta = read_json(st.p("upload", "metadata.json"), default={}) or {}
-        shorts = [s for s in (read_json(st.p("shorts", "shorts.json"), default=[]) or []) if st.p("shorts", s["file"]).is_file()]
+        shorts = short_items(cfg, st)
         ps = (read_json(st.p("upload", "publish_state.json"), default={}) or {}).get("items") or {}
         tl = read_json(st.p("timeline.json"), default={}) or {}
         long = pub.get("long") or {}

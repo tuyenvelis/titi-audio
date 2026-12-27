@@ -52,6 +52,19 @@ def slugify(s: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", s).strip("-")[:40] or "truyen"
 
 
+def shorts_on(cfg) -> bool:
+    """`shorts.enabled: false` (chủ kênh 27/12/2026: "toàn bộ quy trình short tạm ngưng") → titi run bỏ bước shorts; qa / kho / đăng
+    / SEO coi như truyện không có Short (file Short cũ trong thư mục truyện bị bỏ qua)."""
+    return bool((cfg.pipeline.get("shorts") or {}).get("enabled", True))
+
+
+def short_items(cfg, st) -> list[dict]:
+    """Các Short đã dựng của truyện (shorts/shorts.json, file còn) — rỗng khi Short tạm ngưng."""
+    if not shorts_on(cfg):
+        return []
+    return [s for s in (read_json(st.p("shorts", "shorts.json"), default=[]) or []) if st.p("shorts", s["file"]).is_file()]
+
+
 class Registry:
     """Sổ số thứ tự Ti Ti Audio: mỗi truyện một số duy nhất, không bao giờ dùng lại."""
 

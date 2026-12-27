@@ -604,7 +604,8 @@ def pack(cfg: Config, st: Story) -> dict:
     write_json(st.p("chapters.json"), chj)   # tương thích tools/yt/yt-report.mjs
 
     iq = P.get("iq")
-    shorts = read_json(st.p("shorts", "shorts.json"), default=[])
+    from .project import short_items
+    shorts = short_items(cfg, st)
     md = [f"# {title}", "", f"Độ dài: {mmss(tl['duration'])} · Nhãn: {title_label(cfg, st).lstrip('| ')}"
           + (" · **BÀI TẬP** (số giả Số 0, không đăng)" if st.practice else ""), "",
           "## Tiêu đề (câu móc — đóng băng ở upload/plan.json)", title]

@@ -9,7 +9,7 @@ import sys
 from pathlib import Path
 
 from . import config as C
-from .project import STEPS, Story
+from .project import STEPS, Story, shorts_on
 from .util import ROOT, TitiError, log, read_json, read_text
 
 
@@ -102,6 +102,12 @@ def cmd_lint(cfg, a):
     rep = lint(parse(read_text(st.p("script.txt"))), cfg, bible, index=st.index)
     print(rep.text())
     sys.exit(0 if rep.ok else 1)
+
+
+def cmd_promote(cfg, a):
+    from .promote import promote
+    st = promote(cfg, _story(cfg, a.id))
+    log(f"→ chạy `titi run {st.ref}` (dừng ở DUYỆT 1)")
 
 
 def cmd_kinship(cfg, a):
@@ -429,11 +435,15 @@ def cmd_run(cfg, a):
     from .llm import LLMQuotaError
     failed: dict[str, str] = {}
 
+    off = set() if shorts_on(cfg) else {"shorts"}
+    if off:
+        log("  ℹ Short đang tạm ngưng (shorts.enabled: false) — chỉ ra video dài")
+
     def attempt(s: str) -> bool:
         st = _story(cfg, a.id)
-        if st.done(s):
+        if st.done(s) or s in off:
             return True
-        if any(d in failed or not st.done(d) for d in RUN_DEPS.get(s, [])):
+        if any(d not in off and (d in failed or not st.done(d)) for d in RUN_DEPS.get(s, [])):
             return False   # phụ thuộc việc đã hỏng / chưa xong → để vòng cuối
         need_content(cfg, st, s)
         ns = argparse.Namespace(id=a.id, flagged=False, title=None, no_llm=False)
@@ -460,7 +470,7 @@ def cmd_run(cfg, a):
         log(f"  ℹ qa chạy lại: {why}")
     for s in AUTO:
         attempt(s)
-    retry = [s for s in AUTO if not _story(cfg, a.id).done(s)]
+    retry = [s for s in AUTO if s not in off and not _story(cfg, a.id).done(s)]
     for s in retry:   # vòng cuối: thử lại một lần các việc hỏng / bị chặn vì phụ thuộc
         was = failed.pop(s, None)
         if was:
@@ -663,6 +673,8 @@ def main(argv=None):
     s = sp.add_parser("remake", help="sáng tác từ cốt (titi/write, RULES 2.8) → verdict G2; --chuyen-the: chuyển thể 1-1 cũ (titi/adapt)"); s.add_argument("id"); s.add_argument("--chuyen-the", action="store_true", help="luồng chuyển thể 1-1 cũ (--upto/--scope chỉ dùng ở luồng này)"); s.add_argument("--upto", choices=["G0", "G2"], default="G2"); s.add_argument("--scope", help="0..1 (vd. 0.68) hoặc ep1/ep2 — chỉ chuyển thể một phần"); s.add_argument("--practice", action="store_true", help="đánh dấu truyện bài tập"); s.set_defaults(fn=cmd_remake)
     s = sp.add_parser("fixlines", help='sửa theo câu do người soát chỉ ra (trước DUYỆT 1): --line N "lý do" (lặp lại được); chỉ các dòng đó, một vòng, rồi kiểm lại G2'); s.add_argument("id"); s.add_argument("--line", nargs=2, action="append", metavar=("N", "LÝ_DO")); s.set_defaults(fn=cmd_fixlines)
     s = sp.add_parser("lint", help="kiểm tra kịch bản (không gọi LLM)"); s.add_argument("id"); s.set_defaults(fn=cmd_lint)
+    s = sp.add_parser("promote", help="đổi bài tập (pN) đã qua G2 thành truyện thật: cấp số, câu nhãn, chấm lại G2 bằng code; duyệt 1/2 lại")
+    s.add_argument("id"); s.set_defaults(fn=cmd_promote)
     s = sp.add_parser("kinship", help="cây gia phả + bảng xưng hô (bible.family) → family.md"); s.add_argument("id"); s.set_defaults(fn=cmd_kinship)
     s = sp.add_parser("approve", help="duyệt (1: kịch bản + chữ đóng băng, 2: thành phẩm) — terminal (gõ lại số truyện) hoặc --chat \"duyệt <1|2> số <N>\""); s.add_argument("id"); s.add_argument("gate", choices=["1", "2"]); s.add_argument("--note"); s.add_argument("--force", metavar="LÝ_DO", default=None, help="DUYỆT 2: chấp nhận QA kỹ thuật chưa đạt (ghi lý do); không bỏ qua được cổng nội dung"); s.add_argument("--chat", metavar="CÂU", default=None, help='duyệt trong chat: nguyên văn câu chủ kênh, dạng "duyệt <1|2> số <N>"'); s.set_defaults(fn=cmd_approve)
     s = sp.add_parser("voice", help="đọc giọng từng câu (OmniVoice)"); s.add_argument("id"); s.add_argument("--flagged", action="store_true", help="chỉ đọc lại câu nghi lỗi"); s.add_argument("--out", metavar="THƯ_MỤC", help="chạy thử để đo: đọc vào thư mục này, không đụng voice/ của truyện"); s.set_defaults(fn=cmd_voice)

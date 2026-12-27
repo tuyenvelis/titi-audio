@@ -128,7 +128,8 @@ def run_qa(cfg: Config, st: Story) -> dict:
         for x in sz.get("warnings", []):
             warn(x)
 
-    if st.p("shorts", "plan.json").exists():          # Shorts = khúc truyện liền (docs/RULES.md §7): kiểm kiểu lint
+    from .project import shorts_on
+    if shorts_on(cfg) and st.p("shorts", "plan.json").exists():          # Shorts = khúc truyện liền (docs/RULES.md §7): kiểm kiểu lint
         from .shorts_plan import lint_saved
         for x in lint_saved(cfg, st):
             err(f"Shorts: {x}")
@@ -263,7 +264,8 @@ def safe_zone(cfg: Config, st: Story) -> dict:
     art = read_json(st.p("visual", "art.json"), default={}) or {}
     if art.get("overlay"):
         sets.append(("video", with_label(art)))
-    for f in sorted(st.p("shorts").glob("short_*.art.json")):
+    from .project import shorts_on
+    for f in (sorted(st.p("shorts").glob("short_*.art.json")) if shorts_on(cfg) else []):
         sets.append((f.stem.split(".")[0], with_label(read_json(f))))
     out = {"samples": 0, "errors": [], "warnings": []}
     if not sets:

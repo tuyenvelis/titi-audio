@@ -238,7 +238,12 @@ def finalize(ctx, loc: dict, body: list[str], sofar: str, recheck) -> tuple[list
     # sau câu kết) chuyển xuống sau lời bình
     q = body[-1] if body and body[-1].startswith("[DẪN]") and body[-1].rstrip().endswith("?") else None
     core = [l for l in (body[:-1] if q else body) if l != lab]
-    lines_c = list(comment.get("lines") or []) + ([q] if q else [])
+    lines_c = list(comment.get("lines") or [])
+    if q:   # một câu hỏi bình luận duy nhất (của bước viết): lời bình tự kết bằng câu hỏi thì bỏ câu đó (p7 27/12/2026: hai câu
+        #     hỏi cùng ý liền nhau ở cuối truyện)
+        while lines_c and lines_c[-1].rstrip().endswith("?"):
+            lines_c.pop()
+        lines_c.append(q)
     out, orep = fin(ctx, loc, core, comment=lines_c or None, recheck=recheck)
     if not q:
         orep.setdefault("warnings", []).append("bước viết không đặt câu hỏi bình luận cuối truyện")

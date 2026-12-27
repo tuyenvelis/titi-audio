@@ -115,7 +115,8 @@ def build_job(cfg, st, long_at: datetime | None, shorts_at: list[datetime] | Non
     long_file = st.p("final.mp4")
     if not long_file.is_file():
         raise TitiError(f"{st.id}: thiếu final.mp4")
-    shorts = [s for s in (read_json(st.p("shorts", "shorts.json"), default=[]) or []) if st.p("shorts", s["file"]).is_file()]
+    from .project import short_items
+    shorts = short_items(cfg, st)
     now = now or datetime.now(VN)
     base = long_at or now
     if shorts_at is None:
