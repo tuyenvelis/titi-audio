@@ -245,11 +245,14 @@ def to_loc(ctx, O: dict) -> tuple[dict, list[dict]]:
     for p in order:
         e, g, age = str(p["id"]), ("nữ" if p.get("gender") == "nữ" else "nam"), int(p.get("age") or 30)
         o = old.get(e)
-        if o and o.get("gender") == g and (not father.get(e) or sur_of.get(father[e]) in (None, o.get("surname"))):
+        sp = spouse.get(e, "")                # họ người phối ngẫu: đã bốc, bị ép theo cha họ, hoặc tên cũ sẽ giữ
+        sp_sur = {x for x in (sur_of.get(sp), sur_of.get(father.get(sp, "")), (old.get(sp) or {}).get("surname")) if x} if sp else set()
+        if (o and o.get("gender") == g and (not father.get(e) or sur_of.get(father[e]) in (None, o.get("surname")))
+                and o.get("surname") not in sp_sur):   # tên cũ trùng họ vợ / chồng → bốc lại (model không sửa được)
             full, sur, given = o["name"], o["surname"], o["given"]            # dựng lại bảng: giữ tên đã bốc
         else:
             full, sur, given = pick_name(g, age, region, rng, taken_g, taken_f, avoid, surname=sur_of.get(father.get(e, "")),
-                                         avoid_surnames={sur_of[spouse[e]]} if spouse.get(e) in sur_of else None)
+                                         avoid_surnames=sp_sur or None)
         sur_of[e] = sur
         taken_g.add(given)
         taken_f.add(full)

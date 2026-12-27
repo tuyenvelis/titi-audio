@@ -225,3 +225,47 @@ class Flow(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class KeepOldNames(unittest.TestCase):
+    def test_old_name_same_surname_as_spouse_is_repicked(self):
+        """Tên giữ từ bảng cũ trùng họ chồng → bốc lại (Số 2, 27/12: dàn kẹt 'vợ cùng họ với chồng', model không sửa được)."""
+        from titi.write import WCtx
+        from titi.write.outline import to_loc
+        from titi.adapt.common import write_json
+        with tempfile.TemporaryDirectory() as d:
+            st = St(d)
+            O = outline()
+            O["family"] = {"marriages": [{"chong": "p2", "vo": "p1"}]}
+            ctx = WCtx(load(), st, practice=True)
+            loc, _ = to_loc(ctx, O)
+            sur = {p["entity"]: p["surname"] for p in loc["persons"]}
+            old = [{**p, "surname": sur["p2"], "name": sur["p2"] + " " + p["given"]} if p["entity"] == "p1" else p for p in loc["persons"]]
+            st.p("adapt").mkdir(exist_ok=True)
+            write_json(st.p("adapt", "localization.json"), {"persons": old})
+            loc2, F = to_loc(ctx, O)
+            s2 = {p["entity"]: p["surname"] for p in loc2["persons"]}
+            self.assertNotEqual(s2["p1"], s2["p2"])
+            self.assertFalse([f for f in F if "cùng họ" in f["msg"]])
+
+    def test_wife_picked_first_avoids_husbands_father_surname(self):
+        """Vợ là người kể (bốc trước chồng), tên cũ của vợ mang họ cha chồng → bốc lại họ vợ (chồng bị ép theo họ cha)."""
+        from titi.write import WCtx
+        from titi.write.outline import to_loc
+        from titi.adapt.common import write_json
+        with tempfile.TemporaryDirectory() as d:
+            st = St(d)
+            O = outline()
+            O["persons"].append({"id": "p4", "gender": "nam", "age": 62, "role_vn": "ba chồng"})
+            O["family"] = {"marriages": [{"chong": "p2", "vo": "p1"}], "parents": [{"con": "p2", "bo": "p4"}]}
+            ctx = WCtx(load(), st, practice=True)
+            loc, _ = to_loc(ctx, O)
+            sur = {p["entity"]: p["surname"] for p in loc["persons"]}
+            old = [{**p, "surname": sur["p4"], "name": sur["p4"] + " " + p["given"]} if p["entity"] == "p1" else p for p in loc["persons"]]
+            st.p("adapt").mkdir(exist_ok=True)
+            write_json(st.p("adapt", "localization.json"), {"persons": old})
+            loc2, F = to_loc(ctx, O)
+            s2 = {p["entity"]: p["surname"] for p in loc2["persons"]}
+            self.assertEqual(s2["p2"], s2["p4"])
+            self.assertNotEqual(s2["p1"], s2["p2"])
+            self.assertFalse([f for f in F if "cùng họ" in f["msg"]])

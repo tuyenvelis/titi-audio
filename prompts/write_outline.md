@@ -35,6 +35,8 @@ CÁCH GHI
   (miền Nam: con cả là Hai, rồi Ba, Tư, Năm, Sáu…, con út là Út; miền Bắc: cả, hai, ba…) VÀ ghi thứ vào "role_vn" (vd "chú Ba, em
   ruột của p2"). Anh chị em ruột: thứ khớp tuổi (lớn hơn thì thứ nhỏ hơn). Vợ / chồng được gọi theo thứ của người kia (thím Ba là
   vợ chú Ba) — không ghi "thu" cho người làm dâu / rể theo thứ nhà chồng / vợ. Thứ KHÔNG phải tên: tên do code bốc, không bao giờ là số.
+- "age": tuổi vào ngày truyện mở; người đã mất ghi tuổi NẾU CÒN SỐNG tới hôm đó (code so tuổi cha mẹ – con, vợ – chồng), năm mất
+  ghi ở "truth" / "role_vn".
 - "years": số năm nhân vật đã làm / ở / quen (bắt đầu lúc mấy tuổi, bao nhiêu năm) — để code kiểm với tuổi.
 - Cảnh hồi tưởng (lùi ngày) ghi "flashback": true; còn lại ngày cảnh đi tới.
 - MỖI CẢNH LÀ MỘT MÀN ĐỐI ĐẦU (luật 2.3 "Cảnh = màn đối đầu"): một chỗ, một lúc, một cuộc đối đầu trực diện. Ghi "muon" (ai muốn
