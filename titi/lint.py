@@ -343,6 +343,8 @@ def kin_check(rep: Report, script: Script, bible: dict, cfg: Config) -> None:
         trai "chú Ba" theo cách con mình gọi; chủ kênh 18/12/2026)."""
         if (r := fam.relation(x, k)) and addr_ok(r, term):
             return True
+        if (a := fam.address(x, k)) and base(term) in (a.get("calls") or []) + (a.get("narr") or []):
+            return True              # ngoài gia đình theo family.ties: "chú Tư" gọi ông bán mít có thứ Tư (Số 2, 27/12)
         return any((r := fam.relation(c, k)) and addr_ok(r, term) for c in fam.children(x) if c != k)
 
     def anyone_calls(y: str, term: str) -> bool:

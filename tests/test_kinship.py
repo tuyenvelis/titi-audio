@@ -245,6 +245,17 @@ class SouthernOrdinals(unittest.TestCase):
         self.assertEqual(kin_errors("[NỮ:Vy|bình_thường @Mai] Má ơi, thím Ba Hoa mới gọi con."), [])
         self.assertTrue(kin_errors("[NỮ:Vy|bình_thường @Mai] Má ơi, thím Tư gọi con."))      # không ai mang thứ Tư phía chú
 
+    def test_non_kin_ordinal_via_ties(self):
+        """Ông bán mít thứ Tư (không họ hàng), ties: Vy gọi 'chú' → "chú Tư" hợp lệ (Số 2, 27/12: bị chặn nhầm)."""
+        import copy
+        fam = copy.deepcopy(FAMILY)
+        fam["persons"].append(P("ông_Thành", "Trần Văn Thành", "nam", 68, "Tư"))
+        fam["ties"] = [{"a": "Vy", "b": "ông_Thành", "quan_he": ["thân"], "a_goi_b": "chú", "a_xung": "cháu", "b_goi_a": "cháu", "b_xung": "chú"},
+                       {"a": "Khải", "b": "ông_Thành", "quan_he": ["thân"], "a_goi_b": "chú", "a_xung": "cháu", "b_goi_a": "cháu", "b_xung": "chú"}]
+        b = bible(fam)
+        self.assertEqual(kin_errors("[NỮ:Vy|bình_thường @Khải] Ba ơi, chú Tư Thành mới tới.", b), [])
+        self.assertTrue(kin_errors("[NỮ:Vy|bình_thường @Khải] Ba ơi, chú Sáu mới tới.", b))     # không ai thứ Sáu
+
     def test_call_by_child(self):
         self.assertEqual(kin_errors("[NỮ:Mai|bình_thường @Khải] Anh, chú Ba nói mai qua."), [])     # vợ gọi em chồng theo con
         self.assertEqual(kin_errors("[NAM:Khải|bình_thường @Mai] Em, chú Ba nói mai qua."), [])     # anh gọi em trai theo con
