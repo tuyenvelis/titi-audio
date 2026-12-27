@@ -256,6 +256,20 @@ class SouthernOrdinals(unittest.TestCase):
         self.assertEqual(kin_errors("[NỮ:Vy|bình_thường @Khải] Ba ơi, chú Tư Thành mới tới.", b), [])
         self.assertTrue(kin_errors("[NỮ:Vy|bình_thường @Khải] Ba ơi, chú Sáu mới tới.", b))     # không ai thứ Sáu
 
+    def test_narration_chu_ay_after_ordinal_mention(self):
+        """Người kể Thảo (chồng Nam, không có chú ruột). "Chú Tư nhìn theo… chú ấy" = ông_Thành (thứ Tư), không phải chồng (Số 2)."""
+        import copy
+        fam = copy.deepcopy(FAMILY)
+        fam["goc_nhin"] = "ngôi thứ nhất:Thảo"
+        fam["marriages"].append({"chong": "Nam", "vo": "Thảo"})
+        fam["persons"].append(P("ông_Thành", "Trần Văn Thành", "nam", 68, "Tư"))
+        fam["ties"] = [{"a": "Thảo", "b": "ông_Thành", "quan_he": ["thân"], "a_goi_b": "chú", "a_xung": "cháu", "b_goi_a": "cháu", "b_xung": "chú"},
+                       {"a": "Nam", "b": "ông_Thành", "quan_he": ["thân"], "a_goi_b": "chú", "a_xung": "cháu", "b_goi_a": "cháu", "b_xung": "chú"}]
+        body = ("[NAM:Nam|bình_thường @ông_Thành] Chú Tư, cháu ra cân liền nghen chú.\n"
+                "[DẪN] Chú Tư nhìn theo, gãi đầu.\n[DẪN] Tôi không hiểu chú ấy định nói gì.")
+        rep = lint(parse("[PART:1]\n[BEAT:1]\n[SCENE:villa_living]\n" + body + "\n"), CFG, bible(fam), index=1)
+        self.assertEqual([i.message for i in rep.issues if i.rule == "xưng_hô" and "là \"chú\"" in i.message], [])
+
     def test_call_by_child(self):
         self.assertEqual(kin_errors("[NỮ:Mai|bình_thường @Khải] Anh, chú Ba nói mai qua."), [])     # vợ gọi em chồng theo con
         self.assertEqual(kin_errors("[NAM:Khải|bình_thường @Mai] Em, chú Ba nói mai qua."), [])     # anh gọi em trai theo con

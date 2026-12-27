@@ -579,6 +579,21 @@ def address_check(rep: Report, script: Script, bible: dict, cfg: Config) -> None
         beat[e.lineno] = cur
         if e.is_speech and e.speaker != "DẪN" and e.key:
             beat_speakers.setdefault(cur, set()).add(fam.key(e.key))
+    by_thu: dict[str, list[str]] = {}
+    for k, q in fam.persons.items():
+        if q.get("thu"):
+            by_thu.setdefault(q["thu"], []).append(k)
+
+    def thu_mentions(text: str) -> list[str]:
+        """"Chú Tư", "cô Út" → người mang thứ đó (duy nhất) cũng là người vừa được nhắc (Số 2, 27/12: "Chú Tư nhìn theo… Tôi
+        không hiểu chú ấy…" bị bắt nhầm là chồng)."""
+        out = []
+        for m in _THU_REF.finditer(nfc(text)):
+            male = m.group(0).split()[0].lower() in ("anh", "chú", "cậu", "bác", "ông", "dượng")
+            c = [k for k in by_thu.get(m.group(1), []) if fam.male(k) == male]
+            if len(c) == 1:
+                out.append(c[0])
+        return out
     recent: list[list[str]] = []
     last_beat = object()
     roles = role_index(bible)
@@ -589,7 +604,7 @@ def address_check(rep: Report, script: Script, bible: dict, cfg: Config) -> None
         b = beat[e.lineno]
         if b != last_beat:
             recent, last_beat = [], b
-        names_here = [k for _, _, k in mentions(e.text, idx, comp)] + role_mentions(e.text, roles)
+        names_here = [k for _, _, k in mentions(e.text, idx, comp)] + role_mentions(e.text, roles) + thu_mentions(e.text)
         if e.speaker == "DẪN":
             if fam.pov:
                 window = [k for ks in recent[-RECENT_LINES:] for k in ks] + names_here
@@ -633,6 +648,8 @@ def address_check(rep: Report, script: Script, bible: dict, cfg: Config) -> None
         recent.append(names_here + ([fam.key(e.key)] if e.speaker != "DẪN" and e.key else []))
 
 
+_THU_REF = re.compile(r"(?<!\w)(?:[Aa]nh|[Cc]hị|[Cc]hú|[Cc]ô|[Cc]ậu|[Dd]ì|[Bb]ác|[Ôô]ng|[Bb]à|[Tt]hím|[Mm]ợ|[Dd]ượng)\s+"
+                     r"(Cả|Hai|Ba|Tư|Năm|Sáu|Bảy|Tám|Chín|Mười|Út)(?!\w)")
 STEP_LABELS = {"mẹ kế", "cha dượng", "vợ của bố", "chồng của mẹ"}
 _FOSTER = re.compile(r"\b(mẹ|bố|ba|má|cha) nuôi\b(?!\s+(?:con|nó|em|cháu|mình|chúng|các|anh|chị)\b)"   # "bố nuôi con …" = động từ
                      r"(?!\s+tôi\s+(?:lớn|khôn|ăn|từ|bao|ngần|suốt|mấy|đến|tới|được|bằng)\b)", re.I)
