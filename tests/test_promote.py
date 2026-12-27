@@ -162,3 +162,27 @@ class OneClosingQuestion(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class HooksStale(unittest.TestCase):
+    def test_hooks_older_than_script_is_stale(self):
+        import os
+        import tempfile
+        from pathlib import Path
+        from titi.hooks import stale
+
+        class S:
+            def __init__(self, d):
+                self.d = Path(d)
+
+            def p(self, *a):
+                return self.d.joinpath(*a)
+        with tempfile.TemporaryDirectory() as d:
+            st = S(d)
+            st.p("upload").mkdir()
+            st.p("upload", "hooks.json").write_text("{}", encoding="utf-8")
+            st.p("script.txt").write_text("x", encoding="utf-8")
+            os.utime(st.p("upload", "hooks.json"), (1000, 1000))
+            self.assertTrue(stale(st))
+            os.utime(st.p("upload", "hooks.json"), (4e9, 4e9))
+            self.assertFalse(stale(st))

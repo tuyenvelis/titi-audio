@@ -416,7 +416,11 @@ def cmd_run(cfg, a):
     if not st.done("seo_plan"):
         from .hooks import chosen, propose
         from .seo import plan
-        if not chosen(st):   # câu móc = dịch tiêu đề nguồn (dùng cho tiêu đề + thumbnail), trước khi đóng băng chữ
+        from .hooks import stale as hooks_stale
+        old = hooks_stale(st)
+        if old:              # kịch bản viết lại sau khi có tiêu đề → tiêu đề cũ kể chuyện cũ (Số 3, 27/12: "kể cho chó" còn sót)
+            log("  tiêu đề cũ hơn kịch bản → làm lại tiêu đề")
+        if old or not chosen(st):   # câu móc = dịch tiêu đề nguồn (dùng cho tiêu đề + thumbnail), trước khi đóng băng chữ
             with run_log(st, "hook"):
                 propose(cfg, st)
         with run_log(st, "seo"):

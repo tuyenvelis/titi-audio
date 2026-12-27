@@ -555,5 +555,11 @@ def _propose(cfg: Config, st: Story) -> dict:
     return _save(st, out)
 
 
+def stale(st) -> bool:
+    """Tiêu đề làm trước khi kịch bản được viết lại → kể chuyện cũ, phải làm lại (Số 3, 27/12/2026)."""
+    hk, sc = st.p("upload", "hooks.json"), st.p("script.txt")
+    return hk.exists() and sc.exists() and hk.stat().st_mtime < sc.stat().st_mtime
+
+
 def chosen(st: Story) -> str | None:
     return (read_json(st.p("upload", "hooks.json"), default={}) or {}).get("chosen")
