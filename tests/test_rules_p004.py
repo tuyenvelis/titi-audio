@@ -129,6 +129,12 @@ class EraCase(unittest.TestCase):
         L = [(1, "[DẪN] Em đưa chị mười cây vàng."), (2, "[DẪN] Thêm năm cây hai chỉ vàng."), (3, "[DẪN] Thêm mười hai cây vàng.")]
         self.assertEqual([f["line"] for f in hard.money_in_table(L, loc)], [3])
 
+    def test_modern_money_table_with_gold_row(self):
+        from titi.adapt import hard        # Số 3 (27/12): bảng tiền thời nay có khoản vàng (unit chỉ, không vnd) → KeyError
+        loc = {"money": [{"vnd": 200000000, "words": "hai trăm triệu"}, {"chi": 5, "unit": "chỉ", "words": "năm chỉ"}]}
+        L = [(1, "[DẪN] Nó dụ tôi hai trăm triệu."), (2, "[DẪN] Nó đòi ba trăm triệu.")]
+        self.assertEqual([f["line"] for f in hard.money_in_table(L, loc)], [2])
+
     def test_uncle_pair_valid(self):
         from titi.adapt.localize import address_problems         # cậu ruột / cậu của vợ ↔ cháu (p005)
         self.assertEqual(address_problems([{"a": "Q", "b": "T", "a_goi_b": "cậu", "a_xung": "cháu"},

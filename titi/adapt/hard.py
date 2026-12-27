@@ -182,7 +182,7 @@ def money_in_table(lines: list[tuple[int, str]], loc: dict) -> list[dict]:
     if is_ancient(loc):
         return gold_in_table(lines, loc)
     from ..money import find_amounts
-    allowed = {int(m["vnd"]) for m in loc.get("money") or []}
+    allowed = {int(m["vnd"]) for m in loc.get("money") or [] if m.get("vnd") is not None}   # khoản vàng (chỉ / cây) không có vnd
     for t in loc.get("money_extra") or []:
         allowed.add(int(t))
     out = []
