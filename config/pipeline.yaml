@@ -94,7 +94,7 @@ tts:
     "tt": "ti ti"
   asr_fold_initials: [[tr, ch], [gi, d], [r, d], [s, x]]   # giọng Bắc: phụ âm đầu đọc như nhau, Whisper chép lệch
   max_retakes: 3              # gồm vòng đầu — giữ 3 vòng cả khi đọc chồng (chủ kênh 06/12/2026; 2 vòng còn 12 câu nghi lỗi so với 9)
-  overlap: true               # đọc chồng (engine + Whisper nạp một lần, Whisper kiểm lô vừa đọc lúc engine đọc lô sau): p005 904 → 699 s
+  overlap: false              # TẮT 27/12/2026: OmniVoice + Whisper large-v3 cùng GPU 6 GB → VRAM 5,8 GB, nghẽn (p7: 128 câu/22 phút). Trước: đọc chồng (engine + Whisper nạp một lần, Whisper kiểm lô vừa đọc lúc engine đọc lô sau): p005 904 → 699 s
   overlap_max_vram_mib: 5900  # VRAM đỉnh (cả máy) vượt → tắt đọc chồng cho truyện đó, đọc tuần tự, cảnh báo; lỗi GPU cũng vậy
   flagged_keep_timing: {max_pad_s: 0.6, max_speedup: 1.10}   # `titi voice --flagged`: câu đọc lại nắn về đúng độ dài cũ (thêm lặng / tăng tốc) → mốc thời gian không đổi, không dựng lại hình
   asr_skip_interjections: [a, á, à, ả, ạ, ã, ô, ồ, ố, ôi, ối, ơ, ờ, ớ, ừ, ư, ê, ế, ề, hả, hử, hừ, hự, ha, hà, há, hơ, ui, ái, ây, ấy, oa, ồ, ơi, ủa, ưm, hm, ừm]

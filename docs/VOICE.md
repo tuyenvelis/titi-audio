@@ -198,7 +198,7 @@ không tự tắt. Câu nghi lỗi còn 10 (Số 1 còn 1) — nghe đúng mốc
   không đệm. Độ dài đưa vào (`duration`) = âm tiết × `pace.syllable_s` + dấu phẩy × `comma_s` + dấu kết câu giữa dòng × `stop_s`
   + `edge_s` (khớp giọng mẫu: 39 âm tiết / 8,35 s).
 - Chữ vào engine chỉ còn chữ + `. , ? ! ...`; `:` `;` ngoặc đơn, gạch ngang → dấu phẩy; ngoặc kép, gạch nối bỏ (`tts_punct`).
-- Tag kịch bản không vào engine (chỉ để chọn hình/Short/lint). Engine ra 24 kHz, đổi 48 kHz để trộn cùng nhạc/SFX 48 kHz.
+- Tag kịch bản không vào engine (chỉ để chọn hình/Short/lint). Engine ra 24 kHz; quy trình đặt cứng 48 kHz (`audio.SR`) nên đổi lên 48 kHz — quy trình chỉ có giọng, không nhạc/SFX.
 
 ## Đọc theo khúc + soát (chủ kênh 18/12/2026) — đã thay
 `tts.raw: true` + `tts.unit: scene` + `tts.asr_check: true` (`titi/voice_scene.py`):
