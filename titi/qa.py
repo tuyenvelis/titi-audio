@@ -140,7 +140,7 @@ def run_qa(cfg: Config, st: Story) -> dict:
     flagged = [l for l in lines if l.get("flag")]
     res["checks"]["tts_flagged"] = len(flagged)
     if flagged:
-        warn(f"{len(flagged)} câu giọng nghi đọc sai (CER > {cfg.pipeline['tts']['max_cer']})")
+        warn(f"{len(flagged)} câu giọng nghi đọc sai (CER > {cfg.pipeline['tts']['max_cer']} hoặc thiếu ≥ {cfg.pipeline['tts'].get('max_missing_words', 2)} chữ liền)")
 
     mixinfo = read_json(st.p("audio", "mix.json"))
     x = line_level_warning(mixinfo)
@@ -228,7 +228,7 @@ def _review_md(cfg: Config, st: Story, tl: dict, flagged: list, res: dict, meta:
         tmap = {l["i"]: l for l in tl["lines"]}
         for f in flagged[:40]:
             t = tmap.get(f["i"], {}).get("start", 0)
-            L.append(f"- [ ] {mmss(t)} · CER {f['cer']} · {f['text'][:70]}")
+            L.append(f"- [ ] {mmss(t)} · CER {f['cer']}{f' · thiếu {f["miss"]} chữ liền' if f.get('miss') else ''} · {f['text'][:70]}")
     L += ["", "## Gói đăng", f"- [ ] Chọn tiêu đề: {meta.get('title', '—')}", "- [ ] Thumbnail: upload/thumbnail.png (kết quả kiểm ở upload/thumbnails.json)",
           "- [ ] Xem lướt Shorts (shorts/)",
           "- [ ] Câu hỏi **nội dung đã thay đổi/tổng hợp** khi đăng trên YouTube Studio: trả lời đúng thực tế — giọng đọc là giọng AI; "

@@ -87,6 +87,8 @@ tts:
   asr_model: large-v3
   asr_device: cuda           # cpu = Whisper int8 trên CPU (dự phòng khi GPU 6 GB chật); Whisper chỉ nạp sau khi engine rời GPU
   asr_cpu_threads: 8
+  max_missing_words: 2        # Whisper không nghe thấy ≥ 2 chữ kịch bản liền nhau → câu hỏng, đọc lại đúng câu đó (OmniVoice bỏ chữ
+                              # ngẫu nhiên — chủ kênh 27/12/2026 "Đọc lại câu thiếu"); tính chung số vòng max_retakes
   max_cer: 0.12               # tỉ lệ sai ký tự tối đa giữa câu đọc và kịch bản
   asr_aliases:                # Whisper viết khác chữ trong kịch bản nhưng đọc đúng → quy về một dạng trước khi so
     "tt audio": "ti ti audio"

@@ -131,6 +131,17 @@ class RawSig(unittest.TestCase):
         self.assertNotEqual(engine_sig(a, "x"), engine_sig(b, "x"))
         self.assertNotIn(0.9, engine_sig(b, "x"))        # 27/12/2026: đọc thô không dùng speed — độ dài theo âm tiết (pace)
 
+    def test_missing_run_flags_dropped_words(self):
+        """27/12/2026: OmniVoice bỏ chữ ngẫu nhiên — thiếu ≥ 2 chữ liền là câu hỏng dù CER cả câu thấp."""
+        from titi.tts import bad_read, cer_text, missing_run
+        exp = "Tôi đếm. Một, hai, ba. Khói cay mắt, cổ họng rát như nuốt cát. Tới hai chục, đầu tôi nặng trịch. Tới bốn chục, tôi cắn môi để khỏi ho thiệt."
+        got = "Tôi đếm. Một, hai, ba. Khói cay mắt, cổ họng rát như nuốt cát. Tới bốn chục, tôi cắn môi để khỏi ho thiệt."
+        self.assertGreaterEqual(missing_run(exp, got), 6)   # "Tới hai chục, đầu tôi nặng trịch." (difflib có thể gộp thêm "tới")
+        T = {"max_cer": 0.5, "max_missing_words": 2}
+        self.assertTrue(bad_read(cer_text(exp, got), missing_run(exp, got), T))
+        self.assertEqual(missing_run("Dạ. Con biết rồi.", "dạ con biết rồi"), 0)
+        self.assertFalse(bad_read(0.01, 1, T))
+
     def test_raw_line_text_and_duration(self):
         """27/12/2026: chữ vào engine chỉ còn chữ + . , ? ! ... (: ; ngoặc, gạch ngang → phẩy; ngoặc kép bỏ); độ dài theo âm tiết +
         dấu ngắt — "Một, hai, ba." không bị ước hụt như bộ đếm chữ cái của OmniVoice."""

@@ -344,7 +344,9 @@ class Checker:
         with GPU_TURN:                                    # transcribe trả generator: giải mã thật khi duyệt → duyệt trong khóa
             got = " ".join(s.text for s in self.model.transcribe(a, language="vi", beam_size=3, vad_filter=False)[0])
         got = normalize_for_tts(got, self.lex)
-        return cer_text(normalize_for_tts(text, self.lex), got, self.aliases, self.fold_rules)
+        exp = normalize_for_tts(text, self.lex)
+        self.miss = missing_run(exp, got, self.aliases, self.fold_rules)
+        return cer_text(exp, got, self.aliases, self.fold_rules)
 
     def words(self, wav: Path) -> list[tuple[float, float, str]] | None:
         """Mốc từng từ (giây) Whisper trên file — để tách mốc từng câu trong đoạn gom (docs/VOICE.md §Gom đoạn)."""
@@ -380,6 +382,20 @@ def asr_fold(text: str, aliases: dict[str, str] | None = None, fold: list | None
     for src, dst in fold or []:
         words = [dst + w[len(src):] if w.startswith(src) else w for w in words]
     return " ".join(words)
+
+
+def missing_run(expected: str, got: str, aliases: dict[str, str] | None = None, fold: list | None = None) -> int:
+    """Số chữ kịch bản LIỀN NHAU dài nhất mà Whisper không nghe thấy (OmniVoice bỏ chữ ngẫu nhiên — issue k2-fsa/OmniVoice #253,
+    #293; CER cả câu không bắt được khi câu dài, chủ kênh 27/12/2026)."""
+    e = asr_fold(strip_cues(expected), aliases, fold).split()
+    g = asr_fold(got, aliases, fold).split()
+    ops = difflib.SequenceMatcher(None, e, g, autojunk=False).get_opcodes()
+    return max([(i2 - i1) - (j2 - j1) for op, i1, i2, j1, j2 in ops if op in ("delete", "replace")] + [0])
+
+
+def bad_read(cer: float | None, miss: int | None, T: dict) -> bool:
+    """Câu đọc hỏng: CER > tts.max_cer hoặc thiếu ≥ tts.max_missing_words chữ liền."""
+    return bool((cer is not None and cer > float(T["max_cer"])) or (miss or 0) >= int(T.get("max_missing_words", 2)))
 
 
 def cer_text(expected: str, got: str, aliases: dict[str, str] | None = None, fold: list | None = None) -> float:
@@ -502,21 +518,23 @@ def _read_round(cfg: Config, jobs: list[dict], d: Path, eng=None, on_batch=None)
             free_cuda()
 
 
-def _check_one(chk: "Checker", j: dict, d: Path, max_cer: float) -> bool:
-    """Whisper kiểm một câu vừa đọc; giữ bản tốt nhất (j['best'], file .best.wav). Trả True nếu còn vượt max_cer (đọc lại)."""
+def _check_one(chk: "Checker", j: dict, d: Path, T: dict) -> bool:
+    """Whisper kiểm một câu vừa đọc; giữ bản tốt nhất (ít chữ thiếu nhất, rồi CER thấp nhất; j['best'], file .best.wav).
+    Trả True nếu câu còn hỏng (bad_read) → đọc lại."""
     out = d / f"{j['hash']}.wav"
     c = chk.cer(out, j.get("text") or j["norm"])
     if c is None:
         return False
-    if j.get("best") is None or c < j["best"]:
-        j["best"] = c
+    m = getattr(chk, "miss", 0)
+    if j.get("best") is None or (m, c) < (j.get("best_miss", 0), j["best"]):
+        j["best"], j["best_miss"] = c, m
         _keep_best(out, j)
-    j["cer"] = j["best"]
-    return c > max_cer
+    j["cer"], j["miss"] = j["best"], j["best_miss"]
+    return bad_read(c, m, T)
 
 
 def _check_round(cfg: Config, jobs: list[dict], d: Path, lex: dict | None = None) -> list[dict]:
-    """Pha 2: Whisper kiểm từng câu (engine đã rời GPU). Giữ bản tốt nhất; trả các câu còn vượt max_cer."""
+    """Pha 2: Whisper kiểm từng câu (engine đã rời GPU). Giữ bản tốt nhất; trả các câu còn hỏng (bad_read)."""
     T = cfg.pipeline["tts"]
     chk = Checker(cfg, lex)
     try:
@@ -524,7 +542,7 @@ def _check_round(cfg: Config, jobs: list[dict], d: Path, lex: dict | None = None
         for k, j in enumerate(jobs, 1):
             if k % 50 == 0 or k == len(jobs):
                 log(f"  kiểm Whisper {k}/{len(jobs)} câu")
-            if _check_one(chk, j, d, float(T["max_cer"])):
+            if _check_one(chk, j, d, T):
                 retry.append(j)
         return retry
     finally:
@@ -674,7 +692,6 @@ def _overlap_rounds(cfg: Config, todo: list[dict], groups: list[dict], d: Path, 
     import threading
     import time as _t
     T = cfg.pipeline["tts"]
-    max_cer = float(T["max_cer"])
     t0 = _t.time()
     eng = make_engine(cfg)
     chk = Checker(cfg, lex)
@@ -698,7 +715,7 @@ def _overlap_rounds(cfg: Config, todo: list[dict], groups: list[dict], d: Path, 
                         back.extend(x["members"])
                         log(f"  ⚠ đoạn {x['gh'][:8]} ({len(x['members'])} câu): {x.get('why', 'không kiểm được')} → đọc từng câu")
                 else:
-                    x["_fail"] = _check_one(chk, x, d, max_cer)
+                    x["_fail"] = _check_one(chk, x, d, T)
                 seen["n"] += 1
                 if seen["n"] % 50 == 0:
                     log(f"  kiểm Whisper {seen['n']} mục · {_t.time() - t0:.0f} s")
@@ -1016,10 +1033,11 @@ def synth(cfg: Config, st: Story, *, only_flagged: bool = False, out_dir: Path |
         pv = prev.get(j["hash"], {})
         # câu chỉ toàn thán từ: không đo CER — kể cả số CER cũ trong cache đo trước luật này (p001 "A a a a!" mang 0,333 sang)
         cer = None if interjection_only(j["text"], interj) else j.get("cer", pv.get("cer"))
+        miss = None if cer is None else j.get("miss", pv.get("miss"))
         lines.append({k: j[k] for k in ("i", "lineno", "speaker", "key", "emotion", "text", "norm", "hash", "file")} |
                      {"say": j["say"], "parts": len(j["parts"]), "voice": j["voice"].name, "ref": j["voice"].ref, "pitch": j["voice"].pitch,
                       "speed": j["voice"].speed, "gain_db": j["voice"].gain_db, "duration": round(A.load(f).shape[0] / A.SR, 3),
-                      "cer": cer, "flag": bool(cer is not None and cer > T["max_cer"]),
+                      "cer": cer, "miss": miss, "flag": bad_read(cer, miss, T),
                       "mode": j.get("mode") if j["hash"] in res else pv.get("mode", j.get("mode")),
                       "joined": bool(j.get("joined") if (j["hash"] in res or j.get("reused")) else pv.get("joined", False)),
                       **({"group": j["group"]} if j.get("group") else {})})
