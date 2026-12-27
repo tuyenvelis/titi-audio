@@ -37,6 +37,10 @@ CÁCH GHI
   vợ chú Ba) — không ghi "thu" cho người làm dâu / rể theo thứ nhà chồng / vợ. Thứ KHÔNG phải tên: tên do code bốc, không bao giờ là số.
 - "years": số năm nhân vật đã làm / ở / quen (bắt đầu lúc mấy tuổi, bao nhiêu năm) — để code kiểm với tuổi.
 - Cảnh hồi tưởng (lùi ngày) ghi "flashback": true; còn lại ngày cảnh đi tới.
+- MỖI CẢNH LÀ MỘT MÀN ĐỐI ĐẦU (luật 2.3 "Cảnh = màn đối đầu"): một chỗ, một lúc, một cuộc đối đầu trực diện. Ghi "muon" (ai muốn
+  gì từ ai), "can" (ai / cái gì cản), "nuoc" (3–5 nước qua lại, mỗi nước: ai nói / làm gì → bên kia đáp thế nào), "lat" (tình thế
+  đổi ra sao cuối cảnh), "cau_chot" (một câu thoại đắt). Hai cuộc đối đầu khác người hoặc khác buổi = hai cảnh. "summary" chỉ 2–3
+  câu: bối cảnh + câu nối chuyện ngoài màn.
 
 XUẤT DUY NHẤT MỘT JSON:
 {"title_idea": "…", "logline": "2–3 câu, có tên vai, không tên riêng", "region": "nam|bac", "setting_city": "nơi diễn ra chính (tên quen gọi)",
@@ -53,8 +57,9 @@ XUẤT DUY NHẤT MỘT JSON:
  "money": [{"id": "m1", "what": "…", "value": 450000000, "unit": "đồng", "words": "bốn trăm năm mươi triệu", "calc": "450000000"}],
  "knowledge": [{"id": "k1", "who": "p1", "fact": "…", "scene": 2, "how": "thấy", "from": ""}],
  "scenes": [{"n": 1, "date": "YYYY-MM-DD", "place": "…", "scene_code": "mã", "present": ["p1", "p2"], "remote": [],
-             "summary": "chuyện gì xảy ra trong cảnh (3–5 câu)", "knows_used": ["k1"], "learns": ["k2"], "beat": "vả|cười|nghẹn",
-             "flashback": false}],
+             "summary": "bối cảnh + câu nối (2–3 câu)", "muon": "p1 muốn p2 …", "can": "p2 / điều gì cản",
+             "nuoc": ["p1 nói / làm … → p2 đáp …", "…", "…"], "lat": "cuối cảnh tình thế đổi thế nào", "cau_chot": "câu thoại đắt",
+             "knows_used": ["k1"], "learns": ["k2"], "beat": "vả|cười|nghẹn", "flashback": false}],
  "steps": [{"n": 1, "scene": 1, "actor": "p1", "knows": ["k1"], "action": "…", "opponent_reaction": "…", "result": "…"}],
  "schemes": [{"move": "nước đi", "root": "kế / bài Tam Quốc gốc", "line": "câu nhân vật nói (đời thường)", "usable": "điều người nghe dùng được",
               "cost": "cái giá", "scene": 3}],

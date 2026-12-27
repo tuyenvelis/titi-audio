@@ -1,6 +1,12 @@
 {
   "long_time": "18:00",
-  "plan": {},
+  "plan": {
+    "001-bilibili-bv1wscdz3ebr": {
+      "date": "2026-12-27",
+      "time": "16:50",
+      "shorts": []
+    }
+  },
   "retired_plan": {
     "002-bilibili-bv1ux1qzoetk": {
       "date": "2026-12-06",

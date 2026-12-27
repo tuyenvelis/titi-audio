@@ -57,6 +57,7 @@ def structure(O: dict) -> list[dict]:
     if sorted(S) != list(range(1, len(S) + 1)):
         F.append(_f("cảnh", f"cảnh phải đánh số liền 1..{len(S)}, đang có {sorted(S)}", "scenes"))
     for s in O.get("scenes") or []:
+        F += duel(s)
         for x in s.get("present") or []:
             if str(x) not in P:
                 F.append(_f("người_lạ", f"cảnh {s.get('n')}: người '{x}' không có trong bảng nhân vật", f"scenes.{s.get('n')}"))
@@ -75,6 +76,24 @@ def structure(O: dict) -> list[dict]:
             F.append(_f("tuổi", f"{p.get('id')}: tuổi {a} không hợp lệ", f"persons.{p.get('id')}"))
         if p.get("gender") not in ("nam", "nữ"):
             F.append(_f("giới", f"{p.get('id')}: giới phải là nam / nữ", f"persons.{p.get('id')}"))
+    return F
+
+
+DUEL_KEYS = ("muon", "can", "lat", "cau_chot")
+DUEL_LABEL = {"muon": "ai muốn gì từ ai", "can": "ai / cái gì cản", "lat": "điểm lật cuối cảnh", "cau_chot": "câu chốt"}
+MOVES = (3, 6)
+
+
+def duel(s: dict) -> list[dict]:
+    """RULES 2.3 "Cảnh = màn đối đầu": mỗi cảnh đủ muon / can / nuoc (3–5, tối đa 6) / lat / cau_chot — phần sẽ diễn bằng thoại."""
+    n, F = s.get("n"), []
+    miss = [DUEL_LABEL[k] for k in DUEL_KEYS if not str(s.get(k) or "").strip()]
+    if miss:
+        F.append(_f("màn_đối_đầu", f"cảnh {n}: thiếu {', '.join(miss)}", f"scenes.{n}"))
+    k = len([x for x in s.get("nuoc") or [] if str(x).strip()])
+    if not MOVES[0] <= k <= MOVES[1]:
+        F.append(_f("màn_đối_đầu", f"cảnh {n}: {k} nước qua lại (cần {MOVES[0]}–5) — ít quá thì không có màn để diễn bằng thoại, "
+                    "nhiều quá là đang gộp nhiều cuộc đối đầu, tách cảnh", f"scenes.{n}"))
     return F
 
 

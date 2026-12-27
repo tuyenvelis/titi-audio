@@ -31,7 +31,7 @@ def fake_outline():
              ties=[{"a": "p1", "b": "p3", "quan_he": ["đối_đầu"], "a_goi_b": "cô", "b_goi_a": "cô"},
                    {"a": "p2", "b": "p3", "quan_he": ["cấp_trên"]}])
     for s, code in zip(O["scenes"], ("office_open", "office_open", "office_meeting")):
-        s.update(scene_code=code, place="công ty", summary="…")
+        s.update(scene_code=code, place="công ty", summary="…", muon="p1 muốn hỏi", can="p2 né", nuoc=["a", "b", "c"], lat="lộ", cau_chot="thôi")
     return O
 
 
@@ -113,6 +113,9 @@ class St:
     def mark(self, step, status="done", **info):
         self.state["steps"][step] = {"status": status, **info}
 
+    def done(self, step):
+        return (self.state["steps"].get(step) or {}).get("status") == "done"
+
 
 def run_flow(fake):
     from titi import write
@@ -120,6 +123,7 @@ def run_flow(fake):
     common._RUN_CALLS.clear()
     tmp = tempfile.TemporaryDirectory()
     st = St(tmp.name)
+    st.mark("seo_plan")                      # bản cũ đã có tiêu đề → viết lại thì tiêu đề cũ thành cũ (stale)
     with mock.patch.object(common, "_complete", fake), mock.patch("titi.write.outline.recent_outlines", return_value=[]), \
             mock.patch("titi.write.outline.trends", return_value=[]):
         v = write.run(load(), st, practice=True)
@@ -137,6 +141,7 @@ class Flow(unittest.TestCase):
             for f in ("adapt/localization.json", "adapt/report.md", "adapt/verdict.json", "bible.json", "script.txt"):
                 self.assertTrue(st.p(f).exists(), f)
             self.assertEqual(v["stage"], "G2")
+            self.assertEqual(st.state["steps"]["seo_plan"]["status"], "stale")
             self.assertEqual(fake.steps[:5], ["cot", "outline", "check", "fix_outline", "check"])   # sửa dàn → kiểm lại model
             self.assertIn("read", fake.steps)
             self.assertIn("fixline", fake.steps)

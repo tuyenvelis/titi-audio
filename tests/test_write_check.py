@@ -16,9 +16,9 @@ def outline() -> dict:
             {"id": "p3", "gender": "nữ", "age": 26, "role_vn": "trợ lý", "job": "trợ lý giám đốc"},
         ],
         "scenes": [
-            {"n": 1, "date": "2026-05-10", "present": ["p1", "p2"], "knows_used": []},
-            {"n": 2, "date": "2026-05-11", "present": ["p1", "p3"], "knows_used": ["k1"]},
-            {"n": 3, "date": "2026-05-12", "present": ["p1", "p2", "p3"], "knows_used": ["k1", "k2"]},
+            {"n": 1, "date": "2026-05-10", "present": ["p1", "p2"], "knows_used": [], "muon": "p1 muốn hỏi", "can": "p2 né", "nuoc": ["a", "b", "c"], "lat": "lộ", "cau_chot": "thôi"},
+            {"n": 2, "date": "2026-05-11", "present": ["p1", "p3"], "knows_used": ["k1"], "muon": "p1 muốn hỏi", "can": "p2 né", "nuoc": ["a", "b", "c"], "lat": "lộ", "cau_chot": "thôi"},
+            {"n": 3, "date": "2026-05-12", "present": ["p1", "p2", "p3"], "knows_used": ["k1", "k2"], "muon": "p1 muốn hỏi", "can": "p2 né", "nuoc": ["a", "b", "c"], "lat": "lộ", "cau_chot": "thôi"},
         ],
         "steps": [
             {"n": 1, "scene": 1, "actor": "p1", "knows": []},
@@ -48,6 +48,15 @@ def checks(O, **kw):
 class OutlineOK(unittest.TestCase):
     def test_clean_outline_passes(self):
         self.assertEqual(checks(outline()), [])
+
+    def test_scene_must_be_a_duel(self):
+        """RULES 2.3 "Cảnh = màn đối đầu": thiếu ô hoặc < 3 nước → chặn (thoại 21% ở Số 2 vì cảnh là danh sách sự việc)."""
+        O = outline()
+        O["scenes"][0].pop("lat")
+        O["scenes"][1]["nuoc"] = ["chỉ một nước"]
+        F = [f for f in checks(O) if f["check"] == "màn_đối_đầu"]
+        self.assertEqual({f["where"] for f in F}, {"scenes.1", "scenes.2"})
+        self.assertTrue(all(f["severity"] == "chặn" for f in F))
 
 
 class Ages(unittest.TestCase):

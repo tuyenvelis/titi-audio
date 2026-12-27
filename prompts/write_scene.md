@@ -19,7 +19,9 @@ DÀN (đã chốt; tên nhân vật là key ở bảng trên):
 {{TAIL}}
 </tail>
 
-VIẾT CÁC CẢNH SAU (đúng thứ tự, đủ chuyện của từng cảnh; mỗi cảnh mở bằng đúng dòng [SCENE:mã] ghi bên cạnh):
+VIẾT CÁC CẢNH SAU (đúng thứ tự; mỗi cảnh mở bằng đúng dòng [SCENE:mã] ghi bên cạnh). Mỗi cảnh là MỘT MÀN ĐỐI ĐẦU: diễn đủ
+các nước qua lại bằng THOẠI của nhân vật (luật "Màn đối đầu diễn bằng thoại"), dẫn tới điểm lật và câu chốt; lời dẫn chỉ dựng chỗ,
+tả mặt / tay / giọng, nội tâm ngắn, nối thời gian:
 {{SCENES}}
 
 GHI THÊM CHO ĐOẠN NÀY:

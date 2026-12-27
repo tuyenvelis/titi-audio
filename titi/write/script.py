@@ -76,6 +76,14 @@ def split_scenes(raw: str, n: int) -> list[list[str]]:
     return out
 
 
+def duel_text(s: dict) -> str:
+    """Màn đối đầu của cảnh (RULES 2.3) cho lượt viết: muốn / cản / các nước / lật / câu chốt."""
+    if not s.get("nuoc"):
+        return ""
+    return (f"\n  MÀN: {s.get('muon', '')} · cản: {s.get('can', '')}\n" + "\n".join(f"  nước {i}: {x}" for i, x in enumerate(s["nuoc"], 1))
+            + f"\n  lật: {s.get('lat', '')} · câu chốt: «{s.get('cau_chot', '')}»")
+
+
 def write_scenes(ctx, N: dict, loc: dict) -> list[str]:
     """N: dàn đã thay id → key. → kịch bản thân truyện (có [BEAT:n] do code đặt)."""
     scenes = sorted(N.get("scenes") or [], key=lambda s: int(s.get("n") or 0))
@@ -96,7 +104,7 @@ def write_scenes(ctx, N: dict, loc: dict) -> list[str]:
             extra.append("CUỐI TRUYỆN: kết theo luật Kết (2.5); dòng CUỐI CÙNG là MỘT câu hỏi bình luận cho người nghe ([DẪN], kết bằng "
                          "dấu ?; code chuyển xuống sau lời bình). KHÔNG viết lời bình, câu nhãn cuối, câu chào (code chèn).")
         want = "\n".join(f"- Cảnh {s['n']} (mã [SCENE:{s.get('scene_code') or 'office_open'}]): {s.get('date')} · {s.get('place')} · có mặt "
-                         f"{', '.join(map(str, s.get('present') or []))} · {s.get('summary')}" for s in grp)
+                         f"{', '.join(map(str, s.get('present') or []))} · {s.get('summary')}" + duel_text(s) for s in grp)
 
         def val(raw, n=len(grp)):
             split_scenes(raw, n)

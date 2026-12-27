@@ -127,6 +127,10 @@ def run(cfg, st, *, practice: bool | None = None) -> dict:
     if v["pass"] and not practice:
         record_pass(cfg, st, loc)
     st.mark("remake", pass_=bool(v["pass"]), stage="G2", practice=practice, flow="sáng_tác")
+    from ..project import AFTER_G2
+    for x in AFTER_G2:                     # kịch bản mới → tiêu đề / SEO / duyệt / thành phẩm của bản cũ không còn đúng
+        if st.done(x):
+            st.mark(x, "stale", reason="viết lại kịch bản (titi remake)")
     log(f"sáng tác xong · G2 {'ĐẠT' if v['pass'] else 'CHƯA ĐẠT'} · {len(gates.blocking(F))} lỗi chặn · {time.time() - t0:.0f}s")
     return v
 

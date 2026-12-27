@@ -60,6 +60,14 @@ quan…), có thể có thân phận ngầm, có thể là người bình thư�
   ra cơ hội và trả giá cho nó.
 - Có mưu (2.4). Phe chính hợp pháp.
 
+**Cảnh = màn đối đầu** (chủ kênh 27/12/2026: dàn dồn sự việc thì văn thành kể tóm, thoại 21%, truyện vụn). Mỗi cảnh một
+chỗ, một lúc, MỘT cuộc đối đầu trực diện (gặp mặt hoặc qua điện thoại), ghi:
+- ai muốn gì từ ai (`muon`), ai hoặc cái gì cản (`can`);
+- 3–5 nước qua lại (`nuoc`): mỗi nước một người nói hoặc làm gì, bên kia đáp thế nào — đây là phần sẽ diễn bằng thoại;
+- điểm lật cuối cảnh (`lat`): tình thế đổi ra sao; câu chốt (`cau_chot`): một câu thoại đắt của màn.
+Hai cuộc đối đầu khác người hoặc khác buổi là hai cảnh, không gộp. Chuyện ngoài màn (đi đường, qua ngày, việc vặt) là câu nối ngắn
+trong `summary`, không thành cảnh. Code chặn cảnh thiếu ô hoặc ít hơn 3 nước.
+
 **Kiểm hấp dẫn** (trên chuỗi sự kiện, chưa có văn):
 - Câu hỏi nào giữ người nghe, tới đâu mới trả lời?
 - Mỗi bước có làm tình hình xấu đi hoặc đổi hướng không? Có màn nào chỉ để kể cho có không?
@@ -136,6 +144,9 @@ hỏi kiểm hấp dẫn trả lời không được, có con số chưa bấm m
 - Mạch nền hợp audio: tuyến tính, có thể mở giữa cao trào hoặc truyện lồng truyện, có đồng hồ đếm ngược. Phi tuyến tính nặng chỉ
   dùng khi người nghe không lạc (Phụ lục B).
 - Cài chi tiết trước, dùng sau (súng Chekhov). Cú lật phải công bằng: mọi manh mối đã xuất hiện trước đó.
+- **Màn đối đầu diễn bằng thoại.** Các nước qua lại của dàn viết thành lời qua lại của nhân vật, không kể tóm ("má chửi một hồi",
+  "tôi giải thích mãi"). Lời dẫn để dựng chỗ, tả mặt / tay / giọng, nội tâm ngắn của người kể và nối thời gian; một khúc lời dẫn
+  liền không quá ~90 giây (chừng mười hai câu). Cả truyện thoại thường chiếm 40–60%, câu dẫn ≤ 35 âm tiết, câu thoại ≤ 25.
 - Tài liệu giả (tin nhắn, điều khoản, thông báo) đọc ngắn, nguyên văn. Motif nên là âm thanh hoặc mùi.
 - Kiến thức nghề cho người nghe thấy nhân vật làm, không giảng.
 

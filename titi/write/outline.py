@@ -396,7 +396,10 @@ def dan_md(O: dict, loc: dict) -> str:
     L += ["", "## Cảnh", ""]
     for s in N.get("scenes") or []:
         L.append(f"{s.get('n')}. {s.get('date')} · {s.get('place')} [{s.get('scene_code')}] · có mặt: {', '.join(map(str, s.get('present') or []))}"
-                 f"{' · HỒI TƯỞNG' if s.get('flashback') else ''} · {s.get('beat', '')}\n   {s.get('summary')}")
+                 f"{' · HỒI TƯỞNG' if s.get('flashback') else ''} · {s.get('beat', '')}\n   {s.get('summary')}"
+                 + (f"\n   Muốn: {s.get('muon', '')} · Cản: {s.get('can', '')}" if s.get("muon") else "")
+                 + "".join(f"\n   - {x}" for x in s.get("nuoc") or [])
+                 + (f"\n   Lật: {s.get('lat', '')} · Câu chốt: «{s.get('cau_chot', '')}»" if s.get("lat") else ""))
     L += ["", "## Dấu dàn", ""] + [f"- {CK.SIGNATURE_LABEL[k]}: {(N.get('signature') or {}).get(k, '')}" for k in CK.SIGNATURE_KEYS]
     if N.get("trends"):
         L += ["", "## Câu trend", ""] + [f"- «{t.get('phrase')}» — {t.get('speaker')}, cảnh {t.get('scene')}" for t in N["trends"]]
