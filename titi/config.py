@@ -61,6 +61,14 @@ def load() -> Config:
         hp = Path(os.path.expandvars(os.path.expanduser(hf)))
         os.environ.setdefault("HF_HOME", str(hp if hp.is_absolute() else ROOT / hp))
         os.environ.setdefault("HF_HUB_DISABLE_SYMLINKS_WARNING", "1")
+    tmp = (pipeline.get("paths") or {}).get("tmp")
+    if tmp:  # chủ kênh 27/12/2026: mọi thứ của quy trình nằm trong titi-audio — tạm của titi + tiến trình con ở .cache/tmp
+        tp = Path(os.path.expandvars(os.path.expanduser(tmp)))
+        tp = tp if tp.is_absolute() else ROOT / tp
+        tp.mkdir(parents=True, exist_ok=True)
+        os.environ["TEMP"] = os.environ["TMP"] = os.environ["TMPDIR"] = str(tp)
+        import tempfile
+        tempfile.tempdir = str(tp)
     banned = [nfc(x.strip()) for x in (c / "banned_phrases.txt").read_text(encoding="utf-8").splitlines() if x.strip() and not x.startswith("#")]
     return Config(
         channel=read_yaml(c / "channel.yaml"),

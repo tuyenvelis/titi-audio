@@ -22,6 +22,10 @@ from .config import Config
 from .util import ROOT, TitiError, env_value, log
 
 
+# thư mục làm việc của `claude -p`: cạnh repo (D:\TI TI AUDIO\.titi-llm) — ngoài repo để không nạp CLAUDE.md, vẫn trong thư mục
+# Ti Ti Audio (chủ kênh 27/12/2026: không ghi ra C:\...\Temp)
+LLM_CWD = Path(__file__).resolve().parents[2] / ".titi-llm"
+
 def _env(name: str) -> str:
     return env_value(name)
 
@@ -176,7 +180,7 @@ def _claude_code(cfg: Config, prompt: str, system: str, *, model: str = "",
     exe = claude_bin(cfg)
     if not exe:
         raise TitiError("Không tìm thấy lệnh `claude` (Claude Code). Cài Claude Code hoặc đặt llm.claude_bin — xem README.")
-    cwd = Path(tempfile.gettempdir()) / "titi-llm"   # ngoài repo: không nạp CLAUDE.md, không đụng file dự án
+    cwd = LLM_CWD                                    # ngoài repo: không nạp CLAUDE.md, không đụng file dự án
     cwd.mkdir(exist_ok=True)
     tries = int(L.get("retries", 3)) if tries is None else tries
     base_to = int(timeout_s or L.get("timeout_s", 600))
@@ -227,7 +231,7 @@ def see(cfg: Config, prompt: str, images: list, *, model: str = "sonnet", timeou
     msg = json.dumps({"type": "user", "message": {"role": "user", "content": content}}, ensure_ascii=False) + "\n"
     cmd = [exe, "-p", "--input-format", "stream-json", "--output-format", "stream-json", "--verbose", "--tools", "",
            "--strict-mcp-config", "--disable-slash-commands", "--no-session-persistence", "--system-prompt", CC_SYSTEM, "--model", model]
-    cwd = Path(tempfile.gettempdir()) / "titi-llm"
+    cwd = LLM_CWD
     cwd.mkdir(exist_ok=True)
     L = cfg.pipeline["llm"]
     tries, last, waited = int(L.get("retries", 3)), "", 0.0

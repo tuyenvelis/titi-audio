@@ -76,6 +76,18 @@ Luồng rút gọn 12/2026 (~50 lượt gọi model / truyện thay vì ~400; sa
 - Mọi bước sau (voice → … → qa) từ chối chạy khi `adapt.gates.ok(st, "G2")` sai (verdict chưa đạt hoặc script đã đổi).
 - `--practice`: không cấp Số N, không ghi registry/used.json/motif/tên đã dùng/used_art/usage log; cổng vẫn chặn.
 
+## Vị trí tệp (chủ kênh 27/12/2026 — mọi thứ trong titi-audio)
+| Thứ | Chỗ |
+|---|---|
+| TTS chính OmniVoice (venv riêng, torch 2.8) | `engines/omnivoice-venv` (`tts.omnivoice.python`) |
+| ComfyUI (thumbnail mẫu B) | `engines/ComfyUI_windows_portable` (`start_comfy.bat`) |
+| Mô hình Whisper large-v3 + OmniVoice | `.cache/huggingface` (`paths.hf_home`) |
+| Tạm của mọi bước + tiến trình con | `.cache/tmp` (`paths.tmp` → TEMP/TMP) |
+| Giọng mẫu | `assets/voices/private` (file gốc ở `goc/`) |
+| Thư mục làm việc `claude -p` | `D:\TI TI AUDIO\.titi-llm` (ngoài repo: không nạp CLAUDE.md) |
+`engines/`, `.cache/`, `stories/`, `assets/voices/private/` không commit. `legacy/` và `review/` cũ đã xóa (lấy lại từ lịch sử git
+nếu cần, commit 500d2fb trở về trước).
+
 ## Bài tập → truyện thật (`titi promote <pN>`, chủ kênh 27/12/2026)
 Bài tập đã qua G2 → cấp số thật kế tiếp (data/registry.json), thư mục `pNNN-slug` → `NNN-slug`, câu nhãn "bài tập luyện chuyển
 thể" → "truyện số N" (chỉ câu này), chấm lại G2 bằng code (không gọi model), ghi sổ tên/dàn/motif. Mọi bước sau G2 hết hiệu lực:

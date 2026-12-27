@@ -10,6 +10,12 @@
   Code cũ: G0 (bảng Việt hóa) → G2 (kịch bản), pass/fail do code; bước sau cổng tự từ chối.
 - Mọi bước chạy trên máy (OmniVoice, Whisper, ComfyUI cho thumbnail, titi/art cho hình). Ngoại lệ duy nhất: gọi LLM — mặc định qua Claude Code
   (`claude -p`, gói đã đăng nhập, không key); provider API dự phòng thì key trong `.env` (không commit, không in ra).
+- MỌI THỨ MỘT CHỖ (chủ kênh 27/12/2026): quy trình chỉ đọc/ghi trong `D:\TI TI AUDIO\titi-audio` — `engines/` (OmniVoice =
+  TTS chính, venv `engines/omnivoice-venv`; ComfyUI `engines/ComfyUI_windows_portable`), `.cache/huggingface` (Whisper large-v3 +
+  OmniVoice), `.cache/tmp` (tạm của mọi bước, kể cả tiến trình con), `assets/voices/private` (giọng mẫu + `goc/` file gốc),
+  `stories/`, `data/`. Ngoại lệ duy nhất: `D:\TI TI AUDIO\.titi-llm` (thư mục làm việc của `claude -p`, ngoài repo để không
+  nạp CLAUDE.md). Agent cũng để tệp tạm / bản nghe gửi chủ kênh ở `.cache/tmp`, không ở thư mục Temp của hệ thống. Thử nghiệm
+  xong thì xóa; không giữ truyện cũ, bản thử, cache không còn dùng.
 - Sau khi sửa code: `python -m unittest discover tests`. Sửa template hình: build một cảnh, chụp vài khung kiểm tra trước khi render cả video.
 - Không commit `stories/`, `.cache/`, `assets/**` (giọng mẫu, SFX thương mại, ảnh sinh), `config/pipeline.local.yaml`.
 - DUYỆT 1/2 làm NGAY TRONG CHAT (chủ kênh 05/12/2026): chủ kênh gõ "duyệt <1|2> số <N>" (chỉ MỘT truyện đang chờ điểm duyệt

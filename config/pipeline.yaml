@@ -4,7 +4,8 @@ paths:
   stories: stories            # mỗi truyện một thư mục stories/<NNN-slug>/
   voices: assets/voices       # file giọng mẫu để clone
   cache: .cache               # cache chuyển đổi âm thanh, render cảnh
-  hf_home: .cache/huggingface # model Whisper (HF_HOME) — để trong repo, không tải vào ổ C:
+  hf_home: .cache/huggingface # model Whisper + OmniVoice (HF_HOME) — để trong repo, không tải vào ổ C:
+  tmp: .cache/tmp             # thư mục tạm của MỌI bước (TEMP/TMP + tempfile) — không ghi vào C:\\...\\Temp (chủ kênh 27/12/2026)
   registry: data/registry.json
 
 llm:
@@ -65,7 +66,7 @@ tts:
                               # tách câu, speed, cảm xúc, cắt lặng / chuẩn mức / fade từng câu, tăng tốc Short (titi/tts.py raw)
   engine: omnivoice           # omnivoice | dummy (dummy: tiếng giả chạy thử không GPU). Chủ kênh 17/12/2026: OmniVoice "đọc oke", bỏ VieNeu
   omnivoice:                  # docs/VOICE.md §OmniVoice — venv RIÊNG (torch 2.8), titi/omni_worker.py chạy trong venv đó
-    python: ../tts-thu/omnivoice/.venv/Scripts/python.exe   # tương đối từ thư mục repo
+    python: engines/omnivoice-venv/Scripts/python.exe   # tương đối từ thư mục repo (mọi thứ trong titi-audio — chủ kênh 27/12/2026)
     model: k2-fsa/OmniVoice
     speed: 0.9                # chỉ dùng khi tắt đọc thô (raw: false); đọc thô dùng pace bên dưới
     pace:                     # độ dài đưa OmniVoice (đọc thô) = âm tiết × syllable_s + dấu phẩy/: ; × comma_s + dấu kết câu giữa dòng ×

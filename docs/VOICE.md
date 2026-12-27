@@ -21,9 +21,9 @@ Chủ kênh nghe Chương 1 truyện thử 3 đọc bằng OmniVoice (k2-fsa) cl
 
 **Cài đặt** (venv RIÊNG vì OmniVoice cần torch 2.8, khác venv titi):
 ```
-py -3.12 -m venv ../tts-thu/omnivoice/.venv
-../tts-thu/omnivoice/.venv/Scripts/python -m pip install torch==2.8.0+cu128 torchaudio==2.8.0+cu128 --extra-index-url https://download.pytorch.org/whl/cu128
-../tts-thu/omnivoice/.venv/Scripts/python -m pip install omnivoice soundfile
+py -3.12 -m venv engines/omnivoice-venv
+engines/omnivoice-venv/Scripts/python -m pip install torch==2.8.0+cu128 torchaudio==2.8.0+cu128 --extra-index-url https://download.pytorch.org/whl/cu128
+engines/omnivoice-venv/Scripts/python -m pip install omnivoice soundfile
 ```
 Đường dẫn Python khai ở `tts.omnivoice.python`. `titi doctor` kiểm có file. Lần chạy đầu tự tải mô hình (~4 phút).
 

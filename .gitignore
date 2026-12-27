@@ -66,3 +66,6 @@ assets/voices/
 
 # văn phòng ảo: sổ sự kiện + hàng việc chạy trên máy
 data/office/
+
+# máy chạy cài trong repo (chủ kênh 27/12/2026: mọi thứ trong titi-audio)
+engines/
