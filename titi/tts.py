@@ -674,7 +674,7 @@ def _all_rounds(cfg: Config, todo: list[dict], groups: list[dict], d: Path, lex:
     meta.update(peak_vram_mib=vp.peak or None, gpu_wall_s=round(_t.time() - t0, 1))
     out: dict = {}
     for j in [*singles, *(m for g in groups for m in g["members"])]:
-        out[j["hash"]] = {k: j[k] for k in ("cer", "best", "mode", "joined") if k in j}
+        out[j["hash"]] = {k: j[k] for k in ("cer", "best", "miss", "best_miss", "mode", "joined") if k in j}
     out["_meta"] = meta
     return out
 
