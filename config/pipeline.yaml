@@ -95,6 +95,8 @@ tts:
     "tt audio": "ti ti audio"
     "titi audio": "ti ti audio"
     "tt": "ti ti"
+    "container": "công te nơ"
+    "hectare": "héc ta"
   asr_fold_initials: [[tr, ch], [gi, d], [r, d], [s, x]]   # giọng Bắc: phụ âm đầu đọc như nhau, Whisper chép lệch
   max_retakes: 3              # gồm vòng đầu — giữ 3 vòng cả khi đọc chồng (chủ kênh 06/12/2026; 2 vòng còn 12 câu nghi lỗi so với 9)
   overlap: false              # TẮT 27/12/2026: OmniVoice + Whisper large-v3 cùng GPU 6 GB → VRAM 5,8 GB, nghẽn (p7: 128 câu/22 phút). Trước: đọc chồng (engine + Whisper nạp một lần, Whisper kiểm lô vừa đọc lúc engine đọc lô sau): p005 904 → 699 s

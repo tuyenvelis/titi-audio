@@ -99,6 +99,8 @@ _PATTERNS: list[tuple[re.Pattern, object]] = [
     (re.compile(r"(\d+(?:,\d+)?)\s*%"), lambda m: f"{read_number_token(m[1])} phần trăm"),
     # tiền: 500k, 2tr, 10đ, 10 VNĐ
     (re.compile(r"\b(\d+)\s*k\b", re.I), lambda m: f"{read_int(int(m[1]))} nghìn"),
+    # Whisper chép "một mét hai mươi" thành "1m20" (Số 16: báo nhầm 10 câu)
+    (re.compile(r"\b(\d+)m(\d{1,2})?(?!\w)"), lambda m: f"{read_int(int(m[1]))} mét" + (f" {read_int(int(m[2]))}" if m[2] else "")),
     (re.compile(r"\b(\d+(?:,\d+)?)\s*tr\b", re.I), lambda m: f"{read_number_token(m[1])} triệu"),
     (re.compile(r"(\d[\d.,]*)\s*(?:đ|vnđ|vnd)\b", re.I), lambda m: f"{read_number_token(m[1].rstrip('.,'))} đồng"),
     # số thường (có dấu chấm nghìn / phẩy thập phân)

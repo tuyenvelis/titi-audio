@@ -124,6 +124,14 @@ class Seo(unittest.TestCase):
         self.assertEqual(hook_of("[Truyện Audio Full] Mẹ Chồng Đuổi Con Dâu Giữa Đêm | Ti Ti Audio Số 3"), "MẸ CHỒNG ĐUỔI CON DÂU GIỮA ĐÊM")
 
 
+class MetreForWhisper(unittest.TestCase):
+    """Số 16: Whisper chép "một mét hai mươi" thành "1m20" → máy kiểm báo nhầm 10 câu."""
+    def test_metres(self):
+        from titi.textnorm import normalize_for_tts as n
+        self.assertEqual(n("lên 3m20, từ 1m2, đúng 2m cát, 2m75", {}), "lên ba mét hai mươi, từ một mét hai, đúng hai mét cát, hai mét bảy mươi lăm")
+        self.assertEqual(n("5 mét", {}), "năm mét")
+
+
 if __name__ == "__main__":
     unittest.main()
 
