@@ -463,7 +463,7 @@ def build(ctx: Ctx, al: dict, smap: dict, sents: list[dict], d: dict, pairs: Cou
             pick = (cx[0] if cx else "", cy[0] if cy else "")
         for (u, v, r, c, q, gk, xk) in ((x, y, rx, pick[0], pick[1], "a_goi_b", "a_xung"), (y, x, ry, pick[1], pick[0], "b_goi_a", "b_xung")):
             me = list(r["self"])
-            if "tôi" in me and set(r["kinds"]) & {"đối_đầu", "lạ"}:
+            if "tôi" in me and (set(r["kinds"]) & {"đối_đầu", "lạ"} or both_senior(c, q)):
                 s = "tôi"                       # đối đầu / người lạ: xưng "tôi"
             else:                               # còn lại: xưng = điều người kia gọi mình (anh↔em, chú↔cháu)
                 s = q if q in me else ("tôi" if "tôi" in me else (me[0] if me else ""))
@@ -592,6 +592,12 @@ PAIR_OK = {("bà", "cô"), ("cô", "bà"), ("ông", "cô"), ("cô", "ông"), ("a
                                                   # cùng luật "bà/ông – cô" ở trên, phía nam (Số 2: Thành 28 ↔ ông Thắng 50)
            ("mày", "mày")}                        # trẻ con đối đầu (tie tre_con) — Số 1
 SELF_FOR = {"mày": "tao"}    # gọi người kia "mày" thì xưng "tao"
+
+
+def both_senior(x: str, y: str) -> bool:
+    """Hai bên gọi nhau bằng tiếng bề trên / ngang hàng ("anh" ↔ "chị"): không ai xưng lại tiếng đó được — "Lương này anh chưa làm ra"
+    nói với người mình gọi "chị" (Số 13) nghe ngược → cả hai xưng "tôi"."""
+    return {x, y} <= {"anh", "chị", "ông", "bà"}
 
 
 def _age_first(F, x: str, y: str, calls: list[str]) -> list[str]:

@@ -286,3 +286,18 @@ class KeepOldNames(unittest.TestCase):
                 sur = {p["entity"]: p["surname"] for p in loc["persons"]}
                 self.assertEqual(sur["p2"], sur["p4"])
                 self.assertNotEqual(sur["p1"], sur["p2"], k)
+
+    def test_senior_terms_both_ways_means_both_say_toi(self):
+        """Sếp nữ 34 gọi nhân viên nam 29 "anh", anh gọi lại "chị": cả hai xưng "tôi", không "anh" / "chị" (Số 13, 28/12/2026:
+        "Lương này anh chưa làm ra" nói với sếp)."""
+        from titi.write import WCtx
+        from titi.write.outline import to_loc
+        with tempfile.TemporaryDirectory() as d:
+            st = St(d)
+            st.id = "001-xung"
+            O = outline()
+            O["persons"] += [{"id": "p8", "gender": "nữ", "age": 34, "role_vn": "sếp"}, {"id": "p9", "gender": "nam", "age": 29, "role_vn": "nhân viên"}]
+            O["ties"] = [{"a": "p8", "b": "p9", "quan_he": ["cấp_trên", "người_yêu"], "a_goi_b": "anh", "b_goi_a": "chị"}]
+            loc, F = to_loc(WCtx(load(), st, practice=True), O)
+            got = {(r["a_goi_b"], r["a_xung"]) for r in loc["address"]}
+            self.assertEqual(got, {("anh", "tôi"), ("chị", "tôi")})

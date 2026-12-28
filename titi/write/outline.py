@@ -15,7 +15,7 @@ from ..kinship import TIE_KINDS, Family, _norm_kind
 from ..adapt.common import acfg
 from ..util import ROOT, log, nfc, read_json, read_yaml, seeded, write_json, write_text
 from ..adapt.common import tpl
-from ..adapt.localize import PAIR_OK, _age_first, address_problems, banned_names, pick_name, used_names
+from ..adapt.localize import PAIR_OK, _age_first, address_problems, banned_names, both_senior, pick_name, used_names
 from . import check as CK
 from .rules import rules_text
 
@@ -316,7 +316,7 @@ def to_loc(ctx, O: dict) -> tuple[dict, list[dict]]:
             pick = (cx[0] if cx else "", cy[0] if cy else "")
         for (u, v, r, c, q, gk, xk) in ((x, y, rx, pick[0], pick[1], "a_goi_b", "a_xung"), (y, x, ry, pick[1], pick[0], "b_goi_a", "b_xung")):
             me = list(r["self"])
-            s = "tôi" if "tôi" in me and set(r["kinds"]) & {"đối_đầu", "lạ"} else (q if q in me else ("tôi" if "tôi" in me else (me[0] if me else "")))
+            s = "tôi" if "tôi" in me and (set(r["kinds"]) & {"đối_đầu", "lạ"} or both_senior(c, q)) else (q if q in me else ("tôi" if "tôi" in me else (me[0] if me else "")))
             ft[gk], ft[xk] = c, s
             address.append({"a": u, "b": v, "kinds": r["kinds"], "a_goi_b": c, "a_xung": s, "narr": r.get("narr") or []})
     KR = (ctx.cfg.pipeline.get("rules") or {}).get("kinship") or {}
