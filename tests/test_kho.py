@@ -1,6 +1,9 @@
 """Kho đăng: gợi ý ngày trống, lịch 10 ngày, giờ Short — không mở máy chủ thật."""
+import threading
+import time
 import unittest
 from datetime import datetime
+from unittest import mock
 
 from titi import config as C
 from titi import kho
@@ -50,6 +53,50 @@ class Kho(unittest.TestCase):
         d7 = [(e["at"][11:], e["kind"], e["n"]) for e in cal[1]["items"]]
         self.assertEqual(d7, [("18:00", "dai", 2), ("19:00", "ngan", 2)])
         self.assertEqual([(e["at"][11:], e["n"]) for e in cal[2]["items"]], [("16:00", 2)])
+
+
+class HangCho(unittest.TestCase):
+    """Bấm đăng khi đang bận → vào hàng chờ, việc trước xong (kể cả lỗi) thì tự chạy việc kế."""
+    def setUp(self):
+        self.J = type("J", (kho.Job,), {"cur": None, "queue": [], "failed": []})
+
+    def wait(self, ok):
+        for _ in range(400):
+            if ok():
+                return
+            time.sleep(0.05)
+        self.fail("quá 20 giây")
+
+    def test_queue_runs_in_order_and_survives_failure(self):
+        J, gate = self.J, threading.Event()
+
+        class P:
+            def __init__(self, cmd, **k):
+                self.cmd, self.stdout = cmd, iter([])
+
+            def wait(self):
+                gate.wait(10)
+                ran.append(self.cmd[4])
+                return 1 if self.cmd[4] == "11" else 0
+        ran = []
+        with mock.patch.object(kho.subprocess, "Popen", P):
+            J.start("10", "2027-01-01 18:00", [])
+            for n in ("11", "12", "13"):
+                v = J.start(n, "2027-01-02 18:00", [])
+            self.assertEqual([q["story"] for q in v["queue"]], ["11", "12", "13"])
+            for n in ("10", "12"):                       # đang đăng / đã xếp hàng: không nhận lần hai
+                with self.assertRaises(kho.TitiError):
+                    J.start(n, "2027-01-02 18:00", [])
+            with self.assertRaises(kho.TitiError):       # việc làm bù không chen ngang
+                J.launch("3", ["x"], "related")
+            J.unqueue("12")
+            gate.set()
+            self.wait(lambda: len(ran) == 3 and not J.cur["running"])
+        self.assertEqual(ran, ["10", "11", "13"])
+        self.assertEqual([f["story"] for f in J.failed], ["11"])
+        self.assertEqual(J.view()["queue"], [])
+        with self.assertRaises(kho.TitiError):
+            J.unqueue("13")
 
 
 if __name__ == "__main__":

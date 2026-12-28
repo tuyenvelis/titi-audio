@@ -5,7 +5,8 @@
 - Hàng chờ: truyện đã DUYỆT 2, chưa đăng · đã hẹn giờ · đã đăng · đăng dở · chưa duyệt 2 (xem trước).
 - Giờ đăng video dài mỗi ngày do chủ kênh đặt (lưu data/kho.json). Mỗi truyện một ngày; máy gợi ý ngày trống kế tiếp, đổi được.
 - Short của truyện rải từ sau video dài (60 phút) tới trước video dài ngày hôm sau (120 phút), đều nhau; sửa từng giờ được.
-- Bấm "Lên lịch đăng" → chạy `titi publish N --at … --shorts-at …` (titi/publish.py), nhật ký hiện ngay trên trang.
+- Bấm "Lên lịch đăng" → chạy `titi publish N --at … --shorts-at …` (titi/publish.py), nhật ký hiện ngay trên trang. Đang đăng
+  truyện khác thì lệnh vào hàng chờ, truyện trước xong máy tự đăng truyện kế; bỏ khỏi hàng chờ được khi chưa tới lượt.
 - Mở kho → tự gắn bù Video liên quan cho Short của các truyện mà video dài ĐÃ công khai (YouTube chỉ cho trỏ tới video
   đã công khai, nên lúc đăng hẹn giờ chưa gắn được). Chạy `titi studio related N --go`, Short nào xong thì thôi.
 Chỉ nghe 127.0.0.1. Không tự đăng gì khi chưa bấm.
@@ -156,28 +157,65 @@ def calendar(cfg, rows, plans, days: int = 10, now: datetime | None = None) -> l
     return out
 
 
-# ----------------------------------------------------------------- đăng (một việc một lúc)
+# ----------------------------------------------------------------- đăng (một việc một lúc, lệnh sau xếp hàng)
 
 class Job:
-    lock = threading.Lock()
+    """Một việc chạy một lúc. Lệnh đăng bấm khi máy đang bận thì vào hàng chờ, việc trước xong (kể cả lỗi) máy tự chạy lệnh kế
+    (chủ kênh 28/12/2026). Hàng chờ nằm trong bộ nhớ: tắt kho thì mất, truyện vẫn ở "Chờ đăng" với giờ đã lưu."""
+    lock = threading.RLock()
     cur: dict | None = None
+    queue: list[dict] = []
+    failed: list[dict] = []         # lần đăng lỗi: giữ nhật ký, vì lệnh kế chạy là nhật ký chính bị thay
 
     @classmethod
     def start(cls, story_ref: str, at: str, shorts: list[str]) -> dict:
         cmd = [_py(), "-m", "titi.cli", "publish", story_ref, "--at", at]
         if shorts:
             cmd += ["--shorts-at", ",".join(shorts)]
-        return cls.launch(story_ref, cmd, "publish")
+        with cls.lock:
+            if cls.busy_with(story_ref):
+                raise TitiError(f"Số {story_ref} đang đăng hoặc đã ở trong hàng chờ")
+            cls.failed = [f for f in cls.failed if f["story"] != story_ref]
+            if cls.cur and cls.cur["running"]:
+                cls.queue.append({"story": story_ref, "at": at, "cmd": cmd})
+            else:
+                cls._run(story_ref, cmd, "publish")
+            return cls.view()
+
+    @classmethod
+    def busy_with(cls, story_ref: str) -> bool:
+        """Truyện đang đăng hoặc đang chờ tới lượt đăng."""
+        with cls.lock:
+            c = cls.cur
+            return bool(c and c["running"] and c["kind"] == "publish" and c["story"] == story_ref) or any(
+                q["story"] == story_ref for q in cls.queue)
+
+    @classmethod
+    def unqueue(cls, story_ref: str) -> None:
+        with cls.lock:
+            n = len(cls.queue)
+            cls.queue = [q for q in cls.queue if q["story"] != story_ref]
+            if len(cls.queue) == n:
+                raise TitiError(f"Số {story_ref} không còn trong hàng chờ (có thể vừa tới lượt đăng)")
+
+    @classmethod
+    def view(cls) -> dict:
+        with cls.lock:
+            return {**(cls.cur or {}), "queue": [{"story": q["story"], "at": q["at"]} for q in cls.queue], "failed": list(cls.failed)}
 
     @classmethod
     def launch(cls, story_ref: str, cmd: list[str], kind: str) -> dict:
+        """Chạy ngay, bận thì báo lỗi — cho việc làm bù (bìa Short, Video liên quan), không xếp hàng."""
         with cls.lock:
             if cls.cur and cls.cur["running"]:
                 what = {"related": "gắn Video liên quan cho", "thumbs": "đặt bìa Short cho"}.get(cls.cur.get("kind"), "đăng")
                 raise TitiError(f"đang {what} Số {cls.cur['story']} — chờ xong")
-            cls.cur = {"story": story_ref, "kind": kind, "cmd": cmd, "lines": [], "running": True, "code": None,
-                       "started": datetime.now(VN).strftime("%H:%M:%S")}
-            job = cls.cur
+            return cls._run(story_ref, cmd, kind)
+
+    @classmethod
+    def _run(cls, story_ref: str, cmd: list[str], kind: str) -> dict:
+        job = cls.cur = {"story": story_ref, "kind": kind, "cmd": cmd, "lines": [], "running": True, "code": None,
+                         "started": datetime.now(VN).strftime("%H:%M:%S")}
         env = {**os.environ, "PYTHONIOENCODING": "utf-8", "PYTHONUNBUFFERED": "1"}
 
         def run():
@@ -191,7 +229,13 @@ class Job:
                 job["lines"].append(f"✘ {e}")
                 job["code"] = -1
             finally:
-                job["running"] = False
+                with cls.lock:                       # tắt việc cũ và mở việc kế trong một khóa: không ai chen vào giữa
+                    job["running"] = False
+                    if kind == "publish" and job["code"] != 0:
+                        cls.failed.append({"story": story_ref, "lines": job["lines"][-40:]})
+                    if cls.queue:
+                        q = cls.queue.pop(0)
+                        cls._run(q["story"], q["cmd"], "publish")
 
         threading.Thread(target=run, daemon=True).start()
         return job
@@ -295,7 +339,7 @@ def make_handler(cfg):
                     Alive.last = time.monotonic()
                     return self._send(200, {"ok": True})
                 if u.path == "/api/job":
-                    return self._send(200, Job.cur or {})
+                    return self._send(200, Job.view())
                 if u.path == "/img":
                     return self._img(q.get("s", [""])[0], q.get("f", [""])[0])
                 if u.path == "/api/shorts":
@@ -322,13 +366,18 @@ def make_handler(cfg):
                 if u.path == "/api/settings":
                     parse_hhmm(b["long_time"])
                     sett["long_time"] = b["long_time"]
-                    for p in sett["plan"].values():       # kế hoạch chưa đăng đổi theo giờ mới
+                    sent = {r["id"] for r in story_rows(cfg) if Job.busy_with(r["ref"])}
+                    for sid, p in sett["plan"].items():   # kế hoạch chưa bấm đăng đổi theo giờ mới
+                        if sid in sent:
+                            continue
                         p["time"] = b["long_time"]
                         p.pop("shorts", None)
                     write_json(KHO, sett)
                     return self._send(200, state(cfg))
                 if u.path == "/api/plan":
                     parse_at(f"{b['date']} {b['time']}")
+                    if any(r["id"] == b["id"] and Job.busy_with(r["ref"]) for r in story_rows(cfg)):
+                        raise TitiError("truyện đã bấm đăng — bỏ khỏi hàng chờ rồi mới đổi giờ")
                     shorts = [s for s in (b.get("shorts") or []) if s]
                     for s in shorts:
                         parse_at(s)
@@ -349,9 +398,13 @@ def make_handler(cfg):
                     shorts = b.get("shorts") or short_times(cfg, b["date"], b["time"], r["n_shorts"])
                     for s in shorts:
                         parse_at(s)
+                    job = Job.start(r["ref"], at, shorts)
                     sett["plan"][b["id"]] = {"date": b["date"], "time": b["time"], "shorts": shorts}
                     write_json(KHO, sett)
-                    return self._send(200, Job.start(r["ref"], at, shorts))
+                    return self._send(200, job)
+                if u.path == "/api/unqueue":
+                    Job.unqueue(str(b["story"]))
+                    return self._send(200, state(cfg))
                 return self._send(404, {"error": "không có"})
             except (TitiError, KeyError, ValueError) as e:
                 return self._send(400, {"error": str(e)})
@@ -369,7 +422,7 @@ def state(cfg) -> dict:
             r["plan"] = {**p, "shorts": p.get("shorts") or short_times(cfg, p["date"], p["time"], r["n_shorts"])}
     count = {k: sum(1 for r in rows if r["state"] == k) for k in ("san_sang", "do_dang", "hen", "da_dang", "chua_duyet")}
     return {"long_time": sett["long_time"], "rows": rows, "count": count, "calendar": calendar(cfg, rows, plans),
-            "now": datetime.now(VN).strftime(FMT), "job": Job.cur or {}}
+            "now": datetime.now(VN).strftime(FMT), "job": Job.view()}
 
 
 class Alive:

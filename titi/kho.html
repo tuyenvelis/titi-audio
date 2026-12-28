@@ -53,7 +53,7 @@ a{color:var(--info)}
   </section>
   <section class="panel"><h2>Lịch 10 ngày tới</h2><div class="cal" id="cal"></div>
     <div class="mute" style="margin-top:6px;font-size:12.5px">Viền liền = đã hẹn trên YouTube · viền gạch = kế hoạch chưa bấm đăng</div></section>
-  <section class="panel" id="jobPanel" style="display:none"><h2 id="jobTitle">Đang đăng</h2><pre id="jobLog"></pre></section>
+  <section class="panel" id="jobPanel" style="display:none"><h2 id="jobTitle">Đang đăng</h2><pre id="jobLog"></pre><div id="jobQueue"></div></section>
   <section><h2>Truyện trong kho</h2><div class="cards" id="cards"></div></section>
 </main>
 <script>
@@ -90,13 +90,14 @@ function card(r){
     <p class="title">${esc(r.title)}</p>`;
   let body="";
   if(r.state==="san_sang"||r.state==="do_dang"){
-    const p=r.plan||{};const busy=S.job&&S.job.running;
+    const p=r.plan||{},J=S.job||{},busy=J.running,q=(J.queue||[]).findIndex(x=>x.story===r.ref);
+    if(q>=0||(busy&&J.kind==="publish"&&J.story===r.ref))return `<div class="card">${img}<div>${head}<div class="row"><b>${q>=0?`Trong hàng chờ, thứ ${q+1}`:"Đang đăng…"}</b><span>video dài ${p.date||""} ${p.time||""}</span>${q>=0?`<button onclick="unqueue('${r.ref}')">Bỏ khỏi hàng chờ</button>`:""}</div></div></div>`;
     body=`<div class="row"><b>Video dài:</b><input type="date" id="d_${r.id}" value="${p.date||""}" onchange="respread('${r.id}')">
       <input type="time" id="t_${r.id}" step="300" value="${p.time||S.long_time}" onchange="respread('${r.id}')">${p.auto?'<span class="mute">(máy gợi ý ngày trống kế tiếp)</span>':""}</div>
       <div class="shorts">${r.shorts.map((s,i)=>`<div class="sh"><span class="t">Ngắn ${s.k} · ${mmss(s.duration)} · ${esc(s.title)}</span>
         <input type="datetime-local" step="300" class="st_${r.id}" value="${toLocal((p.shorts||[])[i])}" onchange="savePlan('${r.id}')"></div>`).join("")}</div>
       <div class="row"><button onclick="respread('${r.id}')">Rải lại giờ Short</button><span class="mute" id="sv_${r.id}"></span>
-      <button class="pri" ${busy?"disabled":""} onclick="publish('${r.id}')">${r.state==="do_dang"?"Đăng tiếp phần dở":"Lên lịch đăng"}</button></div>
+      <button class="pri" onclick="publish('${r.id}')">${r.state==="do_dang"?"Đăng tiếp phần dở":"Lên lịch đăng"}</button>${busy?'<span class="mute">đang bận, bấm thì vào hàng chờ</span>':""}</div>
       ${r.state==="do_dang"?'<div class="mute" style="margin-top:6px">Đăng dở: bấm để làm tiếp — giữ nguyên giờ đã gửi lần trước, không đăng trùng.</div>':""}`;
   }else if(r.state==="hen"||r.state==="da_dang"){
     const L=r.published.long||{};
@@ -122,16 +123,20 @@ async function publish(id){
   const past=new Date(p.date+"T"+p.time)<new Date(Date.now()+5*60000);
   const msg=`Đăng Số ${r.n}: «${r.title}»\n\nVideo dài: ${past?"CÔNG KHAI NGAY":p.date+" "+p.time}\n`+p.shorts.map((s,i)=>`Ngắn ${r.shorts[i].k}: ${s}`).join("\n")+`\n\nTải lên YouTube và hẹn giờ như trên?`;
   if(!confirm(msg))return;
-  try{const j=await api("/api/publish",p);showJob(j);startPoll()}catch(e){alert("Lỗi: "+e.message)}
+  try{await api("/api/publish",p);await load()}catch(e){alert("Lỗi: "+e.message)}
 }
+async function unqueue(story){try{S=await api("/api/unqueue",{story});render()}catch(e){alert("Lỗi: "+e.message);load()}}
 function showJob(j){
   if(!j||!j.story){$("#jobPanel").style.display="none";return}
   $("#jobPanel").style.display="";const W={related:"gắn Video liên quan",thumbs:"đặt bìa Short"}[j.kind];$("#jobTitle").textContent=(W?(j.running?"Đang "+W+" · Số ":"Lần "+W+" gần nhất · Số "):(j.running?"Đang đăng Số ":"Lần đăng gần nhất · Số "))+j.story+(j.running?"…":(j.code===0?" · xong":" · có lỗi (xem dưới)"));
   const pre=$("#jobLog");const atBottom=pre.scrollTop+pre.clientHeight>=pre.scrollHeight-20;
   pre.innerHTML=(j.lines||[]).map(l=>l.startsWith("✘")?`<span class="err">${esc(l)}</span>`:esc(l)).join("\n");if(atBottom)pre.scrollTop=pre.scrollHeight;
+  const q=j.queue||[],f=j.failed||[];
+  $("#jobQueue").innerHTML=(q.length?`<p><b>Hàng chờ:</b> ${q.map(x=>`Số ${esc(x.story)} (${esc(x.at)})`).join(" → ")}</p>`:"")+
+    f.filter(x=>j.running||x.story!==j.story).map(x=>`<details><summary class="err">Số ${esc(x.story)} đăng lỗi — bấm xem</summary><pre>${esc(x.lines.join("\n"))}</pre></details>`).join("");
   if(j.running)startPoll();
 }
-function startPoll(){if(polling)return;polling=setInterval(async()=>{const j=await api("/api/job");showJob(j);if(!j.running){clearInterval(polling);polling=null;load()}},2000)}
+function startPoll(){if(polling)return;polling=setInterval(async()=>{const j=await api("/api/job"),was=(S.job||{}).story;if(j.running&&j.story!==was)return load();showJob(j);if(!j.running){clearInterval(polling);polling=null;load()}},2000)}
 load();
 fetch("/api/ping").catch(()=>{});setInterval(()=>fetch("/api/ping").catch(()=>{}),20000);
 </script>

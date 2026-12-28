@@ -150,6 +150,9 @@ Nháy đúp **`kho.bat`** (hoặc `titi kho`) → trình duyệt mở http://127
 - **Short**: rải đều từ 1 giờ sau video dài tới 2 giờ trước video dài ngày hôm sau (vd dài 18:00 → ngắn 19:00, 02:00, 09:00,
   16:00); sửa từng giờ được; "Rải lại giờ Short" tính lại. Thông số: `pipeline.yaml → publish`.
 - **Lịch 10 ngày**: video dài + Short đã hẹn trên YouTube (viền liền) và kế hoạch chưa bấm (viền gạch).
+- **Bấm liền nhiều truyện được** (chủ kênh 28/12/2026): đang đăng truyện khác thì lệnh vào hàng chờ, truyện trước xong (kể cả lỗi)
+  máy tự đăng truyện kế. Chưa tới lượt thì "Bỏ khỏi hàng chờ" được. Truyện lỗi giữ nhật ký riêng dưới khung đăng. Tắt kho là mất
+  hàng chờ: truyện vẫn ở Chờ đăng với giờ đã lưu, mở lại thì bấm lại.
 - **Lên lịch đăng** (hỏi xác nhận) → `titi publish N --at … --shorts-at …`, nhật ký hiện ngay trên trang:
   1. API (`tools/yt/yt-publish.mjs`): video dài — tiêu đề, mô tả, tag (≤ 500 ký tự), danh mục, tiếng Việt, khai báo nội dung
      tổng hợp (`containsSyntheticMedia`), không dành cho trẻ em, HẸN giờ + thumbnail + phụ đề + playlist "Ti Ti Audio"; từng Short
