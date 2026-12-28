@@ -4,9 +4,12 @@ from __future__ import annotations
 
 import copy
 import tempfile
+import threading
 import unittest
 from pathlib import Path
 from unittest import mock
+
+import numpy as np
 
 from titi import config as C
 from titi import tts
@@ -123,6 +126,47 @@ class Overlap(unittest.TestCase):
         js, res, made = self.run_(["câu đọc sai mãi", "câu ổn"])
         self.assertEqual(made[0].calls, [2, 1])                # vòng 1 + đúng 1 vòng đọc lại (max_retakes 2)
         self.assertEqual(res["h0"]["cer"], 0.5)
+
+
+class SplitSwallowed(unittest.TestCase):
+    """Câu bị nuốt (thiếu chữ, im đầu câu) tới vòng cuối thì tách theo dấu câu, đọc từng mảnh rồi ghép (chủ kênh 28/12/2026)."""
+    LONG = "Ngày ba mươi mốt tháng mười hai. Sáu trăm. Hai mươi. Triệu đồng."
+
+    def run_(self, overlap):
+        cfg = copy.deepcopy(CFG)
+        cfg.pipeline["tts"].update(engine="omnivoice", asr_check=True, max_retakes=3, batch_size=8, overlap=overlap)
+        d, got, sr = Path(tempfile.mkdtemp()), [], 24000
+
+        class E(tts.DummyEngine):
+            sample_rate = sr
+
+            def infer_batch(self, texts, voice):          # nguyên câu: im 3 giây đầu; mảnh: 1 giây tiếng, kèm 1 giây im hai đầu
+                got.append(list(texts))
+                tone, sil = np.full(sr, 0.2, np.float32), np.zeros(sr, np.float32)
+                return [np.concatenate([sil, sil, sil, tone] if t == SplitSwallowed.LONG else [sil, tone, sil]) for t in texts]
+
+        class K(Chk):
+            def cer(self, wav, text):
+                x = tts.A.load(wav, sr, 1)
+                self.miss = 9 if text == SplitSwallowed.LONG and abs(x[: sr // 2]).max() < 0.01 else 0
+                return 0.3 if self.miss or "lệch" in text else 0.0
+        js = jobs([self.LONG, "Câu ổn, đọc một lần.", "Câu lệch, đủ chữ."])
+        with mock.patch.object(tts, "make_engine", side_effect=lambda c: E()), mock.patch.object(tts, "Checker", K), \
+             mock.patch.object(tts, "_VramPeak", mock.MagicMock(return_value=mock.MagicMock(
+                 __enter__=lambda s: mock.Mock(peak=0, over=threading.Event())))), \
+             mock.patch.object(tts, "_post", side_effect=lambda c, a, r, v, out: tts.A.save_wav(out, a, r)):
+            res = tts._all_rounds(cfg, js, [], d)
+        return got, res, len(tts.A.load(d / "h0.wav", sr, 1)) / sr
+
+    def test_split_only_on_last_round(self):
+        for overlap in (False, True):
+            got, res, dur = self.run_(overlap)
+            self.assertEqual(len(got), 3)
+            self.assertEqual(got[1], [self.LONG, "Câu lệch, đủ chữ."])       # vòng 2 vẫn nguyên câu
+            self.assertEqual(got[2], ["Ngày ba mươi mốt tháng mười hai.", "Sáu trăm.", "Hai mươi.", "Triệu đồng.",
+                                      "Câu lệch, đủ chữ."])                  # câu đủ chữ không bị tách
+            self.assertEqual((res["h0"]["miss"], res["h0"]["cer"]), (0, 0.0))
+            self.assertLess(dur, 5.2)                                        # lặng thừa ở mép mảnh đã cắt (4 s tiếng + 3 khe)
 
 
 class ReuseUnchanged(unittest.TestCase):

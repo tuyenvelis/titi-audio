@@ -434,6 +434,25 @@ def split_for_tts(text: str, max_syl: int) -> list[str]:
     return merged
 
 
+def split_swallowed(jobs: list[dict], T: dict) -> int:
+    """Vòng đọc lại CUỐI: câu vẫn thiếu chữ (OmniVoice bỏ đầu câu, để im) thì tách theo dấu câu, đọc từng mảnh rồi ghép — đọc nguyên
+    câu thêm lần nữa thường vẫn nuốt (Số 13, 15, 17; chủ kênh 28/12/2026 "Oke máy tự sửa"). Trả số câu đã tách."""
+    n = 0
+    for j in jobs:
+        if (j.get("miss") or 0) < int(T.get("max_missing_words", 2)):
+            continue
+        parts: list[str] = []
+        for p in (x.strip() for t in j["parts"] for x in re.split(r"(?<=[.!?…,;:])\s+", t)):
+            if parts and (syllables(parts[-1]) < 2 or syllables(p) < 2):       # mảnh cụt một chữ đọc rời dễ hỏng
+                parts[-1] = f"{parts[-1]} {p}"
+            elif p:
+                parts.append(p)
+        if len(parts) > len(j["parts"]):
+            j.update(parts=parts, split=True)
+            n += 1
+    return n
+
+
 def _is_oom(e: BaseException) -> bool:
     return "out of memory" in str(e).lower() or type(e).__name__ == "OutOfMemoryError"
 
@@ -503,6 +522,9 @@ def _read_round(cfg: Config, jobs: list[dict], d: Path, eng=None, on_batch=None)
                 for j in chunk:
                     segs = auds[pos : pos + len(j["parts"])]
                     pos += len(j["parts"])
+                    if j.get("split"):                   # mảnh đọc rời có lặng đầu/đuôi riêng: cắt đi kẻo ghép thành khoảng im dài
+                        cut = [A.trim(s, T.get("trim_db", -45), sr=eng.sample_rate) for s in segs]
+                        segs = [A.fade(s, 0.005, 0.005, sr=eng.sample_rate) for s in cut if len(s)] or segs
                     sil = np.zeros(int(gap * eng.sample_rate), np.float32)
                     a = segs[0] if len(segs) == 1 else np.concatenate([x for s in segs for x in (s, sil)][:-1])
                     _post(cfg, a, eng.sample_rate, v, d / f"{j['hash']}.wav")
@@ -758,6 +780,7 @@ def _overlap_rounds(cfg: Config, todo: list[dict], groups: list[dict], d: Path, 
                 log(f"  đọc lại {len(pending)} câu nghi lỗi theo lô (vòng {rnd + 1})")
                 if meta is not None:
                     meta["retake_lines"] += len(pending)
+                _split_last(pending, rnd, T)
             _read_round(cfg, pending, d, eng, feed("s"))
             drain("câu lẻ")
             pending = [j for j in pending if j.pop("_fail", False)]
@@ -775,6 +798,13 @@ def _overlap_rounds(cfg: Config, todo: list[dict], groups: list[dict], d: Path, 
     return singles
 
 
+def _split_last(pending: list[dict], rnd: int, T: dict) -> None:
+    if rnd == int(T.get("max_retakes", 3)) - 1:
+        n = split_swallowed(pending, T)
+        if n:
+            log(f"  {n} câu vẫn thiếu chữ → tách theo dấu câu, đọc từng phần rồi ghép")
+
+
 def _rounds(cfg: Config, todo: list[dict], d: Path, lex: dict | None = None, meta: dict | None = None) -> None:
     """Đọc → kiểm Whisper → đọc lại câu lỗi (tối đa max_retakes vòng) → giữ bản tốt nhất. Ghi j['cer'] / j['best']."""
     T = cfg.pipeline["tts"]
@@ -786,6 +816,7 @@ def _rounds(cfg: Config, todo: list[dict], d: Path, lex: dict | None = None, met
             log(f"  đọc lại {len(pending)} câu nghi lỗi (vòng {rnd + 1})")
             if meta is not None:
                 meta["retake_lines"] = meta.get("retake_lines", 0) + len(pending)
+            _split_last(pending, rnd, T)
         _read_round(cfg, pending, d)
         pending = _check_round(cfg, pending, d, lex)
     for j in todo:

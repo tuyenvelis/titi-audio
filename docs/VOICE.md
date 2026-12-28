@@ -14,6 +14,9 @@ báo lỗi, `titi doctor` báo mục `giọng narrator` (và `ref_text`) chưa �
 Các mục Gom đoạn / Đọc lại câu nghi lỗi / Đọc chồng dưới đây chỉ còn hiệu lực khi bật lại `asr_check`. Ngoại lệ: engine
 OmniVoice vẫn gom đoạn, tách câu ở khoảng lặng (mục OmniVoice).
 
+**Câu bị nuốt** (thiếu ≥ `max_missing_words` chữ liền, thường là im mấy giây đầu câu): các vòng đầu đọc lại nguyên câu; vòng cuối
+(`max_retakes`) máy tách theo dấu câu, đọc từng mảnh, cắt lặng ở mép rồi ghép (`split_gap_s`). Câu đủ chữ không bị tách (chủ kênh 28/12/2026).
+
 ## OmniVoice — engine mặc định từ 17/12/2026 (`tts.engine: omnivoice`)
 
 Chủ kênh nghe Chương 1 truyện thử 3 đọc bằng OmniVoice (k2-fsa) clone **giọng mẫu 1** (`D:\TI TI AUDIO\giong-mau-1.m4a`) →
