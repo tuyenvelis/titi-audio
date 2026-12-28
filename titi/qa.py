@@ -75,6 +75,17 @@ def outdated(st: Story) -> str:
     return "ảnh chính upload/thumbnail.png đã đổi sau lần qa trước"
 
 
+def planned_silences(tl: dict) -> list[tuple[float, float]]:
+    """Khoảng lặng CÓ CHỦ Ý: `silences` + mỗi [NGẮT:n] kéo tới câu kế tiếp (NGẮT cuối cảnh cộng thêm nghỉ chuyển cảnh, > 3 s —
+    Số 13, 28/12/2026 bị báo nhầm). Lặng nằm TRONG một câu đọc (nuốt chữ) không thuộc diện này."""
+    out = [(s["start"], s["end"]) for s in tl.get("silences") or []]
+    starts = sorted(x["start"] for x in tl.get("lines") or [])
+    for p in tl.get("pauses") or []:
+        end = p["start"] + p["dur"]
+        out.append((p["start"], max(end, next((t for t in starts if t >= end - 0.01), end))))
+    return out
+
+
 def run_qa(cfg: Config, st: Story) -> dict:
     st.require("qa")
     tl = read_json(st.p("timeline.json"))
@@ -90,7 +101,7 @@ def run_qa(cfg: Config, st: Story) -> dict:
     if m["true_peak"] is not None and m["true_peak"] > -1.0:
         err(f"Đỉnh {m['true_peak']} dBFS > -1")
 
-    planned = [(s["start"], s["end"]) for s in tl["silences"]]
+    planned = planned_silences(tl)
     for a, b in A.silences(mix, -50, 3.0):
         if not any(a >= p0 - 0.5 and b <= p1 + 0.5 for p0, p1 in planned) and a < tl["duration"] - 3:
             err(f"Khoảng lặng ngoài ý muốn {mmss(a)}–{mmss(b)}")
