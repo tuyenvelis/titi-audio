@@ -8,8 +8,8 @@ kb:
   niche_words: [truyện]   # tiêu đề trong ngách: có chữ này hoặc từ khóa của một gói thể loại
 write:
   model_role: write       # config/adapt.yaml → models.write
-  candidates: 3           # số 1 dịch sát tiêu đề nguồn + 2 tình huống cụ thể
-  script_chars: 60000     # kịch bản (bỏ thẻ) đưa cho lượt viết và lượt đối chiếu
+  candidates: 8           # bốn góc nhìn (bat_cong, tro_treo, lua_chon, bi_mat) về xung đột chính → chọn 3 gói khác góc
+  script_chars: 130000    # đủ cả truyện (Số 5–9 dài 68–98 nghìn ký tự; 60000 làm mất đoạn cuối): kịch bản (bỏ thẻ) đưa cho lượt viết và lượt đối chiếu
   own_recent: 5           # không lặp khuôn câu của N tiêu đề gần nhất của kênh (data/title_kb.json → own)
 facts:
   model: sonnet           # điều c: đối chiếu kịch bản — sự việc / kết quả không có trong truyện
@@ -26,7 +26,7 @@ address:                  # điều d: xưng hô hợp bối cảnh (bảng Vi�
   modern_hint: "cô ấy, cô ta, anh ấy, anh ta, người ấy"
   not_address: [anh ta, cô ta, chị ta, bà ta, ông ta, hắn ta, chúng ta, người ta, thần y, nữ thần y, danh y, lương y, đông y, tây y, quân y, pháp y, y tá, y sĩ, y sư, y khoa, y học, y tế, y thuật, y đức]   # từ ghép, không phải cách gọi cổ "y" / "ta"
 rank:
-  model: haiku            # xếp hạng mù trộn với tiêu đề thắng thật
+  model: sonnet           # xếp hạng mù trộn với tiêu đề thắng thật
   # điểm = nền theo hạng mù (0–100) + điểm cộng nhẹ; không ứng viên nào bị loại ở bước này
   bonus: {vai_quen: 5, tinh_huong: 5, phan_ung: 5, tu_khoa: 3, vi_tri_tu_khoa: 2}
   familiar_roles: [trà xanh, thái tử gia, mẹ chồng, nàng dâu, con dâu, thiên kim, tổng tài, hoa khôi, cậu ấm, thiếu gia, tiểu thư,

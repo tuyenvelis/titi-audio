@@ -1,7 +1,10 @@
-Bạn viết TIÊU ĐỀ YouTube cho một truyện audio tiếng Việt (kênh "{{CHANNEL}}", chuyển thể từ truyện Trung đã nổ trên Bilibili).
-Người xem bấm vì tiêu đề kể MỘT tình huống cụ thể, dễ hình dung, có chuyện xảy ra. Họ lướt qua câu chung chung hay khẩu hiệu.
+Bạn viết TIÊU ĐỀ YouTube cho một truyện audio tiếng Việt (kênh "{{CHANNEL}}"). Người xem là người Việt bình thường, lướt điện thoại,
+chưa biết gì về truyện. Đọc MỘT lượt họ phải hiểu ngay chuyện gì và muốn biết tiếp.
 
-TIÊU ĐỀ NGUỒN (đã nổ, đã được chứng minh): {{SOURCE}}
+LÕI CÂU CHUYỆN (tiêu đề phải bán đúng cái này):
+{{CORE}}
+
+TIÊU ĐỀ VIDEO NGUỒN (chỉ tham khảo): {{SOURCE}}
 
 BẢNG VIỆT HÓA (tên, vai, giới tính, quan hệ, tiền, bối cảnh {{ERA}}):
 {{LOC}}
@@ -15,29 +18,41 @@ TIÊU ĐỀ THẮNG THẬT trong ngách (để cảm giọng, không chép khuô
 5 TIÊU ĐỀ GẦN NHẤT CỦA KÊNH MÌNH (KHÔNG lặp lại khuôn câu của các tiêu đề này):
 {{OWN}}
 
-VIẾT ĐÚNG {{N}} ỨNG VIÊN phần móc tiêu đề (không kèm nhãn kênh):
-1. Ứng viên số 1 (kind "dich_sat"): DỊCH SÁT tiêu đề nguồn sang tiếng Việt tự nhiên. Giữ ý, giữ thứ tự ý, dịch theo nghĩa (白月光 =
-   người mình thầm thương; 豪门公子 = cậu ấm hào môn). Bỏ nhãn không phải nội dung (【完结】, số tập, tên kênh). Chữ thể loại của nguồn
-   (重生 → trọng sinh, 大女主 → nữ cường…) dịch đúng như nguồn dùng.
-2. {{N_SIT}} ứng viên tiếp theo (kind "tinh_huong"): mỗi ứng viên kể MỘT tình huống cụ thể CÓ TRONG KỊCH BẢN mà người nghe hình
-   dung ngay: AI làm gì lạ / trái khoáy, hoặc AI phản ứng ra sao. Hai ứng viên dùng hai tình huống khác nhau.
-   - Gọi nhân vật bằng VAI người xem quen (trà xanh, thái tử gia, mẹ chồng, thiên kim, tổng tài, hoa khôi, cậu ấm, bà chủ tịch…),
-     không bằng khái niệm trừu tượng. Vai quen trong ngách: {{ROLES}}
-   - Từ thể loại (trọng sinh, nữ cường…) hay từ khóa người Việt hay gõ ({{KEYWORDS}}) chỉ dùng khi tự nhiên, không bắt buộc.
-3. Áp cho mọi ứng viên:
-   - CẤM: khẩu hiệu / giá trị ("ta vốn có thù tất báo"), tóm tắt cả truyện kiểu "từ… đến…", câu nén cụt kiểu điện tín.
-   - Không đưa sự việc hay kết quả không có trong kịch bản.
-   - Không chữ Hán, không pinyin. Nếu có tên người thì phải dùng ĐÚNG tên đã Việt hóa: {{NAMES}}
-   - Xưng hô hợp bối cảnh: {{ADDRESS_RULE}}
-   - Phần móc dài tối đa {{MAX_LEN}} ký tự. Viết Hoa Chữ Đầu Mỗi Từ, không emoji, không nhãn kênh.
-   - Không dùng yếu tố khêu gợi / giới tính để câu click.
-4. Với mỗi ứng viên, ghi:
-   - "names": các tên người có trong ứng viên ([] nếu không có);
-   - "cues": cụm nhận diện để chấm đọc nguội. "ai" là các cách gọi đồng nghĩa của nhân vật trong ứng viên. "chuyen_gi" là các
-     cách nói đồng nghĩa của tình huống. Tiếng Việt CÓ DẤU, viết thường, ngắn 1–4 chữ, liệt kê đủ cách nói tự nhiên.
-5. "genre_word": từ tiếng Việt cho chữ thể loại của nguồn nếu nguồn có (vd. "nữ cường"), không có thì "".
+LÀM THEO THỨ TỰ:
+1. Tự nói chuyện này trong một câu như kể cho hàng xóm: AI bị / làm gì, VỚI AI, điều vô lý hay trớ trêu nhất là gì. Đó là xung đột
+   CHÍNH. Tiêu đề phải nói về nó. Chi tiết lạ nhưng phụ (một cảnh nhỏ, một món đồ, một câu thoại) mà bỏ đi chuyện vẫn y nguyên
+   thì KHÔNG được làm tiêu đề.
+2. Viết {{N}} ứng viên phần móc (không kèm nhãn kênh), chia đều bốn góc, ghi góc vào "kind":
+   - "bat_cong": người trong cuộc bị đối xử vô lý thế nào, bởi ai;
+   - "tro_treo": hai điều chỏi nhau trong cùng một chuyện (ai cũng tưởng A, thật ra B; người đáng lẽ thương lại là người hại);
+   - "lua_chon": nhân vật chính làm một việc quyết liệt / lạ đời để đáp lại;
+   - "bi_mat": điều nhân vật vừa phát hiện, nói rõ đủ để hiểu, chừa lại phần muốn biết tiếp. Không lộ kết truyện.
+3. Đọc to từng câu. Câu nào người Việt không nói như vậy thì viết lại.
+
+CÁCH VIẾT
+- Câu nói bình thường, ĐỦ CHỮ: có chủ ngữ, có động từ, danh từ đủ ("Bé Gái Bỏ Rơi", không "Bé Bỏ Rơi"; "Điện Thoại", không
+  "Phone"). Thiếu chỗ thì bỏ bớt Ý, dùng chữ số ("200 Triệu"); không cắt chữ.
+- Tối đa HAI vế, một ý chính. Không nhồi ba bốn chi tiết. Nên 45–75 ký tự; trần {{MAX_LEN}} ký tự.
+- Gọi người bằng vai ai cũng hiểu (vợ, mẹ chồng, em gái, sếp…). Vai quen trong ngách: {{ROLES}}. Tên riêng, biệt danh, tên đồ vật,
+  thuật ngữ chỉ có trong truyện thì người lạ không hiểu: đừng dùng. Hai người trong câu phải rõ ai là ai của ai.
+- Từ khóa người Việt hay gõ ({{KEYWORDS}}) chỉ dùng khi đúng chuyện và tự nhiên.
+- CẤM: khẩu hiệu, tóm tắt "từ… đến…", câu ẩn dụ, đánh đố, chữ thể loại ("truyện siêu hay", "quy tắc quái đàm"), khêu gợi, chữ
+  Hán, pinyin. Tên người (nếu buộc phải có) đúng bảng: {{NAMES}}. Xưng hô: {{ADDRESS_RULE}}
+
+CHỦ KÊNH ĐÃ CHÊ → ĐÃ CHỌN (học cách nghĩ, không chép câu)
+- «Tôi Livestream Cạo Bộ Râu Chồng Nuôi Mười Năm, Cạo Xong Không Nhận Ra Chồng» → «Cạo Râu Chồng Xong Thấy Đẹp Trai Quá, Vợ Ghen Bắt
+  Đeo Râu Giả Đi Bán Hàng»: bản sau có lý do, có hậu quả buồn cười, hiểu ngay.
+- «Nhặt Bé Bỏ Rơi Ở Trạm Xe Buýt…» → «Nhặt Bé Gái Bỏ Rơi Ở Trạm Xe Buýt, Ba Năm Sau Bố Đẻ Cầm 200 Triệu Đến Đòi Con»: đủ chữ.
+- Hỏng vì nén nhiều chi tiết: «Hai Năm Tôi Bấm Chuyển Tiền Vựa Của Ba Cho Cậu Út, Má Giấu Ba, Trả Tôi Năm Trăm».
+- Hỏng vì chỉ người đã nghe truyện mới hiểu: «Nói Câu Mật Hiệu Con Quên Gối Ôm», «Cò Mồi Chợ Bùa Đọc Câu Hù Khách, Tôi Đọc Nối Luôn».
+
+Với mỗi ứng viên ghi thêm:
+- "names": các tên người có trong ứng viên ([] nếu không có);
+- "cues": cụm nhận diện để chấm đọc nguội. "ai" là các cách gọi đồng nghĩa của nhân vật, "chuyen_gi" là các cách nói đồng nghĩa của
+  tình huống. Tiếng Việt CÓ DẤU, viết thường, 1–4 chữ, liệt kê đủ cách nói tự nhiên.
+Viết Hoa Chữ Đầu Mỗi Từ, không emoji. "genre_word": từ thể loại người Việt hay gọi nếu hợp chuyện, không có thì "".
 
 Trả JSON:
-{"genre_word": "...",
- "candidates": [{"text": "...", "kind": "dich_sat|tinh_huong", "names": ["..."],
+{"genre_word": "...", "core": "<câu ở bước 1>",
+ "candidates": [{"text": "...", "kind": "bat_cong|tro_treo|lua_chon|bi_mat", "names": ["..."],
                  "cues": {"ai": ["...", "..."], "chuyen_gi": ["...", "..."]}}, ...]}

@@ -1,11 +1,10 @@
 """Tiêu đề / câu móc — KỸ NĂNG TIÊU ĐỀ (docs/TITLE.md, chủ kênh 02/12/2026: bỏ rào cản, giữ cốt lõi). Dùng chung cho tiêu đề
 "{Câu Móc} | Ti Ti Audio Số {n} · Tập {k}" và chữ thumbnail.
 
-`titi hook N` (sau G2, trước seo.plan): viết 3 ứng viên (một lượt: số 1 dịch sát tiêu đề nguồn, 2 ứng viên kể MỘT tình huống cụ
-thể trong truyện) → LỌC CỨNG chỉ 4 điều (dài ≤ 100 ký tự cả nhãn; không chữ Hán/pinyin, tên đúng tên Việt hóa; không sự việc ngoài
-truyện — đối chiếu kịch bản; xưng hô hợp bối cảnh) → ứng viên trượt được sửa đúng chỗ, một vòng, lọc lại; vẫn trượt cả thì dùng bản
-dịch sát → ĐỌC NGUỘI + XẾP HẠNG MÙ trộn với tiêu đề thắng thật, cộng điểm nhẹ (vai quen, tình huống, phản ứng/đảo ngược, từ khóa)
-→ 3 gói A/B theo điểm. Tập ≥ 2 cùng nguồn: chung tiêu đề tập 1, chỉ đổi nhãn tập. → upload/hooks.json.
+`titi hook N` (sau G2, trước seo.plan): một lượt viết 8 ứng viên về XUNG ĐỘT CHÍNH của truyện (lõi lấy từ dàn), bốn góc nhìn → LỌC CỨNG chỉ 4 điều (dài ≤ 100 ký tự cả nhãn; không chữ Hán/pinyin, tên đúng tên Việt hóa; không sự việc ngoài
+truyện — đối chiếu kịch bản; xưng hô hợp bối cảnh) → ứng viên trượt được sửa đúng chỗ, một vòng, lọc lại; vẫn trượt cả thì dùng
+ứng viên số 1 → ĐỌC NGUỘI + XẾP HẠNG MÙ trộn với tiêu đề thắng thật, cộng điểm nhẹ (vai quen, tình huống, phản ứng/đảo ngược, từ khóa)
+→ 3 gói A/B: điểm cao nhất của ba góc khác nhau. Tập ≥ 2 cùng nguồn: chung tiêu đề tập 1, chỉ đổi nhãn tập. → upload/hooks.json.
 """
 from __future__ import annotations
 
@@ -57,6 +56,26 @@ def loc_brief(st: Story) -> str:
         "thuật_ngữ": [{"gốc": x.get("src"), "việt": x.get("vn")} for x in loc.get("terms") or []][:30],
         "tiền": [{"gốc": m.get("cny") or m.get("src"), "việt": m.get("words") or m.get("vn")} for m in loc.get("money") or []][:12],
         "motif": loc.get("motifs")}, ensure_ascii=False)[:7000]
+
+
+def story_core(st: Story) -> str:
+    """Lõi truyện từ dàn (write/outline.json) — để tiêu đề bán xung đột chính, không bán một chi tiết phụ nhặt trong kịch bản.
+    Luồng chuyển thể cũ không có dàn → rỗng."""
+    o = read_json(st.p("write", "outline.json"), default={}) or {}
+    A = o.get("appeal") or {}
+    rows = [("Tóm tắt", o.get("logline")), ("Câu hỏi giữ người nghe", A.get("question_hold")), ("Mỗi bước tệ hơn", A.get("worse_each_step"))]
+    return "\n".join(f"- {k}: {v}" for k, v in rows if v)
+
+
+def pick_packs(ranked: list[dict], n: int) -> list[dict]:
+    """n gói A/B: ưu tiên điểm cao nhất của các góc (`kind`) khác nhau để A/B thử được góc; thiếu góc thì lấy tiếp theo điểm."""
+    first, kinds = [], set()
+    for c in ranked:
+        if c["kind"] not in kinds:
+            kinds.add(c["kind"])
+            first.append(c)
+    rest = [c for c in ranked if not any(c is f for f in first)]
+    return sorted((first + rest)[:n], key=lambda c: (-c["score"], c["id"]))
 
 
 def _clean(text: str) -> str:
@@ -382,7 +401,8 @@ def _propose(cfg: Config, st: Story) -> dict:
     src = clean_source(raw, owner, H)
     log(f"  tiêu đề nguồn: {src}")
     W, R, A = T.get("write") or {}, T.get("rank") or {}, T.get("address") or {}
-    n = int(W.get("candidates", 3))
+    n = int(W.get("candidates", 8))
+    core = story_core(st)
     from .adapt.era import era_text
     era = era_text(locj)          # "Việt Nam hiện đại" | "cổ trang Việt Nam …" (bảng Việt hóa → era, chủ kênh 03/12/2026)
     names_ok = _names(locj)
@@ -390,22 +410,29 @@ def _propose(cfg: Config, st: Story) -> dict:
     best_pos = KB.best_keyword_position(kb)
     script = script_plain(st, int(W.get("script_chars", 60000)))
     own = sorted((kb.get("own") or {}).values(), key=lambda o: o.get("at") or "", reverse=True)[: int(W.get("own_recent", 5))]
-    wins = [w["hook"] for w in (G.get("winners") or [])[: int((T.get("kb") or {}).get("winners", 10))] if w.get("hook")]
+    n_win = int((T.get("kb") or {}).get("winners", 10))
+    wins = [w["hook"] for w in (G.get("winners") or [])[:n_win] if w.get("hook")]
+    by_genre = [[w["hook"] for w in g.get("winners") or [] if w.get("hook")] for g in (kb.get("genres") or {}).values()]
+    if genre not in (kb.get("genres") or {}) and any(by_genre):     # không rõ gói: lấy đều các gói, không để vài video đột biến chiếm hết mẫu
+        from itertools import chain, zip_longest
+        wins = list(dict.fromkeys(x for x in chain.from_iterable(zip_longest(*by_genre)) if x))[:n_win]
     addr_rule = (f"truyện cổ: không dùng xưng hô hiện đại ({', '.join(A.get('modern') or [])})" if "cổ" in era.lower() else
                  f"truyện hiện đại: không dùng xưng hô cổ ({', '.join(A.get('archaic') or [])}); dùng {A.get('modern_hint', 'cô ấy, anh ta')}")
     log(f"  kho: thể loại {G.get('name', genre)} · từ khóa (điểm cộng) {', '.join(kws[:8])} · tối đa {room} ký tự phần móc")
 
+    min_n = int((T.get("ab") or {}).get("packages", 3))      # viết thiếu vài câu vẫn dùng được, miễn đủ gói A/B
+
     def val_write(d):
         cs = [c for c in d.get("candidates") or [] if str(c.get("text") or "").strip()]
-        assert len(cs) == n, f"cần đúng {n} ứng viên"
-        assert cs[0].get("kind") == "dich_sat", "ứng viên số 1 phải là bản dịch sát tiêu đề nguồn (kind = dich_sat)"
+        assert len(cs) >= min_n, f"cần ít nhất {min_n} ứng viên"
         for i, c in enumerate(cs, 1):
             q = c.get("cues") or {}
             assert [x for x in q.get("ai") or [] if str(x).strip()] and [x for x in q.get("chuyen_gi") or [] if str(x).strip()], \
                 f"ứng viên {i} thiếu cues.ai / cues.chuyen_gi"
     from .adapt.common import tpl
-    d = ctx.llm(tpl("title_write", CHANNEL=cfg.channel["name"], SOURCE=src, LOC=loc_brief(st), SCRIPT=script, ERA=era,
-                    ADDRESS_RULE=addr_rule, MAX_LEN=room, N=n, N_SIT=n - 1, NAMES=", ".join(names_ok) or "(không có)",
+    d = ctx.llm(tpl("title_write", CHANNEL=cfg.channel["name"], CORE=core or "(không có dàn — tự rút từ kịch bản)", LOC=loc_brief(st), SCRIPT=script, ERA=era,
+                    SOURCE="(truyện viết mới từ cốt — tiêu đề nguồn không còn đúng chuyện)" if core else src,
+                    ADDRESS_RULE=addr_rule, MAX_LEN=room, N=n, NAMES=", ".join(names_ok) or "(không có)",
                     ROLES=", ".join(roles[:30]) or "(chưa có)", KEYWORDS=", ".join(kws) or "(chưa có)",
                     WINNERS="\n".join(f"- {w}" for w in wins) or "(chưa có)",
                     OWN="\n".join(f"- {o.get('title')}" for o in own) or "(kênh chưa có video)"),
@@ -415,7 +442,7 @@ def _propose(cfg: Config, st: Story) -> dict:
     P = KB.packs()
     cands = []
     for i, c in enumerate(d["candidates"], 1):
-        cands.append({"id": f"c{i}", "kind": c.get("kind") or ("dich_sat" if i == 1 else "tinh_huong"),
+        cands.append({"id": f"c{i}", "kind": c.get("kind") or "tinh_huong",
                       "text": _clean(c["text"]).rstrip(","), "names": [str(x) for x in c.get("names") or [] if str(x).strip()],
                       "cues": {k: [nfc(str(x)).lower().strip() for x in (c.get("cues") or {}).get(k) or [] if str(x).strip()]
                                for k in ("ai", "chuyen_gi")}})
@@ -488,9 +515,9 @@ def _propose(cfg: Config, st: Story) -> dict:
         if bad and not fx:
             warns.append("không sửa được ứng viên trượt (model lỗi mãi)")
     passed = [c for c in cands if c["passed"]]
-    if not passed:      # vẫn trượt cả: dùng bản dịch sát tiêu đề nguồn đã sửa — không dừng quy trình
+    if not passed:      # vẫn trượt cả: dùng ứng viên số 1 đã sửa — không dừng quy trình
         passed = [cands[0]]
-        warns.append(f"cả {n} ứng viên trượt lọc cứng sau khi sửa — dùng bản dịch sát tiêu đề nguồn: {cands[0]['text']} "
+        warns.append(f"cả {n} ứng viên trượt lọc cứng sau khi sửa — dùng ứng viên số 1: {cands[0]['text']} "
                      f"(lỗi còn: {'; '.join(cands[0]['filter'])})")
     # đọc nguội (model rẻ, không biết truyện) — chấm bằng cụm nhận diện của chính ứng viên; chỉ thành điểm cộng
     Cc = T.get("cold") or {}
@@ -531,7 +558,7 @@ def _propose(cfg: Config, st: Story) -> dict:
         c["patterns_code"] = KB.features(c["text"], P)["patterns"]
         c["direction_code"] = KB.direction_of(c["text"])
     ranked = sorted(passed, key=lambda c: (-c["score"], c["id"]))
-    packs = ranked[: int((T.get("ab") or {}).get("packages", 3))]                 # gói A/B theo thứ tự điểm
+    packs = pick_packs(ranked, int((T.get("ab") or {}).get("packages", 3)))
     for k, c in enumerate(packs, 1):
         log(f"  gói A/B {k}: {c['text']} — điểm {c['score']} (nền {c['score_base']} · hạng mù {pos.get(c['id'], '—')}/{len(full_order)}"
             + "".join(f" · +{v:g} {b}" for b, v in c["bonus"].items()) + ")")

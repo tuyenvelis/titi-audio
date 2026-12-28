@@ -77,7 +77,7 @@ class RunContinues(TmpStory):
 
 class HookStillProduced(TmpStory):
     """Chủ kênh 02/12/2026: tiêu đề không bao giờ dừng quy trình — lượt chấm lỗi mãi thì bỏ kiểm; trượt lọc cứng thì sửa đúng chỗ
-    một vòng; vẫn trượt cả thì dùng bản dịch sát tiêu đề nguồn đã sửa."""
+    một vòng; vẫn trượt cả thì dùng ứng viên số 1 đã sửa."""
     TEXTS = ["Trọng Sinh, Tôi Đòi Lại Chiếc Vòng Vàng", "Sếp Đòi Tôi Gánh Tội Thay, Tôi Đưa Ra Đoạn Ghi Âm",
              "Mẹ Chồng Đòi Vòng Vàng, Tôi Bật Cười Mở Két"]
 
@@ -92,7 +92,7 @@ class HookStillProduced(TmpStory):
     @staticmethod
     def write(texts):
         return {"genre_word": "trọng sinh", "candidates": [
-            {"text": t, "kind": "dich_sat" if i == 0 else "tinh_huong", "names": [],
+            {"text": t, "kind": "bat_cong" if i == 0 else "tro_treo", "names": [],
              "cues": {"ai": ["sếp", "mẹ chồng"], "chuyen_gi": ["vòng vàng"]}} for i, t in enumerate(texts)]}
 
     def test_judges_fail_forever_three_packages(self):
@@ -108,6 +108,12 @@ class HookStillProduced(TmpStory):
         self.assertEqual(set(out["packages"][0]["bonus"]), {"vai_quen", "phan_ung"})
         self.assertTrue(any("đối chiếu" in w for w in out["warnings"]))
         self.assertTrue(any(e["kind"] == "bỏ kiểm" for e in resilience.events()))
+
+    def test_packages_take_different_angles(self):
+        from titi.hooks import pick_packs
+        r = [{"id": f"c{i}", "kind": k, "score": s} for i, (k, s) in enumerate([("a", 90), ("a", 80), ("b", 70), ("c", 60)])]
+        self.assertEqual([c["id"] for c in pick_packs(r, 3)], ["c0", "c2", "c3"])
+        self.assertEqual([c["id"] for c in pick_packs(r[:3], 3)], ["c0", "c1", "c2"])      # thiếu góc → lấy tiếp theo điểm
 
     def test_fix_only_failed_then_fallback_literal(self):
         seen = {}
@@ -128,9 +134,9 @@ class HookStillProduced(TmpStory):
             raise TitiError("model lỗi mãi")
         out = self.run_hook(fake_llm)
         self.assertTrue(seen.get("fix"))
-        self.assertEqual(len(out["packages"]), 1)                       # vẫn trượt cả → bản dịch sát đã sửa, không dừng
+        self.assertEqual(len(out["packages"]), 1)                       # vẫn trượt cả → ứng viên số 1 đã sửa, không dừng
         self.assertEqual(out["packages"][0]["id"], "c1")
-        self.assertTrue(any("dịch sát" in w for w in out["warnings"]))
+        self.assertTrue(any("ứng viên số 1" in w for w in out["warnings"]))
 
 
 if __name__ == "__main__":

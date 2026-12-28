@@ -71,20 +71,20 @@ sau bước đối thủ.
 
 ## 3. Cách viết (MỘT lượt model mạnh, `prompts/title_write.md`)
 **Đầu vào**
-- Tiêu đề nguồn đã nổ.
+- Lõi truyện từ dàn; tiêu đề nguồn chỉ đưa vào khi truyện không có dàn (luồng chuyển thể cũ).
 - Bảng Việt hóa, gồm bối cảnh (`localization.json → era`; không có thì là hiện đại).
 - Kịch bản tiếng Việt bỏ thẻ (`write.script_chars`). Đây là nguồn sự thật cho mọi tình huống.
 - 10 tiêu đề thắng thật cùng thể loại (để cảm giọng, không chép khuôn) và danh sách vai quen.
 - 5 tiêu đề gần nhất của kênh (`data/title_kb.json → own`, `write.own_recent`). Ứng viên **không lặp khuôn câu** của các tiêu đề này.
 
-**3 ứng viên**
-1. **Bước 1 — dịch sát** (`kind: dich_sat`): dịch sát tiêu đề nguồn sang tiếng Việt tự nhiên. Đây luôn là ứng viên số 1, vì tiêu đề
-   nguồn đã được chứng minh. Chữ thể loại của nguồn dịch đúng như nguồn dùng (大女主 → "nữ cường").
-2. **Bước 2 — tình huống** (`kind: tinh_huong`, 2 ứng viên): kể **một** tình huống cụ thể trong truyện mà người nghe hình dung
-   được ngay: *ai* làm gì lạ / trái khoáy, hoặc *ai* phản ứng ra sao.
-   - Gọi nhân vật bằng **vai người xem quen** (trà xanh, thái tử gia, mẹ chồng, thiên kim, tổng tài, hoa khôi…), không bằng khái
-     niệm trừu tượng.
-   - Từ thể loại (trọng sinh, nữ cường…) dùng khi tự nhiên, không bắt buộc, và chấp nhận đúng từ nguồn dùng.
+**8 ứng viên về xung đột chính** (28/12/2026 — thay "1 bản dịch sát tiêu đề nguồn + 2 tình huống")
+- Vì sao đổi: từ Số 1 đến Số 4 chủ kênh phải sửa tiêu đề mọi truyện. Tiêu đề nguồn thường chỉ là nhãn thể loại, và truyện đã viết
+  mới từ cốt nên dịch sát là nói chuyện khác; viết 3 dùng cả 3 nên không có gì để chọn; bảo tìm "một tình huống" trong kịch bản
+  dài nên model nhặt chi tiết phụ.
+- Model nhận **lõi truyện từ dàn** (`write/outline.json`: tóm tắt, câu hỏi giữ người nghe; `hooks.story_core`) và phải nói về xung
+  đột chính. Chi tiết phụ bỏ đi mà chuyện vẫn y nguyên thì không được làm tiêu đề.
+- Bốn góc (`kind`): `bat_cong` · `tro_treo` · `lua_chon` · `bi_mat`. Câu đủ chữ, tối đa hai vế, nên 45–75 ký tự.
+- Không rõ gói thể loại thì mẫu thắng lấy đều mọi gói (trước đây mọi truyện dùng chung 10 mẫu lệch thể loại).
 
 **Cấm**
 - Khẩu hiệu / giá trị ("ta vốn có thù tất báo").
@@ -110,7 +110,7 @@ nhân vật, cấm dấu chấm phẩy, giữ ý lõi, và lọc theo khối ch�
   vd: "Một Dao" → "Bằng Kiếm"), không viết lại câu, không gọi model sửa.
 - Các lỗi khác được sửa **đúng chỗ vi phạm**: cắt dài, đổi tên, thay chi tiết sai (`prompts/title_fix.md`,
   `fix.model`). Mỗi lần sửa chỉ được trả đúng các id trượt; trả id khác thì hủy lần sửa. Sửa một vòng, rồi lọc lại một lần.
-- Vẫn trượt cả 3 thì dùng bản dịch sát tiêu đề nguồn đã sửa (ghi cảnh báo). KHÔNG dừng chờ, KHÔNG báo lỗi chặn quy trình.
+- Vẫn trượt cả thì dùng ứng viên số 1 đã sửa (ghi cảnh báo). KHÔNG dừng chờ, KHÔNG báo lỗi chặn quy trình.
 - Lượt đối chiếu / sửa lỗi mãi thì bỏ kiểm và ghi cảnh báo.
 - `titi seo` đối chiếu lại cả 3 gói + tiêu đề Shorts với kịch bản và thay đúng cụm lệch (docs/RULES.md §6); gói đổi chữ thì
   thumbnail gói đó dựng lại, gói khác giữ nguyên.
@@ -134,7 +134,7 @@ nhân vật, cấm dấu chấm phẩy, giữ ý lõi, và lọc theo khối ch�
   ngoài giá thú), người đọc nguội không biết "vợ của bố" là vợ cả bị chính bố phản bội nên mất chỗ trớ trêu → sửa cụm thành
   "**người vợ bị bố phản bội**".
 
-**b. Xếp hạng mù** (MỘT lượt model rẻ, `prompts/title_rank.md`)
+**b. Xếp hạng mù** (MỘT lượt, `rank.model`, `prompts/title_rank.md`)
 - Trộn các ứng viên với 10 tiêu đề thắng thật cùng thể loại. Thứ tự trộn cố định theo truyện.
 - Model xếp theo mức muốn bấm, không biết câu nào là của kênh.
 
@@ -149,7 +149,7 @@ nhân vật, cấm dấu chấm phẩy, giữ ý lõi, và lọc theo khối ch�
 | `vi_tri_tu_khoa` | từ khóa đứng ở vị trí có lift cao nhất trong kho | 2 |
 
 - Không ứng viên nào bị loại ở bước này.
-- 3 ứng viên vào 3 gói A/B theo thứ tự điểm (§7); gói 1 là điểm cao nhất.
+- 3 gói A/B = điểm cao nhất của ba góc khác nhau (`hooks.pick_packs`); gói 1 là điểm cao nhất.
 - Lượt đọc nguội / xếp hạng lỗi mãi thì ghi cảnh báo. Thiếu xếp hạng thì điểm nền như nhau.
 
 ## 6. Nhiều tập cùng nguồn
@@ -162,7 +162,7 @@ nhân vật, cấm dấu chấm phẩy, giữ ý lõi, và lọc theo khối ch�
 Áp cho video dài (Shorts không có A/B); chủ kênh chốt 02/12/2026.
 - **Mỗi video có 3 gói.** Mỗi gói gồm 1 tiêu đề và 1 thumbnail, chữ trên thumbnail là câu móc của **chính** tiêu đề đó. Lưu ở
   `upload/ab/goi_1..3/{title.txt, thumbnail.png}`.
-- **Chọn 3 tiêu đề theo điểm** (§5c): gói 1 là ứng viên điểm cao nhất. `hooks.json → packages[]` ghi điểm, điểm cộng, khuôn và
+- **Chọn 3 tiêu đề theo điểm, khác góc** (§5c): gói 1 là ứng viên điểm cao nhất. `hooks.json → packages[]` ghi điểm, điểm cộng, khuôn và
   hướng do code đo (`direction`, dùng cho học A/B).
 - **Thumbnail khác hình:**
   - gói 1: linh vật;
