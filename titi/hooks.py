@@ -1,10 +1,11 @@
 """Tiêu đề / câu móc — KỸ NĂNG TIÊU ĐỀ (docs/TITLE.md, chủ kênh 02/12/2026: bỏ rào cản, giữ cốt lõi). Dùng chung cho tiêu đề
 "{Câu Móc} | Ti Ti Audio Số {n} · Tập {k}" và chữ thumbnail.
 
-`titi hook N` (sau G2, trước seo.plan): một lượt viết 8 ứng viên về XUNG ĐỘT CHÍNH của truyện (lõi lấy từ dàn), bốn góc nhìn → LỌC CỨNG chỉ 4 điều (dài ≤ 100 ký tự cả nhãn; không chữ Hán/pinyin, tên đúng tên Việt hóa; không sự việc ngoài
+`titi hook N` (sau G2, trước seo.plan): một lượt viết 8 ứng viên dạng [việc xảy ra], [diễn biến] về các DIỄN BIẾN CHÍNH của truyện,
+không dựa tiêu đề nguồn → LỌC CỨNG chỉ 4 điều (dài ≤ 100 ký tự cả nhãn; không chữ Hán/pinyin, tên đúng tên Việt hóa; không sự việc ngoài
 truyện — đối chiếu kịch bản; xưng hô hợp bối cảnh) → ứng viên trượt được sửa đúng chỗ, một vòng, lọc lại; vẫn trượt cả thì dùng
 ứng viên số 1 → ĐỌC NGUỘI + XẾP HẠNG MÙ trộn với tiêu đề thắng thật, cộng điểm nhẹ (vai quen, tình huống, phản ứng/đảo ngược, từ khóa)
-→ 3 gói A/B: điểm cao nhất của ba góc khác nhau. Tập ≥ 2 cùng nguồn: chung tiêu đề tập 1, chỉ đổi nhãn tập. → upload/hooks.json.
+→ 3 gói A/B: điểm cao nhất của ba diễn biến khác nhau. Tập ≥ 2 cùng nguồn: chung tiêu đề tập 1, chỉ đổi nhãn tập. → upload/hooks.json.
 """
 from __future__ import annotations
 
@@ -68,7 +69,7 @@ def story_core(st: Story) -> str:
 
 
 def pick_packs(ranked: list[dict], n: int) -> list[dict]:
-    """n gói A/B: ưu tiên điểm cao nhất của các góc (`kind`) khác nhau để A/B thử được góc; thiếu góc thì lấy tiếp theo điểm."""
+    """n gói A/B: ưu tiên điểm cao nhất của các diễn biến (`kind`) khác nhau; thiếu thì lấy tiếp theo điểm."""
     first, kinds = [], set()
     for c in ranked:
         if c["kind"] not in kinds:
@@ -275,12 +276,13 @@ def _judge(ctx, *, prompt: str, step: str, label: str, model: str | None, key: s
     return {str(r): k for k, r in enumerate(rows)} if key == "order" else {str(r.get("id")): r for r in rows}
 
 
-def cold_fix(ctx, cands: list[dict], script: str, warns: list[str], check, room=None) -> list[dict]:
+def cold_fix(ctx, cands: list[dict], script: str, warns: list[str], check, room=None, keep: int | None = None) -> list[dict]:
     """Đọc nguội phải nói đúng "ai làm gì với ai, trớ trêu ở đâu" (chủ kênh 06/12/2026, bài học Số 1: "…lại là vợ của bố" — người
     đọc không biết đó là vợ cả bị bố phản bội). MỘT lượt model biết kịch bản đối chiếu câu trả lời đọc nguội; sai vì một cụm quan hệ
     mơ hồ → code thay ĐÚNG cụm đó (swap_phrase, lọc cứng lại); bản sửa trượt lọc cứng / không có cụm → hỏi lại MỘT lần nữa cho đúng
     tiêu đề đó kèm "lan_truoc" (cụm, bản sửa, lỗi) — sai thì sửa, không loại (chủ kênh 06/12/2026). Rồi đọc nguội lại các tiêu đề đã
-    sửa (ghi kết quả). Trả các ứng viên đã sửa."""
+    sửa (ghi kết quả). Trả các ứng viên đã sửa. `keep`: đã có đủ bấy nhiêu tiêu đề đọc đúng thì KHÔNG vá cụm vào các tiêu đề đọc sai (vá
+    làm câu lủng củng) — drop_cold_wrong bỏ chúng."""
     from .iq import title_kb as KB
     T = KB.tcfg()
     fixed, todo, prev = [], list(cands), {}
@@ -299,6 +301,11 @@ def cold_fix(ctx, cands: list[dict], script: str, warns: list[str], check, room=
                 warns += [f"{c['id']}: đọc nguội không nêu đúng quan hệ ({c['cold'].get('thieu', '')}) — chưa sửa được" for c in todo]
             break
         retry, prev = [], {}
+        if lan == 1 and keep and sum(bool((res.get(c["id"]) or {}).get("dung")) for c in todo) >= keep:
+            for c in todo:
+                r = res.get(c["id"]) or {}
+                c["cold"].update(dung=bool(r.get("dung")), **({} if r.get("dung") else {"thieu": str(r.get("thieu") or "")}))
+            return []
         for c in todo:
             r = res.get(c["id"]) or {}
             if lan == 1:
@@ -431,7 +438,6 @@ def _propose(cfg: Config, st: Story) -> dict:
                 f"ứng viên {i} thiếu cues.ai / cues.chuyen_gi"
     from .adapt.common import tpl
     d = ctx.llm(tpl("title_write", CHANNEL=cfg.channel["name"], CORE=core or "(không có dàn — tự rút từ kịch bản)", LOC=loc_brief(st), SCRIPT=script, ERA=era,
-                    SOURCE="(truyện viết mới từ cốt — tiêu đề nguồn không còn đúng chuyện)" if core else src,
                     ADDRESS_RULE=addr_rule, MAX_LEN=room, N=n, NAMES=", ".join(names_ok) or "(không có)",
                     ROLES=", ".join(roles[:30]) or "(chưa có)", KEYWORDS=", ".join(kws) or "(chưa có)",
                     WINNERS="\n".join(f"- {w}" for w in wins) or "(chưa có)",
@@ -499,7 +505,7 @@ def _propose(cfg: Config, st: Story) -> dict:
             got = {str(r.get("id")) for r in x.get("fixes") or []}
             assert got == ids, f"chỉ sửa đúng các id {sorted(ids)} (nhận {sorted(got)})"
         fx = None if not bad else resilience.optional("hook.fix (sửa ứng viên trượt)", lambda: ctx.llm(
-            tpl("title_fix", SOURCE=src, ERA=era, ADDRESS_RULE=addr_rule, MAX_LEN=room, NAMES=", ".join(names_ok) or "(không có)",
+            tpl("title_fix", ERA=era, ADDRESS_RULE=addr_rule, MAX_LEN=room, NAMES=", ".join(names_ok) or "(không có)",
                 ITEMS=json.dumps([{"id": c["id"], "text": c["text"], "loi": c["filter"]} for c in bad], ensure_ascii=False)),
             role=(T.get("fix") or {}).get("model_role", "judge"), model=(T.get("fix") or {}).get("model"), step="hook.fix",
             as_json=True, validate=val_fix))
@@ -531,7 +537,8 @@ def _propose(cfg: Config, st: Story) -> dict:
     if by_ans is None:
         warns.append("chưa đọc nguội được (model lỗi mãi)")
     else:
-        cold_fix(ctx, passed, script, warns, check=hp_of, room=lambda c: max_chars - len(full_title(cfg, c["text"], label)))
+        cold_fix(ctx, passed, script, warns, check=hp_of, room=lambda c: max_chars - len(full_title(cfg, c["text"], label)),
+                 keep=min_n)
         passed = drop_cold_wrong(passed, warns)
     # xếp hạng mù: trộn với tiêu đề thắng thật cùng thể loại
     wpool = [{"id": f"w{i}", "text": w} for i, w in enumerate(wins, 1)]

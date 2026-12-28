@@ -71,20 +71,21 @@ sau bước đối thủ.
 
 ## 3. Cách viết (MỘT lượt model mạnh, `prompts/title_write.md`)
 **Đầu vào**
-- Lõi truyện từ dàn; tiêu đề nguồn chỉ đưa vào khi truyện không có dàn (luồng chuyển thể cũ).
+- Lõi truyện từ dàn (không đưa tiêu đề nguồn).
 - Bảng Việt hóa, gồm bối cảnh (`localization.json → era`; không có thì là hiện đại).
 - Kịch bản tiếng Việt bỏ thẻ (`write.script_chars`). Đây là nguồn sự thật cho mọi tình huống.
 - 10 tiêu đề thắng thật cùng thể loại (để cảm giọng, không chép khuôn) và danh sách vai quen.
 - 5 tiêu đề gần nhất của kênh (`data/title_kb.json → own`, `write.own_recent`). Ứng viên **không lặp khuôn câu** của các tiêu đề này.
 
-**8 ứng viên về xung đột chính** (28/12/2026 — thay "1 bản dịch sát tiêu đề nguồn + 2 tình huống")
-- Vì sao đổi: từ Số 1 đến Số 4 chủ kênh phải sửa tiêu đề mọi truyện. Tiêu đề nguồn thường chỉ là nhãn thể loại, và truyện đã viết
-  mới từ cốt nên dịch sát là nói chuyện khác; viết 3 dùng cả 3 nên không có gì để chọn; bảo tìm "một tình huống" trong kịch bản
-  dài nên model nhặt chi tiết phụ.
-- Model nhận **lõi truyện từ dàn** (`write/outline.json`: tóm tắt, câu hỏi giữ người nghe; `hooks.story_core`) và phải nói về xung
-  đột chính. Chi tiết phụ bỏ đi mà chuyện vẫn y nguyên thì không được làm tiêu đề.
-- Bốn góc (`kind`): `bat_cong` · `tro_treo` · `lua_chon` · `bi_mat`. Câu đủ chữ, tối đa hai vế, nên 45–75 ký tự.
-- Không rõ gói thể loại thì mẫu thắng lấy đều mọi gói (trước đây mọi truyện dùng chung 10 mẫu lệch thể loại).
+**8 ứng viên dạng [việc xảy ra], [diễn biến]** (chủ kênh 28/12/2026: có xung đột / diễn biến chính, kích thích tò mò, đủ chữ,
+không phụ thuộc tiêu đề gốc)
+- Chuẩn = bốn tiêu đề chủ kênh đã duyệt (Số 1–4), chép nguyên trong `prompts/title_write.md`. Vế đầu là một việc xảy ra nhìn thấy được;
+  vế sau là diễn biến nó kéo theo (quay ngược, nặng thêm, bị hại, phản đòn), dừng đúng chỗ người đọc hỏi "rồi sao nữa?".
+- Tiêu đề nguồn KHÔNG đưa vào lượt viết. Model nhận lõi truyện từ dàn (`hooks.story_core`) và trọn kịch bản.
+- Model kể diễn biến thành câu trọn vẹn (`ke`) trước rồi mới viết `text`: dài thì bỏ bớt Ý, không bỏ CHỮ ("Đóng Vai Ông Già Noel",
+  không "Đóng Ông Già Noel").
+- Không tả tình trạng, không kết bằng "câu đó" / "bí mật đó", không lộ kết. Ít nhất bốn diễn biến khác nhau (`kind`).
+- Không rõ gói thể loại thì mẫu thắng lấy đều mọi gói.
 
 **Cấm**
 - Khẩu hiệu / giá trị ("ta vốn có thù tất báo").
@@ -127,6 +128,7 @@ nhân vật, cấm dấu chấm phẩy, giữ ý lõi, và lọc theo khối ch�
 - Người đọc nguội phải tự nói đúng **ai làm gì với ai, trớ trêu ở đâu**. MỘT lượt model biết kịch bản đối chiếu câu trả lời đọc nguội.
 - Sai vì một CỤM QUAN HỆ MƠ HỒ → code thay ĐÚNG cụm đó (`swap_phrase`, lọc cứng lại §4), rồi đọc nguội lại tiêu đề đã sửa (ghi
   kết quả). Model được báo `du_ky_tu` (cụm sửa dài thêm tối đa bao nhiêu ký tự để cả tiêu đề ≤ 100).
+- Đã có đủ 3 tiêu đề đọc đúng thì bỏ các tiêu đề đọc sai, không vá cụm (28/12/2026: vá làm câu lủng củng). Thiếu mới sửa như dưới.
 - **Sai thì SỬA, không loại** (chủ kênh 06/12/2026, Số 2): bản sửa trượt lọc cứng (vd. vượt 100 ký tự) hoặc không chỉ ra được cụm →
   hỏi lại MỘT lần cho đúng tiêu đề đó kèm `lan_truoc` (cụm, bản sửa, lỗi); lần này bắt buộc đưa cụm, được dài tới nửa tiêu đề.
   Chỉ khi sửa 2 lần vẫn trượt mới bỏ khỏi gói A/B (cảnh báo rõ); mọi ứng viên đều sai thì giữ + cảnh báo.
@@ -149,7 +151,7 @@ nhân vật, cấm dấu chấm phẩy, giữ ý lõi, và lọc theo khối ch�
 | `vi_tri_tu_khoa` | từ khóa đứng ở vị trí có lift cao nhất trong kho | 2 |
 
 - Không ứng viên nào bị loại ở bước này.
-- 3 gói A/B = điểm cao nhất của ba góc khác nhau (`hooks.pick_packs`); gói 1 là điểm cao nhất.
+- 3 gói A/B = điểm cao nhất của ba diễn biến khác nhau (`hooks.pick_packs`); gói 1 là điểm cao nhất.
 - Lượt đọc nguội / xếp hạng lỗi mãi thì ghi cảnh báo. Thiếu xếp hạng thì điểm nền như nhau.
 
 ## 6. Nhiều tập cùng nguồn
@@ -162,7 +164,7 @@ nhân vật, cấm dấu chấm phẩy, giữ ý lõi, và lọc theo khối ch�
 Áp cho video dài (Shorts không có A/B); chủ kênh chốt 02/12/2026.
 - **Mỗi video có 3 gói.** Mỗi gói gồm 1 tiêu đề và 1 thumbnail, chữ trên thumbnail là câu móc của **chính** tiêu đề đó. Lưu ở
   `upload/ab/goi_1..3/{title.txt, thumbnail.png}`.
-- **Chọn 3 tiêu đề theo điểm, khác góc** (§5c): gói 1 là ứng viên điểm cao nhất. `hooks.json → packages[]` ghi điểm, điểm cộng, khuôn và
+- **Chọn 3 tiêu đề theo điểm, khác diễn biến** (§5c): gói 1 là ứng viên điểm cao nhất. `hooks.json → packages[]` ghi điểm, điểm cộng, khuôn và
   hướng do code đo (`direction`, dùng cho học A/B).
 - **Thumbnail khác hình:**
   - gói 1: linh vật;

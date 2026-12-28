@@ -47,6 +47,13 @@ class ColdCheck(unittest.TestCase):
         self.assertIn("phản bội", cs[0]["cold"]["answer"]["ai"])
         self.assertEqual(warns, [])
 
+    def test_enough_good_titles_drops_wrong_without_patching(self):
+        ctx, warns = Ctx(), []
+        cs = [cand("c1", TITLE), cand("c2", "Mẹ kế đuổi tôi khỏi nhà")]
+        self.assertEqual(hooks.cold_fix(ctx, cs, "kịch bản", warns, check=lambda t, c: [], keep=1), [])
+        self.assertEqual(cs[0]["text"], TITLE)                               # không vá cụm vào câu
+        self.assertEqual([c["id"] for c in hooks.drop_cold_wrong(cs, warns)], ["c2"])
+
     def test_fix_breaking_hard_rules_is_not_applied(self):
         ctx, warns = Ctx(), []
         cs = [cand("c1", TITLE), cand("c2", "Mẹ kế đuổi tôi khỏi nhà")]

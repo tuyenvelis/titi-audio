@@ -1,6 +1,7 @@
 Bạn là người Việt thích nghe truyện audio, đang lướt YouTube trên điện thoại. Dưới đây là các tiêu đề truyện audio (thể loại
 {{GENRE}}). Xếp hạng TẤT CẢ theo mức bạn muốn bấm xem ngay, từ muốn nhất đến ít nhất. Chỉ dựa vào chữ của tiêu đề.
-Đọc một lượt mà không hiểu ai làm gì với ai, câu cụt chữ, nhồi nhiều chi tiết, hay nghe không giống người Việt nói thì xếp cuối.
+Đứng đầu: có việc xảy ra, có diễn biến làm bạn hỏi "rồi sao nữa?". Xếp cuối: đọc một lượt không hiểu ai làm gì với ai, câu thiếu chữ
+hay cụt, nhồi nhiều chi tiết, chỉ tả tình trạng mà không có chuyện xảy ra, nghe không giống người Việt nói.
 
 {{TITLES}}
 

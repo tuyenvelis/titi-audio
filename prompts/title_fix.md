@@ -5,7 +5,7 @@ Các tiêu đề dưới đây trượt lọc. SỬA ĐÚNG CHỖ VI PHẠM ghi 
   lại cả câu;
 - còn chữ Hán / pinyin thì dịch sang tiếng Việt;
 - xưng hô sai bối cảnh thì đổi theo luật: {{ADDRESS_RULE}}.
-Phần móc dài tối đa {{MAX_LEN}} ký tự, Viết Hoa Chữ Đầu Mỗi Từ. Tiêu đề nguồn (để giữ ý): {{SOURCE}}
+Phần móc dài tối đa {{MAX_LEN}} ký tự, Viết Hoa Chữ Đầu Mỗi Từ. Câu sửa xong phải đủ chữ, đọc trơn như lời nói.
 
 {{ITEMS}}
 
