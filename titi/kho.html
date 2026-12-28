@@ -72,7 +72,7 @@ function render(){
     .map(([k,l,big])=>`<div class="stat ${big?"big":""}"><b>${c[k]||0}</b><span>${l}</span></div>`).join("");
   if(document.activeElement!==$("#longTime"))$("#longTime").value=S.long_time;
   renderCal();
-  $("#cards").innerHTML=S.rows.slice().sort((a,b)=>ord(a)-ord(b)||a.n-b.n).map(card).join("")||`<div class="panel mute">Kho trống — chưa có truyện nào xong QA.</div>`;
+  $("#cards").innerHTML=S.rows.slice().sort(byNew).map(card).join("")||`<div class="panel mute">Kho trống — chưa có truyện nào xong QA.</div>`;
   showJob(S.job);
 }
 function renderCal(){
@@ -80,7 +80,10 @@ function renderCal(){
   $("#cal").innerHTML=S.calendar.map(d=>{const dt=new Date(d.date+"T00:00");return `<div class="day ${d.date===today?"today":""}"><h3>${WD[dt.getDay()]} ${d.date.slice(8)}/${d.date.slice(5,7)}</h3>`+
     (d.items.length?d.items.map(e=>`<div class="ev ${e.kind} ${e.planned?"plan":""}" title="${esc(e.title)}">${e.at.slice(11)} · ${e.kind==="dai"?"Dài":"Ngắn "+e.k} · Số ${e.n}</div>`).join(""):`<div class="mute" style="font-size:12px">trống</div>`)+`</div>`}).join("");
 }
-const ord=r=>({do_dang:0,san_sang:1,hen:2,chua_duyet:3,da_dang:4})[r.state];
+// Chờ đăng / đăng dở trên cùng, số lớn trước; rồi chưa duyệt; rồi đã hẹn + đã đăng theo giờ đăng mới nhất trước (không có giờ: cuối)
+const ord=r=>({do_dang:0,san_sang:0,chua_duyet:1,hen:2,da_dang:2})[r.state];
+const atOf=r=>ord(r)===2?((r.published||{}).long||{}).at||"":"";
+const byNew=(a,b)=>ord(a)-ord(b)||atOf(b).localeCompare(atOf(a))||b.n-a.n;
 function card(r){
   const img=r.thumb?`<img src="/img?s=${encodeURIComponent(r.id)}&f=${r.thumb}" alt="">`:`<img alt="">`;
   const head=`<div><span class="badge b-${r.state}">${LABEL[r.state]}</span><span class="meta">Số ${r.n} · video ${mmss(r.duration)} · ${r.n_shorts} Short · ${r.ab>1?r.ab+" gói A/B":"không A/B"}</span></div>
