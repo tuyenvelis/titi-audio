@@ -741,7 +741,9 @@ def _narr_check(rep: Report, e: Event, fam, shown: dict, after_no: set, window: 
                 continue
             sex = "nam" if lw in _MALE_PRO else "nữ" if lw in _FEMALE_PRO else None
             y = ref(sex)
-            if y and fam.relation(pov, y):
+            if y and (r := fam.relation(pov, y)):
+                if r.label == "vợ" and lw == "cô":   # chồng kể về vợ "cô ấy" ngang với vợ kể về chồng "anh ấy" (Số 16, 28/12/2026)
+                    continue
                 msg = kin_bad(y, lw)
                 if msg:
                     rep.add("error", "xưng_hô", msg, e)

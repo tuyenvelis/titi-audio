@@ -227,6 +227,22 @@ class ScriptTerms(unittest.TestCase):
         self.assertEqual(kin_errors("[DẪN] Cậu bước vào, mặt lạnh tanh.", bible(fam)), [])
         self.assertTrue(kin_errors("[DẪN] Bác Quang bước vào.", bible(fam)))
 
+    def test_husband_narrator_may_call_wife_co_ay(self):
+        """Chồng kể về vợ "cô ấy" hợp lệ như vợ kể về chồng "anh ấy" (Số 16); đại từ khác vẫn bắt."""
+        fam = {"vung": "bac", "goi_bo_me": "bố/mẹ", "goc_nhin": "ngôi thứ nhất:Phúc",
+               "persons": [{"key": "Phúc", "ho_ten": "Lê Văn Phúc", "gioi": "nam", "tuoi": 31},
+                           {"key": "Tài", "ho_ten": "Lê Hoàng Tài", "gioi": "nam", "tuoi": 34},
+                           {"key": "Yến", "ho_ten": "Nguyễn Thị Yến", "gioi": "nữ", "tuoi": 30}],
+               "parents": [], "marriages": [{"chong": "Phúc", "vo": "Yến"}],
+               "ties": [{"a": "Phúc", "b": "Tài", "quan_he": ["lạ"]}]}
+
+        def errs(pro):
+            text = f"[PART:1]\n[BEAT:1]\n[SCENE:villa_living]\n[DẪN] Yến cầm tờ hóa đơn lên. {pro} ấy không nhìn tôi.\n"
+            rep = lint(parse(text), CFG, {"family": fam, "characters": [{"key": k, "name": k} for k in ("Phúc", "Tài", "Yến")]}, index=1)
+            return [str(i) for i in rep.issues if i.rule == "xưng_hô" and "ngôi thứ nhất gọi" in i.message]
+        self.assertEqual(errs("Cô"), [])
+        self.assertTrue(errs("Dì"))
+
     def test_legacy_shot_tag_removed(self):
         """[SHOT] của hướng hình cũ: lỗi cú pháp chặn (tag đã bỏ)."""
         text = "[PART:1]\n[BEAT:1]\n[SCENE:villa_living]\n[SHOT: toàn | Vy | Cô bé đạp xe trên đường đất | ]\n[DẪN] x.\n"
