@@ -269,3 +269,20 @@ class KeepOldNames(unittest.TestCase):
             self.assertEqual(s2["p2"], s2["p4"])
             self.assertNotEqual(s2["p1"], s2["p2"])
             self.assertFalse([f for f in F if "cùng họ" in f["msg"]])
+
+    def test_father_in_law_never_gets_daughter_in_laws_surname(self):
+        """Con dâu là người kể (bốc trước cha chồng): họ cha chồng phải tránh họ con dâu, vì chồng mang họ cha
+        (Số 11, 28/12/2026: dàn dựng lại 5 vòng vì 'vợ cùng họ với chồng')."""
+        from titi.write import WCtx
+        from titi.write.outline import to_loc
+        for k in range(40):
+            with tempfile.TemporaryDirectory() as d:
+                st = St(d)
+                st.id = f"{k:03d}-ho"
+                O = outline()
+                O["persons"].append({"id": "p4", "gender": "nam", "age": 62, "role_vn": "ba chồng"})
+                O["family"] = {"marriages": [{"chong": "p2", "vo": "p1"}], "parents": [{"con": "p2", "bo": "p4"}]}
+                loc, F = to_loc(WCtx(load(), st, practice=True), O)
+                sur = {p["entity"]: p["surname"] for p in loc["persons"]}
+                self.assertEqual(sur["p2"], sur["p4"])
+                self.assertNotEqual(sur["p1"], sur["p2"], k)

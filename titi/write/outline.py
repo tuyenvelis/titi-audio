@@ -239,6 +239,9 @@ def to_loc(ctx, O: dict) -> tuple[dict, list[dict]]:
     def depth(e: str, seen=()) -> int:
         f = father.get(e)
         return 0 if not f or f in seen else 1 + depth(f, (*seen, e))
+    def heirs(e: str, seen=()) -> list[str]:
+        kids = [c for c, f in father.items() if f == e and c not in seen]
+        return kids + [x for c in kids for x in heirs(c, (*seen, e, *kids))]
     order = sorted(persons, key=lambda p: (depth(str(p["id"])), not p.get("narrator")))
     taken_g, taken_f, keys, sur_of, P = set(), set(), set(), {}, []
     old = {x.get("entity"): x for x in prev.get("persons") or []}
@@ -247,6 +250,9 @@ def to_loc(ctx, O: dict) -> tuple[dict, list[dict]]:
         o = old.get(e)
         sp = spouse.get(e, "")                # họ người phối ngẫu: đã bốc, bị ép theo cha họ, hoặc tên cũ sẽ giữ
         sp_sur = {x for x in (sur_of.get(sp), sur_of.get(father.get(sp, "")), (old.get(sp) or {}).get("surname")) if x} if sp else set()
+        for c in heirs(e):                    # con mang họ này: tránh luôn họ dâu / rể (bốc trước cha chồng thì hai vợ chồng trùng họ,
+            cs = spouse.get(c, "")            # model dựng lại dàn mấy vòng cũng không sửa được — Số 11, 28/12/2026)
+            sp_sur |= {x for x in (sur_of.get(cs), sur_of.get(father.get(cs, ""))) if x}
         if (o and o.get("gender") == g and (not father.get(e) or sur_of.get(father[e]) in (None, o.get("surname")))
                 and o.get("surname") not in sp_sur):   # tên cũ trùng họ vợ / chồng → bốc lại (model không sửa được)
             full, sur, given = o["name"], o["surname"], o["given"]            # dựng lại bảng: giữ tên đã bốc
