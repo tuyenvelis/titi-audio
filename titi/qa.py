@@ -76,13 +76,15 @@ def outdated(st: Story) -> str:
 
 
 def planned_silences(tl: dict) -> list[tuple[float, float]]:
-    """Khoảng lặng CÓ CHỦ Ý: `silences` + mỗi [NGẮT:n] kéo tới câu kế tiếp (NGẮT cuối cảnh cộng thêm nghỉ chuyển cảnh, > 3 s —
+    """Khoảng lặng CÓ CHỦ Ý: `silences` + mỗi [NGẮT:n] tính từ hết câu trước tới câu kế tiếp (NGẮT cuối cảnh cộng thêm nghỉ chuyển cảnh, > 3 s —
     Số 13, 28/12/2026 bị báo nhầm). Lặng nằm TRONG một câu đọc (nuốt chữ) không thuộc diện này."""
     out = [(s["start"], s["end"]) for s in tl.get("silences") or []]
-    starts = sorted(x["start"] for x in tl.get("lines") or [])
+    lines = tl.get("lines") or []
+    starts, ends = sorted(x["start"] for x in lines), sorted(x["end"] for x in lines)
     for p in tl.get("pauses") or []:
         end = p["start"] + p["dur"]
-        out.append((p["start"], max(end, next((t for t in starts if t >= end - 0.01), end))))
+        begin = max((t for t in ends if t <= p["start"] + 0.01), default=p["start"])
+        out.append((begin, max(end, next((t for t in starts if t >= end - 0.01), end))))
     return out
 
 
