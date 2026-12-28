@@ -37,6 +37,8 @@ Kiểm cứng: tiêu đề/từ khóa không được có thực thể truyện 
 "Số N" ("Bài tập"); không ghi `data/registry.json`, `data/discover/used.json`, sổ chống trùng tranh thật (ghi bản riêng
 `visual/used_art_practice.json`), log `titi iq track`. `titi run` tự duyệt 1/2 cho bài tập, cổng nội dung/QA vẫn chặn.
 
+`titi approve all --chat "duyệt hết…"`: duyệt gộp mọi truyện đang chờ; câu có con số thì phải đúng bằng số truyện chờ; có "trừ", "số", câu hỏi thì từ chối (chủ kênh 28/12/2026).
+
 `titi approve`: trong chat — `--chat "<nguyên văn câu chủ kênh>"`, câu phải có "duyệt <1|2> … số <N>" đúng điểm duyệt + số truyện (--force thì câu có "bỏ qua QA"), ghi nguyên văn vào sổ duyệt (chủ kênh 05/12/2026); hoặc terminal tương tác, gõ lại số truyện.
 
 ## Remake = sáng tác từ cốt (`titi/write`, docs/RULES.md §2.8) — mặc định

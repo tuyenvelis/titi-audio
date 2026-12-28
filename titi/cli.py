@@ -204,9 +204,48 @@ def chat_approval(quote: str, st: Story, gate: str, force: str | None, only: boo
     return f"duyệt trong chat: «{q}»"
 
 
+CHAT_APPROVE_ALL = re.compile(r"duyệt\s*(?:gate\s*)?(?:([12])\s+)?(?:hết|tất cả|toàn bộ)(?:\s+cả)?(?:\s+(\d+))?(?!\w)", re.I)
+CHAT_NOT_ALL = re.compile(r"\?|(?<!\w)(?:chưa|đừng|khoan|không|trừ|số|sửa)(?!\w)", re.I)      # hỏi, phủ định, có ngoại lệ → phải ghi rõ số
+
+
+def chat_approval_all(quote: str, waits: dict[str, list]) -> list[tuple]:
+    """Duyệt gộp (chủ kênh 28/12/2026 "Cho nhận duyệt gộp"): "duyệt hết" = mọi truyện đang chờ, "duyệt 1 hết" = mọi truyện chờ điểm
+    duyệt đó. Câu có con số ("duyệt hết cả 4") thì phải đúng bằng số truyện đang chờ. `waits` = {"1": [...], "2": [...]} → [(truyện, điểm)]."""
+    q = " ".join(str(quote or "").split())
+    m = CHAT_APPROVE_ALL.search(q)
+    if not m or CHAT_NOT_ALL.search(q):
+        raise TitiError('duyệt gộp cần câu dạng "duyệt hết" / "duyệt <1|2> hết", không kèm ngoại lệ — chưa duyệt')
+    todo = [(s, g) for g in ("1", "2") if m.group(1) in (None, g) for s in waits.get(g, []) if not s.practice]
+    names = ", ".join(f"DUYỆT {g} Số {s.ref}" for s, g in todo) or "không có truyện nào"
+    if not todo or (m.group(2) and int(m.group(2)) != len(todo)):
+        raise TitiError(f'câu duyệt "{q}" không khớp số truyện đang chờ ({len(todo)}: {names}) — chưa duyệt')
+    return todo
+
+
+def _approve_all(cfg, a) -> None:
+    if a.force is not None:
+        raise TitiError("duyệt gộp không dùng được với --force — duyệt riêng truyện đó")
+    if a.gate:
+        raise TitiError('duyệt gộp: `titi approve all --chat "…"` — điểm duyệt lấy từ câu của chủ kênh')
+    if not (isinstance(a.chat, str) and a.chat.strip()):
+        raise TitiError('duyệt gộp cần --chat "<nguyên văn câu duyệt của chủ kênh>"')
+    q, bad = " ".join(a.chat.split()), []
+    for st, g in chat_approval_all(a.chat, {g: waiting(cfg, g) for g in ("1", "2")}):
+        try:
+            approve_gate(cfg, st, g, note="; ".join(x for x in (f"duyệt gộp trong chat: «{q}»", a.note or "") if x), by="chủ kênh (chat)")
+        except TitiError as e:
+            bad.append(f"DUYỆT {g} Số {st.ref}: {e}")
+    if bad:
+        raise TitiError("chưa duyệt được: " + " · ".join(bad))
+
+
 def cmd_approve(cfg, a):
     """Duyệt 1/2. Hai cách: terminal tương tác (gõ lại số truyện) hoặc `--chat "<nguyên văn câu chủ kênh>"` (duyệt trong khung
     chat, chủ kênh 05/12/2026). --force "lý do" chỉ bỏ qua QA kỹ thuật ở DUYỆT 2."""
+    if str(a.id).lower() == "all":
+        return _approve_all(cfg, a)
+    if not a.gate:
+        raise TitiError("thiếu điểm duyệt: titi approve <N> <1|2>")
     st = _story(cfg, a.id)
     force = a.force or None
     if force is not None and not str(force).strip():
@@ -685,7 +724,7 @@ def main(argv=None):
     s = sp.add_parser("promote", help="đổi bài tập (pN) đã qua G2 thành truyện thật: cấp số, câu nhãn, chấm lại G2 bằng code; duyệt 1/2 lại")
     s.add_argument("id"); s.set_defaults(fn=cmd_promote)
     s = sp.add_parser("kinship", help="cây gia phả + bảng xưng hô (bible.family) → family.md"); s.add_argument("id"); s.set_defaults(fn=cmd_kinship)
-    s = sp.add_parser("approve", help="duyệt (1: kịch bản + chữ đóng băng, 2: thành phẩm) — terminal (gõ lại số truyện) hoặc --chat \"duyệt <1|2> số <N>\""); s.add_argument("id"); s.add_argument("gate", choices=["1", "2"]); s.add_argument("--note"); s.add_argument("--force", metavar="LÝ_DO", default=None, help="DUYỆT 2: chấp nhận QA kỹ thuật chưa đạt (ghi lý do); không bỏ qua được cổng nội dung"); s.add_argument("--chat", metavar="CÂU", default=None, help='duyệt trong chat: nguyên văn câu chủ kênh, dạng "duyệt <1|2> số <N>"'); s.set_defaults(fn=cmd_approve)
+    s = sp.add_parser("approve", help="duyệt (1: kịch bản + chữ đóng băng, 2: thành phẩm) — terminal (gõ lại số truyện) hoặc --chat \"duyệt <1|2> số <N>\""); s.add_argument("id", help='số truyện, hoặc "all" = duyệt gộp theo câu "duyệt hết"'); s.add_argument("gate", nargs="?", choices=["1", "2"]); s.add_argument("--note"); s.add_argument("--force", metavar="LÝ_DO", default=None, help="DUYỆT 2: chấp nhận QA kỹ thuật chưa đạt (ghi lý do); không bỏ qua được cổng nội dung"); s.add_argument("--chat", metavar="CÂU", default=None, help='duyệt trong chat: nguyên văn câu chủ kênh, dạng "duyệt <1|2> số <N>"'); s.set_defaults(fn=cmd_approve)
     s = sp.add_parser("voice", help="đọc giọng từng câu (OmniVoice)"); s.add_argument("id"); s.add_argument("--flagged", action="store_true", help="chỉ đọc lại câu nghi lỗi"); s.add_argument("--out", metavar="THƯ_MỤC", help="chạy thử để đo: đọc vào thư mục này, không đụng voice/ của truyện"); s.set_defaults(fn=cmd_voice)
     s = sp.add_parser("audio", help="dựng timeline + trộn âm"); s.add_argument("id"); s.set_defaults(fn=cmd_audio)
     s = sp.add_parser("visual", help="dựng hình + ghép final.mp4"); s.add_argument("id"); s.set_defaults(fn=cmd_visual)
