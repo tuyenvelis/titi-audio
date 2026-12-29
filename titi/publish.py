@@ -24,6 +24,7 @@ VN = timezone(timedelta(hours=7))
 NODE_SCRIPT = ROOT / "tools" / "yt" / "yt-publish.mjs"
 TAGS_MAX = 480                      # YouTube giới hạn 500 ký tự cho cả ô Thẻ (tag có dấu cách tính thêm 2 ký tự nháy)
 
+WAIT = 4                            # yt-publish.mjs: xong trừ bước YouTube đang chặn tạm (429)
 DEFAULTS = {"long_time": "18:00", "short_first_after_min": 60, "short_last_before_min": 120, "playlist": "Ti Ti Audio",
             "playlist_shorts": "Ti Ti Audio Short", "wait_processing_min": 40, "studio": True, "studio_profile": "titi",
             "category_id": "24", "kho_port": 8765}
@@ -218,6 +219,24 @@ def wait_processed(ids: list[str], minutes: int) -> bool:
         time.sleep(60)
 
 
+def missing_steps(cfg, st) -> list[str]:
+    """Truyện đã lên YouTube nhưng còn bước chưa xong (YouTube chặn tạm / bị ngắt giữa chừng), theo thứ tự phải làm."""
+    s = ((read_json(st.p("upload", "publish_state.json"), default={}) or {}).get("items") or {}).get("long") or {}
+    job = read_json(st.p("upload", "publish_job.json"), default={}) or {}
+    it = next((x for x in job.get("items") or [] if x.get("key") == "long"), None)
+    if not s.get("id") or not it:
+        return []
+    done = s.get("done") or []
+    out = [name for key, name in (("thumbnail", "ảnh bìa"), ("captions", "phụ đề"), ("playlist", "playlist"))
+           if it.get(key) and key not in done]
+    packs = (read_json(st.p("upload", "metadata.json"), default={}) or {}).get("ab") or []
+    ab = (((read_json(st.p("upload", "studio.json"), default={}) or {}).get("abtest") or {}).get(s["id"]) or {}).get("state")
+    old = ((read_json(st.p("upload", "published.json"), default={}) or {}).get("studio") or {}).get("abtest")
+    if pcfg(cfg)["studio"] and len(packs) >= 2 and not {ab, old} & {"set", "running"}:
+        out.append("thử A/B")
+    return out
+
+
 def run_publish(cfg, st, long_at: datetime | None = None, shorts_at: list[datetime] | None = None, dry: bool = False,
                 skip_studio: bool = False) -> dict:
     if st.practice:
@@ -245,12 +264,16 @@ def run_publish(cfg, st, long_at: datetime | None = None, shorts_at: list[dateti
     r = _node("run", str(job_f), str(state_f))
     pub = published_from_state(job, read_json(state_f, default={}) or {})
     write_json(st.p("upload", "published.json"), pub)
-    if r.returncode:
+    if r.returncode not in (0, WAIT):
         raise TitiError(f"đăng chưa xong (đã ghi phần đã làm vào upload/published.json) — sửa lỗi ở trên rồi chạy lại `titi publish {st.ref}`")
     from .project import Registry
     Registry(cfg).set(st.index, youtube_id=pub["long"]["id"], status="scheduled" if job["items"][0].get("publishAt") else "published")
     st.mark("publish", count=1 + len(pub["shorts"]))
     log(f"✔ đã đăng {st.id}: video dài {pub['long']['url']} + {len(pub['shorts'])} Short")
+    if r.returncode == WAIT:        # A/B lấy ảnh bìa đang chạy làm ô 1 → phải có ảnh bìa trước
+        log("  ⚠ còn thiếu: " + ", ".join(missing_steps(cfg, st)) + " — kho đang mở thì máy tự làm bù, hoặc chạy lại "
+            f"`titi publish {st.ref}`")
+        skip_studio = True
 
     manual, studio_res = [], {}
     if pub["shorts"] or (P["studio"] and not skip_studio):
@@ -266,6 +289,8 @@ def run_publish(cfg, st, long_at: datetime | None = None, shorts_at: list[dateti
             except TitiError as e:
                 log(f"  ✘ A/B: {e}")
                 manual.append("Đặt thử A/B tiêu đề + thumbnail (titi studio abtest " + st.ref + " --go, hoặc tay trong Studio)")
+            if studio_res.get("abtest") == "limit":        # hết lượt trong ngày: missing_steps còn "thử A/B" → làm bù sau
+                studio_res.pop("abtest")
         else:
             log("  · chỉ 1 gói tiêu đề đạt — không thử A/B")
         long_later = job["items"][0].get("publishAt")
@@ -282,7 +307,7 @@ def run_publish(cfg, st, long_at: datetime | None = None, shorts_at: list[dateti
             except TitiError as e:
                 log(f"  ✘ Video liên quan: {e}")
                 manual.append(f"Video liên quan cho các Short (titi studio related {st.ref} --go)")
-    else:
+    elif r.returncode != WAIT:
         manual += ["Đặt thử A/B (nếu có ≥ 2 gói)", "Video liên quan cho từng Short"]
     ads = (read_json(st.p("upload", "metadata.json"), default={}) or {}).get("ad_breaks") or []
     if ads:

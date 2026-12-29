@@ -104,6 +104,23 @@ class Job(unittest.TestCase):
         write_json(self.st.p("upload", "published.json"), pub)
         self.assertEqual(studio.published(self.st), {"long": "ocO32vgOtDc", "shorts": {2: "19uJNExFX2Q"}})
 
+    def test_missing_steps_after_youtube_limit(self):
+        """29/12/2026: YouTube chặn ảnh bìa (429) → biết còn thiếu gì để làm bù; đặt xong hết thì không còn gì."""
+        job = P.build_job(CFG, self.st, None, now=datetime(2026, 12, 6, 10, 0, tzinfo=P.VN))
+        job["items"][0]["thumbnail"] = "thumb.png"
+        self.assertEqual(P.missing_steps(CFG, self.st), [])                      # chưa đăng: không phải việc làm bù
+        write_json(self.st.p("upload", "publish_job.json"), job)
+        meta = {"title": "T", "description": "M", "ab": [{"n": 1, "title": "a"}, {"n": 2, "title": "b"}]}
+        write_json(self.st.p("upload", "metadata.json"), meta)
+        put = lambda done: write_json(self.st.p("upload", "publish_state.json"), {"items": {"long": {"id": "ocO32vgOtDc", "done": done}}})
+        put(["upload", "captions", "playlist"])
+        self.assertEqual(P.missing_steps(CFG, self.st), ["ảnh bìa", "thử A/B"])
+        put(["upload", "thumbnail", "captions", "playlist"])
+        write_json(self.st.p("upload", "studio.json"), {"abtest": {"ocO32vgOtDc": {"state": "limit"}}})
+        self.assertEqual(P.missing_steps(CFG, self.st), ["thử A/B"])
+        write_json(self.st.p("upload", "studio.json"), {"abtest": {"ocO32vgOtDc": {"state": "set"}}})
+        self.assertEqual(P.missing_steps(CFG, self.st), [])
+
     def test_practice_and_gate_refused(self):
         self.st.practice = True
         with self.assertRaises(TitiError):

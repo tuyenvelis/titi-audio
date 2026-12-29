@@ -41,6 +41,7 @@ function errMsg(status, txt) {
     quotaExceeded: "Hết hạn mức ngày (reset 0 giờ giờ Thái Bình Dương ≈ 14–15 giờ Việt Nam). Chạy lại titi publish sau giờ đó, làm tiếp chỗ dở.",
     uploadLimitExceeded: "Kênh chạm giới hạn số video đăng trong ngày của YouTube. Chạy lại sau.",
     insufficientPermissions: "Token thiếu quyền — chạy node tools/yt/yt-auth.mjs login --upload.",
+    uploadRateLimitExceeded: "YouTube tạm chặn vì đặt quá nhiều ảnh bìa trong thời gian ngắn. Các bước khác vẫn làm tiếp, ảnh bìa làm bù sau.",
     forbidden: "Tài khoản không có quyền với kênh/video này, hoặc kênh chưa xác minh số điện thoại (thumbnail tùy chỉnh).",
   }[reason] || (status === 401 ? "Token hết hạn — chạy node tools/yt/yt-auth.mjs login --upload." : "");
   return `YouTube API ${status} ${reason}: ${msg}${hint ? `\n→ ${hint}` : ""}`;
@@ -155,11 +156,12 @@ async function run(jobFile, stateFile) {
   const state = load(stateFile, { items: {} });
   state.items ||= {};
   state.playlists ||= {};
+  let wait = 0;                                      // bước bị YouTube chặn tạm: làm nốt bước khác, thoát mã 4 để titi làm bù sau
   for (const item of job.items) {
     const st = (state.items[item.key] ||= { done: [] });
     const step = async (name, fn) => {
       if (st.done.includes(name)) return;
-      await fn();
+      if ((await fn()) === false) return;            // chưa xong → không ghi là đã làm
       st.done.push(name);
       save(stateFile, state);
     };
@@ -172,13 +174,17 @@ async function run(jobFile, stateFile) {
     say(`  ✔ ${item.label}: https://youtu.be/${st.id}${item.publishAt ? ` · hẹn công khai ${item.publishAt}` : ""}`);
     if (item.thumbnail && item.k === undefined) await step("thumbnail", async () => {   // bìa Short: lệnh thumbs, sau xử lý
       try { await setThumb(st.id, item.thumbnail); say("  ✔ thumbnail"); }
-      catch (e) { if (!item.thumbnail_optional) throw e; say(`  ⚠ thumbnail bỏ qua: ${e.message.split("\n")[0]}`); }
+      catch (e) {
+        if (/ 429 /.test(e.message)) { wait++; say(`  ⚠ ảnh bìa chưa đặt được: ${e.message}`); return false; }
+        if (!item.thumbnail_optional) throw e; say(`  ⚠ thumbnail bỏ qua: ${e.message.split("\n")[0]}`);
+      }
     });
     if (item.captions) await step("captions", async () => { await insertCaption(st.id, item.captions); say("  ✔ phụ đề"); });
     if (item.playlist) await step("playlist", async () => { await addToPlaylist(st.id, item.playlist, state.playlists); say(`  ✔ playlist «${item.playlist}»`); });
   }
-  state.finished = new Date().toISOString();
+  if (!wait) state.finished = new Date().toISOString();
   save(stateFile, state);
+  if (wait) process.exitCode = 4;
 }
 
 async function thumbs(jobFile, stateFile) {

@@ -38,6 +38,7 @@ ADD = re.compile(r"^(Add thumbnail|Thêm hình thu nhỏ)$")
 RUNNING = re.compile(r"Test running|Thử nghiệm đang chạy|Test hasn't started|Test not started|Thử nghiệm chưa bắt đầu")
 NEW_TEST = re.compile(r"^(New test|Thử nghiệm mới)$")
 CONFIRM_NEW = re.compile(r"^(Continue|Tiếp tục)$")
+AB_LIMIT = re.compile(r"giới hạn hằng ngày cho việc thử nghiệm|daily limit[^.]{0,40}(test|experiment)", re.I)
 DELETED = re.compile(r"Đã xoá thử nghiệm|Đã xóa thử nghiệm|(Test|Experiment) deleted")
 CANCEL = re.compile(r"^(Cancel|Huỷ|Hủy)$")
 PENDING = re.compile(r"Start a new experiment\?|Bắt đầu thử nghiệm mới\?")
@@ -299,7 +300,7 @@ class Studio:
 
     def abtest(self, vid: str, packs: list[dict], go: bool) -> str:
         """Ô 1 = gói đang chạy (tiêu đề + thumbnail chính của video, KHÔNG đổi); ô 2–3 = gói 2–3, mỗi ô một cặp tiêu đề + ảnh.
-        Trả "running" (đã có thử nghiệm), "old-test" (có báo cáo cũ, chạy thử không xoá), "dry" hoặc "set"."""
+        Trả "running" (đã có thử nghiệm), "limit" (hết lượt thử trong ngày của kênh), "old-test" (có báo cáo cũ, chạy thử không xoá), "dry" hoặc "set"."""
         pg, extra = self.page, packs[1:3]
         self.open_edit(vid)
         ab = pg.locator("#ab-test-button button").first
@@ -333,7 +334,11 @@ class Studio:
             time.sleep(3)
         self.vis(pg.get_by_text(DIALOG)).wait_for(timeout=20000)
         self.vis(pg.get_by_text(CHIP_BOTH)).click()
-        time.sleep(1.5)
+        adds = pg.get_by_text(ADD).locator("visible=true")
+        if not _wait(lambda: adds.count() > 0, 10) and AB_LIMIT.search(pg.content()):   # nút mờ, bấm không đổi sang tab có ảnh
+            self.shot(f"{vid}_abtest_limit")
+            self.close_dialog()
+            return "limit"
         for i, p in enumerate(extra):
             n = i + 2
             box = self.vis(pg.locator(f'[contenteditable=true][aria-label="Add title {n}"], '
@@ -345,7 +350,6 @@ class Studio:
             pg.keyboard.type(p["title"], delay=5)
             if not _wait(lambda: " ".join(box.inner_text().split()) == p["title"], 10):
                 raise TitiError(f"ô tiêu đề {n} không khớp: {box.inner_text().strip()!r}")
-        adds = pg.get_by_text(ADD).locator("visible=true")
         with tempfile.TemporaryDirectory() as td:
             for p in extra:
                 before = adds.count()
@@ -480,6 +484,7 @@ def run_abtest(cfg, st, video=None, go=False, headless=True, profile="titi", aut
     log({"running": f"✔ {vid}: đã có thử nghiệm — không đụng",
          "old-test": f"⚠ {vid}: có báo cáo thử nghiệm cũ — chạy thử không xoá; --go sẽ xoá báo cáo cũ để đặt thử mới",
          "dry": f"✔ {vid}: chạy thử xong (đã điền, KHÔNG lưu) — ảnh review/studio/{vid}_abtest_filled.png; thêm --go để đặt thật",
+         "limit": f"⚠ {vid}: YouTube hết lượt thử A/B trong ngày của kênh — đặt lại sau 24 giờ (kho đang mở thì máy tự làm bù)",
          "set": f"✔ {vid}: đã đặt thử nghiệm A/B tiêu đề + thumbnail"}[state])
     return state
 

@@ -103,6 +103,7 @@ function card(r){
     const L=r.published.long||{};
     body=`<div class="shorts"><div class="sh"><span class="t"><b>Video dài</b> · <a href="${L.url}" target="_blank">${L.url}</a></span><span>${L.at||"đã công khai"}</span></div>`+
       r.published.shorts.map(s=>`<div class="sh"><span class="t">Ngắn ${s.k} · <a href="${s.url}" target="_blank">${s.url}</a></span><span>${s.at||"đã công khai"}</span></div>`).join("")+`</div>`+
+      ((r.published.missing||[]).length?`<div class="meta" style="color:var(--warn)"><b>Còn thiếu:</b> ${r.published.missing.map(esc).join(", ")} — kho đang mở thì máy tự làm bù</div>`:"")+
       (r.published.manual.length?`<div class="meta"><b>Còn làm tay:</b><br>${r.published.manual.map(esc).join("<br>")}</div>`:"");
   }else{
     body=`<div class="mute">Chưa DUYỆT 2 — duyệt xong sẽ vào hàng chờ đăng.</div>`;
@@ -128,7 +129,7 @@ async function publish(id){
 async function unqueue(story){try{S=await api("/api/unqueue",{story});render()}catch(e){alert("Lỗi: "+e.message);load()}}
 function showJob(j){
   if(!j||!j.story){$("#jobPanel").style.display="none";return}
-  $("#jobPanel").style.display="";const W={related:"gắn Video liên quan",thumbs:"đặt bìa Short"}[j.kind];$("#jobTitle").textContent=(W?(j.running?"Đang "+W+" · Số ":"Lần "+W+" gần nhất · Số "):(j.running?"Đang đăng Số ":"Lần đăng gần nhất · Số "))+j.story+(j.running?"…":(j.code===0?" · xong":" · có lỗi (xem dưới)"));
+  $("#jobPanel").style.display="";const W={related:"gắn Video liên quan",thumbs:"đặt bìa Short",finish:"làm bù phần đăng"}[j.kind];$("#jobTitle").textContent=(W?(j.running?"Đang "+W+" · Số ":"Lần "+W+" gần nhất · Số "):(j.running?"Đang đăng Số ":"Lần đăng gần nhất · Số "))+j.story+(j.running?"…":(j.code===0?" · xong":" · có lỗi (xem dưới)"));
   const pre=$("#jobLog");const atBottom=pre.scrollTop+pre.clientHeight>=pre.scrollHeight-20;
   pre.innerHTML=(j.lines||[]).map(l=>l.startsWith("✘")?`<span class="err">${esc(l)}</span>`:esc(l)).join("\n");if(atBottom)pre.scrollTop=pre.scrollHeight;
   const q=j.queue||[],f=j.failed||[];

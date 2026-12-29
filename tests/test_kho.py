@@ -55,6 +55,29 @@ class Kho(unittest.TestCase):
         self.assertEqual([(e["at"][11:], e["n"]) for e in cal[2]["items"]], [("16:00", 2)])
 
 
+class LamBu(unittest.TestCase):
+    def test_blocked_step_waits_other_steps_continue(self):
+        """Ảnh bìa đang bị chặn: truyện kẹt ảnh bìa kế tiếp để lượt sau, truyện chỉ thiếu A/B vẫn làm."""
+        S = lambda n: type("S", (), {"index": n, "practice": False})()
+        miss = {27: ["ảnh bìa", "thử A/B"], 28: ["ảnh bìa"], 29: ["thử A/B"], 30: []}
+        ran = []
+
+        def launch(n, cmd, kind):
+            ran.append(n)
+            if n == "29":
+                miss[29] = []
+            return {"running": False}
+        with mock.patch.object(kho, "_stories", lambda cfg: [(n, {}, S(n)) for n in miss]), \
+             mock.patch.object(kho, "missing_steps", lambda cfg, st: miss[st.index]), mock.patch.object(kho.Job, "launch", launch):
+            kho.auto_finish(CFG)
+        self.assertEqual(ran, ["27", "29"])
+
+    def test_second_kho_only_opens_page(self):
+        with mock.patch.object(kho, "_running", lambda port: True), mock.patch.object(kho, "ThreadingHTTPServer") as srv:
+            kho.serve(CFG, open_browser=False)
+        srv.assert_not_called()
+
+
 class HangCho(unittest.TestCase):
     """Bấm đăng khi đang bận → vào hàng chờ, việc trước xong (kể cả lỗi) thì tự chạy việc kế."""
     def setUp(self):

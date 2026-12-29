@@ -26,7 +26,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
-from .publish import VN, from_iso, parse_at, parse_hhmm, pcfg, spread_shorts
+from .publish import VN, from_iso, missing_steps, parse_at, parse_hhmm, pcfg, spread_shorts
 from .project import short_items
 from .util import ROOT, TitiError, log, read_json, write_json
 
@@ -89,7 +89,7 @@ def story_rows(cfg, now: datetime | None = None) -> list[dict]:
             "ab": len(meta.get("ab") or []), "thumb": "upload/thumbnail.png" if st.p("upload", "thumbnail.png").is_file() else None,
             "published": {"long": {**long, "at": long_vn} if long else None,
                           "shorts": [{**s, "at": _utc_to_vn(s.get("publishAt"))} for s in pub.get("shorts") or []],
-                          "manual": pub.get("manual") or []},
+                          "manual": pub.get("manual") or [], "missing": missing_steps(cfg, st)},
         })
     return rows
 
@@ -208,7 +208,7 @@ class Job:
         """Chạy ngay, bận thì báo lỗi — cho việc làm bù (bìa Short, Video liên quan), không xếp hàng."""
         with cls.lock:
             if cls.cur and cls.cur["running"]:
-                what = {"related": "gắn Video liên quan cho", "thumbs": "đặt bìa Short cho"}.get(cls.cur.get("kind"), "đăng")
+                what = {"related": "gắn Video liên quan cho", "thumbs": "đặt bìa Short cho", "finish": "làm bù phần đăng của"}.get(cls.cur.get("kind"), "đăng")
                 raise TitiError(f"đang {what} Số {cls.cur['story']} — chờ xong")
             return cls._run(story_ref, cmd, kind)
 
@@ -274,13 +274,46 @@ def pending_related(cfg, now: datetime | None = None) -> list[dict]:
     return out
 
 
+FINISH_EVERY = 2 * 3600                 # giây: YouTube chặn ảnh bìa vài giờ, A/B 24 giờ → kho đang mở thì 2 giờ thử lại một lượt
+
+
 def auto_related(cfg) -> None:
-    """Chạy lúc mở kho: lần lượt gắn bù từng truyện (một việc một lúc, nhường nếu chủ kênh đang bấm đăng)."""
-    Alive.related_busy = True
-    try:
-        _auto_related(cfg)
-    finally:
-        Alive.related_busy = False
+    """Chạy lúc mở kho: lần lượt gắn bù từng truyện (một việc một lúc, nhường nếu chủ kênh đang bấm đăng); phần đăng còn thiếu thì
+    thử lại đều tới khi xong."""
+    first = True
+    while True:
+        Alive.related_busy = True
+        try:
+            if first:
+                _auto_related(cfg)
+            auto_finish(cfg)
+        except Exception as e:  # noqa: BLE001
+            log(f"  ✘ làm bù phần đăng: {e}")
+        finally:
+            Alive.related_busy = False
+        first = False
+        time.sleep(FINISH_EVERY)
+
+
+def auto_finish(cfg) -> None:
+    """Làm bù bước đăng còn thiếu (ảnh bìa, phụ đề, playlist, thử A/B) bằng `titi publish N` — chạy tiếp chỗ dở, không đăng trùng.
+    Bước nào YouTube vừa chặn thì các truyện kẹt ở đúng bước đó chờ lượt sau."""
+    blocked: set[str] = set()
+    for _n, _it, st in _stories(cfg):
+        miss = [] if st.practice else missing_steps(cfg, st)
+        if not miss or miss[0] in blocked:
+            continue
+        log(f"Làm bù Số {st.index}: {', '.join(miss)}")
+        try:
+            job = Job.launch(str(st.index), [_py(), "-m", "titi.cli", "publish", str(st.index)], "finish")
+        except TitiError as e:
+            log(f"  · để lượt sau: {e}")
+            return
+        while job["running"]:
+            time.sleep(1)
+        left = missing_steps(cfg, st)
+        blocked.update(left[:1])
+        log(f"  {'✔ xong' if not left else '· còn thiếu: ' + ', '.join(left)}")
 
 
 def _auto_related(cfg) -> None:
@@ -441,8 +474,20 @@ def _idle_watch(srv, grace: int = 120) -> None:
             return
 
 
+def _running(port: int) -> bool:
+    import socket
+    with socket.socket() as s:
+        s.settimeout(1)
+        return s.connect_ex(("127.0.0.1", port)) == 0
+
+
 def serve(cfg, open_browser: bool = True, port: int | None = None, idle_exit: bool = False) -> None:
     port = port or int(pcfg(cfg)["kho_port"])
+    if _running(port):          # Windows cho hai kho cùng cổng → hai hàng chờ lẫn nhau; đã có kho thì chỉ mở trang
+        log(f"Kho đang mở sẵn: http://127.0.0.1:{port} — mở lại trang, không chạy thêm kho thứ hai")
+        if open_browser:
+            webbrowser.open(f"http://127.0.0.1:{port}")
+        return
     srv = ThreadingHTTPServer(("127.0.0.1", port), make_handler(cfg))
     if idle_exit:
         threading.Thread(target=_idle_watch, args=(srv,), daemon=True).start()
