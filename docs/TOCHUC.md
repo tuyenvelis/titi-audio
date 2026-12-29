@@ -1,5 +1,8 @@
 # Ti Ti Audio — bộ máy agent tinh gọn (ĐỀ XUẤT, chưa áp vào code)
 
+**Không phải luật.** Phần đang dùng thật chỉ là bảng vai §4 và văn phòng ảo §9 (`titi office`). Chỗ nào khác docs/RULES.md hoặc CLAUDE.md thì
+theo hai tệp đó.
+
 Suy từ quy trình hiện có (docs/PIPELINE.md, docs/RULES.md mục 2). Mỗi vị trí là một agent: vai, đầu vào, đầu ra, công cụ, quyền,
 chỉ số. Luật nội dung chỉ nằm ở docs/RULES.md; tệp này chỉ nói AI LÀM GÌ.
 
@@ -10,13 +13,13 @@ thiết kế tách khỏi viết, người kiểm tách khỏi người làm, co
 
 1. **Gộp những việc cần chung một mạch suy nghĩ.** Rút cốt, dựng dàn, đặt mưu là một mạch thiết kế; tách ra ba người thì mỗi lần
    giao lại mất ý, truyện rời rạc. Gộp lại cho một agent thì truyện liền hơn.
-2. **Không gộp người kiểm với người làm.** Người đọc độc lập không thấy dàn, mỗi vòng một agent mới. Đây là chỗ chặn lỗi trước khi
+2. **Không gộp người kiểm với người làm.** Người đọc độc lập không thấy dàn. Đây là chỗ chặn lỗi trước khi
    tới chủ kênh, không cắt.
 3. **Việc máy làm được thì không thuê agent.** Đọc giọng, trộn âm, dựng hình, chọn Short, lint, cổng, QA, xếp mức lỗi, chặn khi
    còn lỗi nặng: đều là công cụ code. Bỏ cả lớp trưởng phòng; việc gom và chặn do code và điều phối làm.
 4. **Một người quyết.** Chủ kênh duyệt, đăng, xóa, chi, đổi luật. Agent không tự duyệt, không tự thêm bước (CLAUDE.md §VẬN HÀNH).
-5. **Agent là vai, không phải phiên song song.** Mỗi agent là một lượt gọi model với prompt riêng, điều phối gọi lần lượt. Một thư
-   mục repo chỉ một phiên làm việc (CLAUDE.md §7).
+5. **Agent là vai, không phải phiên song song.** Mỗi agent là một lượt gọi model với prompt riêng, điều phối gọi lần lượt. Chạy
+   song song theo CLAUDE.md §VẬN HÀNH 7.
 
 ## 2. Cấp bậc
 
@@ -52,11 +55,11 @@ Model: O = mạnh (thiết kế, viết, đọc độc lập); S = vừa (kiểm
 | A2 | **Biên kịch** | O | Rút cốt (bỏ hết câu chữ nguồn); dựng dàn: hồ sơ sự thật, kế hoạch phản diện tự chạy được, bảng nhân vật, chuỗi bước có "biết từ đâu", mưu (bảng nước đi → gốc → câu nói → điều dùng được), mọi con số bấm máy; sửa dàn theo lỗi của Kiểm dàn | nguồn + tên do code bốc + cây gia phả → `cot.json`, `dan.md` / `outline.json` | RULES 2.1–2.4, Phụ lục; `titi kinship` | Viết văn; để trùng hợp cứu phe chính; gọi tên kế | Dàn qua Kiểm dàn không lỗi nặng ngay lần đầu |
 | A3 | **Kiểm dàn** | O | Kiểm dàn trước khi viết: kế hoạch phản diện chạy được, mỗi bước có "biết từ đâu", không trùng hợp, đối thủ có phản ứng, cú lật đã cài, con số đúng, thủ tục / giá / địa danh / đơn vị hành chính đúng đời thật (tra `config/vn_context.yaml`, thiếu thì tra web ghi nguồn + ngày), không trùng 3 truyện gần nhất | `dan.md` → danh sách lỗi dàn | RULES 2.3, 2.6 | Sửa dàn; bịa nguồn | Lỗi logic bắt ở dàn thay vì ở truyện |
 | A4 | **Nhà văn** | O | Viết từng cảnh theo dàn đã thông, bằng mắt người kể, văn nói, cú pháp tag; viết câu móc, lời bình cuối truyện, câu hỏi bình luận; sửa đúng các câu có id trong danh sách lỗi, một vòng | dàn → `script.txt` | RULES 2.5, 2.6; `prompts/adapt_translate.md`; `titi lint` | Thêm sự kiện, nhân vật ngoài dàn; sửa câu ngoài danh sách; viết lại cả cảnh | Số lỗi nặng Đọc độc lập bắt / truyện (giảm dần) |
-| A5 | **Đọc độc lập** | O | Đọc CHỈ kịch bản như người nghe lần đầu (không dàn, không ghi chú): nhảy thời gian, ai biết gì vô lý, mâu thuẫn số, trùng hợp, câu sượng, chỗ nhạt; xếp nặng / vừa / nhẹ. Mỗi vòng một agent mới | `script.txt` → danh sách lỗi có trích câu | RULES 2.7 | Đọc dàn; khen; viết lại truyện | Lỗi nặng chủ kênh bắt được mà A5 bỏ sót (mục tiêu 0) |
+| A5 | **Đọc độc lập** | O | Đọc CHỈ kịch bản như người nghe lần đầu (không dàn, không ghi chú): nhảy thời gian, ai biết gì vô lý, mâu thuẫn số, trùng hợp, câu sượng, chỗ nhạt; xếp nặng / vừa / nhẹ. | `script.txt` → danh sách lỗi có trích câu | RULES 2.7 | Đọc dàn; khen; viết lại truyện | Lỗi nặng chủ kênh bắt được mà A5 bỏ sót (mục tiêu 0) |
 | A6 | **Phát hành** | S | Tiêu đề (câu móc từ chính truyện), từ khóa, mô tả (ghi "điều dùng được" của mưu), hashtag; chữ và gói A/B thumbnail; xếp lịch đăng video và Short | kịch bản → `upload/plan.json`, thumbnail, lịch | RULES §6; `titi hook`, `titi seo`, `titi thumb`, `titi kho` | Tiêu đề có chi tiết truyện không có; hình người thật; tự đăng | CTR; đăng đúng giờ |
 
 **Kỹ thuật** (Claude Code trên máy dev): sửa code theo việc chủ kênh giao, chạy test, commit từng tệp, push; giữ máy chạy được.
-Không thêm cơ chế ngoài lệnh, không mở phiên song song.
+Không thêm cơ chế ngoài lệnh.
 
 ## 5. Luồng việc
 
@@ -65,9 +68,9 @@ Không thêm cơ chế ngoài lệnh, không mở phiên song song.
 | # | Việc | Làm | Kiểm | Quyết |
 |---|---|---|---|---|
 | 1 | Săn, xếp hạng, đề xuất | A1 | — | **Chủ kênh chọn** |
-| 2 | Rút cốt + dàn + mưu | A2 (+ công cụ bốc tên, gia phả, tính tiền) | A3 + công cụ kiểm gia phả, xưng hô, mốc thời gian | Công cụ + A0: dàn hết lỗi nặng mới cho viết (A2 sửa tối đa 2 vòng, còn lỗi thì báo chủ kênh) |
+| 2 | Rút cốt + dàn + mưu | A2 (+ công cụ bốc tên, gia phả, tính tiền) | A3 + công cụ kiểm gia phả, xưng hô, mốc thời gian | Công cụ + A0: dàn hết lỗi nặng mới cho viết (sửa dàn tới khi thông, RULES §2.8) |
 | 3 | Viết + câu móc + lời bình | A4 | — | — |
-| 4 | Kiểm kịch bản | A4 sửa theo câu | lint, cổng nội dung, A5 (agent mới mỗi vòng) | Công cụ: hết lỗi nặng mới đi tiếp; quá 3 vòng còn lỗi nặng thì quay về dàn hoặc báo chủ kênh |
+| 4 | Kiểm kịch bản | A4 sửa theo câu | lint, cổng nội dung, A5 (một lượt) | Công cụ: sai câu nào sửa câu đó, một vòng; lỗi còn lại ghi cảnh báo cho DUYỆT 1 (RULES §2.6) |
 | 5 | Chữ đăng (đóng băng) | A6 | công cụ seo | — |
 | 6 | **DUYỆT 1** | — | — | **Chủ kênh** ("duyệt 1 số N") |
 | 7 | Giọng → âm → hình → Short → QA | công cụ (`titi run`) | `titi qa` | A0 chặn khi QA chưa đạt |
@@ -100,7 +103,7 @@ Không thêm cơ chế ngoài lệnh, không mở phiên song song.
 | **Không gộp** A5 với ai | Người đọc không thấy dàn là chỗ bắt được lỗi mà người viết không thấy |
 | **Không gộp** A3 với A2 | Người dựng dàn không tự kiểm dàn mình |
 
-**Lượt gọi mỗi truyện:** khoảng 15–30 (bản 28 agent là 30–60). Tốn nhất vẫn là các vòng A5, giữ nguyên vì đó là lưới chặn lỗi.
+**Lượt gọi mỗi truyện:** khoảng 15–30 (bản 28 agent là 30–60). Lượt A5 giữ nguyên vì đó là lưới chặn lỗi.
 
 ## 7. Bản 28 agent quy về bản 7
 
@@ -146,7 +149,7 @@ Mã: `titi/office.py`, `titi/office.html` (three.js), test `tests/test_office.py
 2. **Một hàm chạy chung** `titi/agents.py`: `run_agent(mã, story, inputs) -> output` = ghép prompt + luật + đầu vào → `claude -p`
    (gói đã đăng nhập, theo cách gọi hiện có ở `titi/llm.py`) → kiểm định dạng đầu ra bằng code → ghi file vào
    `stories/<id>/write/` → `office.emit` đầu, cuối, mỗi lượt gọi. Cache theo mã băm (prompt + luật + đầu vào) như các bước hiện có.
-   A5 Đọc độc lập: mỗi vòng một lượt mới, CHỈ đưa `script.txt`.
+   A5 Đọc độc lập: MỘT lượt, CHỈ đưa `script.txt`.
 3. **A0 Điều phối là code** trong `titi go` / `titi run`: gọi agent theo bảng 5.1, chặn khi công cụ báo còn lỗi nặng, giới hạn số
    vòng, hết hạn mức thì chờ rồi chạy tiếp. Chỉ phần viết báo cáo ngày mới gọi model.
 4. **Công cụ code** (lint, cổng, giọng, âm, hình, Shorts, QA) giữ nguyên; thêm `office.emit` ở đầu và cuối mỗi bước để văn phòng thấy.

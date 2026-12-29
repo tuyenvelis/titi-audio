@@ -1,21 +1,11 @@
 # Hình ảnh
 
-## Hướng cũ — ĐÃ BỎ (30/11/2026)
-Truyện audio được nghe, không được xem: chủ kênh bỏ hẳn hướng "hình đi theo câu chuyện" bằng ảnh AI chân thật. Đã gỡ khỏi code,
-config, prompt và `titi run`:
-- tag `[SHOT: góc | nhân vật | mô tả | đồ vật]` trong kịch bản (parser, lint, prompt remake cũ) và
-  luật tỉ lệ cận cảnh; kịch bản cũ còn `[SHOT]` → lint báo "tag đã bỏ" (lỗi chặn), `titi remake` viết lại không có [SHOT];
-- bước `titi shots` (Z-Image cho SHOT có người, RealVisXL cho SHOT không người, sinh theo lô, bản 9:16 cho Shorts), chân dung gốc
-  từng nhân vật, IP-Adapter, nét mặt cố định, trang phục theo cảnh, tuổi/"cùng một người" tự duyệt bằng `claude -p` (`review.json`,
-  mục ảnh gắn cờ trong REVIEW.md);
-- thư viện nền/chân dung dự phòng (`titi assets gen-bg|gen-char`, `assets/visual/bg|char`), workflow SDXL base / SDXL-Lightning /
-  IP-Adapter, Real-ESRGAN, công cụ `tools/material_grid.py`, `tools/ipa_compare.py`, `tools/comfy_try.py`;
-- cờ khai báo nội dung tổng hợp bật mặc định vì ảnh chân thật (mô tả giờ ghi "Giọng đọc được tạo bằng AI.").
+Luật hình: docs/RULES.md §5. Tệp này ghi cách làm.
 
 ## Tranh tô màu — `titi visual N` (titi/art/, config/art.yaml)
 Người nghe không cần xem minh họa: suốt video là MỘT cuốn sổ trên một mặt bàn (bộ bàn + sổ lấy từ thư viện, mục Sổ cố định), nhìn từ trên xuống, một trang tranh nét được
 tô chậm bằng bút dạ (cầm một bút tô hết các vùng màu đó rồi đổi bút). Không GPU, không ComfyUI, không API, không ảnh AI, **không
-vẽ tay/người**. Video < 20 phút: 1 trang; 20–45: 2; > 45: 3 (`art.yaml → pages.by_minutes`).
+vẽ tay/người**. Số trang: mục Nhịp tô.
 
 - **Trang** (`families.py`, `registry.py`): bố cục theo seed, đăng ký trong registry — 5 họ gốc (mandala; florals: vòng hoa / bình
   hoa; stained_glass: Voronoi + 2 vòng Lloyd trong khung tròn/vòm/bo góc, viền dày; landscape: mặt trời/trăng, đồi, cây, nhà, hàng
@@ -26,7 +16,7 @@ vẽ tay/người**. Video < 20 phút: 1 trang; 20–45: 2; > 45: 3 (`art.yaml �
 - **Màu**: 14 bộ bút pastel/tươi (`art.yaml → palettes`), mỗi vùng ±4% HSL; hai vùng kề không cùng màu (tô đồ thị tham lam, ưu
   tiên cùng màu cả nhóm, nền lớn ưu tiên bút sáng); độ sáng trung bình trang tô xong ≥ `color.min_mean_luma` (thiếu → pha sáng).
 - **Chống trùng** (`ledger.py`, `data/visual/used_art.json`): vân tay (tên bố cục + băm tham số) + dHash nét. Loại & thử seed khác khi:
-  trùng vân tay; dHash gần trang đã dùng (`ledger.dhash_max_dist`); cùng nhóm với 3 trang gần nhất; cùng bộ bút với trang ngay trước.
+  trùng vân tay; dHash gần trang đã dùng (`ledger.dhash_max_dist`); cùng nhóm với các trang gần nhất (`ledger.recent_families`); cùng bộ bút với trang ngay trước.
   Seed gốc = băm(id truyện, số trang) → render lại ra đúng trang cũ; ghi sổ ngay khi chọn.
 - **Kế hoạch tô** (`plan.py`, `visual/art/<k>/plan.json`): ranh giới trang ưu tiên mốc AD_BREAK gần điểm chia đều, không có thì
   ranh giới SCENE. **Tô theo từng MẢNG LIỀN** (chủ kênh 02/12/2026 — bút cũ quét một quỹ đạo xéo cố định trên cả vùng nên vùng
@@ -60,9 +50,9 @@ vẽ tay/người**. Video < 20 phút: 1 trang; 20–45: 2; > 45: 3 (`art.yaml �
   state. Đổi tiêu đề sau khi đã dựng → `titi seo` báo phải dựng lại video + Shorts (phút ước tính), cần xác nhận, `titi run` làm lại.
 - **Chữ & thẻ**: thẻ tên (tên + vai, không chân dung) khi nhân vật nói lần đầu, thẻ mốc thời gian ("Năm năm sau") trên mặt bàn bên
   trái; chữ "Ti Ti Audio" trôi chống reup (`titi/watermark.py`: quỹ đạo theo seed, né thẻ VÀ dải nhãn in trên sổ
-  (`text.label_box`, cả video), trong vùng an toàn, "thở" độ mờ 25–35%,
+  (`text.label_box`, cả video), trong vùng an toàn, "thở" độ mờ theo `visual.watermark.opacity`,
   chữ trắng có quầng tối mềm — đọc được ở 480p) + "Số N" 2–3 lần. Phông Be Vietnam Pro / Playfair Display (OFL, `titi/art/fonts/`).
-- **Shorts** (`titi shorts`, docs/RULES.md §7): mỗi Short một khúc truyện liền (`shorts/plan.json`); audio ghép từ file giọng từng
+- **Shorts** (đang tạm ngưng; `titi shorts`, docs/RULES.md §7): mỗi Short một khúc truyện liền (`shorts/plan.json`); audio ghép từ file giọng từng
   câu đúng thứ tự kịch bản, nghỉ + tốc độ theo plan (atempo ≤ ×1,3), master cùng độ lớn video dài. Hình cùng bộ dựng, khung 9:16;
   MỖI Short trang tô RIÊNG chọn qua sổ chống trùng (`shorts.short_pages` → `art.story.prepare`, số trang theo thời lượng như video
   dài; plan ở `shorts/art/<k>/`); nhãn sổ hiện trọn tên truyện (viết thường kiểu câu, xuống dòng theo luật thumbnail — docs/RULES.md
@@ -73,8 +63,8 @@ vẽ tay/người**. Video < 20 phút: 1 trang; 20–45: 2; > 45: 3 (`art.yaml �
 - Xem thử: `titi art gallery` (lưới trang: nét + bản tô xong), `titi art preview [--family X] [--seed N] [--pages 2]` → `.cache/art_preview/`.
 - `visual/art.json` giữ toàn bộ thông số (khung trang, overlay, nhãn) + băm mã nguồn/cấu hình: không đổi thì không render lại.
 
-## Thumbnail — `titi thumb N` (titi/thumb.py)
-Xem docs/THUMB.md: mẫu A (giấy + câu móc + linh vật), dàn chữ Pillow, kiểm đọc 320×180 và 168×94. Không dùng ComfyUI.
+## Thumbnail — `titi thumb N`
+Xem docs/THUMB.md.
 
 ## ComfyUI
 `start_comfy.bat` bật ComfyUI (`titi thumb` tự gọi khi ComfyUI chưa chạy; mặc định `engines\ComfyUI_windows_portable` trong repo, đổi bằng biến `COMFY_DIR`). Chỉ dùng cho

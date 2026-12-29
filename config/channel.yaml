@@ -33,7 +33,7 @@ hashtags_by_motif:                # motif_tags (bible) hoặc từ khóa → has
   tra_thu: "#TruyenBaoThu"
   phan_cong: "#TruyenBaoThu"
   nhan_qua: "#TruyenBaoThu"
-# Mô tả: dòng 1 = móc tiêu đề + từ khóa chính (không lặp nguyên văn tiêu đề); 2–3 câu tóm tắt cho người đọc;
+# Mô tả (docs/RULES.md §6): dòng 1 = một câu tự nhiên gợi tò mò (không lặp nguyên văn tiêu đề); 2–3 câu tóm tắt cho người đọc;
 # không câu hướng dẫn kiểu "tìm số truyện", "kênh này sẽ…" (seo.py tự lọc).
 description_template: |
   {line1}

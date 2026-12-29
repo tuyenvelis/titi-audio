@@ -98,9 +98,9 @@ Phần này chỉ để báo cáo — không ảnh hưởng `titi discover`.
   cụm "… trọn bộ" của kho. Cụm bị bỏ ghi ở metadata.md ("Bỏ (không hợp truyện)"). Ví dụ full10 (truyện công sở, không hôn nhân):
   trước chọn «truyện về mẹ chồng trọn bộ», giờ «tái sinh báo thù».
   Cụm khớp nhiều motif hơn được ưu tiên.
-- Tiêu đề = câu móc (`titi hook`, dịch tiêu đề nguồn) + nhãn. titi iq KHÔNG chấm tiêu đề (bỏ bảng "điểm phương án tiêu đề",
+- Tiêu đề: docs/RULES.md §6.1 (viết), docs/TITLE.md (lọc, A/B). titi iq KHÔNG chấm tiêu đề (bỏ bảng "điểm phương án tiêu đề",
   chủ kênh 02/12/2026).
-- Đổi tiêu đề: sửa câu móc (`titi hook N`) rồi `titi seo N`. Dòng đầu mô tả là MỘT câu tự nhiên, máy không nối thêm từ khóa.
+- Đổi tiêu đề: docs/TITLE.md §3. Dòng đầu mô tả là MỘT câu tự nhiên, máy không nối thêm từ khóa.
   Từ khóa phụ trong tóm tắt **chỉ được kiểm và cảnh báo**, máy không viết lại.
 - Tag = biến thể nhãn số + từ khóa chính/phụ (có dấu và không dấu) + `keyword` SEO nháp + motif. Hashtag vẫn theo `build_hashtags`.
 - Từ khóa và giờ đăng đề xuất ghi vào `upload/metadata.md` (mục "SEO (titi iq…)") và `metadata.json`.

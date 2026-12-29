@@ -1,5 +1,5 @@
-# Thumbnail (titi thumb N) — docs/THUMB.md. MẪU CỐ ĐỊNH CỦA KÊNH: trái tờ giấy kẻ ô sáng in CÂU MÓC của tiêu đề (IN HOA, ngắt theo cụm,
-# tô tối đa 2 cụm đỏ trọn nghĩa), phải linh vật Ti Ti (mẫu A; mẫu B minh họa đã cất ở legacy/titi_thumb_b/). Tỉ lệ khối chữ / số dòng / cỡ chữ lấy từ phân phối đo thumbnail video thắng (data/style/thumb_bench.json).
+# Thumbnail (titi thumb N) — docs/THUMB.md. MẪU CỐ ĐỊNH CỦA KÊNH: trái tờ giấy trơn sáng in CÂU MÓC của tiêu đề (IN HOA, ngắt theo cụm,
+# tô tối đa 2 cụm đỏ trọn nghĩa), phải linh vật Ti Ti (gói 1, 3; gói 2 thay bằng tranh minh họa: thumb_b.yaml). Tỉ lệ khối chữ / số dòng / cỡ chữ lấy từ phân phối đo thumbnail video thắng (data/style/thumb_bench.json).
 # Cấm ảnh tải từ mạng. Câu móc do `titi hook` sinh, chủ kênh chọn, seo.plan đóng băng; bước thumbnail không đổi câu móc.
 size: [1280, 720]
 

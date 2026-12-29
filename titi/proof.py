@@ -1,7 +1,7 @@
 """Gói BẰNG CHỨNG QUY TRÌNH (khôi phục 02/12/2026 theo lệnh chủ kênh; cất ở legacy/ từ audit mục 19): stories/<id>/proof/.
 
-Chứng minh video là sản phẩm biến đổi của kênh (docs/RULES.md §Chính sách kiếm tiền): bản dịch chuẩn → kịch bản viết lại → lời
-bình, bảng Việt hóa, báo cáo chuyển thể + sổ lượt gọi, kèm băm SHA-256 + thời điểm tạo của mọi file giọng / ảnh / video.
+Chứng minh video là sản phẩm biến đổi của kênh (docs/RULES.md §11): cốt → dàn → kịch bản → lời
+bình, bảng tên, báo cáo + sổ lượt gọi, kèm băm SHA-256 + thời điểm tạo của mọi file giọng / ảnh / video.
 - Lưu NGOÀI git: stories/ không commit (.gitignore) — không đẩy chữ kịch bản lên repo công khai; sao lưu theo docs/RULES.md.
 - Không chặn luồng: QA (titi qa) gọi khi đạt kỹ thuật; lỗi → chỉ cảnh báo.
 """
@@ -16,7 +16,7 @@ from .config import Config
 from .project import Story
 from .util import log, write_json
 
-COPY = ["bible.json", "script_faithful.txt", "script.txt", "timeline.json", "seo_draft.json", "qa_final.json",
+COPY = ["write/cot.json", "write/outline.json", "write/dan.md", "write/outline_check.json", "write/report.md", "bible.json", "script_faithful.txt", "script.txt", "timeline.json", "seo_draft.json", "qa_final.json",
         "adapt/localization.json", "adapt/localization.md", "adapt/report.md", "adapt/calls.jsonl", "adapt/steps.jsonl",
         "adapt/sofar.json", "adapt/commentary.json", "adapt/verdict.json"]
 HASH_GLOBS = ["voice/lines/*.wav", "audio/*.wav", "visual/shots/*.png", "visual/shots/cast/*.png", "visual/video.mp4",

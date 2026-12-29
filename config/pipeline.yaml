@@ -75,11 +75,11 @@ tts:
       comma_s: 0.2
       stop_s: 0.35
       edge_s: 0.15
-  batch_size: 32              # đọc chồng (chủ kênh 06/12/2026 bật; docs/VOICE.md §Rút thời gian)
+  batch_size: 32              # số câu mỗi lô đọc
   batch_ladder: [32, 16, 8, 4, 1]  # CUDA hết bộ nhớ → tự giảm batch theo thứ tự này thay vì dừng
   max_syllables_tts: 40       # câu dài hơn → tách tại dấu phẩy/liên từ, đọc từng mảnh rồi ghép (giữ câu đọc ổn định)
   split_gap_s: 0.18           # khoảng nghỉ giữa các mảnh của một câu đã tách
-  syllables_per_minute: 230   # ĐO LẠI bằng `titi tts calibrate` rồi sửa số này
+  syllables_per_minute: 230   # ĐO LẠI bằng `titi tts-calibrate` rồi sửa số này
   trim_db: -45                # cắt lặng đầu/cuối mỗi câu
   line_target_rms_db: -20     # MỌI câu cùng mức này (chuẩn lại lúc trộn video dài + Shorts; không theo cảm xúc — chủ kênh 03/12/2026)
   line_level_tol_db: 2        # qa: câu lệch quá ±N dB so với mức chuẩn → cảnh báo kèm số câu
@@ -108,7 +108,7 @@ tts:
   subprocess: true            # đọc giọng + chấm Whisper trong tiến trình con → tiến trình chính 0 MiB VRAM sau bước giọng
   line_peak_db: -1.0          # đỉnh câu vượt mức này → hạ cả câu (không kẹp đỉnh)
 
-voice_group:                  # GOM ĐOẠN ĐỌC (chủ kênh 02/12/2026, docs/VOICE.md §Gom đoạn) — câu liền nhau cùng người nói + cùng cảm xúc,
+voice_group:                  # GOM ĐOẠN ĐỌC — TẮT khi tts.raw: true (chủ kênh 02/12/2026, docs/VOICE.md §Gom đoạn) — câu liền nhau cùng người nói + cùng cảm xúc,
                               # không tag nào xen giữa ([NGẮT], đổi cảnh, [AD_BREAK], ranh giới Shorts…) đọc chung một lượt
   max_lines: 3                # tối đa N câu / đoạn
   max_seconds: 12             # tối đa ~N giây / đoạn (ước theo âm tiết)
@@ -135,7 +135,7 @@ mix:
   sample_rate: 48000
   master_lufs: -14
   master_tp: -1.5             # đỉnh thật; master = độ lợi tĩnh + bộ giới hạn đỉnh thật (không loudnorm động)
-  chunk_s: 30                 # CHỈ GIỌNG: không âm nền (ENV), không nhạc nền, không SFX (chủ kênh 12/2026; legacy/sfx/)
+  chunk_s: 30                 # CHỈ GIỌNG: không âm nền (ENV), không nhạc nền, không SFX (chủ kênh 12/2026)
 
 visual:                       # titi visual — tranh tô màu (titi/art, thông số chi tiết ở config/art.yaml)
   fps: 15                     # khung hình/giây video dài + Shorts

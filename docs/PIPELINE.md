@@ -6,7 +6,7 @@
 | ingest | `titi ingest N <link/file>` | link Bilibili hoặc .txt | `source.txt`, `scout.json`, `source_subtitles.json` (+ `source_asr.json`) | `titi/ingest.py`, `titi/bilibili.py` |
 | remake | `titi remake N [--practice]` (sáng tác từ cốt, RULES 2.8) · `--chuyen-the [--upto G0\|G2] [--scope …]` (luồng cũ) | `source.txt` | `write/` (cot, outline, dan.md, outline_check, report.md, verdict.json), `adapt/` (localization.json, verdict.json, content_facts.json, report.md), `bible.json`, `script.txt`, `seo_draft.json` | `titi/write/` (cũ: `titi/adapt/`) |
 | seo (đóng băng chữ) | `titi seo N` | `seo_draft.json`, bible, `adapt/content_facts.json`, kịch bản | `upload/plan.json` (tiêu đề, từ khóa, mô tả ngắn, chữ thumbnail, nhãn sổ, hashtag, tag + băm đầu vào) | `titi/seo.py` (`plan`) |
-| ✅ 1 | chat "duyệt 1 số N" → `titi approve N 1 --chat "…"` (hoặc terminal, gõ lại số) | verdict G2 đạt + chữ đã đóng băng | | |
+| ✅ 1 | DUYỆT 1 (docs/RULES.md §8) → `titi approve N 1 --chat "…"` | verdict G2 đạt + chữ đã đóng băng | | |
 | voice | `titi voice N [--flagged]` | `script.txt`, `bible.json`, `config/voices.yaml` | `voice/lines/*.wav`, `voice/lines.json` | `titi/tts.py`, `titi/omni_worker.py` |
 | audio | `titi audio N` | voice | `timeline.json`, `transcript.json`, `audio/mix.wav`, `audio/mix.json` | `titi/timeline.py`, `titi/mix.py` |
 | seo (gói đăng) | `titi seo N` (tự chạy trong `titi run`) | `plan.json`, timeline | `upload/metadata.{md,json}`, `captions.srt`, `chapters.txt`, `ad_breaks.txt`, `chapters.json` | `titi/seo.py` (`pack`) |
@@ -14,10 +14,10 @@
 | shorts | `titi shorts N` (`--plan-only`: chỉ chọn đoạn) | script.txt, `voice/lines.json`, timeline, `visual/art.json` | `shorts/plan.json` + `plan.md` (chọn sau giọng), `shorts/short_k.mp4`, `shorts/shorts.json` (+ mục Shorts của metadata.md) | `titi/shorts_plan.py`, `titi/shorts.py` |
 | thumb | `titi thumb N [--no-llm]` | tiêu đề đóng băng (`upload/plan.json`), `adapt/content_facts.json` | `upload/thumbnail.png`, `upload/thumbnails.json` | `titi/thumb.py` (docs/THUMB.md) |
 | qa | `titi qa N` | tất cả | `qa_final.json` (kỹ thuật + `content`), `REVIEW.md`, gói đăng `goi_dang/` (video_dai.mp4, thumbnail + ảnh A/B, phu_de.srt, Short + bìa, GOI_DANG.txt — mẫu Số 1) | `titi/qa.py`, `titi/content_gate.py`, `titi/goi_dang.py` |
-| ✅ 2 | chat "duyệt 2 số N" → `titi approve N 2 --chat "…" [--force "lý do"]` (hoặc terminal) | nội dung đạt (không bỏ qua được); kỹ thuật đạt hoặc --force | | |
+| ✅ 2 | DUYỆT 2 (docs/RULES.md §8) → `titi approve N 2 --chat "…" [--force "lý do"]` | nội dung đạt (không bỏ qua được); kỹ thuật đạt hoặc --force | | |
 
-`titi run N` chạy các bước còn thiếu tới điểm duyệt kế tiếp, ghi `run.log`: chuyển thể G0 → G1 → G2 → đóng băng chữ → dừng ở
-DUYỆT 1; sau đó kiểm tra trước (ổ đĩa, ComfyUI, thư viện âm) → voice → audio → seo (gói) → visual → shorts → thumb → qa → dừng ở
+`titi run N` chạy các bước còn thiếu tới điểm duyệt kế tiếp, ghi `run.log`: sáng tác (dàn → cổng G0 → kịch bản → cổng G2) → đóng băng chữ → dừng ở
+DUYỆT 1; sau đó kiểm tra trước (ổ đĩa, ComfyUI) → voice → audio → seo (gói) → visual → shorts (khi bật) → thumb → qa → dừng ở
 DUYỆT 2. **Tiêu đề chốt TRƯỚC visual** → nhãn sổ in đúng ngay lần dựng đầu (trước đây seo chạy sau shorts và in lại nhãn = dựng
 lại cả video + Shorts: +187 s với 10 phút, +460 s với 43 phút). Làm lại một bước làm các bước phụ thuộc thành ↻ (stale).
 Một bước thành phẩm (voice, audio, seo_pack, visual, shorts, thumb) chạy lại SAU qa, hoặc ảnh chính `upload/thumbnail.png` đổi →
@@ -33,20 +33,19 @@ shorts, thumb, seo, qa); chỉ khi phải dựng lại video/Shorts (visual, sho
 thumbnail, mô tả, tag thì tự làm lại không hỏi (chủ kênh 06/12/2026); bài tập: chỉ ghi log. Các bước đó thành ↻ để `titi run` làm lại.
 Kiểm cứng: tiêu đề/từ khóa không được có thực thể truyện không có (docs/IQ.md).
 
-**Bài tập** (`--practice` ở `titi new|go|remake`, `state.json → practice`): thư mục `p001-…`, gọi `p1`; nhãn/chữ trôi không có
-"Số N" ("Bài tập"); không ghi `data/registry.json`, `data/discover/used.json`, sổ chống trùng tranh thật (ghi bản riêng
+**Bài tập** (`--practice` ở `titi new|go|remake`, `state.json → practice`): thư mục `p001-…`, gọi `p1`; tiêu đề + ảnh bìa ghi "Số 0", nhãn sổ
+ghi "Bài tập"; không ghi `data/registry.json`, `data/discover/used.json`, sổ chống trùng tranh thật (ghi bản riêng
 `visual/used_art_practice.json`), log `titi iq track`. `titi run` tự duyệt 1/2 cho bài tập, cổng nội dung/QA vẫn chặn.
 
-`titi approve all --chat "duyệt hết…"`: duyệt gộp mọi truyện đang chờ; câu có con số thì phải đúng bằng số truyện chờ; có "trừ", "số", câu hỏi thì từ chối (chủ kênh 28/12/2026).
-
-`titi approve`: trong chat — `--chat "<nguyên văn câu chủ kênh>"`, câu phải có "duyệt <1|2> … số <N>" đúng điểm duyệt + số truyện (--force thì câu có "bỏ qua QA"), ghi nguyên văn vào sổ duyệt (chủ kênh 05/12/2026); hoặc terminal tương tác, gõ lại số truyện.
+**Duyệt**: câu nào là duyệt, ai được duyệt: docs/RULES.md §8. `titi approve` kiểm câu bằng code (`cli.chat_approval`, `chat_approval_all`) và ghi
+nguyên văn vào sổ duyệt.
 
 ## Remake = sáng tác từ cốt (`titi/write`, docs/RULES.md §2.8) — mặc định
 `titi remake <id> [--practice]` / `titi go [link] [--practice]` → `write.run`: 1 rút cốt (`cot.json`) → 2 dàn (`outline.json`, `dan.md`;
 nhân vật là id p1…, CODE bốc tên + dựng cây gia phả + bảng xưng hô như bảng Việt hóa cũ → `adapt/localization.json`, `bible.json`)
 → 3 kiểm dàn: code (`titi/write/check.py`: cấu trúc, tuổi/số năm, mốc thời gian, ai biết gì từ cảnh nào, có mặt, phép tính tiền,
 dấu dàn so 3 truyện gần nhất ở `data/write/outlines.json`, câu trend theo `config/trends.yaml`; gia phả + xưng hô qua `titi/kinship.py`)
-+ một lượt model kiểm logic → sửa dàn MỘT vòng (`outline_check.json/.md`); dàn còn lỗi chặn → verdict G0 chưa đạt, không viết
++ một lượt model kiểm logic → sửa / dựng lại dàn tới khi thông (RULES §2.8 bước 3; `outline_check.json/.md`); dàn còn lỗi chặn → verdict G0 chưa đạt, không viết
 → 4 viết theo cảnh, 2 cảnh / lượt, cú pháp tag của `prompts/adapt_translate.md` (`[BEAT]` do code đặt) → 5 kiểm: lint + dấu vết +
 tên + số + tiền + Việt hóa + câu trend (bỏ kiểm riêng của chuyển thể: phủ câu nguồn, thiếu sự kiện, chép bản dịch, trung thành) +
 MỘT lượt model đọc độc lập (không đưa dàn, bảng 2.7) → sai câu nào sửa câu đó, một vòng → 6 `review.finalize` như cũ (làm sắc mở
@@ -87,7 +86,7 @@ Luồng rút gọn 12/2026 (~50 lượt gọi model / truyện thay vì ~400; sa
 | Tạm của mọi bước + tiến trình con | `.cache/tmp` (`paths.tmp` → TEMP/TMP) |
 | Giọng mẫu | `assets/voices/private` (file gốc ở `goc/`) |
 | Thư mục làm việc `claude -p` | `D:\TI TI AUDIO\.titi-llm` (ngoài repo: không nạp CLAUDE.md) |
-`engines/`, `.cache/`, `stories/`, `assets/voices/private/` không commit. `legacy/` và `review/` cũ đã xóa (lấy lại từ lịch sử git
+`engines/`, `.cache/`, `stories/`, `assets/voices/private/` không commit. `legacy/` cũ đã xóa (lấy lại từ lịch sử git
 nếu cần, commit 500d2fb trở về trước).
 
 ## Bài tập → truyện thật (`titi promote <pN>`, chủ kênh 27/12/2026)
@@ -96,7 +95,7 @@ thể" → "truyện số N" (chỉ câu này), chấm lại G2 bằng code (kh�
 `titi run N` làm lại seo_plan → DUYỆT 1 (chủ kênh) → giọng… → DUYỆT 2 (chủ kênh) → gói đăng + Kho.
 
 ## Short tạm ngưng (`shorts.enabled: false`, chủ kênh 27/12/2026)
-`titi run` bỏ bước shorts; qa / Kho / đăng / SEO coi truyện không có Short (`project.short_items`). Bật lại: `enabled: true`.
+Luật: docs/RULES.md §7. `titi run` bỏ bước shorts; qa / Kho / đăng / SEO coi truyện không có Short (`project.short_items`). Bật lại: `enabled: true`.
 
 ## Timeline (quy tắc khoảng nghỉ)
 Sau mỗi câu 0,28 s; đổi người nói +0,22 s; đổi cảnh +0,9 s (ranh giới cảnh nằm giữa khoảng này); [SFX]/[ENV] cũ bị bỏ qua (chỉ giọng);

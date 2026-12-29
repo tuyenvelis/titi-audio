@@ -1,11 +1,10 @@
 """Tiêu đề / câu móc — KỸ NĂNG TIÊU ĐỀ (docs/TITLE.md, chủ kênh 02/12/2026: bỏ rào cản, giữ cốt lõi). Dùng chung cho tiêu đề
 "{Câu Móc} | Ti Ti Audio Số {n} · Tập {k}" và chữ thumbnail.
 
-`titi hook N` (sau G2, trước seo.plan): một lượt viết 8 ứng viên dạng [việc xảy ra], [diễn biến] về các DIỄN BIẾN CHÍNH của truyện,
-không dựa tiêu đề nguồn → LỌC CỨNG chỉ 4 điều (dài ≤ 100 ký tự cả nhãn; không chữ Hán/pinyin, tên đúng tên Việt hóa; không sự việc ngoài
-truyện — đối chiếu kịch bản; xưng hô hợp bối cảnh) → ứng viên trượt được sửa đúng chỗ, một vòng, lọc lại; vẫn trượt cả thì dùng
-ứng viên số 1 → ĐỌC NGUỘI + XẾP HẠNG MÙ trộn với tiêu đề thắng thật, cộng điểm nhẹ (vai quen, tình huống, phản ứng/đảo ngược, từ khóa)
-→ 3 gói A/B: điểm cao nhất của ba diễn biến khác nhau. Tập ≥ 2 cùng nguồn: chung tiêu đề tập 1, chỉ đổi nhãn tập. → upload/hooks.json.
+`titi hook N` (sau G2, trước seo.plan): một lượt viết 8 ứng viên theo luật viết tiêu đề (docs/RULES.md §6.1, prompt lấy nguyên văn), không dựa
+tiêu đề nguồn → LỌC CỨNG chỉ 4 điều (docs/TITLE.md §4) → ứng viên trượt được sửa đúng chỗ, một vòng, lọc lại; vẫn trượt cả thì dùng ứng viên
+số 1 → 3 gói A/B theo thứ tự lượt viết, khác tình huống. Đọc nguội + xếp hạng mù đang tắt (docs/TITLE.md §5). Tập ≥ 2 cùng nguồn: chung
+tiêu đề tập 1, chỉ đổi nhãn tập. → upload/hooks.json.
 """
 from __future__ import annotations
 
@@ -437,10 +436,11 @@ def _propose(cfg: Config, st: Story) -> dict:
             assert not (T.get("cold") or {}).get("enabled", True) or [x for x in q.get("ai") or [] if str(x).strip()] and [x for x in q.get("chuyen_gi") or [] if str(x).strip()], \
                 f"ứng viên {i} thiếu cues.ai / cues.chuyen_gi"
     from .adapt.common import tpl
-    d = ctx.llm(tpl("title_write", CHANNEL=cfg.channel["name"], CORE=core or "(không có dàn — tự rút từ kịch bản)", LOC=loc_brief(st), SCRIPT=script, ERA=era,
+    from .write.rules import rules_text
+    title_rules = rules_text("6.1")          # luật viết tiêu đề chỉ ghi ở RULES §6.1; prompt lấy nguyên văn
+    d = ctx.llm(tpl("title_write", RULES=title_rules, CHANNEL=cfg.channel["name"], CORE=core or "(không có dàn — tự rút từ kịch bản)", LOC=loc_brief(st), SCRIPT=script, ERA=era,
                     ADDRESS_RULE=addr_rule, MAX_LEN=room, N=n, NAMES=", ".join(names_ok) or "(không có)",
                     ROLES=", ".join(roles[:30]) or "(chưa có)", KEYWORDS=", ".join(kws) or "(chưa có)",
-                    WINNERS="\n".join(f"- {w}" for w in wins) or "(chưa có)",
                     OWN="\n".join(f"- {o.get('title')}" for o in own) or "(kênh chưa có video)"),
                 role=W.get("model_role", "write"), model=W.get("model"), step="hook.write", as_json=True, validate=val_write)
     gword = nfc(str(d.get("genre_word") or "")).strip().lower()
@@ -505,7 +505,7 @@ def _propose(cfg: Config, st: Story) -> dict:
             got = {str(r.get("id")) for r in x.get("fixes") or []}
             assert got == ids, f"chỉ sửa đúng các id {sorted(ids)} (nhận {sorted(got)})"
         fx = None if not bad else resilience.optional("hook.fix (sửa ứng viên trượt)", lambda: ctx.llm(
-            tpl("title_fix", ERA=era, ADDRESS_RULE=addr_rule, MAX_LEN=room, NAMES=", ".join(names_ok) or "(không có)",
+            tpl("title_fix", RULES=title_rules, ERA=era, ADDRESS_RULE=addr_rule, MAX_LEN=room, NAMES=", ".join(names_ok) or "(không có)",
                 ITEMS=json.dumps([{"id": c["id"], "text": c["text"], "loi": c["filter"]} for c in bad], ensure_ascii=False)),
             role=(T.get("fix") or {}).get("model_role", "judge"), model=(T.get("fix") or {}).get("model"), step="hook.fix",
             as_json=True, validate=val_fix))

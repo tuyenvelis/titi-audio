@@ -1,17 +1,17 @@
 # Ti Ti Audio
 
-Pipeline biến một truyện gốc trên Bilibili thành video truyện audio 30–60 phút cho YouTube, kèm Shorts/TikTok và gói đăng.
+Pipeline lấy cốt một truyện đang nổ trên Bilibili, sáng tác lại thành video truyện audio 30–60 phút cho YouTube, kèm gói đăng.
 Máy làm hết các bước; người chỉ duyệt ở **2 điểm**: kịch bản (DUYỆT 1) và thành phẩm (DUYỆT 2).
 
 ```
-ingest → remake (G0 làm sạch + bảng Việt hóa → G2 dịch theo cảnh + kiểm + sửa theo câu) → hook → seo → ✅ DUYỆT 1
-→ voice (OmniVoice, gom câu ngắn theo khe lặng) → audio (timeline + trộn)
-→ visual (tranh tô màu do code vẽ: sổ lò xo, bút dạ tô chậm, nhãn "Ti Ti Audio · Số N", chữ trôi chống reup — titi/art) → shorts → seo → thumb → qa → ✅ DUYỆT 2
-→ bạn tự đăng
+ingest → remake (sáng tác từ cốt: rút cốt → dàn + kiểm dàn → viết theo cảnh + kiểm + sửa theo câu) → hook → seo → ✅ DUYỆT 1
+→ voice (OmniVoice, mỗi dòng một lượt, Whisper nghe lại) → audio (timeline + trộn)
+→ visual (tranh tô màu do code vẽ: sổ lò xo, bút dạ tô chậm, nhãn "Ti Ti Audio · Số N", chữ trôi chống reup — titi/art) → shorts (đang tạm ngưng) → seo → thumb → qa → ✅ DUYỆT 2
+→ kho đăng (`titi kho`), chỉ đăng khi có lệnh
 ```
 
-Luật nội dung và luật kỹ thuật: [`docs/RULES.md`](docs/RULES.md). Chi tiết từng bước: [`docs/PIPELINE.md`](docs/PIPELINE.md).
-Hình: [`docs/VISUAL.md`](docs/VISUAL.md) · Âm: chỉ giọng (SFX đã bỏ, `legacy/sfx/`) · Săn truyện: [`docs/DISCOVER.md`](docs/DISCOVER.md) ·
+**Mọi luật bắt đầu từ [`docs/RULES.md`](docs/RULES.md)** (bảng đầu tệp chỉ luật nào nằm ở đâu). Chi tiết từng bước: [`docs/PIPELINE.md`](docs/PIPELINE.md).
+Hình: [`docs/VISUAL.md`](docs/VISUAL.md) · Giọng: [`docs/VOICE.md`](docs/VOICE.md) · Săn truyện: [`docs/DISCOVER.md`](docs/DISCOVER.md) ·
 Giấy phép model: [`docs/LICENSES.md`](docs/LICENSES.md) · Chỉnh Windows cho lần chạy dài: [`docs/WINDOWS.md`](docs/WINDOWS.md).
 
 ## Cài đặt (Windows, có GPU NVIDIA)
@@ -33,7 +33,7 @@ Giấy phép model: [`docs/LICENSES.md`](docs/LICENSES.md) · Chỉnh Windows ch
    - Cài Claude Code CLI bản độc lập (lệnh `claude` có trong PATH), chạy `claude` rồi gõ `/login` một lần.
      Không dùng bản đi kèm app Claude Desktop. Cài chỗ khác PATH thì khai `llm.claude_bin` trong `pipeline.local.yaml`.
    - Đổi model: `llm.model` (`sonnet`, `opus` hoặc mã đầy đủ). Hết hạn mức giữa chừng: `titi remake N` báo giờ chạy lại,
-     phần đã viết lưu ở `stories/<id>/remake/`, chạy lại là đi tiếp.
+     phần đã viết lưu ở `stories/<id>/write/`, chạy lại là đi tiếp.
    Dự phòng (không bắt buộc): `llm.provider: anthropic` + `ANTHROPIC_API_KEY` trong `.env`, hoặc `openai_compat` + `llm.base_url`
    cho LLM chạy trên máy, đặt trong `config/pipeline.local.yaml`.
 6. **ComfyUI** (chỉ cho thumbnail mẫu B của gói A/B, không bắt buộc): `start_comfy.bat`. Model + giấy phép: [`docs/LICENSES.md`](docs/LICENSES.md).
@@ -69,10 +69,10 @@ titi discover used | unuse BV1...               # sổ truyện đã dùng (ghi 
 
 ```powershell
 titi new "Con dâu bị đuổi giữa đêm mưa" --source https://www.bilibili.com/video/BV...
-titi run 1          # chuyển thể (cổng máy G0 → G1 → G2) → đóng băng chữ (titi seo: tiêu đề, từ khóa, chữ thumbnail, nhãn) → dừng ở DUYỆT 1
-#   đọc stories/001-…/script.txt, adapt/report.md, upload/plan.json
-titi approve 1 1    # chỉ trong terminal, gõ lại số truyện
-titi run 1          # kiểm tra trước → voice → audio → seo (chương, srt, mốc QC) → visual → shorts → thumb → qa → dừng ở DUYỆT 2
+titi run 1          # sáng tác (cổng máy G0 → G2) → đóng băng chữ (titi seo: tiêu đề, từ khóa, chữ thumbnail, nhãn) → dừng ở DUYỆT 1
+#   đọc stories/001-…/script.txt, write/report.md, upload/plan.json
+titi approve 1 1    # ở terminal gõ lại số truyện; trong chat với agent: "duyệt 1 số 1" (docs/RULES.md §8)
+titi run 1          # kiểm tra trước → voice → audio → seo (chương, srt, mốc QC) → visual → thumb → qa → dừng ở DUYỆT 2
 #   mở stories/001-…/REVIEW.md (hai dòng: Kỹ thuật / Nội dung), nghe/xem đúng các mốc, chọn thumbnail
 titi approve 1 2    # nội dung (verdict G2 của đúng bản script.txt) chưa đạt thì không duyệt được, kể cả --force "lý do"
 ```

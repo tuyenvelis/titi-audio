@@ -732,7 +732,7 @@ def main(argv=None):
     s = sp.add_parser("visual", help="dựng hình + ghép final.mp4"); s.add_argument("id"); s.set_defaults(fn=cmd_visual)
     s = sp.add_parser("shorts", help="chọn Short sau giọng (shorts/plan.json) rồi dựng Shorts/TikTok"); s.add_argument("id"); s.add_argument("--plan-only", action="store_true", help="chỉ chọn đoạn, ghi shorts/plan.md để duyệt chữ (không dựng)"); s.set_defaults(fn=cmd_shorts)
     s = sp.add_parser("seo", help="đóng băng chữ (tiêu đề, từ khóa, mô tả ngắn, chữ thumbnail, nhãn, hashtag → upload/plan.json); có audio thì đóng gói (chương, srt, mốc QC → metadata)"); s.add_argument("id"); s.set_defaults(fn=cmd_seo)
-    s = sp.add_parser("hook", help="câu móc = dịch tiêu đề video nguồn, Việt hóa theo bảng của truyện; kiểm đọc là hiểu (dùng cho tiêu đề và thumbnail)"); s.add_argument("id"); s.set_defaults(fn=cmd_hook)
+    s = sp.add_parser("hook", help="viết câu móc từ chính truyện (docs/RULES.md §6.1), lọc đúng truyện, chọn 3 gói A/B (dùng cho tiêu đề và thumbnail)"); s.add_argument("id"); s.set_defaults(fn=cmd_hook)
     s = sp.add_parser("thumb", help="thumbnail mẫu kênh (giấy trái + câu móc tiêu đề, linh vật phải) → upload/thumbnail.png; kiểm claude -p đọc 320×180 và 168×94"); s.add_argument("id"); s.add_argument("--no-llm", action="store_true", help="cắt cụm theo bảng, không kiểm đọc"); s.set_defaults(fn=cmd_thumb)
     s = sp.add_parser("qa", help="QA tổng + REVIEW.md"); s.add_argument("id"); s.set_defaults(fn=cmd_qa)
     s = sp.add_parser("run", help="chạy tiếp tới điểm duyệt kế tiếp"); s.add_argument("id"); s.add_argument("--skip-check", action="store_true", help="bỏ kiểm tra trước khi chạy"); s.set_defaults(fn=cmd_run)

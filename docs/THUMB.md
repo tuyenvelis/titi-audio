@@ -1,28 +1,24 @@
 # Thumbnail — mẫu cố định của kênh (`titi hook N` → `titi seo N` → `titi thumb N`)
 
-Code: `titi/hooks.py` (câu móc), `titi/thumb.py` (dàn trang + kiểm), `legacy/style/thumb_bench.py` (đã cất: đo thumbnail video thắng) · cấu hình:
-`config/thumb.yaml` · prompt: `prompts/title_*.md` (docs/TITLE.md), `prompts/thumb.md` ·
+Code: `titi/hooks.py` (câu móc), `titi/thumb.py` (dàn trang + kiểm), `titi/thumb_b.py` (tranh minh họa gói 2) · cấu hình:
+`config/thumb.yaml`, `config/thumb_b.yaml` · prompt: `prompts/title_*.md` (docs/TITLE.md), `prompts/thumb.md` ·
 linh vật: `titi/brand/mascot.py` (xuất `assets/brand/mascot/*.png`, không commit).
 Áp cho mọi truyện, không luật riêng truyện nào.
 
-## 1. Mẫu (1280×720, giống nhau mọi video; chỉ đổi chữ, cụm tô màu, hình)
+## 1. Mẫu của gói 1 và gói 3 (1280×720, giống nhau mọi video; chỉ đổi chữ, cụm tô màu, hình)
 - Trái: giấy sáng TRƠN — không kẻ ô, không thớ giấy (chủ kênh 05/12/2026: nền lợn cợn làm nhòe dấu khi thu nhỏ; `card.grid: null`,
   `card.grain: 0`; cụm đỏ dùng đỏ sẫm `#B0101C` cho tương phản ~6,7:1), mép phải xé. Không xuống dòng giữa cụm tô đỏ (`keep_highlights`). Huy hiệu "FULL" góc trên; khối chữ câu móc ngay dưới; nhãn viên
   thuốc "Ti Ti Audio · Số N" (bài tập: số giả "Số 0", không ghi "Bài tập") kèm logo linh vật nhỏ ngay dưới khối chữ.
   Nguồn chia nhiều tập: huy hiệu "TẬP k" cạnh "FULL" (`card.episode_badge`).
 - Phải: linh vật Ti Ti (8 biểu cảm vẽ bằng code, đã duyệt), ngăn với giấy bằng mép xé. Model chọn biểu cảm theo cảm xúc chính của
-  câu móc, kèm lý do. Chỉ một ảnh: `upload/thumbnail.png`. Mẫu B minh họa (ComfyUI) đã cất ở `legacy/titi_thumb_b/`, chỉ dùng lại
-  khi chủ kênh yêu cầu thử A/B. Cấm ảnh tải từ mạng (Pinterest, Douyin, ảnh diễn viên, sticker có chủ).
-- Tỉ lệ bề ngang giấy, số dòng, cỡ chữ tối thiểu KHÔNG viết cứng: công cụ đã cất `legacy/style/thumb_bench.py` từng tải thumbnail của ~20 video thắng
-  trong `data/style/benchmark.json` (chỉ để đo, ảnh ở `data/style/thumbs/` không commit), claude -p đo khối chữ/số dòng/chiều cao chữ
-  → `data/style/thumb_bench.json` (phân phối). `thumb.bench_layout`: giấy = trung vị bề ngang khối chữ + 2 lề; số dòng = [p25, p75];
+  câu móc, kèm lý do. Gói 2 thay linh vật bằng tranh minh họa (Z-Image qua ComfyUI). Ảnh chính `upload/thumbnail.png` = gói 1. Cấm ảnh tải từ mạng (Pinterest, Douyin, ảnh diễn viên, sticker có chủ).
+- Tỉ lệ bề ngang giấy, số dòng, cỡ chữ tối thiểu KHÔNG viết cứng: lấy từ phân phối đo trên thumbnail của ~20 video thắng
+  (`data/style/thumb_bench.json`). `thumb.bench_layout`: giấy = trung vị bề ngang khối chữ + 2 lề; số dòng = [p25, p75];
   cỡ chữ ưu tiên = chữ hoa cao bằng p25. Đo 2026-12-01 (n = 20): khối chữ rộng 47% (p25–p75 43–55%), 3–4 dòng, chữ hoa cao 7–13%
   khung, 1–2 cụm tô màu, 60% có huy hiệu FULL. Đây là điểm XUẤT PHÁT; câu dài thì bố cục tự co giãn (§3a), không phải giới hạn.
 
 ## 2. Câu móc (dùng chung tiêu đề và thumbnail)
-- Tiêu đề / câu móc: **docs/TITLE.md** (kỹ năng tiêu đề — 5 ứng viên, lọc bằng code, đọc lạnh có đáp án, xếp hạng mù với
-  tiêu đề thắng thật; nhãn `| Ti Ti Audio Số {n} · Tập {k}`, bài tập `Số 0`; nhiều tập chung tiêu đề).
-- 3 gói A/B: mỗi gói = tiêu đề + thumbnail có chữ là câu móc của chính tiêu đề đó. Gói 1 dùng linh vật, gói 2 dùng tranh minh họa mẫu B (Z-Image), gói 3 dùng linh vật khác biểu cảm và màu nền (docs/TITLE.md §7).
+- Cách viết: docs/RULES.md §6.1. Ba gói A/B (tiêu đề + ảnh): docs/TITLE.md §7. Chữ trên ảnh là câu móc của chính tiêu đề gói đó.
 - Thumbnail chạy sau seo.plan và KHÔNG tự đổi câu móc.
 
 ## 3. Chữ trên thumbnail

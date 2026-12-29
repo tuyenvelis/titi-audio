@@ -140,5 +140,5 @@ titi go https://www.reddit.com/r/…/comments/<id>/…   # tạo truyện + sour
 - **Cổng model (top K):** truyện kể (không phải hỏi ý kiến / tin / bài vụn), đã kết, thời đại (`allowed_eras`), motif, cờ Việt hóa,
   tóm tắt tiếng Việt, chữ ký chống trùng. Sổ đã dùng chung với Bilibili (khóa `rd_<id>`).
 - **Chạy nền:** `discover_daily.bat` chạy thêm `titi discover reddit` sau Bilibili (log `data\discover\logs\<ngày>_<giờ>_reddit.log`).
-- **Giới hạn hiện tại:** chuyển thể G0→G2 viết cho nguồn tiếng Trung, nên `titi go <link Reddit>` chỉ tạo truyện + lấy chữ rồi DỪNG
-  (không chạy remake trên nguồn tiếng Anh). `titi go` không link vẫn chỉ lấy từ báo cáo Bilibili.
+- **Sau khi chọn:** `titi go <link Reddit>` đi tiếp sang sáng tác từ cốt như nguồn Bilibili (rút cốt nhận mọi ngôn ngữ). Chỉ khi gõ `--chuyen-the` mới
+  dừng sau khi lấy chữ. `titi go` không link vẫn chỉ lấy từ báo cáo Bilibili.

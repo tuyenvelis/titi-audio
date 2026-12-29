@@ -1,4 +1,4 @@
-# YouTube API cho kênh Vis: lấy key, đăng nhập, kiểm kênh, ghi số
+# YouTube API cho kênh: lấy key, đăng nhập, kiểm kênh, ghi số
 
 Bổ sung cho `brand/YOUTUBE-KENH-A-Z.md` (mục M "Đo và học"). Trước đây số liệu ghi tay từ YouTube Studio; giờ có bộ script **chỉ đọc** trong `tools/yt/` lấy số qua API chính thức của Google. Cách làm rút từ hai repo tham khảo:
 - [AgriciDaniel/claude-youtube](https://github.com/AgriciDaniel/claude-youtube): API key cho dữ liệu công khai, OAuth cho Analytics; lấy video qua playlist "uploads" thay vì `search` (rẻ gấp ~100 lần); đếm hạn mức.
@@ -36,7 +36,7 @@ Thử: `node tools/yt/yt-channel.mjs @tenkenh`
 
 Vẫn trong project đó, menu **Google Auth Platform** (bản cũ gọi là "OAuth consent screen"):
 
-1. **Branding:** tên ứng dụng (ví dụ "Vis số liệu"), email hỗ trợ, email liên hệ.
+1. **Branding:** tên ứng dụng (ví dụ "Ti Ti số liệu"), email hỗ trợ, email liên hệ.
 2. **Audience:** chọn **External**, để **Testing**, mục **Test users → Add users →** thêm email Google **sở hữu / quản lý kênh**. Thiếu bước này đăng nhập sẽ báo `Error 403: access_denied`.
 3. **Data access → Add or remove scopes:** thêm `.../auth/youtube.readonly` và `.../auth/yt-analytics.readonly`. Chỉ khi kênh đã bật kiếm tiền và muốn xem doanh thu mới thêm `.../auth/yt-analytics-monetary.readonly`.
 4. **Clients → Create client → Application type: Desktop app** (không chọn Web application) → Create → **Download JSON**.
@@ -62,7 +62,7 @@ Vẫn trong project đó, menu **Google Auth Platform** (bản cũ gọi là "OA
 |---|---|---|
 | `node tools/yt/yt-channel.mjs <@handle\|UC…\|link\|mine> [--videos 30] [--out f.md] [--json]` | API key | Kiểm kênh bất kỳ: nhịp đăng, video dài và Shorts, trung vị lượt xem, **video vượt trội ≥ 2× trung vị**, bảng video gần nhất có lượt xem/ngày và tỉ lệ tương tác |
 | `node tools/yt/yt-report.mjs channel [--days 28]` | OAuth | Kênh mình: lượt xem, giờ xem, AVD, đăng ký ±, nguồn lưu lượng (cảnh báo khi một nguồn ≥ 80 %), thiết bị, đã/chưa đăng ký, top 10 video theo giờ xem, **tiến độ YPP** (giờ xem video dài 365 ngày, lượt xem Shorts 90 ngày) |
-| `node tools/yt/yt-report.mjs video <ID> --moc 24h\|7d\|28d --project projects/y01-… [--append]` | OAuth | Một video: hiển thị, CTR, lượt xem, AVD, **giữ ở 0:30**, nguồn chính, đăng ký mới, **3 điểm rơi lớn → giây → chương + câu thoại** (đọc `chapters.json`, `transcript.json` của project). `--append` ghi một dòng vào `kenh/SO-LIEU.md` |
+| `node tools/yt/yt-report.mjs video <ID> --moc 24h\|7d\|28d --project stories/<id> [--append]` | OAuth | Một video: hiển thị, CTR, lượt xem, AVD, **giữ ở 0:30**, nguồn chính, đăng ký mới, **3 điểm rơi lớn → giây → chương + câu thoại** (đọc `chapters.json`, `transcript.json` của project). `--append` ghi một dòng vào `kenh/SO-LIEU.md` |
 | `node tools/yt/yt-reach.mjs setup` | OAuth | Tạo job báo cáo hiển thị/CTR (một lần; báo cáo đầu có sau 1–2 ngày) |
 | `node tools/yt/yt-reach.mjs pull` / `show [ID] [--days 28]` | OAuth | Tải CSV mới về `work/yt/reach/` (không commit), in hiển thị + CTR theo video |
 
@@ -96,10 +96,10 @@ node tools/yt/yt-auth.mjs status
 node tools/yt/yt-reach.mjs pull
 ```
 ```bash
-node tools/yt/yt-report.mjs video <ID_video_tuần_này> --moc 24h --project projects/y<NN>-… --append
+node tools/yt/yt-report.mjs video <ID_video_tuần_này> --moc 24h --project stories/<id> --append
 ```
 ```bash
-node tools/yt/yt-report.mjs video <ID_video_tuần_trước> --moc 7d --project projects/y<NN>-… --append
+node tools/yt/yt-report.mjs video <ID_video_tuần_trước> --moc 7d --project stories/<id> --append
 ```
 ```bash
 node tools/yt/yt-report.mjs channel --days 28

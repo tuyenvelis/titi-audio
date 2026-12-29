@@ -1,17 +1,16 @@
-# Kỹ năng tiêu đề (docs/TITLE.md; chủ kênh 02/12/2026: bỏ rào cản, giữ cốt lõi). Lọc cứng chỉ 4 điều (code + đối chiếu kịch bản);
-# từ khóa thể loại, vị trí từ khóa, vai quen… chỉ là ĐIỂM CỘNG khi xếp hạng, không bao giờ loại ứng viên.
+# Tiêu đề: luật viết ở docs/RULES.md §6.1, lọc + gói A/B ở docs/TITLE.md. Lọc cứng chỉ 4 điều (code + đối chiếu kịch bản).
 kb:
   min_titles: 30          # gói thể loại ít tiêu đề hơn → dùng số chung cả ngách
   min_pattern: 5          # khuôn cần ít nhất chừng này video để tính lift
   examples: 3             # ví dụ thật mỗi khuôn
-  winners: 10             # tiêu đề thắng thật cho xếp hạng mù (và làm mẫu giọng cho lượt viết)
+  winners: 10             # tiêu đề thắng thật cho xếp hạng mù (chỉ dùng khi rank.enabled)
   niche_words: [truyện]   # tiêu đề trong ngách: có chữ này hoặc từ khóa của một gói thể loại
 write:
   model: claude-opus-5-5  # chủ kênh 29/12/2026: Opus 5.5 viết tiêu đề; để trống thì theo model_role
   model_role: write       # config/adapt.yaml → models.write
-  candidates: 8           # một tình huống, 25–65 ký tự, câu mạnh nhất đứng đầu → chọn 3 gói khác diễn biến theo đúng thứ tự viết
+  candidates: 8           # câu mạnh nhất đứng đầu → chọn 3 gói khác tình huống theo đúng thứ tự viết
   script_chars: 130000    # đủ cả truyện (Số 5–9 dài 68–98 nghìn ký tự; 60000 làm mất đoạn cuối): kịch bản (bỏ thẻ) đưa cho lượt viết và lượt đối chiếu
-  own_recent: 5           # không lặp khuôn câu của N tiêu đề gần nhất của kênh (data/title_kb.json → own)
+  own_recent: 5           # không trùng tình huống, không lặp khuôn câu của N tiêu đề gần nhất của kênh (data/title_kb.json → own)
 facts:
   model: sonnet           # điều c: đối chiếu kịch bản — sự việc / kết quả không có trong truyện
 fix:
@@ -42,7 +41,7 @@ directions:               # HƯỚNG — chỉ dùng cho kho tiêu đề (lift t
   emotion_words: [hy sinh, phản bội, đau lòng, đau đớn, nước mắt, bật khóc, uất ức, tủi nhục, cay đắng, xót xa, tuyệt vọng,
                   mất mát, ân hận, hối hận, tan nát, lạnh lòng, nghẹn ngào, ghẻ lạnh, bạc bẽo, vô tâm]
 ab:
-  packages: 3             # gói A/B (tiêu đề + thumbnail) mỗi video dài — theo thứ tự điểm
+  packages: 3             # gói A/B (tiêu đề + thumbnail) mỗi video dài — theo thứ tự lượt viết (bật rank: theo điểm)
   win_boost: 1.25         # titi iq ab: khuôn của gói thắng (không có ở gói thua) nhân trọng số này
   max_weight: 2.0
 learn:

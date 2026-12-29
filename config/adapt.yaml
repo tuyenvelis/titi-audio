@@ -21,7 +21,7 @@ models:
   shorts: opus           # chọn Short sau giọng (titi/shorts_plan.py)
   # SÁNG TÁC TỪ CỐT (docs/RULES.md §2.8, titi/write) — luồng mặc định của `titi go` / `titi remake`
   write_cot: sonnet      # bước 1: rút cốt
-  write_outline: opus    # bước 2: dàn (+ bước 3: sửa dàn một vòng)
+  write_outline: opus    # bước 2: dàn (+ bước 3: sửa / dựng lại dàn tới khi thông)
   write_check: opus      # bước 3: kiểm logic dàn (code kiểm gia phả, xưng hô, tuổi, mốc, ai biết gì, có mặt, tiền)
   write_scene: opus      # bước 4: viết theo cảnh
   write_read: opus       # bước 5: người đọc độc lập (không đưa dàn)

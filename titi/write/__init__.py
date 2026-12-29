@@ -4,7 +4,7 @@
     write.run(cfg, st, practice=None)   # → verdict (dict); file ở stories/<id>/write/
 
 1 rút cốt (cot.json) → 2 dàn (outline.json, dan.md; tên do code bốc) → 3 kiểm dàn: code (gia phả, xưng hô, tuổi, mốc thời gian, ai biết
-gì từ cảnh nào, có mặt, phép tính tiền, dấu dàn so 3 truyện gần nhất, câu trend) + model (logic) → sửa dàn MỘT vòng (outline_check.json)
+gì từ cảnh nào, có mặt, phép tính tiền, dấu dàn so 3 truyện gần nhất, câu trend) + model (logic) → sửa / dựng lại dàn tới khi thông (outline_check.json)
 → 4 viết theo cảnh bằng cú pháp tag (script.txt) → 5 kiểm kịch bản: lint + cổng hiện có (bỏ kiểm chỉ dành cho chuyển thể) + MỘT lượt
 model đọc độc lập (không đưa dàn) → sai câu nào sửa câu đó, một vòng (report.md, verdict.json) → 6 lời bình, câu nhãn, câu nhắc kênh,
 AD_BREAK như hiện tại. Pass/fail do code (titi/adapt/gates: verdict G2 gắn mã băm script.txt — mọi bước sau DUYỆT 1 giữ nguyên).

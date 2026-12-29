@@ -1,13 +1,13 @@
 """Thumbnail 1280×720 — MẪU CỐ ĐỊNH CỦA KÊNH (docs/THUMB.md, config/thumb.yaml).
 
-Trái ~60%: tờ giấy kẻ ô sáng, mép phải xé, in CÂU MÓC của tiêu đề (IN HOA, 3–6 dòng ngắt theo cụm từ, dòng dài gần bằng nhau, tự co
+Trái ~60%: tờ giấy trơn sáng, mép phải xé, in CÂU MÓC của tiêu đề (IN HOA, 3–6 dòng ngắt theo cụm từ, dòng dài gần bằng nhau, tự co
 cỡ chữ), 1–3 cụm từ khóa tô đỏ/xanh lá; huy hiệu "FULL" góc trên; nhãn viên thuốc "Ti Ti Audio · Số N" + logo nhỏ dưới khối chữ.
 Phải ~40%: linh vật Ti Ti (assets/brand/mascot/<biểu cảm>.png, vẽ bằng code titi/brand/mascot.py).
-Mẫu B minh họa (ComfyUI) đã cất ở legacy/titi_thumb_b/ — chỉ dùng lại khi chủ kênh yêu cầu thử A/B.
+Gói A/B số 2 thay linh vật bằng tranh minh họa (titi/thumb_b.py).
 Chữ thumbnail = câu móc của tiêu đề đã đóng băng ở seo.plan ("CÂU MÓC | Ti Ti Audio Số N").
 Một lượt LLM (prompts/thumb.md) phân tích câu móc: cụm từ, từ khóa tô màu, biểu cảm linh vật.
 Kiểm tự động: font đủ glyph tiếng Việt (fontTools), chữ không đè hình (dàn trang), claude -p đọc bản 320×180 và 168×94 phải đúng
-toàn bộ chữ câu móc, "chỉ đọc chữ đỏ" không ngược nghĩa. Trượt → co câu móc (bỏ vế sau dấu phẩy) rồi dựng lại; vẫn trượt → cảnh báo.
+toàn bộ chữ câu móc, "chỉ đọc chữ đỏ" không ngược nghĩa. Trượt → bớt cụm đỏ / dàn chặt cho chữ to hơn rồi kiểm lại, không đổi chữ; vẫn trượt → cảnh báo.
 """
 from __future__ import annotations
 

@@ -1,7 +1,7 @@
 """Chữ "Ti Ti Audio" trôi chậm chống reup: quỹ đạo tính sẵn ở đây (xác định theo id truyện), template chỉ tween giữa các mốc.
 
 - Đường đi: chuỗi điểm trong vùng an toàn, mỗi đoạn 4–8 s, tốc độ 20–40 px/s, nối bằng tween "sine.inOut" (đường thẳng, nhịp mềm).
-- "Thở": opacity 0,14–0,24, xoay ±3°, scale 0,95–1,05 theo chu kỳ dài (sin, chu kỳ 37/53/41 s) — tính tại từng mốc.
+- "Thở": độ mờ, xoay, co giãn (`visual.watermark`) theo chu kỳ dài (sin, chu kỳ 37/53/41 s) — tính tại từng mốc.
 - Né nội dung: khi thẻ nhân vật / thẻ mốc thời gian đang hiện, đoạn đường đi không cắt vùng của thẻ (nới thêm margin + nửa cỡ chữ).
 - Video ngang: không xuống dưới y 980 (thanh tua YouTube); Shorts 9:16: chỉ trong x 60–940, y 250–1440.
 - 2–3 lần mỗi video hiện kèm "Số N" vài giây.

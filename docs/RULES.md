@@ -1,18 +1,37 @@
 # Bộ luật Ti Ti Audio
 
-Luật đã chốt qua trao đổi. Cột **Máy kiểm** cho biết luật nào được kiểm tự động (lint = trước DUYỆT 1, qa = trước DUYỆT 2).
-Số ngưỡng nằm ở `config/pipeline.yaml` mục `rules`, đổi ở đó chứ không sửa code.
+**Mối chung của mọi luật.** Mỗi luật chỉ ghi đầy đủ ở MỘT chỗ theo bảng dưới; nơi khác chỉ trỏ tới, không chép lại. Ngưỡng nằm ở
+config, đổi ở đó chứ không sửa code. Hai chỗ nói khác nhau thì chỗ ghi trong bảng này là đúng, chỗ kia phải sửa.
+
+| Chủ đề | Luật ghi ở | Ngưỡng, danh sách | Prompt nhận luật | Code kiểm |
+|---|---|---|---|---|
+| Ngách, nguồn truyện | §1; cách săn: docs/DISCOVER.md | `pipeline.yaml → discover` | `discover_*.md` | `titi/discover*.py` |
+| Viết truyện | §2, Phụ lục C | `pipeline.yaml → rules`, `adapt.yaml`, `names.yaml`, `trends.yaml`, `vn_context.yaml`, `vn_guard.yaml` | `write_*.md` (lấy nguyên văn) | `titi/write/`, `titi/lint.py`, `titi/kinship.py`, `titi/adapt/gates.py` |
+| Giọng, âm thanh | §3, §4; cách làm: docs/VOICE.md | `pipeline.yaml → tts, timeline, mix`, `voices.yaml`, `lexicon.yaml` | — | `titi/tts.py`, `titi/mix.py`, `titi/qa.py` |
+| Hình | §5; cách làm: docs/VISUAL.md | `art.yaml`, `pipeline.yaml → visual` | — | `titi/art/`, `titi/qa.py` |
+| Viết tiêu đề | §6.1 | `title.yaml` | `title_write.md`, `title_fix.md` (lấy nguyên văn) | không chấm hay dở |
+| Lọc tiêu đề, 3 gói A/B, đổi tiêu đề, học từ số liệu | docs/TITLE.md | `title.yaml` | `title_facts.md` | `titi/hooks.py`, `titi/iq/title_kb.py` |
+| Ảnh bìa | docs/THUMB.md | `thumb.yaml`, `thumb_b.yaml` | `thumb.md` | `titi/thumb.py`, `titi/thumb_b.py` |
+| Mô tả, chương, tag | §6; từ khóa, giờ đăng: docs/IQ.md | `channel.yaml` | `seo_*.md`, `adapt_seo.md` | `titi/seo.py` |
+| Shorts (đang tạm ngưng) | §7 | `pipeline.yaml → shorts` | `shorts_*.md` | `titi/shorts_plan.py`, `titi/shorts.py` |
+| Duyệt | §8 | — | — | `titi/cli.py` |
+| Đọc số, chống reup, kiếm tiền | §9, §10, §11 | `pipeline.yaml → visual.watermark` | — | `titi/qa.py`, `titi/proof.py` |
+| Agent làm việc thế nào | CLAUDE.md | — | — | — |
+| Từng bước chạy ra sao, tệp nằm ở đâu | docs/PIPELINE.md | — | — | — |
+| Luồng chuyển thể cũ (`--chuyen-the`) | docs/ADAPT.md | `adapt.yaml` | `adapt_*.md` | `titi/adapt/` |
+
+Chữ *(máy)* hoặc cột **Máy kiểm** cho biết luật nào có code kiểm (lint = trước DUYỆT 1, qa = trước DUYỆT 2).
 
 ## 1. Ngách và kênh
 - Kênh chính: hào môn, đại gia, dòng tộc, gia đình quyền quý, công sở, hiện đại Việt Nam. Kênh 2 (cổ trang Việt) để dành.
 - **CHỈ LÀM TRUYỆN HIỆN ĐẠI ĐƯƠNG THỜI** (chủ kênh 05/12/2026): truyện cổ trang, dân quốc, niên đại (thập niên 50–90), giả
-  tưởng / xuyên không → không làm. Máy kiểm hai lớp: cổng tìm nguồn (`titi discover`, model chấm `thoi_dai` trong lượt kiểm cổng,
-  `discover.allowed_eras`) và G0 (nguồn không phải hiện đại hoặc bảng đạo cụ buộc giữ cổ trang → chặn trước lượt Việt hóa,
-  `rules.source_eras`). Các luật cổ trang bên dưới (tiền chỉ / cây vàng…) giữ cho kênh 2.
+  tưởng / xuyên không → không làm. *(máy: `titi discover`, model chấm `thoi_dai`, `discover.allowed_eras`; luồng cũ
+  `--chuyen-the` chặn thêm ở G0, `rules.source_eras`)*
 - Nguồn: truyện đang nổ trên Bilibili (`titi discover`) và nguồn khác, CHỈ LẤY CỐT; truyện là tự sáng tác (§2).
 
 ## 2. Kịch bản = SÁNG TÁC TỪ CỐT
-Đây là nơi duy nhất ghi luật viết truyện. Viết dàn, viết, sửa, soát truyện đều đọc trọn mục 2 và Phụ lục trước.
+Đây là nơi duy nhất ghi luật viết truyện; prompt lấy nguyên văn từng mục (`titi/write/rules.py`). Phụ lục A, B chỉ để tham khảo;
+chỗ nào trái mục 2 thì theo mục 2.
 Truyện viết theo luật này để tham khảo: `docs/sangtac/ghi-so/` (dàn, truyện, kết quả soát).
 
 ### 2.1 Nguyên tắc
@@ -38,7 +57,7 @@ Thiết kế trước, viết sau. Chưa qua bước 5 thì chưa viết câu v�
 | 4 | Kiểm hấp dẫn | Kiểm trên chuỗi sự kiện, chưa có văn | 2.3 |
 | 5 | Tự kiểm dàn | Rà 1–4 từ đầu tới cuối; chỗ nào chưa thông thì sửa dàn, lặp tới khi thông; vá không được thì dựng lại mắt xích hỏng và các bước sau nó (2.8 bước 3) | 2.3 |
 | 6 | Viết | Theo dàn, từng cảnh bằng mắt người kể | 2.5 |
-| 7 | Soát | Theo bảng 2.7, đoạn trượt thì viết lại cả đoạn | 2.7 |
+| 7 | Soát | Theo bảng 2.7; sai câu nào sửa câu đó (2.6) | 2.7 |
 | 8 | Người đọc độc lập | MỘT lượt: một tác tử chưa thấy dàn đọc truyện như người nghe lần đầu, liệt kê mọi chỗ vô lý, khó hiểu, mâu thuẫn, nhạt. Sai câu nào sửa câu đó, một vòng; lỗi còn lại ghi cảnh báo cho DUYỆT 1 (CEO chốt 17/12/2026) | 2.7 |
 
 Dàn lưu kèm truyện. Truyện viết tay để ở `docs/sangtac/<tên>/` (dan.md, truyen.md, soat.md). Chủ kênh không duyệt dàn; agent tự
@@ -142,7 +161,7 @@ hỏi kiểm hấp dẫn trả lời không được, có con số chưa bấm m
 - Truyện là chuỗi màn. Kiểu màn để chọn: phản diện ra chiêu, phe chính gỡ (có thể leo ba nấc); mỗi màn một người hay một việc mới
   tới; mỗi màn một lần thử tình cảm. Màn nào cũng có một cú vả, một chỗ cười hoặc một chỗ nghẹn.
 - Mạch nền hợp audio: tuyến tính, có thể mở giữa cao trào hoặc truyện lồng truyện, có đồng hồ đếm ngược. Phi tuyến tính nặng chỉ
-  dùng khi người nghe không lạc (Phụ lục B).
+  dùng khi người nghe không lạc.
 - Cài chi tiết trước, dùng sau (súng Chekhov). Cú lật phải công bằng: mọi manh mối đã xuất hiện trước đó.
 - **Màn đối đầu diễn bằng thoại.** Các nước qua lại của dàn viết thành lời qua lại của nhân vật, không kể tóm ("má chửi một hồi",
   "tôi giải thích mãi"). Lời dẫn để dựng chỗ, tả mặt / tay / giọng, nội tâm ngắn của người kể và nối thời gian; một khúc lời dẫn
@@ -156,35 +175,36 @@ hỏi kiểm hấp dẫn trả lời không được, có con số chưa bấm m
 - Sau kết: lời bình riêng (2.6), một câu hỏi bình luận, câu nhãn.
 
 ### 2.6 Luật máy kiểm
-Code hiện có (viết cho luồng cũ, nối sang luồng sáng tác khi code 2.8).
+Áp cho mọi kịch bản. Ngưỡng ở `config/pipeline.yaml → rules`.
 
 | Luật | Máy kiểm |
 |---|---|
-| Chỉ truyện hiện đại đương thời; thời tiết theo khí hậu Việt nơi đặt truyện (`config/vn_context.yaml` climate), không tuyết / băng giá trừ vùng núi cao | discover (`allowed_eras`) + cổng |
+| Chỉ truyện hiện đại đương thời | discover (`allowed_eras`) |
+| Thời tiết theo khí hậu Việt nơi đặt truyện (`config/vn_context.yaml` climate), không tuyết / băng giá trừ vùng núi cao | người đọc độc lập |
 | Tên người do code bốc (`config/names.yaml`): không tên AI hay dùng, không họ phiên âm Trung, không tên đã dùng, tên gọi không bao giờ là số / thứ (Hai, Ba, Út…); thứ trong nhà ghi vào vai nhân vật (chú Ba, anh Hai; thím Ba là vợ chú Ba; gọi theo con được) (chủ kênh 18/12/2026); tên công ty kiểu Việt; địa danh KHÔNG gò bó: mọi nơi dàn dùng và địa danh Việt quen gọi (`config/vn_places.yaml`) đều được, cặp khu – thành phố nói đủ một lần rồi chỉ nói một vế. Từ 7/2025 Việt Nam bỏ cấp quận / huyện và sáp nhập tỉnh: tên cũ chỉ dùng như cách gọi quen miệng | cổng |
 | Đơn vị tiền chỉ ĐỒNG, CHỈ / CÂY VÀNG (1 cây = 10 chỉ), ĐÔ LA (Mỹ). Số tiền đặt ở dàn, đúng giá trị thật ở Việt Nam, giữ tương quan giữa các khoản | cổng (`tiền`) |
-| Luật / thủ tục Việt tra `config/vn_context.yaml` (có nguồn + ngày); không viết điều `must_not` | cổng (`thủ_tục_vn`) |
+| Luật / thủ tục Việt tra `config/vn_context.yaml` (có nguồn + ngày); không viết điều `must_not` | model kiểm dàn (`thủ_tục`) |
 | Không dấu vết Trung (`vn_guard.yaml → cn_traces`), không chữ Hán, không tên viết hoa ngoài bảng, từ Latin có cách đọc (lexicon), số viết bằng chữ | cổng (chặn) |
 | Hán-Việt: được dùng từ phổ thông và từ khóa thể loại (trọng sinh, thiên kim, hào môn, tổng tài, trà xanh, tiểu tam, vả mặt…); nghĩa tương đương thì ưu tiên thuần Việt; Hán-Việt hiếm / chồng nhiều từ một câu bị báo | cổng (`hán_việt_khó`) |
 | Lời gọi tên đứng một mình ("Tú,") chung một dòng với câu sau của cùng người nói | lint (`gọi_tên_lẻ`) |
 | Người lên tiếng phải có mặt trong cảnh; không ai biết bí mật trước cảnh họ biết; không thời gian nhập nhằng, không khoảng thời gian mâu thuẫn | cổng (`có_mặt`, `biết_sớm`, `thời_gian`, `mốc_thời_gian`) |
-| 40 giây đầu không chào hỏi, không giới thiệu kênh; câu mở giống ≥ 80% một câu trong 5 phút sau = lỗi | lint + cổng |
+| 40 giây đầu không chào hỏi; tên kênh chỉ có trong câu nhãn ngay sau câu móc (2.5); câu mở giống ≥ 80% một câu trong 5 phút sau = lỗi | lint + cổng |
 | Kết không khẩu hiệu / bài học (`ending.slogan_patterns`); kết → câu hỏi bình luận → câu nhãn | cổng + lint |
 | Lời bình cuối truyện (~1–2 phút, trước câu nhãn): góc nhìn riêng về nhân vật và câu chuyện; không nhắc điều luật, tội danh, mức án; dán được cho truyện khác thì loại | code + model rẻ |
-| Nhịp: tối đa 2 vòng lặp mở cùng lúc, đóng trong ~5 phút; re-hook ≤ 3 phút; một mức năng lượng ≤ 4 phút; thoại 40–60%; câu dẫn ≤ 35 âm tiết, thoại ≤ 25 | lint (cảnh báo) |
+| Nhịp: một mức năng lượng ≤ 4 phút; lời dẫn liền ≤ 90 giây; thoại 40–60%; câu dẫn ≤ 35 âm tiết, thoại ≤ 25 | lint (cảnh báo) |
 | Không [ENV], không [SFX] (chỉ giọng) | lint (chặn) |
-| Lần đầu nhân vật được nhắc tên hoặc lên tiếng: câu đó / câu trước nói tên + vai (`role_short`) | lint (`giới_thiệu`) |
+| Lần đầu nhân vật được nhắc tên hoặc lên tiếng: câu đó / câu trước nói tên + vai (`role_short`) | người đọc độc lập |
 | Cây gia phả (`titi/kinship.py`, `config/kinship.yaml`): một bố một mẹ, không vòng, họ khai sinh, tuổi bố mẹ ≥ con + 16; mẹ kế / cha dượng: con riêng gọi "dì" / "dượng", xưng "con"; con ngoài giá thú gọi vợ của bố "dì"; mẹ nuôi / bố nuôi chỉ khi có nhận nuôi thật và không máu mủ; người thân không tên vẫn có trong cây, gọi bằng danh xưng họ hàng; giận thì "tao / mày" kể cả người nhà, nguôi thì về xưng hô của bảng; đổi cách gọi phải có mốc; anh chị em cùng cha khác mẹ gọi như ruột; người kể ngôi thứ nhất nhắc họ hàng bằng danh xưng của cây | cổng + lint (chặn) |
 | Xưng hô ngoài gia đình: mỗi cặp có thoại một cách, theo tuổi + quan hệ, hai chiều đối xứng (`PAIR_OK`); người lớn tuổi đối đầu / xã giao với cô gái trẻ gọi "cô", cô gọi lại "bà / ông"; trẻ dưới 12 đối đầu nhau xưng "tao / mày" | lint (`xưng_hô`) |
 | Câu nhắc tên kênh 1 lần giữa video (sau phút 8, gần AD_BREAK đầu, ≤ 5 s); AD_BREAK ở ranh giới cảnh, cách nhau ≥ 6 phút — code chèn | lint |
-| 2–5 Short, mỗi Short một khúc truyện liền mở bằng câu xung đột, ≤ 179 s, chọn sau giọng (§7) | `titi shorts` |
+| Short: §7 (đang tạm ngưng) | `titi shorts` |
 | Sửa kịch bản: SAI CÂU NÀO SỬA CÂU ĐÓ — chỉ thay câu có id trong danh sách lỗi, một vòng; lỗi còn lại ghi cảnh báo; cấm sinh lại cả cảnh / hồi. Pass/fail do code và cổng; agent không tự kết luận "đã soát đạt" | code |
 
 Cú pháp tag: `prompts/adapt_translate.md`; parser `titi/script.py`. `[BEAT]` do code đặt.
 
 ### 2.7 Bảng soát
-Soát sau khi viết, từng đoạn, mỗi câu trả lời CÓ hoặc KHÔNG. Đoạn trượt thì viết lại cả đoạn, không chêm câu vá. Logic đã chốt ở
-dàn; bảng này bắt lỗi sót. Ghi kết quả vào soat.md, kèm danh sách lỗi của người đọc độc lập và cách đã sửa.
+Soát sau khi viết, mỗi câu trả lời CÓ hoặc KHÔNG. Chỗ trượt thì chỉ ra đúng câu sai để sửa câu đó, không viết lại cả đoạn. Logic đã
+chốt ở dàn; bảng này bắt lỗi sót.
 
 **Logic**
 - [ ] Hành động nào cũng có lý do thật và làm được ngoài đời.
@@ -216,13 +236,13 @@ dàn; bảng này bắt lỗi sót. Ghi kết quả vào soat.md, kèm danh sác
 
 ### 2.8 Luồng `titi go` sáng tác (code: `titi/write/`, mặc định của `titi go` / `titi remake`; chuyển thể cũ: `--chuyen-the`)
 `titi discover` chọn truyện đang nổ → `titi go` chạy quy trình 2.2 bằng model, code kiểm ở từng bước → DUYỆT 1 → giọng → audio →
-hình → Short → QA → DUYỆT 2 → kho đăng (phần sau DUYỆT 1 giữ nguyên).
+hình → Short (khi bật) → QA → DUYỆT 2 → kho đăng (phần sau DUYỆT 1 giữ nguyên).
 
 | # | Bước | Ai làm | File (`stories/<id>/write/`) |
 |---|---|---|---|
 | 1 | Rút cốt từ nguồn bất kỳ ngôn ngữ: tiền đề, xung đột lõi, cú lật và kết của nguồn (để ĐỔI) | 1 lượt model | `cot.json` |
 | 2 | Dàn theo 2.3–2.4: hồ sơ sự thật, bảng nhân vật (tên do code bốc, cây gia phả, xưng hô), chuỗi bước có "biết từ đâu", mưu, kiểm hấp dẫn, cảnh | 1 lượt model | `outline.json`, `dan.md` |
-| 3 | Kiểm dàn: CODE kiểm cây gia phả, xưng hô, tuổi, mốc thời gian, ai biết gì từ cảnh nào, nhân vật có mặt, phép tính tiền; MODEL kiểm logic (kế hoạch phản diện chạy được, biết từ đâu, trùng hợp, đối thủ phản ứng, cú lật đã cài, thủ tục Việt) và so dấu dàn với 3 truyện gần nhất (`data/write/outlines.json`) → SỬA DÀN LẶP TỚI KHI THÔNG, không giới hạn số vòng (CEO 17/12/2026): vòng 1 sửa theo mọi lỗi, các vòng sau chỉ đưa lỗi còn lại (chặn code + S1 model); sửa phải truy hệ quả lên các bước sau, không chỉ vá câu bị báo; sau mỗi vòng kiểm lại CẢ dàn bằng code lẫn model. Vá không được (một lỗi còn nguyên sau một vòng, hoặc vòng không làm giảm tổng lỗi chặn + S1) → không vá tiếp mà quay về chuỗi mưu, DỰNG LẠI mắt xích dính lỗi và các bước sau nó (truy ai biết gì, từ đâu, có mặt không), rồi kiểm lại cả dàn. Hết lỗi chặn + S1 → G0 đạt. Trần an toàn theo CLAUDE.md VẬN HÀNH 4 (`config/adapt.yaml → write_outline_loop`); chạm trần → dừng, G0 chưa đạt, báo lỗi còn lại và những gì đã dựng lại, không bỏ truyện (chạy lại làm tiếp từ cache). Mỗi vòng in: vòng mấy, sửa hay dựng lại, lỗi trước/sau, thời gian, lượt gọi. (Kịch bản vẫn giữ SAI CÂU NÀO SỬA CÂU ĐÓ, một vòng — bước 5.) | code + 2 lượt model mỗi vòng | `outline_check.json` |
+| 3 | Kiểm dàn: CODE kiểm cây gia phả, xưng hô, tuổi, mốc thời gian, ai biết gì từ cảnh nào, nhân vật có mặt, phép tính tiền; MODEL kiểm logic (kế hoạch phản diện chạy được, biết từ đâu, trùng hợp, đối thủ phản ứng, cú lật đã cài, thủ tục Việt) và so dấu dàn với 3 truyện gần nhất (`data/write/outlines.json`) → SỬA DÀN LẶP TỚI KHI THÔNG (chủ kênh 17/12/2026): không giới hạn theo số vòng, chỉ theo thời gian (`config/adapt.yaml → write_outline_loop`). Vòng 1 sửa mọi lỗi; các vòng sau chỉ lỗi chặn + S1. Mỗi vòng truy hệ quả lên các bước sau rồi kiểm lại CẢ dàn. Một lỗi còn nguyên sau một vòng, hoặc tổng lỗi không giảm → DỰNG LẠI từ mắt xích hỏng. Hết lỗi chặn + S1 → G0 đạt. Chạm trần → dừng, báo lỗi còn lại, không bỏ truyện; chạy lại thì làm tiếp từ cache | code + 2 lượt model mỗi vòng | `outline_check.json` |
 | 4 | Viết theo cảnh bằng cú pháp tag kịch bản, theo 2.5 | 1 lượt / 1–3 cảnh | `script.txt` |
 | 5 | Kiểm kịch bản: lint + cổng (2.6) + một lượt model đọc độc lập cả truyện (không đưa dàn) theo bảng 2.7 → sai câu nào sửa câu đó, một vòng; lỗi còn lại ghi cảnh báo cho DUYỆT 1 | code + model | `report.md`, `verdict.json` |
 | 6 | Lời bình cuối truyện, câu nhãn, câu nhắc kênh, AD_BREAK | như hiện tại | |
@@ -231,52 +251,42 @@ Câu trend: danh sách `config/trends.yaml` (câu, nghĩa, kiểu nhân vật h�
 khi hợp; code bắt câu hết hạn và câu đặt sai kiểu nhân vật. Không định mức.
 
 ## 3. Giọng
-- OmniVoice (k2-fsa) chạy trên máy, venv riêng (từ 17/12/2026; bỏ VieNeu). **Một giọng** `narrator` (clip giọng mẫu +
-  `ref_text` đúng từng chữ) cho mọi tag dẫn và thoại (docs/VOICE.md). Clip thiếu/không đọc được → bước giọng báo lỗi.
-- Cảm xúc → cách đọc theo `voices.yaml → emotion_style`: tốc độ (khóc/sợ chậm ~7%, giận nhanh ~5%), nghỉ (`pause_s`),
-  KHÔNG đổi độ lớn (chủ kênh 03/12/2026: mọi `gain_db` = 0; mọi câu chuẩn về `tts.line_target_rms_db` khi trộn); trên một giọng độ lệch nhân `single.style_scale`. KHÔNG dùng thẻ `[cười]`/`[thở dài]` khi đọc
-  (chủ kênh 02/12/2026 — làm méo chữ, review/voice/BAO-CAO-GIONG.md); lint báo lỗi `thẻ_cảm_xúc` nếu kịch bản còn hai thẻ này.
+- OmniVoice (k2-fsa) chạy trên máy, venv riêng. **Một giọng** `narrator` (clip giọng mẫu + `ref_text` đúng từng chữ) cho mọi tag dẫn
+  và thoại. Clip thiếu / không đọc được → bước giọng báo lỗi. Cách làm và số đo: docs/VOICE.md.
+- **Đọc thô** (`tts.raw`, chủ kênh 18/12 và 27/12/2026): mỗi dòng kịch bản một lượt đọc trọn; không chỉnh tốc độ, cảm xúc, âm lượng
+  từng câu. Độ dài tính theo âm tiết (`tts.omnivoice.pace`). Tag cảm xúc vẫn giữ trong kịch bản nhưng không đổi cách đọc.
+- KHÔNG dùng thẻ `[cười]` / `[thở dài]` (làm méo chữ); lint báo lỗi `thẻ_cảm_xúc`.
 - Chỉ dùng giọng có quyền dùng; không clone giọng người nổi tiếng. Mô tả video ghi giọng đọc là AI.
-- Từ điển phát âm `config/lexicon.yaml`; số/ngày/giờ/% tự đổi ra chữ. Mục VIẾT HOA (AI, CEO…) chỉ khớp đúng hoa thường; không bao giờ thay một chữ thường / viết hoa đầu mà dạng thường là âm tiết Việt (đại từ "ai" ≠ "AI"); mục G0 sinh trùng âm tiết Việt chỉ nhận dạng VIẾT HOA. Câu nào bản đọc đổi một chữ Việt so với câu gốc → lỗi chặn TRƯỚC khi đọc giọng; CER so Whisper với câu GỐC (chủ kênh 03/12/2026).
-- Kiểm tra từng câu bằng Whisper: sai > 12% ký tự thì đọc lại tối đa 3 lần, vẫn sai thì gắn cờ cho DUYỆT 2. *(máy)*
-
+- Từ điển phát âm `config/lexicon.yaml`; số / ngày / giờ / % tự đổi ra chữ. Mục VIẾT HOA (AI, CEO…) chỉ khớp đúng chữ viết hoa, không
+  bao giờ thay một âm tiết Việt (đại từ "ai" ≠ "AI"). Bản đọc đổi một chữ Việt so với câu gốc → lỗi chặn TRƯỚC khi đọc giọng.
+- Whisper nghe lại từng câu, so với câu GỐC: sai quá `tts.max_cer` (12%) ký tự hoặc thiếu từ `tts.max_missing_words` (2) chữ liền → đọc
+  lại đúng câu đó, tối đa `tts.max_retakes` (3) lượt kể cả lượt đầu; vẫn sai thì gắn cờ cho DUYỆT 2. *(máy)*
 - **Câu kết cố định cuối MỌI tập** (`channel.yaml → closing`): code chèn ngay sau câu nhãn cuối, giọng narrator; không để model viết,
   không qua dịch/kiểm, không lời kêu gọi, không tính vào chương SEO. *(máy)*
 
 ## 4. Âm thanh
-- **Chỉ giọng: không nhạc nền, không âm nền (ENV), không SFX** (chủ kênh 12/2026; thư viện SFX cất ở `legacy/sfx/`).
-- Giọng: tốc độ chung ×1,10 (`voices.yaml → speed`), không đổi cao độ.
-- Âm lượng mọi câu như nhau, không theo cảm xúc: khi trộn (cả Shorts) mỗi câu chuẩn RMS về `tts.line_target_rms_db`; qa cảnh báo (kèm số câu) câu lệch quá ±`tts.line_level_tol_db` (2 dB) (chủ kênh 03/12/2026). *(máy: mix + qa)*
-- Master −14 LUFS, đỉnh ≤ −1 dBTP; không có khoảng lặng ≥ 3 s ngoài ý muốn. *(máy: qa)*
+- **Chỉ giọng: không nhạc nền, không âm nền (ENV), không SFX** (chủ kênh 12/2026).
+- Không kéo nhanh, không đổi cao độ, không chỉnh âm lượng từng câu; chỉ chuẩn cả bản trộn bằng một độ lợi chung + giới hạn đỉnh.
+- Master `mix.master_lufs` (−14 LUFS), đỉnh ≤ `mix.master_tp` (−1,5 dBTP); không có khoảng lặng ≥ 3 s ngoài ý muốn. *(máy: qa)*
 
 ## 5. Hình
-- **Hướng cũ đã bỏ (30/11/2026)**: ảnh AI chân thật theo `[SHOT]` từng câu, chân dung gốc, IP-Adapter, tự duyệt ảnh bằng `claude -p`,
-  thư viện nền dự phòng — gỡ khỏi code, config và `titi run`. Truyện audio được NGHE, không cần minh họa từng câu.
-- **Tranh tô màu** (chủ kênh đã duyệt): suốt video là một cuốn sổ lò xo trên bàn, nhìn từ trên xuống, một trang tranh nét do code vẽ
-  được tô chậm bằng bút dạ — không GPU, không ảnh AI, không vẽ tay/người. < 20 phút: 1 trang; 20–45: 2; > 45: 3; lật trang ở mốc
-  AD_BREAK (không có thì ranh giới SCENE) gần điểm chia đều. Sổ cố định (khổ, vị trí); lật = tờ cũ gập lên qua gáy. Chi tiết docs/VISUAL.md.
-- **Không lặp tranh giữa các video** *(máy: sổ `data/visual/used_art.json`)*: không trùng vân tay (bố cục + tham số), nét không gần
-  giống trang đã dùng (dHash), không cùng nhóm bố cục với 3 trang gần nhất, không cùng bộ bút với trang ngay trước.
-- Màu tươi nhẹ (14 bộ pastel), hai vùng kề khác màu, trang tô xong không tối (độ sáng trung bình ≥ ngưỡng); vùng ≥ (1,5 × bút)².
-- Nhãn in trên sổ: "Ti Ti Audio" + "Số N" + tên truyện (hook của tiêu đề); chữ "Ti Ti Audio" trôi chống reup là lớp thứ hai
-  (độ mờ 25–35%, né thẻ, trong vùng an toàn) *(máy: qa)*. Thẻ tên (chỉ chữ) khi nhân vật nói lần đầu, thẻ mốc thời gian.
-  **Không phụ đề ở video dài.** Shorts: trang tô riêng mỗi Short, không phụ đề, không chữ móc (§7).
+- **Tranh tô màu do code vẽ** (chủ kênh đã duyệt): suốt video là một cuốn sổ trên bàn, nhìn từ trên xuống, một trang tranh nét được tô
+  chậm bằng bút dạ. Không ảnh AI, không minh họa từng câu, không vẽ tay / người. Cách làm: docs/VISUAL.md.
+- Số trang theo thời gian tô tự nhiên của từng trang so với độ dài giọng, trần `art.yaml → pages.max_pages`; lật trang ở mốc AD_BREAK
+  (không có thì ranh giới SCENE).
+- **Không lặp tranh giữa các video** *(máy: `data/visual/used_art.json`)*: không trùng bố cục + tham số, nét không gần giống trang đã
+  dùng, không cùng nhóm bố cục với các trang gần nhất (`ledger.recent_families`), không cùng bộ bút với trang ngay trước.
+- Màu tươi nhẹ, hai vùng kề khác màu, trang tô xong không tối.
+- Nhãn in trên sổ: "Ti Ti Audio" + "Số N" + tên truyện (phần móc của tiêu đề) hiện TRỌN. Chữ "Ti Ti Audio" trôi: §10. Thẻ tên (chỉ
+  chữ) khi nhân vật nói lần đầu, thẻ mốc thời gian. **Không phụ đề ở video dài.**
 - Không intro logo đầu video. Không đoạn hình đứng yên ≥ 30 s; độ dài hình = mix.wav *(máy: qa)*.
-- **Thumbnail** (`titi thumb`): mẫu A — giấy trái in câu móc của tiêu đề + linh vật Ti Ti bên phải → `upload/thumbnail.png`
-  (docs/THUMB.md). Không sinh ảnh bằng ComfyUI (mẫu B cất ở legacy/titi_thumb_b/).
+- Ảnh bìa: docs/THUMB.md; 3 gói A/B: docs/TITLE.md §7.
 
 ## 6. Tiêu đề, mô tả, tag
-- Tiêu đề: theo **docs/TITLE.md** (chủ kênh 29/12/2026: một tình huống, 25–65 ký tự, vai quen, có thái độ; máy không chấm hay dở, chỉ kiểm đúng truyện; 02/12/2026: một tình huống cụ thể → đúng truyện → nhận diện `| Ti Ti Audio Số {n} · Tập {k}`;
-  bài tập `Số 0`). Lọc cứng chỉ 4 điều (≤ 100 ký tự cả nhãn; không Hán/pinyin, tên đúng tên Việt hóa; không sự việc ngoài truyện;
-  xưng hô hợp bối cảnh); từ khóa thể loại chỉ là điểm cộng. Viết hoa chữ đầu mỗi từ. *(máy: lọc cứng + sửa một vòng)*
+- Tiêu đề = `{câu móc} | Ti Ti Audio Số {n} · Tập {k}` (truyện một tập bỏ phần Tập; bài tập dùng `Số 0`), cả nhãn ≤ 100 ký tự. Cách
+  viết câu móc: §6.1. Lọc đúng truyện, 3 gói A/B, nhiều tập cùng nguồn, đổi tiêu đề: docs/TITLE.md.
 - N là số duy nhất trong `data/registry.json`, không bao giờ dùng lại; Shorts mang cùng số với video gốc.
-- Một nguồn chia nhiều tập (`titi remake --scope epN` ghi `state.episode`): các tập CHUNG câu móc của tập 1 (`titi hook` tập ≥ 2
-  lấy lại, không dịch riêng), tiêu đề thêm nhãn tập `· Tập k` (`channel.yaml → title.episode_format`). *(máy)*
-- Chữ thumbnail = phần móc của tiêu đề gói (docs/TITLE.md §7); thumbnail tự co giãn cho vừa TRỌN câu (xếp dòng → nới khối chữ → giảm cỡ tới sàn đọc ở 320×180), không cắt, không báo lỗi
-  chặn (docs/THUMB.md §3a). *(máy)*
-- Thumbnail dễ đọc khi thu nhỏ (chủ kênh 05/12/2026): nền giấy sau chữ TRƠN (không kẻ ô / thớ); không xuống dòng giữa cụm tô đỏ;
-  kiểm đọc 168×94 cho sai dấu tối đa 1 từ (đúng mặt chữ), 320×180 đúng cả dấu; trượt thì đọc lại một lần lấy lần tốt hơn. Đọc 168×94 (model nhiễu) trượt chỉ cảnh báo, không chặn; đọc 320×180 đúng 100%
-  và "chỉ đọc chữ đỏ" (chỉ trượt khi chữ đỏ nói SAI: đổi chủ thể / ngược nghĩa; tự bớt / chọn lại cụm trước) vẫn chặn. *(máy)*
+- Ảnh bìa: chữ = câu móc của chính tiêu đề gói đó, hiện trọn câu, đọc được khi thu nhỏ. Luật đầy đủ: docs/THUMB.md.
 - Mô tả: dòng 1 = MỘT câu tự nhiên gợi tò mò (không gạch nối thêm cụm từ khóa, không lặp từ khóa, không lặp nguyên văn tiêu đề), 2–3 câu tóm tắt cho người đọc, không lộ twist,
   không câu hướng dẫn kiểu "tìm số truyện"/"kênh này sẽ…"; chương (0:00, ≥ 3, cách ≥ 10 s); "Truyện hư cấu, nhân vật và tình
   tiết không có thật. Giọng đọc được tạo bằng AI."; hashtag #TiTiAudio #TruyenAudio đứng đầu + 1–3 theo motif (không dấu, viết hoa chữ đầu). *(máy)*
@@ -298,14 +308,46 @@ khi hợp; code bắt câu hết hạn và câu đặt sai kiểu nhân vật. K
   hình là tranh minh họa do code vẽ (không chân thật, không người/cảnh thật). REVIEW.md và metadata.md có mục nhắc. *(máy nhắc, người chọn)*
 - Dán mốc quảng cáo giữa video từ `upload/ad_breaks.txt`.
 
-## 7. Shorts / TikTok (chủ kênh 02/12/2026 — SHORT LÀ MỘT KHÚC TRUYỆN LIỀN, KHÔNG CẮT GHÉP TÌNH TIẾT; MỘT bản dùng chung YouTube Shorts + TikTok)
+### 6.1 Viết tiêu đề
+Chủ kênh chốt 29/12/2026.
+
+**Tình huống**
+- MỘT tình huống trớ trêu, ngông, bất công hoặc buồn cười, nói thẳng một câu, có thái độ. Không kể lể tình tiết, không nhồi hai ba sự
+  việc hay hai ba quan hệ chồng nhau.
+- Sự việc phải có thật trong kịch bản; được nói theo giọng khái quát, mỉa, ngông. Không lộ kết truyện.
+- Không khẩu hiệu ("Ta Vốn Có Thù Tất Báo"), không tóm tắt cả truyện kiểu "từ… đến…", không khêu gợi.
+- Không trùng tình huống, không lặp khuôn câu của các tiêu đề gần nhất của kênh.
+
+**Chữ nghĩa**
+- Khoảng 25–65 ký tự. Ngắn nhưng TRỌN NGHĨA, đủ chữ như lời nói: "Giờ Phải Nhờ Tôi Để Tập Đi", không "Giờ Nhờ Tôi Tập Đi". Dài thêm vài
+  chữ còn hơn cụt.
+- Giữ đủ chữ nối: "của tôi", "mà", "vẫn", "vì", "để", "cho", "với". Đúng: "Tôi Bán Lỗ Cho Khách Quen 10 Năm Mà Họ Vẫn Chê Tôi Bán Đắt";
+  sai: "Tôi Bán Lỗ 10 Năm, Họ Lại Chê Đắt".
+- Mỗi từ phải đủ nghĩa khi đứng trong câu: không rút từ ghép thành một chữ, động từ đủ bổ ngữ (làm gì, với ai). Ví dụ: "vu khống" không
+  "vu", "tố cáo" không "tố", "keo kiệt" không "keo", "thẻ ngân hàng" không "thẻ".
+- Chữ phổ thông, cả ba miền đọc đều hiểu, không tiếng lóng: "tán tỉnh" không "cua", "mách" không "méc".
+- Gọi nhân vật bằng vai quen, đúng bản chất của họ trong truyện (nữ tổng tài, phú bà, tiểu thư, crush, trà xanh, học bá, cha vợ…).
+- Không chữ mơ hồ ("Cả Mạng Biết"), không chữ dễ hiểu sai ("Viết Truyện Cho Tôi Chết"), không giấy tờ, đồ vật vụn hay chi tiết phải nghe
+  truyện mới hiểu.
+- Hạn chế con số; cần thì viết bằng chữ số. Viết Hoa Chữ Đầu Mỗi Từ. Không emoji, chữ Hán, pinyin.
+
+**Đọc lại từng câu trước khi đưa ra**
+1. Từng chữ có đủ nghĩa không, đọc thành lời có trôi không?
+2. Người chưa biết truyện hiểu ngay trong một giây không, có phải hỏi "cái gì?", "ở đâu ra?" không?
+3. Có đúng một chuyện không?
+Câu nào vướng thì viết lại câu đó.
+
+## 7. Shorts / TikTok
+**ĐANG TẠM NGƯNG** (chủ kênh 27/12/2026, `shorts.enabled: false`): `titi run` bỏ bước này. Luật dưới áp khi bật lại.
+
+**Short là một khúc truyện liền, không cắt ghép tình tiết; một bản dùng chung YouTube Shorts + TikTok** (chủ kênh 02/12/2026).
 - Chọn SAU giọng (`titi shorts`, `titi/shorts_plan.py`): đọc `script.txt` + `voice/lines.json`, ghi `shorts/plan.json` +
   `shorts/plan.md` (lời đọc nguyên văn từng Short đúng thứ tự + độ dài + tốc độ + câu cuối + câu lời giải, để duyệt chữ:
   `titi shorts N --plan-only`). Không mốc [SHORT_*], không đọc lại giọng, không đổi script.txt, không đụng cổng G2. Audio ghép từ
   file giọng từng câu.
 - Câu ngoài truyện (tác giả / người đọc nói với người nghe: "nghe cho trọn", "truyện nữ chính mạnh mẽ", xin theo dõi, quảng cáo) bị
   bỏ từ bước làm sạch nguồn cho truyện mới (docs/ADAPT.md §1); truyện cũ còn trong kịch bản thì lượt chọn Short đánh dấu và bỏ qua.
-  Câu móc mở đầu của video dài (mục 7 chuyển thể) giữ nguyên ở video dài, không vào Short.
+  Câu móc mở đầu của video dài giữ nguyên ở video dài, không vào Short.
 - Short = các câu LIÊN TIẾP đúng thứ tự kịch bản: không bỏ câu giữa, không kéo câu lên đầu, không lặp; chỉ được bỏ qua câu ngoài
   truyện và câu nhắc kênh/nhãn. Các Short theo thứ tự truyện, không chồng nhau; Short sau bắt đầu SAU câu cuối Short trước (được bỏ
   qua đoạn ở giữa để mở bằng câu xung đột — 06/12/2026). 2–5 Short mỗi truyện (ưu tiên phần đầu truyện).
@@ -351,27 +393,37 @@ khi hợp; code bắt câu hết hạn và câu đặt sai kiểu nhân vật. K
   tiên hay chồng Short trước, liền (không thiếu câu giữa), lời giải ngay sau, ≤ 179 s; hai Short không chung trang tô.
 - **Tiêu đề / nhãn trên Short** (chủ kênh 02/12/2026): tên truyện hiện TRỌN (không cắt "…"), **viết thường kiểu câu** — chỉ viết
   hoa chữ đầu câu (đầu tiêu đề, sau . ! ? kết câu, chữ đầu trong ngoặc kép) và tên riêng theo bảng Việt hóa (người, công ty, địa
-  danh, tổ chức, "Ti Ti Audio"); xuống dòng **theo đúng luật ngắt dòng của thumbnail** (docs/THUMB.md §2): chỉ ngắt ở ranh giới cụm
+  danh, tổ chức, "Ti Ti Audio"); xuống dòng **theo đúng luật ngắt dòng của thumbnail** (docs/THUMB.md §3): chỉ ngắt ở ranh giới cụm
   nghĩa (cụm thumbnail đã cắt cho chính câu móc đó, `upload/ab/*/spec.json`; không có thì cắt theo `compounds`), ưu tiên ranh giới
   mệnh đề (sau , : ; . ! ?), không ngắt giữa ngoặc kép, không dòng một chữ; không vì chữ to hơn mà bỏ ranh giới mệnh đề. Chữ không
   bao giờ chạm khung con dấu "Số N"/"Bài tập" (dòng ngang khung chỉ rộng tới mép trái khung). Code: `shorts.short_label`,
   `textnorm.sentence_case`, `art.text.splits2`.
 - Hình: 9:16, tranh tô màu như video dài. KHÔNG phụ đề, KHÔNG chữ móc. MỖI Short có TRANG TÔ RIÊNG (chọn qua sổ chống trùng, không
   dùng chung giữa các Short, không lấy trang của video dài), số trang theo thời lượng đúng luật video dài.
-- **Bìa Short** (chủ kênh 03/12/2026): mỗi Short một ảnh bìa 9:16 CÙNG MẪU thumbnail video dài (giấy trơn + mép xé + linh vật, nhãn
-  "Ti Ti Audio · Số N"; KHÔNG nhãn "PHẦN k" — mỗi Short là một video độc lập, người xem muốn nghe ngọn ngành phải tự tìm
-  video dài), chữ = tiêu đề của chính Short đó (in hoa, cụm đỏ, ngắt dòng theo luật thumbnail, ưu tiên
-  ranh giới mệnh đề). Bìa đè lên `shorts.cover_frames` (5) khung ĐẦU của Short — không chèn thêm, không lệch tiếng; từ khung 6 giữ
-  nguyên hình. Mục đích: TikTok / YouTube Shorts lấy khung đầu làm ảnh bìa → bìa phải đặc sắc, gây tò mò, kích thích bấm.
-  **Vùng an toàn bìa Short** (chủ kênh 06/12/2026): lưới Shorts trang kênh / kệ Shorts cắt khung 9:16 còn ~2:3 (mất ~150 px mỗi đầu
-  ở 1080×1920) → chữ + nhãn không lên trên y 200 (`config/thumb.yaml → short_cover.safe_top`); thiếu chỗ thì co chữ / nới mép xé.
+- **Bìa Short**: ảnh 9:16 cùng mẫu ảnh bìa video dài, chữ = tiêu đề của chính Short đó, đè lên các khung đầu để nền tảng lấy làm ảnh bìa.
+  Luật đầy đủ, vùng an toàn: docs/THUMB.md §3b.
 - **Kết ngang, không kêu gọi**; metadata.md nhắc gắn "Video liên quan" trỏ về video dài + bình luận ghim.
 - Tiêu đề Shorts (khi đăng): `móc ≤ 30 ký tự | Ti Ti Audio Số N`, không từ bạo lực (code kiểm; từ 05/12/2026 không còn lượt model đối chiếu tiêu đề Short với kịch bản — đi cùng đọc nguội đã bỏ).
 - Đăng TikTok bản sạch (không watermark chéo nền tảng).
 
 ## 8. Duyệt
-- **DUYỆT 1** (5–10 phút, chỉ khi verdict G2 đạt đúng mã băm script): đọc `adapt/report.md` (dòng cần duyệt, tỉ lệ, phủ dòng, lỗi còn lại), bảng Việt hóa `adapt/localization.md`, `family.md`, nghe thử hook. Duyệt trong chat: chủ kênh gõ "duyệt 1 số N" → agent chạy `titi approve N 1 --chat "<nguyên văn>"` (hoặc terminal, gõ lại số truyện); agent không tự duyệt.
-- **DUYỆT 2** (10–15 phút): theo `REVIEW.md` — 3 phút đầu, 3 điểm ngẫu nhiên, 2 phút cuối, các câu giọng bị gắn cờ, chọn gói A/B (tiêu đề + thumbnail), xem Shorts.
+- **DUYỆT 1** (5–10 phút, chỉ khi verdict G2 đạt đúng mã băm script): đọc kịch bản `script.txt`, báo cáo `write/report.md` (lỗi còn lại),
+  dàn `write/dan.md`, bảng tên + xưng hô `adapt/localization.md`, 3 tiêu đề.
+- **DUYỆT 2** (10–15 phút): theo `REVIEW.md` — 3 phút đầu, 3 điểm ngẫu nhiên, 2 phút cuối, các câu giọng bị gắn cờ, chọn gói A/B (tiêu đề
+  + ảnh bìa), xem Shorts (khi bật).
+- **Agent đưa nội dung vào chat trước** (tóm tắt truyện, tuyến nhân vật, tiêu đề, điểm cần xem), rồi mới xin duyệt.
+
+**Câu duyệt hợp lệ** (chủ kênh gõ trong chat; agent chép NGUYÊN VĂN vào `--chat`, không tự viết, không suy ra đồng ý từ câu khác):
+
+| Chủ kênh gõ | Nghĩa | Lệnh |
+|---|---|---|
+| "duyệt <1\|2> số N" | truyện N | `titi approve N <1\|2> --chat "…"` |
+| "duyệt <1\|2>" | truyện DUY NHẤT đang chờ điểm duyệt đó; có từ hai truyện chờ thì phải nói số | như trên |
+| "duyệt hết", "duyệt <1\|2> hết", "duyệt <1\|2> cả K" | mọi truyện đang chờ (của điểm duyệt đó); K phải đúng bằng số truyện chờ | `titi approve all --chat "…"` |
+
+- Duyệt gộp chỉ chạy khi mọi truyện đang chờ đều đã đưa nội dung cho chủ kênh. Câu hỏi, câu có "chưa / trừ / khoan / sửa" không phải là duyệt.
+- DUYỆT 2 còn lỗi kỹ thuật thì chỉ bỏ qua được khi câu của chủ kênh có "bỏ qua QA" (`--force "lý do"`). Nội dung chưa đạt thì không bỏ qua được.
+- Duyệt ở terminal cũng được (gõ lại số truyện). Riêng bài tập (`--practice`) máy tự duyệt, các cổng vẫn chặn.
 
 ## 9. Đọc số (sau đăng)
 | Hình biểu đồ giữ chân | Sửa ở |
@@ -387,7 +439,7 @@ Ngưỡng: giữ ở giây 30 ≥ 70% ổn, ≥ 80% rất tốt. Shorts: xem/lư
 ## 10. Chống reup
 | Lớp | Cách làm | Máy kiểm |
 |---|---|---|
-| Chữ "Ti Ti Audio" trôi | Trôi chậm suốt video theo đường cong mượt, ngẫu nhiên nhưng xác định theo id truyện (mỗi video một đường, render lại y hệt), 20–40 px/s, opacity 0,14–0,24, xoay ±3°, scale 0,95–1,05, blend soft-light; 2–3 lần hiện kèm "Số N" vài giây. Né thẻ nhân vật/thẻ mốc thời gian khi thẻ đang hiện; video ngang không xuống dưới y 980 (thanh tua YouTube); Shorts chỉ trong x 60–940, y 250–1440. Cấu hình `visual.watermark`. | qa (safe-zone) |
+| Chữ "Ti Ti Audio" trôi | Trôi chậm suốt video theo đường cong mượt, xác định theo id truyện (mỗi video một đường, render lại y hệt); 2–3 lần hiện kèm "Số N" vài giây. Né thẻ nhân vật/thẻ mốc thời gian khi thẻ đang hiện; video ngang không xuống dưới y 980 (thanh tua YouTube); Shorts chỉ trong x 60–940, y 250–1440. Tốc độ, độ mờ, độ xoay: `visual.watermark`. | qa (safe-zone) |
 | Câu nhắc tên kênh bằng giọng | 1 câu ≤ 5 s giữa video (sau phút 8, gần AD_BREAK đầu), vd "Bạn đang nghe Ti Ti Audio." + câu nhãn cuối truyện | lint |
 
 **Sao lưu** (bằng chứng chỉ có giá trị khi còn file gốc khớp băm):
@@ -412,15 +464,15 @@ tên "repetitious content" thành "inauthentic content"), 10/3/2025, 3/3/2022. T
 | Chính sách | Trang nói | Kênh làm gì | Máy kiểm |
 |---|---|---|---|
 | **Nội dung được sử dụng lại** (reused content) | "we allow reused content if viewers can tell that there's a meaningful difference between the original video" — áp dụng cả khi có phép của tác giả gốc. Không được kiếm tiền: "Content that exclusively features readings of other materials you did not originally create" | Sáng tác từ cốt (§2): nguồn chỉ là cốt, nhân vật, quan hệ, tuyến phụ, cú lật, kết là của kênh; không đọc bản dịch nào; lời bình riêng cuối truyện | luồng sáng tác (§2.8, `titi/write/`); luồng cũ còn G2 `chép_bản_dịch` |
-| **Nội dung không chân thực** (inauthentic, trước là repetitious) | Phải "Not be mass-produced, generic, repetitive, or manipulative"; vi phạm: nội dung "made with a template", "AI-generated content made with generic or unoriginal templates giving the impression of mass production" | Mỗi truyện một bảng Việt hóa, gói thể loại, lời bình riêng (dán được cho truyện khác → loại); tiêu đề không lặp khuôn của các video gần nhất (docs/TITLE.md) | lời bình: code (tên nhân vật) + model rẻ "dán được cho truyện khác không"; tiêu đề: `title.write.own_recent` |
+| **Nội dung không chân thực** (inauthentic, trước là repetitious) | Phải "Not be mass-produced, generic, repetitive, or manipulative"; vi phạm: nội dung "made with a template", "AI-generated content made with generic or unoriginal templates giving the impression of mass production" | Mỗi truyện một dàn riêng, khác 3 truyện gần nhất (§2.1), lời bình riêng (dán được cho truyện khác → loại); tiêu đề không trùng tình huống, không lặp khuôn câu (§6.1) | dàn: `data/write/outlines.json`; lời bình: code (tên nhân vật) + model rẻ "dán được cho truyện khác không"; tiêu đề: `title.write.own_recent` |
 | **AI / giọng tổng hợp** | Trang không có luật riêng cho giọng AI hay đọc bằng máy. Vi phạm: "Image slideshows, templated storylines, or scrolling text with minimal or no narrative, commentary, or educational value"; được phép khi sản phẩm có giá trị sáng tạo riêng | Có lời kể riêng + lời bình; mô tả video ghi "giọng đọc là AI" (§3) | — |
 | **Nhân vật AI về chủ đề nhạy cảm** | Không được kiếm tiền: "AI personas giving legal advice or interpreting laws" | Lời bình KHÔNG nhắc điều luật (chủ kênh 02/12/2026, bỏ `config/laws.yaml`), chỉ nói về nhân vật và câu chuyện | code: câu khớp `comment.law_markers` → bỏ; G2 `lời_bình_luật` |
-| **Biến đổi đáng kể** | Ví dụ được phép: phê bình, bình luận bằng giọng, "Edited footage from other creators where you add a storyline and commentary", "A scene from a movie where you've rewritten the dialog and changed the voiceover" | Viết lại thoại + lời kể bằng giọng của kênh, thêm lời bình; giữ gói bằng chứng quy trình (bản dịch chuẩn → bản viết lại → lời bình, `stories/<id>/proof/`, ngoài git) để trình khi bị xét lại | QA đạt → `titi/proof.py` (không chặn luồng) |
+| **Biến đổi đáng kể** | Ví dụ được phép: phê bình, bình luận bằng giọng, "Edited footage from other creators where you add a storyline and commentary", "A scene from a movie where you've rewritten the dialog and changed the voiceover" | Sáng tác từ cốt + lời bình; giữ gói bằng chứng quy trình (cốt → dàn → kịch bản → lời bình, `stories/<id>/proof/`, ngoài git) để trình khi bị xét lại | QA đạt → `titi/proof.py` (không chặn luồng) |
 
 **Đọc lại 07/12/2026** (cập nhật 16/07/2026, theo bài tổng hợp): "inauthentic content" tách 3 loại không kiếm tiền — nội dung chung
 chung / lặp lại (khuôn, "characters put in the same situation over and over again with the same outcome"), nội dung gây khó chịu /
 thao túng cảm xúc không có phần giải quyết, nhân vật AI làm chuyên gia về sức khỏe / tài chính / pháp luật. Người duyệt xét CẢ KÊNH.
-Kết luận chủ kênh: chuyển thể hai bước vẫn là đọc lại truyện người khác → bỏ, chuyển sang sáng tác từ cốt (§2).
+Vì vậy kênh sáng tác từ cốt (§2), không chuyển thể.
 "70% chất riêng" lan truyền trong cộng đồng KHÔNG có trong chính sách.
 
 Chưa đọc: blog.youtube, youtube.com/howyoutubeworks, trang khai báo nội dung chỉnh sửa / tổng hợp (là luật công bố, không phải

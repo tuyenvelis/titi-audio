@@ -162,7 +162,7 @@ def story_name(title: str, limit: int = 45) -> str:
 
 
 def splits2(s: str, units: list[str] | None = None) -> list[list[str]]:
-    """Các cách xuống 2 dòng THEO LUẬT NGẮT DÒNG CỦA THUMBNAIL (docs/THUMB.md §2): chỉ ngắt ở ranh giới cụm nghĩa (`units` = cụm
+    """Các cách xuống 2 dòng THEO LUẬT NGẮT DÒNG CỦA THUMBNAIL (docs/THUMB.md §3): chỉ ngắt ở ranh giới cụm nghĩa (`units` = cụm
     câu móc thumbnail đã cắt, cùng số chữ với `s`; không có thì từng chữ), không ngắt giữa cặp ngoặc kép, không dòng một chữ.
     Thứ tự ưu tiên: ngắt ở ranh giới mệnh đề (cụm kết thúc bằng , : ; . ! ?) trước, rồi hai dòng cân nhất."""
     w = s.split()

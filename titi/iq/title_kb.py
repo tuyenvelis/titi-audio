@@ -108,7 +108,7 @@ def _dir_words() -> tuple:
 
 
 def direction_of(hook: str) -> str:
-    """Hướng của một phần móc (docs/TITLE.md §3b), code thuần: câu hỏi / trái kỳ vọng → cau_hoi_dao_nguoc; từ cảm xúc → cam_xuc;
+    """Hướng của một phần móc (docs/TITLE.md §2), code thuần: câu hỏi / trái kỳ vọng → cau_hoi_dao_nguoc; từ cảm xúc → cam_xuc;
     còn lại su_viec."""
     from .titles import fold
     q, e = _dir_words()
