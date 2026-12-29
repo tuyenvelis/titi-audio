@@ -38,6 +38,9 @@ CHỮ NGHĨA
   "chờ ai".
 - Dùng vai ai cũng hiểu (vợ, chồng, mẹ chồng, em gái, trưởng nhóm…); rõ ai là gì của ai. Vai quen: {{ROLES}}. Không dùng biệt danh,
   tên đồ vật, chữ chỉ có trong truyện. Từ thể loại người Việt hay gõ ({{KEYWORDS}}) chỉ khi đúng chuyện.
+- Chọn CẢNH LỚN nhất, vế sau có cú lật hoặc chuyện quá đáng khiến người ta phải bấm; không xoay quanh chi tiết phụ (tờ giấy thiếu trang,
+  tờ khai, chai nước suối). Chữ gần gũi như người trẻ hay nói khi hợp chuyện: "crush" (không "cô bạn tôi thích"), "bóc phốt", "đào mỏ",
+  "livestream", "ai ngờ". Số tiền, số ngày, số năm luôn là chữ số: "500 Triệu", "4 Ngày" (không "Năm Trăm Triệu").
 - Không lộ kết truyện. Không khẩu hiệu, ẩn dụ, đánh đố, khêu gợi, chữ Hán, pinyin. Con số viết bằng chữ số.
 - Tên người (nếu buộc phải có) đúng bảng: {{NAMES}}. Xưng hô: {{ADDRESS_RULE}}
 - 60–{{MAX_LEN}} ký tự, trần {{MAX_LEN}}. Viết Hoa Chữ Đầu Mỗi Từ, không emoji.
