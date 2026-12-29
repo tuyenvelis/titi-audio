@@ -143,6 +143,12 @@ class TitleChoice(unittest.TestCase):
         self.S = settings(self.cfg)
         self.label = self.cfg.channel["title"]["label_format"].format(n=20)
 
+    def test_searchable_motif(self):
+        from titi.seo import searchable
+        self.assertTrue(searchable("giả_nghèo") and searchable("mẹ chồng độc ác"))
+        self.assertFalse(searchable("âm thanh: tiếng gõ móng tay vào thành chén (c2, c9)"))
+        self.assertFalse(searchable("tiếng bàn phím cơ lách cách qua tường gạch mười phân"))
+
     def test_pick_keywords_and_analyze(self):
         store = {"truyen me chong doc ac": {"phrase": "truyện mẹ chồng độc ác", "score": 70, "label": "còn đất"},
                  "me chong doc ac": {"phrase": "mẹ chồng độc ác", "score": 60, "label": "đông"},

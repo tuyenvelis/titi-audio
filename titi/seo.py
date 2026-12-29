@@ -337,6 +337,11 @@ def disclosure_lines(cfg: Config) -> list[str]:
             "- Mô tả đã có dòng \"Giọng đọc được tạo bằng AI.\""]
 
 
+def searchable(motif: str) -> bool:
+    """Motif dùng được làm từ khóa / tag: cụm ngắn. Câu ghi chú của dàn ("âm thanh: tiếng gõ… (c2, c9)") thì không (Số 33, 29/12/2026)."""
+    return not re.search(r"[:(;,]", motif) and 0 < len(motif.replace("_", " ").split()) <= 6
+
+
 def build_tags(cfg: Config, n: int, motifs: list[str], keywords: list[str], seo_keywords: list[str] | None = None,
                label_variants: bool = True) -> list[str]:
     """Tag: biến thể nhãn số (bắt lỗi gõ) + cụm từ khóa thật của titi iq (chính + phụ, có dấu + không dấu)
@@ -485,6 +490,7 @@ def plan(cfg: Config, st: Story) -> dict:
     motifs = [str(m) for m in (st.bible().get("motif_tags") or [])] if st.p("bible.json").exists() else []
     cf = read_json(st.p("adapt", "content_facts.json"), default={}) or {}
     motifs += [str(m) for m in cf.get("motifs") or [] if str(m) not in motifs]
+    motifs = [m for m in motifs if searchable(m)]
     corpus = story_corpus_full(st, draft)
     from .iq.titles import relevant
     draft_kw = str(draft.get("keyword") or "")
