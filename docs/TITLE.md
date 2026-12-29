@@ -86,6 +86,17 @@ sau bước đối thủ.
 - Tiêu đề nguồn KHÔNG đưa vào lượt viết. Model (`write.model`, Opus 5.5) nhận lõi truyện từ dàn (`hooks.story_core`) và trọn kịch bản.
 - 8 ứng viên, ít nhất bốn tình huống khác nhau (`kind`), câu mạnh nhất đứng đầu.
 
+**Soát trước khi đưa chủ kênh / trước khi dùng** (chủ kênh 29/12/2026)
+1. Từng chữ đứng một mình có đủ nghĩa không? "Vu", "hại", "tố", "xúi" là từ cụt, phải viết "vu khống", "hãm hại", "tố cáo", "xúi giục".
+2. Đọc thành lời có trôi không? Thiếu "của tôi", "mà", "vẫn", "là", "cho" thì thêm vào.
+3. Người chưa nghe truyện có hỏi "cái gì?", "ở đâu ra?" không? Có thì bỏ chi tiết đó.
+4. Mỗi câu một chuyện; hai ba quan hệ chồng nhau trong một câu thì tách ra.
+
+**Đổi tiêu đề thì đổi HẾT chỗ đổi được** (chủ kênh 29/12/2026: "chỗ nào sửa được thì sửa cho bằng hết")
+- Truyện chưa đăng: 3 tiêu đề, 3 ảnh bìa, gói đăng, nhãn tiêu đề trong video; dựng lại xong thì DUYỆT 2 lại.
+- Video đã lên YouTube / đã hẹn giờ: xóa thử nghiệm A/B cũ (`Studio.clear_test`; YouTube không cho đổi tiêu đề khi còn thử nghiệm) → tiêu đề
+  + ảnh bìa qua API → đặt lại A/B 3 gói (`titi studio abtest N --go`). Nhãn trong video đã tải lên thì không đổi được. Giờ lên giữ nguyên.
+
 **Cấm**
 - Khẩu hiệu / giá trị ("ta vốn có thù tất báo").
 - Tóm tắt cả truyện kiểu "từ… đến…".

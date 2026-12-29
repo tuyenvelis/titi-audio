@@ -38,6 +38,7 @@ ADD = re.compile(r"^(Add thumbnail|Thêm hình thu nhỏ)$")
 RUNNING = re.compile(r"Test running|Thử nghiệm đang chạy|Test hasn't started|Test not started|Thử nghiệm chưa bắt đầu")
 NEW_TEST = re.compile(r"^(New test|Thử nghiệm mới)$")
 CONFIRM_NEW = re.compile(r"^(Continue|Tiếp tục)$")
+DELETED = re.compile(r"Đã xoá thử nghiệm|Đã xóa thử nghiệm|(Test|Experiment) deleted")
 CANCEL = re.compile(r"^(Cancel|Huỷ|Hủy)$")
 PENDING = re.compile(r"Start a new experiment\?|Bắt đầu thử nghiệm mới\?")
 KIND_AB = re.compile(r"^(Thử nghiệm A/B|A/B [Tt]esting|A/B [Tt]est)$")   # bảng chọn kiểu thử (Studio 12/2026)
@@ -275,6 +276,27 @@ class Studio:
             self.page.keyboard.press("Escape")
 
     # ---------------- A/B tiêu đề + thumbnail
+    def clear_test(self, vid: str) -> str:
+        """Xóa thử nghiệm A/B đang đặt (YouTube không cho đổi tiêu đề khi còn thử nghiệm). Studio xóa NGAY khi bấm Tiếp tục,
+        không cần Lưu. Trả "cleared" hoặc "none" (không có thử nghiệm)."""
+        pg = self.page
+        self.open_edit(vid)
+        ab = pg.locator("#ab-test-button button").first
+        ab.wait_for(timeout=45000)
+        time.sleep(3)
+        ab.click()
+        time.sleep(4)
+        new = pg.get_by_role("button", name=NEW_TEST).locator("visible=true")
+        if not new.count():
+            return "none"
+        new.first.click()
+        time.sleep(3)
+        self.vis(pg.get_by_role("button", name=CONFIRM_NEW)).click()
+        if not self.shown(DELETED, 20):
+            raise TitiError("bấm Tiếp tục rồi nhưng Studio không báo đã xóa thử nghiệm")
+        self.shot(f"{vid}_abtest_cleared")
+        return "cleared"
+
     def abtest(self, vid: str, packs: list[dict], go: bool) -> str:
         """Ô 1 = gói đang chạy (tiêu đề + thumbnail chính của video, KHÔNG đổi); ô 2–3 = gói 2–3, mỗi ô một cặp tiêu đề + ảnh.
         Trả "running" (đã có thử nghiệm), "old-test" (có báo cáo cũ, chạy thử không xoá), "dry" hoặc "set"."""
