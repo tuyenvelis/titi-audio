@@ -74,18 +74,17 @@ sau bước đối thủ.
 - Lõi truyện từ dàn (không đưa tiêu đề nguồn).
 - Bảng Việt hóa, gồm bối cảnh (`localization.json → era`; không có thì là hiện đại).
 - Kịch bản tiếng Việt bỏ thẻ (`write.script_chars`). Đây là nguồn sự thật cho mọi tình huống.
-- 10 tiêu đề thắng thật cùng thể loại (để cảm giọng, không chép khuôn) và danh sách vai quen.
+- Câu mẫu chủ kênh đã chốt và vài tiêu đề thắng của kênh khác (chép sẵn trong prompt), danh sách vai quen.
 - 5 tiêu đề gần nhất của kênh (`data/title_kb.json → own`, `write.own_recent`). Ứng viên **không lặp khuôn câu** của các tiêu đề này.
 
-**8 ứng viên dạng [việc xảy ra], [diễn biến]** (chủ kênh 28/12/2026: có xung đột / diễn biến chính, kích thích tò mò, đủ chữ,
-không phụ thuộc tiêu đề gốc)
-- Chuẩn = bốn tiêu đề chủ kênh đã duyệt (Số 1–4), chép nguyên trong `prompts/title_write.md`. Vế đầu là một việc xảy ra nhìn thấy được;
-  vế sau là diễn biến nó kéo theo (quay ngược, nặng thêm, bị hại, phản đòn), dừng đúng chỗ người đọc hỏi "rồi sao nữa?".
-- Tiêu đề nguồn KHÔNG đưa vào lượt viết. Model nhận lõi truyện từ dàn (`hooks.story_core`) và trọn kịch bản.
-- Model kể diễn biến thành câu trọn vẹn (`ke`) trước rồi mới viết `text`: dài thì bỏ bớt Ý, không bỏ CHỮ ("Đóng Vai Ông Già Noel",
-  không "Đóng Ông Già Noel").
-- Không tả tình trạng, không kết bằng "câu đó" / "bí mật đó", không lộ kết. Ít nhất bốn diễn biến khác nhau (`kind`).
-- Không rõ gói thể loại thì mẫu thắng lấy đều mọi gói.
+**Kiểu tiêu đề của kênh** (chủ kênh chốt 29/12/2026: "có thể xem đây là luật viết tiêu đề"; thay kiểu hai vế [việc xảy ra], [diễn biến])
+- MỘT tình huống trớ trêu / ngông / bất công / buồn cười, nói thẳng một câu, có thái độ. 25–60 ký tự phần móc.
+- Vai quen (nữ tổng tài, phú bà, tiểu thư, crush, trà xanh, học bá, cha vợ…). Hạn chế con số, không chi tiết phụ, không chữ mơ hồ.
+- Ngắn nhưng trọn nghĩa, đủ chữ như lời nói. Câu mẫu đã duyệt (Số 23–32) nằm trong `prompts/title_write.md`.
+- Căn cứ: 6.411 video của 36 kênh truyện audio, so với trung vị từng kênh (29/12/2026). Tỉ lệ video vượt ≥ 2,5 lần: dưới 65 ký tự 19–24%,
+  từ 65 ký tự 15–17%; có con số 13%, không số 22%; có "cả nhà / cả lớp / cả công ty" 38%, không có 20%.
+- Tiêu đề nguồn KHÔNG đưa vào lượt viết. Model (`write.model`, Opus 5.5) nhận lõi truyện từ dàn (`hooks.story_core`) và trọn kịch bản.
+- 8 ứng viên, ít nhất bốn tình huống khác nhau (`kind`), câu mạnh nhất đứng đầu.
 
 **Cấm**
 - Khẩu hiệu / giá trị ("ta vốn có thù tất báo").
@@ -93,7 +92,7 @@ không phụ thuộc tiêu đề gốc)
 - Câu nén cụt kiểu điện tín.
 - Yếu tố khêu gợi / giới tính để câu click.
 
-Mỗi ứng viên kèm `names` (tên người có trong câu) và `cues` (cụm nhận diện *ai* và *chuyện gì* để chấm đọc nguội).
+Mỗi ứng viên kèm `names` (tên người có trong câu).
 
 ## 4. Lọc cứng — CHỈ 4 điều (ngoài ra KHÔNG loại ứng viên vì lý do gì khác)
 | | Điều | Ai kiểm |
@@ -118,6 +117,10 @@ nhân vật, cấm dấu chấm phẩy, giữ ý lõi, và lọc theo khối ch�
 - Độ dài tiêu đề không phụ thuộc thumbnail: thumbnail tự co giãn cho vừa trọn câu móc (docs/THUMB.md §3a).
 
 ## 5. Xếp hạng (không loại ai)
+**ĐANG TẮT** (chủ kênh 29/12/2026: "máy có tiêu chuẩn khác nên không chấm được, kết quả mới là thước đo chuẩn nhất"). `title.yaml → cold.enabled`,
+`rank.enabled` = false: không đọc nguội, không xếp hạng mù, không điểm cộng. 3 gói A/B lấy theo thứ tự của lượt viết, khác tình huống; máy chỉ còn kiểm
+ĐÚNG TRUYỆN (§4). Hay dở do chủ kênh duyệt và số liệu thật sau khi đăng (A/B của YouTube, CTR; §8) quyết. Phần dưới chỉ áp khi bật lại.
+
 **a. Đọc nguội** (MỘT lượt model rẻ, `prompts/title_cold.md`)
 - Model không biết truyện, chỉ đọc từng tiêu đề và trả lời: ai, chuyện gì, cú lật.
 - Code chấm theo cụm nhận diện của **chính** ứng viên (`cues`):

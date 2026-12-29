@@ -434,7 +434,7 @@ def _propose(cfg: Config, st: Story) -> dict:
         assert len(cs) >= min_n, f"cần ít nhất {min_n} ứng viên"
         for i, c in enumerate(cs, 1):
             q = c.get("cues") or {}
-            assert [x for x in q.get("ai") or [] if str(x).strip()] and [x for x in q.get("chuyen_gi") or [] if str(x).strip()], \
+            assert not (T.get("cold") or {}).get("enabled", True) or [x for x in q.get("ai") or [] if str(x).strip()] and [x for x in q.get("chuyen_gi") or [] if str(x).strip()], \
                 f"ứng viên {i} thiếu cues.ai / cues.chuyen_gi"
     from .adapt.common import tpl
     d = ctx.llm(tpl("title_write", CHANNEL=cfg.channel["name"], CORE=core or "(không có dàn — tự rút từ kịch bản)", LOC=loc_brief(st), SCRIPT=script, ERA=era,
@@ -442,7 +442,7 @@ def _propose(cfg: Config, st: Story) -> dict:
                     ROLES=", ".join(roles[:30]) or "(chưa có)", KEYWORDS=", ".join(kws) or "(chưa có)",
                     WINNERS="\n".join(f"- {w}" for w in wins) or "(chưa có)",
                     OWN="\n".join(f"- {o.get('title')}" for o in own) or "(kênh chưa có video)"),
-                role=W.get("model_role", "write"), step="hook.write", as_json=True, validate=val_write)
+                role=W.get("model_role", "write"), model=W.get("model"), step="hook.write", as_json=True, validate=val_write)
     gword = nfc(str(d.get("genre_word") or "")).strip().lower()
     kw_all = [*kws, *([gword] if gword else [])]
     P = KB.packs()
@@ -526,15 +526,20 @@ def _propose(cfg: Config, st: Story) -> dict:
         warns.append(f"cả {n} ứng viên trượt lọc cứng sau khi sửa — dùng ứng viên số 1: {cands[0]['text']} "
                      f"(lỗi còn: {'; '.join(cands[0]['filter'])})")
     # đọc nguội (model rẻ, không biết truyện) — chấm bằng cụm nhận diện của chính ứng viên; chỉ thành điểm cộng
+    # tắt được (title.yaml → cold.enabled / rank.enabled; chủ kênh 29/12/2026: máy có tiêu chuẩn khác nên không chấm được độ hấp dẫn,
+    # kết quả thật mới là thước đo) → giữ thứ tự của lượt viết, chỉ còn kiểm đúng truyện
     Cc = T.get("cold") or {}
-    by_ans = _judge(ctx, prompt="title_cold", step="hook.cold", label="hook.cold (đọc nguội)", model=Cc.get("model"), key="answers",
+    cold_on, rank_on = Cc.get("enabled", True), R.get("enabled", True)
+    by_ans = None if not cold_on else _judge(ctx, prompt="title_cold", step="hook.cold", label="hook.cold (đọc nguội)", model=Cc.get("model"), key="answers",
                     ids=[c["id"] for c in passed], TITLES="\n".join(f"{c['id']} · {c['text']}" for c in passed))
-    for c in passed:
+    for c in passed if cold_on else []:
         a = (by_ans or {}).get(c["id"]) or {}
         c["cold"] = {"answer": {k: a.get(k) for k in ("ai", "chuyen_gi", "cu_lat")}, **cold_hits(a, c["cues"])}
         log(f"  đọc nguội {c['id']}: ai «{a.get('ai')}» {'✓' if c['cold']['ai'] else '✗'} · chuyện «{a.get('chuyen_gi')}» "
             f"{'✓' if c['cold']['chuyen_gi'] else '✗'} · cú lật «{a.get('cu_lat')}»")
-    if by_ans is None:
+    if not cold_on:
+        pass
+    elif by_ans is None:
         warns.append("chưa đọc nguội được (model lỗi mãi)")
     else:
         cold_fix(ctx, passed, script, warns, check=hp_of, room=lambda c: max_chars - len(full_title(cfg, c["text"], label)),
@@ -546,11 +551,13 @@ def _propose(cfg: Config, st: Story) -> dict:
     rng = random.Random(text_sha(st.id + "rank"))
     rng.shuffle(pool)
     alias = {f"t{i}": x["id"] for i, x in enumerate(pool, 1)}       # id mù: model không biết câu nào của kênh
-    rk = _judge(ctx, prompt="title_rank", step="hook.rank", label="hook.rank (xếp hạng mù)", model=R.get("model"),
+    rk = None if not rank_on else _judge(ctx, prompt="title_rank", step="hook.rank", label="hook.rank (xếp hạng mù)", model=R.get("model"),
                 key="order", ids=list(alias), GENRE=G.get("name", genre or "—"),
                 TITLES="\n".join(f"{k} · {x['text']}" for k, x in zip(alias, pool)))
     if rk:
         full_order = [alias[i] for i in sorted(rk, key=rk.get) if i in alias]
+    elif not rank_on:
+        full_order = [c["id"] for c in passed]
     else:
         warns.append("chưa xếp hạng mù được — điểm nền như nhau")
         full_order = [c["id"] for c in passed]
@@ -558,8 +565,8 @@ def _propose(cfg: Config, st: Story) -> dict:
     N = max(2, len(full_order))
     for c in passed:
         c["rank_overall"] = pos.get(c["id"])
-        base = round(100 * (N - pos[c["id"]]) / (N - 1), 1) if rk and c["id"] in pos else 50.0
-        c["bonus"] = bonus(c["text"], cold=c["cold"], roles=roles, keywords=kw_all, best_pos=best_pos, R=R)
+        base = round(100 * (N - pos[c["id"]]) / (N - 1), 1) if (rk or not rank_on) and c["id"] in pos else 50.0
+        c["bonus"] = {} if not rank_on else bonus(c["text"], cold=c.get("cold") or {}, roles=roles, keywords=kw_all, best_pos=best_pos, R=R)
         c["score"] = round(base + sum(c["bonus"].values()), 1)
         c["score_base"] = base
         c["patterns_code"] = KB.features(c["text"], P)["patterns"]
@@ -567,7 +574,7 @@ def _propose(cfg: Config, st: Story) -> dict:
     ranked = sorted(passed, key=lambda c: (-c["score"], c["id"]))
     packs = pick_packs(ranked, int((T.get("ab") or {}).get("packages", 3)))
     for k, c in enumerate(packs, 1):
-        log(f"  gói A/B {k}: {c['text']} — điểm {c['score']} (nền {c['score_base']} · hạng mù {pos.get(c['id'], '—')}/{len(full_order)}"
+        log(f"  gói A/B {k}: {c['text']} — điểm {c['score']} (nền {c['score_base']} · {'hạng mù' if rank_on else 'thứ tự lượt viết'} {pos.get(c['id'], '—')}/{len(full_order)}"
             + "".join(f" · +{v:g} {b}" for b, v in c["bonus"].items()) + ")")
     for w in warns:
         log(f"  ⚠ {w}")

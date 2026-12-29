@@ -266,9 +266,9 @@ khi hợp; code bắt câu hết hạn và câu đặt sai kiểu nhân vật. K
   (docs/THUMB.md). Không sinh ảnh bằng ComfyUI (mẫu B cất ở legacy/titi_thumb_b/).
 
 ## 6. Tiêu đề, mô tả, tag
-- Tiêu đề: theo **docs/TITLE.md** (chủ kênh 02/12/2026: một tình huống cụ thể → đúng truyện → nhận diện `| Ti Ti Audio Số {n} · Tập {k}`;
+- Tiêu đề: theo **docs/TITLE.md** (chủ kênh 29/12/2026: một tình huống, 25–60 ký tự, vai quen, có thái độ; máy không chấm hay dở, chỉ kiểm đúng truyện; 02/12/2026: một tình huống cụ thể → đúng truyện → nhận diện `| Ti Ti Audio Số {n} · Tập {k}`;
   bài tập `Số 0`). Lọc cứng chỉ 4 điều (≤ 100 ký tự cả nhãn; không Hán/pinyin, tên đúng tên Việt hóa; không sự việc ngoài truyện;
-  xưng hô hợp bối cảnh); từ khóa thể loại chỉ là điểm cộng. Viết hoa chữ đầu mỗi từ. *(máy: lọc cứng + sửa một vòng + đọc nguội + xếp hạng mù)*
+  xưng hô hợp bối cảnh); từ khóa thể loại chỉ là điểm cộng. Viết hoa chữ đầu mỗi từ. *(máy: lọc cứng + sửa một vòng)*
 - N là số duy nhất trong `data/registry.json`, không bao giờ dùng lại; Shorts mang cùng số với video gốc.
 - Một nguồn chia nhiều tập (`titi remake --scope epN` ghi `state.episode`): các tập CHUNG câu móc của tập 1 (`titi hook` tập ≥ 2
   lấy lại, không dịch riêng), tiêu đề thêm nhãn tập `· Tập k` (`channel.yaml → title.episode_format`). *(máy)*

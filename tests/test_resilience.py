@@ -96,7 +96,10 @@ class HookStillProduced(TmpStory):
              "cues": {"ai": ["sếp", "mẹ chồng"], "chuyen_gi": ["vòng vàng"]}} for i, t in enumerate(texts)]}
 
     def test_judges_fail_forever_three_packages(self):
+        steps = []
+
         def fake_llm(self_ctx, prompt, *, role, step, **kw):
+            steps.append(step)
             if step == "hook.write":
                 d = HookStillProduced.write(HookStillProduced.TEXTS)
                 kw["validate"](d)
@@ -104,8 +107,10 @@ class HookStillProduced(TmpStory):
             raise TitiError("model lỗi mãi")
         out = self.run_hook(fake_llm)
         self.assertEqual(len(out["packages"]), 3)                       # thiếu từ khóa gói "hào môn" → không loại
-        self.assertEqual(out["chosen"], self.TEXTS[2])                  # điểm nền như nhau → điểm cộng quyết: vai quen + phản ứng
-        self.assertEqual(set(out["packages"][0]["bonus"]), {"vai_quen", "phan_ung"})
+        # chủ kênh 29/12/2026: máy không chấm hay dở → giữ thứ tự lượt viết, không điểm cộng, không gọi đọc nguội / xếp hạng
+        self.assertEqual(out["chosen"], self.TEXTS[0])
+        self.assertEqual(out["packages"][0]["bonus"], {})
+        self.assertFalse({"hook.cold", "hook.rank"} & set(steps))
         self.assertTrue(any("đối chiếu" in w for w in out["warnings"]))
         self.assertTrue(any(e["kind"] == "bỏ kiểm" for e in resilience.events()))
 

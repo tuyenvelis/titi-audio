@@ -16,7 +16,7 @@ llm:
   retries: 3                  # kẹt / lỗi tạm thời: thử lại, chờ tăng dần backoff_s → backoff_max_s; vẫn lỗi → model dự phòng
   backoff_s: 10
   backoff_max_s: 120
-  fallback: {opus: [sonnet, haiku], sonnet: [haiku, opus], haiku: [sonnet]}   # model dự phòng khi model chính lỗi mãi
+  fallback: {claude-opus-5-5: [opus, sonnet], opus: [sonnet, haiku], sonnet: [haiku, opus], haiku: [sonnet]}   # model dự phòng khi model chính lỗi mãi
   quota_wait: true            # hết hạn mức gói: tự chờ tới giờ có lại rồi gọi lại (không dừng chờ người)
   quota_poll_s: 600           # thông báo không ghi giờ có lại → thử lại mỗi chừng này giây
   quota_wait_max_h: 6         # chờ quá chừng này giờ thì dừng sạch (tiến độ đã lưu theo cache từng bước)
