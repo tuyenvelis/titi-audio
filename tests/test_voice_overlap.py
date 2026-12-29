@@ -60,8 +60,11 @@ class Overlap(unittest.TestCase):
         self.d = Path(tempfile.mkdtemp())
         Eng.loads = 0
 
-    def run_(self, texts, over=False):
+    def run_(self, texts, over=False, have=()):
         js = jobs(texts)
+        for k in have:
+            js[k]["have"] = True
+            tts.A.save_wav(self.d / f"h{k}.wav", np.full(4800, 0.1, np.float32), tts.A.SR)
         made = []
 
         def mk(cfg):
@@ -121,6 +124,14 @@ class Overlap(unittest.TestCase):
         self.assertEqual(seen[0], "")
         self.assertIn("lỗi GPU", seen[1])
         self.assertIn("lỗi GPU", res["_meta"]["overlap_off"])
+
+    def test_interrupted_lines_are_checked_not_skipped(self):
+        """Số 32 (29/12/2026): đọc dở rồi tắt app → câu đã có file phải được kiểm; đạt thì giữ, hỏng mới đọc lại."""
+        js, res, made = self.run_(["câu cũ ổn", "câu cũ khó", "câu mới"], have=(0, 1))
+        self.assertEqual(made[0].calls, [2, 1])                # câu mới + câu cũ hỏng (Whisper giả đếm lại nên câu khó thêm một vòng); câu cũ đạt không đọc
+        self.assertEqual([res[f"h{k}"]["cer"] for k in range(3)], [0.0, 0.0, 0.0])
+        js, res, made = self.run_(["câu cũ ổn"], have=(0,))    # tất cả đạt → không nạp engine
+        self.assertEqual((made, res["h0"]["cer"]), ([], 0.0))
 
     def test_max_two_rounds(self):
         js, res, made = self.run_(["câu đọc sai mãi", "câu ổn"])

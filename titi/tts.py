@@ -677,7 +677,16 @@ def _all_rounds(cfg: Config, todo: list[dict], groups: list[dict], d: Path, lex:
     T = cfg.pipeline["tts"]
     t0 = _t.time()
     meta: dict = {"overlap": False, "retake_lines": 0, **({"overlap_off": no_overlap} if no_overlap else {})}
-    on = T["engine"] != "dummy" and _overlap_on(T, no_overlap)
+    have = [j for j in todo if j.pop("have", False)]          # file có sẵn, chưa kiểm: chỉ kiểm; câu hỏng nhập vào hàng đọc
+    if have:
+        bad = _check_round(cfg, have, d, lex)
+        ids, bids = {id(j) for j in have}, {id(j) for j in bad}
+        todo = [j for j in todo if id(j) not in ids] + bad
+        have = [j for j in have if id(j) not in bids]
+        for j in have:
+            _restore_best(d / f"{j['hash']}.wav", j)
+        log(f"  kiểm bù xong: {len(have)} câu đạt, {len(bad)} câu phải đọc lại")
+    on = T["engine"] != "dummy" and _overlap_on(T, no_overlap) and bool(todo or groups)
     cap = int(T["overlap_max_vram_mib"]) if on and T.get("overlap_max_vram_mib") else None
     with _VramPeak(cap, on=T["engine"] != "dummy") as vp:
         singles = None
@@ -695,7 +704,7 @@ def _all_rounds(cfg: Config, todo: list[dict], groups: list[dict], d: Path, lex:
             _rounds(cfg, singles, d, lex, meta=meta)
     meta.update(peak_vram_mib=vp.peak or None, gpu_wall_s=round(_t.time() - t0, 1))
     out: dict = {}
-    for j in [*singles, *(m for g in groups for m in g["members"])]:
+    for j in [*have, *singles, *(m for g in groups for m in g["members"])]:
         out[j["hash"]] = {k: j[k] for k in ("cer", "best", "miss", "best_miss", "mode", "joined") if k in j}
     out["_meta"] = meta
     return out
@@ -1038,6 +1047,15 @@ def synth(cfg: Config, st: Story, *, only_flagged: bool = False, out_dir: Path |
         gtodo = [g for g in groups if not all((d / f"{m['hash']}.wav").exists() for m in g["members"])]
         gm = {m["hash"] for g in groups for m in g["members"]}
         todo = [j for j in jobs if j["hash"] not in gm and not (d / f"{j['hash']}.wav").exists()]
+        if T.get("asr_check") and T["engine"] != "dummy":
+            # lần đọc trước bị ngắt (tắt app giữa chừng) → file có nhưng chưa ghi số kiểm: kiểm bù, hỏng mới đọc lại (Số 32, 29/12/2026: 385 câu)
+            skip = {nfc(str(w)).lower() for w in T.get("asr_skip_interjections") or []}
+            new = {j["hash"] for j in todo}
+            left = [j for j in jobs if j["hash"] not in gm and j["hash"] not in new and prev.get(j["hash"], {}).get("cer") is None
+                    and not interjection_only(j["text"], skip)]
+            if left:
+                log(f"  {len(left)} câu đã đọc nhưng chưa kiểm (lần trước bị ngắt) → kiểm bù")
+                todo += [{**j, "have": True} for j in left]
     split_n = sum(1 for j in jobs if len(j["parts"]) > 1)
     log(f"Giọng: {len(jobs)} câu, cần đọc {len(todo)} câu lẻ" + (f" + {len(gtodo)} đoạn gom ({sum(len(g['members']) for g in gtodo)} câu)"
         if grouping else " (đọc từng câu)") + (f" · {split_n} câu dài được tách" if split_n else ""))
