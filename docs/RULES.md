@@ -25,7 +25,8 @@ Chữ *(máy)* hoặc cột **Máy kiểm** cho biết luật nào có code ki�
 ## 1. Ngách và kênh
 - Kênh chính: hào môn, đại gia, dòng tộc, gia đình quyền quý, công sở, hiện đại Việt Nam. Kênh 2 (cổ trang Việt) để dành.
 - **CHỈ LÀM TRUYỆN HIỆN ĐẠI ĐƯƠNG THỜI** (chủ kênh 05/12/2026): truyện cổ trang, dân quốc, niên đại (thập niên 50–90), giả
-  tưởng / xuyên không → không làm. *(máy: `titi discover`, model chấm `thoi_dai`, `discover.allowed_eras`; luồng cũ
+  tưởng / xuyên không → không làm. **Ngoại lệ: trọng sinh được làm** (chủ kênh 29/12/2026) khi cả kiếp trước lẫn kiếp này đều ở Việt Nam
+  đương thời; luật dựng ở 2.3. *(máy: `titi discover`, model chấm `thoi_dai`, `discover.allowed_eras`; luồng cũ
   `--chuyen-the` chặn thêm ở G0, `rules.source_eras`)*
 - Nguồn: truyện đang nổ trên Bilibili (`titi discover`) và nguồn khác, CHỈ LẤY CỐT; truyện là tự sáng tác (§2).
 
@@ -78,6 +79,10 @@ quan…), có thể có thân phận ngầm, có thể là người bình thư�
 - Không thắng nhờ trùng hợp: người cần tới tự dưng có mặt, nói đúng câu cần nói, bằng chứng tự rơi vào tay. Phe chính phải tự tạo
   ra cơ hội và trả giá cho nó.
 - Có mưu (2.4). Phe chính hợp pháp.
+- **Trọng sinh** (nhân vật sống lại, trở về một mốc trong đời mình) là điều phi thực DUY NHẤT được phép; mọi thứ khác vẫn đúng đời thật.
+  Hồ sơ sự thật ghi riêng hai dòng thời gian: kiếp trước xảy ra gì, trở về mốc nào, kiếp này khác từ đâu. "Biết từ đâu" được là "kiếp trước
+  đã thấy", nhưng chỉ những gì nhân vật thật sự đã thấy, đã nghe ở kiếp trước. Kiếp này đã đổi thì người khác cũng phản ứng khác, nên điều
+  biết trước có lúc sai. Biết trước không phải bằng chứng: muốn thắng vẫn phải tự tìm chứng cứ.
 
 **Cảnh = màn đối đầu** (chủ kênh 27/12/2026: dàn dồn sự việc thì văn thành kể tóm, thoại 21%, truyện vụn). Mỗi cảnh một
 chỗ, một lúc, MỘT cuộc đối đầu trực diện (gặp mặt hoặc qua điện thoại), ghi:
@@ -208,6 +213,7 @@ chốt ở dàn; bảng này bắt lỗi sót.
 
 **Logic**
 - [ ] Hành động nào cũng có lý do thật và làm được ngoài đời.
+- [ ] (Truyện trọng sinh) Việc sống lại được chấp nhận; nghe là biết đang kể kiếp trước hay kiếp này; điều biết trước đúng là đã thấy ở kiếp trước.
 - [ ] Ai biết gì, biết từ lúc nào, khớp với dàn. Người kể không khẳng định điều chỉ đoán.
 - [ ] Không nhân vật nào hỏi điều họ đã biết để giải thích cho người nghe.
 - [ ] Tuổi, nghề, số năm, chức vụ, ngày tháng, số tiền khớp nhau và khớp đời thật (bấm máy).

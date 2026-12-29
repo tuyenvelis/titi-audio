@@ -19,7 +19,7 @@ Với MỖI bài trả về:
   "edit: part 2 is up" mà bài này chỉ là phần đầu, đang giữa cao trào); null nếu không phán đoán được.
 - "bang_chung_ket": ≤ 20 chữ: căn cứ ở đoạn cuối.
 - "thoi_dai": "đương_thời" (vài năm gần đây: điện thoại, công ty, mạng xã hội), "niên_đại" (vài chục năm trước),
-  "dân_quốc", "cổ_trang", "giả_tưởng" (siêu nhiên, tương lai, game) — đọc nội dung, không chỉ tiêu đề.
+  "dân_quốc", "cổ_trang", "giả_tưởng" (siêu nhiên, tương lai, game; riêng trọng sinh mà cả hai kiếp đều đương thời thì chấm "đương_thời") — đọc nội dung, không chỉ tiêu đề.
 - "viet_hoa": 1–5, chuyển sang bối cảnh gia đình / công sở Việt Nam dễ đến đâu (5 = dễ: mẹ chồng, con riêng, chia tài sản,
   ngoại tình, sếp chèn ép; 1 = gắn chặt luật / thể chế / văn hóa riêng của Mỹ không có tương đương ở Việt Nam).
   "ghi_chu_viet_hoa": ≤ 15 chữ, chỉ khi ≤ 3 (vd "xoay quanh luật HOA Mỹ").

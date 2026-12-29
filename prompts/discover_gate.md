@@ -30,7 +30,8 @@ Với MỖI video trả về:
   - "niên_đại": vài chục năm trước (thập niên 50–90, 年代文, 七零 / 八零 / 九零);
   - "dân_quốc": thời Dân Quốc (民国, quân phiệt, đại soái);
   - "cổ_trang": cổ đại (古言, 宫斗, 宅斗, vua / hoàng hậu / vương gia / tể tướng / phủ / tiểu thư dòng chính, kiếm, ngân lượng);
-  - "giả_tưởng": tiên hiệp, huyền huyễn, tận thế, tương lai, hệ thống game, xuyên không về cổ đại.
+  - "giả_tưởng": tiên hiệp, huyền huyễn, tận thế, tương lai, hệ thống game, xuyên không về cổ đại. Trọng sinh (sống lại, về mốc cũ của đời mình) mà cả hai kiếp đều
+    đương thời thì chấm "đương_thời", không phải "giả_tưởng".
 - "viet_hoa": 1–5, chuyển sang bối cảnh Việt Nam dễ đến đâu (5 = dễ: gia đình, công sở, hào môn hiện đại; 1 = gắn chặt văn
   hóa/thể chế riêng không có ở Việt Nam). "ghi_chu_viet_hoa": ≤ 15 chữ, chỉ khi ≤ 3 (vd "gắn chặt văn hóa Ấn Độ").
 - "tu_khoa_vn": 3–6 chữ tiếng Việt mô tả truyện (dùng để tra tham khảo, không ảnh hưởng gì).
