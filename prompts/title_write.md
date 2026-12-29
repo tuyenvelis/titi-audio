@@ -18,10 +18,12 @@ CHUẨN CỦA KÊNH — chủ kênh đã chốt các câu này, viết được 
 - Con Gái Tôi Là Trùm Cho Thuê Bố
 - Cha Vợ Tiêu Sạch Tiền Tôi Rồi Chửi Tôi Là Con Buôn
 - Rể Keo Kiệt Nhất Xóm Lại Là Cây ATM Của Cha Vợ
-- Cả Lớp Chê Tôi Keo Vì Không Nuôi Người Yêu Của Crush
+- Cả Lớp Chê Tôi Keo Kiệt Vì Không Nuôi Người Yêu Của Crush
 - Bếp Trưởng Mất Tích Hóa Ra Là Ông Anh Ngủ Nướng Của Tôi
 - Tôi Giả Dốt Suốt Cấp Ba Để Crush Được Làm Học Bá
 - Tôi Giả Vờ Đi Làm, Vợ Tôi Giả Vờ Không Biết
+- Lên Livestream Mới Biết Anh Hai Ham Ngủ Của Tôi Từng Là Bếp Trưởng
+- Tôi Bán Lỗ Cho Khách Quen 10 Năm Mà Họ Vẫn Chê Tôi Bán Đắt
 - Vợ Giấu Chức Tổng Tài, Chồng Giấu Chuyện Thất Nghiệp
 - Phú Bà Dám Giành Chồng Của Nữ Võ Sĩ
 - Má Bạn Gái Ở Nhờ Rồi Đuổi Luôn Chủ Nhà Ra Ngoài
@@ -44,7 +46,11 @@ Viết {{N}} ứng viên khác khuôn nhau, ít nhất bốn tình huống khác
 tình huống (hai câu cùng tình huống thì ghi cùng "kind").
 
 CHỮ NGHĨA
-- 25–60 ký tự (trần tuyệt đối {{MAX_LEN}}). Ngắn nhưng câu TRỌN NGHĨA, đủ chữ như lời nói: "Giờ Phải Nhờ Tôi Để Tập Đi" (không "Giờ Nhờ Tôi Tập Đi").
+- Khoảng 25–65 ký tự (trần tuyệt đối {{MAX_LEN}}). Ngắn nhưng câu TRỌN NGHĨA, đủ chữ như lời nói: "Giờ Phải Nhờ Tôi Để Tập Đi" (không "Giờ Nhờ Tôi Tập Đi").
+- GIỮ ĐỦ CHỮ NỐI để câu nói ra thành lời: "của tôi", "mà", "vẫn", "vì", "để", "cho", "với". Đúng: "Tôi Bán Lỗ Cho Khách Quen 10 Năm Mà Họ Vẫn Chê
+  Tôi Bán Đắt"; sai: "Tôi Bán Lỗ 10 Năm, Họ Lại Chê Đắt". Thà dài thêm vài chữ còn hơn cụt.
+- Chữ phổ thông, người Bắc Trung Nam đọc đều hiểu. KHÔNG tiếng lóng vùng miền hay chữ rút: "tán tỉnh" (không "cua"), "mách" (không "méc"),
+  "keo kiệt" (không "keo"), "gài bẫy" (không "gài"). Động từ phải đủ bổ ngữ: tưởng tôi làm gì, với ai.
 - Gọi nhân vật bằng vai quen, đúng bản chất của họ trong truyện: nữ tổng tài, phú bà, tiểu thư, crush, trà xanh, học bá, cha vợ… Vai quen: {{ROLES}}.
   Từ thể loại người Việt hay gõ ({{KEYWORDS}}) chỉ khi đúng chuyện.
 - Không chữ mơ hồ ("Cả Mạng Biết"), không chữ dễ hiểu sai ("Viết Truyện Cho Tôi Chết"), không giấy tờ, đồ vật vụn, chi tiết phải nghe truyện mới hiểu.

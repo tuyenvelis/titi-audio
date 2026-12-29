@@ -78,9 +78,9 @@ sau bước đối thủ.
 - 5 tiêu đề gần nhất của kênh (`data/title_kb.json → own`, `write.own_recent`). Ứng viên **không lặp khuôn câu** của các tiêu đề này.
 
 **Kiểu tiêu đề của kênh** (chủ kênh chốt 29/12/2026: "có thể xem đây là luật viết tiêu đề"; thay kiểu hai vế [việc xảy ra], [diễn biến])
-- MỘT tình huống trớ trêu / ngông / bất công / buồn cười, nói thẳng một câu, có thái độ. 25–60 ký tự phần móc.
+- MỘT tình huống trớ trêu / ngông / bất công / buồn cười, nói thẳng một câu, có thái độ. Khoảng 25–65 ký tự phần móc.
 - Vai quen (nữ tổng tài, phú bà, tiểu thư, crush, trà xanh, học bá, cha vợ…). Hạn chế con số, không chi tiết phụ, không chữ mơ hồ.
-- Ngắn nhưng trọn nghĩa, đủ chữ như lời nói. Câu mẫu đã duyệt (Số 23–32) nằm trong `prompts/title_write.md`.
+- Ngắn nhưng trọn nghĩa, đủ chữ như lời nói. Giữ đủ chữ nối ("của tôi", "mà", "vẫn", "để"); không tiếng lóng vùng miền ("cua", "méc", "keo"). Câu mẫu đã duyệt (Số 23–32) nằm trong `prompts/title_write.md`.
 - Căn cứ: 6.411 video của 36 kênh truyện audio, so với trung vị từng kênh (29/12/2026). Tỉ lệ video vượt ≥ 2,5 lần: dưới 65 ký tự 19–24%,
   từ 65 ký tự 15–17%; có con số 13%, không số 22%; có "cả nhà / cả lớp / cả công ty" 38%, không có 20%.
 - Tiêu đề nguồn KHÔNG đưa vào lượt viết. Model (`write.model`, Opus 5.5) nhận lõi truyện từ dàn (`hooks.story_core`) và trọn kịch bản.
