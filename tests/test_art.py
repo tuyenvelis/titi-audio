@@ -353,6 +353,25 @@ class TestNotebook(unittest.TestCase):
         self.assertEqual(sentence_case("Chị Lê Thị Thảo Về Hà Nội. Ai Ngờ…", ["Lê Thị Thảo", "Hà Nội"]),
                          "Chị Lê Thị Thảo về Hà Nội. Ai ngờ…")
 
+    def test_label_one_word_name_not_confused_with_common_word(self):
+        """Nhân vật tên "Tài" không làm "nữ tổng tài" thành "nữ tổng Tài"; tên thật sự có trong tiêu đề vẫn viết hoa."""
+        import json
+        import tempfile
+        from pathlib import Path
+        from types import SimpleNamespace
+        from titi.shorts import label_names
+        from titi.textnorm import sentence_case
+        with tempfile.TemporaryDirectory() as td:
+            st = SimpleNamespace(p=lambda *a: Path(td).joinpath(*a))
+            (Path(td) / "adapt").mkdir()
+            (Path(td) / "upload").mkdir()
+            (Path(td) / "adapt" / "localization.json").write_text(json.dumps(
+                {"persons": [{"name": "Lê Hoàng Tài", "given": "Tài", "surname": "Lê"}], "places": [{"vn": "Hà Nội"}]}), encoding="utf-8")
+            (Path(td) / "upload" / "hooks.json").write_text(json.dumps(
+                {"candidates": [{"text": "Anh Tài Về Hà Nội", "names": ["Tài"]}]}), encoding="utf-8")
+            for t, want in (("Vợ Tổng Tài Về Hà Nội", "Vợ tổng tài về Hà Nội"), ("Anh Tài Về Hà Nội", "Anh Tài về Hà Nội")):
+                self.assertEqual(sentence_case(t, label_names(st, t)), want)
+
     def test_label_title_never_touches_stamp(self):
         """Tên truyện (kể cả dấu thanh, kể cả bản Shorts hiện trọn tên) không được có mực trong khung con dấu."""
         from titi.art.text import label_ink, splits2

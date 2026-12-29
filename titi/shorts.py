@@ -38,6 +38,14 @@ def proper_names(st: Story) -> list[str]:
     return [x for x in dict.fromkeys(out) if x]
 
 
+def label_names(st: Story, name: str) -> list[str]:
+    """Tên riêng được viết hoa trên nhãn. Tên MỘT chữ dễ trùng chữ thường ("Tài" ↔ "nữ tổng tài") nên chỉ giữ khi lượt viết tiêu đề
+    khai câu đó có nhắc tên người ấy (hooks.json → candidates[].names). Số 16, 29/12/2026: "vợ tổng Tài", "mua Máu"."""
+    hk = read_json(st.p("upload", "hooks.json"), default={}) or {}
+    used = {str(x) for c in hk.get("candidates") or [] if str(c.get("text") or "").casefold() == name.casefold() for x in c.get("names") or []}
+    return [n for n in proper_names(st) if len(n.split()) > 1 or n in used]
+
+
 def short_label(cfg: Config, st: Story) -> dict:
     """Nhãn trên Short: tên truyện hiện TRỌN, VIẾT THƯỜNG kiểu câu (chỉ hoa đầu câu + tên riêng), xuống dòng theo LUẬT NGẮT DÒNG
     CỦA THUMBNAIL — ở ranh giới cụm nghĩa mà thumbnail đã cắt cho chính câu móc này (upload/ab/*/spec.json), không thì cắt cụm theo
@@ -55,7 +63,7 @@ def short_label(cfg: Config, st: Story) -> dict:
     if not units:
         from .thumb import fallback_phrases, settings as thumb_settings
         units = fallback_phrases(name.upper(), thumb_settings(cfg))
-    lab.update(title=sentence_case(name, proper_names(st)), full=True, units=units)
+    lab.update(title=sentence_case(name, label_names(st, name)), full=True, units=units)
     return lab
 
 from .shorts_plan import PRE_S, TAIL_S   # lặng đầu / cuối Short — cùng số với ước lượng trần độ dài
