@@ -49,6 +49,8 @@ CHỮ NGHĨA
 - Khoảng 25–65 ký tự (trần tuyệt đối {{MAX_LEN}}). Ngắn nhưng câu TRỌN NGHĨA, đủ chữ như lời nói: "Giờ Phải Nhờ Tôi Để Tập Đi" (không "Giờ Nhờ Tôi Tập Đi").
 - GIỮ ĐỦ CHỮ NỐI để câu nói ra thành lời: "của tôi", "mà", "vẫn", "vì", "để", "cho", "với". Đúng: "Tôi Bán Lỗ Cho Khách Quen 10 Năm Mà Họ Vẫn Chê
   Tôi Bán Đắt"; sai: "Tôi Bán Lỗ 10 Năm, Họ Lại Chê Đắt". Thà dài thêm vài chữ còn hơn cụt.
+- KHÔNG CẮT CỤT TỪ GHÉP. Chữ nào đứng một mình không đủ nghĩa thì phải viết đủ cả từ: "vu khống" (không "vu"), "hãm hại" (không "hại"),
+  "tố cáo" (không "tố"), "xúi giục" (không "xúi"), "ngăn cản" (không "cản"), "thẻ ngân hàng" (không "thẻ"). Dài hơn vài chữ không sao.
 - Chữ phổ thông, người Bắc Trung Nam đọc đều hiểu. KHÔNG tiếng lóng vùng miền hay chữ rút: "tán tỉnh" (không "cua"), "mách" (không "méc"),
   "keo kiệt" (không "keo"), "gài bẫy" (không "gài"). Động từ phải đủ bổ ngữ: tưởng tôi làm gì, với ai.
 - Gọi nhân vật bằng vai quen, đúng bản chất của họ trong truyện: nữ tổng tài, phú bà, tiểu thư, crush, trà xanh, học bá, cha vợ… Vai quen: {{ROLES}}.
