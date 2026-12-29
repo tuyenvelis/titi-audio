@@ -204,7 +204,8 @@ def chat_approval(quote: str, st: Story, gate: str, force: str | None, only: boo
     return f"duyệt trong chat: «{q}»"
 
 
-CHAT_APPROVE_ALL = re.compile(r"duyệt\s*(?:gate\s*)?(?:([12])\s+)?(?:hết|tất cả|toàn bộ)(?:\s+cả)?(?:\s+(\d+))?(?!\w)", re.I)
+CHAT_APPROVE_ALL = re.compile(r"duyệt\s*(?:gate\s*)?(?:([12])\s+)?(?:(?:hết|tất cả|toàn bộ)(?:\s+cả)?(?:\s+(\d+))?(?!\w)"
+                              r"|cả\s+(\d+)(?:\s+(?:truyện|đi|luôn|nhé|nha))*[\s.!]*$)", re.I)   # "duyệt 2 cả 5" (chủ kênh 29/12/2026); "cả 5 và 6" không nhận
 CHAT_NOT_ALL = re.compile(r"\?|(?<!\w)(?:chưa|đừng|khoan|không|trừ|số|sửa)(?!\w)", re.I)      # hỏi, phủ định, có ngoại lệ → phải ghi rõ số
 
 
@@ -217,7 +218,8 @@ def chat_approval_all(quote: str, waits: dict[str, list]) -> list[tuple]:
         raise TitiError('duyệt gộp cần câu dạng "duyệt hết" / "duyệt <1|2> hết", không kèm ngoại lệ — chưa duyệt')
     todo = [(s, g) for g in ("1", "2") if m.group(1) in (None, g) for s in waits.get(g, []) if not s.practice]
     names = ", ".join(f"DUYỆT {g} Số {s.ref}" for s, g in todo) or "không có truyện nào"
-    if not todo or (m.group(2) and int(m.group(2)) != len(todo)):
+    count = m.group(2) or m.group(3)
+    if not todo or (count and int(count) != len(todo)):
         raise TitiError(f'câu duyệt "{q}" không khớp số truyện đang chờ ({len(todo)}: {names}) — chưa duyệt')
     return todo
 

@@ -78,6 +78,13 @@ class Relations(unittest.TestCase):
         self.assertEqual(self.f.relation("Quang", "Vy").self_term, "cậu")        # cậu xưng "cậu" với cháu
         self.assertEqual(f("Khải", "Tâm")[:2], ("em trai", "em"))
 
+    def test_bac_mien_bac(self):
+        """Miền Bắc: anh/chị của bố lẫn mẹ (và vợ/chồng của họ) đều gọi "bác"; em của bố mẹ vẫn chú/cô/cậu/dì (Số 33)."""
+        f = Family.from_bible(bible({**copy.deepcopy(FAMILY), "vung": "bac", "goi_bo_me": "bố/mẹ"}))
+        for y, lab in (("Quang", "bác trai"), ("Ngọc", "bác gái"), ("Liên", "dì"), ("Tâm", "chú"), ("Hạnh", "cô")):
+            self.assertEqual(f.relation("Vy", y).label, lab)
+        self.assertEqual(f.relation("Quang", "Vy").self_term, "bác")
+
     def test_in_laws(self):
         f = self.rel
         self.assertEqual(f("Vy", "bà_Sen"), ("mẹ chồng", "má", "con", "nhà chồng"))

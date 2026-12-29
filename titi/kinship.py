@@ -435,7 +435,9 @@ class Family:
             if P in self.parents(y):
                 continue
             if y in self.siblings(P):
-                if side == "nội":
+                if self.region == "bac" and self.older(y, P):   # miền Bắc: anh/chị của bố lẫn mẹ đều là "bác"
+                    lab = "bác trai" if self.male(y) else "bác gái"
+                elif side == "nội":
                     if self.male(y):
                         lab = "bác trai" if self.older(y, P) else "chú"
                     else:
@@ -445,7 +447,9 @@ class Family:
                 return Rel(lab, lab.split()[0], "cháu", side, 1)
             for s in self.spouses.get(y, ()):   # vợ/chồng của anh chị em bố/mẹ
                 if s in self.siblings(P):
-                    if side == "nội":
+                    if self.region == "bac" and self.older(s, P):
+                        lab = "bác trai" if self.male(y) else "bác gái"
+                    elif side == "nội":
                         if self.male(s):
                             lab = "bác gái" if self.older(s, P) else thim
                         else:

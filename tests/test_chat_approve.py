@@ -51,10 +51,13 @@ class ApproveAll(unittest.TestCase):
             self.assertEqual(self.got(q), four, q)
         self.assertEqual(self.got("duyệt 2 hết"), four[2:])
         self.assertEqual(self.got("duyệt 1 hết cả 2"), four[:2])
+        for q in ("Duyệt 2 cả 2", "duyệt 2 cả 2 đi", "duyệt 2 cả 2 truyện nhé."):      # chủ kênh 29/12/2026: "Duyệt 2 cả 5"
+            self.assertEqual(self.got(q), four[2:], q)
+        self.assertEqual(self.got("duyệt cả 4"), four)
 
     def test_refused(self):
         for q in ("duyệt hết cả 3", "duyệt hết chưa?", "chưa duyệt hết", "đừng duyệt hết", "duyệt hết trừ 21", "duyệt hết số 17", "ok làm đi",
-                  "duyệt 1", "duyệt hết 2"):
+                  "duyệt 1", "duyệt hết 2", "Duyệt 2 cả 4 đi", "duyệt 2 cả 2 và 5", "duyệt 2 cả 2?", "chưa duyệt 2 cả 2"):
             with self.assertRaises(TitiError, msg=q):
                 self.got(q)
         with self.assertRaises(TitiError):
